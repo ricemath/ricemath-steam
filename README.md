@@ -1,57 +1,117 @@
 # ricemath-steam
 
-Water and steam properties in Rust for `f32` and `f64` by IAPWS-IF97: region 1 (liquid), region 2 (vapor),
-region 3 (near the critical point, by density and temperature), region 5 (high temperature), the saturation
-line, the boundary of regions 2 and 3, the region of a point and the state at a pressure and a temperature;
-with the IAPWS viscosity (2008), the thermal conductivity without its critical enhancement (2011) and the
-surface tension. `no_std`, no allocation, no unsafe code, results bit-identical on every platform (all
-transcendental math through `libm`).
+Compute water and steam properties in Rust with IAPWS-IF97 and the IAPWS viscosity, thermal conductivity and surface tension releases, for engineers and scientists using pressure (MPa), temperature (K) and density (kg/m³).
 
-## Status: release 0.1 ready for the owner
+## What you can compute
 
-All release 0.1 rows are done. Nothing is on crates.io yet; the crate keeps `publish = false`.
-The owner performs the first publish using [the release checklist](docs/release-checklist-0.1.md).
+The following guide paths are planned for the next documentation rows; the pages are not yet present.
 
-Every function is checked against an mpmath oracle at 60 digits (a second computation at 100 digits must
-agree), against the verification values of the IAPWS releases, and by properties. Units are those of IF97:
-pressure in MPa, temperature in K, energies in kJ/kg.
+- [Compute water and steam states from pressure and temperature](docs/guide/water-steam-state-from-pressure-temperature.md): enthalpy, entropy, density, heat capacities and speed of sound.
+- [Compute saturation pressure, boiling temperature and saturated states](docs/guide/saturation-pressure-and-boiling-temperature.md): the liquid–vapor saturation line.
+- [Compute dense water states from density and temperature](docs/guide/water-state-from-density-temperature.md): IF97 region 3.
+- [Find an IF97 region and the B23 boundary](docs/guide/if97-region-and-b23-boundary.md): choose an equation for a pressure and temperature.
+- [Compute water viscosity, thermal conductivity and surface tension](docs/guide/water-viscosity-conductivity-surface-tension.md): IAPWS transport and surface correlations.
 
-```rust
-use ricemath_steam::{region1, saturation_temperature, state_pt};
+## Install and compute a water or steam state
 
-let s = region1(3.0_f64, 300.0).unwrap(); // h = 115.331 kJ/kg
-let t = saturation_temperature(0.1_f64).unwrap(); // 372.756 K
-let steam = state_pt(1.0_f64, 500.0).unwrap();
-assert!(steam.h > steam.u);
+Version 0.1.0 is ready for the owner to publish; it is not yet on crates.io and retains `publish = false`.
+Use the local checkout now: `ricemath-steam = { path = "path/to/ricemath-steam" }` in your Cargo dependencies.
+After publication, use:
+
+```toml
+[dependencies]
+ricemath-steam = "0.1.0"
 ```
 
-## Functions
+Compute liquid water and steam states from pressure and temperature. All imports use the crate root.
 
-Measured route O errors from [the validation report](docs/validation-report.json):
-`worst = |result - oracle| / (epsilon × scale)`, using the epsilon of the result type
-and the fixture scale described in `PLAN.md`. These are scaled errors, not relative errors
-or fractions of the allowed bound `k`. State functions show the maximum over all reported fields;
-`region_of` reports zero for exact region classifications. Measurements cover fixture points,
-not every input in the stated range. Region 3 near the critical point is ill-conditioned.
+```rust
+use ricemath_steam::{Error, Region, region_of, saturation_temperature, state_pt};
+let water = state_pt(3.0_f64, 300.0)?; // MPa, K
+let steam = state_pt(1.0_f64, 500.0)?;
+let boiling = saturation_temperature(1.0_f64)?; // K
+assert_eq!(region_of(water.p, water.t)?, Region::One);
+assert_eq!(region_of(steam.p, steam.t)?, Region::Two);
+assert!(water.h > water.u); // kJ/kg
+assert!(steam.rho < water.rho); // kg/m³
+assert!(boiling < steam.t);
+Ok::<(), Error>(())
+```
 
-| Function | What it gives | Stated range | Route O f64 | Route O f32 |
-|---|---|---|---:|---:|
-| `region1` | the state of liquid water in region 1 of IAPWS-IF97 at (p, t) | 0 < p ≤ 100 MPa; 273.15 ≤ t ≤ 623.15 K; saturation side unchecked | `8.791e2` | `4.853e-1` |
-| `region2` | the state of steam in region 2 of IAPWS-IF97 at (p, t) | 0 < p ≤ 100 MPa; 273.15 ≤ t ≤ 1073.15 K; saturation side and B23 unchecked | `2.318e1` | `4.741e-1` |
-| `region3` | the state of water in region 3 of IAPWS-IF97 at (rho, t) | rho > 0; 623.15 ≤ t ≤ 863.15 K; region boundaries unchecked | `2.218e6` | `4.719e-1` |
-| `region5` | the state of steam in region 5 of IAPWS-IF97 at (p, t) | 0 < p ≤ 50 MPa; 1073.15 ≤ t ≤ 2273.15 K | `2.430e0` | `4.724e-1` |
-| `saturation_pressure` | Saturation pressure of water (IF97 region 4) | 273.15 ≤ t ≤ 647.096 K | `3.001e1` | `3.690e-1` |
-| `saturation_temperature` | Saturation temperature of water (IF97 region 4) | 0.000611213 ≤ p ≤ 22.064 MPa | `2.739e2` | `3.950e-1` |
-| `b23_pressure` | Pressure on the boundary of IF97 regions 2 and 3 | 623.15 ≤ t ≤ 863.15 K | `1.597e1` | `4.496e-1` |
-| `b23_temperature` | Temperature on the boundary of IF97 regions 2 and 3 | 16.5291643 ≤ p ≤ 100 MPa | `0.000e0` | `3.766e-1` |
-| `region_of` | IF97 region of a point (p, t) | 0 < p ≤ 100 MPa; 273.15 ≤ t ≤ 2273.15 K; p ≤ 50 MPa above 1073.15 K | `0.000e0` | `0.000e0` |
-| `state_pt` | State at (p, t) outside region 3 | region_of range outside region 3; region 3 returns Error::OutOfRange | `8.791e2` | `4.853e-1` |
-| `saturated_liquid` | Saturated liquid state | 273.15 ≤ t ≤ 623.15 K | `1.493e3` | `4.713e-1` |
-| `saturated_vapor` | Saturated vapor state | 273.15 ≤ t ≤ 623.15 K | `3.432e2` | `4.254e-1` |
-| `surface_tension` | the surface tension of water against its vapor (N/m) | 273.15 ≤ t ≤ 647.096 K; zero at critical temperature | `2.141e2` | `3.548e-1` |
-| `viscosity` | the viscosity of water and steam (Pa s), IAPWS 2008 for industrial use | rho ≥ 0; 273.15 ≤ t ≤ 1173.15 K; caller checks physical state | `4.867e1` | `4.038e-1` |
-| `thermal_conductivity_background` | the thermal conductivity of water and steam without the critical enhancement (W/(m K)), IAPWS 2011 | rho ≥ 0; 273.15 ≤ t ≤ 1173.15 K; true conductivity larger near critical point | `2.050e2` | `4.517e-1` |
+This block is a function body returning `Result<(), Error>`; the matching runnable test is
+[`readme_quick_start_block_1`](tests/doc_examples.rs).
 
-## Licence
+## Find a function and its units
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+Every function exported at the [crate root](src/lib.rs) returns `Result<…, Error>` and accepts
+both `f32` and `f64` through `Float`. Units follow IF97: MPa and kJ rather than Pa and J.
+
+A `State<T>` contains pressure `p` (MPa), temperature `t` (K), density `rho` (kg/m³),
+specific volume `v` (m³/kg), specific internal energy `u` and enthalpy `h` (kJ/kg),
+specific entropy `s` and heat capacities `cp`, `cv` (kJ/(kg K)), and speed of sound `w` (m/s).
+Every table entry returning `State` includes all these fields and units.
+
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `region1` | Liquid `State` (units above) | `p` (MPa), `t` (K) | IF97 region 1; 0 < p ≤ 100; 273.15 ≤ t ≤ 623.15; saturation side unchecked. |
+| `region2` | Vapor `State` (units above) | `p` (MPa), `t` (K) | IF97 region 2; 0 < p ≤ 100; 273.15 ≤ t ≤ 1073.15; saturation side and B23 unchecked. |
+| `region3` | Dense water `State` (units above) | `rho` (kg/m³), `t` (K) | IF97 Helmholtz equation; rho > 0; 623.15 ≤ t ≤ 863.15; region boundaries unchecked. |
+| `region5` | High-temperature `State` (units above) | `p` (MPa), `t` (K) | IF97 region 5; 0 < p ≤ 50; 1073.15 ≤ t ≤ 2273.15. |
+| `saturation_pressure` | Saturation pressure (MPa) | `t` (K) | IF97 region 4; 273.15 ≤ t ≤ 647.096. |
+| `saturation_temperature` | Boiling / saturation temperature (K) | `p` (MPa) | IF97 region 4; 0.000611213 ≤ p ≤ 22.064. |
+| `b23_pressure` | Boundary pressure (MPa) | `t` (K) | IF97 regions 2–3 boundary; 623.15 ≤ t ≤ 863.15. |
+| `b23_temperature` | Boundary temperature (K) | `p` (MPa) | IF97 regions 2–3 boundary; 16.5291643 ≤ p ≤ 100. |
+| `region_of` | `Region` (dimensionless) | `p` (MPa), `t` (K) | 0 < p ≤ 100; 273.15 ≤ t ≤ 2273.15; p ≤ 50 above 1073.15 K. |
+| `state_pt` | Selected `State` (units above) | `p` (MPa), `t` (K) | Same input envelope as `region_of`; region 3 returns `OutOfRange` on `p`. |
+| `saturated_liquid` | Saturated liquid `State` (units above) | `t` (K) | 273.15 ≤ t ≤ 623.15; evaluates region 1 at saturation pressure. |
+| `saturated_vapor` | Saturated vapor `State` (units above) | `t` (K) | 273.15 ≤ t ≤ 623.15; evaluates region 2 at saturation pressure. |
+| `surface_tension` | Surface tension (N/m) | `t` (K) | IAPWS R1-76(2014); 273.15 ≤ t ≤ 647.096; zero at the critical temperature. |
+| `viscosity` | Dynamic viscosity (Pa s) | `rho` (kg/m³), `t` (K) | IAPWS 2008 industrial form, mu2 = 1; rho ≥ 0; 273.15 ≤ t ≤ 1173.15. |
+| `thermal_conductivity_background` | Background conductivity (W/(m K)) | `rho` (kg/m³), `t` (K) | IAPWS 2011 without critical enhancement; rho ≥ 0; 273.15 ≤ t ≤ 1173.15. |
+
+## Handle errors and choose a float type
+
+[`Error`](src/error.rs) is non-exhaustive. Functions check arguments in signature order:
+
+- `InvalidInput { name, reason }`: NaN, infinity or nonpositive input. Transport density may be zero; negative density is invalid.
+- `OutOfRange { name, reason }`: a finite valid argument outside the equation's bounds. `state_pt` also returns this on `p` in region 3; use `region3` with density and temperature.
+- `NoValue { reason }`: a computed result is not finite in the output type, for example the speed of sound of an unstable state.
+
+Use `3.0_f64` or `3.0_f32` to select the type; all arguments of one call use that type.
+Both types compute in `f64` and round results at the end. Range bounds round to the input type,
+so an `f32` equal to the `f32` representation of a bound is accepted.
+
+The direct region equations check their numeric envelopes, not every physical region boundary.
+Transport functions leave the physical validity of the density–temperature pair to the caller.
+Viscosity uses the industrial form; background conductivity omits the critical enhancement,
+so true conductivity is larger near the critical point. Saturated state helpers stop at 623.15 K.
+
+For `no_std`, set `default-features = false` on the dependency. The core allocates nothing,
+forbids unsafe code and uses only `libm`. See [the design and scope](PLAN.md) for limits.
+
+## Understand accuracy and validation
+
+[The validation report](docs/validation-report.json) records 5,960 property rows per type, including 756 error rows for `f64` and 799 for `f32`; these count fields separately, not unique input points.
+Route O compares results with an mpmath oracle at 60 digits; route S checks it at 100 digits with separate derivatives or root solves, as described in [the validation plan](PLAN.md).
+Route T checks printed IAPWS verification values: 97 checks for `f64` and 65 for `f32`; route P checks monotonicity, thermodynamic identities and round trips in Rust tests.
+The report's `worst` is |result − oracle| / (epsilon × scale), not relative error; fixture bounds use `k × epsilon × scale`, with the scale and `k` rules in the plan.
+These measurements cover fixture points, not all inputs; region 3 near the critical point is ill-conditioned. Fixtures and generator hashes are checked by the gate.
+
+## Citations and licence
+
+The following sources are recorded in [the specs](spec/), [provenance](PROVENANCE.md) and [NOTICE](NOTICE).
+All release citations have `read: none` and `locator: missing`: coefficients and verification
+values were recalled and checked against each other; the source documents were not read.
+
+| Source | Quantity or method | Recorded read state | Locator |
+|---|---|---|---|
+| IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam | IAPWS-IF97 thermodynamic properties, saturation and B23 | `none` | `missing` |
+| IAPWS R12-08, Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance | Industrial dynamic viscosity | `none` | `missing` |
+| IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance | Background thermal conductivity | `none` | `missing` |
+| IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance | Water–vapor surface tension | `none` | `missing` |
+
+The [NOTICE](NOTICE) also records mpmath and numpy (BSD-3-Clause), used by the fixture generator,
+and `libm` (MIT OR Apache-2.0), the Rust dependency.
+
+Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
+See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
