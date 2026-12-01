@@ -110,3 +110,140 @@ fn package_and_repository_metadata_meet_search_limits() {
     assert!((10..=20).contains(&phrases.len()));
     assert!(phrases.iter().all(|phrase| !phrase.is_empty()));
 }
+
+#[test]
+fn guide_sections_and_rust_blocks_match_runnable_tests() {
+    // Given the four landing pages, when read, then each has the required sections and tested code.
+    let names = [
+        "water-steam-state-from-pressure-temperature",
+        "saturation-pressure-and-boiling-temperature",
+        "water-state-from-density-temperature",
+        "if97-region-and-b23-boundary",
+    ];
+    let source = include_str!("doc_examples.rs");
+    for name in names {
+        let path = format!("{}/docs/guide/{name}.md", env!("CARGO_MANIFEST_DIR"));
+        let page = std::fs::read_to_string(path).unwrap();
+        assert!(page.lines().count() <= 70);
+        for heading in [
+            "## Compute",
+            "## Inputs",
+            "## Handle errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
+            assert!(page.contains(heading), "{name}: {heading}");
+        }
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1);
+        let block = blocks.first().unwrap().split_once("```").unwrap().0.trim();
+        let test = format!("fn {}_block_1()", name.replace('-', "_"));
+        let body = source
+            .split_once(&test)
+            .unwrap()
+            .1
+            .split_once("{\n")
+            .unwrap()
+            .1;
+        let body = body.split_once("\n}").unwrap().0;
+        let body = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+        let block = block.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+        assert_eq!(block, body, "{name}");
+    }
+}
+
+// Given valid inputs, when the guide example runs, then its public-API results satisfy its assertions.
+#[test]
+fn water_steam_state_from_pressure_temperature_block_1() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, Region, region_of, state_pt};
+    use std::io::{self, Write};
+    let water = state_pt(3.0_f64, 300.0)?; // MPa, K
+    let steam = state_pt(1.0_f64, 500.0)?;
+    assert_eq!(region_of(water.p, water.t)?, Region::One);
+    assert_eq!(region_of(steam.p, steam.t)?, Region::Two);
+    assert!(steam.h > water.h);
+    writeln!(io::stdout(), "water h = {} kJ/kg", water.h).unwrap();
+    writeln!(io::stdout(), "steam rho = {} kg/m³", steam.rho).unwrap();
+    Ok::<(), Error>(())
+}
+
+// Given valid inputs, when the guide example runs, then its public-API results satisfy its assertions.
+#[test]
+fn saturation_pressure_and_boiling_temperature_block_1() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, saturated_liquid, saturated_vapor};
+    use ricemath_steam::{saturation_pressure, saturation_temperature};
+    use std::io::{self, Write};
+    let boiling = saturation_temperature(1.0_f64)?; // pressure in MPa; result in K
+    let pressure = saturation_pressure(boiling)?; // MPa
+    let liquid = saturated_liquid(boiling)?;
+    let vapor = saturated_vapor(boiling)?;
+    assert!(vapor.h > liquid.h); // kJ/kg
+    assert!((pressure - 1.0).abs() < 1e-9);
+    writeln!(io::stdout(), "boiling T = {boiling} K; p = {pressure} MPa").unwrap();
+    writeln!(
+        io::stdout(),
+        "liquid/vapor h = {}/{} kJ/kg",
+        liquid.h,
+        vapor.h
+    )
+    .unwrap();
+    Ok::<(), Error>(())
+}
+
+// Given valid inputs, when the guide example runs, then its public-API results satisfy its assertions.
+#[test]
+fn water_state_from_density_temperature_block_1() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, Region, region_of, region3};
+    use std::io::{self, Write};
+    let water = region3(500.0_f64, 650.0)?; // kg/m³, K
+    assert_eq!(region_of(water.p, water.t)?, Region::Three);
+    assert!(water.cp > water.cv && water.cv > 0.0);
+    writeln!(io::stdout(), "p = {} MPa; h = {} kJ/kg", water.p, water.h).unwrap();
+    Ok::<(), Error>(())
+}
+
+// Given valid inputs, when the guide example runs, then its public-API results satisfy its assertions.
+#[test]
+fn if97_region_and_b23_boundary_block_1() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, Region, b23_pressure, b23_temperature, region_of};
+    use std::io::{self, Write};
+    let region = region_of(3.0_f64, 300.0)?; // MPa, K
+    assert_eq!(region, Region::One);
+    let boundary_p = b23_pressure(650.0_f64)?; // K -> MPa
+    let boundary_t = b23_temperature(boundary_p)?; // MPa -> K
+    assert!((boundary_t - 650.0).abs() < 1e-9);
+    writeln!(
+        io::stdout(),
+        "region = {region:?}; B23 p = {boundary_p} MPa"
+    )
+    .unwrap();
+    writeln!(io::stdout(), "B23 T = {boundary_t} K").unwrap();
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_input_limits_and_region3_errors() {
+    // Given edge inputs, when the documented functions run, then limits and errors match the guides.
+    use ricemath_steam::{Error, Region, region_of, region3, saturated_vapor};
+    use ricemath_steam::{saturation_pressure, state_pt};
+    assert!(saturated_vapor(623.15_f32).is_ok());
+    assert!(saturation_pressure(647.096_f32).is_ok());
+    assert!(matches!(
+        saturated_vapor(647.096_f64),
+        Err(Error::OutOfRange { name: "t", .. })
+    ));
+    assert!(matches!(
+        region3(0.0_f64, 650.0),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
+    assert_eq!(region_of(25.0_f64, 650.0).unwrap(), Region::Three);
+    assert!(matches!(
+        state_pt(25.0_f64, 650.0),
+        Err(Error::OutOfRange { name: "p", .. })
+    ));
+    assert!(matches!(
+        region_of(100.0_f64, 1500.0),
+        Err(Error::OutOfRange { name: "p", .. })
+    ));
+}
