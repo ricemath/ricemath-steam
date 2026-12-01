@@ -80,17 +80,24 @@ def table(typ: type) -> list[list]:
             name = "state_ph" if fld == "h" else "state_ps"
             left = F.region1(mpf(p), mpf(ends[0]), route="O")[fld]
             right = F.region2(mpf(p), mpf(ends[1]), route="O")[fld]
-            for x in [float(typ(float((left + right) / 2))), -1e6, 1e6]:
-                rows.append([name, p, x, f"OutOfRange:{fld}", 0, 0, 16, "-", "-", "-", "-"])
+            rows.extend([name, p, x, f"OutOfRange:{fld}", 0, 0, 16, "-", "-", "-", "-"]
+                        for x in [float(typ(float((left + right) / 2))), -1e6, 1e6])
+    rows.extend(input_errors())
+    for row in rows:
+        if row[3] == "-":
+            row[6] = 2 ** math.ceil(math.log2(max(16, 4 * worst[row[0]])))
+    return rows
+
+
+def input_errors() -> list[list]:
+    """Build invalid-input rows, including signature-order precedence."""
+    rows = []
     for name, fld in [("state_ph", "h"), ("state_ps", "s")]:
         for p in [math.nan, math.inf, -math.inf, -1.0, 0.0, 101.0]:
             error = "OutOfRange:p" if p == 101 else "InvalidInput:p"
             rows.append([name, p, math.nan, error, 0, 0, 16, "-", "-", "-", "-"])
-        for x in [math.nan, math.inf, -math.inf]:
-            rows.append([name, 1.0, x, f"InvalidInput:{fld}", 0, 0, 16, "-", "-", "-", "-"])
-    for row in rows:
-        if row[3] == "-":
-            row[6] = 2 ** math.ceil(math.log2(max(16, 4 * worst[row[0]])))
+        rows.extend([name, 1.0, x, f"InvalidInput:{fld}", 0, 0, 16, "-", "-", "-", "-"]
+                    for x in [math.nan, math.inf, -math.inf])
     return rows
 
 
@@ -104,8 +111,9 @@ def main() -> None:
     for typ, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         rows = table(typ)
         header = [
-            f"# generator: tools/oracle/gen_state_ph.py 1.0; date {args.date}; "
-            f"python {platform.python_version()}; mpmath {mpmath.__version__}; numpy {np.__version__}",
+            (f"# generator: tools/oracle/gen_state_ph.py 1.0; date {args.date}; "
+             f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
+             f"numpy {np.__version__}"),
             f"# type: {typ.__name__}; rounded inputs; p MPa, h kJ/kg, s kJ/(kg K), t K, v m^3/kg",
             "# route O: mpmath root at 60 digits at rounded inputs; independent forward equations",
             "# bound: |y-o| <= k eps scale; eps = 2^-52 or 2^-23; scale = |o|, h >= R T, s >= R",
