@@ -14,6 +14,10 @@ fn solve<T: Float>(name: &str, p: T, x: T) -> Result<State<T>, Error> {
 
 #[test]
 fn release_round_trips() {
+    round_trips::<f64>();
+    round_trips::<f32>();
+}
+fn round_trips<T: Float>() {
     // Given release verification states, when inverted, then temperature is recovered.
     for line in include_str!("fixtures/values.tsv").lines() {
         let Ok(c): Result<[&str; 11], _> = line.split('\t').collect::<Vec<_>>().try_into() else {
@@ -29,10 +33,11 @@ fn release_round_trips() {
         };
         let p = c[1].parse::<f64>().unwrap();
         let t = c[2].parse::<f64>().unwrap();
-        let st = region(p, t).unwrap();
+        let st = region(T::from_f64(p), T::from_f64(t)).unwrap();
         for name in ["state_ph", "state_ps"] {
             let x = if name == "state_ph" { st.h } else { st.s };
-            assert!((solve(name, p, x).unwrap().t - t).abs() < 1e-9);
+            let got = solve(name, st.p, x).unwrap().t.to_f64();
+            assert!((got - t).abs() <= (32.0 * T::EPSILON.to_f64() * t).max(1e-9));
         }
     }
 }
@@ -50,28 +55,22 @@ fn replay<T: Float>(text: &str) {
         let x = T::from_f64(c[2].parse().unwrap());
         let result = solve(name, p, x);
         if c[3] != "-" {
-            let (kind, arg) = c[3].split_once(':').unwrap();
-            match result.unwrap_err() {
-                Error::InvalidInput { name, .. } => {
-                    assert_eq!(kind, "InvalidInput");
-                    assert_eq!(name, arg);
-                }
-                Error::OutOfRange { name, .. } => {
-                    assert_eq!(kind, "OutOfRange");
-                    assert_eq!(name, arg);
-                }
-                e => assert_eq!(format!("{e:?}"), "expected an input or range error"),
-            }
+            let code = match result.unwrap_err() {
+                Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                Error::OutOfRange { name, .. } => format!("OutOfRange:{name}"),
+                e => format!("{e:?}"),
+            };
+            assert_eq!(code, c[3]);
             counts.1 += 1;
             continue;
         }
         let st = result.unwrap();
+        assert!(["t", "v", "h", "s"].contains(&field));
         let y = match field {
             "t" => st.t,
             "v" => st.v,
             "h" => st.h,
-            "s" => st.s,
-            _ => return,
+            _ => st.s,
         }
         .to_f64();
         let o: f64 = c[4].parse().unwrap();
@@ -123,6 +122,8 @@ fn boundaries_and_finite_negative_inputs() {
             solve(name, 1.0, -1e6),
             Err(Error::OutOfRange { .. })
         ));
-        assert!(solve(name, 1e-8, 1e4).is_err());
+        let st = region2(1e-8, 500.0).unwrap();
+        let x = if name == "state_ph" { st.h } else { st.s };
+        assert!((solve(name, st.p, x).unwrap().t - st.t).abs() < 1e-9);
     }
 }
