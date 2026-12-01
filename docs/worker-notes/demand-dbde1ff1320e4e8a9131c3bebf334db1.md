@@ -6,3 +6,4 @@ Pyright, Ruff, Vulture and Refurb all pass for the revised generator. The full g
 Full gate finished with GATE GREEN, including no_std and microcontroller checks. Post-check tools are clean; waiting for independent oracle regeneration before checking data hashes and protected paths.
 Confirmed protected paths equal the authorized base and git diff --check passes. Budget is 361 added lines including notes, with only the task-exempt TSV data excluded; regeneration continues without errors.
 Oracle generation is still running; all required Rust tests and the full gate already pass. No further implementation changes are needed, and the generated-data hashes remain unchanged so far.
+Completed: oracle regeneration succeeded and both data files match their original SHA-256 hashes exactly. All reported Python lint/type issues are fixed; focused tests and tools/gate.sh pass (GATE GREEN); protected paths are unchanged and the non-data additions remain below 400 lines.
