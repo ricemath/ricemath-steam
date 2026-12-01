@@ -9,10 +9,11 @@ fn replay(data: &str, name: &str, run: impl Fn(f64) -> Result<f64, Error>) {
         let f: Vec<_> = line.split('\t').collect();
         if f[0] != name { continue; }
         let x: f64 = f[1].parse().unwrap();
-        if f[3] != "-" { assert!(run(x).is_err(), "{line}"); continue; }
+        let arg = if name == "saturation_temperature_slope" && f[3] == "-" { ricemath_steam::region4::saturation_pressure(x).unwrap() } else { x };
+        if f[3] != "-" { assert!(run(arg).is_err(), "{line}"); continue; }
         let expected: f64 = f[4].parse().unwrap();
         let k: f64 = f[6].parse().unwrap();
-        let actual = run(x).unwrap();
+        let actual = run(arg).unwrap();
         assert!((actual-expected).abs() <= k*f64::EPSILON*expected.abs().max(1.0), "{line}: {actual}");
     }
 }
@@ -28,11 +29,22 @@ fn f64_data() {
 
 /// Replays rows for one function name.
 fn replay_key(data: &str, name: &str) {
-    replay(data, name, |x| match name {
-        "saturation_pressure_slope" => saturation_pressure_slope(x),
-        "saturation_temperature_slope" => saturation_temperature_slope(x),
-        _ => vaporization_enthalpy(x),
-    });
+    for line in data.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function\t")) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[0] != name { continue; }
+        let x: f64 = f[1].parse().unwrap();
+        let input = if name == "saturation_temperature_slope" && f[3] == "-" { ricemath_steam::region4::saturation_pressure(x).unwrap() } else { x };
+        let result = match name {
+            "saturation_pressure_slope" => saturation_pressure_slope(input),
+            "saturation_temperature_slope" => saturation_temperature_slope(input),
+            _ => vaporization_enthalpy(input),
+        };
+        if f[3] != "-" { assert!(result.is_err(), "{line}"); continue; }
+        let expected: f64 = f[4].parse().unwrap();
+        let k: f64 = f[6].parse().unwrap();
+        let actual = result.unwrap();
+        assert!((actual-expected).abs() <= k*f64::EPSILON*expected.abs().max(1.0), "{line}: {actual}");
+    }
 }
 
 #[test]
