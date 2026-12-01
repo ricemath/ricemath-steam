@@ -4,3 +4,4 @@ Generate independent oracle data with the new generator and verify the focused t
 Preserve protected files and record progress and any limitations here.
 - 2026-12-01T16:41:16Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-dbde1ff1320e4e8a9131c3bebf334db1.md.
 Added replay, release round-trip and boundary tests before implementation; generating independent O/S data and checking the expected initial test failure.
+Initial focused test failed for the missing region3_pt API as required. Implemented bounded bracketing/bisection and spec; oracle generation is running.
