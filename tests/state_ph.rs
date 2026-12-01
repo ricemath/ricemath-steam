@@ -110,7 +110,8 @@ fn boundaries_and_finite_negative_inputs() {
     for p in [0.001, 1.0, 20.0, 100.0] {
         let high = ricemath_steam::b23::b23_temperature(p)
             .unwrap_or_else(|_| ricemath_steam::saturation_temperature(p).unwrap());
-        for (region, t) in [(region1, 273.15), (region2, 1073.15), (region2, high)] {
+        for (one, t) in [(true, 273.15), (false, 1073.15), (false, high)] {
+            let region = if one { region1::<f64> } else { region2::<f64> };
             let st = region(p, t).unwrap();
             for (name, x) in [("state_ph", st.h), ("state_ps", st.s)] {
                 assert!((solve(name, p, x).unwrap().t - t).abs() < 1e-9);
