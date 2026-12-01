@@ -18,7 +18,13 @@ let vapor = saturated_vapor(boiling)?;
 assert!(vapor.h > liquid.h); // kJ/kg
 assert!((pressure - 1.0).abs() < 1e-9);
 writeln!(io::stdout(), "boiling T = {boiling} K; p = {pressure} MPa").unwrap();
-writeln!(io::stdout(), "liquid/vapor h = {}/{} kJ/kg", liquid.h, vapor.h).unwrap();
+writeln!(
+    io::stdout(),
+    "liquid/vapor h = {}/{} kJ/kg",
+    liquid.h,
+    vapor.h
+)
+.unwrap();
 Ok::<(), Error>(())
 ```
 
