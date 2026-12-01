@@ -71,11 +71,11 @@ pub use conductivity::thermal_conductivity_background;
 pub use region1::region1;
 pub use region2::region2;
 pub use region3::region3;
+pub use region4::{saturation_pressure, saturation_temperature};
 pub use region5::region5;
 pub use select::{Region, region_of, saturated_liquid, saturated_vapor, state_pt};
 pub use surface::surface_tension;
 pub use viscosity::viscosity;
-pub use region4::{saturation_pressure, saturation_temperature};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
