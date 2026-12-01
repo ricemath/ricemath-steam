@@ -8,10 +8,8 @@
 //! enhancement (2011) and the surface tension. Every function is generic over the sealed
 //! trait [`Float`] and returns a value, a [`State`] or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`region1`](mod@region1) and [`region4`] are written. Each other
-//! function module holds the description of the functions that a row writes; functions are
-//! called by their module path, for example `ricemath_steam::region2::region2`.
+//! Functions and [`Region`] are available at the crate root as well as through their
+//! modules, for example `ricemath_steam::region2` or `ricemath_steam::region2::region2`.
 //!
 //! Units are those of IF97: pressure in `MPa`, temperature in K, density in kg/m^3, energies in
 //! kJ/kg, entropies in kJ/(kg K); viscosity in Pa s, conductivity in W/(m K), surface tension
@@ -67,9 +65,16 @@ pub use error::Error;
 pub use float::Float;
 pub use state::State;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the public property and selection API.
+pub use b23::{b23_pressure, b23_temperature};
+pub use conductivity::thermal_conductivity_background;
 pub use region1::region1;
+pub use region2::region2;
+pub use region3::region3;
+pub use region5::region5;
+pub use select::{Region, region_of, saturated_liquid, saturated_vapor, state_pt};
+pub use surface::surface_tension;
+pub use viscosity::viscosity;
 pub use region4::{saturation_pressure, saturation_temperature};
 
 /// The crate version, from `Cargo.toml`.
