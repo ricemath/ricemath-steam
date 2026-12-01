@@ -1,0 +1,26 @@
+name: region3_pt
+module: region3
+status: implemented
+row: STEAM-REGION-3-PT-SUPERCRITICAL
+functions: [region3_pt]
+signatures: |
+  pub fn region3_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+summary: Supercritical region 3 state from pressure and temperature by density inversion.
+fixture: ../data/region3_pt.tsv region3_pt
+formula: Bracket density from 322 by factors of 1.25, bisect to adjacent f64 values, evaluate the lower end.
+range_note: 0 < p <= 100 MPa; 647.096 <= t <= 863.15 K with rounded bounds; p >= B23(t).
+citations:
+  - source: IAPWS R7-97(2012), equations recalled in region3 and the independent oracle.
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: oracle_f64 and oracle_f32 replay independent 60-digit roots with O/S agreement, bounds and input errors.
+    test: tests/region3_pt.rs
+  - route: T
+    what: release_round_trips recovers density at region3 release verification states above critical temperature in values.tsv.
+    test: tests/region3_pt.rs
+  - route: P
+    what: Oracle replay checks rho rises with p in mono groups; boundaries_and_pressure_field checks endpoints and equation pressure.
+    test: tests/region3_pt.rs
+types: [f32, f64]
