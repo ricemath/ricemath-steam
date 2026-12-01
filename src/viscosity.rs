@@ -1,8 +1,6 @@
 //! The viscosity of water and steam (IAPWS 2008 release, for industrial use: mu2 = 1).
 //!
-//! Status: planned. Row `VISCOSITY-IAPWS-2008` writes this module and its test file
-//! `tests/viscosity.rs`, and sets `status: implemented` in `spec/viscosity.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `VISCOSITY-IAPWS-2008`; spec: `spec/viscosity.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).
@@ -47,3 +45,81 @@
 //! [0.0, 1.205_73e-1, 0.0, 0.0, 0.0, 0.0, -5.932_64e-4],
 //! ]
 //! ```
+
+use crate::error::{Error, check, value};
+use crate::float::Float;
+
+/// Dilute-gas denominator coefficients from the module table.
+const H0: [f64; 4] = [1.677_52, 2.204_62, 0.636_656_4, -0.241_605];
+
+/// Residual coefficients, with rows in temperature and columns in density.
+const H1: [[f64; 7]; 6] = [
+    [
+        5.200_94e-1,
+        2.225_31e-1,
+        -2.813_78e-1,
+        1.619_13e-1,
+        -3.253_72e-2,
+        0.0,
+        0.0,
+    ],
+    [
+        8.508_95e-2,
+        9.991_15e-1,
+        -9.068_51e-1,
+        2.573_99e-1,
+        0.0,
+        0.0,
+        0.0,
+    ],
+    [-1.083_74, 1.887_97, -7.724_79e-1, 0.0, 0.0, 0.0, 0.0],
+    [
+        -2.895_55e-1,
+        1.266_13,
+        -4.898_37e-1,
+        0.0,
+        6.984_52e-2,
+        0.0,
+        -4.356_73e-3,
+    ],
+    [0.0, 0.0, -2.570_40e-1, 0.0, 0.0, 8.721_02e-3, 0.0],
+    [0.0, 1.205_73e-1, 0.0, 0.0, 0.0, 0.0, -5.932_64e-4],
+];
+
+/// The industrial viscosity of water and steam in Pa s (IAPWS 2008).
+///
+/// Uses the dilute-gas factor and the exponential density correction, evaluated
+/// by Horner's rule in reduced density and inverse temperature; `mu2 = 1`.
+/// Range: finite `rho >= 0` in kg/m^3 and `273.15 <= t <= 1173.15` K.
+/// The caller determines whether the density and temperature form a valid state.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite argument, negative density,
+/// or temperature not greater than zero; [`Error::OutOfRange`] for temperature
+/// outside the range; [`Error::NoValue`] if the rounded result is nonfinite.
+/// Arguments are checked in signature order.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::viscosity::viscosity;
+/// let mu = viscosity(998.0_f64, 298.15).unwrap();
+/// assert!((mu - 0.000_889_735).abs() < 1e-9); // Pa s
+/// ```
+pub fn viscosity<T: Float>(rho: T, t: T) -> Result<T, Error> {
+    let rho = check("rho", rho, 0.0, f64::INFINITY, true, "rho >= 0 kg/m^3")?;
+    let t = check("t", t, 273.15, 1173.15, false, "273.15 K <= t <= 1173.15 K")?;
+    let tb = t / 647.096;
+    let rinv = 647.096 / t;
+    let dt = (647.096 - t) / t;
+    let d = rho / 322.0;
+    let dm = d - 1.0;
+    let den = H0.iter().rev().fold(0.0, |acc, h| acc * rinv + h);
+    let zero = libm::sqrt(tb) / den;
+    let s = H1.iter().rev().fold(0.0, |acc, row| {
+        let residual = row.iter().rev().fold(0.0, |sum, h| sum * dm + h);
+        acc * dt + residual
+    });
+    value(1e-4 * zero * libm::exp(d * s))
+}
