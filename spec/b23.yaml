@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: b23
+module: b23
+status: planned
+row: B23-BOUNDARY
+functions: [b23_pressure, b23_temperature]
+signatures: |
+  pub fn b23_pressure<T: Float>(t: T) -> Result<T, Error>
+  pub fn b23_temperature<T: Float>(p: T) -> Result<T, Error>
+summary: "the boundary of regions 2 and 3 of IAPWS-IF97"
+fixture: values.tsv b23_pressure
+formula: "p = n1 + n2 t + n3 t^2; t = n4 + sqrt((p - n5) / n3) (module doc of src/b23.rs)"
+range_note: "623.15 <= t <= 863.15 K; 16.5291643 <= p <= 100 MPa; route S is the inverse form (agrees to 1e-10)"
+citations:
+  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the analytic derivatives (route S, mpmath.diff or a root solve at 100 digits, agrees), values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput or OutOfRange with the argument name)"
+    test: tests/b23.rs
+  - route: T
+    what: "the verification value of each function (t column): |y - t| <= bound + tp"
+    test: tests/b23.rs
+  - route: P
+    what: "both rise (mono column); the round trip agrees to 1e-9"
+    test: tests/b23.rs
+types: [f32, f64]

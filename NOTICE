@@ -1,0 +1,24 @@
+ricemath-steam
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the equations.
+
+1. The equations, coefficients and verification values of the IAPWS releases: IAPWS-IF97
+   (R7-97(2012)), the viscosity (R12-08), the thermal conductivity (R15-11) and the surface
+   tension (R1-76(2014)), as the seed author recalls them. The releases are free documents of
+   the International Association for the Properties of Water and Steam. No release was read
+   for the seed (every citation is read: none). The recalled coefficients and the recalled
+   verification values agree to the printed digits (97 values).
+
+2. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is
+   in this repository; the generator imports it.
+
+3. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator, for the float mirror of the methods that sets the tolerance
+   factors of the fixtures. No code of it is in this repository.
+
+4. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).

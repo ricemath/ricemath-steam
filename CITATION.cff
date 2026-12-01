@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-steam"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Water and steam properties by IAPWS-IF97 (regions 1 to 5, saturation line, region selection) with IAPWS viscosity, thermal conductivity and surface tension, for f32 and f64."

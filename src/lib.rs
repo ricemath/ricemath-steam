@@ -1,0 +1,67 @@
+//! Water and steam properties by IAPWS-IF97, for `f32` and `f64`.
+//!
+//! Release 0.1 holds the regions 1 (liquid), 2 (vapor), 3 (near the critical point, by
+//! density and temperature) and 5 (high temperature) of IAPWS-IF97, the saturation line
+//! (region 4), the boundary of regions 2 and 3, the region of a point and the state at a
+//! pressure and a temperature, the saturated liquid and vapor, and three IAPWS transport and
+//! surface properties: the viscosity (2008), the thermal conductivity without its critical
+//! enhancement (2011) and the surface tension. Every function is generic over the sealed
+//! trait [`Float`] and returns a value, a [`State`] or an [`Error`].
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the modules [`region1`](mod@region1) and [`region4`] are written. Each other
+//! function module holds the description of the functions that a row writes; functions are
+//! called by their module path, for example `ricemath_steam::region2::region2`.
+//!
+//! Units are those of IF97: pressure in `MPa`, temperature in K, density in kg/m^3, energies in
+//! kJ/kg, entropies in kJ/(kg K); viscosity in Pa s, conductivity in W/(m K), surface tension
+//! in N/m. The functions compute in `f64` also for `f32` arguments and round the result.
+//!
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
+//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_steam::{region1, saturation_temperature};
+//! let s = region1(3.0_f64, 300.0).unwrap(); // 3 MPa, 300 K
+//! assert!((s.h - 115.331_273).abs() < 1e-6); // kJ/kg
+//! let t = saturation_temperature(1.0_f32).unwrap(); // 1 MPa
+//! assert!((t - 453.035_63).abs() < 1e-3); // K
+//! ```
+#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "std"), no_std)]
+
+mod error;
+mod float;
+mod series;
+mod state;
+
+pub mod b23;
+pub mod conductivity;
+pub mod region1;
+pub mod region2;
+pub mod region3;
+pub mod region4;
+pub mod region5;
+pub mod select;
+pub mod surface;
+pub mod viscosity;
+
+pub use error::Error;
+pub use float::Float;
+pub use state::State;
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use region1::region1;
+pub use region4::{saturation_pressure, saturation_temperature};
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_ne!(super::VERSION, "");
+    }
+}

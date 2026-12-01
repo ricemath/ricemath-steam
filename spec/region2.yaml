@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: region2
+module: region2
+status: planned
+row: REGION-2-VAPOR
+functions: [region2]
+signatures: |
+  pub fn region2<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+summary: "the state of steam in region 2 of IAPWS-IF97 at (p, t)"
+fixture: values.tsv region2
+formula: "g = ln(pi) + sum n0 tau^J0 + sum n pi^I (tau - 0.5)^J, pi = p / 1 MPa, tau = 540 K / t (module doc of src/region2.rs)"
+range_note: "0 < p <= 100 MPa, 273.15 <= t <= 1073.15 K; saturation side and B23 not checked; hard case: 100 MPa above 863.15 K"
+citations:
+  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the analytic derivatives (route S, mpmath.diff or a root solve at 100 digits, agrees), values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput or OutOfRange with the argument name)"
+    test: tests/region2.rs
+  - route: T
+    what: "v, u, h, s, cp and w at the three verification points of the release (t column): |y - t| <= bound + tp"
+    test: tests/region2.rs
+  - route: P
+    what: "h rises with t at fixed p (mono column); h = u + p v; cp > cv > 0"
+    test: tests/region2.rs
+types: [f32, f64]
