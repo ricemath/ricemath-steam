@@ -226,6 +226,14 @@ pub(crate) fn eval<T: Float>(rho: f64, t: f64) -> Result<State<T>, Error> {
 /// (at most 200 steps). The lower density endpoint is evaluated and rounded to
 /// `T`; the returned pressure is the equation's value. See [`State`] for units.
 ///
+/// # Usage
+///
+/// Use this for pressure/temperature states at or above the critical temperature
+/// within region 3. [`crate::b23_pressure`] gives the lower pressure boundary.
+/// Both input types compute in `f64`; prefer `f64` near the critical point,
+/// where density inversion and heat capacity can be ill-conditioned.
+/// States below 647.096 K require a separate phase selection method.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite or nonpositive `p`, then `t`;
@@ -240,6 +248,12 @@ pub(crate) fn eval<T: Float>(rho: f64, t: f64) -> Result<State<T>, Error> {
 /// assert!((st.p - 25.0).abs() < 1e-9);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`region3()`] evaluates a known density and temperature;
+/// [`crate::region_of`] identifies the region from pressure and temperature;
+/// [`crate::state_pt`] evaluates pressure/temperature states outside region 3.
 pub fn region3_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let p = check("p", p, 0.0, 100.0, false, "0 < p <= 100 MPa")?;
     let t = check("t", t, 647.096, 863.15, false, "647.096 K <= t <= 863.15 K")?;
