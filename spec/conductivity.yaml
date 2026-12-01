@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: conductivity
 module: conductivity
-status: planned
+status: implemented
 row: THERMAL-CONDUCTIVITY-BACKGROUND
 functions: [thermal_conductivity_background]
 signatures: |
