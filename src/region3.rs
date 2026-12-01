@@ -201,3 +201,75 @@ pub(crate) fn eval<T: Float>(rho: f64, t: f64) -> Result<State<T>, Error> {
         w: value(w)?,
     })
 }
+
+/// Supercritical region 3 state at pressure `p` (`MPa`) and temperature `t` (K).
+///
+/// Range: `0 < p <= 100`, `647.096 <= t <= 863.15`, and `p >= B23(t)`.
+/// Range bounds are rounded to `T`. Density is bracketed from 322 kg/m^3 by
+/// factors of 1.25 (at most 40 steps), then bisected in `f64` to adjacent floats
+/// (at most 200 steps). The lower density endpoint is evaluated and rounded to
+/// `T`; the returned pressure is the equation's value. See [`State`] for units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `p`, then `t`;
+/// [`Error::OutOfRange`] for `p > 100`, temperatures outside the range (including
+/// the two-phase part below critical temperature), or pressure below B23.
+/// [`Error::NoValue`] if bracketing or bisection fails or a result is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// let st = ricemath_steam::region3::region3_pt(25.0_f64, 650.0)?;
+/// assert!((st.p - 25.0).abs() < 1e-9);
+/// # Ok::<(), ricemath_steam::Error>(())
+/// ```
+pub fn region3_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
+    let p = check("p", p, 0.0, 100.0, false, "0 < p <= 100 MPa")?;
+    let t = check("t", t, 647.096, 863.15, false, "647.096 K <= t <= 863.15 K")?;
+    if p < crate::b23::pressure(t) {
+        return Err(Error::OutOfRange {
+            name: "p",
+            reason: "p >= B23(t) in region 3",
+        });
+    }
+    let (mut lo, mut hi) = density_bracket(p, t)?;
+    for _ in 0..200 {
+        let mid = lo + (hi - lo) * 0.5;
+        if mid <= lo || mid >= hi {
+            return eval(lo, t);
+        }
+        if eval::<f64>(mid, t)?.p < p {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Err(Error::NoValue {
+        reason: "density bisection did not converge",
+    })
+}
+
+/// Find endpoints with pressure below and at least equal to the target.
+fn density_bracket(p: f64, t: f64) -> Result<(f64, f64), Error> {
+    let (mut lo, mut hi) = (322.0, 322.0);
+    let upward = eval::<f64>(lo, t)?.p < p;
+    for _ in 0..40 {
+        if upward {
+            hi *= 1.25;
+            if eval::<f64>(hi, t)?.p >= p {
+                return Ok((lo, hi));
+            }
+            lo = hi;
+        } else {
+            lo /= 1.25;
+            if eval::<f64>(lo, t)?.p < p {
+                return Ok((lo, hi));
+            }
+            hi = lo;
+        }
+    }
+    Err(Error::NoValue {
+        reason: "density root could not be bracketed",
+    })
+}
