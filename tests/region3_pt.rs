@@ -1,10 +1,13 @@
 //! Supercritical pressure/temperature inversion: oracle, release and property routes.
-use ricemath_steam::{Error, Float, region3::region3_pt, region3};
+use ricemath_steam::{Error, Float, region3, region3::region3_pt};
 
 fn replay<T: Float>(text: &str) {
     let mut groups = std::collections::BTreeMap::new();
     let mut counts = (0, 0, 0);
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let c: [&str; 11] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
         let p = T::from_f64(c[1].parse().unwrap());
         let t = T::from_f64(c[2].parse().unwrap());
@@ -28,10 +31,16 @@ fn replay<T: Float>(text: &str) {
             "s" => st.s,
             "cp" => st.cp,
             _ => panic!("unknown field"),
-        }.to_f64();
+        }
+        .to_f64();
         let o: f64 = c[4].parse().unwrap();
-        let bound = c[5].parse::<f64>().unwrap() * c[6].parse::<f64>().unwrap() * T::EPSILON.to_f64();
-        assert!((y-o).abs() <= bound, "{line}: got {y}, error {} bounds", (y-o).abs()/bound);
+        let bound =
+            c[5].parse::<f64>().unwrap() * c[6].parse::<f64>().unwrap() * T::EPSILON.to_f64();
+        assert!(
+            (y - o).abs() <= bound,
+            "{line}: got {y}, error {} bounds",
+            (y - o).abs() / bound
+        );
         counts.0 += 1;
         if c[9] == "up" {
             if let Some((old_p, old_rho)) = groups.insert(c[10], (p.to_f64(), y)) {
@@ -57,14 +66,20 @@ fn oracle_f32() {
 fn round_trips<T: Float>() {
     let mut count = 0;
     for line in include_str!("fixtures/values.tsv").lines() {
-        let Ok(c): Result<[&str; 11], _> = line.split('\t').collect::<Vec<_>>().try_into() else { continue; };
-        if c[0] != "region3.p" || c[7] == "-" { continue; }
+        let Ok(c): Result<[&str; 11], _> = line.split('\t').collect::<Vec<_>>().try_into() else {
+            continue;
+        };
+        if c[0] != "region3.p" || c[7] == "-" {
+            continue;
+        }
         let rho: f64 = c[1].parse().unwrap();
         let t: f64 = c[2].parse().unwrap();
-        if t < 647.096 { continue; }
+        if t < 647.096 {
+            continue;
+        }
         let st = region3(T::from_f64(rho), T::from_f64(t)).unwrap();
         let got = region3_pt(st.p, st.t).unwrap();
-        assert!((got.rho.to_f64()-rho).abs() <= (256.0*T::EPSILON.to_f64()*rho).max(1e-8));
+        assert!((got.rho.to_f64() - rho).abs() <= (256.0 * T::EPSILON.to_f64() * rho).max(1e-8));
         count += 1;
     }
     assert_eq!(count, 3);
@@ -83,10 +98,13 @@ fn boundaries_and_pressure_field() {
         let p = ricemath_steam::b23::b23_pressure(t).unwrap();
         for p in [p, 100.0] {
             let st = region3_pt(p, t).unwrap();
-            assert!((st.p-p).abs() < 1e-9);
+            assert!((st.p - p).abs() < 1e-9);
             assert_eq!(st.p, region3(st.rho, t).unwrap().p);
         }
     }
     assert!(region3_pt(100.0_f32, 647.096_f32).is_ok());
-    assert!(matches!(region3_pt(101.0_f64, f64::NAN), Err(Error::OutOfRange { name: "p", .. })));
+    assert!(matches!(
+        region3_pt(101.0_f64, f64::NAN),
+        Err(Error::OutOfRange { name: "p", .. })
+    ));
 }
