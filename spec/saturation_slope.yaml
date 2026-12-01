@@ -1,0 +1,28 @@
+name: saturation_slope
+module: region4
+status: implemented
+row: STEAM-SATURATION-SLOPES-VAPORIZATION
+functions: [saturation_pressure_slope, saturation_temperature_slope, vaporization_enthalpy]
+signatures: |
+  pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error>
+  pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error>
+  pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error>
+summary: "saturation line slopes and enthalpy of vaporization"
+fixture: ../data/saturation_slope.tsv saturation_pressure_slope
+formula: "implicit derivative of region 4 quadratic; vapor enthalpy minus liquid enthalpy"
+range_note: "273.15 <= t <= 647.096 K; vaporization enthalpy through 623.15 K"
+citations:
+  - source: "IAPWS-IF97"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "analytic derivative, both precision data files and error rows"
+    test: tests/saturation_slope.rs
+  - route: T
+    what: "Clapeyron relation over saturation states"
+    test: tests/saturation_slope.rs
+  - route: P
+    what: "monotonic pressure slope, decreasing latent heat, inverse slopes"
+    test: tests/saturation_slope.rs
+types: [f32, f64]
