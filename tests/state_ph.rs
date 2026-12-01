@@ -1,17 +1,32 @@
 //! Pressure/property inverse states: oracle replay and round trips.
-use ricemath_steam::{Error, Float, State, region1, region2, select::{state_ph, state_ps}};
+use ricemath_steam::{
+    Error, Float, State, region1, region2,
+    select::{state_ph, state_ps},
+};
 
 fn solve<T: Float>(name: &str, p: T, x: T) -> Result<State<T>, Error> {
-    if name == "state_ph" { state_ph(p, x) } else { state_ps(p, x) }
+    if name == "state_ph" {
+        state_ph(p, x)
+    } else {
+        state_ps(p, x)
+    }
 }
 
 #[test]
 fn release_round_trips() {
     // Given release verification states, when inverted, then temperature is recovered.
     for line in include_str!("fixtures/values.tsv").lines() {
-        let c: Vec<_> = line.split('\t').collect();
-        if c.len() != 11 || c[7] == "-" { continue; }
-        let region = match c[0] { "region1.h" => region1, "region2.h" => region2, _ => continue };
+        let Ok(c): Result<[&str; 11], _> = line.split('\t').collect::<Vec<_>>().try_into() else {
+            continue;
+        };
+        if c[7] == "-" {
+            continue;
+        }
+        let region = match c[0] {
+            "region1.h" => region1,
+            "region2.h" => region2,
+            _ => continue,
+        };
         let p = c[1].parse::<f64>().unwrap();
         let t = c[2].parse::<f64>().unwrap();
         let st = region(p, t).unwrap();
@@ -25,9 +40,11 @@ fn release_round_trips() {
 fn replay<T: Float>(text: &str) {
     let mut groups = std::collections::BTreeMap::new();
     let mut counts = (0, 0, 0);
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
-        let c: Vec<_> = line.split('\t').collect();
-        assert_eq!(c.len(), 11);
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
+        let c: [&str; 11] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
         let (name, field) = c[0].split_once('.').unwrap_or((c[0], "t"));
         let p = T::from_f64(c[1].parse().unwrap());
         let x = T::from_f64(c[2].parse().unwrap());
@@ -35,18 +52,36 @@ fn replay<T: Float>(text: &str) {
         if c[3] != "-" {
             let (kind, arg) = c[3].split_once(':').unwrap();
             match result.unwrap_err() {
-                Error::InvalidInput { name, .. } => { assert_eq!(kind, "InvalidInput"); assert_eq!(name, arg); }
-                Error::OutOfRange { name, .. } => { assert_eq!(kind, "OutOfRange"); assert_eq!(name, arg); }
+                Error::InvalidInput { name, .. } => {
+                    assert_eq!(kind, "InvalidInput");
+                    assert_eq!(name, arg);
+                }
+                Error::OutOfRange { name, .. } => {
+                    assert_eq!(kind, "OutOfRange");
+                    assert_eq!(name, arg);
+                }
                 e => assert_eq!(format!("{e:?}"), "expected an input or range error"),
             }
             counts.1 += 1;
             continue;
         }
         let st = result.unwrap();
-        let y = match field { "t" => st.t, "v" => st.v, "h" => st.h, "s" => st.s, _ => return }.to_f64();
+        let y = match field {
+            "t" => st.t,
+            "v" => st.v,
+            "h" => st.h,
+            "s" => st.s,
+            _ => return,
+        }
+        .to_f64();
         let o: f64 = c[4].parse().unwrap();
-        let bound = c[5].parse::<f64>().unwrap() * c[6].parse::<f64>().unwrap() * T::EPSILON.to_f64();
-        assert!((y-o).abs() <= bound, "{line}: got {y}, error {} bounds", (y-o).abs()/bound);
+        let bound =
+            c[5].parse::<f64>().unwrap() * c[6].parse::<f64>().unwrap() * T::EPSILON.to_f64();
+        assert!(
+            (y - o).abs() <= bound,
+            "{line}: got {y}, error {} bounds",
+            (y - o).abs() / bound
+        );
         counts.0 += 1;
         if c[9] == "up" {
             if let Some((old_x, old_t)) = groups.insert(c[10], (x.to_f64(), y)) {
@@ -73,16 +108,20 @@ fn oracle_f32() {
 fn boundaries_and_finite_negative_inputs() {
     // Given forward endpoints, when inverted, then endpoints remain in range.
     for p in [0.001, 1.0, 20.0, 100.0] {
-        let high = ricemath_steam::b23::b23_temperature(p).unwrap_or_else(|_| ricemath_steam::saturation_temperature(p).unwrap());
+        let high = ricemath_steam::b23::b23_temperature(p)
+            .unwrap_or_else(|_| ricemath_steam::saturation_temperature(p).unwrap());
         for (region, t) in [(region1, 273.15), (region2, 1073.15), (region2, high)] {
             let st = region(p, t).unwrap();
             for (name, x) in [("state_ph", st.h), ("state_ps", st.s)] {
-                assert!((solve(name, p, x).unwrap().t-t).abs() < 1e-9);
+                assert!((solve(name, p, x).unwrap().t - t).abs() < 1e-9);
             }
         }
     }
     for name in ["state_ph", "state_ps"] {
-        assert!(matches!(solve(name, 1.0, -1e6), Err(Error::OutOfRange { .. })));
+        assert!(matches!(
+            solve(name, 1.0, -1e6),
+            Err(Error::OutOfRange { .. })
+        ));
         assert!(solve(name, 1e-8, 1e4).is_err());
     }
 }

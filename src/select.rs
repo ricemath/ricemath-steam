@@ -262,7 +262,10 @@ fn inverse_state<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, E
     let p = check("p", p, 0.0, 100.0, false, "p <= 100 MPa")?;
     let x = x.to_f64();
     if !x.is_finite() {
-        return Err(Error::InvalidInput { name, reason: "must be finite" });
+        return Err(Error::InvalidInput {
+            name,
+            reason: "must be finite",
+        });
     }
     let low_pressure = p <= crate::region4::pressure(623.15);
     let (liquid_end, vapor_start) = if low_pressure {
@@ -283,16 +286,36 @@ fn inverse_state<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, E
     } else if x >= vapor(vapor_start)? {
         (vapor_start, 1073.15, false)
     } else {
-        return Err(Error::OutOfRange { name, reason: if low_pressure { "two-phase" } else { "region 3" } });
+        return Err(Error::OutOfRange {
+            name,
+            reason: if low_pressure {
+                "two-phase"
+            } else {
+                "region 3"
+            },
+        });
     };
     let value = |t| if one { liquid(t) } else { vapor(t) };
     if x < value(lo)? || x > value(hi)? {
-        return Err(Error::OutOfRange { name, reason: "273.15 K <= t <= 1073.15 K" });
+        return Err(Error::OutOfRange {
+            name,
+            reason: "273.15 K <= t <= 1073.15 K",
+        });
     }
     for _ in 0..200 {
         let mid = lo + (hi - lo) * 0.5;
-        if mid <= lo || mid >= hi { break; }
-        if value(mid)? <= x { lo = mid; } else { hi = mid; }
+        if mid <= lo || mid >= hi {
+            break;
+        }
+        if value(mid)? <= x {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
     }
-    if one { crate::region1::eval(p, lo) } else { crate::region2::eval(p, lo) }
+    if one {
+        crate::region1::eval(p, lo)
+    } else {
+        crate::region2::eval(p, lo)
+    }
 }
