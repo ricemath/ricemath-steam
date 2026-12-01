@@ -105,8 +105,8 @@ fn region_at(p: f64, t: f64) -> Region {
 /// The IAPWS-IF97 region of the point `(p, t)`.
 ///
 /// The saturation line divides regions 1 and 2 up to 623.15 K (`p` at least
-/// [`crate::region4::pressure`] is region 1). From there to 863.15 K, `p` at least
-/// [`crate::b23::pressure`] is region 3. Below 1073.15 K the rest is region 2, and from
+/// `crate::region4::pressure` is region 1). From there to 863.15 K, `p` at least
+/// `crate::b23::pressure` is region 3. Below 1073.15 K the rest is region 2, and from
 /// 1073.15 K it is region 5. Pressure is in `MPa` and temperature is in K.
 ///
 /// Range: `0 < p <= 100` `MPa` and `273.15 <= t <= 2273.15` K. When `t > 1073.15` K, `p`
@@ -134,7 +134,7 @@ pub fn region_of<T: Float>(p: T, t: T) -> Result<Region, Error> {
 /// The state at pressure `p` (`MPa`) and temperature `t` (K), outside region 3.
 ///
 /// The region comes from [`region_of`]. Regions 1, 2 and 5 are evaluated with
-/// [`crate::region1::eval`], [`crate::region2::eval`] and [`crate::region5::eval`] at the
+/// `crate::region1::eval`, `crate::region2::eval` and `crate::region5::eval` at the
 /// `f64` values of `(p, t)`. Each field is rounded to `T` at the end.
 ///
 /// Range: `0 < p <= 100` `MPa` and `273.15 <= t <= 2273.15` K, and `p <= 50` `MPa` when
@@ -170,8 +170,8 @@ pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
 
 /// The saturated liquid at temperature `t` (K).
 ///
-/// The pressure is [`crate::region4::pressure`] in `f64`, not rounded to `T` before the
-/// state. The state is [`crate::region1::eval`] at that pressure and `t`. Pressure of the
+/// The pressure is `crate::region4::pressure` in `f64`, not rounded to `T` before the
+/// state. The state is `crate::region1::eval` at that pressure and `t`. Pressure of the
 /// result is in `MPa`.
 ///
 /// Range: `273.15 <= t <= 623.15` K.
@@ -197,8 +197,8 @@ pub fn saturated_liquid<T: Float>(t: T) -> Result<State<T>, Error> {
 
 /// The saturated vapor at temperature `t` (K).
 ///
-/// The pressure is [`crate::region4::pressure`] in `f64`, not rounded to `T` before the
-/// state. The state is [`crate::region2::eval`] at that pressure and `t`. Pressure of the
+/// The pressure is `crate::region4::pressure` in `f64`, not rounded to `T` before the
+/// state. The state is `crate::region2::eval` at that pressure and `t`. Pressure of the
 /// result is in `MPa`.
 ///
 /// Range: `273.15 <= t <= 623.15` K.
