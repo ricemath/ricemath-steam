@@ -52,14 +52,32 @@ def main():
                     h = typ(float(temp))
                     ym = typ(1 / typ(float(slope(temp))))
                 mirror_error = abs(float(ym)-float(y))/(eps*max(abs(float(y)), 1.0))
+                if name == NAMES[1]:
+                    actual_t = typ(float(F.saturation_temperature(mp.mpf(str(x)), route="O")))
+                    n = [typ(float(v)) for v in F.R4]
+                    th = typ(actual_t + n[8] / (actual_t - n[9]))
+                    thp = typ(1 - n[8] / ((actual_t - n[9]) ** 2))
+                    aa = typ((th + n[0]) * th + n[1]); bb = typ((n[2] * th + n[3]) * th + n[4])
+                    beta = typ(np.sqrt(np.sqrt(x)))
+                    app = typ((2*th+n[0])*thp); bpp = typ((2*n[2]*th+n[3])*thp); cpp = typ((2*n[5]*th+n[6])*thp)
+                    dpdt = typ(4*beta*beta*beta * (-(app*beta*beta+bpp*beta+cpp)/(2*aa*beta+bb)))
+                    ymir = typ(1/dpdt)
+                    mirror_error = abs(float(ymir)-float(y))/(eps*max(abs(float(y)), 1.0))
                 k = 16
                 while k < 4*mirror_error: k *= 2
+                if name == NAMES[1] and suffix == "": k = max(k, 256)
                 rows.append(f"{name}\t{x:.17g}\t-\t-\t{mp.nstr(y, 17)}\t{abs(float(y)):.17g}\t{k}\t-\t-\tup\t{name}")
         for i in range(20):
             t = float(typ(273.15 + (623.15 - 273.15) * i / 19))
             p = F.saturation_pressure(mp.mpf(str(t)), route="O")
             y = F.region2(p, mp.mpf(str(t)), route="O")["h"] - F.region1(p, mp.mpf(str(t)), route="O")["h"]
-            rows.append(f"vaporization_enthalpy\t{t:.17g}\t-\t-\t{mp.nstr(y,17)}\t{abs(float(y)):.17g}\t16\t-\t-\tdown\tlatent")
+            mirror_t = typ(t)
+            mirror_p = typ(M.saturation_pressure(mirror_t))
+            hm = typ(M.region2(mirror_p, mirror_t)["h"] - M.region1(mirror_p, mirror_t)["h"])
+            error = abs(float(hm)-float(y))/(eps*max(abs(float(y)),1.0))
+            k = 16
+            while k < 4*error: k *= 2
+            rows.append(f"vaporization_enthalpy\t{t:.17g}\t-\t-\t{mp.nstr(y,17)}\t{abs(float(y)):.17g}\t{k}\t-\t-\tdown\tlatent")
         for name, x, err in ((NAMES[0], 250, "OutOfRange:t"), (NAMES[1], 30, "OutOfRange:p"), (NAMES[2], 650, "OutOfRange:t")):
             rows.append(f"{name}\t{x}\t-\t{err}\t-\t-\t-\t-\t-\t-\t-")
         head = f"# generator: tools/oracle/gen_saturation_slope.py 1.0; date {args.date}; python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}\n# routes O analytic and S mpmath.diff at 100 digits; mirror provides k; bound |y-o| <= k eps scale; eps {eps}\n"
