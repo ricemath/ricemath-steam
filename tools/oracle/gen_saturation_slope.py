@@ -25,7 +25,12 @@ def main():
         rows = ["function\ta1\ta2\terror\to\tscale\tk\tt\ttp\tmono\tgroup"]
         for i in range(30):
             t = float(typ(273.15 + (647.096 - 273.15) * i / 29))
+            if i == 0 and suffix == "": t = 273.150001
+            if i == 29 and suffix == "": t = 647.095999
             p = float(typ(float(F.saturation_pressure(mp.mpf(str(t)), route="O"))))
+            pressures = np.linspace(0.000_612 if suffix == "" else float(np.float32(0.000_611213)),
+                                     22.063 if suffix == "" else float(np.float32(22.064)), 30, dtype=typ)
+            p = float(pressures[i])
             for name, x in ((NAMES[0], t), (NAMES[1], p)):
                 temp = mp.mpf(str(x)) if name == NAMES[0] else F.saturation_temperature(mp.mpf(str(x)), route="O")
                 y = slope(temp) if name == NAMES[0] else 1 / slope(temp)

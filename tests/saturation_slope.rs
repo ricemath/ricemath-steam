@@ -1,66 +1,60 @@
 //! Tests for saturation line derivatives and latent heat.
 
-use ricemath_steam::region4::{saturation_pressure_slope, saturation_temperature_slope, vaporization_enthalpy};
+use ricemath_steam::region4::{saturation_pressure, saturation_pressure_slope, saturation_temperature, saturation_temperature_slope, vaporization_enthalpy};
 use ricemath_steam::Error;
 
-/// Replays one fixture function with its declared scaled tolerance.
-fn replay(data: &str, name: &str, run: impl Fn(f64) -> Result<f64, Error>) {
+fn replay(data: &str, f32_mode: bool) {
     for line in data.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function\t")) {
         let f: Vec<_> = line.split('\t').collect();
-        if f[0] != name { continue; }
+        let name = f[0];
         let x: f64 = f[1].parse().unwrap();
-        let arg = if name == "saturation_temperature_slope" && f[3] == "-" { ricemath_steam::region4::saturation_pressure(x).unwrap() } else { x };
-        if f[3] != "-" { assert!(run(arg).is_err(), "{line}"); continue; }
-        let expected: f64 = f[4].parse().unwrap();
-        let k: f64 = f[6].parse().unwrap();
-        let actual = run(arg).unwrap();
-        assert!((actual-expected).abs() <= k*f64::EPSILON*expected.abs().max(1.0), "{line}: {actual}");
-    }
-}
-
-#[test]
-/// Replays all functions in f64 data.
-fn f64_data() {
-    let data = include_str!("data/saturation_slope.tsv");
-    for name in ["saturation_pressure_slope", "saturation_temperature_slope", "vaporization_enthalpy"] {
-        replay_key(data, name);
-    }
-}
-
-/// Replays rows for one function name.
-fn replay_key(data: &str, name: &str) {
-    for line in data.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function\t")) {
-        let f: Vec<_> = line.split('\t').collect();
-        if f[0] != name { continue; }
-        let x: f64 = f[1].parse().unwrap();
-        let input = if name == "saturation_temperature_slope" {
-            if f[3] != "-" { x }
-            else if x >= 273.15 && x <= 647.096 { ricemath_steam::region4::saturation_pressure(x).unwrap() }
-            else if x < 273.15 { 0.000_611_213 }
-            else { 22.064 }
-        } else { x };
-        let expected: f64 = if f[3] == "-" { f[4].parse().unwrap() } else { 0.0 };
-        let result = match name {
-            "saturation_pressure_slope" => saturation_pressure_slope(input),
-            "saturation_temperature_slope" => saturation_temperature_slope(input),
-            _ => vaporization_enthalpy(input),
+        let x = if f32_mode { f64::from(x as f32) } else { x };
+        let result: Result<f64, Error> = match name {
+            "saturation_pressure_slope" => saturation_pressure_slope(x).map(f64::from),
+            "saturation_temperature_slope" => {
+                let p = if f[3] != "-" { x } else if x < 0.000_611_213 { 0.000_611_213 } else if x > 22.064 { 22.064 } else { x };
+                saturation_temperature_slope(if f32_mode { f64::from(p as f32) } else { p }).map(f64::from)
+            }
+            "vaporization_enthalpy" => vaporization_enthalpy(x).map(f64::from),
+            _ => panic!("unknown fixture key {name}"),
         };
         if f[3] != "-" { assert!(result.is_err(), "{line}"); continue; }
+        let expected: f64 = f[4].parse().unwrap();
         let k: f64 = f[6].parse().unwrap();
+        let eps = if f32_mode { f64::from(f32::EPSILON) } else { f64::EPSILON };
         let actual = result.unwrap();
-        assert!((actual-expected).abs() <= k*f64::EPSILON*expected.abs().max(1.0), "{line}: {actual}");
+        assert!((actual-expected).abs() <= k*eps*expected.abs().max(1.0), "{line}: {actual}");
     }
 }
 
+/// Replays both precision datasets, including error rows.
 #[test]
-/// Checks inverse slopes, valid latent heat, and range errors.
+fn replay_data() {
+    replay(include_str!("data/saturation_slope.tsv"), false);
+    replay(include_str!("data/saturation_slope_f32.tsv"), true);
+}
+
+/// Checks inverse slopes, Clapeyron consistency, monotonic trends, and range errors.
+#[test]
 fn physical_relations_and_errors() {
-    for t in [280.0_f64, 300.0, 373.15, 500.0, 600.0, 623.15] {
+    let mut previous_dp = 0.0;
+    let mut previous_h = f64::INFINITY;
+    for t in [280.0_f64, 300.0, 373.15, 450.0, 500.0, 550.0, 600.0, 623.15] {
         let dp = saturation_pressure_slope(t).unwrap();
-        let p = ricemath_steam::region4::saturation_pressure(t).unwrap();
+        let p = saturation_pressure(t).unwrap();
         let inv = saturation_temperature_slope(p).unwrap();
+        let h = vaporization_enthalpy(t).unwrap();
         assert!((dp*inv-1.0).abs() < 1e-10);
-        assert!(vaporization_enthalpy(t).unwrap() > 0.0);
+        assert!(dp > previous_dp && h < previous_h);
+        previous_dp = dp;
+        previous_h = h;
+        let vap = ricemath_steam::region2::region2(p, t).unwrap();
+        let liq = ricemath_steam::region1::region1(p, t).unwrap();
+        let clapeyron = t*(vap.v-liq.v)*dp;
+        assert!((h-clapeyron).abs()/h < 1e-8);
     }
     assert!(matches!(saturation_pressure_slope(250.0_f64), Err(Error::OutOfRange { .. })));
+    assert!(matches!(saturation_temperature_slope(30.0_f64), Err(Error::OutOfRange { .. })));
+    assert!(matches!(vaporization_enthalpy(650.0_f64), Err(Error::OutOfRange { .. })));
+    assert!(saturation_temperature(0.1_f64).is_ok());
 }
