@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REQUIRED = ("Usage", "Examples", "See also")
+REQUIRED: tuple[str, ...] = ("Usage", "Examples", "See also")
 PUB_FN = re.compile(
     r'^[ \t]*pub\s+(?:(?:const|async|unsafe|extern(?:\s+"[^"]*")?)\s+)*fn\s+(\w+)',
     re.MULTILINE,
