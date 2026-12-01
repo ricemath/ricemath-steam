@@ -68,6 +68,78 @@ pub(crate) fn pressure(t: f64) -> f64 {
     x2 * x2
 }
 
+/// The saturation pressure slope (`MPa/K`) at temperature `t` (K).
+///
+/// Range: `273.15 <= t <= 647.096` K.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] or [`Error::OutOfRange`] for invalid `t`, or
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region4::saturation_pressure_slope;
+/// assert!(saturation_pressure_slope(373.15_f64).unwrap() > 0.0);
+/// ```
+pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
+    let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
+    let [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10] = N;
+    let th = t + n9 / (t - n10);
+    let thp = 1.0 - n9 / ((t - n10) * (t - n10));
+    let a = (th + n1) * th + n2;
+    let b = (n3 * th + n4) * th + n5;
+    let c = (n6 * th + n7) * th + n8;
+    let ap = (2.0 * th + n1) * thp;
+    let bp = (2.0 * n3 * th + n4) * thp;
+    let cp = (2.0 * n6 * th + n7) * thp;
+    let beta = libm::sqrt(libm::sqrt(pressure(t)));
+    let betap = -(ap * beta * beta + bp * beta + cp) / (2.0 * a * beta + b);
+    value(4.0 * beta * beta * beta * betap)
+}
+
+/// The saturation temperature slope (`K/MPa`) at pressure `p` (`MPa`).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`], [`Error::OutOfRange`], or [`Error::NoValue`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region4::saturation_temperature_slope;
+/// assert!(saturation_temperature_slope(0.1_f64).unwrap() > 0.0);
+/// ```
+pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
+    let p = check("p", p, 0.000_611_213, 22.064, false,
+        "0.000611213 MPa <= p <= 22.064 MPa")?;
+    let t = saturation_temperature(p)?;
+    value(1.0 / saturation_pressure_slope(t)?)
+}
+
+/// The enthalpy of vaporization (`kJ/kg`) at temperature `t` (K).
+///
+/// Range: `273.15 <= t <= 623.15` K.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`], [`Error::OutOfRange`], or [`Error::NoValue`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region4::vaporization_enthalpy;
+/// assert!(vaporization_enthalpy(373.15_f64).unwrap() > 2000.0);
+/// ```
+pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
+    let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
+    let p = pressure(t);
+    let vapor = crate::region2::eval::<T>(p, t)?;
+    let liquid = crate::region1::eval::<T>(p, t)?;
+    value(vapor.h.to_f64() - liquid.h.to_f64())
+}
+
 /// The saturation temperature (K) of water at the pressure `p` (`MPa`).
 ///
 /// Range: `0.000611213 <= p <= 22.064` `MPa` (from the pressure at 273.15 K to the critical
