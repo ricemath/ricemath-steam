@@ -1,0 +1,27 @@
+name: state_ph
+module: select
+status: implemented
+row: STEAM-STATE-PH-PS-ROOT-SOLVE
+functions: [state_ph, state_ps]
+signatures: |
+  pub fn state_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error>
+  pub fn state_ps<T: Float>(p: T, s: T) -> Result<State<T>, Error>
+summary: State from pressure and enthalpy or entropy in regions 1 and 2.
+fixture: ../data/state_ph.tsv state_ph
+formula: Bisection on the forward IF97 equations to adjacent f64 temperatures, returning the lower end.
+range_note: 0 < p <= 100 MPa; finite h or s; 273.15 <= t <= 1073.15 K; excludes two-phase and region 3.
+citations:
+  - source: IAPWS R7-97(2012), equations recalled in the region modules and independent oracle.
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: Independent mpmath root at 60 digits at rounded inputs; both tables replay within k eps scale, including errors.
+    test: tests/state_ph.rs
+  - route: T
+    what: No printed inverse values; release_round_trips recovers temperatures at release verification states from values.tsv.
+    test: tests/state_ph.rs
+  - route: P
+    what: Temperature rises with enthalpy and entropy within each generated group; endpoint checks.
+    test: tests/state_ph.rs
+types: [f32, f64]
