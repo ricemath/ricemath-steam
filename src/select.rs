@@ -237,7 +237,7 @@ pub fn state_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
     inverse_state(p, h, "h")
 }
 
-/// State from pressure (`MPa`) and entropy (kJ/(kg K)), in regions 1 and 2.
+/// State from pressure (`MPa`) and entropy (kJ/(kg K)); same range and method as [`state_ph`].
 ///
 /// # Errors
 ///
