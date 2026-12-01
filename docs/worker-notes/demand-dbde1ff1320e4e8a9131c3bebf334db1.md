@@ -6,3 +6,4 @@ Preserve protected files and record progress and any limitations here.
 Added replay, release round-trip and boundary tests before implementation; generating independent O/S data and checking the expected initial test failure.
 Initial focused test failed for the missing region3_pt API as required. Implemented bounded bracketing/bisection and spec; oracle generation is running.
 Library clippy and the new generator ruff checks pass. The f64 oracle table is generated; waiting for the f32 table before full replay.
+All four focused region3_pt tests pass in 0.14 seconds, including both oracle tables, release round trips, monotonicity and boundary checks. Regenerating with the lint-clean final generator before the full gate.
