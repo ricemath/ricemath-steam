@@ -270,7 +270,10 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
             let file = target.split('#').next().unwrap();
             assert!(!file.contains("://"), "external link: {target}");
             let resolved = page.parent().unwrap().join(file).canonicalize().unwrap();
-            assert!(resolved.starts_with(root), "link outside repository: {target}");
+            assert!(
+                resolved.starts_with(root),
+                "link outside repository: {target}"
+            );
         }
         if page.file_name().unwrap() != "index.md" && page != root.join("README.md") {
             let name = page.file_name().unwrap().to_str().unwrap();
@@ -279,6 +282,25 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
     }
     for link in readme.split("](docs/guide/").skip(1) {
         let name = link.split_once(')').unwrap().0;
-        assert!(index.contains(&format!("]({name})")), "README task omitted: {name}");
+        assert!(
+            index.contains(&format!("]({name})")),
+            "README task omitted: {name}"
+        );
     }
+}
+
+// Given a water state, when transport and surface functions run, then each result is positive.
+#[test]
+fn water_viscosity_conductivity_surface_tension_block_1() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, state_pt, surface_tension};
+    use ricemath_steam::{thermal_conductivity_background, viscosity};
+    use std::io::{self, Write};
+    let water = state_pt(3.0_f64, 300.0)?; // MPa, K
+    let mu = viscosity(water.rho, water.t)?; // Pa s
+    let lambda = thermal_conductivity_background(water.rho, water.t)?; // W/(m K)
+    let sigma = surface_tension(water.t)?; // N/m, water against its vapor
+    assert!(mu > 0.0 && lambda > 0.0 && sigma > 0.0);
+    writeln!(io::stdout(), "mu = {mu} Pa s; lambda = {lambda} W/(m K)").unwrap();
+    writeln!(io::stdout(), "sigma = {sigma} N/m").unwrap();
+    Ok::<(), Error>(())
 }
