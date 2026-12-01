@@ -64,14 +64,7 @@ pub enum Region {
 /// `MPa` is out of range. The comparison uses the `f64` value of each argument.
 fn checked_pt<T: Float>(p: T, t: T) -> Result<(f64, f64), Error> {
     let p = check("p", p, 0.0, 100.0, false, "p <= 100 MPa")?;
-    let t = check(
-        "t",
-        t,
-        273.15,
-        2273.15,
-        false,
-        "273.15 K <= t <= 2273.15 K",
-    )?;
+    let t = check("t", t, 273.15, 2273.15, false, "273.15 K <= t <= 2273.15 K")?;
     if t > 1073.15 && p > 50.0 {
         return Err(Error::OutOfRange {
             name: "p",

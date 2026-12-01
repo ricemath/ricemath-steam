@@ -101,17 +101,26 @@ fn same_bits(a: State<f64>, b: State<f64>) {
 #[test]
 fn state_pt_matches_the_region_function() {
     let liquid = (3.0, 300.0);
-    same_bits(state_pt(liquid.0, liquid.1).unwrap(), region1(liquid.0, liquid.1).unwrap());
+    same_bits(
+        state_pt(liquid.0, liquid.1).unwrap(),
+        region1(liquid.0, liquid.1).unwrap(),
+    );
     let vapor = (0.1, 500.0);
-    same_bits(state_pt(vapor.0, vapor.1).unwrap(), region2(vapor.0, vapor.1).unwrap());
+    same_bits(
+        state_pt(vapor.0, vapor.1).unwrap(),
+        region2(vapor.0, vapor.1).unwrap(),
+    );
     let hot = (0.5, 1500.0);
-    same_bits(state_pt(hot.0, hot.1).unwrap(), region5(hot.0, hot.1).unwrap());
+    same_bits(
+        state_pt(hot.0, hot.1).unwrap(),
+        region5(hot.0, hot.1).unwrap(),
+    );
 }
 
 /// Given temperatures on the saturation line, when both saturated states are built, then `p` and `t` agree and the vapor enthalpy is larger.
 #[test]
 fn saturated_liquid_and_vapor_share_pressure() {
-    for t in [300.0, 450.0, 600.0] {
+    for t in [300.0_f64, 450.0, 600.0] {
         let liquid = saturated_liquid(t).unwrap();
         let vapor = saturated_vapor(t).unwrap();
         assert_eq!(liquid.p.to_bits(), vapor.p.to_bits(), "{t}");
