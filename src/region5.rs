@@ -1,8 +1,6 @@
 //! Region 5 of IAPWS-IF97: steam at high temperature (1073.15 K to 2273.15 K).
 //!
-//! Status: planned. Row `REGION-5-HIGH-TEMPERATURE` writes this module and its test file
-//! `tests/region5.rs`, and sets `status: implemented` in `spec/region5.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented. Spec: `spec/region5.yaml`; tests: `tests/region5.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).
@@ -57,3 +55,81 @@
 //! (2, 9, -0.411_632_754_534_71e-5),
 //! (3, 7, 0.379_194_548_229_55e-7),
 //! ```
+
+use crate::error::{Error, check};
+use crate::float::Float;
+use crate::series::{Term, series, sums};
+use crate::state::{State, from_gibbs};
+
+/// Ideal-gas terms `(0, J, n)` of the 2007 region 5 equation, in release order.
+const IDEAL: [Term; 6] = [
+    (0, 0, -0.131_799_836_742_01e2),
+    (0, 1, 0.685_408_416_344_34e1),
+    (0, -3, -0.248_051_489_334_66e-1),
+    (0, -2, 0.369_015_349_803_33),
+    (0, -1, -0.311_613_182_139_25e1),
+    (0, 2, -0.329_616_265_389_17),
+];
+
+/// Residual terms `(I, J, n)` of the 2007 region 5 equation, sorted by `I`.
+const RESIDUAL: [Term; 6] = [
+    (1, 1, 0.157_364_048_552_59e-2),
+    (1, 2, 0.901_537_616_739_44e-3),
+    (1, 3, -0.502_700_776_776_48e-2),
+    (2, 3, 0.224_400_374_094_85e-5),
+    (2, 9, -0.411_632_754_534_71e-5),
+    (3, 7, 0.379_194_548_229_55e-7),
+];
+
+/// The state of steam in region 5 of IAPWS-IF97 at pressure `p` (`MPa`) and
+/// temperature `t` (K), using the 2007 Gibbs equation and its analytic derivatives.
+///
+/// Range: `0 < p <= 50` `MPa` and `1073.15 <= t <= 2273.15` K, including
+/// the bounds rounded to the input type. Calculations use `f64`; each field is
+/// rounded to `T` at the end. See [`State`] for the output units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when an argument is NaN, infinite or not greater than
+/// zero; [`Error::OutOfRange`] when it is outside the range. Inputs are checked
+/// in signature order (`p`, then `t`). [`Error::NoValue`] when a result is not
+/// finite in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region5::region5;
+/// let s = region5(0.5_f64, 1500.0).unwrap();
+/// // Energy balance in kJ/kg, with an absolute error below 1e-9.
+/// assert!((s.h - s.u - 1000.0 * s.p * s.v).abs() < 1e-9);
+/// assert!(s.cp > s.cv && s.cv > 0.0);
+/// ```
+pub fn region5<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
+    let p = check("p", p, 0.0, 50.0, false, "p <= 50 MPa")?;
+    let t = check(
+        "t",
+        t,
+        1073.15,
+        2273.15,
+        false,
+        "1073.15 K <= t <= 2273.15 K",
+    )?;
+    eval(p, t)
+}
+
+/// The region 5 state from Gibbs derivatives, without input checks (for selection).
+pub(crate) fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>, Error> {
+    let pi = p / 1.0;
+    let tau = 1000.0 / t;
+    let d = series(&RESIDUAL, pi, tau);
+    let (i0, i1, i2) = sums(&IDEAL, tau);
+    let g = (
+        libm::log(pi) + i0 + d.f,
+        1.0 / pi + d.fx,
+        d.fxx - 1.0 / (pi * pi),
+        i1 + d.fy,
+        i2 + d.fyy,
+        d.fxy,
+    );
+    from_gibbs(p, t, pi, tau, g)
+}
