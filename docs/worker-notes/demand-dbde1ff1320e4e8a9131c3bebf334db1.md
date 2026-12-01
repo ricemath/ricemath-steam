@@ -4,3 +4,4 @@ Reduce added code to the row budget, preserve generated data, and run focused te
 Focused Rust tests pass; identified that the reported 767 lines include 414 explicitly exempt generated data lines. Reusing the fixture generator loader and fixing callable typing, precision scope and tuple/dictionary lint findings.
 Pyright, Ruff, Vulture and Refurb all pass for the revised generator. The full gate is passing its test stages; oracle regeneration is running to verify byte-for-byte data stability.
 Full gate finished with GATE GREEN, including no_std and microcontroller checks. Post-check tools are clean; waiting for independent oracle regeneration before checking data hashes and protected paths.
+Confirmed protected paths equal the authorized base and git diff --check passes. Budget is 361 added lines including notes, with only the task-exempt TSV data excluded; regeneration continues without errors.
