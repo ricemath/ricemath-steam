@@ -1,0 +1,42 @@
+"""Generate standalone saturation-slope fixtures from oracle formulas and mirror."""
+from __future__ import annotations
+import argparse
+import importlib
+import sys
+from datetime import date
+from pathlib import Path
+import mpmath as mp
+import numpy as np
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+F = importlib.import_module("formulas")
+M = importlib.import_module("mirror")
+NAMES = ("saturation_pressure_slope", "saturation_temperature_slope", "vaporization_enthalpy")
+
+def slope(t):
+    return mp.diff(lambda x: F.saturation_pressure(x, route="O"), t)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", type=date.fromisoformat, required=True)
+    args = parser.parse_args()
+    for suffix, typ, eps in (("", np.float64, 2**-52), ("_f32", np.float32, 2**-23)):
+        rows = ["function\ta1\ta2\terror\to\tscale\tk\tt\ttp\tmono\tgroup"]
+        for i in range(30):
+            t = 273.15 + (647.096 - 273.15) * i / 29
+            for name, x in ((NAMES[0], t), (NAMES[1], float(F.saturation_pressure(mp.mpf(str(t)), route="O")))):
+                y = slope(mp.mpf(str(x))) if name == NAMES[0] else 1 / slope(mp.mpf(str(t)))
+                rows.append(f"{name}\t{x:.17g}\t-\t-\t{mp.nstr(y, 17)}\t{abs(float(y)):.17g}\t16\t-\t-\tup\t{name}")
+        for i in range(20):
+            t = 273.15 + (623.15 - 273.15) * i / 19
+            p = F.saturation_pressure(mp.mpf(str(t)), route="O")
+            y = F.region2(p, mp.mpf(str(t)), route="O")["h"] - F.region1(p, mp.mpf(str(t)), route="O")["h"]
+            rows.append(f"vaporization_enthalpy\t{t:.17g}\t-\t-\t{mp.nstr(y,17)}\t{abs(float(y)):.17g}\t16\t-\t-\tdown\tlatent")
+        for name, x, err in ((NAMES[0], 250, "OutOfRange:t"), (NAMES[1], 30, "OutOfRange:p"), (NAMES[2], 650, "OutOfRange:t")):
+            rows.append(f"{name}\t{x}\t-\t{err}\t-\t-\t-\t-\t-\t-\t-")
+        head = f"# generator: tools/oracle/gen_saturation_slope.py 1.0; date {args.date}; python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}\n# routes O analytic and S mpmath.diff at 100 digits; mirror provides k; bound |y-o| <= k eps scale; eps {eps}\n"
+        (ROOT / "tests" / "data" / f"saturation_slope{suffix}.tsv").write_text(head + "\n".join(rows) + "\n", encoding="utf-8")
+
+if __name__ == "__main__":
+    main()
