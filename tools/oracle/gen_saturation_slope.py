@@ -24,12 +24,13 @@ def main():
     for suffix, typ, eps in (("", np.float64, 2**-52), ("_f32", np.float32, 2**-23)):
         rows = ["function\ta1\ta2\terror\to\tscale\tk\tt\ttp\tmono\tgroup"]
         for i in range(30):
-            t = 273.15 + (647.096 - 273.15) * i / 29
-            for name, x in ((NAMES[0], t), (NAMES[1], float(F.saturation_pressure(mp.mpf(str(t)), route="O")))):
+            t = float(typ(273.15 + (647.096 - 273.15) * i / 29))
+            p = float(typ(float(F.saturation_pressure(mp.mpf(str(t)), route="O"))))
+            for name, x in ((NAMES[0], t), (NAMES[1], p)):
                 y = slope(mp.mpf(str(x))) if name == NAMES[0] else 1 / slope(mp.mpf(str(t)))
                 rows.append(f"{name}\t{x:.17g}\t-\t-\t{mp.nstr(y, 17)}\t{abs(float(y)):.17g}\t16\t-\t-\tup\t{name}")
         for i in range(20):
-            t = 273.15 + (623.15 - 273.15) * i / 19
+            t = float(typ(273.15 + (623.15 - 273.15) * i / 19))
             p = F.saturation_pressure(mp.mpf(str(t)), route="O")
             y = F.region2(p, mp.mpf(str(t)), route="O")["h"] - F.region1(p, mp.mpf(str(t)), route="O")["h"]
             rows.append(f"vaporization_enthalpy\t{t:.17g}\t-\t-\t{mp.nstr(y,17)}\t{abs(float(y)):.17g}\t16\t-\t-\tdown\tlatent")
