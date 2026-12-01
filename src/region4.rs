@@ -58,7 +58,7 @@ pub fn saturation_pressure<T: Float>(t: T) -> Result<T, Error> {
 
 /// The saturation pressure (`MPa`) at `t` (K) without the input check (crate-internal).
 pub(crate) fn pressure(t: f64) -> f64 {
-    let [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10] = N;
+    let [n1, n2, n3, n4, n5, n6, n7, _, n9, n10] = N;
     let th = t + n9 / (t - n10);
     let a = (th + n1) * th + n2;
     let b = (n3 * th + n4) * th + n5;
