@@ -10,3 +10,4 @@ All four focused region3_pt tests pass in 0.14 seconds, including both oracle ta
 Review confirmed 175 property rows, 22 error rows and 28 monotonic steps per type; strengthened replay to require these exact counts. Protected paths will be compared with base 9415e0d.
 Final oracle regeneration is still running at 60 digits; focused tests and protected-file comparisons passed. Full gate follows generation.
 Final generator completed successfully; running the full project gate.
+Final generator succeeded; full tools/gate.sh passed with GATE GREEN, including std/no_std Rust tests, lint, docs, fixture integrity and validation report. Protected files match base; implementation and validation complete.
