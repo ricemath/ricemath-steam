@@ -1,8 +1,7 @@
 //! Region 3 of IAPWS-IF97: water near the critical point, by density and temperature.
 //!
-//! Status: planned. Row `REGION-3-DENSITY-TEMPERATURE` writes this module and its test file
-//! `tests/region3.rs`, and sets `status: implemented` in `spec/region3.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented. Spec: `spec/region3.yaml`; tests: `tests/region3.rs`.
+//! Design points G2 and G4 of `PLAN.md`. Row `REGION-3-DENSITY-TEMPERATURE`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).
@@ -84,3 +83,128 @@
 //!
 //! The coefficients were typed by the seed author from memory; the generator checks them against
 //! the verification values of the release (route T of the fixtures).
+//!
+//! `region3` checks its arguments and calls [`eval`]. [`eval`] has no checks (design point G5).
+
+use crate::error::{Error, check, value};
+use crate::float::Float;
+use crate::series::{Term, series};
+use crate::state::{State, R};
+
+/// Leading coefficient `n1` of `ln(delta)` in the region 3 Helmholtz function.
+const N1: f64 = 0.106_580_700_285_13e1;
+
+/// The terms `(I, J, n)` of the region 3 Helmholtz function, sorted by `I` (39 terms).
+const TABLE: [Term; 39] = [
+    (0, 0, -0.157_328_452_902_39e2),
+    (0, 1, 0.209_443_969_743_07e2),
+    (0, 2, -0.768_677_078_787_16e1),
+    (0, 7, 0.261_859_477_879_54e1),
+    (0, 10, -0.280_807_811_486_20e1),
+    (0, 12, 0.120_533_696_965_17e1),
+    (0, 23, -0.845_668_128_125_02e-2),
+    (1, 2, -0.126_543_154_777_14e1),
+    (1, 6, -0.115_244_078_066_81e1),
+    (1, 15, 0.885_210_439_843_18),
+    (1, 17, -0.642_077_651_816_07),
+    (2, 0, 0.384_934_601_866_71),
+    (2, 2, -0.852_147_088_242_06),
+    (2, 6, 0.489_722_815_418_77e1),
+    (2, 7, -0.305_026_172_569_65e1),
+    (2, 22, 0.394_205_368_791_54e-1),
+    (2, 26, 0.125_584_084_243_08),
+    (3, 0, -0.279_993_296_987_10),
+    (3, 2, 0.138_997_995_694_60e1),
+    (3, 4, -0.201_899_150_235_70e1),
+    (3, 16, -0.821_476_371_739_63e-2),
+    (3, 26, -0.475_960_357_349_23),
+    (4, 0, 0.439_840_744_735_00e-1),
+    (4, 2, -0.444_764_354_287_39),
+    (4, 4, 0.905_720_707_197_33),
+    (4, 26, 0.705_224_500_879_67),
+    (5, 1, 0.107_705_126_263_32),
+    (5, 3, -0.329_136_232_589_54),
+    (5, 26, -0.508_710_620_411_58),
+    (6, 0, -0.221_754_008_730_96e-1),
+    (6, 2, 0.942_607_516_650_92e-1),
+    (6, 26, 0.164_362_784_479_61),
+    (7, 2, -0.135_033_722_413_48e-1),
+    (8, 26, -0.148_343_453_524_72e-1),
+    (9, 2, 0.579_229_536_280_84e-3),
+    (9, 26, 0.323_089_047_037_11e-2),
+    (10, 0, 0.809_648_029_962_15e-4),
+    (10, 1, -0.165_576_797_950_37e-3),
+    (11, 26, -0.449_238_990_618_15e-4),
+];
+
+/// The state of water in region 3 of IAPWS-IF97 at density `rho` (kg/m^3) and temperature `t`
+/// (K), from the Helmholtz function `phi = n1 ln(delta) + sum n delta^I tau^J` with
+/// `delta = rho / 322` and `tau = 647.096 / t`.
+///
+/// The pressure `p` (`MPa`) is the pressure the equation gives. `rho` and `t` in the result are
+/// the arguments. Range: `rho > 0` and `623.15 <= t <= 863.15` K, with the bounds rounded to
+/// the type. The boundaries of region 3 (B23 and 100 `MPa`) and the two-phase states below the
+/// critical temperature are not checked. The calculation is in `f64`; each field is rounded to
+/// `T` at the end. See [`State`] for the units of the other properties.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `rho`, then `t`, is NaN, infinite or not greater than 0;
+/// [`Error::OutOfRange`] when `t` is outside `623.15` K to `863.15` K; [`Error::NoValue`] when
+/// a result, for example the speed of sound, is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// let s = ricemath_steam::region3::region3(500.0_f64, 650.0).unwrap();
+/// assert!((s.p - 25.583_701_8).abs() < 1e-6); // `MPa`
+/// ```
+pub fn region3<T: Float>(rho: T, t: T) -> Result<State<T>, Error> {
+    let rho = check("rho", rho, 0.0, f64::INFINITY, false, "rho > 0 kg/m^3")?;
+    let t = check(
+        "t",
+        t,
+        623.15,
+        863.15,
+        false,
+        "623.15 K <= t <= 863.15 K",
+    )?;
+    eval(rho, t)
+}
+
+/// The region 3 state at `(rho, t)` in kg/m^3 and K, without the input checks.
+pub(crate) fn eval<T: Float>(rho: f64, t: f64) -> Result<State<T>, Error> {
+    let delta = rho / 322.0;
+    let tau = 647.096 / t;
+    let d = series(&TABLE, delta, tau);
+    let f = N1 * libm::log(delta) + d.f;
+    let fd = N1 / delta + d.fx;
+    let fdd = d.fxx - N1 / (delta * delta);
+    let ft = d.fy;
+    let ftt = d.fyy;
+    let fdt = d.fxy;
+    let rt = R * t;
+    let tt = tau * tau;
+    let b = delta * fd - delta * tau * fdt;
+    let c = 2.0 * delta * fd + delta * delta * fdd;
+    let p = rho * rt * (delta * fd) / 1000.0;
+    let v = 1.0 / rho;
+    let u = rt * (tau * ft);
+    let h = rt * (tau * ft + delta * fd);
+    let s = R * (tau * ft - f);
+    let cp = R * (b * b / c - tt * ftt);
+    let cv = -(R * (tt * ftt));
+    let w = libm::sqrt(1000.0 * rt * (c - b * b / (tt * ftt)));
+    Ok(State {
+        p: value(p)?,
+        t: value(t)?,
+        rho: value(rho)?,
+        v: value(v)?,
+        u: value(u)?,
+        h: value(h)?,
+        s: value(s)?,
+        cp: value(cp)?,
+        cv: value(cv)?,
+        w: value(w)?,
+    })
+}
