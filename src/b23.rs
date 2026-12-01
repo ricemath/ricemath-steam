@@ -1,7 +1,6 @@
 //! The boundary between regions 2 and 3 of IAPWS-IF97 (the B23 equation).
 //!
-//! Status: planned. Row `B23-BOUNDARY` writes this module and its test file `tests/b23.rs`, and
-//! sets `status: implemented` in `spec/b23.yaml`. Nothing else is in this file yet.
+//! Row `B23-BOUNDARY`; validation routes and citations are in `spec/b23.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).
@@ -31,3 +30,73 @@
 //! Write the pressure as `pub(crate) fn pressure(t: f64) -> f64` (no checks) and let `b23_pressure`
 //! check `t` and call it (the row of `src/select.rs` calls `pressure`). The two equations are
 //! inverses only to the rounding of the coefficients (about 1e-10).
+
+use crate::error::{Error, check, value};
+use crate::float::Float;
+
+const N: [f64; 5] = [
+    0.348_051_856_289_69e3,
+    -0.116_718_598_799_75e1,
+    0.101_929_700_393_26e-2,
+    0.572_544_598_627_46e3,
+    0.139_188_397_788_70e2,
+];
+
+/// B23 pressure in `MPa` at temperature `t` in K, for 623.15 <= t <= 863.15.
+///
+/// Evaluates the quadratic `(n3 * t + n2) * t + n1` in `f64`, then rounds to `T`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `t` for nonfinite or nonpositive input,
+/// [`Error::OutOfRange`] with name `t` outside the temperature range, or
+/// [`Error::NoValue`] if the rounded result is not finite.
+///
+/// # Examples
+///
+/// At 700 K the pressure lies between 30 and 31 `MPa`.
+/// ```
+/// let p = ricemath_steam::b23::b23_pressure(700.0_f64)?;
+/// assert!(p > 30.0 && p < 31.0);
+/// # Ok::<(), ricemath_steam::Error>(())
+/// ```
+pub fn b23_pressure<T: Float>(t: T) -> Result<T, Error> {
+    let t = check("t", t, 623.15, 863.15, false, "623.15 <= t <= 863.15 K")?;
+    value(pressure(t))
+}
+
+/// Evaluates the B23 pressure quadratic in `MPa` without checking `t` (K).
+pub(crate) fn pressure(t: f64) -> f64 {
+    (N[2] * t + N[1]) * t + N[0]
+}
+
+/// B23 temperature in K at pressure `p` in `MPa`, for 16.5291643 <= p <= 100.
+///
+/// Evaluates `n4 + sqrt((p - n5) / n3)` in `f64` using [`libm::sqrt`], then
+/// rounds to `T`. The rounded coefficients limit agreement with the pressure inverse.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `p` for nonfinite or nonpositive input,
+/// [`Error::OutOfRange`] with name `p` outside the pressure range, or
+/// [`Error::NoValue`] if the rounded result is not finite.
+///
+/// # Examples
+///
+/// At 30 `MPa` the temperature lies between 690 and 700 K.
+/// ```
+/// let t = ricemath_steam::b23::b23_temperature(30.0_f64)?;
+/// assert!(t > 690.0 && t < 700.0);
+/// # Ok::<(), ricemath_steam::Error>(())
+/// ```
+pub fn b23_temperature<T: Float>(p: T) -> Result<T, Error> {
+    let p = check(
+        "p",
+        p,
+        16.529_164_3,
+        100.0,
+        false,
+        "16.5291643 <= p <= 100 MPa",
+    )?;
+    value(N[3] + libm::sqrt((p - N[4]) / N[2]))
+}
