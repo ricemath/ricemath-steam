@@ -1,3 +1,4 @@
 Review the existing region 3 pressure-temperature work and the reported post-check findings.
 Fix generator typing and lint issues using the existing oracle helpers.
 Reduce added code to the row budget, preserve generated data, and run focused tests and the project gate.
+Focused Rust tests pass; identified that the reported 767 lines include 414 explicitly exempt generated data lines. Reusing the fixture generator loader and fixing callable typing, precision scope and tuple/dictionary lint findings.
