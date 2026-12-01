@@ -33,6 +33,8 @@ def main():
             p = float(pressures[i])
             for name, x in ((NAMES[0], t), (NAMES[1], p)):
                 temp = mp.mpf(str(x)) if name == NAMES[0] else F.saturation_temperature(mp.mpf(str(x)), route="O")
+                if name == NAMES[1]:
+                    x = float(F.saturation_pressure(temp, route="O"))
                 y = slope(temp) if name == NAMES[0] else 1 / slope(temp)
                 if name == NAMES[1]: x = float(typ(x))
                 mirror_error = 0.0
