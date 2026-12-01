@@ -84,7 +84,7 @@
 //! The coefficients were typed by the seed author from memory; the generator checks them against
 //! the verification values of the release (route T of the fixtures).
 //!
-//! `region3` checks its arguments and calls [`eval`]. [`eval`] has no checks (design point G5).
+//! `region3` checks its arguments and calls `eval`. `eval` has no checks (design point G5).
 
 use crate::error::{Error, check, value};
 use crate::float::Float;
