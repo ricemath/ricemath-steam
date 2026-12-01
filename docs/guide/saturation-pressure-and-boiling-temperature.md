@@ -1,7 +1,6 @@
 # Compute saturation pressure and boiling temperature
 
-Compute water saturation pressure (MPa), boiling temperature (K) and saturated liquid or vapor states with IAPWS-IF97 region 4 and the saturated-state helpers.
-Use `saturation_pressure` for a known temperature or `saturation_temperature` for a known pressure.
+Compute water saturation pressure (MPa), boiling temperature (K) and saturated liquid or vapor states with IAPWS-IF97 region 4 and the saturated-state helpers. Use `saturation_pressure` for a known temperature or `saturation_temperature` for a known pressure.
 
 ## Compute boiling temperature and both phases
 
