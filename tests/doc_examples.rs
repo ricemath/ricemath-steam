@@ -110,3 +110,31 @@ fn package_and_repository_metadata_meet_search_limits() {
     assert!((10..=20).contains(&phrases.len()));
     assert!(phrases.iter().all(|phrase| !phrase.is_empty()));
 }
+
+#[test]
+fn guide_sections_and_rust_blocks_match_runnable_tests() {
+    // Given the four landing pages, when read, then each has the required sections and tested code.
+    let names = [
+        "water-steam-state-from-pressure-temperature",
+        "saturation-pressure-and-boiling-temperature",
+        "water-state-from-density-temperature",
+        "if97-region-and-b23-boundary",
+    ];
+    let source = include_str!("doc_examples.rs");
+    for name in names {
+        let path = format!("{}/docs/guide/{name}.md", env!("CARGO_MANIFEST_DIR"));
+        let page = std::fs::read_to_string(path).unwrap();
+        assert!(page.lines().count() <= 70);
+        for heading in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(page.contains(heading), "{name}: {heading}");
+        }
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1);
+        let block = blocks.first().unwrap().split_once("```").unwrap().0.trim();
+        let test = format!("fn {}_block_1()", name.replace('-', "_"));
+        let body = source.split_once(&test).unwrap().1.split_once("{\n").unwrap().1;
+        let body = body.split_once("\n}").unwrap().0;
+        let body = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+        assert_eq!(block, body, "{name}");
+    }
+}
