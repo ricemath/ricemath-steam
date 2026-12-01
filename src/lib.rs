@@ -8,10 +8,8 @@
 //! enhancement (2011) and the surface tension. Every function is generic over the sealed
 //! trait [`Float`] and returns a value, a [`State`] or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`region1`](mod@region1) and [`region4`] are written. Each other
-//! function module holds the description of the functions that a row writes; functions are
-//! called by their module path, for example `ricemath_steam::region2::region2`.
+//! Functions and [`Region`] are available at the crate root as well as through their
+//! modules, for example `ricemath_steam::region2` or `ricemath_steam::region2::region2`.
 //!
 //! Units are those of IF97: pressure in `MPa`, temperature in K, density in kg/m^3, energies in
 //! kJ/kg, entropies in kJ/(kg K); viscosity in Pa s, conductivity in W/(m K), surface tension
@@ -21,7 +19,24 @@
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
 //! ```
-//! use ricemath_steam::{region1, saturation_temperature};
+//! use ricemath_steam::{
+//!     region1, region2, region3, region5, saturation_pressure, saturation_temperature,
+//!     b23_pressure, b23_temperature, surface_tension, viscosity,
+//!     thermal_conductivity_background, region_of, state_pt, saturated_liquid,
+//!     saturated_vapor, Region, State,
+//! };
+//! let _: State<f64> = region2(0.1, 500.0).unwrap();
+//! assert!(region3(500.0_f64, 650.0).is_ok());
+//! assert!(region5(0.5_f64, 1500.0).is_ok());
+//! assert!(saturation_pressure(300.0_f64).is_ok());
+//! assert!(b23_temperature(b23_pressure(650.0_f64).unwrap()).is_ok());
+//! assert!(surface_tension(300.0_f64).is_ok());
+//! assert!(viscosity(1.0_f64, 500.0).is_ok());
+//! assert!(thermal_conductivity_background(1.0_f64, 500.0).is_ok());
+//! assert_eq!(region_of(3.0_f64, 300.0).unwrap(), Region::One);
+//! assert!(state_pt(3.0_f64, 300.0).is_ok());
+//! assert!(saturated_liquid(300.0_f64).is_ok());
+//! assert!(saturated_vapor(300.0_f64).is_ok());
 //! let s = region1(3.0_f64, 300.0).unwrap(); // 3 MPa, 300 K
 //! assert!((s.h - 115.331_273).abs() < 1e-6); // kJ/kg
 //! let t = saturation_temperature(1.0_f32).unwrap(); // 1 MPa
@@ -50,10 +65,17 @@ pub use error::Error;
 pub use float::Float;
 pub use state::State;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the public property and selection API.
+pub use b23::{b23_pressure, b23_temperature};
+pub use conductivity::thermal_conductivity_background;
 pub use region1::region1;
+pub use region2::region2;
+pub use region3::region3;
 pub use region4::{saturation_pressure, saturation_temperature};
+pub use region5::region5;
+pub use select::{Region, region_of, saturated_liquid, saturated_vapor, state_pt};
+pub use surface::surface_tension;
+pub use viscosity::viscosity;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
