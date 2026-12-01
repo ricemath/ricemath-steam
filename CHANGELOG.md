@@ -1,12 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded (gate, rules, licences, lint standard v1).
-- Shared API: the sealed `Float` trait (f32, f64; computation in f64), `Error` with the input checks,
-  `State`, and the term sums of the IAPWS equations.
-- Region 1 of IAPWS-IF97 and the saturation line (`saturation_pressure`, `saturation_temperature`), with unit
-  tests and the replay of every fixture row (f64 and f32).
-- Stub modules and specs for regions 2, 3 and 5, the B23 boundary, the region selection, the surface tension,
-  the viscosity and the thermal conductivity; fixtures for all of them from an mpmath oracle with the
-  verification values of the releases; fixture and spec checks in the gate.
+- Water and steam states: `region1`, `region2`, `region3` (density and temperature), and `region5`.
+- Saturation line: `saturation_pressure` and `saturation_temperature`.
+- Region 2/3 boundary: `b23_pressure` and `b23_temperature`.
+- Region selection and states: `region_of`, `state_pt`, `saturated_liquid`, and `saturated_vapor`.
+  `state_pt` rejects region 3; saturated states stop at 623.15 K.
+- Transport and surface properties: `viscosity` (industrial form), `thermal_conductivity_background`
+  (without critical enhancement), and `surface_tension`.
+- Shared `Float`, `Error`, and `State` API for f32 and f64, with computation in f64, `no_std`, no
+  allocation, and transcendental math through `libm`.
+- Oracle fixtures (mpmath routes O/S), release verification values (route T), property tests (route P),
+  fixture integrity checks, and lint standard v1 in the gate.
+- [Validation report](docs/validation-report.json): measured route O errors for all 15 functions and
+  both float types; maxima in README.md and PLAN.md. The gate reproduces and compares the report.
+- Release metadata and an owner checklist for the first publish. Publishing remains disabled.
