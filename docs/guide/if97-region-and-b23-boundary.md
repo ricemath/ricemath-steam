@@ -15,7 +15,11 @@ assert_eq!(region, Region::One);
 let boundary_p = b23_pressure(650.0_f64)?; // K -> MPa
 let boundary_t = b23_temperature(boundary_p)?; // MPa -> K
 assert!((boundary_t - 650.0).abs() < 1e-9);
-writeln!(io::stdout(), "region = {region:?}; B23 p = {boundary_p} MPa").unwrap();
+writeln!(
+    io::stdout(),
+    "region = {region:?}; B23 p = {boundary_p} MPa"
+)
+.unwrap();
 writeln!(io::stdout(), "B23 T = {boundary_t} K").unwrap();
 Ok::<(), Error>(())
 ```

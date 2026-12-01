@@ -8,7 +8,7 @@ Density is required here; `state_pt` does not solve region 3 from pressure and t
 Run this as a function body returning `Result<(), Error>`, or see `water_state_from_density_temperature_block_1` in [the runnable tests](../../tests/doc_examples.rs).
 
 ```rust
-use ricemath_steam::{Error, Region, region3, region_of};
+use ricemath_steam::{Error, Region, region_of, region3};
 use std::io::{self, Write};
 let water = region3(500.0_f64, 650.0)?; // kg/m³, K
 assert_eq!(region_of(water.p, water.t)?, Region::Three);

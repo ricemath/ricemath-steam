@@ -148,6 +148,7 @@ fn guide_sections_and_rust_blocks_match_runnable_tests() {
             .1;
         let body = body.split_once("\n}").unwrap().0;
         let body = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+        let block = block.lines().map(str::trim).collect::<Vec<_>>().join("\n");
         assert_eq!(block, body, "{name}");
     }
 }
@@ -219,4 +220,30 @@ fn if97_region_and_b23_boundary_block_1() -> Result<(), ricemath_steam::Error> {
     .unwrap();
     writeln!(io::stdout(), "B23 T = {boundary_t} K").unwrap();
     Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_input_limits_and_region3_errors() {
+    // Given edge inputs, when the documented functions run, then limits and errors match the guides.
+    use ricemath_steam::{Error, Region, region_of, region3, saturated_vapor};
+    use ricemath_steam::{saturation_pressure, state_pt};
+    assert!(saturated_vapor(623.15_f32).is_ok());
+    assert!(saturation_pressure(647.096_f32).is_ok());
+    assert!(matches!(
+        saturated_vapor(647.096_f64),
+        Err(Error::OutOfRange { name: "t", .. })
+    ));
+    assert!(matches!(
+        region3(0.0_f64, 650.0),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
+    assert_eq!(region_of(25.0_f64, 650.0).unwrap(), Region::Three);
+    assert!(matches!(
+        state_pt(25.0_f64, 650.0),
+        Err(Error::OutOfRange { name: "p", .. })
+    ));
+    assert!(matches!(
+        region_of(100.0_f64, 1500.0),
+        Err(Error::OutOfRange { name: "p", .. })
+    ));
 }
