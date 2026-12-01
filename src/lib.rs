@@ -21,7 +21,24 @@
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
 //! ```
-//! use ricemath_steam::{region1, saturation_temperature};
+//! use ricemath_steam::{
+//!     region1, region2, region3, region5, saturation_pressure, saturation_temperature,
+//!     b23_pressure, b23_temperature, surface_tension, viscosity,
+//!     thermal_conductivity_background, region_of, state_pt, saturated_liquid,
+//!     saturated_vapor, Region, State,
+//! };
+//! let _: State<f64> = region2(0.1, 500.0).unwrap();
+//! assert!(region3(500.0_f64, 650.0).is_ok());
+//! assert!(region5(0.5_f64, 1500.0).is_ok());
+//! assert!(saturation_pressure(300.0_f64).is_ok());
+//! assert!(b23_temperature(b23_pressure(650.0_f64).unwrap()).is_ok());
+//! assert!(surface_tension(300.0_f64).is_ok());
+//! assert!(viscosity(1.0_f64, 500.0).is_ok());
+//! assert!(thermal_conductivity_background(1.0_f64, 500.0).is_ok());
+//! assert_eq!(region_of(3.0_f64, 300.0).unwrap(), Region::One);
+//! assert!(state_pt(3.0_f64, 300.0).is_ok());
+//! assert!(saturated_liquid(300.0_f64).is_ok());
+//! assert!(saturated_vapor(300.0_f64).is_ok());
 //! let s = region1(3.0_f64, 300.0).unwrap(); // 3 MPa, 300 K
 //! assert!((s.h - 115.331_273).abs() < 1e-6); // kJ/kg
 //! let t = saturation_temperature(1.0_f32).unwrap(); // 1 MPa
