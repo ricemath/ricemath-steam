@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: select
 module: select
-status: planned
+status: implemented
 row: REGION-SELECT-AND-PT-STATE
 functions: [region_of, state_pt, saturated_liquid, saturated_vapor]
 signatures: |
