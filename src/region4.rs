@@ -87,6 +87,11 @@ pub(crate) fn pressure(t: f64) -> f64 {
 ///
 /// Range: `273.15 <= t <= 647.096` K.
 ///
+/// # Usage
+///
+/// Use this for `dp/dT` along the saturation line; pass kelvin, and read `MPa/K`.
+/// Use [`saturation_pressure`] for the pressure itself.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] or [`Error::OutOfRange`] for invalid `t`, or
@@ -98,6 +103,11 @@ pub(crate) fn pressure(t: f64) -> f64 {
 /// use ricemath_steam::region4::saturation_pressure_slope;
 /// assert!(saturation_pressure_slope(373.15_f64).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`saturation_temperature_slope`] gives the reciprocal slope from pressure;
+/// [`saturation_pressure`] gives the pressure.
 pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
     let [n1, n2, n3, n4, n5, n6, n7, _, n9, n10] = N;
@@ -115,6 +125,13 @@ pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
 
 /// The saturation temperature slope (`K/MPa`) at pressure `p` (`MPa`).
 ///
+/// Range: `0.000611213 <= p <= 22.064` `MPa`.
+///
+/// # Usage
+///
+/// Use this for `dT/dp` along the saturation line; pass `MPa`, not Pa, and read `K/MPa`.
+/// Use [`saturation_temperature`] for the temperature itself.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`], [`Error::OutOfRange`], or [`Error::NoValue`].
@@ -125,6 +142,11 @@ pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
 /// use ricemath_steam::region4::saturation_temperature_slope;
 /// assert!(saturation_temperature_slope(0.1_f64).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`saturation_pressure_slope`] gives the reciprocal slope from temperature;
+/// [`saturation_temperature`] gives the temperature.
 pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
     let p = check(
         "p",
@@ -142,6 +164,11 @@ pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// Range: `273.15 <= t <= 623.15` K.
 ///
+/// # Usage
+///
+/// Use this for the vapor enthalpy minus the liquid enthalpy at saturation; pass kelvin.
+/// The upper limit is 623.15 K, not the critical temperature.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`], [`Error::OutOfRange`], or [`Error::NoValue`].
@@ -152,6 +179,10 @@ pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
 /// use ricemath_steam::region4::vaporization_enthalpy;
 /// assert!(vaporization_enthalpy(373.15_f64).unwrap() > 2000.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
 pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
     let p = pressure(t);
