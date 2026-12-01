@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: surface
 module: surface
-status: planned
+status: implemented
 row: SURFACE-TENSION
 functions: [surface_tension]
 signatures: |
