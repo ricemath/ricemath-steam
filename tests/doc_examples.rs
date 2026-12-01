@@ -113,12 +113,13 @@ fn package_and_repository_metadata_meet_search_limits() {
 
 #[test]
 fn guide_sections_and_rust_blocks_match_runnable_tests() {
-    // Given the four landing pages, when read, then each has the required sections and tested code.
+    // Given the task pages, when read, then each has the required sections and tested code.
     let names = [
         "water-steam-state-from-pressure-temperature",
         "saturation-pressure-and-boiling-temperature",
         "water-state-from-density-temperature",
         "if97-region-and-b23-boundary",
+        "water-viscosity-conductivity-surface-tension",
     ];
     let source = include_str!("doc_examples.rs");
     for name in names {
@@ -246,4 +247,38 @@ fn guide_input_limits_and_region3_errors() {
         region_of(100.0_f64, 1500.0),
         Err(Error::OutOfRange { name: "p", .. })
     ));
+}
+
+#[test]
+fn readme_and_guide_links_resolve_and_index_covers_tasks() {
+    // Given README tasks, when following local links, then every guide exists and the index covers it.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("## Which function do I need?"));
+    let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split_once(')').unwrap().0;
+            let file = target.split('#').next().unwrap();
+            assert!(!file.contains("://"), "external link: {target}");
+            let resolved = page.parent().unwrap().join(file).canonicalize().unwrap();
+            assert!(resolved.starts_with(root), "link outside repository: {target}");
+        }
+        if page.file_name().unwrap() != "index.md" && page != root.join("README.md") {
+            let name = page.file_name().unwrap().to_str().unwrap();
+            assert!(index.contains(&format!("]({name})")), "index omits {name}");
+        }
+    }
+    for link in readme.split("](docs/guide/").skip(1) {
+        let name = link.split_once(')').unwrap().0;
+        assert!(index.contains(&format!("]({name})")), "README task omitted: {name}");
+    }
 }
