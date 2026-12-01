@@ -21,3 +21,68 @@ fn release_round_trips() {
         }
     }
 }
+
+fn replay<T: Float>(text: &str) {
+    let mut groups = std::collections::BTreeMap::new();
+    let mut counts = (0, 0, 0);
+    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+        let c: Vec<_> = line.split('\t').collect();
+        assert_eq!(c.len(), 11);
+        let (name, field) = c[0].split_once('.').unwrap_or((c[0], "t"));
+        let p = T::from_f64(c[1].parse().unwrap());
+        let x = T::from_f64(c[2].parse().unwrap());
+        let result = solve(name, p, x);
+        if c[3] != "-" {
+            let (kind, arg) = c[3].split_once(':').unwrap();
+            match result.unwrap_err() {
+                Error::InvalidInput { name, .. } => { assert_eq!(kind, "InvalidInput"); assert_eq!(name, arg); }
+                Error::OutOfRange { name, .. } => { assert_eq!(kind, "OutOfRange"); assert_eq!(name, arg); }
+                e => assert_eq!(format!("{e:?}"), "expected an input or range error"),
+            }
+            counts.1 += 1;
+            continue;
+        }
+        let st = result.unwrap();
+        let y = match field { "t" => st.t, "v" => st.v, "h" => st.h, "s" => st.s, _ => return }.to_f64();
+        let o: f64 = c[4].parse().unwrap();
+        let bound = c[5].parse::<f64>().unwrap() * c[6].parse::<f64>().unwrap() * T::EPSILON.to_f64();
+        assert!((y-o).abs() <= bound, "{line}: got {y}, error {} bounds", (y-o).abs()/bound);
+        counts.0 += 1;
+        if c[9] == "up" {
+            if let Some((old_x, old_t)) = groups.insert(c[10], (x.to_f64(), y)) {
+                assert!(x.to_f64() > old_x && y > old_t, "{line}");
+                counts.2 += 1;
+            }
+        }
+    }
+    assert_eq!(counts, (576, 66, 160));
+}
+
+#[test]
+fn oracle_f64() {
+    // Given generated f64 rows, when replayed, then bounds, errors and monotonicity hold.
+    replay::<f64>(include_str!("data/state_ph.tsv"));
+}
+#[test]
+fn oracle_f32() {
+    // Given rounded f32 rows, when replayed, then bounds, errors and monotonicity hold.
+    replay::<f32>(include_str!("data/state_ph_f32.tsv"));
+}
+
+#[test]
+fn boundaries_and_finite_negative_inputs() {
+    // Given forward endpoints, when inverted, then endpoints remain in range.
+    for p in [0.001, 1.0, 20.0, 100.0] {
+        let high = ricemath_steam::b23::b23_temperature(p).unwrap_or_else(|_| ricemath_steam::saturation_temperature(p).unwrap());
+        for (region, t) in [(region1, 273.15), (region2, 1073.15), (region2, high)] {
+            let st = region(p, t).unwrap();
+            for (name, x) in [("state_ph", st.h), ("state_ps", st.s)] {
+                assert!((solve(name, p, x).unwrap().t-t).abs() < 1e-9);
+            }
+        }
+    }
+    for name in ["state_ph", "state_ps"] {
+        assert!(matches!(solve(name, 1.0, -1e6), Err(Error::OutOfRange { .. })));
+        assert!(solve(name, 1e-8, 1e4).is_err());
+    }
+}
