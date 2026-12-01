@@ -9,3 +9,4 @@ Library clippy and the new generator ruff checks pass. The f64 oracle table is g
 All four focused region3_pt tests pass in 0.14 seconds, including both oracle tables, release round trips, monotonicity and boundary checks. Regenerating with the lint-clean final generator before the full gate.
 Review confirmed 175 property rows, 22 error rows and 28 monotonic steps per type; strengthened replay to require these exact counts. Protected paths will be compared with base 9415e0d.
 Final oracle regeneration is still running at 60 digits; focused tests and protected-file comparisons passed. Full gate follows generation.
+Final generator completed successfully; running the full project gate.
