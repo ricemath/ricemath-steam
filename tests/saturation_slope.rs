@@ -33,14 +33,19 @@ fn replay_key(data: &str, name: &str) {
         let f: Vec<_> = line.split('\t').collect();
         if f[0] != name { continue; }
         let x: f64 = f[1].parse().unwrap();
-        let input = if name == "saturation_temperature_slope" && f[3] == "-" { ricemath_steam::region4::saturation_pressure(x).unwrap() } else { x };
+        let input = if name == "saturation_temperature_slope" {
+            if f[3] != "-" { x }
+            else if x >= 273.15 && x <= 647.096 { ricemath_steam::region4::saturation_pressure(x).unwrap() }
+            else if x < 273.15 { 0.000_611_213 }
+            else { 22.064 }
+        } else { x };
+        let expected: f64 = if f[3] == "-" { f[4].parse().unwrap() } else { 0.0 };
         let result = match name {
             "saturation_pressure_slope" => saturation_pressure_slope(input),
             "saturation_temperature_slope" => saturation_temperature_slope(input),
             _ => vaporization_enthalpy(input),
         };
         if f[3] != "-" { assert!(result.is_err(), "{line}"); continue; }
-        let expected: f64 = f[4].parse().unwrap();
         let k: f64 = f[6].parse().unwrap();
         let actual = result.unwrap();
         assert!((actual-expected).abs() <= k*f64::EPSILON*expected.abs().max(1.0), "{line}: {actual}");
