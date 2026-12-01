@@ -8,7 +8,16 @@ fn replay(data: &str, f32_mode: bool) {
         let f: Vec<_> = line.split('\t').collect();
         let name = f[0];
         let x: f64 = f[1].parse().unwrap();
-        let x = if f32_mode { f64::from(x as f32) } else { x };
+        let x = if f32_mode && f[3] == "-" { f64::from(x as f32) } else { x };
+        if f[3] != "-" {
+            let err = match name {
+                "saturation_temperature_slope" => saturation_temperature_slope(x),
+                "vaporization_enthalpy" => vaporization_enthalpy(x),
+                _ => saturation_pressure_slope(x),
+            };
+            assert!(err.is_err(), "{line}");
+            continue;
+        }
         let result: Result<f64, Error> = match name {
             "saturation_pressure_slope" => saturation_pressure_slope(x).map(f64::from),
             "saturation_temperature_slope" => {
@@ -18,7 +27,6 @@ fn replay(data: &str, f32_mode: bool) {
             "vaporization_enthalpy" => vaporization_enthalpy(x).map(f64::from),
             _ => panic!("unknown fixture key {name}"),
         };
-        if f[3] != "-" { assert!(result.is_err(), "{line}"); continue; }
         let expected: f64 = f[4].parse().unwrap();
         let k: f64 = f[6].parse().unwrap();
         let eps = if f32_mode { f64::from(f32::EPSILON) } else { f64::EPSILON };
