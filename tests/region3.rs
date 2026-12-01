@@ -71,8 +71,14 @@ fn input_checks() {
 fn f32_is_the_rounded_f64() {
     let narrow = region3(500.0_f32, 650.0).unwrap();
     let wide = region3(500.0_f64, 650.0).unwrap();
-    assert_eq!(narrow.p.to_bits(), <f32 as Float>::from_f64(wide.p).to_bits());
-    assert_eq!(narrow.w.to_bits(), <f32 as Float>::from_f64(wide.w).to_bits());
+    assert_eq!(
+        narrow.p.to_bits(),
+        <f32 as Float>::from_f64(wide.p).to_bits()
+    );
+    assert_eq!(
+        narrow.w.to_bits(),
+        <f32 as Float>::from_f64(wide.w).to_bits()
+    );
 }
 
 /// Given the `f32` images of the temperature bounds, when density is positive, then both are inside.

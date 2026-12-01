@@ -89,7 +89,7 @@
 use crate::error::{Error, check, value};
 use crate::float::Float;
 use crate::series::{Term, series};
-use crate::state::{State, R};
+use crate::state::{R, State};
 
 /// Leading coefficient `n1` of `ln(delta)` in the region 3 Helmholtz function.
 const N1: f64 = 0.106_580_700_285_13e1;
@@ -161,14 +161,7 @@ const TABLE: [Term; 39] = [
 /// ```
 pub fn region3<T: Float>(rho: T, t: T) -> Result<State<T>, Error> {
     let rho = check("rho", rho, 0.0, f64::INFINITY, false, "rho > 0 kg/m^3")?;
-    let t = check(
-        "t",
-        t,
-        623.15,
-        863.15,
-        false,
-        "623.15 K <= t <= 863.15 K",
-    )?;
+    let t = check("t", t, 623.15, 863.15, false, "623.15 K <= t <= 863.15 K")?;
     eval(rho, t)
 }
 
