@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: b23
 module: b23
-status: planned
+status: implemented
 row: B23-BOUNDARY
 functions: [b23_pressure, b23_temperature]
 signatures: |
