@@ -1,5 +1,10 @@
 //! Replay every fixture key and write a deterministic JSON validation report.
 
+#[expect(
+    clippy::panic,
+    clippy::indexing_slicing,
+    reason = "the test helper is written for tests and panics on a failed row"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
