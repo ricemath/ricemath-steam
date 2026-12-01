@@ -1,9 +1,7 @@
 //! The region of a point `(p, t)`, the state at `(p, t)` in any region but 3, and the saturated
 //! liquid and vapor.
 //!
-//! Status: planned. Row `REGION-SELECT-AND-PT-STATE` writes this module and its test file
-//! `tests/select.rs`, and sets `status: implemented` in `spec/select.yaml`. Nothing else is in this
-//! file yet.
+//! Status: implemented. Spec: `spec/select.yaml`; tests: `tests/select.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).
@@ -28,8 +26,9 @@
 //! ```text
 //! region_of: t <= 623.15: One if p >= crate::region4::pressure(t) else Two
 //!            t <= 863.15 and p >= crate::b23::pressure(t): Three
-//!            t <= 1073.15: Two;  else Five
-//!            (compare the f64 value of t with the f64 literals 623.15, 863.15, 1073.15)
+//!            t < 1073.15: Two;  else Five
+//!            (compare the f64 value of t with the f64 literals 623.15, 863.15 and 1073.15;
+//!            1073.15 is strict because that f64 literal is above the exact decimal)
 //! state_pt:  crate::region1::eval / crate::region2::eval / crate::region5::eval at the f64
 //!            values of (p, t), by region_of
 //! saturated_liquid: crate::region1::eval::<T>(crate::region4::pressure(t), t)
