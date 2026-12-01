@@ -20,7 +20,7 @@ M = importlib.import_module("mirror")
 
 def bracket(fn: object, p: float, t: float) -> tuple:
     """Bracket the physical root from critical density using the given equation."""
-    lo = hi = mpf(322) if fn is F.region3 else np.float64(322)
+    lo = hi = np.float64(322) if fn is M.region3 else mpf(322)
     upward = fn(lo, t)["p"] < p
     for _ in range(40):
         if upward:
@@ -86,7 +86,8 @@ def table(typ: type) -> list[list]:
                 rows.append(["region3_pt", p, t, code, 0, 0, 16, "-", "-", "-", "-"])
                 continue
             lo, hi = bracket(analytic, mpf(p), mpf(t))
-            fn = lambda rho, a=p, b=t: analytic(rho, mpf(b))["p"] - mpf(a)
+            def fn(rho: mpf, a: float = p, b: float = t) -> mpf:
+                return analytic(rho, mpf(b))["p"] - mpf(a)
             root = mp.findroot(fn, (lo, hi), solver="bisect", maxsteps=250)
             second = mp.findroot(fn, (root * mpf("0.999"), root * mpf("1.001")))
             assert abs(root - second) <= mpf("1e-45") * abs(root)
@@ -102,10 +103,10 @@ def table(typ: type) -> list[list]:
                 worst[band] = max(worst.get(band, 0), err)
                 rows.append([key, p, t, "-", o, scale, band, "-", "-",
                              "up" if field == "rho" else "-", str(t) if field == "rho" else "-"])
-    for p, t in [(p, 700) for p in [math.nan, math.inf, -math.inf, -1, 0, 101]] + [
+    for raw_p, raw_t in [(p, 700) for p in [math.nan, math.inf, -math.inf, -1, 0, 101]] + [
         (50, t) for t in [math.nan, math.inf, -math.inf, -1, 0, 647, 864]
     ] + [(1, 700), (101, math.nan), (50, 647.095), (100, 863.151)]:
-        p, t = float(typ(p)), float(typ(t))
+        p, t = float(typ(raw_p)), float(typ(raw_t))
         rows.append(["region3_pt", p, t, error(p, t, typ), 0, 0, 16, "-", "-", "-", "-"])
     for row in rows:
         if row[3] == "-":
@@ -126,9 +127,10 @@ def main() -> None:
              f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
              f"numpy {np.__version__}"),
             f"# type: {typ.__name__}; rounded inputs; p MPa, t K, rho kg/m^3, v m^3/kg",
-            "# route O: mpmath density root at 60 digits; S: findroot from another start, 1e-45 relative",
+            "# route O: 60-digit mpmath density root; S: another findroot start, 1e-45 relative",
             "# bound: |y-o| <= k eps scale; eps = 2^-52 or 2^-23; scale = |o|, h >= R T, s >= R",
-            "# k: power of two >= 16 and >= 4 times worst mirror error per key; separate band within 15 K of critical T",
+            "# k: power of two >= 16 and >= 4 times worst mirror error per key",
+            "# k: separate band within 15 K of critical T",
             "# route T: Rust round trips at region3 release verification states above critical T",
             "# route P: rho increases with p in each mono group; errors checked in signature order",
             "# upper grid: points outside p <= 100 and p >= B23 are error rows",
