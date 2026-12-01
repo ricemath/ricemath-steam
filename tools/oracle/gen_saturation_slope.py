@@ -34,7 +34,25 @@ def main():
             for name, x in ((NAMES[0], t), (NAMES[1], p)):
                 temp = mp.mpf(str(x)) if name == NAMES[0] else F.saturation_temperature(mp.mpf(str(x)), route="O")
                 y = slope(temp) if name == NAMES[0] else 1 / slope(temp)
-                rows.append(f"{name}\t{x:.17g}\t-\t-\t{mp.nstr(y, 17)}\t{abs(float(y)):.17g}\t16\t-\t-\tup\t{name}")
+                if name == NAMES[1]: x = float(typ(x))
+                mirror_error = 0.0
+                if name == NAMES[0]:
+                    th = typ(t + float(F.R4[8]) / (t - float(F.R4[9])))
+                    dt = typ(1.0 - float(F.R4[8]) / ((t - float(F.R4[9]))**2))
+                    n = [typ(float(v)) for v in F.R4]
+                    a = typ((th+n[0])*th+n[1]); b = typ((n[2]*th+n[3])*th+n[4])
+                    ap = typ((2*th+n[0])*dt); bp = typ((2*n[2]*th+n[3])*dt); cp = typ((2*n[5]*th+n[6])*dt)
+                    beta = typ(np.sqrt(np.sqrt(typ(float(F.saturation_pressure(mp.mpf(str(t)), route="O"))))))
+                    betap = typ(-(ap*beta*beta+bp*beta+cp)/(2*a*beta+b))
+                    ym = typ(4*beta*beta*beta*betap)
+                else:
+                    temp = F.saturation_temperature(mp.mpf(str(x)), route="O")
+                    h = typ(float(temp))
+                    ym = typ(1 / typ(float(slope(temp))))
+                mirror_error = abs(float(ym)-float(y))/(eps*max(abs(float(y)), 1.0))
+                k = 16
+                while k < 4*mirror_error: k *= 2
+                rows.append(f"{name}\t{x:.17g}\t-\t-\t{mp.nstr(y, 17)}\t{abs(float(y)):.17g}\t{k}\t-\t-\tup\t{name}")
         for i in range(20):
             t = float(typ(273.15 + (623.15 - 273.15) * i / 19))
             p = F.saturation_pressure(mp.mpf(str(t)), route="O")

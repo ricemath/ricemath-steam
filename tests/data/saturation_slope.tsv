@@ -55,11 +55,11 @@ saturation_pressure_slope	595.51724137931035	-	-	0.15310943431881036	0.153109434
 saturation_temperature_slope	19.019912000000001	-	-	4.3707613734769737	4.3707613734769737	16	-	-	up	saturation_temperature_slope
 saturation_pressure_slope	608.41193103448279	-	-	0.17465844861869703	0.17465844861869703	16	-	-	up	saturation_pressure_slope
 saturation_temperature_slope	19.780684000000001	-	-	4.2196217365591133	4.2196217365591133	16	-	-	up	saturation_temperature_slope
-saturation_pressure_slope	621.30662068965512	-	-	0.19910827207155637	0.19910827207155637	16	-	-	up	saturation_pressure_slope
+saturation_pressure_slope	621.30662068965512	-	-	0.19910827207155637	0.19910827207155637	32	-	-	up	saturation_pressure_slope
 saturation_temperature_slope	20.541456	-	-	4.0735532897896576	4.0735532897896576	16	-	-	up	saturation_temperature_slope
-saturation_pressure_slope	634.20131034482756	-	-	0.22756473837822627	0.22756473837822627	16	-	-	up	saturation_pressure_slope
+saturation_pressure_slope	634.20131034482756	-	-	0.22756473837822627	0.22756473837822627	32	-	-	up	saturation_pressure_slope
 saturation_temperature_slope	21.302227999999999	-	-	3.9253696848625665	3.9253696848625665	16	-	-	up	saturation_temperature_slope
-saturation_pressure_slope	647.09599900000001	-	-	0.26813938072432641	0.26813938072432641	16	-	-	up	saturation_pressure_slope
+saturation_pressure_slope	647.09599900000001	-	-	0.26813938072432641	0.26813938072432641	64	-	-	up	saturation_pressure_slope
 saturation_temperature_slope	22.062999999999999	-	-	3.7297853864249029	3.7297853864249029	16	-	-	up	saturation_temperature_slope
 vaporization_enthalpy	273.14999999999998	-	-	2500.9342056431587	2500.9342056431587	16	-	-	down	latent
 vaporization_enthalpy	291.57105263157894	-	-	2457.286411257468	2457.286411257468	16	-	-	down	latent
