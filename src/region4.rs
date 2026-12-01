@@ -1,0 +1,106 @@
+//! Region 4 of IAPWS-IF97: the saturation line of water.
+//!
+//! Status: implemented (seed). Spec: `spec/region4.yaml`. Design point G6 of `PLAN.md`.
+//!
+//! The saturation equation of IF97 is a quadratic in both `beta = (p / 1 MPa)^(1/4)` and
+//! `theta = T / 1 K + n9 / (T / 1 K - n10)`:
+//!
+//! ```text
+//! A beta^2 + B beta + C = 0,  A = theta^2 + n1 theta + n2,  B = n3 theta^2 + n4 theta + n5,
+//!                             C = n6 theta^2 + n7 theta + n8
+//! ```
+//!
+//! Method of [`saturation_pressure`]: `theta = t + n9 / (t - n10)`; `A`, `B`, `C` by Horner
+//! (`(theta + n1) theta + n2`, ...); `x = 2 C / (-B + sqrt(B^2 - 4 A C))`; `p = (x x)(x x)`.
+//! Method of [`saturation_temperature`]: `beta = sqrt(sqrt(p))`; `E = (beta + n3) beta + n6`,
+//! `F = (n1 beta + n4) beta + n7`, `G = (n2 beta + n5) beta + n8`;
+//! `D = 2 G / (-F - sqrt(F^2 - 4 E G))`; with `b = n10 + D` and `c = n9 + n10 D`,
+//! `T = 2 c / (b + sqrt(b^2 - 4 c))` (the root form without cancellation; the release
+//! prints the equal form `(b - sqrt(b^2 - 4 c)) / 2`).
+
+use crate::error::{Error, check, value};
+use crate::float::Float;
+
+/// The coefficients `n1` to `n10` of the saturation equation (IAPWS-IF97).
+const N: [f64; 10] = [
+    0.116_705_214_527_67e4,
+    -0.724_213_167_032_06e6,
+    -0.170_738_469_400_92e2,
+    0.120_208_247_024_70e5,
+    -0.323_255_503_223_33e7,
+    0.149_151_086_135_30e2,
+    -0.482_326_573_615_91e4,
+    0.405_113_405_420_57e6,
+    -0.238_555_575_678_49,
+    0.650_175_348_447_98e3,
+];
+
+/// The saturation pressure (`MPa`) of water at the temperature `t` (K).
+///
+/// Range: `273.15 <= t <= 647.096` K (the critical temperature).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `t` is NaN, infinite or not greater than 0;
+/// [`Error::OutOfRange`] when it is outside the range.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region4::saturation_pressure;
+/// let p = saturation_pressure(373.15_f64).unwrap();
+/// assert!((p - 0.101_418).abs() < 1e-6); // MPa
+/// ```
+pub fn saturation_pressure<T: Float>(t: T) -> Result<T, Error> {
+    let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
+    value(pressure(t))
+}
+
+/// The saturation pressure (`MPa`) at `t` (K) without the input check (crate-internal).
+pub(crate) fn pressure(t: f64) -> f64 {
+    let [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10] = N;
+    let th = t + n9 / (t - n10);
+    let a = (th + n1) * th + n2;
+    let b = (n3 * th + n4) * th + n5;
+    let c = (n6 * th + n7) * th + n8;
+    let x = 2.0 * c / (-b + libm::sqrt(b * b - 4.0 * a * c));
+    let x2 = x * x;
+    x2 * x2
+}
+
+/// The saturation temperature (K) of water at the pressure `p` (`MPa`).
+///
+/// Range: `0.000611213 <= p <= 22.064` `MPa` (from the pressure at 273.15 K to the critical
+/// pressure).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `p` is NaN, infinite or not greater than 0;
+/// [`Error::OutOfRange`] when it is outside the range.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region4::saturation_temperature;
+/// let t = saturation_temperature(0.1_f64).unwrap();
+/// assert!((t - 372.755_919).abs() < 1e-6); // K
+/// ```
+pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error> {
+    let p = check(
+        "p",
+        p,
+        0.000_611_213,
+        22.064,
+        false,
+        "0.000611213 MPa <= p <= 22.064 MPa",
+    )?;
+    let [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10] = N;
+    let beta = libm::sqrt(libm::sqrt(p));
+    let e = (beta + n3) * beta + n6;
+    let f = (n1 * beta + n4) * beta + n7;
+    let g = (n2 * beta + n5) * beta + n8;
+    let d = 2.0 * g / (-f - libm::sqrt(f * f - 4.0 * e * g));
+    let big = n10 + d;
+    let small = n9 + n10 * d;
+    value(2.0 * small / (big + libm::sqrt(big * big - 4.0 * small)))
+}

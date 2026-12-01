@@ -1,0 +1,100 @@
+//! Region 2 of IAPWS-IF97: steam (superheated vapor and the vapor side of saturation).
+//!
+//! Status: planned. Row `REGION-2-VAPOR` writes this module and its test file `tests/region2.rs`,
+//! and sets `status: implemented` in `spec/region2.yaml`. Nothing else is in this file yet.
+//!
+//! Functions to write (keep each signature exactly; the spec file holds the citations and the
+//! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).
+//!
+//! ```text
+//! pub fn region2<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+//! ```
+//!
+//! Input rules (checked first, in the order of the signature, with `crate::error::check(name, v,
+//! lo, hi, zero_ok, range_text)`, which takes the argument in `T`, rounds the bounds to `T` and
+//! returns the `f64` value): `p`: 0 < p <= 100 (`check("p", p, 0.0, 100.0, false, ..)`); `t`:
+//! 273.15 <= t <= 1073.15. The side of the saturation line and the B23 boundary are not checked.
+//! Results go through `crate::state::from_gibbs` or `crate::error::value` (NaN or infinite gives
+//! `Error::NoValue`).
+//!
+//! Compute in `f64` (convert each argument with `to_f64`) and round the results to `T` only at the
+//! end (design point G2 of `PLAN.md`). Keep the order of operations below: the tolerance factors of
+//! the fixture rows were measured for it with a float mirror (`tools/oracle/mirror.py`).
+//!
+//! ```text
+//! pi = p / 1.0;  tau = 540.0 / t
+//! d = crate::series::series(&RESIDUAL, pi, tau - 0.5)
+//! (i0, i1, i2) = crate::series::sums(&IDEAL, tau)      // IDEAL as terms (0, J, n)
+//! g = (ln(pi) + i0 + d.f,  1.0 / pi + d.fx,  d.fxx - 1.0 / (pi * pi),
+//!      i1 + d.fy,  i2 + d.fyy,  d.fxy)                  // ln = libm::log
+//! state = crate::state::from_gibbs(p, t, pi, tau, g)
+//! ```
+//!
+//! Write the computation as `pub(crate) fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>,
+//! Error>` (no checks), and let `region2` check its arguments and call it, as `src/region1.rs` does
+//! (the row of `src/select.rs` calls `eval`).
+//!
+//! The ideal-gas part `(J, n)`, written as terms `(0, J, n)` (9 terms):
+//!
+//! ```text
+//! (0, -0.969_276_865_002_17e1),
+//! (1, 0.100_866_559_680_18e2),
+//! (-5, -0.560_879_112_830_20e-2),
+//! (-4, 0.714_527_380_814_55e-1),
+//! (-3, -0.407_104_982_239_28),
+//! (-2, 0.142_408_191_714_44e1),
+//! (-1, -0.438_395_113_194_50e1),
+//! (2, -0.284_086_324_607_72),
+//! (3, 0.212_684_637_533_07e-1),
+//! ```
+//!
+//! The residual part `(I, J, n)`, sorted by `I` (43 terms):
+//!
+//! ```text
+//! (1, 0, -0.177_317_424_732_13e-2),
+//! (1, 1, -0.178_348_622_923_58e-1),
+//! (1, 2, -0.459_960_136_963_65e-1),
+//! (1, 3, -0.575_812_590_834_32e-1),
+//! (1, 6, -0.503_252_787_279_30e-1),
+//! (2, 1, -0.330_326_416_702_03e-4),
+//! (2, 2, -0.189_489_875_163_15e-3),
+//! (2, 4, -0.393_927_772_433_55e-2),
+//! (2, 7, -0.437_972_956_505_73e-1),
+//! (2, 36, -0.266_745_479_140_87e-4),
+//! (3, 0, 0.204_817_376_923_09e-7),
+//! (3, 1, 0.438_706_672_844_35e-6),
+//! (3, 3, -0.322_776_772_385_70e-4),
+//! (3, 6, -0.150_339_245_421_48e-2),
+//! (3, 35, -0.406_682_535_626_49e-1),
+//! (4, 1, -0.788_473_095_593_67e-9),
+//! (4, 2, 0.127_907_178_522_85e-7),
+//! (4, 3, 0.482_253_727_185_07e-6),
+//! (5, 7, 0.229_220_763_376_61e-5),
+//! (6, 3, -0.167_147_664_510_61e-10),
+//! (6, 16, -0.211_714_723_213_55e-2),
+//! (6, 35, -0.238_957_419_341_04e2),
+//! (7, 0, -0.590_595_643_242_70e-17),
+//! (7, 11, -0.126_218_088_991_01e-5),
+//! (7, 25, -0.389_468_424_357_39e-1),
+//! (8, 8, 0.112_562_113_604_59e-10),
+//! (8, 36, -0.823_113_408_979_98e1),
+//! (9, 13, 0.198_097_128_020_88e-7),
+//! (10, 4, 0.104_069_652_101_74e-18),
+//! (10, 10, -0.102_347_470_959_29e-12),
+//! (10, 14, -0.100_181_793_795_11e-8),
+//! (16, 29, -0.808_829_086_469_85e-10),
+//! (16, 50, 0.106_930_318_794_09),
+//! (18, 57, -0.336_622_505_741_71),
+//! (20, 20, 0.891_858_453_554_21e-24),
+//! (20, 35, 0.306_293_168_762_32e-12),
+//! (20, 48, -0.420_024_676_982_08e-5),
+//! (21, 21, -0.590_560_296_856_39e-25),
+//! (22, 53, 0.378_269_476_134_57e-5),
+//! (23, 39, -0.127_686_089_346_81e-14),
+//! (24, 26, 0.730_876_105_950_61e-28),
+//! (24, 40, 0.554_147_153_507_78e-16),
+//! (24, 58, -0.943_697_072_412_10e-6),
+//! ```
+//!
+//! The coefficients were typed by the seed author from memory; the generator checks them against
+//! the verification values of the release (route T of the fixtures).
