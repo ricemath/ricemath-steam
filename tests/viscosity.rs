@@ -20,7 +20,9 @@ fn replay_f32() {
 
 fn dilute_gas_rises<T: Float>() {
     let mut previous = 0.0;
-    for t in [300.0, 400.0, 500.0, 600.0, 700.0, 800.0, 900.0, 1000.0, 1100.0] {
+    for t in [
+        300.0, 400.0, 500.0, 600.0, 700.0, 800.0, 900.0, 1000.0, 1100.0,
+    ] {
         let mu = viscosity(T::from_f64(0.0), T::from_f64(t))
             .unwrap()
             .to_f64();
