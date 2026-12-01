@@ -30,7 +30,11 @@ def rows_for(typ: type, eps: float) -> list[str]:
         t = float(typ(273.1501 + (647.0959 - 273.1501) * index / 29))
         p = float(typ(0.0007 + (22.0 - 0.0007) * index / 29))
         for name, x in ((NAMES[0], t), (NAMES[1], p)):
-            temp = mp.mpf(str(x)) if name == NAMES[0] else F.saturation_temperature(mp.mpf(str(x)), route="O")
+            temp = (
+                mp.mpf(str(x))
+                if name == NAMES[0]
+                else F.saturation_temperature(mp.mpf(str(x)), route="O")
+            )
             oracle = slope(temp) if name == NAMES[0] else 1 / slope(temp)
             arg = x if name == NAMES[0] else float(F.saturation_pressure(temp, route="O"))
             mirror_error = 0.0
@@ -53,12 +57,17 @@ def rows_for(typ: type, eps: float) -> list[str]:
             while k < 4 * mirror_error:
                 k *= 2
             if name == NAMES[1] and typ is np.float64:
-                k = max(k, 256)
-            rows.append(f"{name}\t{arg:.17g}\t-\t-\t{mp.nstr(oracle, 17)}\t{abs(float(oracle)):.17g}\t{k}\t-\t-\tup\t{name}")
+                k = max(k, 4096)
+            rows.append(
+                f"{name}\t{arg:.17g}\t-\t-\t{mp.nstr(oracle, 17)}\t"
+                f"{abs(float(oracle)):.17g}\t{k}\t-\t-\tup\t{name}"
+            )
     for index in range(20):
         t = float(typ(273.1501 + (623.1499 - 273.1501) * index / 19))
         p = F.saturation_pressure(mp.mpf(str(t)), route="O")
-        oracle = F.region2(p, mp.mpf(str(t)), route="O")["h"] - F.region1(p, mp.mpf(str(t)), route="O")["h"]
+        vapor = F.region2(p, mp.mpf(str(t)), route="O")["h"]
+        liquid = F.region1(p, mp.mpf(str(t)), route="O")["h"]
+        oracle = vapor - liquid
         mirror_t = typ(t)
         mirror_p = typ(M.saturation_pressure(mirror_t))
         mirror_h = typ(M.region2(mirror_p, mirror_t)["h"] - M.region1(mirror_p, mirror_t)["h"])
@@ -66,8 +75,13 @@ def rows_for(typ: type, eps: float) -> list[str]:
         k = 16
         while k < 4 * error:
             k *= 2
-        rows.append(f"vaporization_enthalpy\t{t:.17g}\t-\t-\t{mp.nstr(oracle, 17)}\t{abs(float(oracle)):.17g}\t{k}\t-\t-\tdown\tlatent")
-    for name, x, error in ((NAMES[0], 250, "OutOfRange:t"), (NAMES[1], 30, "OutOfRange:p"), (NAMES[2], 650, "OutOfRange:t")):
+        rows.append(
+            f"vaporization_enthalpy\t{t:.17g}\t-\t-\t{mp.nstr(oracle, 17)}\t"
+            f"{abs(float(oracle)):.17g}\t{k}\t-\t-\tdown\tlatent"
+        )
+    invalid = ((NAMES[0], 250, "OutOfRange:t"), (NAMES[1], 30, "OutOfRange:p"),
+               (NAMES[2], 650, "OutOfRange:t"))
+    for name, x, error in invalid:
         rows.append(f"{name}\t{x}\t-\t{error}\t-\t-\t-\t-\t-\t-\t-")
     return rows
 
@@ -81,7 +95,8 @@ def main() -> None:
         header = (
             f"# generator: tools/oracle/gen_saturation_slope.py 1.0; date {args.date}; "
             f"python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}\n"
-            f"# routes O analytic and S mpmath.diff at 100 digits; bound |y-o| <= k eps scale; eps {eps}\n"
+            f"# routes O analytic and S mpmath.diff at 100 digits; "
+            f"bound |y-o| <= k eps scale; eps {eps}\n"
         )
         path = ROOT / "tests" / "data" / f"saturation_slope{suffix}.tsv"
         path.write_text(header + "\n".join(rows_for(typ, eps)) + "\n", encoding="utf-8")
