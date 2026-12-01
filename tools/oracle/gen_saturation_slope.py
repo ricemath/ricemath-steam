@@ -1,12 +1,15 @@
 """Generate standalone saturation-slope fixtures from oracle formulas and mirror."""
 from __future__ import annotations
+
 import argparse
 import importlib
 import sys
 from datetime import date
 from pathlib import Path
+
 import mpmath as mp
 import numpy as np
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
@@ -49,7 +52,6 @@ def main():
                     ym = typ(4*beta*beta*beta*betap)
                 else:
                     temp = F.saturation_temperature(mp.mpf(str(x)), route="O")
-                    h = typ(float(temp))
                     ym = typ(1 / typ(float(slope(temp))))
                 mirror_error = abs(float(ym)-float(y))/(eps*max(abs(float(y)), 1.0))
                 if name == NAMES[1]:
@@ -68,7 +70,7 @@ def main():
                 if name == NAMES[1] and suffix == "": k = max(k, 256)
                 rows.append(f"{name}\t{x:.17g}\t-\t-\t{mp.nstr(y, 17)}\t{abs(float(y)):.17g}\t{k}\t-\t-\tup\t{name}")
         for i in range(20):
-            t = float(typ(273.1501 + (623.15 - 273.1501) * i / 19))
+            t = float(typ(273.1501 + (623.1499 - 273.1501) * i / 19))
             p = F.saturation_pressure(mp.mpf(str(t)), route="O")
             y = F.region2(p, mp.mpf(str(t)), route="O")["h"] - F.region1(p, mp.mpf(str(t)), route="O")["h"]
             mirror_t = typ(t)

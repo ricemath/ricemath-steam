@@ -111,8 +111,14 @@ pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
 /// assert!(saturation_temperature_slope(0.1_f64).unwrap() > 0.0);
 /// ```
 pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
-    let p = check("p", p, 0.000_611_213, 22.064, false,
-        "0.000611213 MPa <= p <= 22.064 MPa")?;
+    let p = check(
+        "p",
+        p,
+        0.000_611_213,
+        22.064,
+        false,
+        "0.000611213 MPa <= p <= 22.064 MPa",
+    )?;
     let t = saturation_temperature(p)?;
     value(1.0 / saturation_pressure_slope(t)?)
 }
