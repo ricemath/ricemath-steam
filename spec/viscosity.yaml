@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: viscosity
 module: viscosity
-status: planned
+status: implemented
 row: VISCOSITY-IAPWS-2008
 functions: [viscosity]
 signatures: |
