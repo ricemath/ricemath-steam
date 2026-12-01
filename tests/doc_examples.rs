@@ -42,9 +42,12 @@ fn readme_sections_and_root_function_index() {
         for name in names.split(',').map(str::trim) {
             if name.starts_with(char::is_lowercase) {
                 let prefix = format!("| `{name}` |");
-                let row = readme.lines().find(|line| line.starts_with(&prefix)).unwrap();
+                let row = readme
+                    .lines()
+                    .find(|line| line.starts_with(&prefix))
+                    .unwrap();
                 assert_eq!(row.matches('|').count(), 5);
-                assert!(row.contains("MPa") || row.contains("K"));
+                assert!(row.contains("MPa") || row.contains('K'));
             }
         }
     }
@@ -97,8 +100,11 @@ fn package_and_repository_metadata_meet_search_limits() {
     let topics = strings(metadata, "topics");
     assert!((1..=20).contains(&topics.len()));
     for word in keywords.iter().chain(&topics) {
-        assert!(!word.is_empty());
-        assert!(word.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-'));
+        assert_ne!(*word, "");
+        assert!(
+            word.bytes()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+        );
     }
     let phrases = strings(metadata, "search_phrases");
     assert!((10..=20).contains(&phrases.len()));
