@@ -217,7 +217,7 @@ pub fn saturated_vapor<T: Float>(t: T) -> Result<State<T>, Error> {
 
 /// State from pressure (`MPa`) and enthalpy (kJ/kg), in regions 1 and 2.
 ///
-/// Computes in `f64` by bisection to adjacent temperatures, returning the lower end.
+/// Bisects in `f64` to adjacent temperatures, returning the lower end.
 /// Range: `0 < p <= 100`, `273.15 <= t <= 1073.15` K; excludes region 3 and two-phase states.
 ///
 /// # Errors
@@ -238,8 +238,6 @@ pub fn state_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
 }
 
 /// State from pressure (`MPa`) and entropy (kJ/(kg K)), in regions 1 and 2.
-///
-/// Uses the same adjacent-temperature bisection and range as [`state_ph`].
 ///
 /// # Errors
 ///
