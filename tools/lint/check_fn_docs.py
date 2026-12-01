@@ -49,17 +49,17 @@ def returns_result(rest: str) -> bool:
     """Tell whether the signature that follows a function name returns a `Result`."""
     signature = re.sub(r"//[^\n]*", "", rest)
     depth = 0
-    # `->` is one token so that its `>` does not close a bracket.
+    # `->` is matched whole so that its `>` does not close a bracket.
     for match in re.finditer(r"->|[()\[\]<>{};]", signature):
-        token = match.group()
-        if token in {"(", "[", "<"}:
+        mark = match.group()
+        if mark in {"(", "[", "<"}:
             depth += 1
-        elif token in {")", "]", ">"}:
+        elif mark in {")", "]", ">"}:
             depth -= 1
-        elif depth == 0 and token == "->":
+        elif depth == 0 and mark == "->":
             returned = re.split(r"\{|\bwhere\b", signature[match.end() :])[0]
             return re.search(r"\bResult\b", returned) is not None
-        elif depth == 0 and token in {"{", ";"}:
+        elif depth == 0 and mark in {"{", ";"}:
             break
     return False
 
