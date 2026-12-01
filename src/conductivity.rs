@@ -2,8 +2,9 @@
 //!
 //! Status: implemented. Spec: `spec/conductivity.yaml`. Tests: `tests/conductivity.rs`.
 //!
-//! The result is `lambda0 * lambda1` in W/(m K). The critical enhancement `lambda2` is not in
-//! release 0.1; near the critical point the true conductivity is larger.
+//! The result is `lambda0 * lambda1` in W/(m K). Units of IF97: p in `MPa`, t in K, rho in
+//! kg/m^3. The critical enhancement `lambda2` is not in release 0.1; near the critical point
+//! the true conductivity is larger.
 //!
 //! Compute in `f64` and round to `T` only at the end (design point G2 of `PLAN.md`). The
 //! tolerance factors of the fixture rows were measured for this order of operations:
@@ -92,7 +93,6 @@ fn horner(coeffs: &[f64], x: f64) -> f64 {
 ///
 /// Range: `rho >= 0` (kg/m^3; 0 is the dilute gas) and `273.15 <= t <= 1173.15` K. Each
 /// bound is rounded to the input type. Density has no upper bound in this equation.
-/// Pressure, where a caller has one, is in `MPa`, as everywhere in this crate.
 ///
 /// # Errors
 ///
