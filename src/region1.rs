@@ -67,11 +67,11 @@ const TABLE: [Term; 34] = [
 ///
 /// # Usage
 ///
-/// Use this for a known liquid state with `0 < p <= 100` MPa and
+/// Use this for a known liquid state with `0 < p <= 100` `MPa` and
 /// `273.15 <= t <= 623.15` K; use [`crate::state_pt`] for automatic selection.
 /// The saturation side is not checked: a slightly lower pressure gives metastable liquid.
 /// Use [`crate::saturated_liquid`] for liquid at equilibrium with vapor.
-/// Pass MPa and kelvin, not Pa and Celsius. Both float types compute in `f64`,
+/// Pass `MPa` and kelvin, not Pa and Celsius. Both float types compute in `f64`,
 /// with bounds rounded to the input type and results rounded at the end.
 ///
 /// # Errors

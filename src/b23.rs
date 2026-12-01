@@ -50,7 +50,7 @@ const N: [f64; 5] = [
 ///
 /// Use this to locate the region 2/3 boundary from temperature; use
 /// [`crate::region_of`] to classify a state, or [`b23_temperature`] for the inverse.
-/// Input `t` is in K, with `623.15 <= t <= 863.15`; output is in MPa.
+/// Input `t` is in K, with `623.15 <= t <= 863.15`; output is in `MPa`.
 /// This boundary differs from the liquid/vapor saturation line. Do not pass Celsius.
 /// Both float types compute in `f64`; bounds are rounded to the input type.
 ///
@@ -93,7 +93,7 @@ pub(crate) fn pressure(t: f64) -> f64 {
 ///
 /// Use this to locate the region 2/3 boundary from pressure; use
 /// [`b23_pressure`] for the inverse or [`crate::region_of`] to classify a state.
-/// Input `p` is in MPa, with `16.5291643 <= p <= 100`; output is in K.
+/// Input `p` is in `MPa`, with `16.5291643 <= p <= 100`; output is in K.
 /// Do not pass pressure in Pa or confuse B23 with the saturation line.
 /// Both float types compute in `f64`; bounds are rounded to the input type.
 ///

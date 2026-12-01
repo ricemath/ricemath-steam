@@ -150,7 +150,7 @@ const TABLE: [Term; 39] = [
 /// # Usage
 ///
 /// Use this for a known region 3 density: `rho > 0` kg/m^3 and
-/// `623.15 <= t <= 863.15` K. Pressure is an output in MPa, not an input.
+/// `623.15 <= t <= 863.15` K. Pressure is an output in `MPa`, not an input.
 /// [`crate::state_pt`] handles pressure/temperature states outside region 3.
 /// Region boundaries and two-phase states below the critical temperature are not checked.
 /// Within 15 K of the critical temperature, results can be ill-conditioned; prefer

@@ -174,11 +174,11 @@ const RESIDUAL: [Term; 43] = [
 ///
 /// # Usage
 ///
-/// Use this for known region 2 vapor with `0 < p <= 100` MPa and
+/// Use this for known region 2 vapor with `0 < p <= 100` `MPa` and
 /// `273.15 <= t <= 1073.15` K; use [`crate::state_pt`] for automatic selection.
-/// Saturation and B23 sides are not checked. Pass MPa and kelvin, not Pa and Celsius.
+/// Saturation and B23 sides are not checked. Pass `MPa` and kelvin, not Pa and Celsius.
 /// Use [`crate::saturated_vapor`] for equilibrium vapor up to 623.15 K.
-/// Both types compute in `f64`, including the hard case at 100 MPa above 863.15 K;
+/// Both types compute in `f64`, including the hard case at 100 `MPa` above 863.15 K;
 /// `f32` rounds only the results. Use `f64` when more output precision is needed.
 ///
 /// # Errors

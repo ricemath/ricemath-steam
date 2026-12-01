@@ -107,8 +107,8 @@ fn region_at(p: f64, t: f64) -> Region {
 ///
 /// # Usage
 ///
-/// Use this to classify `0 < p <= 100` MPa and `273.15 <= t <= 2273.15` K;
-/// when `t > 1073.15` K, `p <= 50` MPa is required. Pass kelvin, not Celsius.
+/// Use this to classify `0 < p <= 100` `MPa` and `273.15 <= t <= 2273.15` K;
+/// when `t > 1073.15` K, `p <= 50` `MPa` is required. Pass kelvin, not Celsius.
 /// Use [`state_pt`] for properties, or [`crate::region3()`] with a known density for region 3.
 /// On the saturation line the liquid side wins; use [`saturated_vapor`] for vapor there.
 /// Both types are compared in `f64`; `f32` rounding near a boundary can change the region.
@@ -150,11 +150,11 @@ pub fn region_of<T: Float>(p: T, t: T) -> Result<Region, Error> {
 ///
 /// # Usage
 ///
-/// Use this for automatic state selection at `0 < p <= 100` MPa and
-/// `273.15 <= t <= 2273.15` K, with `p <= 50` MPa when `t > 1073.15` K.
+/// Use this for automatic state selection at `0 < p <= 100` `MPa` and
+/// `273.15 <= t <= 2273.15` K, with `p <= 50` `MPa` when `t > 1073.15` K.
 /// Region 3 requires a density and [`crate::region3()`]; it cannot be evaluated here.
 /// On the saturation line the liquid side wins; use [`saturated_vapor`] for vapor there.
-/// Pass MPa and kelvin, not Pa and Celsius. Both types compute in `f64`, then round;
+/// Pass `MPa` and kelvin, not Pa and Celsius. Both types compute in `f64`, then round;
 /// prefer `f64` near region boundaries because input rounding can change selection.
 ///
 /// # Errors
@@ -202,7 +202,7 @@ pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
 /// # Usage
 ///
 /// Use this for the liquid state on the saturation line at
-/// `273.15 <= t <= 623.15` K; returned pressure is in MPa.
+/// `273.15 <= t <= 623.15` K; returned pressure is in `MPa`.
 /// Use [`saturated_vapor`] for the vapor phase or [`state_pt`] away from saturation.
 /// Do not pass Celsius or extend this to the 647.096 K limit of the saturation curve:
 /// states above 623.15 K require region 3 saturation, which is not supported here.
@@ -244,7 +244,7 @@ pub fn saturated_liquid<T: Float>(t: T) -> Result<State<T>, Error> {
 /// # Usage
 ///
 /// Use this for the vapor state on the saturation line at
-/// `273.15 <= t <= 623.15` K; returned pressure is in MPa.
+/// `273.15 <= t <= 623.15` K; returned pressure is in `MPa`.
 /// Use [`saturated_liquid`] for the liquid phase or [`state_pt`] away from saturation.
 /// Do not pass Celsius or extend this to the 647.096 K limit of the saturation curve:
 /// states above 623.15 K require region 3 saturation, which is not supported here.
