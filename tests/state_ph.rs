@@ -122,7 +122,7 @@ fn boundaries_and_finite_negative_inputs() {
             solve(name, 1.0, -1e6),
             Err(Error::OutOfRange { .. })
         ));
-        let st = region2(1e-8, 500.0).unwrap();
+        let st = region2(1e-8_f64, 500.0).unwrap();
         let x = if name == "state_ph" { st.h } else { st.s };
         assert!((solve(name, st.p, x).unwrap().t - st.t).abs() < 1e-9);
     }
