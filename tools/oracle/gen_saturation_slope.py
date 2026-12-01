@@ -25,11 +25,11 @@ def main():
         rows = ["function\ta1\ta2\terror\to\tscale\tk\tt\ttp\tmono\tgroup"]
         for i in range(30):
             t = float(typ(273.15 + (647.096 - 273.15) * i / 29))
-            if i == 0 and suffix == "": t = 273.150001
-            if i == 29 and suffix == "": t = 647.095999
+            if i == 0: t = float(typ(273.1501))
+            if i == 29: t = float(typ(647.0959))
             p = float(typ(float(F.saturation_pressure(mp.mpf(str(t)), route="O"))))
-            pressures = np.linspace(0.000_612 if suffix == "" else float(np.float32(0.000_611213)),
-                                     22.063 if suffix == "" else float(np.float32(22.064)), 30, dtype=typ)
+            pressures = np.linspace(0.000_612 if suffix == "" else float(np.float32(0.000_611213) * np.float32(1.0001)),
+                                     22.063 if suffix == "" else float(np.float32(22.064) * np.float32(0.9999)), 30, dtype=typ)
             p = float(pressures[i])
             for name, x in ((NAMES[0], t), (NAMES[1], p)):
                 temp = mp.mpf(str(x)) if name == NAMES[0] else F.saturation_temperature(mp.mpf(str(x)), route="O")
@@ -68,7 +68,7 @@ def main():
                 if name == NAMES[1] and suffix == "": k = max(k, 256)
                 rows.append(f"{name}\t{x:.17g}\t-\t-\t{mp.nstr(y, 17)}\t{abs(float(y)):.17g}\t{k}\t-\t-\tup\t{name}")
         for i in range(20):
-            t = float(typ(273.15 + (623.15 - 273.15) * i / 19))
+            t = float(typ(273.1501 + (623.15 - 273.1501) * i / 19))
             p = F.saturation_pressure(mp.mpf(str(t)), route="O")
             y = F.region2(p, mp.mpf(str(t)), route="O")["h"] - F.region1(p, mp.mpf(str(t)), route="O")["h"]
             mirror_t = typ(t)
