@@ -1,8 +1,7 @@
 # PLAN: ricemath-steam
 
-Status: seeded. The seed holds the shared API, region 1, the saturation line (region 4), the oracle fixtures
-of every planned function, the specs, the stubs and the gate. The SkyBuild factory writes the other modules
-row by row (section "Rows"). Nothing is published; the crate has `publish = false`.
+Status: all rows of release 0.1 are done; the owner publishes. Nothing is published yet; the crate
+keeps `publish = false`. See `docs/release-checklist-0.1.md` for the first publish.
 
 Plan row: THERMO-2 (`ricemathplan/domains/thermo-thermo-chem.md`), crate `ricemath-steam`. Its note: "Verify
 existing `seuif97` first; build only if trust gap".
@@ -107,7 +106,30 @@ above the decimal value: tau < 0 gives 0); region 1 at its corners and at 273.15
 
 ## Accuracy table
 
-ACCURACY: the release row fills this table from `docs/validation-report.json`.
+Measured route O errors from [the validation report](docs/validation-report.json):
+`worst = |result - oracle| / (epsilon × scale)`, using the epsilon of the result type
+and the fixture scale described in `PLAN.md`. These are scaled errors, not relative errors
+or fractions of the allowed bound `k`. State functions show the maximum over all reported fields;
+`region_of` reports zero for exact region classifications. Measurements cover fixture points,
+not every input in the stated range. Region 3 near the critical point is ill-conditioned.
+
+| Function | Largest route O f64 | Largest route O f32 |
+|---|---:|---:|
+| `region1` | `8.791e+02` | `4.853e-01` |
+| `region2` | `2.318e+01` | `4.741e-01` |
+| `region3` | `2.218e+06` | `4.719e-01` |
+| `region5` | `2.430e+00` | `4.724e-01` |
+| `saturation_pressure` | `3.001e+01` | `3.690e-01` |
+| `saturation_temperature` | `2.739e+02` | `3.950e-01` |
+| `b23_pressure` | `1.597e+01` | `4.496e-01` |
+| `b23_temperature` | `0.000e+00` | `3.766e-01` |
+| `region_of` | `0.000e+00` | `0.000e+00` |
+| `state_pt` | `8.791e+02` | `4.853e-01` |
+| `saturated_liquid` | `1.493e+03` | `4.713e-01` |
+| `saturated_vapor` | `3.432e+02` | `4.254e-01` |
+| `surface_tension` | `2.141e+02` | `3.548e-01` |
+| `viscosity` | `4.867e+01` | `4.038e-01` |
+| `thermal_conductivity_background` | `2.050e+02` | `4.517e-01` |
 
 ## Fixture rule for the rows
 
