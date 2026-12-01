@@ -106,7 +106,14 @@ const RESIDUAL: [Term; 6] = [
 /// ```
 pub fn region5<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let p = check("p", p, 0.0, 50.0, false, "p <= 50 MPa")?;
-    let t = check("t", t, 1073.15, 2273.15, false, "1073.15 K <= t <= 2273.15 K")?;
+    let t = check(
+        "t",
+        t,
+        1073.15,
+        2273.15,
+        false,
+        "1073.15 K <= t <= 2273.15 K",
+    )?;
     eval(p, t)
 }
 
