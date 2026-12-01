@@ -39,18 +39,33 @@ const N: [f64; 10] = [
 ///
 /// Range: `273.15 <= t <= 647.096` K (the critical temperature).
 ///
+/// # Usage
+///
+/// Use this for liquid/vapor equilibrium pressure from `273.15 <= t <= 647.096` K.
+/// The result is in `MPa`; use [`saturation_temperature`] when pressure is known.
+/// Use [`crate::saturated_liquid`] or [`crate::saturated_vapor`] for a full saturated
+/// state up to 623.15 K. Do not pass Celsius or interpret the result as Pa.
+/// Both float types compute in `f64`; range bounds are rounded to the input type,
+/// including the `f32` critical-temperature bound.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `t` is NaN, infinite or not greater than 0;
-/// [`Error::OutOfRange`] when it is outside the range.
+/// [`Error::OutOfRange`] when it is outside the range; [`Error::NoValue`] if the
+/// rounded result is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_steam::region4::saturation_pressure;
+/// use ricemath_steam::saturation_pressure;
 /// let p = saturation_pressure(373.15_f64).unwrap();
-/// assert!((p - 0.101_418).abs() < 1e-6); // MPa
+/// assert!((p - 0.101_418).abs() < 1e-6); // `MPa`
 /// ```
+///
+/// # See also
+///
+/// [`saturation_temperature`] inverts the saturation line;
+/// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
 pub fn saturation_pressure<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
     value(pressure(t))
@@ -150,18 +165,33 @@ pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
 /// Range: `0.000611213 <= p <= 22.064` `MPa` (from the pressure at 273.15 K to the critical
 /// pressure).
 ///
+/// # Usage
+///
+/// Use this for liquid/vapor equilibrium temperature from
+/// `0.000611213 <= p <= 22.064` `MPa`; the result is in K.
+/// Use [`saturation_pressure`] when temperature is known. Do not pass Pa or expect Celsius.
+/// For full saturated states, pass the temperature to [`crate::saturated_liquid`] or
+/// [`crate::saturated_vapor`], whose upper limit is 623.15 K.
+/// Both float types compute in `f64`; bounds and final results are rounded to the type.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `p` is NaN, infinite or not greater than 0;
-/// [`Error::OutOfRange`] when it is outside the range.
+/// [`Error::OutOfRange`] when it is outside the range; [`Error::NoValue`] if the
+/// rounded result is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_steam::region4::saturation_temperature;
+/// use ricemath_steam::saturation_temperature;
 /// let t = saturation_temperature(0.1_f64).unwrap();
 /// assert!((t - 372.755_919).abs() < 1e-6); // K
 /// ```
+///
+/// # See also
+///
+/// [`saturation_pressure`] inverts the saturation line;
+/// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
 pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error> {
     let p = check(
         "p",

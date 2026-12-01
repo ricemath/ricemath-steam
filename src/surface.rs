@@ -42,6 +42,14 @@ const COEFFICIENTS: [f64; 3] = [0.2358, 1.256, 0.625];
 /// Computation uses `f64` and rounds to `T` at the end. At the critical
 /// temperature the result is exactly positive zero, including for `f32`.
 ///
+/// # Usage
+///
+/// Use this for water against its vapor at `273.15 <= t <= 647.096` K;
+/// the result is in N/m. Use [`crate::saturation_pressure`] for equilibrium pressure.
+/// Do not pass Celsius or extrapolate beyond the critical temperature.
+/// The critical-temperature result is zero, including at the rounded `f32` bound.
+/// Both float types compute in `f64` and round the final result.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `t` for a nonfinite or nonpositive
@@ -53,10 +61,17 @@ const COEFFICIENTS: [f64; 3] = [0.2358, 1.256, 0.625];
 /// At 373.15 K the surface tension is within 5e-6 N/m of 0.05891 N/m.
 ///
 /// ```
-/// let sigma = ricemath_steam::surface::surface_tension(373.15_f64)?;
+/// use ricemath_steam::surface_tension;
+/// let sigma = surface_tension(373.15_f64)?;
 /// assert!((sigma - 0.058_91).abs() <= 5e-6);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::saturation_pressure`] gives equilibrium pressure;
+/// [`crate::viscosity()`] gives dynamic viscosity; [`crate::thermal_conductivity_background`]
+/// gives heat transport without critical enhancement.
 pub fn surface_tension<T: Float>(t: T) -> Result<T, Error> {
     let t = crate::error::check(
         "t",
