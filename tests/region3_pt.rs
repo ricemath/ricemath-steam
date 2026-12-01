@@ -49,7 +49,7 @@ fn replay<T: Float>(text: &str) {
             }
         }
     }
-    assert!(counts.0 >= 175 && counts.1 >= 15 && counts.2 >= 28);
+    assert_eq!(counts, (175, 22, 28));
 }
 
 #[test]
