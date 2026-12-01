@@ -1,7 +1,6 @@
 //! The surface tension of water against its vapor (IAPWS release on surface tension).
 //!
-//! Status: planned. Row `SURFACE-TENSION` writes this module and its test file `tests/surface.rs`,
-//! and sets `status: implemented` in `spec/surface.yaml`. Nothing else is in this file yet.
+//! Implements row `SURFACE-TENSION`, with replay and property tests in `tests/surface.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).
@@ -29,3 +28,50 @@
 //!
 //! An `f32` argument equal to the `f32` value of 647.096 is above the decimal value, so its `tau`
 //! is negative: the result is 0 (the oracle does the same).
+
+use crate::{Error, Float};
+
+const CRITICAL_TEMPERATURE: f64 = 647.096;
+const COEFFICIENTS: [f64; 3] = [0.2358, 1.256, 0.625];
+
+/// Returns the surface tension of water against its vapor in N/m.
+///
+/// Uses `sigma = 0.2358 * tau^1.256 * (1 - 0.625 * tau)`, where
+/// `tau = (647.096 - t) / 647.096`. The temperature `t` is in K and must be
+/// between 273.15 and 647.096 K, inclusive, with bounds rounded to `T`.
+/// Computation uses `f64` and rounds to `T` at the end. At the critical
+/// temperature the result is exactly positive zero, including for `f32`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `t` for a nonfinite or nonpositive
+/// temperature, or [`Error::OutOfRange`] with name `t` outside the stated range.
+/// Returns [`Error::NoValue`] if the rounded result is not finite.
+///
+/// # Examples
+///
+/// At 373.15 K the surface tension is within 5e-6 N/m of 0.05891 N/m.
+///
+/// ```
+/// let sigma = ricemath_steam::surface::surface_tension(373.15_f64)?;
+/// assert!((sigma - 0.058_91).abs() <= 5e-6);
+/// # Ok::<(), ricemath_steam::Error>(())
+/// ```
+pub fn surface_tension<T: Float>(t: T) -> Result<T, Error> {
+    let t = crate::error::check(
+        "t",
+        t,
+        273.15,
+        CRITICAL_TEMPERATURE,
+        false,
+        "273.15 <= t <= 647.096 K",
+    )?;
+    let tau = (CRITICAL_TEMPERATURE - t) / CRITICAL_TEMPERATURE;
+    let [scale, exponent, correction] = COEFFICIENTS;
+    let sigma = if tau <= 0.0 {
+        0.0
+    } else {
+        scale * libm::pow(tau, exponent) * (1.0 - correction * tau)
+    };
+    crate::error::value(sigma)
+}
