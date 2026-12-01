@@ -36,21 +36,21 @@ not every input in the stated range. Region 3 near the critical point is ill-con
 
 | Function | What it gives | Stated range | Route O f64 | Route O f32 |
 |---|---|---|---:|---:|
-| `region1` | the state of liquid water in region 1 of IAPWS-IF97 at (p, t) | 0 < p ≤ 100 MPa; 273.15 ≤ t ≤ 623.15 K; saturation side unchecked | `8.791e+02` | `4.853e-01` |
-| `region2` | the state of steam in region 2 of IAPWS-IF97 at (p, t) | 0 < p ≤ 100 MPa; 273.15 ≤ t ≤ 1073.15 K; saturation side and B23 unchecked | `2.318e+01` | `4.741e-01` |
-| `region3` | the state of water in region 3 of IAPWS-IF97 at (rho, t) | rho > 0; 623.15 ≤ t ≤ 863.15 K; region boundaries unchecked | `2.218e+06` | `4.719e-01` |
-| `region5` | the state of steam in region 5 of IAPWS-IF97 at (p, t) | 0 < p ≤ 50 MPa; 1073.15 ≤ t ≤ 2273.15 K | `2.430e+00` | `4.724e-01` |
-| `saturation_pressure` | Saturation pressure of water (IF97 region 4) | 273.15 ≤ t ≤ 647.096 K | `3.001e+01` | `3.690e-01` |
-| `saturation_temperature` | Saturation temperature of water (IF97 region 4) | 0.000611213 ≤ p ≤ 22.064 MPa | `2.739e+02` | `3.950e-01` |
-| `b23_pressure` | Pressure on the boundary of IF97 regions 2 and 3 | 623.15 ≤ t ≤ 863.15 K | `1.597e+01` | `4.496e-01` |
-| `b23_temperature` | Temperature on the boundary of IF97 regions 2 and 3 | 16.5291643 ≤ p ≤ 100 MPa | `0.000e+00` | `3.766e-01` |
-| `region_of` | IF97 region of a point (p, t) | 0 < p ≤ 100 MPa; 273.15 ≤ t ≤ 2273.15 K; p ≤ 50 MPa above 1073.15 K | `0.000e+00` | `0.000e+00` |
-| `state_pt` | State at (p, t) outside region 3 | region_of range outside region 3; region 3 returns Error::OutOfRange | `8.791e+02` | `4.853e-01` |
-| `saturated_liquid` | Saturated liquid state | 273.15 ≤ t ≤ 623.15 K | `1.493e+03` | `4.713e-01` |
-| `saturated_vapor` | Saturated vapor state | 273.15 ≤ t ≤ 623.15 K | `3.432e+02` | `4.254e-01` |
-| `surface_tension` | the surface tension of water against its vapor (N/m) | 273.15 ≤ t ≤ 647.096 K; zero at critical temperature | `2.141e+02` | `3.548e-01` |
-| `viscosity` | the viscosity of water and steam (Pa s), IAPWS 2008 for industrial use | rho ≥ 0; 273.15 ≤ t ≤ 1173.15 K; caller checks physical state | `4.867e+01` | `4.038e-01` |
-| `thermal_conductivity_background` | the thermal conductivity of water and steam without the critical enhancement (W/(m K)), IAPWS 2011 | rho ≥ 0; 273.15 ≤ t ≤ 1173.15 K; true conductivity larger near critical point | `2.050e+02` | `4.517e-01` |
+| `region1` | the state of liquid water in region 1 of IAPWS-IF97 at (p, t) | 0 < p ≤ 100 MPa; 273.15 ≤ t ≤ 623.15 K; saturation side unchecked | `8.791e2` | `4.853e-1` |
+| `region2` | the state of steam in region 2 of IAPWS-IF97 at (p, t) | 0 < p ≤ 100 MPa; 273.15 ≤ t ≤ 1073.15 K; saturation side and B23 unchecked | `2.318e1` | `4.741e-1` |
+| `region3` | the state of water in region 3 of IAPWS-IF97 at (rho, t) | rho > 0; 623.15 ≤ t ≤ 863.15 K; region boundaries unchecked | `2.218e6` | `4.719e-1` |
+| `region5` | the state of steam in region 5 of IAPWS-IF97 at (p, t) | 0 < p ≤ 50 MPa; 1073.15 ≤ t ≤ 2273.15 K | `2.430e0` | `4.724e-1` |
+| `saturation_pressure` | Saturation pressure of water (IF97 region 4) | 273.15 ≤ t ≤ 647.096 K | `3.001e1` | `3.690e-1` |
+| `saturation_temperature` | Saturation temperature of water (IF97 region 4) | 0.000611213 ≤ p ≤ 22.064 MPa | `2.739e2` | `3.950e-1` |
+| `b23_pressure` | Pressure on the boundary of IF97 regions 2 and 3 | 623.15 ≤ t ≤ 863.15 K | `1.597e1` | `4.496e-1` |
+| `b23_temperature` | Temperature on the boundary of IF97 regions 2 and 3 | 16.5291643 ≤ p ≤ 100 MPa | `0.000e0` | `3.766e-1` |
+| `region_of` | IF97 region of a point (p, t) | 0 < p ≤ 100 MPa; 273.15 ≤ t ≤ 2273.15 K; p ≤ 50 MPa above 1073.15 K | `0.000e0` | `0.000e0` |
+| `state_pt` | State at (p, t) outside region 3 | region_of range outside region 3; region 3 returns Error::OutOfRange | `8.791e2` | `4.853e-1` |
+| `saturated_liquid` | Saturated liquid state | 273.15 ≤ t ≤ 623.15 K | `1.493e3` | `4.713e-1` |
+| `saturated_vapor` | Saturated vapor state | 273.15 ≤ t ≤ 623.15 K | `3.432e2` | `4.254e-1` |
+| `surface_tension` | the surface tension of water against its vapor (N/m) | 273.15 ≤ t ≤ 647.096 K; zero at critical temperature | `2.141e2` | `3.548e-1` |
+| `viscosity` | the viscosity of water and steam (Pa s), IAPWS 2008 for industrial use | rho ≥ 0; 273.15 ≤ t ≤ 1173.15 K; caller checks physical state | `4.867e1` | `4.038e-1` |
+| `thermal_conductivity_background` | the thermal conductivity of water and steam without the critical enhancement (W/(m K)), IAPWS 2011 | rho ≥ 0; 273.15 ≤ t ≤ 1173.15 K; true conductivity larger near critical point | `2.050e2` | `4.517e-1` |
 
 ## Licence
 

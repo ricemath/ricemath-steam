@@ -115,21 +115,21 @@ not every input in the stated range. Region 3 near the critical point is ill-con
 
 | Function | Largest route O f64 | Largest route O f32 |
 |---|---:|---:|
-| `region1` | `8.791e+02` | `4.853e-01` |
-| `region2` | `2.318e+01` | `4.741e-01` |
-| `region3` | `2.218e+06` | `4.719e-01` |
-| `region5` | `2.430e+00` | `4.724e-01` |
-| `saturation_pressure` | `3.001e+01` | `3.690e-01` |
-| `saturation_temperature` | `2.739e+02` | `3.950e-01` |
-| `b23_pressure` | `1.597e+01` | `4.496e-01` |
-| `b23_temperature` | `0.000e+00` | `3.766e-01` |
-| `region_of` | `0.000e+00` | `0.000e+00` |
-| `state_pt` | `8.791e+02` | `4.853e-01` |
-| `saturated_liquid` | `1.493e+03` | `4.713e-01` |
-| `saturated_vapor` | `3.432e+02` | `4.254e-01` |
-| `surface_tension` | `2.141e+02` | `3.548e-01` |
-| `viscosity` | `4.867e+01` | `4.038e-01` |
-| `thermal_conductivity_background` | `2.050e+02` | `4.517e-01` |
+| `region1` | `8.791e2` | `4.853e-1` |
+| `region2` | `2.318e1` | `4.741e-1` |
+| `region3` | `2.218e6` | `4.719e-1` |
+| `region5` | `2.430e0` | `4.724e-1` |
+| `saturation_pressure` | `3.001e1` | `3.690e-1` |
+| `saturation_temperature` | `2.739e2` | `3.950e-1` |
+| `b23_pressure` | `1.597e1` | `4.496e-1` |
+| `b23_temperature` | `0.000e0` | `3.766e-1` |
+| `region_of` | `0.000e0` | `0.000e0` |
+| `state_pt` | `8.791e2` | `4.853e-1` |
+| `saturated_liquid` | `1.493e3` | `4.713e-1` |
+| `saturated_vapor` | `3.432e2` | `4.254e-1` |
+| `surface_tension` | `2.141e2` | `3.548e-1` |
+| `viscosity` | `4.867e1` | `4.038e-1` |
+| `thermal_conductivity_background` | `2.050e2` | `4.517e-1` |
 
 ## Fixture rule for the rows
 
