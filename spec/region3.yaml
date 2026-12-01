@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: region3
 module: region3
-status: planned
+status: implemented
 row: REGION-3-DENSITY-TEMPERATURE
 functions: [region3]
 signatures: |
