@@ -172,6 +172,15 @@ const RESIDUAL: [Term; 43] = [
 /// `f64`, with each state field rounded to `T` at the end. See [`State`] for
 /// the units of the returned properties.
 ///
+/// # Usage
+///
+/// Use this for known region 2 vapor with `0 < p <= 100` MPa and
+/// `273.15 <= t <= 1073.15` K; use [`crate::state_pt`] for automatic selection.
+/// Saturation and B23 sides are not checked. Pass MPa and kelvin, not Pa and Celsius.
+/// Use [`crate::saturated_vapor`] for equilibrium vapor up to 623.15 K.
+/// Both types compute in `f64`, including the hard case at 100 MPa above 863.15 K;
+/// `f32` rounds only the results. Use `f64` when more output precision is needed.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when an argument is NaN, infinite or not greater
@@ -182,10 +191,15 @@ const RESIDUAL: [Term; 43] = [
 /// # Examples
 ///
 /// ```
-/// use ricemath_steam::region2::region2;
+/// use ricemath_steam::region2;
 /// let steam = region2(0.1_f64, 500.0).unwrap();
 /// assert!((2500.0..3500.0).contains(&steam.h)); // enthalpy bound in kJ/kg
 /// ```
+///
+/// # See also
+///
+/// [`crate::state_pt`] selects a region; [`crate::region5()`] covers hotter steam;
+/// [`crate::saturated_vapor`] evaluates vapor on the saturation line.
 pub fn region2<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let p = check("p", p, 0.0, 100.0, false, "p <= 100 MPa")?;
     let t = check("t", t, 273.15, 1073.15, false, "273.15 K <= t <= 1073.15 K")?;

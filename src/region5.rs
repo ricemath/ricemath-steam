@@ -88,6 +88,14 @@ const RESIDUAL: [Term; 6] = [
 /// the bounds rounded to the input type. Calculations use `f64`; each field is
 /// rounded to `T` at the end. See [`State`] for the output units.
 ///
+/// # Usage
+///
+/// Use this for hot steam with `0 < p <= 50` MPa and
+/// `1073.15 <= t <= 2273.15` K; use [`crate::region2()`] for cooler vapor.
+/// [`crate::state_pt`] selects the region automatically from pressure and temperature.
+/// Do not use the 100 MPa limit of region 2 here, or pass Celsius instead of kelvin.
+/// Both float types compute in `f64`; bounds and final results are rounded to the type.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when an argument is NaN, infinite or not greater than
@@ -98,12 +106,17 @@ const RESIDUAL: [Term; 6] = [
 /// # Examples
 ///
 /// ```
-/// use ricemath_steam::region5::region5;
+/// use ricemath_steam::region5;
 /// let s = region5(0.5_f64, 1500.0).unwrap();
 /// // Energy balance in kJ/kg, with an absolute error below 1e-9.
 /// assert!((s.h - s.u - 1000.0 * s.p * s.v).abs() < 1e-9);
 /// assert!(s.cp > s.cv && s.cv > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::region2()`] covers cooler vapor; [`crate::state_pt`] selects a region;
+/// [`crate::region_of`] returns only the region classification.
 pub fn region5<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let p = check("p", p, 0.0, 50.0, false, "p <= 50 MPa")?;
     let t = check(
