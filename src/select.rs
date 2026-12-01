@@ -280,6 +280,11 @@ pub fn saturated_vapor<T: Float>(t: T) -> Result<State<T>, Error> {
 /// Bisects in `f64` to adjacent temperatures, returning the lower end.
 /// Range: `0 < p <= 100`, `273.15 <= t <= 1073.15` K; excludes region 3 and two-phase states.
 ///
+/// # Usage
+///
+/// Use this when pressure (`MPa`) and enthalpy (kJ/kg) are known.
+/// Use [`state_pt`] when the temperature is known.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid pressure or nonfinite enthalpy, in argument order.
@@ -293,11 +298,20 @@ pub fn saturated_vapor<T: Float>(t: T) -> Result<State<T>, Error> {
 /// let b = ricemath_steam::select::state_ph(a.p, a.h).unwrap();
 /// assert!((b.t - a.t).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// [`state_ps`] starts from entropy; [`state_pt`] starts from temperature.
 pub fn state_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
     inverse_state(p, h, "h")
 }
 
 /// State from pressure (`MPa`) and entropy (kJ/(kg K)); same range and method as [`state_ph`].
+///
+/// # Usage
+///
+/// Use this when pressure (`MPa`) and entropy (kJ/(kg K)) are known.
+/// Use [`state_pt`] when the temperature is known.
 ///
 /// # Errors
 ///
@@ -312,6 +326,10 @@ pub fn state_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
 /// let b = ricemath_steam::select::state_ps(a.p, a.s).unwrap();
 /// assert!((b.t - a.t).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// [`state_ph`] starts from enthalpy; [`state_pt`] starts from temperature.
 pub fn state_ps<T: Float>(p: T, s: T) -> Result<State<T>, Error> {
     inverse_state(p, s, "s")
 }

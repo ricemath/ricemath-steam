@@ -179,6 +179,10 @@ pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
 /// use ricemath_steam::region4::vaporization_enthalpy;
 /// assert!(vaporization_enthalpy(373.15_f64).unwrap() > 2000.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
 pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
     let p = pressure(t);
