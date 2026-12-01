@@ -147,6 +147,15 @@ const TABLE: [Term; 39] = [
 /// critical temperature are not checked. The calculation is in `f64`; each field is rounded to
 /// `T` at the end. See [`State`] for the units of the other properties.
 ///
+/// # Usage
+///
+/// Use this for a known region 3 density: `rho > 0` kg/m^3 and
+/// `623.15 <= t <= 863.15` K. Pressure is an output in `MPa`, not an input.
+/// [`crate::state_pt`] handles pressure/temperature states outside region 3.
+/// Region boundaries and two-phase states below the critical temperature are not checked.
+/// Within 15 K of the critical temperature, results can be ill-conditioned; prefer
+/// `f64` for more output precision. Both types compute in `f64` and round at the end.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `rho`, then `t`, is NaN, infinite or not greater than 0;
@@ -156,9 +165,16 @@ const TABLE: [Term; 39] = [
 /// # Examples
 ///
 /// ```
-/// let s = ricemath_steam::region3::region3(500.0_f64, 650.0).unwrap();
+/// use ricemath_steam::region3;
+/// let s = region3(500.0_f64, 650.0).unwrap();
 /// assert!((s.p - 25.583_701_8).abs() < 1e-6); // `MPa`
 /// ```
+///
+/// # See also
+///
+/// [`crate::region_of`] identifies region 3 from pressure and temperature;
+/// [`crate::state_pt`] evaluates the other regions; [`crate::b23_pressure`] gives its
+/// boundary with region 2.
 pub fn region3<T: Float>(rho: T, t: T) -> Result<State<T>, Error> {
     let rho = check("rho", rho, 0.0, f64::INFINITY, false, "rho > 0 kg/m^3")?;
     let t = check("t", t, 623.15, 863.15, false, "623.15 K <= t <= 863.15 K")?;

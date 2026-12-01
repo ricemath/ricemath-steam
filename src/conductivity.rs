@@ -94,6 +94,15 @@ fn horner(coeffs: &[f64], x: f64) -> f64 {
 /// Range: `rho >= 0` (kg/m^3; 0 is the dilute gas) and `273.15 <= t <= 1173.15` K. Each
 /// bound is rounded to the input type. Density has no upper bound in this equation.
 ///
+/// # Usage
+///
+/// Use this for background conductivity at finite `rho >= 0` kg/m^3 and
+/// `273.15 <= t <= 1173.15` K; the result is in W/(m K).
+/// Use [`crate::state_pt`] to obtain density from pressure and temperature first.
+/// Zero density is the dilute-gas limit; pressure is not a density input.
+/// The critical enhancement is omitted: near the critical point the true value is larger.
+/// Both float types compute in `f64`; bounds and the final result are rounded to the type.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `rho` is NaN, infinite or negative, or when `t` is NaN,
@@ -104,11 +113,17 @@ fn horner(coeffs: &[f64], x: f64) -> f64 {
 /// # Examples
 ///
 /// ```
-/// use ricemath_steam::conductivity::thermal_conductivity_background;
+/// use ricemath_steam::thermal_conductivity_background;
 /// // Dilute gas at 298.15 K: 0.0184341883 W/(m K), within 5e-11.
 /// let lambda = thermal_conductivity_background(0.0_f64, 298.15).unwrap();
 /// assert!((lambda - 0.018_434_188_3).abs() < 5e-11);
 /// ```
+///
+/// # See also
+///
+/// [`crate::viscosity()`] gives dynamic viscosity at the same inputs;
+/// [`crate::state_pt`] supplies density from pressure and temperature;
+/// [`crate::region3()`] evaluates a state from density.
 pub fn thermal_conductivity_background<T: Float>(rho: T, t: T) -> Result<T, Error> {
     let rho = check("rho", rho, 0.0, f64::INFINITY, true, "rho >= 0")?;
     let t = check("t", t, 273.15, 1173.15, false, "273.15 K <= t <= 1173.15 K")?;

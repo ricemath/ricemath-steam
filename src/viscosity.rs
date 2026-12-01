@@ -93,6 +93,15 @@ const H1: [[f64; 7]; 6] = [
 /// Range: finite `rho >= 0` in kg/m^3 and `273.15 <= t <= 1173.15` K.
 /// The caller determines whether the density and temperature form a valid state.
 ///
+/// # Usage
+///
+/// Use this for industrial dynamic viscosity at finite `rho >= 0` kg/m^3 and
+/// `273.15 <= t <= 1173.15` K; the result is in Pa s, with critical factor `mu2 = 1`.
+/// Use [`crate::state_pt`] to obtain density from pressure and temperature first.
+/// Zero density is the dilute-gas limit; the caller must choose a physically valid state.
+/// Do not pass pressure as density or interpret the result as kinematic viscosity.
+/// Both float types compute in `f64`; bounds and the final result are rounded to the type.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite argument, negative density,
@@ -103,10 +112,16 @@ const H1: [[f64; 7]; 6] = [
 /// # Examples
 ///
 /// ```
-/// use ricemath_steam::viscosity::viscosity;
+/// use ricemath_steam::viscosity;
 /// let mu = viscosity(998.0_f64, 298.15).unwrap();
 /// assert!((mu - 0.000_889_735).abs() < 1e-9); // Pa s
 /// ```
+///
+/// # See also
+///
+/// [`crate::state_pt`] supplies density from pressure and temperature;
+/// [`crate::region3()`] evaluates a state from density;
+/// [`crate::thermal_conductivity_background`] gives heat transport.
 pub fn viscosity<T: Float>(rho: T, t: T) -> Result<T, Error> {
     let rho = check("rho", rho, 0.0, f64::INFINITY, true, "rho >= 0 kg/m^3")?;
     let t = check("t", t, 273.15, 1173.15, false, "273.15 K <= t <= 1173.15 K")?;
