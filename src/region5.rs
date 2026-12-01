@@ -90,10 +90,10 @@ const RESIDUAL: [Term; 6] = [
 ///
 /// # Usage
 ///
-/// Use this for hot steam with `0 < p <= 50` MPa and
+/// Use this for hot steam with `0 < p <= 50` `MPa` and
 /// `1073.15 <= t <= 2273.15` K; use [`crate::region2()`] for cooler vapor.
 /// [`crate::state_pt`] selects the region automatically from pressure and temperature.
-/// Do not use the 100 MPa limit of region 2 here, or pass Celsius instead of kelvin.
+/// Do not use the 100 `MPa` limit of region 2 here, or pass Celsius instead of kelvin.
 /// Both float types compute in `f64`; bounds and final results are rounded to the type.
 ///
 /// # Errors

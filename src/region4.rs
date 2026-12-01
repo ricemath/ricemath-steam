@@ -42,7 +42,7 @@ const N: [f64; 10] = [
 /// # Usage
 ///
 /// Use this for liquid/vapor equilibrium pressure from `273.15 <= t <= 647.096` K.
-/// The result is in MPa; use [`saturation_temperature`] when pressure is known.
+/// The result is in `MPa`; use [`saturation_temperature`] when pressure is known.
 /// Use [`crate::saturated_liquid`] or [`crate::saturated_vapor`] for a full saturated
 /// state up to 623.15 K. Do not pass Celsius or interpret the result as Pa.
 /// Both float types compute in `f64`; range bounds are rounded to the input type,
@@ -59,7 +59,7 @@ const N: [f64; 10] = [
 /// ```
 /// use ricemath_steam::saturation_pressure;
 /// let p = saturation_pressure(373.15_f64).unwrap();
-/// assert!((p - 0.101_418).abs() < 1e-6); // MPa
+/// assert!((p - 0.101_418).abs() < 1e-6); // `MPa`
 /// ```
 ///
 /// # See also
@@ -91,7 +91,7 @@ pub(crate) fn pressure(t: f64) -> f64 {
 /// # Usage
 ///
 /// Use this for liquid/vapor equilibrium temperature from
-/// `0.000611213 <= p <= 22.064` MPa; the result is in K.
+/// `0.000611213 <= p <= 22.064` `MPa`; the result is in K.
 /// Use [`saturation_pressure`] when temperature is known. Do not pass Pa or expect Celsius.
 /// For full saturated states, pass the temperature to [`crate::saturated_liquid`] or
 /// [`crate::saturated_vapor`], whose upper limit is 623.15 K.
