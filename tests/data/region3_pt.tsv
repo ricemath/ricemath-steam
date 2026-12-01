@@ -1,8 +1,9 @@
 # generator: tools/oracle/gen_region3_pt.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5
 # type: float64; rounded inputs; p MPa, t K, rho kg/m^3, v m^3/kg
-# route O: mpmath density root at 60 digits; S: findroot from another start, 1e-45 relative
+# route O: 60-digit mpmath density root; S: another findroot start, 1e-45 relative
 # bound: |y-o| <= k eps scale; eps = 2^-52 or 2^-23; scale = |o|, h >= R T, s >= R
-# k: power of two >= 16 and >= 4 times worst mirror error per key; separate band within 15 K of critical T
+# k: power of two >= 16 and >= 4 times worst mirror error per key
+# k: separate band within 15 K of critical T
 # route T: Rust round trips at region3 release verification states above critical T
 # route P: rho increases with p in each mono group; errors checked in signature order
 # upper grid: points outside p <= 100 and p >= B23 are error rows
