@@ -25,8 +25,10 @@ fn replay_f32() {
 
 fn dilute_gas_rises<T: Float>() {
     let mut previous: Option<f64> = None;
-    for t in [300.0, 400.0, 500.0, 600.0, 700.0, 800.0, 900.0, 1000.0, 1100.0] {
-        let y = thermal_conductivity_background(T::from_f64(0.0), T::from_f64(t))
+    for t in [
+        300.0, 400.0, 500.0, 600.0, 700.0, 800.0, 900.0, 1000.0, 1100.0,
+    ] {
+        let y: f64 = thermal_conductivity_background::<T>(T::from_f64(0.0), T::from_f64(t))
             .unwrap()
             .to_f64();
         if let Some(prev) = previous {
@@ -46,7 +48,7 @@ fn dilute_gas_rises_with_temperature() {
 fn grid_is_positive<T: Float>() {
     for rho in [0.0, 1.0, 500.0, 1000.0] {
         for t in [273.15, 300.0, 600.0, 900.0, 1173.15] {
-            let y = thermal_conductivity_background(T::from_f64(rho), T::from_f64(t))
+            let y: f64 = thermal_conductivity_background::<T>(T::from_f64(rho), T::from_f64(t))
                 .unwrap()
                 .to_f64();
             assert!(y.is_finite() && y > 0.0, "rho {rho}, t {t}: {y}");
