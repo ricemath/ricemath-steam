@@ -1,7 +1,6 @@
 # Compute water and steam states from pressure and temperature
 
-Compute water or steam enthalpy (kJ/kg), entropy (kJ/(kg K)) and density (kg/m³) from pressure (MPa) and temperature (K) with IAPWS-IF97 `state_pt`.
-It selects the liquid, vapor or high-temperature equation for you.
+Compute water or steam enthalpy (kJ/kg), entropy (kJ/(kg K)) and density (kg/m³) from pressure (MPa) and temperature (K) with IAPWS-IF97 `state_pt`. It selects the liquid, vapor or high-temperature equation for you.
 
 ## Compute a state and print its enthalpy
 

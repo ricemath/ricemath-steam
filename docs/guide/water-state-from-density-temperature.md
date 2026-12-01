@@ -1,7 +1,6 @@
 # Compute dense water states from density and temperature
 
-Compute dense water pressure (MPa), enthalpy (kJ/kg) and other thermodynamic properties from density (kg/m³) and temperature (K) with the IAPWS-IF97 region 3 Helmholtz equation, `region3`.
-Density is required here; `state_pt` does not solve region 3 from pressure and temperature.
+Compute dense water pressure (MPa), enthalpy (kJ/kg) and other thermodynamic properties from density (kg/m³) and temperature (K) with the IAPWS-IF97 region 3 Helmholtz equation, `region3`. Density is required here; `state_pt` does not solve region 3 from pressure and temperature.
 
 ## Compute pressure from a known density
 

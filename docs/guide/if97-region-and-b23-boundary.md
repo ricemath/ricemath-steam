@@ -1,7 +1,6 @@
 # Find an IF97 region and the B23 boundary
 
-Find the IAPWS-IF97 water or steam region from pressure (MPa) and temperature (K) with `region_of`, or compute the B23 boundary pressure (MPa) and temperature (K) between regions 2 and 3.
-`region_of` returns `Region::One`, `Two`, `Three` or `Five`; region 4 is the saturation line, not a state variant.
+Find the IAPWS-IF97 water or steam region from pressure (MPa) and temperature (K) with `region_of`, or compute the B23 boundary pressure (MPa) and temperature (K) between regions 2 and 3. `region_of` returns `Region::One`, `Two`, `Three` or `Five`; region 4 is the saturation line, not a state variant.
 
 ## Compute a region and a boundary point
 
