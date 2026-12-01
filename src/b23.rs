@@ -46,6 +46,14 @@ const N: [f64; 5] = [
 ///
 /// Evaluates the quadratic `(n3 * t + n2) * t + n1` in `f64`, then rounds to `T`.
 ///
+/// # Usage
+///
+/// Use this to locate the region 2/3 boundary from temperature; use
+/// [`crate::region_of`] to classify a state, or [`b23_temperature`] for the inverse.
+/// Input `t` is in K, with `623.15 <= t <= 863.15`; output is in MPa.
+/// This boundary differs from the liquid/vapor saturation line. Do not pass Celsius.
+/// Both float types compute in `f64`; bounds are rounded to the input type.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `t` for nonfinite or nonpositive input,
@@ -56,10 +64,16 @@ const N: [f64; 5] = [
 ///
 /// At 700 K the pressure lies between 30 and 31 `MPa`.
 /// ```
-/// let p = ricemath_steam::b23::b23_pressure(700.0_f64)?;
+/// use ricemath_steam::b23_pressure;
+/// let p = b23_pressure(700.0_f64)?;
 /// assert!(p > 30.0 && p < 31.0);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`b23_temperature`] inverts this boundary; [`crate::saturation_pressure`] gives
+/// liquid/vapor equilibrium pressure; [`crate::region_of`] classifies a point.
 pub fn b23_pressure<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 623.15, 863.15, false, "623.15 <= t <= 863.15 K")?;
     value(pressure(t))
@@ -75,6 +89,14 @@ pub(crate) fn pressure(t: f64) -> f64 {
 /// Evaluates `n4 + sqrt((p - n5) / n3)` in `f64` using [`libm::sqrt`], then
 /// rounds to `T`. The rounded coefficients limit agreement with the pressure inverse.
 ///
+/// # Usage
+///
+/// Use this to locate the region 2/3 boundary from pressure; use
+/// [`b23_pressure`] for the inverse or [`crate::region_of`] to classify a state.
+/// Input `p` is in MPa, with `16.5291643 <= p <= 100`; output is in K.
+/// Do not pass pressure in Pa or confuse B23 with the saturation line.
+/// Both float types compute in `f64`; bounds are rounded to the input type.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `p` for nonfinite or nonpositive input,
@@ -85,10 +107,16 @@ pub(crate) fn pressure(t: f64) -> f64 {
 ///
 /// At 30 `MPa` the temperature lies between 690 and 700 K.
 /// ```
-/// let t = ricemath_steam::b23::b23_temperature(30.0_f64)?;
+/// use ricemath_steam::b23_temperature;
+/// let t = b23_temperature(30.0_f64)?;
 /// assert!(t > 690.0 && t < 700.0);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`b23_pressure`] inverts this boundary; [`crate::saturation_temperature`] gives
+/// liquid/vapor equilibrium temperature; [`crate::region_of`] classifies a point.
 pub fn b23_temperature<T: Float>(p: T) -> Result<T, Error> {
     let p = check(
         "p",

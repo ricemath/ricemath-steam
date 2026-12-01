@@ -65,6 +65,15 @@ const TABLE: [Term; 34] = [
 /// the saturation line (`p >= saturation_pressure(t)`); the function does not check the
 /// side, so a point slightly below the saturation pressure gives the metastable liquid.
 ///
+/// # Usage
+///
+/// Use this for a known liquid state with `0 < p <= 100` MPa and
+/// `273.15 <= t <= 623.15` K; use [`crate::state_pt`] for automatic selection.
+/// The saturation side is not checked: a slightly lower pressure gives metastable liquid.
+/// Use [`crate::saturated_liquid`] for liquid at equilibrium with vapor.
+/// Pass MPa and kelvin, not Pa and Celsius. Both float types compute in `f64`,
+/// with bounds rounded to the input type and results rounded at the end.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`p`, then `t`) when an argument is NaN, infinite or not greater
@@ -74,11 +83,16 @@ const TABLE: [Term; 34] = [
 /// # Examples
 ///
 /// ```
-/// use ricemath_steam::region1::region1;
+/// use ricemath_steam::region1;
 /// let s = region1(3.0_f64, 300.0).unwrap();
 /// assert!((s.h - 115.331_273).abs() < 1e-6); // kJ/kg
 /// assert!((s.v - 0.001_002_151_68).abs() < 1e-11); // m^3/kg
 /// ```
+///
+/// # See also
+///
+/// [`crate::state_pt`] selects a region; [`crate::region2()`] evaluates vapor;
+/// [`crate::saturated_liquid`] evaluates liquid on the saturation line.
 pub fn region1<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let p = check("p", p, 0.0, 100.0, false, "p <= 100 MPa")?;
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;

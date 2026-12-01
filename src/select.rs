@@ -105,6 +105,15 @@ fn region_at(p: f64, t: f64) -> Region {
 /// Range: `0 < p <= 100` `MPa` and `273.15 <= t <= 2273.15` K. When `t > 1073.15` K, `p`
 /// must be at most 50 `MPa`.
 ///
+/// # Usage
+///
+/// Use this to classify `0 < p <= 100` MPa and `273.15 <= t <= 2273.15` K;
+/// when `t > 1073.15` K, `p <= 50` MPa is required. Pass kelvin, not Celsius.
+/// Use [`state_pt`] for properties, or [`crate::region3()`] with a known density for region 3.
+/// On the saturation line the liquid side wins; use [`saturated_vapor`] for vapor there.
+/// Both types are compared in `f64`; `f32` rounding near a boundary can change the region.
+/// Use `f64` when resolving points close to a boundary.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `p`, then `t`, is NaN, infinite or not greater than 0.
@@ -116,9 +125,15 @@ fn region_at(p: f64, t: f64) -> Region {
 /// At 3 `MPa` and 300 K the point is liquid water.
 ///
 /// ```
-/// let region = ricemath_steam::select::region_of(3.0_f64, 300.0).unwrap();
+/// use ricemath_steam::region_of;
+/// let region = region_of(3.0_f64, 300.0).unwrap();
 /// assert_eq!(region, ricemath_steam::select::Region::One);
 /// ```
+///
+/// # See also
+///
+/// [`state_pt`] returns properties; [`crate::region3()`] uses density for region 3;
+/// [`saturated_vapor`] selects vapor at saturation.
 pub fn region_of<T: Float>(p: T, t: T) -> Result<Region, Error> {
     let (p, t) = checked_pt(p, t)?;
     Ok(region_at(p, t))
@@ -133,6 +148,15 @@ pub fn region_of<T: Float>(p: T, t: T) -> Result<Region, Error> {
 /// Range: `0 < p <= 100` `MPa` and `273.15 <= t <= 2273.15` K, and `p <= 50` `MPa` when
 /// `t > 1073.15` K. Region 3 has no `(p, t)` equation in this crate.
 ///
+/// # Usage
+///
+/// Use this for automatic state selection at `0 < p <= 100` MPa and
+/// `273.15 <= t <= 2273.15` K, with `p <= 50` MPa when `t > 1073.15` K.
+/// Region 3 requires a density and [`crate::region3()`]; it cannot be evaluated here.
+/// On the saturation line the liquid side wins; use [`saturated_vapor`] for vapor there.
+/// Pass MPa and kelvin, not Pa and Celsius. Both types compute in `f64`, then round;
+/// prefer `f64` near region boundaries because input rounding can change selection.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `p`, then `t`, is NaN, infinite or not greater than 0.
@@ -145,9 +169,15 @@ pub fn region_of<T: Float>(p: T, t: T) -> Result<Region, Error> {
 /// At 3 `MPa` and 300 K the enthalpy is the region 1 value, in kJ/kg.
 ///
 /// ```
-/// let s = ricemath_steam::select::state_pt(3.0_f64, 300.0).unwrap();
+/// use ricemath_steam::state_pt;
+/// let s = state_pt(3.0_f64, 300.0).unwrap();
 /// assert!((s.h - 115.331_273).abs() < 1e-6);
 /// ```
+///
+/// # See also
+///
+/// [`region_of`] returns only the region; [`crate::region3()`] evaluates from density;
+/// [`saturated_liquid`] and [`saturated_vapor`] select equilibrium phases explicitly.
 pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let (p, t) = checked_pt(p, t)?;
     match region_at(p, t) {
@@ -169,6 +199,15 @@ pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
 ///
 /// Range: `273.15 <= t <= 623.15` K.
 ///
+/// # Usage
+///
+/// Use this for the liquid state on the saturation line at
+/// `273.15 <= t <= 623.15` K; returned pressure is in MPa.
+/// Use [`saturated_vapor`] for the vapor phase or [`state_pt`] away from saturation.
+/// Do not pass Celsius or extend this to the 647.096 K limit of the saturation curve:
+/// states above 623.15 K require region 3 saturation, which is not supported here.
+/// Both types compute in `f64` without rounding the intermediate saturation pressure.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `t` is NaN, infinite or not greater than 0.
@@ -180,9 +219,15 @@ pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
 /// At 300 K the liquid enthalpy is about 112.6 kJ/kg.
 ///
 /// ```
-/// let s = ricemath_steam::select::saturated_liquid(300.0_f64).unwrap();
+/// use ricemath_steam::saturated_liquid;
+/// let s = saturated_liquid(300.0_f64).unwrap();
 /// assert!((s.h - 112.6).abs() < 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`saturated_vapor`] gives the other phase; [`crate::saturation_pressure`] gives
+/// only pressure; [`state_pt`] evaluates states from pressure and temperature.
 pub fn saturated_liquid<T: Float>(t: T) -> Result<State<T>, Error> {
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
     crate::region1::eval(crate::region4::pressure(t), t)
@@ -196,6 +241,15 @@ pub fn saturated_liquid<T: Float>(t: T) -> Result<State<T>, Error> {
 ///
 /// Range: `273.15 <= t <= 623.15` K.
 ///
+/// # Usage
+///
+/// Use this for the vapor state on the saturation line at
+/// `273.15 <= t <= 623.15` K; returned pressure is in MPa.
+/// Use [`saturated_liquid`] for the liquid phase or [`state_pt`] away from saturation.
+/// Do not pass Celsius or extend this to the 647.096 K limit of the saturation curve:
+/// states above 623.15 K require region 3 saturation, which is not supported here.
+/// Both types compute in `f64` without rounding the intermediate saturation pressure.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `t` is NaN, infinite or not greater than 0.
@@ -207,9 +261,15 @@ pub fn saturated_liquid<T: Float>(t: T) -> Result<State<T>, Error> {
 /// At 300 K the vapor enthalpy is about 2549.9 kJ/kg.
 ///
 /// ```
-/// let s = ricemath_steam::select::saturated_vapor(300.0_f64).unwrap();
+/// use ricemath_steam::saturated_vapor;
+/// let s = saturated_vapor(300.0_f64).unwrap();
 /// assert!((s.h - 2549.9).abs() < 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`saturated_liquid`] gives the other phase; [`crate::saturation_pressure`] gives
+/// only pressure; [`state_pt`] evaluates states from pressure and temperature.
 pub fn saturated_vapor<T: Float>(t: T) -> Result<State<T>, Error> {
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
     crate::region2::eval(crate::region4::pressure(t), t)
