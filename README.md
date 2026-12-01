@@ -4,7 +4,7 @@ Compute water and steam properties in Rust with IAPWS-IF97 and the IAPWS viscosi
 
 ## What you can compute
 
-The following guide paths are planned for the next documentation rows; the pages are not yet present.
+See the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a calculation.
 
 - [Compute water and steam states from pressure and temperature](docs/guide/water-steam-state-from-pressure-temperature.md): enthalpy, entropy, density, heat capacities and speed of sound.
 - [Compute saturation pressure, boiling temperature and saturated states](docs/guide/saturation-pressure-and-boiling-temperature.md): the liquid–vapor saturation line.

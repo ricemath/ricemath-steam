@@ -113,12 +113,13 @@ fn package_and_repository_metadata_meet_search_limits() {
 
 #[test]
 fn guide_sections_and_rust_blocks_match_runnable_tests() {
-    // Given the four landing pages, when read, then each has the required sections and tested code.
+    // Given the task pages, when read, then each has the required sections and tested code.
     let names = [
         "water-steam-state-from-pressure-temperature",
         "saturation-pressure-and-boiling-temperature",
         "water-state-from-density-temperature",
         "if97-region-and-b23-boundary",
+        "water-viscosity-conductivity-surface-tension",
     ];
     let source = include_str!("doc_examples.rs");
     for name in names {
@@ -245,5 +246,96 @@ fn guide_input_limits_and_region3_errors() {
     assert!(matches!(
         region_of(100.0_f64, 1500.0),
         Err(Error::OutOfRange { name: "p", .. })
+    ));
+}
+
+#[test]
+fn readme_and_guide_links_resolve_and_index_covers_tasks() {
+    // Given README tasks, when following local links, then every guide exists and the index covers it.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("## Which function do I need?"));
+    let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split_once(')').unwrap().0;
+            let file = target.split('#').next().unwrap();
+            assert!(!file.contains("://"), "external link: {target}");
+            let resolved = page.parent().unwrap().join(file).canonicalize().unwrap();
+            assert!(
+                resolved.starts_with(root),
+                "link outside repository: {target}"
+            );
+        }
+        if page.file_name().unwrap() != "index.md" && page != root.join("README.md") {
+            let name = page.file_name().unwrap().to_str().unwrap();
+            assert!(index.contains(&format!("]({name})")), "index omits {name}");
+        }
+    }
+    for link in readme.split("](docs/guide/").skip(1) {
+        let name = link.split_once(')').unwrap().0;
+        if name != "index.md" {
+            assert!(
+                index.contains(&format!("]({name})")),
+                "README task omitted: {name}"
+            );
+        }
+    }
+}
+
+// Given a water state, when transport and surface functions run, then each result is positive.
+#[test]
+fn water_viscosity_conductivity_surface_tension_block_1() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, state_pt, surface_tension};
+    use ricemath_steam::{thermal_conductivity_background, viscosity};
+    use std::io::{self, Write};
+    let water = state_pt(3.0_f64, 300.0)?; // MPa, K
+    let mu = viscosity(water.rho, water.t)?; // Pa s
+    let lambda = thermal_conductivity_background(water.rho, water.t)?; // W/(m K)
+    let sigma = surface_tension(water.t)?; // N/m, water against its vapor
+    assert!(mu > 0.0 && lambda > 0.0 && sigma > 0.0);
+    writeln!(io::stdout(), "mu = {mu} Pa s; lambda = {lambda} W/(m K)").unwrap();
+    writeln!(io::stdout(), "sigma = {sigma} N/m").unwrap();
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn transport_guide_limits_and_critical_surface_tension() {
+    // Given the guide limits, when endpoints or invalid inputs are used, then the documented results hold.
+    use ricemath_steam::{Error, surface_tension, thermal_conductivity_background, viscosity};
+    for temperature in [273.15_f64, 1173.15] {
+        assert!(viscosity(0.0, temperature).unwrap() > 0.0);
+        assert!(thermal_conductivity_background(0.0, temperature).unwrap() > 0.0);
+    }
+    assert!(matches!(
+        viscosity(-1.0_f64, f64::NAN),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
+    assert!(matches!(
+        thermal_conductivity_background(-1.0_f64, f64::NAN),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
+    assert!(matches!(
+        viscosity(0.0_f64, 1174.0),
+        Err(Error::OutOfRange { name: "t", .. })
+    ));
+    assert!(matches!(
+        thermal_conductivity_background(0.0_f64, 1174.0),
+        Err(Error::OutOfRange { name: "t", .. })
+    ));
+    assert!(surface_tension(273.15_f64).unwrap() > 0.0);
+    assert_eq!(surface_tension(647.096_f64).unwrap().to_bits(), 0);
+    assert_eq!(surface_tension(647.096_f32).unwrap().to_bits(), 0);
+    assert!(matches!(
+        surface_tension(648.0_f64),
+        Err(Error::OutOfRange { name: "t", .. })
     ));
 }
