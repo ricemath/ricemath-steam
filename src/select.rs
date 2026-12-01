@@ -214,3 +214,106 @@ pub fn saturated_vapor<T: Float>(t: T) -> Result<State<T>, Error> {
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
     crate::region2::eval(crate::region4::pressure(t), t)
 }
+
+/// State from pressure (`MPa`) and enthalpy (kJ/kg), in regions 1 and 2.
+///
+/// Bisects in `f64` to adjacent temperatures, returning the lower end.
+/// Range: `0 < p <= 100`, `273.15 <= t <= 1073.15` K; excludes region 3 and two-phase states.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid pressure or nonfinite enthalpy, in argument order.
+/// [`Error::OutOfRange`] for pressure above 100 or enthalpy outside the supported regions.
+/// [`Error::NoValue`] if a computed state is not finite in the output type.
+///
+/// # Examples
+///
+/// ```
+/// let a = ricemath_steam::region1(3.0_f64, 300.0).unwrap();
+/// let b = ricemath_steam::select::state_ph(a.p, a.h).unwrap();
+/// assert!((b.t - a.t).abs() < 1e-9);
+/// ```
+pub fn state_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
+    inverse_state(p, h, "h")
+}
+
+/// State from pressure (`MPa`) and entropy (kJ/(kg K)); same range and method as [`state_ph`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid pressure or nonfinite entropy, in argument order.
+/// [`Error::OutOfRange`] for pressure above 100 or entropy outside the supported regions.
+/// [`Error::NoValue`] if a computed state is not finite in the output type.
+///
+/// # Examples
+///
+/// ```
+/// let a = ricemath_steam::region2(1.0_f64, 700.0).unwrap();
+/// let b = ricemath_steam::select::state_ps(a.p, a.s).unwrap();
+/// assert!((b.t - a.t).abs() < 1e-9);
+/// ```
+pub fn state_ps<T: Float>(p: T, s: T) -> Result<State<T>, Error> {
+    inverse_state(p, s, "s")
+}
+
+fn inverse_state<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, Error> {
+    let p = check("p", p, 0.0, 100.0, false, "p <= 100 MPa")?;
+    let x = x.to_f64();
+    if !x.is_finite() {
+        return Err(Error::InvalidInput {
+            name,
+            reason: "must be finite",
+        });
+    }
+    let low_pressure = p <= crate::region4::pressure(623.15);
+    let (liquid_end, vapor_start) = if low_pressure {
+        if p < crate::region4::pressure(273.15) {
+            (0.0, 273.15)
+        } else {
+            let ts = crate::region4::saturation_temperature(p)?;
+            (ts, ts)
+        }
+    } else {
+        (623.15, crate::b23::b23_temperature(p)?)
+    };
+    let property = |st: State<f64>| if name == "h" { st.h } else { st.s };
+    let liquid = |t| crate::region1::eval::<f64>(p, t).map(property);
+    let vapor = |t| crate::region2::eval::<f64>(p, t).map(property);
+    let (mut lo, mut hi, one) = if liquid_end >= 273.15 && x <= liquid(liquid_end)? {
+        (273.15, liquid_end, true)
+    } else if x >= vapor(vapor_start)? {
+        (vapor_start, 1073.15, false)
+    } else {
+        return Err(Error::OutOfRange {
+            name,
+            reason: if low_pressure {
+                "two-phase"
+            } else {
+                "region 3"
+            },
+        });
+    };
+    let value = |t| if one { liquid(t) } else { vapor(t) };
+    if x < value(lo)? || x > value(hi)? {
+        return Err(Error::OutOfRange {
+            name,
+            reason: "273.15 K <= t <= 1073.15 K",
+        });
+    }
+    for _ in 0..200 {
+        let mid = lo + (hi - lo) * 0.5;
+        if mid <= lo || mid >= hi {
+            break;
+        }
+        if value(mid)? <= x {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    if one {
+        crate::region1::eval(p, lo)
+    } else {
+        crate::region2::eval(p, lo)
+    }
+}
