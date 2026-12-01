@@ -6,6 +6,7 @@ import importlib
 import math
 import platform
 import sys
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -18,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 G = importlib.import_module("gen_fixtures")
 F, M, mp, mpf = G.F, G.M, G.mp, G.mpf
+analytic = partial(F.region3, route="O")
 
 
 def bracket(fn: Callable, p: float, t: float) -> tuple:
@@ -37,11 +39,6 @@ def bracket(fn: Callable, p: float, t: float) -> tuple:
             hi = lo
     msg = "density bracket exhausted"
     raise ArithmeticError(msg)
-
-
-def analytic(rho: object, t: object) -> dict:
-    """Evaluate the independent high precision forward equations."""
-    return F.region3(rho, t, route="O")
 
 
 def mirrored(p: float, t: float) -> dict:
