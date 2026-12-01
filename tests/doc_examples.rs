@@ -282,10 +282,12 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
     }
     for link in readme.split("](docs/guide/").skip(1) {
         let name = link.split_once(')').unwrap().0;
-        assert!(
-            index.contains(&format!("]({name})")),
-            "README task omitted: {name}"
-        );
+        if name != "index.md" {
+            assert!(
+                index.contains(&format!("]({name})")),
+                "README task omitted: {name}"
+            );
+        }
     }
 }
 
@@ -303,4 +305,37 @@ fn water_viscosity_conductivity_surface_tension_block_1() -> Result<(), ricemath
     writeln!(io::stdout(), "mu = {mu} Pa s; lambda = {lambda} W/(m K)").unwrap();
     writeln!(io::stdout(), "sigma = {sigma} N/m").unwrap();
     Ok::<(), Error>(())
+}
+
+#[test]
+fn transport_guide_limits_and_critical_surface_tension() {
+    // Given the guide limits, when endpoints or invalid inputs are used, then the documented results hold.
+    use ricemath_steam::{Error, surface_tension, thermal_conductivity_background, viscosity};
+    for temperature in [273.15_f64, 1173.15] {
+        assert!(viscosity(0.0, temperature).unwrap() > 0.0);
+        assert!(thermal_conductivity_background(0.0, temperature).unwrap() > 0.0);
+    }
+    assert!(matches!(
+        viscosity(-1.0_f64, f64::NAN),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
+    assert!(matches!(
+        thermal_conductivity_background(-1.0_f64, f64::NAN),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
+    assert!(matches!(
+        viscosity(0.0_f64, 1174.0),
+        Err(Error::OutOfRange { name: "t", .. })
+    ));
+    assert!(matches!(
+        thermal_conductivity_background(0.0_f64, 1174.0),
+        Err(Error::OutOfRange { name: "t", .. })
+    ));
+    assert!(surface_tension(273.15_f64).unwrap() > 0.0);
+    assert_eq!(surface_tension(647.096_f64).unwrap().to_bits(), 0);
+    assert_eq!(surface_tension(647.096_f32).unwrap().to_bits(), 0);
+    assert!(matches!(
+        surface_tension(648.0_f64),
+        Err(Error::OutOfRange { name: "t", .. })
+    ));
 }
