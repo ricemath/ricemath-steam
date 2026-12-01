@@ -39,18 +39,33 @@ const N: [f64; 10] = [
 ///
 /// Range: `273.15 <= t <= 647.096` K (the critical temperature).
 ///
+/// # Usage
+///
+/// Use this for liquid/vapor equilibrium pressure from `273.15 <= t <= 647.096` K.
+/// The result is in `MPa`; use [`saturation_temperature`] when pressure is known.
+/// Use [`crate::saturated_liquid`] or [`crate::saturated_vapor`] for a full saturated
+/// state up to 623.15 K. Do not pass Celsius or interpret the result as Pa.
+/// Both float types compute in `f64`; range bounds are rounded to the input type,
+/// including the `f32` critical-temperature bound.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `t` is NaN, infinite or not greater than 0;
-/// [`Error::OutOfRange`] when it is outside the range.
+/// [`Error::OutOfRange`] when it is outside the range; [`Error::NoValue`] if the
+/// rounded result is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_steam::region4::saturation_pressure;
+/// use ricemath_steam::saturation_pressure;
 /// let p = saturation_pressure(373.15_f64).unwrap();
-/// assert!((p - 0.101_418).abs() < 1e-6); // MPa
+/// assert!((p - 0.101_418).abs() < 1e-6); // `MPa`
 /// ```
+///
+/// # See also
+///
+/// [`saturation_temperature`] inverts the saturation line;
+/// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
 pub fn saturation_pressure<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
     value(pressure(t))
@@ -68,23 +83,146 @@ pub(crate) fn pressure(t: f64) -> f64 {
     x2 * x2
 }
 
+/// The saturation pressure slope (`MPa/K`) at temperature `t` (K).
+///
+/// Range: `273.15 <= t <= 647.096` K.
+///
+/// # Usage
+///
+/// Use this for `dp/dT` along the saturation line; pass kelvin, and read `MPa/K`.
+/// Use [`saturation_pressure`] for the pressure itself.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] or [`Error::OutOfRange`] for invalid `t`, or
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region4::saturation_pressure_slope;
+/// assert!(saturation_pressure_slope(373.15_f64).unwrap() > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`saturation_temperature_slope`] gives the reciprocal slope from pressure;
+/// [`saturation_pressure`] gives the pressure.
+pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
+    let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
+    let [n1, n2, n3, n4, n5, n6, n7, _, n9, n10] = N;
+    let th = t + n9 / (t - n10);
+    let thp = 1.0 - n9 / ((t - n10) * (t - n10));
+    let a = (th + n1) * th + n2;
+    let b = (n3 * th + n4) * th + n5;
+    let ap = (2.0 * th + n1) * thp;
+    let bp = (2.0 * n3 * th + n4) * thp;
+    let cp = (2.0 * n6 * th + n7) * thp;
+    let beta = libm::sqrt(libm::sqrt(pressure(t)));
+    let betap = -(ap * beta * beta + bp * beta + cp) / (2.0 * a * beta + b);
+    value(4.0 * beta * beta * beta * betap)
+}
+
+/// The saturation temperature slope (`K/MPa`) at pressure `p` (`MPa`).
+///
+/// Range: `0.000611213 <= p <= 22.064` `MPa`.
+///
+/// # Usage
+///
+/// Use this for `dT/dp` along the saturation line; pass `MPa`, not Pa, and read `K/MPa`.
+/// Use [`saturation_temperature`] for the temperature itself.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`], [`Error::OutOfRange`], or [`Error::NoValue`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region4::saturation_temperature_slope;
+/// assert!(saturation_temperature_slope(0.1_f64).unwrap() > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`saturation_pressure_slope`] gives the reciprocal slope from temperature;
+/// [`saturation_temperature`] gives the temperature.
+pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
+    let p = check(
+        "p",
+        p,
+        0.000_611_213,
+        22.064,
+        false,
+        "0.000611213 MPa <= p <= 22.064 MPa",
+    )?;
+    let t = saturation_temperature(p)?;
+    value(1.0 / saturation_pressure_slope(t)?)
+}
+
+/// The enthalpy of vaporization (`kJ/kg`) at temperature `t` (K).
+///
+/// Range: `273.15 <= t <= 623.15` K.
+///
+/// # Usage
+///
+/// Use this for the vapor enthalpy minus the liquid enthalpy at saturation; pass kelvin.
+/// The upper limit is 623.15 K, not the critical temperature.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`], [`Error::OutOfRange`], or [`Error::NoValue`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region4::vaporization_enthalpy;
+/// assert!(vaporization_enthalpy(373.15_f64).unwrap() > 2000.0);
+/// ```
+///
+/// # See also
+///
+/// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
+pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
+    let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
+    let p = pressure(t);
+    let vapor = crate::region2::eval::<T>(p, t)?;
+    let liquid = crate::region1::eval::<T>(p, t)?;
+    value(vapor.h.to_f64() - liquid.h.to_f64())
+}
+
 /// The saturation temperature (K) of water at the pressure `p` (`MPa`).
 ///
 /// Range: `0.000611213 <= p <= 22.064` `MPa` (from the pressure at 273.15 K to the critical
 /// pressure).
 ///
+/// # Usage
+///
+/// Use this for liquid/vapor equilibrium temperature from
+/// `0.000611213 <= p <= 22.064` `MPa`; the result is in K.
+/// Use [`saturation_pressure`] when temperature is known. Do not pass Pa or expect Celsius.
+/// For full saturated states, pass the temperature to [`crate::saturated_liquid`] or
+/// [`crate::saturated_vapor`], whose upper limit is 623.15 K.
+/// Both float types compute in `f64`; bounds and final results are rounded to the type.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `p` is NaN, infinite or not greater than 0;
-/// [`Error::OutOfRange`] when it is outside the range.
+/// [`Error::OutOfRange`] when it is outside the range; [`Error::NoValue`] if the
+/// rounded result is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_steam::region4::saturation_temperature;
+/// use ricemath_steam::saturation_temperature;
 /// let t = saturation_temperature(0.1_f64).unwrap();
 /// assert!((t - 372.755_919).abs() < 1e-6); // K
 /// ```
+///
+/// # See also
+///
+/// [`saturation_pressure`] inverts the saturation line;
+/// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
 pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error> {
     let p = check(
         "p",
