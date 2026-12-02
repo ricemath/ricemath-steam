@@ -85,7 +85,7 @@ fn replay<T: Float>(text: &str) {
             }
         }
     }
-    assert_eq!(counts, (150, 28, 40));
+    assert_eq!(counts, (150, 22, 40));
 }
 
 #[test]

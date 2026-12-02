@@ -3,13 +3,17 @@ from __future__ import annotations
 
 import argparse
 import math
+import importlib
+import sys
+from pathlib import Path
 import platform
 
 import mpmath
 import numpy as np
 from mpmath import mp, mpf
 
-import gen_fixtures as G
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+G = importlib.import_module("gen_fixtures")
 
 F, M = G.F, G.M
 
