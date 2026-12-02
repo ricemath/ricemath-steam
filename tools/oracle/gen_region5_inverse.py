@@ -8,14 +8,14 @@ import platform
 import sys
 from pathlib import Path
 
-import mpmath
 import numpy as np
-from mpmath import mp, mpf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 G = importlib.import_module("gen_fixtures")
 
 F, M = G.F, G.M
+mpmath = G.load("mpmath")
+mp, mpf = mpmath.mp, mpmath.mpf
 
 
 def mirrored(p: float, x: float, fld: str) -> dict:
@@ -33,25 +33,17 @@ def mirrored(p: float, x: float, fld: str) -> dict:
     raise G.GeneratorError(msg)
 
 
-def check_roots(root: mpf, other: mpf) -> None:
-    """Reject disagreement between the independent inversion routes."""
-    if abs(root - other) > mpf("1e-30") * abs(root):
-        msg = "oracle root routes disagree"
-        raise G.GeneratorError(msg)
-
-
-def table(typ: type) -> list[list]:
+def table(typ: type) -> tuple[list[list], dict]:
     """Build rounded-input oracle rows and measured tolerance factors."""
     rows, worst = [], {}
-    mp.dps = 60
-    for pressure in [0.001, 0.5, 5, 30, 50]:
+    for pressure in (0.001, 0.5, 5, 30, 50):
         p = float(typ(pressure))
-        for seed in [1073.15, 1200, 1500, 2000, 2273.15]:
-            for fld in ["h", "s"]:
+        for seed in (1073.15, 1200, 1500, 2000, 2273.15):
+            for fld in ("h", "s"):
                 name = f"region5_p{fld}"
                 x = typ(float(F.region5(mpf(p), mpf(seed), route="O")[fld]))
                 low, high = [M.region5(np.float64(p), np.float64(t))[fld]
-                             for t in [1073.15, 2273.15]]
+                             for t in (1073.15, 2273.15)]
                 if x < low:
                     x = np.nextafter(x, typ(math.inf))
                 if x > high:
@@ -66,10 +58,12 @@ def table(typ: type) -> list[list]:
                 other = mp.findroot(lambda t, a=p, b=x, q=fld:
                                     F.region5(mpf(a), t, route="S")[q] - mpf(b),
                                     (mpf(2274), mpf(2000)))
-                check_roots(root, other)
+                if abs(root - other) > mpf("1e-30") * abs(root):
+                    msg = "oracle root routes disagree"
+                    raise G.GeneratorError(msg)
                 oracle = {"t": root, **F.region5(mpf(p), root, route="O")}
                 mirror = mirrored(p, x, fld)
-                for field in ["t", "v", fld]:
+                for field in ("t", "v", fld):
                     key, o = f"{name}.{field}", float(oracle[field])
                     scale = max(abs(o), 0.461526 * float(root) if field == "h"
                                 else 0.461526 if field == "s" else 0)
@@ -78,21 +72,18 @@ def table(typ: type) -> list[list]:
                     rows.append([key, p, x, "-", o, scale, 0, "-", "-",
                                  "up" if field == "t" else "-", f"{name}-{p}"])
     rows.extend(input_errors())
-    for row in rows:
-        if row[3] == "-":
-            row[6] = 2 ** math.ceil(math.log2(max(16, 4 * worst[row[0]])))
-    return rows
+    return rows, worst
 
 
 def input_errors() -> list[list]:
     """Build invalid inputs, range failures, and pressure-first errors."""
     rows = []
-    for fld in ["h", "s"]:
+    for fld in ("h", "s"):
         name = f"region5_p{fld}"
-        for p in [math.nan, math.inf, -math.inf, -1, 0, 51]:
+        for p in (math.nan, math.inf, -math.inf, -1, 0, 51):
             code = "OutOfRange:p" if p == 51 else "InvalidInput:p"
             rows.append([name, p, math.nan, code, 0, 0, 16, "-", "-", "-", "-"])
-        for x in [math.nan, math.inf, -math.inf, -1e6, 1e6]:
+        for x in (math.nan, math.inf, -math.inf, -1e6, 1e6):
             code = f"InvalidInput:{fld}" if not math.isfinite(x) else f"OutOfRange:{fld}"
             rows.append([name, 1, x, code, 0, 0, 16, "-", "-", "-", "-"])
     return rows
@@ -103,8 +94,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    for typ, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        rows = table(typ)
+    for typ, suffix in ((np.float64, ""), (np.float32, "_f32")):
+        with mp.workdps(60):
+            rows, worst = table(typ)
+        for row in rows:
+            if row[3] == "-":
+                row[6] = 2 ** math.ceil(math.log2(max(16, 4 * worst[row[0]])))
         header = [
             (f"# generator: tools/oracle/gen_region5_inverse.py 1.0; date {args.date}; "
              f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
