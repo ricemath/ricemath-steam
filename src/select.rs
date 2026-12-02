@@ -461,7 +461,21 @@ fn wet_pressure<T: Float>(p: T) -> Result<f64, Error> {
 }
 
 fn wet_phases(p: f64) -> Result<(State<f64>, State<f64>), Error> {
-    let t = crate::region4::saturation_temperature(p)?;
+    // The public inverse rounds its minimum pressure upward; invert the small gap here.
+    let t = if p < 0.000_611_213 {
+        let (mut lo, mut hi) = (273.0, 274.0);
+        for _ in 0..50 {
+            let mid = lo + (hi - lo) * 0.5;
+            if crate::region4::pressure(mid) < p {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        lo + (hi - lo) * 0.5
+    } else {
+        crate::region4::saturation_temperature(p)?
+    };
     Ok((crate::region1::eval(p, t)?, crate::region2::eval(p, t)?))
 }
 
