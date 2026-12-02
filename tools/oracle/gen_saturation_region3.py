@@ -22,10 +22,10 @@ TEMPS = (623.15, 625, 630, 635, 640, 643, 645, 646, 646.5, T_HI)
 FIELDS = ("rho", "v", "h", "s")
 
 
-def gap(rho: float, t: float) -> object:
+def gap(rho: float, t: float) -> float:
     """Mirror pressure of region 3 minus the saturation pressure."""
     tt = np.float64(t)
-    return M.region3(np.float64(rho), tt)["p"] - M.saturation_pressure(tt)
+    return float(M.region3(np.float64(rho), tt)["p"] - M.saturation_pressure(tt))
 
 
 def bracket(*, liquid: bool, t: float) -> tuple[float, float]:
@@ -60,47 +60,51 @@ def mirrored(*, liquid: bool, t: float) -> dict:
     return {"rho": lo} | M.region3(np.float64(lo), np.float64(t))
 
 
-def error(t: float, typ: type) -> str:
-    """Classify the input check with type-rounded bounds."""
-    if not math.isfinite(t) or t <= 0:
-        return "InvalidInput:t"
-    if not float(typ(623.15)) <= t <= float(typ(T_HI)):
-        return "OutOfRange:t"
-    return "-"
-
-
 def table(typ: type) -> list[list]:
     """Build O/S checked rows; tolerances come from the float mirror only."""
     rows, worst = [], {}
-    for name, liquid in (("saturated_liquid_region3", True), ("saturated_vapor_region3", False)):
+    for name, liquid in (
+        ("saturated_liquid_region3", True),
+        ("saturated_vapor_region3", False),
+    ):
         for temp in TEMPS:
             t = float(typ(temp))
             lo, hi = bracket(liquid=liquid, t=t)
             ts = mpf(t)
             ps = F.saturation_pressure(ts, route="O")
 
-            def fn(rho: object, b: object = ts, c: object = ps) -> object:
-                return analytic(rho, b)["p"] - c
-
-            root = mp.findroot(fn, (mpf(lo), mpf(hi)), solver="bisect", maxsteps=250)
-            second = mp.findroot(fn, (root * mpf("0.9999999"), root * mpf("1.0000001")))
+            root = mp.findroot(
+                lambda r, b=ts, c=ps: analytic(r, b)["p"] - c,
+                (mpf(lo), mpf(hi)),
+                solver="bisect",
+                maxsteps=250,
+            )
+            second = mp.findroot(
+                lambda r, b=ts, c=ps: analytic(r, b)["p"] - c,
+                (root * mpf("0.9999999"), root * mpf("1.0000001")),
+            )
             assert abs(root - second) <= mpf("1e-30") * abs(root)
             oracle = {"rho": root} | analytic(root, ts)
             mirror = mirrored(liquid=liquid, t=t)
             for field in FIELDS:
                 o = float(oracle[field])
                 scale = max(
-                    abs(o), 0.461526 * t if field == "h" else 0.461526 if field == "s" else 0
+                    abs(o),
+                    0.461526 * t if field == "h" else 0.461526 if field == "s" else 0,
                 )
                 err = abs(float(typ(mirror[field])) - o) / (np.finfo(typ).eps * scale)
                 worst[field] = max(worst.get(field, 0), err)
                 rows.append([f"{name}.{field}", t, "-", o, scale, field])
-        rows.extend(
-            [f"{name}", float(typ(raw)), error(float(typ(raw)), typ), 0, 0, "-"]
-            for raw in (math.nan, 0, 623.0, 647.05)
-        )
+        for raw in (math.nan, 0, 623.0, 647.05):
+            x = float(typ(raw))
+            bad = "InvalidInput:t" if not math.isfinite(x) or x <= 0 else "OutOfRange:t"
+            rows.append([name, x, bad, 0, 0, "-"])
     for row in rows:
-        k = 16 if row[2] != "-" else 2 ** math.ceil(math.log2(max(16, 4 * worst[row[5]])))
+        k = (
+            16
+            if row[2] != "-"
+            else 2 ** math.ceil(math.log2(max(16, 4 * worst[row[5]])))
+        )
         row[5] = k
     return rows
 
@@ -128,7 +132,10 @@ def main() -> None:
             "# route T and P: in the Rust test",
             "function\tt\terror\to\tscale\tk",
         ]
-        body = ["\t".join(str(x) for x in (r[0], r[1], r[2], r[3], r[4], r[5])) for r in rows]
+        body = [
+            "\t".join(str(x) for x in (r[0], r[1], r[2], r[3], r[4], r[5]))
+            for r in rows
+        ]
         (out / f"saturation_region3{suffix}.tsv").write_text(
             "\n".join([*header, *body]) + "\n",
             encoding="utf-8",
