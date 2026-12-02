@@ -28,16 +28,21 @@ func satCheck[T Float](name string, x T) (float64, error) {
 	return check("p", x, 0.000611213, 22.064, false, "0.000611213 MPa <= p <= 22.064 MPa")
 }
 
+// satEval checks the input and applies f in float64, rounding to T.
+func satEval[T Float](name string, x T, f func(float64) float64) (T, error) {
+	v, err := satCheck(name, x)
+	if err != nil {
+		return 0, err
+	}
+	return value[T](f(v))
+}
+
 // SaturationPressure returns the saturation pressure in MPa at t in K.
 // Formula: A*beta^2+B*beta+C=0, theta=t+n9/(t-n10), beta^4=p, x=2C/(-B+sqrt(B^2-4AC)).
 // InvalidInputError names t if nonfinite or not above 0; OutOfRangeError names t
 // outside 273.15..647.096 K; NoValueError denotes a nonfinite result.
 func SaturationPressure[T Float](t T) (T, error) {
-	x, err := satCheck("t", t)
-	if err != nil {
-		return 0, err
-	}
-	return value[T](satPressure64(x))
+	return satEval("t", t, satPressure64)
 }
 
 // SaturationPressureSlope returns dp/dT in MPa/K at t in K: 4*beta^3*beta' with
@@ -45,11 +50,7 @@ func SaturationPressure[T Float](t T) (T, error) {
 // InvalidInputError names t if nonfinite or not above 0; OutOfRangeError names t
 // outside 273.15..647.096 K; NoValueError denotes a nonfinite result.
 func SaturationPressureSlope[T Float](t T) (T, error) {
-	x, err := satCheck("t", t)
-	if err != nil {
-		return 0, err
-	}
-	return value[T](satSlope64(x))
+	return satEval("t", t, satSlope64)
 }
 
 func satSlope64(t float64) float64 {
@@ -113,14 +114,14 @@ func VaporizationEnthalpy[T Float](t T) (T, error) {
 // OutOfRangeError names p outside 0.000611213..22.064 MPa; NoValueError
 // denotes a nonfinite result.
 func SaturationTemperature[T Float](p T) (T, error) {
-	x, err := satCheck("p", p)
-	if err != nil {
-		return 0, err
-	}
+	return satEval("p", p, satTemp64)
+}
+
+func satTemp64(p float64) float64 {
 	n := region4N
-	beta := math.Sqrt(math.Sqrt(x))
+	beta := math.Sqrt(math.Sqrt(p))
 	e, f, g := hq(beta, 1, n[2], n[5]), hq(beta, n[0], n[3], n[6]), hq(beta, n[1], n[4], n[7])
 	d := float64(2*g) / (-f - math.Sqrt(float64(f*f)-float64(float64(4*e)*g)))
 	big, small := n[9]+d, n[8]+float64(n[9]*d)
-	return value[T](float64(2*small) / (big + math.Sqrt(float64(big*big)-float64(4*small))))
+	return float64(2*small) / (big + math.Sqrt(float64(big*big)-float64(4*small)))
 }
