@@ -35,8 +35,8 @@ func rows[T Float](t testing.TB) [][]string {
 }
 
 func number(t testing.TB, s string) float64 {
-	v, _, err := fixture.Float(s)
-	if err != nil {
+	v, ok, err := fixture.Float(s)
+	if err != nil || !ok {
 		t.Fatalf("bad number %q: %v", s, err)
 	}
 	return v
