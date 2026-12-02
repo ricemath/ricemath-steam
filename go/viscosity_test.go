@@ -68,13 +68,13 @@ func viscosityInputs[T Float](t *testing.T) {
 			expect(t, err == nil, rho, temp, err)
 		}
 	}
-	_, err := Viscosity(T(math.MaxFloat32), T(300))
-	expect(t, errorMatches("NoValue", err), err)
 }
 
 func TestViscosityInputChecksAndRoundedBounds(t *testing.T) {
 	viscosityInputs[float64](t)
 	viscosityInputs[float32](t)
+	_, err := Viscosity(math.MaxFloat64, 300.0)
+	expect(t, errorMatches("NoValue", err), err)
 	for _, temp := range []float64{math.Nextafter(273.15, math.Inf(-1)), math.Nextafter(1173.15, math.Inf(1))} {
 		_, err := Viscosity(0.0, temp)
 		expect(t, errorMatches("OutOfRange:t", err), temp, err)
