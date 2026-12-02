@@ -30,7 +30,7 @@ func invokeTest(t *testing.T, f any, row []string, part string) (float64, error)
 	if part != "" {
 		v = v.FieldByName(strings.ToUpper(part[:1]) + part[1:])
 	}
-	if v.Kind() == reflect.Int32 {
+	if v.Kind() == reflect.Int {
 		return float64(v.Int()), nil
 	}
 	return v.Float(), nil
