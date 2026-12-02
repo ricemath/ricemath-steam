@@ -1,7 +1,6 @@
 # Go library
 
-The module `go/` is a pure Go port of every public Rust function in this repository. Package `steam` uses the standard library only. It has
-no C dependency and is not published.
+`go/` ports every public Rust function to pure Go package `steam`, using only the standard library.
 
 ## Status
 
@@ -32,15 +31,13 @@ require github.com/ricemath/ricemath-steam-rust/go v0.0.0
 replace github.com/ricemath/ricemath-steam-rust/go => /path/to/ricemath-steam-rust/go
 ```
 
-Import `"github.com/ricemath/ricemath-steam-rust/go"` and call, for example, `steam.StatePt(3.0, 300.0)`. The functions return a value and
-an `error`. Check the error before using the value. The zero value returned with an error is not a result.
+Import `"github.com/ricemath/ricemath-steam-rust/go"`. Calls return a value and an `error`; check the error before using the value.
 
 ## API
 
-Each numeric function accepts `float32` or `float64` through the type set `Float` (`~float32 | ~float64`), which also permits named types
-with those underlying types. All arguments of one call have the same type. Untyped floating constants select `float64`; use
-`steam.Region1(float32(3), float32(300))` for a `State[float32]`. Bounds round to the argument type; final results round to that type after
-calculation in `float64`. `Version` names the Rust crate version that this module ports.
+Numeric functions accept `float32`, `float64` and named types through `Float` (`~float32 | ~float64`).
+Arguments share one type; untyped floating constants select `float64`. For example, `steam.Region1(float32(3), float32(300))`
+returns `State[float32]`. Bounds round to the input type. `Version` identifies the Rust crate version ported.
 
 | Rust function | Go function | Inputs | Result |
 |---|---|---|---|
@@ -86,8 +83,7 @@ calculation in `float64`. `Version` names the Rust crate version that this modul
 | `Error::OutOfRange` | `*OutOfRangeError`, sentinel `ErrOutOfRange` |
 | `Error::NoValue` | `*NoValueError`, sentinel `ErrNoValue` |
 
-The fields of `State[T]` use the following IF97 units (MPa and kJ, rather than Pa and J). The symbols in the function table use these same
-units.
+State fields and function arguments use IF97 units (MPa and kJ):
 
 | Go field | Rust field / input symbol | Meaning | Unit |
 |---|---|---|---|
@@ -105,23 +101,18 @@ units.
 Quality x is a unitless vapor mass fraction from 0 to 1. Thermal coefficient arrays give expansion alpha (1/K), isothermal compressibility
 kappa (1/MPa), and Joule-Thomson coefficient mu (K/MPa), in that order.
 
-The direct region functions check numeric envelopes, not every physical region boundary. `StatePt` rejects region 3 because it requires
-density; use `Region3` or `Region3Pt` explicitly. `ThermalCoefficientsPt` accepts regions 1 and 2; use `Region5ThermalCoefficients` for
-region 5. `StatePh` and `StatePs` invert single-phase regions 1 and 2; region 5 has separate inverse functions. `SaturatedLiquid`,
-`SaturatedVapor`, wet properties and vaporization enthalpy stop at 623.15 K; the separate region 3 saturation functions cover the
-higher-temperature branch. Viscosity uses the industrial form with mu2 = 1. Background conductivity omits critical enhancement. The caller
-must check physical validity of a transport density-temperature pair.
+Direct region functions check numeric envelopes; callers must check physical region and transport input validity.
+`StatePt` rejects region 3; use `Region3` or `Region3Pt`. Regions 1 and 2 support `StatePh`, `StatePs` and `ThermalCoefficientsPt`;
+region 5 has separate functions. Ordinary saturation functions stop at 623.15 K; region 3 has separate saturation functions.
+Viscosity uses mu2 = 1; background conductivity omits critical enhancement.
 
 ## Errors
 
-Use `errors.Is(err, steam.ErrInvalidInput)`, `errors.Is(err, steam.ErrOutOfRange)` or `errors.Is(err, steam.ErrNoValue)` to identify the
-category, including through wrapped errors. Use `errors.As` with `var detail *steam.InvalidInputError` (or `*steam.OutOfRangeError`,
-`*steam.NoValueError`) to read details. The first two types hold `Name` and `Reason`; `NoValueError` holds `Reason` only. Checks follow
-argument order.
-
-Invalid input includes NaN, infinity and nonpositive pressure or temperature. Transport density may be zero. Inverse enthalpy and entropy
-inputs require finiteness. An otherwise valid argument outside the equation range gives `ErrOutOfRange`. A nonfinite computed result in the
-output type gives `ErrNoValue`.
+Use `errors.Is` with `steam.ErrInvalidInput`, `steam.ErrOutOfRange` or `steam.ErrNoValue`, including for wrapped errors.
+Use `errors.As` with `var detail *steam.InvalidInputError`, `*steam.OutOfRangeError` or `*steam.NoValueError`.
+The first two types hold `Name` and `Reason`; `NoValueError` holds `Reason` only. Checks follow argument order.
+Invalid input includes NaN, infinity and nonpositive pressure or temperature; transport density may be zero.
+Inverse enthalpy and entropy require finiteness. Out-of-range arguments give `ErrOutOfRange`; nonfinite results give `ErrNoValue`.
 
 The concrete error texts equal Rust `Display` (substitute the stored name and reason):
 
