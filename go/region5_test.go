@@ -36,8 +36,7 @@ func TestRegion5F32IsTheRoundedF64(t *testing.T) {
 	expect(t, err == nil, err)
 	b, err := Region5(30.0, 1500)
 	expect(t, err == nil, err)
-	expect(t, math.Float32bits(a.H) == math.Float32bits(float32(b.H)), a, b)
-	expect(t, math.Float32bits(a.W) == math.Float32bits(float32(b.W)), a, b)
+	expect(t, a.H == float32(b.H) && a.W == float32(b.W), a, b)
 }
 
 // Given invalid inputs, when either forward API runs, then the first error names its input.
@@ -46,11 +45,16 @@ func TestRegion5InputChecks(t *testing.T) {
 		p, temp float64
 		want    string
 	}{
-		{math.NaN(), math.NaN(), "InvalidInput:p"}, {51, math.NaN(), "OutOfRange:p"},
-		{1, 1073, "OutOfRange:t"}, {1, 2273.16, "OutOfRange:t"},
-		{0, 1500, "InvalidInput:p"}, {-1, 1500, "InvalidInput:p"},
-		{math.Inf(1), 1500, "InvalidInput:p"}, {1, math.NaN(), "InvalidInput:t"},
-		{1, 0, "InvalidInput:t"}, {1, -1, "InvalidInput:t"},
+		{math.NaN(), math.NaN(), "InvalidInput:p"},
+		{51, math.NaN(), "OutOfRange:p"},
+		{1, 1073, "OutOfRange:t"},
+		{1, 2273.16, "OutOfRange:t"},
+		{0, 1500, "InvalidInput:p"},
+		{-1, 1500, "InvalidInput:p"},
+		{math.Inf(1), 1500, "InvalidInput:p"},
+		{1, math.NaN(), "InvalidInput:t"},
+		{1, 0, "InvalidInput:t"},
+		{1, -1, "InvalidInput:t"},
 		{1, math.Inf(1), "InvalidInput:t"},
 	}
 	for _, c := range cases {

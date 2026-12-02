@@ -4,15 +4,21 @@ import "math"
 
 // Region 5 terms from the 2007 IF97 Gibbs equation in src/region5.rs.
 var region5Ideal = []term{
-	{0, 0, -0.13179983674201e2}, {0, 1, 0.68540841634434e1},
-	{0, -3, -0.24805148933466e-1}, {0, -2, 0.36901534980333},
-	{0, -1, -0.31161318213925e1}, {0, 2, -0.32961626538917},
+	{0, 0, -0.13179983674201e2},
+	{0, 1, 0.68540841634434e1},
+	{0, -3, -0.24805148933466e-1},
+	{0, -2, 0.36901534980333},
+	{0, -1, -0.31161318213925e1},
+	{0, 2, -0.32961626538917},
 }
 
 var region5Residual = []term{
-	{1, 1, 0.15736404855259e-2}, {1, 2, 0.90153761673944e-3},
-	{1, 3, -0.50270077677648e-2}, {2, 3, 0.22440037409485e-5},
-	{2, 9, -0.41163275453471e-5}, {3, 7, 0.37919454822955e-7},
+	{1, 1, 0.15736404855259e-2},
+	{1, 2, 0.90153761673944e-3},
+	{1, 3, -0.50270077677648e-2},
+	{2, 3, 0.22440037409485e-5},
+	{2, 9, -0.41163275453471e-5},
+	{3, 7, 0.37919454822955e-7},
 }
 
 const region5TemperatureRange = "1073.15 K <= t <= 2273.15 K"
@@ -83,7 +89,7 @@ func Region5ThermalCoefficients[T Float](p T, t T) ([3]T, error) {
 }
 
 // Region5Ph inverts enthalpy h (kJ/kg) at p (MPa) by bisecting h(p,t)=h.
-// It returns the lower adjacent temperature; State documents output units.
+// State documents output units; returns the lower adjacent temperature.
 // Checks p then h: InvalidInputError for invalid p or nonfinite h; OutOfRangeError
 // for p>50 or h outside unrounded endpoint values at 1073.15 and 2273.15 K.
 // NoValueError denotes nonfinite results or nonconvergence; only final results round to T.
@@ -91,11 +97,8 @@ func Region5Ph[T Float](p T, h T) (State[T], error) {
 	return region5Inverse(p, h, "h")
 }
 
-// Region5Ps inverts entropy s (kJ/(kg K)) at p (MPa) by bisecting s(p,t)=s.
-// It returns the lower adjacent temperature; State documents output units.
-// Checks p then s: InvalidInputError for invalid p or nonfinite s; OutOfRangeError
-// for p>50 or s outside unrounded endpoint values at 1073.15 and 2273.15 K.
-// NoValueError denotes nonfinite results or nonconvergence; only final results round to T.
+// Region5Ps solves s(p,t)=s for entropy s (kJ/(kg K)) and p (MPa).
+// It follows Region5Ph's bisection, units, rounding and errors, with input name "s".
 func Region5Ps[T Float](p T, s T) (State[T], error) {
 	return region5Inverse(p, s, "s")
 }
