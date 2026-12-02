@@ -146,3 +146,89 @@ pub(crate) fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>, Error> {
     );
     from_gibbs(p, t, pi, tau, g)
 }
+
+/// State from pressure (`MPa`) and enthalpy (kJ/kg) in region 5.
+///
+/// Bisects in `f64` to adjacent temperatures, returning the lower end.
+/// Range: `0 < p <= 50`; `1073.15 <= t <= 2273.15` K.
+///
+/// # Usage
+///
+/// Use with known pressure and enthalpy of hot steam. Results round to `T` at the end.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid pressure or nonfinite enthalpy, in argument order.
+/// [`Error::OutOfRange`] for pressure above 50 or enthalpy outside the forward endpoint values.
+/// [`Error::NoValue`] for nonfinite results or failure to converge.
+///
+/// # Examples
+///
+/// ```
+/// let a = ricemath_steam::region5(0.5_f64, 1500.0).unwrap();
+/// let b = ricemath_steam::region5::region5_ph(a.p, a.h).unwrap();
+/// assert!((b.t - a.t).abs() < 1e-9);
+/// ```
+///
+/// # See also
+///
+/// [`region5_ps`] uses entropy; [`region5`] uses temperature.
+pub fn region5_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
+    inverse(p, h, "h")
+}
+
+/// State from pressure (`MPa`) and entropy (kJ/(kg K)) in region 5.
+///
+/// Bisects in `f64` to adjacent temperatures, returning the lower end.
+/// Range: `0 < p <= 50`; `1073.15 <= t <= 2273.15` K.
+///
+/// # Usage
+///
+/// Use with known pressure and entropy of hot steam. Results round to `T` at the end.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid pressure or nonfinite entropy, in argument order.
+/// [`Error::OutOfRange`] for pressure above 50 or entropy outside the forward endpoint values.
+/// [`Error::NoValue`] for nonfinite results or failure to converge.
+///
+/// # Examples
+///
+/// ```
+/// let a = ricemath_steam::region5(30.0_f64, 2000.0).unwrap();
+/// let b = ricemath_steam::region5::region5_ps(a.p, a.s).unwrap();
+/// assert!((b.t - a.t).abs() < 1e-9);
+/// ```
+///
+/// # See also
+///
+/// [`region5_ph`] uses enthalpy; [`region5`] uses temperature.
+pub fn region5_ps<T: Float>(p: T, s: T) -> Result<State<T>, Error> {
+    inverse(p, s, "s")
+}
+
+/// Invert a monotone region 5 property with pressure checked before the property.
+fn inverse<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, Error> {
+    let p = check("p", p, 0.0, 50.0, false, "p <= 50 MPa")?;
+    let x = x.to_f64();
+    if !x.is_finite() {
+        return Err(Error::InvalidInput { name, reason: "must be finite" });
+    }
+    let value = |t| eval::<f64>(p, t).map(|st| if name == "h" { st.h } else { st.s });
+    let (mut lo, mut hi) = (1073.15, 2273.15);
+    let high = value(hi)?;
+    if x < value(lo)? || x > high {
+        return Err(Error::OutOfRange { name, reason: "1073.15 K <= t <= 2273.15 K" });
+    }
+    if x == high {
+        return eval(p, hi);
+    }
+    for _ in 0..200 {
+        let mid = lo + (hi - lo) * 0.5;
+        if mid <= lo || mid >= hi {
+            return eval(p, lo);
+        }
+        if value(mid)? <= x { lo = mid; } else { hi = mid; }
+    }
+    Err(Error::NoValue { reason: "temperature root did not converge" })
+}
