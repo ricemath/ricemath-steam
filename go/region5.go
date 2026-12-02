@@ -4,31 +4,23 @@ import "math"
 
 // Region 5 terms from the 2007 IF97 Gibbs equation in src/region5.rs.
 var region5Ideal = []term{
-	{0, 0, -0.13179983674201e2},
-	{0, 1, 0.68540841634434e1},
-	{0, -3, -0.24805148933466e-1},
-	{0, -2, 0.36901534980333},
-	{0, -1, -0.31161318213925e1},
-	{0, 2, -0.32961626538917},
+	{0, 0, -0.13179983674201e2}, {0, 1, 0.68540841634434e1},
+	{0, -3, -0.24805148933466e-1}, {0, -2, 0.36901534980333},
+	{0, -1, -0.31161318213925e1}, {0, 2, -0.32961626538917},
 }
 
 var region5Residual = []term{
-	{1, 1, 0.15736404855259e-2},
-	{1, 2, 0.90153761673944e-3},
-	{1, 3, -0.50270077677648e-2},
-	{2, 3, 0.22440037409485e-5},
-	{2, 9, -0.41163275453471e-5},
-	{3, 7, 0.37919454822955e-7},
+	{1, 1, 0.15736404855259e-2}, {1, 2, 0.90153761673944e-3},
+	{1, 3, -0.50270077677648e-2}, {2, 3, 0.22440037409485e-5},
+	{2, 9, -0.41163275453471e-5}, {3, 7, 0.37919454822955e-7},
 }
 
 const region5TemperatureRange = "1073.15 K <= t <= 2273.15 K"
 
-// Region5 evaluates the IF97 high-temperature Gibbs equation
-// g=ln(p)+sum(n*tau^J)+sum(n*p^I*tau^J), tau=1000/t.
-// Pressure p is in MPa, temperature t in K; State documents output units.
-// Inputs are checked p then t: InvalidInputError for nonfinite/nonpositive values,
-// OutOfRangeError for p>50 or t outside 1073.15..2273.15 K (bounds rounded to T).
-// NoValueError denotes a nonfinite output. Computation uses float64, then rounds to T.
+// Region5 evaluates g=ln(p)+sum(n*tau^J)+sum(n*p^I*tau^J), tau=1000/t.
+// Inputs p (MPa) then t (K) require positive finite values (InvalidInputError),
+// p<=50 and 1073.15<=t<=2273.15 (OutOfRangeError; bounds rounded to T).
+// State documents output units; nonfinite outputs give NoValueError. Calculations use float64.
 func Region5[T Float](p T, t T) (State[T], error) {
 	pressure, temp, err := region5Inputs(p, t)
 	if err != nil {
@@ -68,9 +60,7 @@ func region5Gibbs(p, t float64) (float64, float64, gibbs) {
 // Region5ThermalCoefficients returns expansion alpha=(1-tau*g_pitau/g_pi)/t
 // (1/K), compressibility kappa=-pi*g_pipi/(p*g_pi) (1/MPa), and
 // Joule-Thomson mu=1000*v*(t*alpha-1)/cp (K/MPa), in that order.
-// Inputs p (MPa) and t (K) have Region5's bounds, rounding and check order.
-// InvalidInputError names nonfinite/nonpositive inputs; OutOfRangeError names
-// inputs outside the bounds; NoValueError denotes a nonfinite rounded coefficient.
+// Inputs p (MPa), t (K) follow Region5's bounds, rounding, check order and errors.
 func Region5ThermalCoefficients[T Float](p T, t T) ([3]T, error) {
 	pressure, temp, err := region5Inputs(p, t)
 	if err != nil {
@@ -92,22 +82,20 @@ func Region5ThermalCoefficients[T Float](p T, t T) ([3]T, error) {
 	return out, nil
 }
 
-// Region5Ph inverts Region5's enthalpy h (kJ/kg) at pressure p (MPa),
-// bisecting h(p,t)=h in float64 to adjacent temperatures and returning the lower.
-// State gives output units. InvalidInputError names invalid p or nonfinite h,
-// checked in that order. OutOfRangeError names p>50 or h outside the unrounded
-// forward values at 1073.15 and 2273.15 K. NoValueError denotes a nonfinite
-// result or failure to converge. Only final results round to T.
+// Region5Ph inverts enthalpy h (kJ/kg) at p (MPa) by bisecting h(p,t)=h.
+// It returns the lower adjacent temperature; State documents output units.
+// Checks p then h: InvalidInputError for invalid p or nonfinite h; OutOfRangeError
+// for p>50 or h outside unrounded endpoint values at 1073.15 and 2273.15 K.
+// NoValueError denotes nonfinite results or nonconvergence; only final results round to T.
 func Region5Ph[T Float](p T, h T) (State[T], error) {
 	return region5Inverse(p, h, "h")
 }
 
-// Region5Ps inverts Region5's entropy s (kJ/(kg K)) at pressure p (MPa),
-// bisecting s(p,t)=s in float64 to adjacent temperatures and returning the lower.
-// State gives output units. InvalidInputError names invalid p or nonfinite s,
-// checked in that order. OutOfRangeError names p>50 or s outside the unrounded
-// forward values at 1073.15 and 2273.15 K. NoValueError denotes a nonfinite
-// result or failure to converge. Only final results round to T.
+// Region5Ps inverts entropy s (kJ/(kg K)) at p (MPa) by bisecting s(p,t)=s.
+// It returns the lower adjacent temperature; State documents output units.
+// Checks p then s: InvalidInputError for invalid p or nonfinite s; OutOfRangeError
+// for p>50 or s outside unrounded endpoint values at 1073.15 and 2273.15 K.
+// NoValueError denotes nonfinite results or nonconvergence; only final results round to T.
 func Region5Ps[T Float](p T, s T) (State[T], error) {
 	return region5Inverse(p, s, "s")
 }
