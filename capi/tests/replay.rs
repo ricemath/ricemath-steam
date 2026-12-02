@@ -25,7 +25,9 @@ macro_rules! scalar_output {
 scalar_output!(f64, f32);
 
 impl Output for i32 {
-    fn marker() -> Self { -123 }
+    fn marker() -> Self {
+        -123
+    }
     fn bits(self, field: &str) -> Vec<u64> {
         assert!(field.is_empty(), "unexpected region field {field}");
         vec![u64::from(u32::from_ne_bytes(self.to_ne_bytes()))]
@@ -35,14 +37,32 @@ impl Output for i32 {
 impl<T: Output> Output for RmSteamState<T> {
     fn marker() -> Self {
         let m = T::marker();
-        Self { p: m, t: m, rho: m, v: m, u: m, h: m, s: m, cp: m, cv: m, w: m }
+        Self {
+            p: m,
+            t: m,
+            rho: m,
+            v: m,
+            u: m,
+            h: m,
+            s: m,
+            cp: m,
+            cv: m,
+            w: m,
+        }
     }
 
     fn bits(self, field: &str) -> Vec<u64> {
         let fields = [
-            ("p", self.p), ("t", self.t), ("rho", self.rho), ("v", self.v),
-            ("u", self.u), ("h", self.h), ("s", self.s), ("cp", self.cp),
-            ("cv", self.cv), ("w", self.w),
+            ("p", self.p),
+            ("t", self.t),
+            ("rho", self.rho),
+            ("v", self.v),
+            ("u", self.u),
+            ("h", self.h),
+            ("s", self.s),
+            ("cp", self.cp),
+            ("cv", self.cv),
+            ("w", self.w),
         ];
         let mut bits = Vec::new();
         if !field.is_empty() {
@@ -58,15 +78,29 @@ impl<T: Output> Output for RmSteamState<T> {
 
 fn detail(code: i32) -> RmSteamErrorDetail {
     RmSteamErrorDetail {
-        code, set: 0, expected: 0, found: 0, index: 0,
-        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
+        code,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
     }
 }
 
 fn dirty_detail() -> RmSteamErrorDetail {
     RmSteamErrorDetail {
-        code: -1, set: u32::MAX, expected: 1, found: 2, index: 3,
-        expected_value: 4.0, found_value: 5.0, field: [7; 32], reason: [7; 128],
+        code: -1,
+        set: u32::MAX,
+        expected: 1,
+        found: 2,
+        index: 3,
+        expected_value: 4.0,
+        found_value: 5.0,
+        field: [7; 32],
+        reason: [7; 128],
     }
 }
 
@@ -88,7 +122,12 @@ fn compare<V: Output>(
     let code = call(&mut out, &raw mut actual_detail);
     let (expected_code, expected_out, expected_detail, error) = match core {
         Ok(value) => (0, value, detail(0), false),
-        Err(e) => (c::error_code(&e, inputs), V::marker(), c::fault_of(&e, inputs).detail(), true),
+        Err(e) => (
+            c::error_code(&e, inputs),
+            V::marker(),
+            c::fault_of(&e, inputs).detail(),
+            true,
+        ),
     };
     let mut equal = code == expected_code
         && out.bits(field) == expected_out.bits(field)
@@ -102,14 +141,18 @@ fn compare<V: Output>(
 }
 
 macro_rules! c_name {
-    (f64, $double:ident, $single:ident) => { c::$double };
-    (f32, $double:ident, $single:ident) => { c::$single };
+    (f64, $double:ident, $single:ident) => {
+        c::$double
+    };
+    (f32, $double:ident, $single:ident) => {
+        c::$single
+    };
 }
 
 // Each entry binds the core path, both C exports, conversion, and argument names once.
 macro_rules! dispatch {
     ($precision:ident, $function:expr, $field:expr, $args:expr; $(
-        $name:literal => $core:path, $double:ident, $single:ident, $convert:path, ($($arg:ident),+)
+        $name:literal => $core:path, $double:ident, $single:ident, $convert:expr, ($($arg:ident),+)
     );+ $(;)?) => {{
         match $function {
             $($name => {
@@ -130,13 +173,13 @@ macro_rules! dispatch {
 macro_rules! replay {
     ($precision:ident, $function:expr, $field:expr, $args:expr) => {
         dispatch!($precision, $function, $field, $args;
-            "region1" => ricemath_steam::region1::region1, rm_steam_region1, rm_steam_region1_f32, c::state_of, (p, t);
-            "region2" => ricemath_steam::region2::region2, rm_steam_region2, rm_steam_region2_f32, c::state_of, (p, t);
-            "region3" => ricemath_steam::region3::region3, rm_steam_region3, rm_steam_region3_f32, c::state_of, (rho, t);
-            "region5" => ricemath_steam::region5::region5, rm_steam_region5, rm_steam_region5_f32, c::state_of, (p, t);
-            "state_pt" => ricemath_steam::select::state_pt, rm_steam_state_pt, rm_steam_state_pt_f32, c::state_of, (p, t);
-            "saturated_liquid" => ricemath_steam::select::saturated_liquid, rm_steam_saturated_liquid, rm_steam_saturated_liquid_f32, c::state_of, (t);
-            "saturated_vapor" => ricemath_steam::select::saturated_vapor, rm_steam_saturated_vapor, rm_steam_saturated_vapor_f32, c::state_of, (t);
+            "region1" => ricemath_steam::region1::region1, rm_steam_region1, rm_steam_region1_f32, |value| c::state_of(&value), (p, t);
+            "region2" => ricemath_steam::region2::region2, rm_steam_region2, rm_steam_region2_f32, |value| c::state_of(&value), (p, t);
+            "region3" => ricemath_steam::region3::region3, rm_steam_region3, rm_steam_region3_f32, |value| c::state_of(&value), (rho, t);
+            "region5" => ricemath_steam::region5::region5, rm_steam_region5, rm_steam_region5_f32, |value| c::state_of(&value), (p, t);
+            "state_pt" => ricemath_steam::select::state_pt, rm_steam_state_pt, rm_steam_state_pt_f32, |value| c::state_of(&value), (p, t);
+            "saturated_liquid" => ricemath_steam::select::saturated_liquid, rm_steam_saturated_liquid, rm_steam_saturated_liquid_f32, |value| c::state_of(&value), (t);
+            "saturated_vapor" => ricemath_steam::select::saturated_vapor, rm_steam_saturated_vapor, rm_steam_saturated_vapor_f32, |value| c::state_of(&value), (t);
             "saturation_pressure" => ricemath_steam::region4::saturation_pressure, rm_steam_saturation_pressure, rm_steam_saturation_pressure_f32, core::convert::identity, (t);
             "saturation_temperature" => ricemath_steam::region4::saturation_temperature, rm_steam_saturation_temperature, rm_steam_saturation_temperature_f32, core::convert::identity, (p);
             "b23_pressure" => ricemath_steam::b23::b23_pressure, rm_steam_b23_pressure, rm_steam_b23_pressure_f32, core::convert::identity, (t);
@@ -170,8 +213,11 @@ macro_rules! replay_test {
             let (mut total, mut errors, mut differences) = (0, 0, Vec::new());
             for (key, a1, a2) in rows(include_str!(concat!("../../tests/fixtures/", $file))) {
                 let (function, field) = key.split_once('.').unwrap_or((key, ""));
-                let args: Vec<$precision> = [a1, a2].into_iter().filter(|a| *a != "-")
-                    .map(|a| a.parse::<$precision>().unwrap()).collect();
+                let args: Vec<$precision> = [a1, a2]
+                    .into_iter()
+                    .filter(|a| *a != "-")
+                    .map(|a| a.parse::<$precision>().unwrap())
+                    .collect();
                 let (equal, error) = replay!($precision, function, field, args);
                 total += 1;
                 errors += usize::from(error);
@@ -180,14 +226,27 @@ macro_rules! replay_test {
                     differences.push(format!("{} {key} a1={a1} a2={a2}", $file));
                 }
             }
-            println!("{}: {total} rows, {errors} errors, {} functions, {:.3} seconds",
-                $file, counts.len(), start.elapsed().as_secs_f64());
+            println!(
+                "{}: {total} rows, {errors} errors, {} functions, {:.3} seconds",
+                $file,
+                counts.len(),
+                start.elapsed().as_secs_f64()
+            );
             assert_eq!(total, 5960, "{} row count", $file);
             assert_eq!(errors, $errors, "{} error count", $file);
             assert_eq!(counts.len(), 15, "{} function coverage: {counts:?}", $file);
             assert!(counts.values().all(|count| *count > 0));
-            assert!(differences.is_empty(), "{} differing rows; first 20:\n{}",
-                differences.len(), differences.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+            assert!(
+                differences.is_empty(),
+                "{} differing rows; first 20:\n{}",
+                differences.len(),
+                differences
+                    .iter()
+                    .take(20)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            );
             assert!(start.elapsed().as_secs() < 60, "replay exceeded one minute");
         }
     };
