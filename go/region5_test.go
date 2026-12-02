@@ -42,7 +42,7 @@ func TestRegion5F32IsTheRoundedF64(t *testing.T) {
 	expect(t, err == nil, err)
 	b, err := Region5(30.0, 1500)
 	expect(t, err == nil, err)
-	expect(t, a.H == float32(b.H) && a.W == float32(b.W), a, b)
+	expect(t, math.Float32bits(a.H) == math.Float32bits(float32(b.H)) && math.Float32bits(a.W) == math.Float32bits(float32(b.W)), a, b)
 }
 
 // Given invalid inputs, when either forward API runs, then the first error names its input.

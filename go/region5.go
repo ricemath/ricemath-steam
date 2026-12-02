@@ -53,14 +53,7 @@ func region5Gibbs(p, t float64) (float64, float64, gibbs) {
 	pi, tau := p/1.0, 1000.0/t
 	d := series(region5Residual, pi, tau)
 	i0, i1, i2 := sums(region5Ideal, tau)
-	return pi, tau, gibbs{
-		float64(math.Log(pi)+i0) + d.f,
-		1/pi + d.fx,
-		d.fxx - 1/(pi*pi),
-		i1 + d.fy,
-		i2 + d.fyy,
-		d.fxy,
-	}
+	return pi, tau, gibbs{float64(math.Log(pi)+i0) + d.f, 1/pi + d.fx, d.fxx - 1/(pi*pi), i1 + d.fy, i2 + d.fyy, d.fxy}
 }
 
 // Region5ThermalCoefficients returns expansion alpha=(1-tau*g_pitau/g_pi)/t
