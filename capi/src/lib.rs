@@ -428,7 +428,7 @@ mod tests {
             }
             .detail();
             detail_is(&d, 1, expected, text);
-            let bytes = d.field.map(|c| c.to_ne_bytes()[0]);
+            let bytes = d.field.map(|c| u8::from_ne_bytes(c.to_ne_bytes()));
             assert!(core::str::from_utf8(&bytes).is_ok());
         }
     }
