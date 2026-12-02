@@ -15,7 +15,7 @@ func B23Pressure[T Float](t T) (T, error) {
 }
 
 func b23Pressure(t float64) float64 {
-	return float64(float64(0.10192970039326e-2*t)-0.11671859879975e1)*t + 0.34805185628969e3
+	return float64((float64(0.10192970039326e-2*t)-0.11671859879975e1)*t) + 0.34805185628969e3
 }
 
 // B23Temperature returns boundary temperature in K at p in MPa using
