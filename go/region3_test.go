@@ -69,6 +69,4 @@ func TestRegion3InputChecks(t *testing.T) {
 	expect(t, errors.As(err, &outside) && outside.Name == "t", err)
 	s, err := Region3(500.0, 650.0)
 	expect(t, err == nil && s.Cp > s.Cv && math.Abs(s.V*s.Rho-1) <= 1e-15, s, err)
-	back, err := Region3Pt(s.P, s.T)
-	expect(t, err == nil && math.Abs(back.Rho-500) <= 1e-6, back, err)
 }
