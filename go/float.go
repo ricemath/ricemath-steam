@@ -8,6 +8,7 @@ import "math"
 // by the Rust Float trait; later math algorithms may differ from libm and must
 // compute in float64 and meet the shared fixture tolerances.
 func is32[T Float]() bool { return T(1+0x1p-24) == 1 }
+
 func epsilon[T Float]() float64 {
 	if is32[T]() {
 		return 0x1p-23
@@ -30,6 +31,7 @@ func check[T Float](name string, input T, lo, hi float64, zeroOK bool, bounds st
 	}
 	return v, nil
 }
+
 func value[T Float](v float64) (T, error) {
 	r := fromF64[T](v)
 	if !isFinite(r) {

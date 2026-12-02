@@ -26,6 +26,7 @@ func fileOf[T Float]() string {
 	}
 	return "values.tsv"
 }
+
 func rows[T Float](t replayReporter) [][]string {
 	t.Helper()
 	table, err := fixture.Read("../tests/fixtures/" + fileOf[T]())
@@ -38,6 +39,7 @@ func rows[T Float](t replayReporter) [][]string {
 	}
 	return table.Rows
 }
+
 func number(t replayReporter, s string) float64 {
 	t.Helper()
 	v, _, err := fixture.Float(s)
@@ -46,6 +48,7 @@ func number(t replayReporter, s string) float64 {
 	}
 	return v
 }
+
 func errorMatches(want string, err error) bool {
 	var invalid *InvalidInputError
 	var outside *OutOfRangeError
@@ -58,6 +61,7 @@ func errorMatches(want string, err error) bool {
 	}
 	return errors.As(err, &missing)
 }
+
 func stateField[T Float](s State[T], field string) float64 {
 	fields := map[string]T{"p": s.P, "t": s.T, "rho": s.Rho, "v": s.V, "u": s.U, "h": s.H, "s": s.S, "cp": s.Cp, "cv": s.Cv, "w": s.W}
 	v, ok := fields[field]
@@ -66,21 +70,26 @@ func stateField[T Float](s State[T], field string) float64 {
 	}
 	return float64(v)
 }
+
 func scalarField[T Float](v T, field string) float64 {
 	if field != "" {
 		panic("a value has no field " + field)
 	}
 	return float64(v)
 }
+
 func replay1[T Float](t replayReporter, key string, f func(T) (T, error)) replayReport {
 	return replay(t, key, func(a []T) (T, error) { return f(a[0]) }, scalarField[T])
 }
+
 func replay2[T Float](t replayReporter, key string, f func(T, T) (T, error)) replayReport {
 	return replay(t, key, func(a []T) (T, error) { return f(a[0], a[1]) }, scalarField[T])
 }
+
 func replayState1[T Float](t replayReporter, key string, f func(T) (State[T], error)) replayReport {
 	return replay(t, key, func(a []T) (State[T], error) { return f(a[0]) }, stateField[T])
 }
+
 func replayState2[T Float](t replayReporter, key string, f func(T, T) (State[T], error)) replayReport {
 	return replay(t, key, func(a []T) (State[T], error) { return f(a[0], a[1]) }, stateField[T])
 }
