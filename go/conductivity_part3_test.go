@@ -67,18 +67,7 @@ func part3Inputs[T Float](t *testing.T) {
 		for _, tc := range []struct {
 			p, temp float64
 			want    string
-		}{
-			{0, 300, "InvalidInput:p"},
-			{math.NaN(), math.NaN(), "InvalidInput:p"},
-			{math.Inf(1), 300, "InvalidInput:p"},
-			{-1, 300, "InvalidInput:p"},
-			{100.5, math.NaN(), "OutOfRange:p"},
-			{1, upper + 0.05, "OutOfRange:t"},
-			{1, 273, "OutOfRange:t"},
-			{1, 0, "InvalidInput:t"},
-			{1, math.NaN(), "InvalidInput:t"},
-			{1, math.Inf(1), "InvalidInput:t"},
-		} {
+		}{{0, 300, "InvalidInput:p"}, {math.NaN(), math.NaN(), "InvalidInput:p"}, {math.Inf(1), 300, "InvalidInput:p"}, {-1, 300, "InvalidInput:p"}, {100.5, math.NaN(), "OutOfRange:p"}, {1, upper + 0.05, "OutOfRange:t"}, {1, 273, "OutOfRange:t"}, {1, 0, "InvalidInput:t"}, {1, math.NaN(), "InvalidInput:t"}, {1, math.Inf(1), "InvalidInput:t"}} {
 			_, err := f(T(tc.p), T(tc.temp))
 			expect(t, errorMatches(tc.want, err), tc, err)
 		}
@@ -133,12 +122,8 @@ func TestRegion2EnthalpyRisesWithTemperature(t *testing.T) {
 }
 
 func TestIntegerPowers(t *testing.T) {
-	for _, tc := range []struct {
-		x    float64
-		n    int
-		want float64
-	}{{2, 10, 1024}, {2, -3, 0.125}, {7.5, 0, 1}, {-3, 3, -27}} {
-		expect(t, math.Float64bits(powi(tc.x, tc.n)) == math.Float64bits(tc.want), tc)
+	for _, tc := range [][3]float64{{2, 10, 1024}, {2, -3, 0.125}, {7.5, 0, 1}, {-3, 3, -27}} {
+		expect(t, math.Float64bits(powi(tc[0], int(tc[1]))) == math.Float64bits(tc[2]), tc)
 	}
 }
 
