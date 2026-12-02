@@ -9,7 +9,24 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|s| !s.starts_with('#')) {
         let (name, cases) = line.split_once('\t').unwrap();
         for case in cases.split(';') {
-            let c: Vec<f64> = case.split(',').map(|v| v.parse().unwrap()).collect();
+            let columns: Vec<_> = case.split(',').collect();
+            if columns.len() == 3 {
+                let p = T::from_f64(columns[0].parse().unwrap());
+                let y = T::from_f64(columns[1].parse().unwrap());
+                let result = match name {
+                    "quality_ph" => quality_ph(p, y),
+                    "quality_ps" => quality_ps(p, y),
+                    _ => wet_properties_px(p, y).map(|z| z[0]),
+                };
+                let code = match result.unwrap_err() {
+                    Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                    Error::OutOfRange { name, .. } => format!("OutOfRange:{name}"),
+                    e => format!("{e:?}"),
+                };
+                assert_eq!(code, columns[2]);
+                continue;
+            }
+            let c: Vec<f64> = columns.iter().map(|v| v.parse().unwrap()).collect();
             let p = T::from_f64(c[0]);
             for (i, a) in c[2..].chunks_exact(4).enumerate() {
                 let got = match name {
@@ -52,40 +69,7 @@ fn mixture_round_trips() {
 }
 #[test]
 fn error_names_and_boundaries() {
-    // Given invalid arguments, when evaluated, then the first argument error has its own name.
-    for p in [f64::NAN, f64::INFINITY, -1.0, 0.0, 1e-4, 20.0] {
-        for e in [
-            wet_properties_px(p, f64::NAN).unwrap_err(),
-            quality_ph(p, f64::NAN).unwrap_err(),
-            quality_ps(p, f64::NAN).unwrap_err(),
-        ] {
-            assert!(matches!(
-                e,
-                Error::InvalidInput { name: "p", .. } | Error::OutOfRange { name: "p", .. }
-            ));
-        }
-    }
-    for x in [f64::NAN, f64::INFINITY, -0.1, 1.1] {
-        assert!(matches!(
-            wet_properties_px(1.0, x),
-            Err(Error::InvalidInput { name: "x", .. } | Error::OutOfRange { name: "x", .. })
-        ));
-    }
-    for (field, name) in [(2, "h"), (3, "s")] {
-        let solve = if field == 2 {
-            quality_ph::<f64>
-        } else {
-            quality_ps::<f64>
-        };
-        for y in [f64::NAN, f64::INFINITY, -f64::INFINITY] {
-            assert!(matches!(solve(1.0, y), Err(Error::InvalidInput {name: n, ..}) if n == name));
-        }
-        for (x, delta) in [(0.0, -1.0), (1.0, 1.0)] {
-            assert!(
-                matches!(solve(1.0, wet_properties_px(1.0, x).unwrap()[field]+delta), Err(Error::OutOfRange {name: n, ..}) if n == name)
-            );
-        }
-    }
+    // Given inclusive pressure bounds, when evaluated, then both float types accept them.
     for t in [273.15, 623.15] {
         let p = ricemath_steam::saturation_pressure::<f64>(t).unwrap();
         assert!(wet_properties_px(p, 0.5).is_ok());
