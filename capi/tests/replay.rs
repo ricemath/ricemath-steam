@@ -272,7 +272,6 @@ mod tests {
         };
     }
 
-
     // Given each bad argument, when C is called, then code, detail and output match the core.
     macro_rules! input_test {
         ($name:ident, $precision:ident) => {
