@@ -33,7 +33,6 @@ def coefficients(p: float, t: float, *, mirror: bool) -> tuple:
     return alpha, kappa, 1000 * v * (t * alpha - 1) / cp
 
 
-
 def table(typ: type) -> list[list]:
     """Build rounded-input rows and power-of-two bounds from mirror errors only."""
     rows, worst = [], [0.0] * 3

@@ -1,5 +1,5 @@
 //! Thermal coefficient oracle replay and thermodynamic identities.
-use ricemath_steam::{Error, Float, region5::region5_thermal_coefficients, region5};
+use ricemath_steam::{Error, Float, region5, region5::region5_thermal_coefficients};
 
 fn replay<T: Float>(text: &str) {
     let mut counts = (0, 0);
