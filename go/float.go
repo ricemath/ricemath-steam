@@ -14,9 +14,10 @@ func epsilon[T Float]() float64 {
 	return 0x1p-52
 }
 func fromF64[T Float](v float64) T { return T(v) }
+func toF64[T Float](v T) float64   { return float64(v) }
 func isFinite[T Float](v T) bool   { return !math.IsNaN(float64(v)) && !math.IsInf(float64(v), 0) }
 func check[T Float](name string, input T, lo, hi float64, zeroOK bool, bounds string) (float64, error) {
-	v := float64(input)
+	v := toF64(input)
 	bad, reason := v <= 0, "must be finite and greater than 0"
 	if zeroOK {
 		bad, reason = v < 0, "must be finite and at least 0"
