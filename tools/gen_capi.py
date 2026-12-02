@@ -106,9 +106,8 @@ def declarations(source: str) -> dict[int, list[str]]:
     return result
 
 
-def invocations(source: str) -> dict[int, list[str]]:
-    """Expand the paired function macros and region selectors."""
-    result = {}
+def check_templates(source: str) -> None:
+    """Reject changed forwarding macros before generating their declarations."""
     for macro in ("state1", "state2", "value1", "value2"):
         body = re.search(r"macro_rules! " + macro + r" \{(.*?)\n\}", source, re.DOTALL)
         inputs = "$a, $b" if macro.endswith("2") else "$a"
@@ -119,6 +118,11 @@ def invocations(source: str) -> dict[int, list[str]]:
             call = ("export" if macro.startswith("state") else "export_value") + f"!({args});"
             if not body or call not in body[1]:
                 reject(source.count("\n", 0, body.start()) + 1 if body else 1, macro)
+
+
+def invocations(source: str) -> dict[int, list[str]]:
+    """Expand the paired function macros and region selectors."""
+    result = {}
     exports = source[source.index("mod exports {") : source.index("pub use exports::*;")]
     for raw in exports.splitlines()[2:-1]:
         line = source[: source.index(raw)].count("\n") + 1
@@ -159,6 +163,7 @@ def invocations(source: str) -> dict[int, list[str]]:
 
 def generate(source: str) -> str:
     """Keep constants, structs and declarations in source order."""
+    check_templates(source)
     items = structs(source) | declarations(source) | invocations(source)
     for m in re.finditer(r"^pub const RM_STEAM_.*$", source, re.MULTILINE):
         c = re.fullmatch(r"pub const (RM_STEAM_\w+): (?:i32|u32) = (\d+);", m.group())
