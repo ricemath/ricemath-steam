@@ -18,7 +18,7 @@
 use crate::error::{Error, check};
 use crate::float::Float;
 use crate::series::{Term, series};
-use crate::state::{State, from_gibbs};
+use crate::state::{Gibbs, State, from_gibbs};
 
 /// The terms `(I, J, n)` of the Gibbs function of region 1 (IAPWS-IF97), sorted by `I`.
 const TABLE: [Term; 34] = [
@@ -102,8 +102,14 @@ pub fn region1<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
 /// The state of region 1 at `(p, t)` without the input checks (crate-internal; the
 /// saturated liquid uses it).
 pub(crate) fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>, Error> {
+    let (pi, tau, g) = gibbs(p, t);
+    from_gibbs(p, t, pi, tau, g)
+}
+
+/// Reduced variables and Gibbs derivatives without input checks.
+pub(crate) fn gibbs(p: f64, t: f64) -> (f64, f64, Gibbs) {
     let pi = p / 16.53;
     let tau = 1386.0 / t;
     let d = series(&TABLE, 7.1 - pi, tau - 1.222);
-    from_gibbs(p, t, pi, tau, (d.f, -d.fx, d.fxx, d.fy, d.fyy, -d.fxy))
+    (pi, tau, (d.f, -d.fx, d.fxx, d.fy, d.fyy, -d.fxy))
 }
