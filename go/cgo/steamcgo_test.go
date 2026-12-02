@@ -143,6 +143,12 @@ func TestConcurrentCalls(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+	for code, want := range map[int32]string{0: "-", 257: "InvalidInput:rho", 513: "InvalidInput:t", 258: "OutOfRange:rho", 3: "NoValue", 4: "null_pointer", 5: "panic", 6: "unknown_error", 7: "unknown"} {
+		err := statusError(code, "", "reason", []string{"rho", "t"})
+		if !strings.Contains(errorKind(err), want) || (err != nil && !strings.Contains(err.Error(), "reason")) {
+			t.Errorf("code %d: got %v, want %s and reason", code, err, want)
+		}
+	}
 }
 
 func benchmark(b *testing.B, key string, f func(float64) (float64, error)) {
@@ -172,13 +178,3 @@ func BenchmarkSurfaceTensionGo(b *testing.B) {
 func BenchmarkSurfaceTensionCgo(b *testing.B) { benchmark(b, "surface_tension", SurfaceTension) }
 func BenchmarkB23PressureGo(b *testing.B)     { benchmark(b, "b23_pressure", steam.B23Pressure[float64]) }
 func BenchmarkB23PressureCgo(b *testing.B)    { benchmark(b, "b23_pressure", B23Pressure) }
-
-// Given C status kinds and positions, decoding preserves core errors and names other statuses.
-func TestStatusErrors(t *testing.T) {
-	for code, want := range map[int32]string{0: "-", 257: "InvalidInput:rho", 513: "InvalidInput:t", 258: "OutOfRange:rho", 3: "NoValue", 4: "null_pointer", 5: "panic", 6: "unknown_error", 7: "unknown"} {
-		err := statusError(code, "", "reason", []string{"rho", "t"})
-		if !strings.Contains(errorKind(err), want) || (err != nil && !strings.Contains(err.Error(), "reason")) {
-			t.Errorf("code %d: got %v, want %s and reason", code, err, want)
-		}
-	}
-}
