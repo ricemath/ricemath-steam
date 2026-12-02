@@ -1,0 +1,26 @@
+name: region5_coefficients
+module: region5
+status: implemented
+row: STEAM-REGION5-THERMAL-COEFFICIENTS
+functions: [region5_thermal_coefficients]
+signatures: |
+  pub fn region5_thermal_coefficients<T: Float>(p: T, t: T) -> Result<[T; 3], Error>
+summary: Isobaric expansion, isothermal compressibility and Joule-Thomson coefficient.
+fixture: ../data/region5_coefficients.tsv region5_thermal_coefficients
+formula: Gibbs derivatives give alpha=(1-tau*g_pitau/g_pi)/t, kappa=-(pi*g_pipi/g_pi)/p, mu=1000*v*(t*alpha-1)/cp.
+range_note: 0 < p <= 50 MPa; 1073.15 <= t <= 2273.15 K; bounds rounded to the input type.
+citations:
+  - source: IAPWS R7-97(2012), equations recalled in region modules and oracle.
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: oracle_f64 and oracle_f32 replay independently generated analytic derivatives, checked by diff(v,h).
+    test: tests/region5_coefficients.rs
+  - route: T
+    what: release_heat_capacity_identity checks cp-cv at all three region 5 release verification states.
+    test: tests/region5_coefficients.rs
+  - route: P
+    what: dilute_steam checks ideal gas limits; replay checks positive expansion and compressibility; nonfinite_result checks NoValue.
+    test: tests/region5_coefficients.rs
+types: [f32, f64]
