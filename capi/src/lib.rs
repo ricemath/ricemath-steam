@@ -779,6 +779,20 @@ mod tests {
         suite!(f32s, f32, "_f32", |x: f32| u64::from(x.to_bits()), rm_steam_region1_f32, rm_steam_region2_f32, rm_steam_region3_f32, rm_steam_region5_f32, rm_steam_state_pt_f32, rm_steam_saturated_liquid_f32, rm_steam_saturated_vapor_f32);
     }
 
+    // Given a panicking scalar call, when caught, then output survives and finish writes details.
+    #[cfg(feature = "std")]
+    #[test]
+    fn value_panic_detail() {
+        let mut out = 7_i32;
+        let mut d = dirty_detail();
+        // SAFETY: output is valid and aligned.
+        let result = unsafe { run_value(&["t"], &raw mut out, || panic!("test")) };
+        // SAFETY: detail is valid and does not overlap output.
+        assert_eq!(unsafe { finish(result, &raw mut d) }, RM_STEAM_PANIC);
+        assert_eq!(out, 7);
+        detail_is(&d, 5, "", "the library had an internal error");
+    }
+
     macro_rules! value_suite {
         ($m:ident, $T:ty, $sp:ident, $st:ident, $bp:ident, $bt:ident, $sf:ident, $mu:ident, $tc:ident, $region:ident) => {
             mod $m {
