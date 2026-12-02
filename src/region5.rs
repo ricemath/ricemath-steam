@@ -56,10 +56,10 @@
 //! (3, 7, 0.379_194_548_229_55e-7),
 //! ```
 
-use crate::error::{Error, check};
+use crate::error::{Error, check, value};
 use crate::float::Float;
 use crate::series::{Term, series, sums};
-use crate::state::{State, from_gibbs};
+use crate::state::{Gibbs, State, from_gibbs};
 
 /// Ideal-gas terms `(0, J, n)` of the 2007 region 5 equation, in release order.
 const IDEAL: [Term; 6] = [
@@ -132,6 +132,12 @@ pub fn region5<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
 
 /// The region 5 state from Gibbs derivatives, without input checks (for selection).
 pub(crate) fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>, Error> {
+    let (pi, tau, g) = gibbs(p, t);
+    from_gibbs(p, t, pi, tau, g)
+}
+
+/// Reduced variables and Gibbs derivatives, preserving the state evaluation order.
+fn gibbs(p: f64, t: f64) -> (f64, f64, Gibbs) {
     let pi = p / 1.0;
     let tau = 1000.0 / t;
     let d = series(&RESIDUAL, pi, tau);
@@ -144,7 +150,53 @@ pub(crate) fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>, Error> {
         i2 + d.fyy,
         d.fxy,
     );
-    from_gibbs(p, t, pi, tau, g)
+    (pi, tau, g)
+}
+
+/// Isobaric expansion (1/K), isothermal compressibility (1/MPa), and
+/// Joule-Thomson coefficient (K/MPa), in that order, for region 5.
+///
+/// # Usage
+///
+/// Use pressure in `MPa` and temperature in K within the bounds of [`region5`].
+/// Calculations use `f64`; each coefficient rounds to `T` at the end.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite or nonpositive inputs, checked in signature order.
+/// [`Error::OutOfRange`] for pressure above 50 `MPa` or temperature outside
+/// 1073.15 to 2273.15 K, with bounds rounded to `T`.
+/// [`Error::NoValue`] for a nonfinite coefficient in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region5::region5_thermal_coefficients;
+/// let [alpha, kappa, _] = region5_thermal_coefficients(0.001_f64, 1500.0).unwrap();
+/// assert!((1500.0 * alpha - 1.0).abs() < 1e-3);
+/// assert!((0.001 * kappa - 1.0).abs() < 1e-3);
+/// ```
+///
+/// # See also
+///
+/// [`region5`] gives the state; [`crate::select::thermal_coefficients_pt`] covers regions 1 and 2.
+pub fn region5_thermal_coefficients<T: Float>(p: T, t: T) -> Result<[T; 3], Error> {
+    let p = check("p", p, 0.0, 50.0, false, "p <= 50 MPa")?;
+    let t = check(
+        "t",
+        t,
+        1073.15,
+        2273.15,
+        false,
+        "1073.15 K <= t <= 2273.15 K",
+    )?;
+    let (pi, tau, g) = gibbs(p, t);
+    let alpha = (1.0 - tau * g.5 / g.1) / t;
+    let kappa = -(pi * g.2 / g.1) / p;
+    let v = (crate::state::R * t) * (pi * g.1) / (p * 1000.0);
+    let cp = -(crate::state::R * ((tau * tau) * g.4));
+    let mu = 1000.0 * v * (t * alpha - 1.0) / cp;
+    Ok([value(alpha)?, value(kappa)?, value(mu)?])
 }
 
 /// State from pressure (`MPa`) and enthalpy (kJ/kg) in region 5.
