@@ -107,21 +107,20 @@ func inverseBracket(p, x float64, name string) (float64, float64, bool, error) {
 	if err != nil {
 		return 0, 0, false, err
 	}
-	if liquidEnd >= 273.15 {
-		endpoint, e := inverseProperty(p, liquidEnd, true, name)
+	for _, phase := range []struct {
+		lo, hi, endpoint float64
+		one              bool
+	}{{273.15, liquidEnd, liquidEnd, true}, {vaporStart, 1073.15, vaporStart, false}} {
+		if phase.one && liquidEnd < 273.15 {
+			continue
+		}
+		endpoint, e := inverseProperty(p, phase.endpoint, phase.one, name)
 		if e != nil {
 			return 0, 0, false, e
 		}
-		if x <= endpoint {
-			return 273.15, liquidEnd, true, nil
+		if (phase.one && x <= endpoint) || (!phase.one && x >= endpoint) {
+			return phase.lo, phase.hi, phase.one, nil
 		}
-	}
-	endpoint, err := inverseProperty(p, vaporStart, false, name)
-	if err != nil {
-		return 0, 0, false, err
-	}
-	if x >= endpoint {
-		return vaporStart, 1073.15, false, nil
 	}
 	reason := map[bool]string{true: "region 3", false: "two-phase"}[p > satPressure64(623.15)]
 	return 0, 0, false, &OutOfRangeError{Name: name, Reason: reason}
