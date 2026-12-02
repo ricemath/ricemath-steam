@@ -14,7 +14,7 @@
 | 6 | Region 5, selection, inverse states and wet properties | Done |
 | 7 | Surface tension and viscosity; complete function map | Done |
 | 8 | This document and checked examples | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -188,3 +188,36 @@ Invalid input: true
 Argument: t; reason: must be finite and greater than 0
 Error: invalid input t: must be finite and greater than 0
 ```
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-steam-rust/go/cgo` (package `steamcgo`) returns the Rust results through the C library.
+Build the static library before building or testing this package, from the repository root:
+
+```sh
+cargo build --release -p ricemath-steam-capi
+```
+
+Enable cgo and provide a C compiler. The package links `target/release/libricemath_steam_capi.a` with `dl`, `pthread` and `m`.
+Its 15 numeric functions cover the C header's scalar, state and region results. Float64 calls have the names in the API table;
+float32 calls add `F32`, for example `steamcgo.Region1F32(p, t)`. They return `steam.State[float32]` or `steam.State[float64]`,
+`steam.Region`, and the same concrete steam errors. Each call has its own output and error detail record, including concurrent calls.
+The package documentation lists the 15 Rust functions that have no C entry point and remain available only in pure Go.
+With `CGO_ENABLED=0`, only the package documentation is built; cross builds do not link the native library.
+
+One benchmark run used Go's benchmark loop for 100 ms per function on an Intel(R) Xeon(R) CPU @ 2.80GHz.
+Inputs came from the first good row of each function in `tests/fixtures/values.tsv`:
+
+| Benchmark | ns/op |
+|---|---:|
+| SurfaceTensionGo | 76.81 |
+| SurfaceTensionCgo | 403.8 |
+| B23PressureGo | 9.223 |
+| B23PressureCgo | 200.9 |
+
+Reproduce from `go/` with `go test -run '^$' -bench . -benchtime 100ms ./cgo/`.
+These measurements include the C boundary and wrapper costs; timings vary between runs.
+Choose pure Go by default for the complete API, simple builds and cross compilation.
+Choose cgo when the functions exposed by the C library must return the Rust results, accepting native build requirements and call overhead.
+The agreement tests replay both precision fixtures: 5,181 of 5,204 successful float64 rows and all 5,161 successful float32 rows had equal bits.
+All results met the oracle and cross-package agreement bounds; these counts describe fixture rows, not every possible input.
