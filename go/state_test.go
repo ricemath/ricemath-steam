@@ -28,6 +28,7 @@ func TestState(t *testing.T) {
 		t.Fatalf("nonfinite state: %v", err)
 	}
 }
+
 func TestStateFloatChecks(t *testing.T) {
 	if !is32[float32]() || is32[float64]() || epsilon[float32]() != math.Ldexp(1, -23) || epsilon[float64]() != math.Ldexp(1, -52) {
 		t.Fatal("float constants")

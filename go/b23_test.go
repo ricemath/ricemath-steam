@@ -30,6 +30,7 @@ func TestB23RoundTrip(t *testing.T) {
 		}
 	}
 }
+
 func b23Inputs[T Float](t *testing.T) {
 	t.Helper()
 	for _, tc := range []struct {
@@ -72,6 +73,7 @@ type replayCapture struct {
 func (c *replayCapture) Errorf(format string, args ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(format, args...))
 }
+
 func TestReplayRejectsWrongResult(t *testing.T) {
 	for _, delta := range []float64{1e-6, math.Ldexp(1, -40)} {
 		c := &replayCapture{T: t}
