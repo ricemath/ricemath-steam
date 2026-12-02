@@ -6,6 +6,51 @@ package steamcgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_steam_capi.a -ldl -lpthread -lm
 #include "ricemath_steam.h"
+
+// A call owns all its output and error storage, including the f32 temporaries.
+typedef struct { double value; rm_steam_state state; rm_steam_error_detail detail; int32_t code; } result;
+static result call(int function, int narrow, double a, double b) {
+ result r = {0};
+ rm_steam_state_f32 state = {0};
+ float value = 0;
+ int32_t region = 0;
+#define ONE(ID, NAME, OUT) case ID: if (narrow) r.code = NAME##_f32((float)a, &OUT, &r.detail); else r.code = NAME(a, &r.OUT, &r.detail); break
+#define TWO(ID, NAME, OUT) case ID: if (narrow) r.code = NAME##_f32((float)a, (float)b, &OUT, &r.detail); else r.code = NAME(a, b, &r.OUT, &r.detail); break
+ switch (function) {
+ TWO(0, rm_steam_region1, state);
+ TWO(1, rm_steam_region2, state);
+ TWO(2, rm_steam_region3, state);
+ TWO(3, rm_steam_region5, state);
+ TWO(4, rm_steam_state_pt, state);
+ ONE(5, rm_steam_saturated_liquid, state);
+ ONE(6, rm_steam_saturated_vapor, state);
+ ONE(7, rm_steam_saturation_pressure, value);
+ ONE(8, rm_steam_saturation_temperature, value);
+ ONE(9, rm_steam_b23_pressure, value);
+ ONE(10, rm_steam_b23_temperature, value);
+ ONE(11, rm_steam_surface_tension, value);
+ TWO(12, rm_steam_viscosity, value);
+ TWO(13, rm_steam_thermal_conductivity_background, value);
+ case 14: r.code = narrow ? rm_steam_region_of_f32((float)a, (float)b, &region, &r.detail) : rm_steam_region_of(a, b, &region, &r.detail); value = (float)region; r.value = region; break;
+ default: r.code = RM_STEAM_UNKNOWN_ERROR;
+ }
+#undef ONE
+#undef TWO
+ if (narrow) {
+  r.value = value;
+  r.state.p = state.p;
+  r.state.t = state.t;
+  r.state.rho = state.rho;
+  r.state.v = state.v;
+  r.state.u = state.u;
+  r.state.h = state.h;
+  r.state.s = state.s;
+  r.state.cp = state.cp;
+  r.state.cv = state.cv;
+  r.state.w = state.w;
+ }
+ return r;
+}
 */
 import "C"
 
@@ -15,16 +60,29 @@ import (
 	steam "github.com/ricemath/ricemath-steam-rust/go"
 )
 
-// invoke owns separate output and detail records for each call in progress.
-func invoke[V, R any](call func(*V, *C.rm_steam_error_detail) C.int32_t, convert func(V) R, names ...string) (R, error) {
-	var out V
-	var detail C.rm_steam_error_detail
-	code := call(&out, &detail)
-	if code != C.RM_STEAM_OK {
-		var zero R
-		return zero, statusError(int32(code), C.GoString(&detail.field[0]), C.GoString(&detail.reason[0]), names)
+func native[T steam.Float](function int, a, b T, names ...string) (C.result, error) {
+	var narrow C.int
+	if _, ok := any(a).(float32); ok {
+		narrow = 1
 	}
-	return convert(out), nil
+	r := C.call(C.int(function), narrow, C.double(a), C.double(b))
+	return r, statusError(int32(r.code), C.GoString(&r.detail.field[0]), C.GoString(&r.detail.reason[0]), names)
+}
+
+func scalar[T steam.Float](function int, a, b T, names ...string) (T, error) {
+	r, err := native(function, a, b, names...)
+	return T(r.value), err
+}
+
+func state[T steam.Float](function int, a, b T, names ...string) (steam.State[T], error) {
+	r, err := native(function, a, b, names...)
+	v := r.state
+	return steam.State[T]{P: T(v.p), T: T(v.t), Rho: T(v.rho), V: T(v.v), U: T(v.u), H: T(v.h), S: T(v.s), Cp: T(v.cp), Cv: T(v.cv), W: T(v.w)}, err
+}
+
+func region[T steam.Float](function int, a, b T) (steam.Region, error) {
+	value, err := scalar(function, a, b, "p", "t")
+	return steam.Region(value), err
 }
 
 func statusError(code int32, field, reason string, names []string) error {
@@ -48,223 +106,96 @@ func statusError(code int32, field, reason string, names []string) error {
 	}
 }
 
-func scalar64(v C.double) float64 { return float64(v) }
-func state64(v C.rm_steam_state) steam.State[float64] {
-	return steam.State[float64]{P: float64(v.p), T: float64(v.t), Rho: float64(v.rho), V: float64(v.v), U: float64(v.u), H: float64(v.h), S: float64(v.s), Cp: float64(v.cp), Cv: float64(v.cv), W: float64(v.w)}
-}
+// Region1 calls Rust with float64 inputs; units and errors match steam.Region1.
+func Region1(p, t float64) (steam.State[float64], error) { return state(0, p, t, "p", "t") }
 
-func scalar32(v C.float) float32 { return float32(v) }
-func state32(v C.rm_steam_state_f32) steam.State[float32] {
-	return steam.State[float32]{P: float32(v.p), T: float32(v.t), Rho: float32(v.rho), V: float32(v.v), U: float32(v.u), H: float32(v.h), S: float32(v.s), Cp: float32(v.cp), Cv: float32(v.cv), W: float32(v.w)}
-}
-func region(v C.int32_t) steam.Region { return steam.Region(v) }
+// Region1F32 calls Rust with float32 inputs; units and errors match steam.Region1.
+func Region1F32(p, t float32) (steam.State[float32], error) { return state(0, p, t, "p", "t") }
 
-// Region1 calls the Rust region1 function with float64 inputs; units and errors match steam.Region1.
-func Region1(p, t float64) (steam.State[float64], error) {
-	return invoke(func(out *C.rm_steam_state, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_region1(C.double(p), C.double(t), out, detail)
-	}, state64, "p", "t")
-}
+// Region2 calls Rust with float64 inputs; units and errors match steam.Region2.
+func Region2(p, t float64) (steam.State[float64], error) { return state(1, p, t, "p", "t") }
 
-// Region1F32 calls the Rust region1 function with float32 inputs; units and errors match steam.Region1.
-func Region1F32(p, t float32) (steam.State[float32], error) {
-	return invoke(func(out *C.rm_steam_state_f32, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_region1_f32(C.float(p), C.float(t), out, detail)
-	}, state32, "p", "t")
-}
+// Region2F32 calls Rust with float32 inputs; units and errors match steam.Region2.
+func Region2F32(p, t float32) (steam.State[float32], error) { return state(1, p, t, "p", "t") }
 
-// Region2 calls the Rust region2 function with float64 inputs; units and errors match steam.Region2.
-func Region2(p, t float64) (steam.State[float64], error) {
-	return invoke(func(out *C.rm_steam_state, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_region2(C.double(p), C.double(t), out, detail)
-	}, state64, "p", "t")
-}
+// Region3 calls Rust with float64 inputs; units and errors match steam.Region3.
+func Region3(rho, t float64) (steam.State[float64], error) { return state(2, rho, t, "rho", "t") }
 
-// Region2F32 calls the Rust region2 function with float32 inputs; units and errors match steam.Region2.
-func Region2F32(p, t float32) (steam.State[float32], error) {
-	return invoke(func(out *C.rm_steam_state_f32, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_region2_f32(C.float(p), C.float(t), out, detail)
-	}, state32, "p", "t")
-}
+// Region3F32 calls Rust with float32 inputs; units and errors match steam.Region3.
+func Region3F32(rho, t float32) (steam.State[float32], error) { return state(2, rho, t, "rho", "t") }
 
-// Region3 calls the Rust region3 function with float64 inputs; units and errors match steam.Region3.
-func Region3(rho, t float64) (steam.State[float64], error) {
-	return invoke(func(out *C.rm_steam_state, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_region3(C.double(rho), C.double(t), out, detail)
-	}, state64, "rho", "t")
-}
+// Region5 calls Rust with float64 inputs; units and errors match steam.Region5.
+func Region5(p, t float64) (steam.State[float64], error) { return state(3, p, t, "p", "t") }
 
-// Region3F32 calls the Rust region3 function with float32 inputs; units and errors match steam.Region3.
-func Region3F32(rho, t float32) (steam.State[float32], error) {
-	return invoke(func(out *C.rm_steam_state_f32, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_region3_f32(C.float(rho), C.float(t), out, detail)
-	}, state32, "rho", "t")
-}
+// Region5F32 calls Rust with float32 inputs; units and errors match steam.Region5.
+func Region5F32(p, t float32) (steam.State[float32], error) { return state(3, p, t, "p", "t") }
 
-// Region5 calls the Rust region5 function with float64 inputs; units and errors match steam.Region5.
-func Region5(p, t float64) (steam.State[float64], error) {
-	return invoke(func(out *C.rm_steam_state, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_region5(C.double(p), C.double(t), out, detail)
-	}, state64, "p", "t")
-}
+// StatePt calls Rust with float64 inputs; units and errors match steam.StatePt.
+func StatePt(p, t float64) (steam.State[float64], error) { return state(4, p, t, "p", "t") }
 
-// Region5F32 calls the Rust region5 function with float32 inputs; units and errors match steam.Region5.
-func Region5F32(p, t float32) (steam.State[float32], error) {
-	return invoke(func(out *C.rm_steam_state_f32, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_region5_f32(C.float(p), C.float(t), out, detail)
-	}, state32, "p", "t")
-}
+// StatePtF32 calls Rust with float32 inputs; units and errors match steam.StatePt.
+func StatePtF32(p, t float32) (steam.State[float32], error) { return state(4, p, t, "p", "t") }
 
-// StatePt calls the Rust state_pt function with float64 inputs; units and errors match steam.StatePt.
-func StatePt(p, t float64) (steam.State[float64], error) {
-	return invoke(func(out *C.rm_steam_state, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_state_pt(C.double(p), C.double(t), out, detail)
-	}, state64, "p", "t")
-}
+// SaturatedLiquid calls Rust with float64 inputs; units and errors match steam.SaturatedLiquid.
+func SaturatedLiquid(t float64) (steam.State[float64], error) { return state(5, t, 0, "t") }
 
-// StatePtF32 calls the Rust state_pt function with float32 inputs; units and errors match steam.StatePt.
-func StatePtF32(p, t float32) (steam.State[float32], error) {
-	return invoke(func(out *C.rm_steam_state_f32, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_state_pt_f32(C.float(p), C.float(t), out, detail)
-	}, state32, "p", "t")
-}
+// SaturatedLiquidF32 calls Rust with float32 inputs; units and errors match steam.SaturatedLiquid.
+func SaturatedLiquidF32(t float32) (steam.State[float32], error) { return state(5, t, 0, "t") }
 
-// SaturatedLiquid calls the Rust saturated_liquid function with float64 inputs; units and errors match steam.SaturatedLiquid.
-func SaturatedLiquid(t float64) (steam.State[float64], error) {
-	return invoke(func(out *C.rm_steam_state, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_saturated_liquid(C.double(t), out, detail)
-	}, state64, "t")
-}
+// SaturatedVapor calls Rust with float64 inputs; units and errors match steam.SaturatedVapor.
+func SaturatedVapor(t float64) (steam.State[float64], error) { return state(6, t, 0, "t") }
 
-// SaturatedLiquidF32 calls the Rust saturated_liquid function with float32 inputs; units and errors match steam.SaturatedLiquid.
-func SaturatedLiquidF32(t float32) (steam.State[float32], error) {
-	return invoke(func(out *C.rm_steam_state_f32, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_saturated_liquid_f32(C.float(t), out, detail)
-	}, state32, "t")
-}
+// SaturatedVaporF32 calls Rust with float32 inputs; units and errors match steam.SaturatedVapor.
+func SaturatedVaporF32(t float32) (steam.State[float32], error) { return state(6, t, 0, "t") }
 
-// SaturatedVapor calls the Rust saturated_vapor function with float64 inputs; units and errors match steam.SaturatedVapor.
-func SaturatedVapor(t float64) (steam.State[float64], error) {
-	return invoke(func(out *C.rm_steam_state, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_saturated_vapor(C.double(t), out, detail)
-	}, state64, "t")
-}
+// SaturationPressure calls Rust with float64 inputs; units and errors match steam.SaturationPressure.
+func SaturationPressure(t float64) (float64, error) { return scalar(7, t, 0, "t") }
 
-// SaturatedVaporF32 calls the Rust saturated_vapor function with float32 inputs; units and errors match steam.SaturatedVapor.
-func SaturatedVaporF32(t float32) (steam.State[float32], error) {
-	return invoke(func(out *C.rm_steam_state_f32, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_saturated_vapor_f32(C.float(t), out, detail)
-	}, state32, "t")
-}
+// SaturationPressureF32 calls Rust with float32 inputs; units and errors match steam.SaturationPressure.
+func SaturationPressureF32(t float32) (float32, error) { return scalar(7, t, 0, "t") }
 
-// SaturationPressure calls the Rust saturation_pressure function with float64 inputs; units and errors match steam.SaturationPressure.
-func SaturationPressure(t float64) (float64, error) {
-	return invoke(func(out *C.double, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_saturation_pressure(C.double(t), out, detail)
-	}, scalar64, "t")
-}
+// SaturationTemperature calls Rust with float64 inputs; units and errors match steam.SaturationTemperature.
+func SaturationTemperature(p float64) (float64, error) { return scalar(8, p, 0, "p") }
 
-// SaturationPressureF32 calls the Rust saturation_pressure function with float32 inputs; units and errors match steam.SaturationPressure.
-func SaturationPressureF32(t float32) (float32, error) {
-	return invoke(func(out *C.float, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_saturation_pressure_f32(C.float(t), out, detail)
-	}, scalar32, "t")
-}
+// SaturationTemperatureF32 calls Rust with float32 inputs; units and errors match steam.SaturationTemperature.
+func SaturationTemperatureF32(p float32) (float32, error) { return scalar(8, p, 0, "p") }
 
-// SaturationTemperature calls the Rust saturation_temperature function with float64 inputs; units and errors match steam.SaturationTemperature.
-func SaturationTemperature(p float64) (float64, error) {
-	return invoke(func(out *C.double, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_saturation_temperature(C.double(p), out, detail)
-	}, scalar64, "p")
-}
+// B23Pressure calls Rust with float64 inputs; units and errors match steam.B23Pressure.
+func B23Pressure(t float64) (float64, error) { return scalar(9, t, 0, "t") }
 
-// SaturationTemperatureF32 calls the Rust saturation_temperature function with float32 inputs; units and errors match steam.SaturationTemperature.
-func SaturationTemperatureF32(p float32) (float32, error) {
-	return invoke(func(out *C.float, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_saturation_temperature_f32(C.float(p), out, detail)
-	}, scalar32, "p")
-}
+// B23PressureF32 calls Rust with float32 inputs; units and errors match steam.B23Pressure.
+func B23PressureF32(t float32) (float32, error) { return scalar(9, t, 0, "t") }
 
-// B23Pressure calls the Rust b23_pressure function with float64 inputs; units and errors match steam.B23Pressure.
-func B23Pressure(t float64) (float64, error) {
-	return invoke(func(out *C.double, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_b23_pressure(C.double(t), out, detail)
-	}, scalar64, "t")
-}
+// B23Temperature calls Rust with float64 inputs; units and errors match steam.B23Temperature.
+func B23Temperature(p float64) (float64, error) { return scalar(10, p, 0, "p") }
 
-// B23PressureF32 calls the Rust b23_pressure function with float32 inputs; units and errors match steam.B23Pressure.
-func B23PressureF32(t float32) (float32, error) {
-	return invoke(func(out *C.float, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_b23_pressure_f32(C.float(t), out, detail)
-	}, scalar32, "t")
-}
+// B23TemperatureF32 calls Rust with float32 inputs; units and errors match steam.B23Temperature.
+func B23TemperatureF32(p float32) (float32, error) { return scalar(10, p, 0, "p") }
 
-// B23Temperature calls the Rust b23_temperature function with float64 inputs; units and errors match steam.B23Temperature.
-func B23Temperature(p float64) (float64, error) {
-	return invoke(func(out *C.double, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_b23_temperature(C.double(p), out, detail)
-	}, scalar64, "p")
-}
+// SurfaceTension calls Rust with float64 inputs; units and errors match steam.SurfaceTension.
+func SurfaceTension(t float64) (float64, error) { return scalar(11, t, 0, "t") }
 
-// B23TemperatureF32 calls the Rust b23_temperature function with float32 inputs; units and errors match steam.B23Temperature.
-func B23TemperatureF32(p float32) (float32, error) {
-	return invoke(func(out *C.float, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_b23_temperature_f32(C.float(p), out, detail)
-	}, scalar32, "p")
-}
+// SurfaceTensionF32 calls Rust with float32 inputs; units and errors match steam.SurfaceTension.
+func SurfaceTensionF32(t float32) (float32, error) { return scalar(11, t, 0, "t") }
 
-// SurfaceTension calls the Rust surface_tension function with float64 inputs; units and errors match steam.SurfaceTension.
-func SurfaceTension(t float64) (float64, error) {
-	return invoke(func(out *C.double, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_surface_tension(C.double(t), out, detail)
-	}, scalar64, "t")
-}
+// Viscosity calls Rust with float64 inputs; units and errors match steam.Viscosity.
+func Viscosity(rho, t float64) (float64, error) { return scalar(12, rho, t, "rho", "t") }
 
-// SurfaceTensionF32 calls the Rust surface_tension function with float32 inputs; units and errors match steam.SurfaceTension.
-func SurfaceTensionF32(t float32) (float32, error) {
-	return invoke(func(out *C.float, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_surface_tension_f32(C.float(t), out, detail)
-	}, scalar32, "t")
-}
+// ViscosityF32 calls Rust with float32 inputs; units and errors match steam.Viscosity.
+func ViscosityF32(rho, t float32) (float32, error) { return scalar(12, rho, t, "rho", "t") }
 
-// Viscosity calls the Rust viscosity function with float64 inputs; units and errors match steam.Viscosity.
-func Viscosity(rho, t float64) (float64, error) {
-	return invoke(func(out *C.double, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_viscosity(C.double(rho), C.double(t), out, detail)
-	}, scalar64, "rho", "t")
-}
-
-// ViscosityF32 calls the Rust viscosity function with float32 inputs; units and errors match steam.Viscosity.
-func ViscosityF32(rho, t float32) (float32, error) {
-	return invoke(func(out *C.float, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_viscosity_f32(C.float(rho), C.float(t), out, detail)
-	}, scalar32, "rho", "t")
-}
-
-// ThermalConductivityBackground calls the Rust thermal_conductivity_background function with float64 inputs; units and errors match steam.ThermalConductivityBackground.
+// ThermalConductivityBackground calls Rust with float64 inputs; units and errors match steam.ThermalConductivityBackground.
 func ThermalConductivityBackground(rho, t float64) (float64, error) {
-	return invoke(func(out *C.double, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_thermal_conductivity_background(C.double(rho), C.double(t), out, detail)
-	}, scalar64, "rho", "t")
+	return scalar(13, rho, t, "rho", "t")
 }
 
-// ThermalConductivityBackgroundF32 calls the Rust thermal_conductivity_background function with float32 inputs; units and errors match steam.ThermalConductivityBackground.
+// ThermalConductivityBackgroundF32 calls Rust with float32 inputs; units and errors match steam.ThermalConductivityBackground.
 func ThermalConductivityBackgroundF32(rho, t float32) (float32, error) {
-	return invoke(func(out *C.float, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_thermal_conductivity_background_f32(C.float(rho), C.float(t), out, detail)
-	}, scalar32, "rho", "t")
+	return scalar(13, rho, t, "rho", "t")
 }
 
-// RegionOf calls the Rust region_of function with float64 inputs; units and errors match steam.RegionOf.
-func RegionOf(p, t float64) (steam.Region, error) {
-	return invoke(func(out *C.int32_t, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_region_of(C.double(p), C.double(t), out, detail)
-	}, region, "p", "t")
-}
+// RegionOf calls Rust with float64 inputs; units and errors match steam.RegionOf.
+func RegionOf(p, t float64) (steam.Region, error) { return region(14, p, t) }
 
-// RegionOfF32 calls the Rust region_of function with float32 inputs; units and errors match steam.RegionOf.
-func RegionOfF32(p, t float32) (steam.Region, error) {
-	return invoke(func(out *C.int32_t, detail *C.rm_steam_error_detail) C.int32_t {
-		return C.rm_steam_region_of_f32(C.float(p), C.float(t), out, detail)
-	}, region, "p", "t")
-}
+// RegionOfF32 calls Rust with float32 inputs; units and errors match steam.RegionOf.
+func RegionOfF32(p, t float32) (steam.Region, error) { return region(14, p, t) }
