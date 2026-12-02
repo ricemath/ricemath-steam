@@ -3,6 +3,7 @@ package steam
 import (
 	"math"
 	"os"
+ "path/filepath"
 	"strings"
 	"testing"
 )
@@ -53,7 +54,7 @@ func selectData[T Float](t *testing.T, key string) [][]string {
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	data, err := os.ReadFile("../tests/data/" + key + suffix)
+	data, err := os.ReadFile(filepath.Clean("../tests/data/" + key + suffix))
 	if err != nil {
 		t.Fatal(err)
 	}
