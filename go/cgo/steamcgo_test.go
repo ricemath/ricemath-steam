@@ -171,9 +171,10 @@ func TestConcurrentCalls(t *testing.T) {
 			defer wg.Done()
 			for j := range 100 {
 				p, temp := float64(i+1), float64(300+j)
-				if i%3 == 0 {
+				switch i % 3 {
+				case 0:
 					p = math.NaN()
-				} else if i%3 == 1 {
+				case 1:
 					temp = -1
 				}
 				want, we := steam.Region1(p, temp)
