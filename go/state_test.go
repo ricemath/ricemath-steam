@@ -19,7 +19,7 @@ func TestState(t *testing.T) {
 	_, err = fromGibbs[float64](2, 400, 2, 3, gibbs{})
 	expect(t, errorMatches("NoValue", err), err)
 	expect(t, is32[float32]() && !is32[float64]() && epsilon[float32]() == math.Ldexp(1, -23) && epsilon[float64]() == math.Ldexp(1, -52) && fromF64[float32](0.1) == float32(0.1), "float helpers")
-	_, err := check("t", float32(273.15), 273.15, 300, false, "r")
+	_, err = check("t", float32(273.15), 273.15, 300, false, "r")
 	expect(t, err == nil, err)
 	_, err = check("rho", 0.0, 0, 10, true, "r")
 	expect(t, err == nil, err)
