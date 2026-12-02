@@ -18,6 +18,7 @@ type (
 		Fatalf(string, ...any)
 	}
 )
+
 type replayReport struct {
 	Rows, Errors, TRows int
 	Worst               float64
@@ -81,20 +82,20 @@ func scalarField[T Float](v T, field string) float64 {
 	return float64(v)
 }
 
-func replay1[T Float](t replayReporter, key string, f func(T) (T, error)) replayReport {
-	return replay(t, key, func(a []T) (T, error) { return f(a[0]) }, scalarField[T])
+// replayField accepts either the argument type or its State result.
+func replayField[T Float, V any](v V, field string) float64 {
+	if state, ok := any(v).(State[T]); ok {
+		return stateField(state, field)
+	}
+	return scalarField(any(v).(T), field)
 }
 
-func replay2[T Float](t replayReporter, key string, f func(T, T) (T, error)) replayReport {
-	return replay(t, key, func(a []T) (T, error) { return f(a[0], a[1]) }, scalarField[T])
+func replay1[T Float, V any](t replayReporter, key string, f func(T) (V, error)) replayReport {
+	return replay(t, key, func(a []T) (V, error) { return f(a[0]) }, replayField[T, V])
 }
 
-func replayState1[T Float](t replayReporter, key string, f func(T) (State[T], error)) replayReport {
-	return replay(t, key, func(a []T) (State[T], error) { return f(a[0]) }, stateField[T])
-}
-
-func replayState2[T Float](t replayReporter, key string, f func(T, T) (State[T], error)) replayReport {
-	return replay(t, key, func(a []T) (State[T], error) { return f(a[0], a[1]) }, stateField[T])
+func replay2[T Float, V any](t replayReporter, key string, f func(T, T) (V, error)) replayReport {
+	return replay(t, key, func(a []T) (V, error) { return f(a[0], a[1]) }, replayField[T, V])
 }
 
 // replay preserves routes O: |y-o| <= k eps scale, T: |y-t| <= bound+tp,
