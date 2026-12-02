@@ -88,5 +88,5 @@ if __name__ == "__main__":
         for suffix in ("", "_f32"):
             text = (data / f"thermal_coefficients{suffix}.tsv").read_text(encoding="utf-8")
             text = text.replace("gen_thermal_coefficients.py", "gen_region5_coefficients.py", 1)
-            (HERE.parent.parent / "tests" / "data" / f"region5_coefficients{suffix}.tsv").write_text(
-                text, encoding="utf-8")
+            output = HERE.parent.parent / "tests" / "data" / f"region5_coefficients{suffix}.tsv"
+            output.write_text(text, encoding="utf-8")
