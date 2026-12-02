@@ -16,6 +16,7 @@ func ExampleB23Pressure() {
 	}
 	fmt.Printf("B23 pressure: %.10g MPa\n", p)
 	// docs:end
+
 	// Output:
 	// B23 pressure: 16.52916425 MPa
 }
@@ -60,6 +61,7 @@ func Example_errors() {
 	}
 	fmt.Printf("Error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// Invalid input: true
 	// Argument: t; reason: must be finite and greater than 0
