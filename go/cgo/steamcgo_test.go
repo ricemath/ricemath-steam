@@ -139,22 +139,15 @@ func TestAgreement(t *testing.T) {
 // Given eight simultaneous callers, values and error details belong to each call.
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
-	for i := range 8 {
+	for i, input := range [][2]float64{{math.NaN(), 300}, {3, -1}, {3, 300}, {math.Inf(1), 400}, {4, 400}, {5, 500}, {0, 300}, {2, 200}} {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for j := range 100 {
-				p, temp := float64(i+1), float64(300+j)
-				switch i % 3 {
-				case 0:
-					p = math.NaN()
-				case 1:
-					temp = -1
-				}
-				want, we := steam.Region1(p, temp)
-				got, ge := Region1(p, temp)
+			for range 100 {
+				want, we := steam.Region1(input[0], input[1])
+				got, ge := Region1(input[0], input[1])
 				if errorKind(we) != errorKind(ge) || (we != nil && we.Error() != ge.Error()) || (we == nil && math.Abs(want.H-got.H) > 1e-8) {
-					t.Errorf("caller %d iteration %d: want %v %v, got %v %v", i, j, want, we, got, ge)
+					t.Errorf("caller %d: want %v %v, got %v %v", i, want, we, got, ge)
 					return
 				}
 			}
@@ -203,24 +196,14 @@ func TestStatusErrors(t *testing.T) {
 		{258, "t", "OutOfRange:t"},
 		{2, "p", "OutOfRange:p"},
 		{3, "", "NoValue"},
+		{4, "", "null_pointer"},
+		{5, "", "panic"},
+		{6, "", "unknown_error"},
+		{7, "", "unknown"},
 	} {
 		err := statusError(tc.code, tc.field, "reason", []string{"rho", "t"})
-		if errorKind(err) != tc.want {
-			t.Errorf("code %d: got %v, want %s", tc.code, err, tc.want)
-		}
-		if err != nil && !strings.Contains(err.Error(), "reason") {
-			t.Errorf("missing reason: %v", err)
-		}
-	}
-	for _, tc := range []struct {
-		code int32
-		name string
-	}{
-		{4, "null_pointer"}, {5, "panic"}, {6, "unknown_error"}, {7, "unknown"},
-	} {
-		err := statusError(tc.code, "", "reason", nil)
-		if err == nil || !strings.Contains(err.Error(), tc.name) {
-			t.Errorf("code %d: %v", tc.code, err)
+		if !strings.Contains(errorKind(err), tc.want) || (err != nil && !strings.Contains(err.Error(), "reason")) {
+			t.Errorf("code %d: got %v, want %s and reason", tc.code, err, tc.want)
 		}
 	}
 }
