@@ -16,8 +16,7 @@ func satPressure64(t float64) float64 {
 	th := t + n[8]/(t-n[9])
 	a, b, c := hq(th, 1, n[0], n[1]), hq(th, n[2], n[3], n[4]), hq(th, n[5], n[6], n[7])
 	x := float64(2*c) / (-b + math.Sqrt(float64(b*b)-float64(float64(4*a)*c)))
-	x2 := x * x
-	return x2 * x2
+	return float64(x*x) * float64(x*x)
 }
 
 // satCheck applies the checks of t (273.15..647.096 K) or p (0.000611213..22.064 MPa).
@@ -39,16 +38,14 @@ func satEval[T Float](name string, x T, f func(float64) float64) (T, error) {
 
 // SaturationPressure returns the saturation pressure in MPa at t in K.
 // Formula: A*beta^2+B*beta+C=0, theta=t+n9/(t-n10), beta^4=p, x=2C/(-B+sqrt(B^2-4AC)).
-// InvalidInputError names t if nonfinite or not above 0; OutOfRangeError names t
-// outside 273.15..647.096 K; NoValueError denotes a nonfinite result.
+// Errors: InvalidInputError, OutOfRangeError (t outside 273.15..647.096 K), NoValueError.
 func SaturationPressure[T Float](t T) (T, error) {
 	return satEval("t", t, satPressure64)
 }
 
 // SaturationPressureSlope returns dp/dT in MPa/K at t in K: 4*beta^3*beta' with
 // beta=p^(1/4) and beta'=-(A'beta^2+B'beta+C')/(2A beta+B).
-// InvalidInputError names t if nonfinite or not above 0; OutOfRangeError names t
-// outside 273.15..647.096 K; NoValueError denotes a nonfinite result.
+// Errors: InvalidInputError, OutOfRangeError (t outside 273.15..647.096 K), NoValueError.
 func SaturationPressureSlope[T Float](t T) (T, error) {
 	return satEval("t", t, satSlope64)
 }
@@ -69,8 +66,7 @@ func satSlope64(t float64) float64 {
 
 // SaturationTemperatureSlope returns dT/dp in K/MPa at p in MPa as 1/(dp/dT)
 // at the saturation temperature of p, in float64.
-// InvalidInputError names p if nonfinite or not above 0; OutOfRangeError names p
-// outside 0.000611213..22.064 MPa; NoValueError denotes a nonfinite result.
+// Errors: InvalidInputError, OutOfRangeError (p outside 0.000611213..22.064 MPa), NoValueError.
 func SaturationTemperatureSlope[T Float](p T) (T, error) {
 	x, err := satCheck("p", p)
 	if err != nil {
@@ -89,8 +85,7 @@ func SaturationTemperatureSlope[T Float](p T) (T, error) {
 
 // VaporizationEnthalpy returns h_vapor-h_liquid in kJ/kg at t in K from the
 // Region 2 and Region 1 states at the saturation pressure, rounded to T.
-// InvalidInputError names t if nonfinite or not above 0; OutOfRangeError names t
-// outside 273.15..623.15 K; NoValueError denotes a nonfinite field or result.
+// Errors: InvalidInputError, OutOfRangeError (t outside 273.15..623.15 K), NoValueError.
 func VaporizationEnthalpy[T Float](t T) (T, error) {
 	x, err := check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")
 	if err != nil {
@@ -110,9 +105,8 @@ func VaporizationEnthalpy[T Float](t T) (T, error) {
 
 // SaturationTemperature returns the saturation temperature in K at p in MPa,
 // T=2c/(b+sqrt(b^2-4c)) with b=n10+D, c=n9+n10*D, D from the inverse quadratic
-// in beta=p^(1/4). InvalidInputError names p if nonfinite or not above 0;
-// OutOfRangeError names p outside 0.000611213..22.064 MPa; NoValueError
-// denotes a nonfinite result.
+// in beta=p^(1/4). Errors: InvalidInputError, OutOfRangeError (p outside
+// 0.000611213..22.064 MPa), NoValueError.
 func SaturationTemperature[T Float](p T) (T, error) {
 	return satEval("p", p, satTemp64)
 }

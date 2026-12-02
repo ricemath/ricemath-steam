@@ -52,9 +52,8 @@ func region3Eval[T Float](rho, t float64) (State[T], error) {
 
 // Region3Pt returns the Region 3 state at p in MPa and t in K. Density is
 // bracketed from 322 kg/m³ by factors of 1.25 (40 steps), then bisected (200
-// steps). Range: 0<p<=100 MPa, 647.096..863.15 K, p>=B23(t). InvalidInputError
-// names p then t; OutOfRangeError names p (above 100 or below B23) or t;
-// NoValueError denotes a failed bracket, bisection or field.
+// steps). Range: 0<p<=100 MPa, 647.096..863.15 K, p>=B23(t). Errors:
+// InvalidInputError, OutOfRangeError (p or t), NoValueError.
 func Region3Pt[T Float](p T, t T) (State[T], error) {
 	pr, err := check("p", p, 0, 100, false, "0 < p <= 100 MPa")
 	if err != nil {
@@ -99,8 +98,7 @@ func densityBracket(p, t float64) (float64, float64, error) {
 	return 0, 0, &NoValueError{Reason: "density root could not be bracketed"}
 }
 
-// bisectDensity halves [lo,hi] while below(p(mid)) picks the lower half and
-// returns the state at lo once the interval holds adjacent floats.
+// bisectDensity halves [lo,hi] (below(p(mid)) keeps the upper half) to adjacent floats.
 func bisectDensity[T Float](lo, hi, t float64, below func(float64) bool, failure string) (State[T], error) {
 	for range 200 {
 		mid := lo + float64((hi-lo)*0.5)
@@ -122,8 +120,7 @@ func bisectDensity[T Float](lo, hi, t float64, below func(float64) bool, failure
 
 const errNoRoot = "no saturation density root found"
 
-// saturatedRoot scans rho from start by step to 322 for the first density
-// where hit(p-ps) holds, then bisects that step.
+// saturatedRoot scans rho from start by step to 322 for hit(p-ps), then bisects.
 func saturatedRoot[T Float](t T, start, step float64, hit func(float64) bool) (State[T], error) {
 	k, err := check("t", t, 623.15, 647.0, false, "623.15 K <= t <= 647.0 K")
 	if err != nil {
@@ -144,16 +141,16 @@ func saturatedRoot[T Float](t T, start, step float64, hit func(float64) bool) (S
 
 // SaturatedLiquidRegion3 returns the saturated liquid at t in K: the density
 // root of p(rho)=ps, first sign change scanning down from 765 in steps of 2 to
-// 322 kg/m³, then bisected. Range: 623.15..647.0 K. InvalidInputError names t;
-// OutOfRangeError names t; NoValueError denotes no root or a nonfinite field.
+// 322 kg/m³, then bisected. Range: 623.15..647.0 K. Errors: InvalidInputError,
+// OutOfRangeError (t), NoValueError.
 func SaturatedLiquidRegion3[T Float](t T) (State[T], error) {
 	return saturatedRoot[T](t, 765, -2, func(d float64) bool { return d < 0 })
 }
 
 // SaturatedVaporRegion3 returns the saturated vapor at t in K: the density
 // root of p(rho)=ps, first sign change scanning up from 40 in steps of 1 to
-// 322 kg/m³, then bisected. Range: 623.15..647.0 K. InvalidInputError names t;
-// OutOfRangeError names t; NoValueError denotes no root or a nonfinite field.
+// 322 kg/m³, then bisected. Range: 623.15..647.0 K. Errors: InvalidInputError,
+// OutOfRangeError (t), NoValueError.
 func SaturatedVaporRegion3[T Float](t T) (State[T], error) {
 	return saturatedRoot[T](t, 40, 1, func(d float64) bool { return d >= 0 })
 }
