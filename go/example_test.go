@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/ricemath/ricemath-steam-rust/go"
+	steam "github.com/ricemath/ricemath-steam-rust/go"
 )
 
 func ExampleB23Pressure() {
