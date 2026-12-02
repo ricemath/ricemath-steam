@@ -6,14 +6,10 @@ import "fmt"
 type Region int
 
 const (
-	// RegionOne is liquid up to 623.15 K, at or above saturation pressure.
-	RegionOne Region = 1
-	// RegionTwo is vapor below 1073.15 K, below saturation or B23 pressure.
-	RegionTwo Region = 2
-	// RegionThree is dense fluid above 623.15 K, at or above B23 pressure.
-	RegionThree Region = 3
-	// RegionFive is steam from 1073.15 K, limited to 50 MPa above that boundary.
-	RegionFive Region = 5
+	RegionOne   Region = 1 // RegionOne is liquid up to 623.15 K, at or above saturation pressure.
+	RegionTwo   Region = 2 // RegionTwo is vapor below 1073.15 K, below saturation or B23 pressure.
+	RegionThree Region = 3 // RegionThree is dense fluid above 623.15 K, at or above B23 pressure.
+	RegionFive  Region = 5 // RegionFive is steam from 1073.15 K, limited to 50 MPa above that boundary.
 )
 
 // String returns the unitless region name, without errors.
@@ -24,62 +20,45 @@ func (r Region) String() string {
 	return fmt.Sprintf("Region(%d)", int(r))
 }
 
-func checkedPt[T Float](p, t T) (float64, float64, error) {
-	pressure, err := check("p", p, 0, 100, false, "p <= 100 MPa")
-	if err != nil {
-		return 0, 0, err
-	}
-	temp, err := check("t", t, 273.15, 2273.15, false, "273.15 K <= t <= 2273.15 K")
-	if err != nil {
-		return 0, 0, err
-	}
-	if temp > 1073.15 && pressure > 50 {
-		return 0, 0, &OutOfRangeError{Name: "p", Reason: "p <= 50 MPa when t > 1073.15 K"}
-	}
-	return pressure, temp, nil
-}
-
-func regionAt(p, t float64) Region {
-	if t <= 623.15 {
-		if p >= satPressure64(t) {
-			return RegionOne
-		}
-		return RegionTwo
-	}
-	if t <= 863.15 && p >= b23Pressure(t) {
-		return RegionThree
-	}
-	if t < 1073.15 {
-		return RegionTwo
-	}
-	return RegionFive
-}
-
-// RegionOf selects the IF97 region using saturation and B23 pressures (MPa) at t (K). Checks p then t: InvalidInputError for nonfinite/nonpositive inputs; OutOfRangeError for p > 100, t outside 273.15..2273.15, or p > 50 when t > 1073.15. Comparisons use float64 inputs; saturation equality selects RegionOne.
+// RegionOf uses saturation and B23 boundaries: p in MPa, t in K. InvalidInputError checks p then t; OutOfRangeError rejects p>100, t outside 273.15..2273.15 K, or p>50 when t>1073.15 K.
 func RegionOf[T Float](p T, t T) (Region, error) {
-	pressure, temp, err := checkedPt(p, t)
+	pressure, err := check("p", p, 0, 100, false, "p <= 100 MPa")
 	if err != nil {
 		return 0, err
 	}
-	return regionAt(pressure, temp), nil
+	temp, err := check("t", t, 273.15, 2273.15, false, "273.15 K <= t <= 2273.15 K")
+	if err != nil {
+		return 0, err
+	}
+	if temp > 1073.15 && pressure > 50 {
+		return 0, &OutOfRangeError{Name: "p", Reason: "p <= 50 MPa when t > 1073.15 K"}
+	}
+	if temp <= 623.15 {
+		if pressure >= satPressure64(temp) {
+			return RegionOne, nil
+		}
+		return RegionTwo, nil
+	}
+	if temp <= 863.15 && pressure >= b23Pressure(temp) {
+		return RegionThree, nil
+	}
+	if temp < 1073.15 {
+		return RegionTwo, nil
+	}
+	return RegionFive, nil
 }
 
 // StatePt evaluates the selected IF97 Gibbs equation at p (MPa), t (K). State gives output units. Errors match RegionOf, with OutOfRangeError on p for region 3 (density required), and NoValueError for nonfinite rounded results.
 func StatePt[T Float](p T, t T) (State[T], error) {
-	pressure, temp, err := checkedPt(p, t)
+	region, err := RegionOf(p, t)
 	if err != nil {
 		return State[T]{}, err
 	}
-	switch regionAt(pressure, temp) {
-	case RegionOne:
-		return region1Eval[T](pressure, temp)
-	case RegionTwo:
-		return region2Eval[T](pressure, temp)
-	case RegionFive:
-		return region5Eval[T](pressure, temp)
-	case RegionThree:
+	eval := map[Region]func(float64, float64) (State[T], error){RegionOne: region1Eval[T], RegionTwo: region2Eval[T], RegionFive: region5Eval[T]}[region]
+	if eval == nil {
+		return State[T]{}, &OutOfRangeError{Name: "p", Reason: "region 3 needs the density"}
 	}
-	return State[T]{}, &OutOfRangeError{Name: "p", Reason: "region 3 needs the density"}
+	return eval(float64(p), float64(t))
 }
 
 // SaturatedLiquid evaluates region 1 at p_sat(t), t in K; State gives units. Errors: InvalidInputError on t, OutOfRangeError outside 273.15..623.15 K, NoValueError.
@@ -116,17 +95,11 @@ func inverseLimits(p float64) (float64, float64, error) {
 
 func inverseProperty(p, t float64, one bool, name string) (float64, error) {
 	st, err := region2OrOne[float64](p, t, one)
-	if name == "h" {
-		return st.H, err
-	}
-	return st.S, err
+	return map[string]float64{"h": st.H, "s": st.S}[name], err
 }
 
 func region2OrOne[T Float](p, t float64, one bool) (State[T], error) {
-	if one {
-		return region1Eval[T](p, t)
-	}
-	return region2Eval[T](p, t)
+	return map[bool]func(float64, float64) (State[T], error){true: region1Eval[T], false: region2Eval[T]}[one](p, t)
 }
 
 func inverseBracket(p, x float64, name string) (float64, float64, bool, error) {
@@ -150,10 +123,7 @@ func inverseBracket(p, x float64, name string) (float64, float64, bool, error) {
 	if x >= endpoint {
 		return vaporStart, 1073.15, false, nil
 	}
-	reason := "two-phase"
-	if p > satPressure64(623.15) {
-		reason = "region 3"
-	}
+	reason := map[bool]string{true: "region 3", false: "two-phase"}[p > satPressure64(623.15)]
 	return 0, 0, false, &OutOfRangeError{Name: name, Reason: reason}
 }
 
@@ -201,13 +171,14 @@ func inverseState[T Float](p, y T, name string) (State[T], error) {
 
 // ThermalCoefficientsPt returns alpha=(1-tau*g_pitau/g_pi)/t (1/K), kappa=-(pi*g_pipi/g_pi)/p (1/MPa), mu=1000*v*(t*alpha-1)/cp (K/MPa). Inputs p (MPa), t (K) have RegionOf errors, checked in that order. OutOfRangeError names p for region 3, t for region 5; NoValueError denotes nonfinite results.
 func ThermalCoefficientsPt[T Float](p T, t T) ([3]T, error) {
-	pressure, temp, err := checkedPt(p, t)
+	region, err := RegionOf(p, t)
 	if err != nil {
 		return [3]T{}, err
 	}
 	var pi, tau float64
 	var g gibbs
-	switch regionAt(pressure, temp) {
+	pressure, temp := float64(p), float64(t)
+	switch region {
 	case RegionOne:
 		pi, tau, g = region1Gibbs(pressure, temp)
 	case RegionTwo:
@@ -276,10 +247,7 @@ func wetQuality[T Float](p, y T, entropy bool) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	name := "h"
-	if entropy {
-		name = "s"
-	}
+	name := map[bool]string{false: "h", true: "s"}[entropy]
 	x, err := wetArgument(name, y)
 	if err != nil {
 		return 0, err
@@ -288,10 +256,8 @@ func wetQuality[T Float](p, y T, entropy bool) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	lo, hi := a.H, b.H
-	if entropy {
-		lo, hi = a.S, b.S
-	}
+	ends := map[bool][2]float64{false: {a.H, b.H}, true: {a.S, b.S}}[entropy]
+	lo, hi := ends[0], ends[1]
 	if x < float64(T(lo)) || x > float64(T(hi)) {
 		return 0, &OutOfRangeError{Name: name, Reason: "between saturated liquid and vapor"}
 	}

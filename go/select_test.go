@@ -74,27 +74,24 @@ func selectReplay[T Float](t *testing.T) {
 func selectCase[T Float](t *testing.T, c []string) ([]float64, error) {
 	p, y := T(number(t, c[1])), T(number(t, c[2]))
 	name, field, _ := strings.Cut(c[0], ".")
-	switch name {
-	case "state_ph", "state_ps":
-		f := StatePh[T]
-		if name == "state_ps" {
-			f = StatePs[T]
-		}
-		st, err := f(p, y)
-		return []float64{stateField(st, field)}, err
-	case "thermal_coefficients_pt":
-		z, err := ThermalCoefficientsPt(p, y)
-		return []float64{float64(z[0]), float64(z[1]), float64(z[2])}, err
-	case "quality_ph":
-		z, err := QualityPh(p, y)
-		return []float64{float64(z)}, err
-	case "quality_ps":
-		z, err := QualityPs(p, y)
-		return []float64{float64(z)}, err
-	default:
-		z, err := WetPropertiesPx(p, y)
-		return []float64{float64(z[int(number(t, field))])}, err
+	if field == "" {
+		field = "t"
 	}
+	cases := map[string]func() ([]float64, error){
+		"state_ph": func() ([]float64, error) { z, e := StatePh(p, y); return []float64{stateField(z, field)}, e },
+		"state_ps": func() ([]float64, error) { z, e := StatePs(p, y); return []float64{stateField(z, field)}, e },
+		"thermal_coefficients_pt": func() ([]float64, error) {
+			z, e := ThermalCoefficientsPt(p, y)
+			return []float64{float64(z[0]), float64(z[1]), float64(z[2])}, e
+		},
+		"quality_ph": func() ([]float64, error) { z, e := QualityPh(p, y); return []float64{float64(z)}, e },
+		"quality_ps": func() ([]float64, error) { z, e := QualityPs(p, y); return []float64{float64(z)}, e },
+		"wet_properties_px": func() ([]float64, error) {
+			z, e := WetPropertiesPx(p, y)
+			return []float64{float64(z[int(number(t, field))])}, e
+		},
+	}
+	return cases[name]()
 }
 
 // wetRows adapts packed cases to the existing oracle/scale/k column convention.
