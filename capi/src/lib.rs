@@ -1,7 +1,7 @@
 //! Stateless C interface of `ricemath-steam`.
 //!
 //! Each function returns a status code and writes its output only on status 0. There is no error
-//! record, no thread-local and no allocation. Returned strings are static.
+//! state or allocation. Error details belong to the caller. Returned strings are static.
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -32,6 +32,119 @@ pub const RM_STEAM_NULL_POINTER: i32 = 4;
 pub const RM_STEAM_PANIC: i32 = 5;
 /// Status kind: an error variant that this version does not know.
 pub const RM_STEAM_UNKNOWN_ERROR: i32 = 6;
+
+/// The expected integer is present.
+pub const RM_STEAM_DETAIL_EXPECTED: u32 = 1;
+/// The found integer is present.
+pub const RM_STEAM_DETAIL_FOUND: u32 = 2;
+/// The index is present.
+pub const RM_STEAM_DETAIL_INDEX: u32 = 4;
+/// The expected floating value is present.
+pub const RM_STEAM_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The found floating value is present.
+pub const RM_STEAM_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned error detail, shared by the f64 and f32 interfaces.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmSteamErrorDetail {
+    /// The returned status code; zero on success.
+    pub code: i32,
+    /// Bits identifying valid numbers; absent numbers are zero.
+    pub set: u32,
+    /// Expected integer, valid with `RM_STEAM_DETAIL_EXPECTED`.
+    pub expected: u64,
+    /// Found integer, valid with `RM_STEAM_DETAIL_FOUND`.
+    pub found: u64,
+    /// Index, valid with `RM_STEAM_DETAIL_INDEX`.
+    pub index: u64,
+    /// Expected value, valid with `RM_STEAM_DETAIL_EXPECTED_VALUE`.
+    pub expected_value: f64,
+    /// Found value, valid with `RM_STEAM_DETAIL_FOUND_VALUE`.
+    pub found_value: f64,
+    /// Core argument name as UTF-8 followed by zero bytes.
+    pub field: [c_char; 32],
+    /// Reason as UTF-8 followed by zero bytes.
+    pub reason: [c_char; 128],
+}
+
+const EMPTY_DETAIL: RmSteamErrorDetail = RmSteamErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+
+/// A compact error before writing caller-owned details.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// Maps a core error, preserving its core field name and reason.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } | Error::OutOfRange { name, reason } => {
+            (*name, *reason)
+        }
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+impl Fault {
+    /// Produces zero-filled details, truncating text only at UTF-8 boundaries.
+    #[must_use]
+    pub fn detail(&self) -> RmSteamErrorDetail {
+        let mut d = EMPTY_DETAIL;
+        d.code = self.code;
+        copy_text(&mut d.field, self.field);
+        copy_text(&mut d.reason, self.reason);
+        d
+    }
+}
+
+fn copy_text(dst: &mut [c_char], text: &str) {
+    let limit = dst.len().saturating_sub(1);
+    let len = text
+        .char_indices()
+        .map(|(i, c)| i + c.len_utf8())
+        .take_while(|end| *end <= limit)
+        .last()
+        .unwrap_or(0);
+    for (slot, byte) in dst.iter_mut().zip(text.bytes().take(len)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+}
+
+/// Writes the complete detail after the call (including a caught panic).
+///
+/// # Safety
+/// `detail` is null or aligned and valid for one non-overlapping struct write.
+unsafe fn finish(result: Result<(), Fault>, detail: *mut RmSteamErrorDetail) -> i32 {
+    let d = match result {
+        Ok(()) => EMPTY_DETAIL,
+        Err(fault) => fault.detail(),
+    };
+    if !detail.is_null() {
+        // SAFETY: the caller guarantees alignment, validity and no overlap; null was checked.
+        unsafe { detail.write(d) };
+    }
+    d.code
+}
 
 /// A state of water or steam (plain C struct).
 #[repr(C)]
@@ -100,13 +213,21 @@ unsafe fn run<T: ricemath_steam::Float>(
     inputs: &[&str],
     out: *mut RmSteamState<T>,
     call: impl FnOnce() -> Result<State<T>, Error>,
-) -> i32 {
+) -> Result<(), Fault> {
     if out.is_null() {
-        return RM_STEAM_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1);
+        return Err(Fault {
+            code: RM_STEAM_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1),
+            field: "out",
+            reason: "the pointer is null",
+        });
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) else {
-        return RM_STEAM_PANIC;
+        return Err(Fault {
+            code: RM_STEAM_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = call();
@@ -115,9 +236,9 @@ unsafe fn run<T: ricemath_steam::Float>(
             let v = state_of(&s);
             // SAFETY: `out` is not null and the caller guarantees it is valid for one write.
             unsafe { out.write(v) };
-            RM_STEAM_OK
+            Ok(())
         }
-        Err(e) => error_code(&e, inputs),
+        Err(e) => Err(fault_of(&e, inputs)),
     }
 }
 
@@ -126,11 +247,16 @@ macro_rules! export {
         #[doc = $doc]
         ///
         /// # Safety
-        /// `out` is null or valid for a write of one state.
+        /// `out` is null or aligned and valid for a write of one state.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does not
+        /// overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $n($($a: $T,)+ out: *mut RmSteamState<$T>) -> i32 {
+        pub unsafe extern "C" fn $n($($a: $T,)+ out: *mut RmSteamState<$T>, detail: *mut RmSteamErrorDetail) -> i32 {
             // SAFETY: the caller upholds the contract of `out`.
-            unsafe { run(&[$(stringify!($a)),+], out, || $core($($a),+)) }
+            let result = unsafe { run(&[$(stringify!($a)),+], out, || $core($($a),+)) };
+            // SAFETY: the caller upholds the contract of `detail`.
+            unsafe { finish(result, detail) }
         }
     };
 }
@@ -151,7 +277,7 @@ macro_rules! state1 {
 
 #[rustfmt::skip]
 mod exports {
-    use super::{RmSteamState, run};
+    use super::{RmSteamErrorDetail, RmSteamState, finish, run};
     state2!("Region 1 state at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region1, rm_steam_region1_f32, ricemath_steam::region1::region1, p, t);
     state2!("Region 2 state at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region2, rm_steam_region2_f32, ricemath_steam::region2::region2, p, t);
     state2!("Region 3 state at density `rho` (kg/m^3) and temperature `t` (K).", rm_steam_region3, rm_steam_region3_f32, ricemath_steam::region3::region3, rho, t);
@@ -212,21 +338,37 @@ mod tests {
 
     fn dirty_detail() -> RmSteamErrorDetail {
         RmSteamErrorDetail {
-            code: -1, set: u32::MAX, expected: 1, found: 2, index: 3,
-            expected_value: 4.0, found_value: 5.0, field: [7; 32], reason: [7; 128],
+            code: -1,
+            set: u32::MAX,
+            expected: 1,
+            found: 2,
+            index: 3,
+            expected_value: 4.0,
+            found_value: 5.0,
+            field: [7; 32],
+            reason: [7; 128],
         }
     }
 
     fn text_is(actual: &[c_char], expected: &str) {
         assert!(expected.len() < actual.len());
-        for (a, b) in actual.iter().zip(expected.bytes().chain(core::iter::repeat(0))) {
+        for (a, b) in actual
+            .iter()
+            .zip(expected.bytes().chain(core::iter::repeat(0)))
+        {
             assert_eq!(*a, c_char::from_ne_bytes([b]));
         }
     }
 
     fn detail_is(d: &RmSteamErrorDetail, code: i32, field: &str, reason: &str) {
-        assert_eq!((d.code, d.set, d.expected, d.found, d.index), (code, 0, 0, 0, 0));
-        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        assert_eq!(
+            (d.code, d.set, d.expected, d.found, d.index),
+            (code, 0, 0, 0, 0)
+        );
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
         text_is(&d.field, field);
         text_is(&d.reason, reason);
     }
@@ -235,22 +377,64 @@ mod tests {
     fn detail_layout() {
         type D = RmSteamErrorDetail;
         assert_eq!(size_of::<D>(), 208);
-        assert_eq!([
-            offset_of!(D, code), offset_of!(D, set), offset_of!(D, expected),
-            offset_of!(D, found), offset_of!(D, index), offset_of!(D, expected_value),
-            offset_of!(D, found_value), offset_of!(D, field), offset_of!(D, reason),
-        ], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
-        assert_eq!([RM_STEAM_DETAIL_EXPECTED, RM_STEAM_DETAIL_FOUND, RM_STEAM_DETAIL_INDEX,
-            RM_STEAM_DETAIL_EXPECTED_VALUE, RM_STEAM_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+        assert_eq!(
+            [
+                offset_of!(D, code),
+                offset_of!(D, set),
+                offset_of!(D, expected),
+                offset_of!(D, found),
+                offset_of!(D, index),
+                offset_of!(D, expected_value),
+                offset_of!(D, found_value),
+                offset_of!(D, field),
+                offset_of!(D, reason),
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
+        assert_eq!(
+            [
+                RM_STEAM_DETAIL_EXPECTED,
+                RM_STEAM_DETAIL_FOUND,
+                RM_STEAM_DETAIL_INDEX,
+                RM_STEAM_DETAIL_EXPECTED_VALUE,
+                RM_STEAM_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
     }
 
     #[test]
     fn fault_details() {
         let cases = [
-            (Error::InvalidInput { name: "rho", reason: "r" }, ["rho", "t", "out"], 257, "rho", "r"),
-            (Error::OutOfRange { name: "q", reason: "x" }, ["p", "t", "out"], 2, "q", "x"),
-            (Error::NoValue { reason: "the result is not a finite value of the type" },
-                ["p", "t", "out"], 3, "", "the result is not a finite value of the type"),
+            (
+                Error::InvalidInput {
+                    name: "rho",
+                    reason: "r",
+                },
+                ["rho", "t", "out"],
+                257,
+                "rho",
+                "r",
+            ),
+            (
+                Error::OutOfRange {
+                    name: "q",
+                    reason: "x",
+                },
+                ["p", "t", "out"],
+                2,
+                "q",
+                "x",
+            ),
+            (
+                Error::NoValue {
+                    reason: "the result is not a finite value of the type",
+                },
+                ["p", "t", "out"],
+                3,
+                "",
+                "the result is not a finite value of the type",
+            ),
         ];
         for (e, inputs, code, field, reason) in cases {
             detail_is(&fault_of(&e, &inputs).detail(), code, field, reason);
@@ -260,12 +444,29 @@ mod tests {
     #[test]
     fn detail_text_boundaries() {
         for (text, expected) in [
-            ("abcdefghijklmnopqrstuvwxyz12345", "abcdefghijklmnopqrstuvwxyz12345"),
-            ("abcdefghijklmnopqrstuvwxyz123456", "abcdefghijklmnopqrstuvwxyz12345"),
-            ("abcdefghijklmnopqrstuvwxyz12345678901234", "abcdefghijklmnopqrstuvwxyz12345"),
-            ("abcdefghijklmnopqrstuvwxyz1234é", "abcdefghijklmnopqrstuvwxyz1234"),
+            (
+                "abcdefghijklmnopqrstuvwxyz12345",
+                "abcdefghijklmnopqrstuvwxyz12345",
+            ),
+            (
+                "abcdefghijklmnopqrstuvwxyz123456",
+                "abcdefghijklmnopqrstuvwxyz12345",
+            ),
+            (
+                "abcdefghijklmnopqrstuvwxyz12345678901234",
+                "abcdefghijklmnopqrstuvwxyz12345",
+            ),
+            (
+                "abcdefghijklmnopqrstuvwxyz1234é",
+                "abcdefghijklmnopqrstuvwxyz1234",
+            ),
         ] {
-            let d = Fault { code: 1, field: text, reason: text }.detail();
+            let d = Fault {
+                code: 1,
+                field: text,
+                reason: text,
+            }
+            .detail();
             detail_is(&d, 1, expected, text);
             let bytes = d.field.map(|c| c.to_ne_bytes()[0]);
             assert!(core::str::from_utf8(&bytes).is_ok());
@@ -318,7 +519,12 @@ mod tests {
                 }
 
                 fn two(
-                    f: unsafe extern "C" fn(T, T, *mut RmSteamState<T>, *mut RmSteamErrorDetail) -> i32,
+                    f: unsafe extern "C" fn(
+                        T,
+                        T,
+                        *mut RmSteamState<T>,
+                        *mut RmSteamErrorDetail,
+                    ) -> i32,
                     c: fn(T, T) -> Result<State<T>, Error>,
                     a: T,
                     b: T,
@@ -330,7 +536,11 @@ mod tests {
                 }
 
                 fn one(
-                    f: unsafe extern "C" fn(T, *mut RmSteamState<T>, *mut RmSteamErrorDetail) -> i32,
+                    f: unsafe extern "C" fn(
+                        T,
+                        *mut RmSteamState<T>,
+                        *mut RmSteamErrorDetail,
+                    ) -> i32,
                     c: fn(T) -> Result<State<T>, Error>,
                     a: T,
                 ) {
@@ -341,7 +551,12 @@ mod tests {
                 }
 
                 fn fails2(
-                    f: unsafe extern "C" fn(T, T, *mut RmSteamState<T>, *mut RmSteamErrorDetail) -> i32,
+                    f: unsafe extern "C" fn(
+                        T,
+                        T,
+                        *mut RmSteamState<T>,
+                        *mut RmSteamErrorDetail,
+                    ) -> i32,
                     a: T,
                     b: T,
                     code: i32,
@@ -353,8 +568,17 @@ mod tests {
                 }
 
                 fn detailed_error(
-                    f: unsafe extern "C" fn(T, T, *mut RmSteamState<T>, *mut RmSteamErrorDetail) -> i32,
-                    a: T, b: T, code: i32, field: &str, reason: &str,
+                    f: unsafe extern "C" fn(
+                        T,
+                        T,
+                        *mut RmSteamState<T>,
+                        *mut RmSteamErrorDetail,
+                    ) -> i32,
+                    a: T,
+                    b: T,
+                    code: i32,
+                    field: &str,
+                    reason: &str,
                 ) {
                     let mut o = marker();
                     let mut d = dirty_detail();
@@ -367,22 +591,39 @@ mod tests {
 
                 #[test]
                 fn error_details_and_clear() {
-                    detailed_error($r1, -1.0, 300.0, 257, "p", "must be finite and greater than 0");
+                    detailed_error(
+                        $r1,
+                        -1.0,
+                        300.0,
+                        257,
+                        "p",
+                        "must be finite and greater than 0",
+                    );
                     detailed_error($r1, 3.0, 700.0, 514, "t", "273.15 K <= t <= 623.15 K");
                     detailed_error($pt, 50.0, 700.0, 258, "p", "region 3 needs the density");
                     let mut d = dirty_detail();
                     // SAFETY: null output is allowed; detail is valid and aligned.
-                    assert_eq!(unsafe { $r1(-1.0, 300.0, core::ptr::null_mut(), &raw mut d) }, 772);
+                    assert_eq!(
+                        unsafe { $r1(-1.0, 300.0, core::ptr::null_mut(), &raw mut d) },
+                        772
+                    );
                     detail_is(&d, 772, "out", "the pointer is null");
                     d = dirty_detail();
                     // SAFETY: null output is allowed; detail is valid and aligned.
-                    assert_eq!(unsafe { $sl(300.0, core::ptr::null_mut(), &raw mut d) }, 516);
+                    assert_eq!(
+                        unsafe { $sl(300.0, core::ptr::null_mut(), &raw mut d) },
+                        516
+                    );
                     detail_is(&d, 516, "out", "the pointer is null");
                     let mut o = marker();
                     // SAFETY: outputs are valid, aligned and do not overlap.
                     assert_eq!(unsafe { $r1(3.0, 300.0, &raw mut o, &raw mut d) }, 0);
                     detail_is(&d, 0, "", "");
-                    same(&o, &ricemath_steam::region1::region1::<T>(3.0, 300.0).unwrap(), $bits);
+                    same(
+                        &o,
+                        &ricemath_steam::region1::region1::<T>(3.0, 300.0).unwrap(),
+                        $bits,
+                    );
                 }
 
                 #[cfg(feature = "std")]
@@ -402,10 +643,32 @@ mod tests {
                 #[test]
                 fn independent_threads() {
                     std::thread::scope(|s| {
-                        s.spawn(|| detailed_error($r1, -1.0, 300.0, 257, "p", "must be finite and greater than 0"));
-                        s.spawn(|| detailed_error($r1, 3.0, 700.0, 514, "t", "273.15 K <= t <= 623.15 K"));
-                        s.spawn(|| detailed_error($pt, 50.0, 700.0, 258, "p", "region 3 needs the density"));
-                        s.spawn(|| detailed_error($r1, 3.0, NAN, 513, "t", "must be finite and greater than 0"));
+                        s.spawn(|| {
+                            detailed_error(
+                                $r1,
+                                -1.0,
+                                300.0,
+                                257,
+                                "p",
+                                "must be finite and greater than 0",
+                            )
+                        });
+                        s.spawn(|| {
+                            detailed_error($r1, 3.0, 700.0, 514, "t", "273.15 K <= t <= 623.15 K")
+                        });
+                        s.spawn(|| {
+                            detailed_error($pt, 50.0, 700.0, 258, "p", "region 3 needs the density")
+                        });
+                        s.spawn(|| {
+                            detailed_error(
+                                $r1,
+                                3.0,
+                                NAN,
+                                513,
+                                "t",
+                                "must be finite and greater than 0",
+                            )
+                        });
                     });
                 }
 
@@ -434,14 +697,18 @@ mod tests {
                     fails2($pt, 50.0, 700.0, 2 + 256);
                     let mut o = marker();
                     // SAFETY: `o` is a valid output.
-                    assert_eq!(unsafe { $sl(650.0, &raw mut o, core::ptr::null_mut()) }, 2 + 256);
+                    assert_eq!(
+                        unsafe { $sl(650.0, &raw mut o, core::ptr::null_mut()) },
+                        2 + 256
+                    );
                     assert_eq!(o, marker());
                 }
 
                 #[test]
                 fn null_out() {
                     // SAFETY: a null output is allowed.
-                    let c2 = unsafe { $r1(3.0, 300.0, core::ptr::null_mut(), core::ptr::null_mut()) };
+                    let c2 =
+                        unsafe { $r1(3.0, 300.0, core::ptr::null_mut(), core::ptr::null_mut()) };
                     // SAFETY: a null output is allowed.
                     let c1 = unsafe { $sl(300.0, core::ptr::null_mut(), core::ptr::null_mut()) };
                     assert_eq!((c2, c1), (4 + 256 * 3, 4 + 256 * 2));
