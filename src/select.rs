@@ -428,12 +428,18 @@ pub fn thermal_coefficients_pt<T: Float>(p: T, t: T) -> Result<[T; 3], Error> {
     let (pi, tau, g) = match region_at(p, t) {
         Region::One => crate::region1::gibbs(p, t),
         Region::Two => crate::region2::gibbs(p, t),
-        Region::Three => return Err(Error::OutOfRange {
-            name: "p", reason: "region 3 needs the density",
-        }),
-        Region::Five => return Err(Error::OutOfRange {
-            name: "t", reason: "thermal coefficients require region 1 or 2",
-        }),
+        Region::Three => {
+            return Err(Error::OutOfRange {
+                name: "p",
+                reason: "region 3 needs the density",
+            });
+        }
+        Region::Five => {
+            return Err(Error::OutOfRange {
+                name: "t",
+                reason: "thermal coefficients require region 1 or 2",
+            });
+        }
     };
     let alpha = (1.0 - tau * g.5 / g.1) / t;
     let kappa = -(pi * g.2 / g.1) / p;
