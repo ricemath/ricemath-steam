@@ -1,0 +1,28 @@
+name: wet_steam
+module: select
+status: implemented
+row: STEAM-WET-STEAM-QUALITY-PH-PS
+functions: [quality_ph, quality_ps, wet_properties_px]
+signatures: |
+  pub fn quality_ph<T: Float>(p: T, h: T) -> Result<T, Error>
+  pub fn quality_ps<T: Float>(p: T, s: T) -> Result<T, Error>
+  pub fn wet_properties_px<T: Float>(p: T, x: T) -> Result<[T; 4], Error>
+summary: Vapor quality and equilibrium mixture properties below 623.15 K.
+fixture: ../data/wet_steam.tsv wet_properties_px
+formula: Linear mass mixture of region 1 and region 2 at the saturation temperature.
+range_note: Saturation pressures from 273.15 through 623.15 K; quality in [0, 1].
+citations:
+  - source: IAPWS R7-97(2012), equations recalled in region modules and oracle.
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: oracle_tables checks both generated types against independent 60-digit equations.
+    test: tests/wet_steam.rs
+  - route: T
+    what: release_endpoints checks quality at release saturation temperatures.
+    test: tests/wet_steam.rs
+  - route: P
+    what: mixture_round_trips and error_names_and_boundaries check inverses, monotonicity and errors.
+    test: tests/wet_steam.rs
+types: [f32, f64]
