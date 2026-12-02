@@ -5,3 +5,4 @@ The launcher owns commits; I will leave the requested timing here for its commit
 
 Read project rules; CodeGraph index is empty, so inspected requested source directly. Next: write failing Go tests.
 Failing test confirmed: fixture package missing. Added Go API and reader; next run formatting, race tests, and strict lint.
+Focused Go race tests pass (1.042 s package elapsed, including race shutdown). Added all five gate steps and quality rule; checking strict lint next.
