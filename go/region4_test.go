@@ -1,7 +1,6 @@
 package steam
 
 import (
-	"errors"
 	"math"
 	"testing"
 
@@ -29,12 +28,11 @@ func TestSaturationReplay(t *testing.T) {
 }
 
 func TestSaturationRoundTripAndInputChecks(t *testing.T) {
-	var outside *OutOfRangeError
 	p, _ := SaturationPressure(550.0)
 	back, err := SaturationTemperature(p)
 	expect(t, err == nil && math.Abs(back-550) <= 1e-8, back, err)
 	_, err = SaturationPressure(650.0)
-	expect(t, errors.As(err, &outside) && outside.Name == "t", err)
+	expect(t, errorMatches("OutOfRange:t", err), err)
 }
 
 // slopeReplay follows the Rust replay: bound k*eps*max(|o|,1), eps of the table type.

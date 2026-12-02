@@ -1,14 +1,12 @@
 package steam
 
 import (
-	"errors"
 	"math"
 	"strings"
 	"testing"
 )
 
-func TestRegion3ReplayF64(t *testing.T) { region3Replay[float64](t) }
-func TestRegion3ReplayF32(t *testing.T) { region3Replay[float32](t) }
+func TestRegion3Replay(t *testing.T) { region3Replay[float64](t); region3Replay[float32](t) }
 
 func region3Replay[T Float](t *testing.T) {
 	t.Helper()
@@ -57,16 +55,13 @@ func oracleF[T Float](t *testing.T) {
 	expect(t, rep.Rows == 88 && rep.Errors == 8, rep)
 }
 
-func TestRegion3PtAndSaturatedOracleF64(t *testing.T) { oracleF[float64](t) }
-func TestRegion3PtAndSaturatedOracleF32(t *testing.T) { oracleF[float32](t) }
+func TestRegion3PtAndSaturatedOracle(t *testing.T) { oracleF[float64](t); oracleF[float32](t) }
 
 func TestRegion3InputChecks(t *testing.T) {
-	var invalid *InvalidInputError
-	var outside *OutOfRangeError
 	_, err := Region3(0.0, 700.0)
-	expect(t, errors.As(err, &invalid) && invalid.Name == "rho", err)
+	expect(t, errorMatches("InvalidInput:rho", err), err)
 	_, err = Region3(500.0, 900.0)
-	expect(t, errors.As(err, &outside) && outside.Name == "t", err)
+	expect(t, errorMatches("OutOfRange:t", err), err)
 	s, err := Region3(500.0, 650.0)
 	expect(t, err == nil && s.Cp > s.Cv && math.Abs(s.V*s.Rho-1) <= 1e-15, s, err)
 }
