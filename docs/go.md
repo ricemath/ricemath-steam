@@ -23,11 +23,8 @@ Use a clone and a local replacement in your application's `go.mod`:
 
 ```go
 module example.com/water
-
 go 1.24
-
 require github.com/ricemath/ricemath-steam-rust/go v0.0.0
-
 replace github.com/ricemath/ricemath-steam-rust/go => /path/to/ricemath-steam-rust/go
 ```
 
@@ -100,11 +97,6 @@ State fields and function arguments use IF97 units (MPa and kJ):
 
 Quality x is a unitless vapor mass fraction from 0 to 1. Thermal coefficient arrays give expansion alpha (1/K), isothermal compressibility
 kappa (1/MPa), and Joule-Thomson coefficient mu (K/MPa), in that order.
-
-Direct region functions check numeric envelopes; callers must check physical region and transport input validity.
-`StatePt` rejects region 3; use `Region3` or `Region3Pt`. Regions 1 and 2 support `StatePh`, `StatePs` and `ThermalCoefficientsPt`;
-region 5 has separate functions. Ordinary saturation functions stop at 623.15 K; region 3 has separate saturation functions.
-Viscosity uses mu2 = 1; background conductivity omits critical enhancement.
 
 ## Errors
 
