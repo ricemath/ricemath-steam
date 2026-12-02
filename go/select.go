@@ -5,6 +5,7 @@ import "fmt"
 // Region identifies an IF97 pressure-temperature region; it has no units. RegionOf applies the saturation and B23 boundaries; region 4 is a line, not a state region.
 type Region int
 
+// IF97 regions distinguish liquid, vapor, dense fluid, and high-temperature steam.
 const (
 	RegionOne   Region = 1 // RegionOne is liquid up to 623.15 K, at or above saturation pressure.
 	RegionTwo   Region = 2 // RegionTwo is vapor below 1073.15 K, below saturation or B23 pressure.
@@ -139,16 +140,14 @@ func inverseState[T Float](p, y T, name string) (State[T], error) {
 	if err != nil {
 		return State[T]{}, err
 	}
-	low, err := inverseProperty(pressure, lo, one, name)
-	if err != nil {
-		return State[T]{}, err
-	}
-	high, err := inverseProperty(pressure, hi, one, name)
-	if err != nil {
-		return State[T]{}, err
-	}
-	if x < low || x > high {
-		return State[T]{}, &OutOfRangeError{Name: name, Reason: "273.15 K <= t <= 1073.15 K"}
+	for i, t := range []float64{lo, hi} {
+		v, e := inverseProperty(pressure, t, one, name)
+		if e != nil {
+			return State[T]{}, e
+		}
+		if (i == 0 && x < v) || (i == 1 && x > v) {
+			return State[T]{}, &OutOfRangeError{Name: name, Reason: "273.15 K <= t <= 1073.15 K"}
+		}
 	}
 	for range 200 {
 		mid := lo + float64((hi-lo)*0.5)
@@ -192,12 +191,17 @@ func ThermalCoefficientsPt[T Float](p T, t T) ([3]T, error) {
 	v := (gasConstant * temp) * (pi * g[1]) / (pressure * 1000)
 	cp := -(gasConstant * ((tau * tau) * g[4]))
 	mu := 1000 * v * (float64(temp*alpha) - 1) / cp
-	var out [3]T
-	for i, x := range [3]float64{alpha, kappa, mu} {
-		out[i], err = value[T](x)
+	return selectValues[T, [3]T]([]float64{alpha, kappa, mu})
+}
+
+func selectValues[T Float, A interface{ [3]T | [4]T }](raw []float64) (A, error) {
+	var out A
+	for i, x := range raw {
+		v, err := value[T](x)
 		if err != nil {
-			return [3]T{}, err
+			return *new(A), err
 		}
+		out[i] = v
 	}
 	return out, nil
 }
@@ -286,16 +290,11 @@ func WetPropertiesPx[T Float](p T, x T) ([4]T, error) {
 	if err != nil {
 		return [4]T{}, err
 	}
-	var out [4]T
-	for i, pair := range [4][2]float64{{a.V, b.V}, {a.U, b.U}, {a.H, b.H}, {a.S, b.S}} {
-		mixed := pair[1]
-		if quality < 1 {
-			mixed = pair[0] + float64(quality*(pair[1]-pair[0]))
+	mix := func(lo, hi float64) float64 {
+		if quality >= 1 {
+			return hi
 		}
-		out[i], err = value[T](mixed)
-		if err != nil {
-			return [4]T{}, err
-		}
+		return lo + float64(quality*(hi-lo))
 	}
-	return out, nil
+	return selectValues[T, [4]T]([]float64{mix(a.V, b.V), mix(a.U, b.U), mix(a.H, b.H), mix(a.S, b.S)})
 }

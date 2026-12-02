@@ -3,6 +3,7 @@ package steam
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -20,7 +21,7 @@ func selectReplay[T Float](t *testing.T) {
 	t.Logf("saturated_vapor: %+v", replay1(t, "saturated_vapor", SaturatedVapor[T]))
 	for _, key := range []string{"state_ph", "thermal_coefficients", "wet_steam"} {
 		suffix := strings.TrimPrefix(fileOf[T](), "values")
-		data, err := os.ReadFile("../tests/data/" + key + suffix)
+		data, err := os.ReadFile(filepath.Clean("../tests/data/" + key + suffix))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -69,18 +70,12 @@ func selectCase[T Float](t *testing.T, c []string) ([]T, error) {
 		field = "t"
 	}
 	cases := map[string]func() ([]T, error){
-		"state_ph": func() ([]T, error) { z, e := StatePh(p, y); return []T{T(stateField(z, field))}, e },
-		"state_ps": func() ([]T, error) { z, e := StatePs(p, y); return []T{T(stateField(z, field))}, e },
-		"thermal_coefficients_pt": func() ([]T, error) {
-			z, e := ThermalCoefficientsPt(p, y)
-			return z[:], e
-		},
-		"quality_ph": func() ([]T, error) { z, e := QualityPh(p, y); return []T{z}, e },
-		"quality_ps": func() ([]T, error) { z, e := QualityPs(p, y); return []T{z}, e },
-		"wet_properties_px": func() ([]T, error) {
-			z, e := WetPropertiesPx(p, y)
-			return []T{z[int(number(t, field))]}, e
-		},
+		"state_ph":                func() ([]T, error) { z, e := StatePh(p, y); return []T{T(stateField(z, field))}, e },
+		"state_ps":                func() ([]T, error) { z, e := StatePs(p, y); return []T{T(stateField(z, field))}, e },
+		"thermal_coefficients_pt": func() ([]T, error) { z, e := ThermalCoefficientsPt(p, y); return z[:], e },
+		"quality_ph":              func() ([]T, error) { z, e := QualityPh(p, y); return []T{z}, e },
+		"quality_ps":              func() ([]T, error) { z, e := QualityPs(p, y); return []T{z}, e },
+		"wet_properties_px":       func() ([]T, error) { z, e := WetPropertiesPx(p, y); return []T{z[int(number(t, field))]}, e },
 	}
 	return cases[name]()
 }
