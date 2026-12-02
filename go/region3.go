@@ -3,7 +3,6 @@ package steam
 import "math"
 
 const region3N1 = 0.10658070028513e1
-
 var region3Table = []term{
 	{0, 0, -0.15732845290239e2}, {0, 1, 0.20944396974307e2}, {0, 2, -0.76867707878716e1}, {0, 7, 0.26185947787954e1}, {0, 10, -0.28080781148620e1}, {0, 12, 0.12053369696517e1}, {0, 23, -0.84566812812502e-2}, {1, 2, -0.12654315477714e1}, {1, 6, -0.11524407806681e1}, {1, 15, 0.88521043984318}, {1, 17, -0.64207765181607}, {2, 0, 0.38493460186671}, {2, 2, -0.85214708824206},
 	{2, 6, 0.48972281541877e1}, {2, 7, -0.30502617256965e1}, {2, 22, 0.39420536879154e-1}, {2, 26, 0.12558408424308}, {3, 0, -0.27999329698710}, {3, 2, 0.13899799569460e1}, {3, 4, -0.20189915023570e1}, {3, 16, -0.82147637173963e-2}, {3, 26, -0.47596035734923}, {4, 0, 0.43984074473500e-1}, {4, 2, -0.44476435428739}, {4, 4, 0.90572070719733}, {4, 26, 0.70522450087967},
@@ -12,8 +11,8 @@ var region3Table = []term{
 
 // Region3 returns the IF97 state at rho in kg/m³ and t in K (p in MPa) from
 // phi=n1 ln(delta)+sum n delta^I tau^J, delta=rho/322, tau=647.096/t. Range:
-// rho>0, 623.15..863.15 K. InvalidInputError names rho then t (nonfinite or
-// nonpositive); OutOfRangeError names t; NoValueError denotes a nonfinite field.
+// rho>0, 623.15..863.15 K. Errors: InvalidInputError (rho, t), OutOfRangeError
+// (t), NoValueError.
 func Region3[T Float](rho T, t T) (State[T], error) {
 	d, err := check("rho", rho, 0, math.Inf(1), false, "rho > 0 kg/m^3")
 	if err != nil {
