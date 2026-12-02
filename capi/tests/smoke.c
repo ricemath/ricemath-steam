@@ -71,6 +71,29 @@ int main(void)
     FIELDS(LAYOUT32)
     suite();
     suite_f32();
+    {
+        rm_steam_error_detail d; rm_steam_state st; double x = 0;
+        CHECK(sizeof(rm_steam_error_detail) == 208);
+        CHECK(offsetof(rm_steam_error_detail, code) == 0);
+        CHECK(offsetof(rm_steam_error_detail, set) == 4);
+        CHECK(offsetof(rm_steam_error_detail, expected) == 8);
+        CHECK(offsetof(rm_steam_error_detail, found) == 16);
+        CHECK(offsetof(rm_steam_error_detail, index) == 24);
+        CHECK(offsetof(rm_steam_error_detail, expected_value) == 32);
+        CHECK(offsetof(rm_steam_error_detail, found_value) == 40);
+        CHECK(offsetof(rm_steam_error_detail, field) == 48);
+        CHECK(offsetof(rm_steam_error_detail, reason) == 80);
+        memset(&d, 0, sizeof d);
+        CHECK(rm_steam_region1(3, 700, &st, &d) == 514);
+        CHECK(d.code == 514 && strcmp(d.field, "t") == 0 && d.reason[0] != '\0' && d.set == 0);
+        CHECK(rm_steam_viscosity(1000, 300, NULL, &d) == 772);
+        CHECK(strcmp(d.field, "out") == 0);
+        CHECK(rm_steam_viscosity(1000, 300, &x, &d) == 0);
+        {
+            static const rm_steam_error_detail zero;
+            CHECK(memcmp(&d, &zero, sizeof d) == 0);
+        }
+    }
     CHECK(rm_steam_error_kind(257) == 1);
     CHECK(strcmp(rm_steam_error_kind_name(257), "invalid_input") == 0);
     CHECK(strcmp(rm_steam_error_kind_name(258), "out_of_range") == 0);
