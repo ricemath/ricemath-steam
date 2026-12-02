@@ -7,8 +7,8 @@ extern "C" {
 #endif
 /* Status: 0 success; otherwise kind + 256 * (position + 1), where position
  * is the zero-based argument position, or kind alone for an unnamed argument.
- * Kinds: 1 invalid_input, 2 out_of_range, 3 no_value, 4 null_pointer,
- * 5 panic, 6 unknown_error. rm_steam_error_kind extracts the kind;
+ * Kinds: 1 invalid_input, 2 out_of_range, 3 no_value, 4 null_pointer, 5 panic, 6 unknown_error.
+ * rm_steam_error_kind extracts the kind;
  * rm_steam_error_kind_name returns its static name (0: ok; unrecognized: unknown).
  * Units: pressure MPa, temperature K, density kg/m^3, specific volume m^3/kg,
  * energies kJ/kg, entropy and heat capacities kJ/(kg K), speed of sound m/s;
@@ -18,8 +18,8 @@ extern "C" {
  * Outputs are written only on code 0. Null out gives a null_pointer error.
  * Null detail is allowed; otherwise it receives complete details on every call.
  * Non-null pointers must be aligned, valid for one write, and non-overlapping.
- * No stored state: calls may run on any thread at the same time; each call in
- * progress uses its own output and detail. Returned strings are static; never free them.
+ * No stored state: calls may run on any thread at the same time, with separate outputs/details.
+ * Returned strings are static; never free them.
  */
 #define RM_STEAM_OK 0
 #define RM_STEAM_INVALID_INPUT 1
