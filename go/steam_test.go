@@ -25,39 +25,38 @@ func TestVersion(t *testing.T) {
 
 func TestErrors(t *testing.T) {
 	cases := []struct {
-		err      error
-		sentinel error
-		text     string
+		err  error
+		text string
 	}{
-		{&InvalidInputError{Name: "p", Reason: "r"}, ErrInvalidInput, "invalid input p: r"},
-		{&OutOfRangeError{Name: "t", Reason: "r"}, ErrOutOfRange, "out of range t: r"},
-		{&NoValueError{Reason: "r"}, ErrNoValue, "no value: r"},
+		{&InvalidInputError{Name: "p", Reason: "r"}, "invalid input p: r"},
+		{&OutOfRangeError{Name: "t", Reason: "r"}, "out of range t: r"},
+		{&NoValueError{Reason: "r"}, "no value: r"},
 	}
-	for _, tc := range cases {
+	for i, tc := range cases {
 		t.Run(tc.text, func(t *testing.T) {
 			wrapped := fmt.Errorf("wrapped: %w", tc.err)
-			for _, sentinel := range []error{ErrInvalidInput, ErrOutOfRange, ErrNoValue, errors.New("other"), nil} {
-				if errors.Is(wrapped, sentinel) != (sentinel == tc.sentinel) {
+			for j, sentinel := range []error{ErrInvalidInput, ErrOutOfRange, ErrNoValue, errors.New("other"), nil} {
+				if errors.Is(wrapped, sentinel) != (i == j) {
 					t.Fatalf("wrong match for %v", sentinel)
 				}
 			}
 			if tc.err.Error() != tc.text {
 				t.Fatal(tc.err)
 			}
-			switch original := tc.err.(type) {
-			case *InvalidInputError:
+			switch i {
+			case 0:
 				var got *InvalidInputError
-				if !errors.As(wrapped, &got) || *got != *original {
+				if !errors.As(wrapped, &got) || got.Name != "p" || got.Reason != "r" {
 					t.Fatal("invalid input fields lost")
 				}
-			case *OutOfRangeError:
+			case 1:
 				var got *OutOfRangeError
-				if !errors.As(wrapped, &got) || *got != *original {
+				if !errors.As(wrapped, &got) || got.Name != "t" || got.Reason != "r" {
 					t.Fatal("out of range fields lost")
 				}
-			case *NoValueError:
+			case 2:
 				var got *NoValueError
-				if !errors.As(wrapped, &got) || *got != *original {
+				if !errors.As(wrapped, &got) || got.Reason != "r" {
 					t.Fatal("no value fields lost")
 				}
 			}
