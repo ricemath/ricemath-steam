@@ -3,3 +3,4 @@ Read repository scope and provenance rules before inspecting the implementation.
 Resolve the reported Go formatting failures while preserving numerical behavior and acceptance tests.
 Run the focused Go tests and tools/gate.sh, then record the results.
 Reproduced gofumpt failures in region3.go, region4.go and region4_test.go; applied gofumpt and goimports to those three files. Focused race tests are running; next run the full gate.
+Focused Go race tests passed, including both float types and all retained saturation/region 3 fixture replays (83 slope, 197 pressure-temperature and 88 saturated-state rows per type). Both formatters now report no files; full gate has passed Rust formatting, clippy and lint checks and is building the C library.
