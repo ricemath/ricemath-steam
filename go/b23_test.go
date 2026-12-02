@@ -84,8 +84,8 @@ func TestReplayShapes(t *testing.T) {
 	c := &replayCapture{T: t}
 	reports := []replayReport{
 		replay2(c, "viscosity", func(a, b float64) (float64, error) { return a + b, nil }),
-		replayState1(c, "saturated_liquid", func(a float64) (State[float64], error) { return State[float64]{T: a}, nil }),
-		replayState2(c, "region1", func(a, b float64) (State[float64], error) { return State[float64]{P: a, T: b}, nil }),
+		replay1(c, "saturated_liquid", func(a float64) (State[float64], error) { return State[float64]{T: a}, nil }),
+		replay2(c, "region1", func(a, b float64) (State[float64], error) { return State[float64]{P: a, T: b}, nil }),
 	}
 	for _, r := range reports {
 		expect(t, r.Rows > 0, r)
