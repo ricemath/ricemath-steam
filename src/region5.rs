@@ -219,14 +219,18 @@ fn inverse<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, Error> 
     }
     let value = |t| eval::<f64>(p, t).map(|st| if name == "h" { st.h } else { st.s });
     let (mut lo, mut hi) = (1073.15, 2273.15);
+    let low = value(lo)?;
     let high = value(hi)?;
-    if x < value(lo)? || x > high {
+    if x < low || x > high {
         return Err(Error::OutOfRange {
             name,
             reason: "1073.15 K <= t <= 2273.15 K",
         });
     }
-    if x == high {
+    if x <= low {
+        return eval(p, lo);
+    }
+    if x >= high {
         return eval(p, hi);
     }
     for _ in 0..200 {

@@ -33,6 +33,13 @@ def mirrored(p: float, x: float, fld: str) -> dict:
     raise G.GeneratorError(msg)
 
 
+def check_roots(root: mpf, other: mpf) -> None:
+    """Reject disagreement between the independent inversion routes."""
+    if abs(root - other) > mpf("1e-30") * abs(root):
+        msg = "oracle root routes disagree"
+        raise G.GeneratorError(msg)
+
+
 def table(typ: type) -> list[list]:
     """Build rounded-input oracle rows and measured tolerance factors."""
     rows, worst = [], {}
@@ -59,9 +66,7 @@ def table(typ: type) -> list[list]:
                 other = mp.findroot(lambda t, a=p, b=x, q=fld:
                                     F.region5(mpf(a), t, route="S")[q] - mpf(b),
                                     (mpf(2274), mpf(2000)))
-                if abs(root - other) > mpf("1e-30") * abs(root):
-                    msg = "oracle root routes disagree"
-                    raise G.GeneratorError(msg)
+                check_roots(root, other)
                 oracle = {"t": root, **F.region5(mpf(p), root, route="O")}
                 mirror = mirrored(p, x, fld)
                 for field in ["t", "v", fld]:
