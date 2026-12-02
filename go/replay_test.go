@@ -1,0 +1,160 @@
+package steam
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"strings"
+	"testing"
+
+	"github.com/ricemath/ricemath-steam-rust/go/internal/fixture"
+)
+
+type replayReport struct {
+	Rows, Errors, TRows int
+	Worst               float64
+}
+
+func fileOf[T Float]() string {
+	if is32[T]() {
+		return "values_f32.tsv"
+	}
+	return "values.tsv"
+}
+
+func rows[T Float](t testing.TB) [][]string {
+	table, err := fixture.Read("../tests/fixtures/" + fileOf[T]())
+	if err != nil {
+		t.Fatalf("fixture: %v", err)
+		return nil
+	}
+	if strings.Join(table.Columns, "\t") != "function\ta1\ta2\terror\to\tscale\tk\tt\ttp\tmono\tgroup" {
+		t.Fatalf("fixture column line")
+	}
+	return table.Rows
+}
+
+func number(t testing.TB, s string) float64 {
+	v, ok, err := fixture.Float(s)
+	if err != nil || !ok {
+		t.Fatalf("bad number %q: %v", s, err)
+	}
+	return v
+}
+
+func errorMatches(want string, err error) bool {
+	var invalid *InvalidInputError
+	var outside *OutOfRangeError
+	var missing *NoValueError
+	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
+		return errors.As(err, &invalid) && invalid.Name == name
+	}
+	if name, ok := strings.CutPrefix(want, "OutOfRange:"); ok {
+		return errors.As(err, &outside) && outside.Name == name
+	}
+	return errors.As(err, &missing)
+}
+
+func stateField[T Float](s State[T], field string) float64 {
+	fields := map[string]T{"p": s.P, "t": s.T, "rho": s.Rho, "v": s.V, "u": s.U, "h": s.H, "s": s.S, "cp": s.Cp, "cv": s.Cv, "w": s.W}
+	v, ok := fields[field]
+	if !ok {
+		panic("a state has no field " + field)
+	}
+	return float64(v)
+}
+
+func replayField[T Float, V any](v V, field string) float64 {
+	if state, ok := any(v).(State[T]); ok {
+		return stateField(state, field)
+	}
+	if field != "" {
+		panic("a value has no field " + field)
+	}
+	return float64(any(v).(T))
+}
+
+func replay1[T Float, V any](t testing.TB, key string, f func(T) (V, error)) replayReport {
+	return replay(t, key, func(a []T) (V, error) { return f(a[0]) }, replayField[T, V])
+}
+
+func replay2[T Float, V any](t testing.TB, key string, f func(T, T) (V, error)) replayReport {
+	return replay(t, key, func(a []T) (V, error) { return f(a[0], a[1]) }, replayField[T, V])
+}
+
+// replay preserves routes O: |y-o| <= k eps scale, T: |y-t| <= bound+tp,
+// and P: no reverse step exceeding twice the larger adjacent bound. NaN fails
+// every bound; zero scale requires equality. Failures are reported together.
+func replay[T Float, V any](t testing.TB, key string, f func([]T) (V, error), field func(V, string) float64) replayReport {
+	var report replayReport
+	failures := make([]string, 0)
+	require := func(ok bool, message string) {
+		if !ok {
+			failures = append(failures, message)
+		}
+	}
+	last := make(map[string][2]float64)
+	for _, r := range rows[T](t) {
+		name, ok := strings.CutPrefix(r[0], key+".")
+		if r[0] == key {
+			name, ok = "", true
+		}
+		if !ok {
+			continue
+		}
+		report.Rows++
+		args := arguments[T](t, r)
+		got, err := f(args)
+		at := fmt.Sprintf("%s %s%v", fileOf[T](), r[0], args)
+		if r[3] != "-" {
+			report.Errors++
+			require(errorMatches(r[3], err), fmt.Sprintf("%s: expected %s, got %v", at, r[3], err))
+			continue
+		}
+		if err != nil {
+			failures = append(failures, fmt.Sprintf("%s: unexpected error %v", at, err))
+			continue
+		}
+		y, o := field(got, name), number(t, r[4])
+		scale := number(t, r[5])
+		bound := number(t, r[6]) * epsilon[T]() * scale
+		diff := math.Abs(y - o)
+		if diff != 0 {
+			report.Worst = math.Max(report.Worst, diff/(epsilon[T]()*scale))
+		}
+		require(diff <= bound, fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
+		if r[7] != "-" && r[8] != "-" {
+			report.TRows++
+			require(math.Abs(y-number(t, r[7])) <= bound+number(t, r[8]), at+": route T")
+		}
+		require(monotonic(r, y, bound, last), at+": route P")
+	}
+	require(report.Rows > 0, "no rows of "+key)
+	if len(failures) > 0 {
+		t.Errorf("failed rows: %s %s\n%s", fileOf[T](), key, strings.Join(failures, "\n"))
+	}
+	return report
+}
+
+func monotonic(r []string, y, bound float64, last map[string][2]float64) bool {
+	if r[9] == "-" {
+		return true
+	}
+	prev, exists := last[r[10]]
+	last[r[10]] = [2]float64{y, bound}
+	step := y - prev[0]
+	if r[9] != "up" {
+		step = prev[0] - y
+	}
+	return !exists || -step <= 2*math.Max(bound, prev[1])
+}
+
+func arguments[T Float](t testing.TB, r []string) []T {
+	args := make([]T, 0, 2)
+	for _, s := range r[1:3] {
+		if s != "-" {
+			args = append(args, fromF64[T](number(t, s)))
+		}
+	}
+	return args
+}
