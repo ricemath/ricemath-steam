@@ -121,106 +121,46 @@ unsafe fn run<T: ricemath_steam::Float>(
     }
 }
 
+macro_rules! export {
+    ($doc:literal, $n:ident, $T:ty, $core:path, $($a:ident),+) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or valid for a write of one state.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $n($($a: $T,)+ out: *mut RmSteamState<$T>) -> i32 {
+            // SAFETY: the caller upholds the contract of `out`.
+            unsafe { run(&[$(stringify!($a)),+], out, || $core($($a),+)) }
+        }
+    };
+}
+
 macro_rules! state2 {
     ($doc:literal, $f64n:ident, $f32n:ident, $core:path, $a:ident, $b:ident) => {
-        #[doc = $doc]
-        ///
-        /// # Safety
-        /// `out` is null or valid for a write of one state.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f64n($a: f64, $b: f64, out: *mut RmSteamState<f64>) -> i32 {
-            // SAFETY: the caller upholds the contract of `out`.
-            unsafe { run(&[stringify!($a), stringify!($b)], out, || $core($a, $b)) }
-        }
-        #[doc = $doc]
-        ///
-        /// # Safety
-        /// `out` is null or valid for a write of one state.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f32n($a: f32, $b: f32, out: *mut RmSteamState<f32>) -> i32 {
-            // SAFETY: the caller upholds the contract of `out`.
-            unsafe { run(&[stringify!($a), stringify!($b)], out, || $core($a, $b)) }
-        }
+        export!($doc, $f64n, f64, $core, $a, $b);
+        export!($doc, $f32n, f32, $core, $a, $b);
     };
 }
 
 macro_rules! state1 {
     ($doc:literal, $f64n:ident, $f32n:ident, $core:path, $a:ident) => {
-        #[doc = $doc]
-        ///
-        /// # Safety
-        /// `out` is null or valid for a write of one state.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f64n($a: f64, out: *mut RmSteamState<f64>) -> i32 {
-            // SAFETY: the caller upholds the contract of `out`.
-            unsafe { run(&[stringify!($a)], out, || $core($a)) }
-        }
-        #[doc = $doc]
-        ///
-        /// # Safety
-        /// `out` is null or valid for a write of one state.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f32n($a: f32, out: *mut RmSteamState<f32>) -> i32 {
-            // SAFETY: the caller upholds the contract of `out`.
-            unsafe { run(&[stringify!($a)], out, || $core($a)) }
-        }
+        export!($doc, $f64n, f64, $core, $a);
+        export!($doc, $f32n, f32, $core, $a);
     };
 }
 
-state2!(
-    "Region 1 state at pressure `p` (`MPa`) and temperature `t` (K).",
-    rm_steam_region1,
-    rm_steam_region1_f32,
-    ricemath_steam::region1::region1,
-    p,
-    t
-);
-state2!(
-    "Region 2 state at pressure `p` (`MPa`) and temperature `t` (K).",
-    rm_steam_region2,
-    rm_steam_region2_f32,
-    ricemath_steam::region2::region2,
-    p,
-    t
-);
-state2!(
-    "Region 3 state at density `rho` (kg/m^3) and temperature `t` (K).",
-    rm_steam_region3,
-    rm_steam_region3_f32,
-    ricemath_steam::region3::region3,
-    rho,
-    t
-);
-state2!(
-    "Region 5 state at pressure `p` (`MPa`) and temperature `t` (K).",
-    rm_steam_region5,
-    rm_steam_region5_f32,
-    ricemath_steam::region5::region5,
-    p,
-    t
-);
-state2!(
-    "State at pressure `p` (`MPa`) and temperature `t` (K), region chosen by the library.",
-    rm_steam_state_pt,
-    rm_steam_state_pt_f32,
-    ricemath_steam::select::state_pt,
-    p,
-    t
-);
-state1!(
-    "Saturated liquid state at temperature `t` (K).",
-    rm_steam_saturated_liquid,
-    rm_steam_saturated_liquid_f32,
-    ricemath_steam::select::saturated_liquid,
-    t
-);
-state1!(
-    "Saturated vapor state at temperature `t` (K).",
-    rm_steam_saturated_vapor,
-    rm_steam_saturated_vapor_f32,
-    ricemath_steam::select::saturated_vapor,
-    t
-);
+#[rustfmt::skip]
+mod exports {
+    use super::{RmSteamState, run};
+    state2!("Region 1 state at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region1, rm_steam_region1_f32, ricemath_steam::region1::region1, p, t);
+    state2!("Region 2 state at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region2, rm_steam_region2_f32, ricemath_steam::region2::region2, p, t);
+    state2!("Region 3 state at density `rho` (kg/m^3) and temperature `t` (K).", rm_steam_region3, rm_steam_region3_f32, ricemath_steam::region3::region3, rho, t);
+    state2!("Region 5 state at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region5, rm_steam_region5_f32, ricemath_steam::region5::region5, p, t);
+    state2!("State at pressure `p` (`MPa`) and temperature `t` (K), region chosen by the library.", rm_steam_state_pt, rm_steam_state_pt_f32, ricemath_steam::select::state_pt, p, t);
+    state1!("Saturated liquid state at temperature `t` (K).", rm_steam_saturated_liquid, rm_steam_saturated_liquid_f32, ricemath_steam::select::saturated_liquid, t);
+    state1!("Saturated vapor state at temperature `t` (K).", rm_steam_saturated_vapor, rm_steam_saturated_vapor_f32, ricemath_steam::select::saturated_vapor, t);
+}
+pub use exports::*;
 
 /// The kind of a status code (`code & 255`).
 #[unsafe(no_mangle)]
@@ -391,56 +331,20 @@ mod tests {
         };
     }
 
-    suite!(
-        f64s,
-        f64,
-        "",
-        f64::to_bits,
-        rm_steam_region1,
-        rm_steam_region2,
-        rm_steam_region3,
-        rm_steam_region5,
-        rm_steam_state_pt,
-        rm_steam_saturated_liquid,
-        rm_steam_saturated_vapor
-    );
-    suite!(
-        f32s,
-        f32,
-        "_f32",
-        |x: f32| u64::from(x.to_bits()),
-        rm_steam_region1_f32,
-        rm_steam_region2_f32,
-        rm_steam_region3_f32,
-        rm_steam_region5_f32,
-        rm_steam_state_pt_f32,
-        rm_steam_saturated_liquid_f32,
-        rm_steam_saturated_vapor_f32
-    );
+    #[rustfmt::skip]
+    mod suites {
+        use super::*;
+        suite!(f64s, f64, "", f64::to_bits, rm_steam_region1, rm_steam_region2, rm_steam_region3, rm_steam_region5, rm_steam_state_pt, rm_steam_saturated_liquid, rm_steam_saturated_vapor);
+        suite!(f32s, f32, "_f32", |x: f32| u64::from(x.to_bits()), rm_steam_region1_f32, rm_steam_region2_f32, rm_steam_region3_f32, rm_steam_region5_f32, rm_steam_state_pt_f32, rm_steam_saturated_liquid_f32, rm_steam_saturated_vapor_f32);
+    }
 
+    #[rustfmt::skip]
     #[test]
     fn codes() {
+        let oor = |n| Error::OutOfRange { name: n, reason: "r" };
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["p", "t"]), 3);
-        assert_eq!(
-            error_code(
-                &Error::OutOfRange {
-                    name: "q",
-                    reason: "r"
-                },
-                &["p", "t"]
-            ),
-            2
-        );
-        assert_eq!(
-            error_code(
-                &Error::OutOfRange {
-                    name: "t",
-                    reason: "r"
-                },
-                &["p", "t"]
-            ),
-            2 + 512
-        );
+        assert_eq!(error_code(&oor("q"), &["p", "t"]), 2);
+        assert_eq!(error_code(&oor("t"), &["p", "t"]), 2 + 512);
     }
 
     #[test]
@@ -464,47 +368,17 @@ mod tests {
         assert_eq!(cs(rm_steam_version()), ricemath_steam::VERSION);
     }
 
+    #[rustfmt::skip]
     #[test]
     fn layout() {
-        assert_eq!(
-            (
-                size_of::<RmSteamState<f64>>(),
-                align_of::<RmSteamState<f64>>()
-            ),
-            (80, 8)
-        );
-        assert_eq!(
-            (
-                offset_of!(RmSteamState<f64>, p),
-                offset_of!(RmSteamState<f64>, t),
-                offset_of!(RmSteamState<f64>, rho)
-            ),
-            (0, 8, 16)
-        );
-        assert_eq!(
-            (
-                offset_of!(RmSteamState<f64>, v),
-                offset_of!(RmSteamState<f64>, u),
-                offset_of!(RmSteamState<f64>, h)
-            ),
-            (24, 32, 40)
-        );
-        assert_eq!(
-            (
-                offset_of!(RmSteamState<f64>, s),
-                offset_of!(RmSteamState<f64>, cp),
-                offset_of!(RmSteamState<f64>, cv)
-            ),
-            (48, 56, 64)
-        );
-        assert_eq!(offset_of!(RmSteamState<f64>, w), 72);
-        assert_eq!(
-            (
-                size_of::<RmSteamState<f32>>(),
-                align_of::<RmSteamState<f32>>()
-            ),
-            (40, 4)
-        );
-        assert_eq!(offset_of!(RmSteamState<f32>, w), 36);
+        type D = RmSteamState<f64>;
+        type F = RmSteamState<f32>;
+        assert_eq!((size_of::<D>(), align_of::<D>()), (80, 8));
+        assert_eq!((offset_of!(D, p), offset_of!(D, t), offset_of!(D, rho)), (0, 8, 16));
+        assert_eq!((offset_of!(D, v), offset_of!(D, u), offset_of!(D, h)), (24, 32, 40));
+        assert_eq!((offset_of!(D, s), offset_of!(D, cp), offset_of!(D, cv)), (48, 56, 64));
+        assert_eq!(offset_of!(D, w), 72);
+        assert_eq!((size_of::<F>(), align_of::<F>()), (40, 4));
+        assert_eq!(offset_of!(F, w), 36);
     }
 }
