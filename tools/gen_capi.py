@@ -109,6 +109,16 @@ def declarations(source: str) -> dict[int, list[str]]:
 def invocations(source: str) -> dict[int, list[str]]:
     """Expand the paired function macros and region selectors."""
     result = {}
+    for macro in ("state1", "state2", "value1", "value2"):
+        body = re.search(r"macro_rules! " + macro + r" \{(.*?)\n\}", source, re.DOTALL)
+        inputs = "$a, $b" if macro.endswith("2") else "$a"
+        for name, typ in (("$f64n", "f64"), ("$f32n", "f32")):
+            args = f"$doc, {name}, {typ}, $core, {inputs}"
+            if macro.startswith("value"):
+                args = f"$doc, {name}, {typ}, {typ}, $core, Ok, {inputs}"
+            call = ("export" if macro.startswith("state") else "export_value") + f"!({args});"
+            if not body or call not in body[1]:
+                reject(source.count("\n", 0, body.start()) + 1 if body else 1, macro)
     exports = source[source.index("mod exports {") : source.index("pub use exports::*;")]
     for raw in exports.splitlines()[2:-1]:
         line = source[: source.index(raw)].count("\n") + 1

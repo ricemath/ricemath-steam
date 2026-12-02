@@ -4,7 +4,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-
 static unsigned checks;
 static int failed;
 static void check(int ok, const char *name)
@@ -28,22 +27,17 @@ static void suite##suffix(void) \
     CHECK(fabs((double)a.h - 115.331273) <= (htol)); \
     CHECK(rm_steam_state_pt##suffix((T)3, (T)300, &b, NULL) == 0); \
     FIELDS(EQUAL) \
-    CHECK(rm_steam_region2##suffix((T)0.0035, (T)300, &a, NULL) == 0); \
-    FIELDS(FINITE) \
-    CHECK(rm_steam_region3##suffix((T)500, (T)650, &a, NULL) == 0); \
-    FIELDS(FINITE) \
-    CHECK(rm_steam_region5##suffix((T)30, (T)1500, &a, NULL) == 0); \
-    FIELDS(FINITE) \
+    CHECK(rm_steam_region2##suffix((T)0.0035, (T)300, &a, NULL) == 0); FIELDS(FINITE) \
+    CHECK(rm_steam_region3##suffix((T)500, (T)650, &a, NULL) == 0); FIELDS(FINITE) \
+    CHECK(rm_steam_region5##suffix((T)30, (T)1500, &a, NULL) == 0); FIELDS(FINITE) \
     CHECK(rm_steam_saturation_pressure##suffix((T)373.15, &v, NULL) == 0); \
     CHECK(fabs((double)v - 0.101418) <= (ptol)); \
     CHECK(rm_steam_saturation_temperature##suffix((T)0.1, &v, NULL) == 0); \
     CHECK(fabs((double)v - 372.755919) <= (ttol)); \
     CHECK(rm_steam_saturation_pressure##suffix((T)300, &p, NULL) == 0); \
-    CHECK(rm_steam_saturated_liquid##suffix((T)300, &a, NULL) == 0); \
-    FIELDS(FINITE) \
+    CHECK(rm_steam_saturated_liquid##suffix((T)300, &a, NULL) == 0); FIELDS(FINITE) \
     CHECK(fabs((double)a.p - (double)p) <= (reltol) * fabs((double)p)); \
-    CHECK(rm_steam_saturated_vapor##suffix((T)300, &a, NULL) == 0); \
-    FIELDS(FINITE) \
+    CHECK(rm_steam_saturated_vapor##suffix((T)300, &a, NULL) == 0); FIELDS(FINITE) \
     CHECK(rm_steam_b23_pressure##suffix((T)800, &v, NULL) == 0); \
     CHECK(isfinite(v)); \
     CHECK(rm_steam_b23_temperature##suffix((T)60, &v, NULL) == 0); \
@@ -71,7 +65,6 @@ static void suite##suffix(void) \
 }
 SUITE(, double, rm_steam_state, 1e-6, 1e-6, 1e-6, 1e-15)
 SUITE(_f32, float, rm_steam_state_f32, 1e-2, 1e-5, 1e-3, 1e-7)
-
 int main(void)
 {
     static const char *const names[] = {
