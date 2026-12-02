@@ -215,3 +215,37 @@ func BenchmarkSurfaceTensionGo(b *testing.B) {
 func BenchmarkSurfaceTensionCgo(b *testing.B) { benchmark(b, "surface_tension", SurfaceTension) }
 func BenchmarkB23PressureGo(b *testing.B)     { benchmark(b, "b23_pressure", steam.B23Pressure[float64]) }
 func BenchmarkB23PressureCgo(b *testing.B)    { benchmark(b, "b23_pressure", B23Pressure) }
+
+// Given C status kinds and positions, decoding preserves core errors and names other statuses.
+func TestStatusErrors(t *testing.T) {
+	for _, tc := range []struct {
+		code        int32
+		field, want string
+	}{
+		{0, "", "-"},
+		{257, "", "InvalidInput:rho"},
+		{513, "", "InvalidInput:t"},
+		{258, "t", "OutOfRange:t"},
+		{2, "p", "OutOfRange:p"},
+		{3, "", "NoValue"},
+	} {
+		err := statusError(tc.code, tc.field, "reason", []string{"rho", "t"})
+		if errorKind(err) != tc.want {
+			t.Errorf("code %d: got %v, want %s", tc.code, err, tc.want)
+		}
+		if err != nil && !strings.Contains(err.Error(), "reason") {
+			t.Errorf("missing reason: %v", err)
+		}
+	}
+	for _, tc := range []struct {
+		code int32
+		name string
+	}{
+		{4, "null_pointer"}, {5, "panic"}, {6, "unknown_error"}, {7, "unknown"},
+	} {
+		err := statusError(tc.code, "", "reason", nil)
+		if err == nil || !strings.Contains(err.Error(), tc.name) {
+			t.Errorf("code %d: %v", tc.code, err)
+		}
+	}
+}
