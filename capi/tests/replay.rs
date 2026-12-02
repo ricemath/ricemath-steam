@@ -122,7 +122,7 @@ mod tests {
         inputs: &[&str],
         field: &str,
         mut call: impl FnMut(&mut V, *mut RmSteamErrorDetail) -> i32,
-    ) -> (bool, bool) {
+    ) -> (bool, bool, i32) {
         let mut out = V::marker();
         let mut actual_detail = dirty_detail();
         let code = call(&mut out, &raw mut actual_detail);
@@ -138,12 +138,12 @@ mod tests {
         let mut equal = code == expected_code
             && out.bits(field) == expected_out.bits(field)
             && same_detail(&actual_detail, &expected_detail);
-        if error {
+        {
             let mut fresh = V::marker();
             let null_code = call(&mut fresh, ptr::null_mut());
-            equal &= null_code == expected_code && fresh.bits(field) == V::marker().bits(field);
+            equal &= null_code == expected_code && fresh.bits(field) == expected_out.bits(field);
         }
-        (equal, error)
+        (equal, error, code)
     }
 
     macro_rules! c_name {
@@ -238,7 +238,7 @@ mod tests {
                         .filter(|a| *a != "-")
                         .map(|a| a.parse::<$precision>().unwrap())
                         .collect();
-                    let (equal, error) = replay!($precision, function, field, args);
+                    let (equal, error, _) = replay!($precision, function, field, args);
                     total += 1;
                     errors += usize::from(error);
                     *counts.entry(function).or_insert(0usize) += 1;
@@ -271,6 +271,66 @@ mod tests {
             }
         };
     }
+
+
+    // Given each bad argument, when C is called, then code, detail and output match the core.
+    macro_rules! input_test {
+        ($name:ident, $precision:ident) => {
+            #[test]
+            fn $name() {
+                let start = Instant::now();
+                let mut count = 0;
+                // A missing finite range probe denotes an unbounded density argument.
+                let cases: &[(&str, &[$precision], &[Option<$precision>])] = &[
+                    ("region1", &[3.0, 300.0], &[Some(200.0), Some(2000.0)]),
+                    ("region2", &[0.0035, 700.0], &[Some(200.0), Some(2000.0)]),
+                    ("region3", &[500.0, 650.0], &[None, Some(900.0)]),
+                    ("region5", &[0.5, 1500.0], &[Some(200.0), Some(3000.0)]),
+                    ("state_pt", &[3.0, 300.0], &[Some(200.0), Some(3000.0)]),
+                    ("region_of", &[3.0, 300.0], &[Some(200.0), Some(3000.0)]),
+                    ("saturated_liquid", &[300.0], &[Some(700.0)]),
+                    ("saturated_vapor", &[300.0], &[Some(700.0)]),
+                    ("saturation_pressure", &[300.0], &[Some(700.0)]),
+                    ("saturation_temperature", &[0.1], &[Some(30.0)]),
+                    ("b23_pressure", &[700.0], &[Some(900.0)]),
+                    ("b23_temperature", &[60.0], &[Some(200.0)]),
+                    ("surface_tension", &[300.0], &[Some(700.0)]),
+                    ("viscosity", &[998.0, 298.15], &[None, Some(2000.0)]),
+                    ("thermal_conductivity_background", &[998.0, 298.15], &[None, Some(2000.0)]),
+                ];
+                for &(function, valid, ranges) in cases {
+                    for (position, range) in ranges.iter().enumerate() {
+                        let offset = 256 * (i32::try_from(position).unwrap() + 1);
+                        let invalid = [$precision::NAN, $precision::INFINITY,
+                            $precision::NEG_INFINITY, -1.0, 0.0];
+                        for (value, kind) in invalid.into_iter().map(|v| (v, c::RM_STEAM_INVALID_INPUT))
+                            .chain(range.iter().map(|&v| (v, c::RM_STEAM_OUT_OF_RANGE))) {
+                            let dilute = position == 0 && value == 0.0 && matches!(function,
+                                "viscosity" | "thermal_conductivity_background");
+                            let mut args = valid.to_vec();
+                            args[position] = value;
+                            let (equal, error, code) = replay!($precision, function, "", args);
+                            let expected = if dilute { 0 } else { kind + offset };
+                            assert_eq!(code, expected, "{function} argument {position}: {value}");
+                            assert_eq!(error, !dilute, "{function} argument {position}: {value}");
+                            assert!(equal, "{function} argument {position}: {value}: core/output/detail mismatch");
+                            count += 1;
+                        }
+                    }
+                }
+                let (equal, error, code) = replay!($precision, "state_pt", "", vec![25.0, 650.0]);
+                assert!(equal && error, "state_pt region 3 core/output/detail mismatch");
+                assert_eq!(code, c::RM_STEAM_OUT_OF_RANGE + 256);
+                count += 1;
+                assert_eq!(count, 136);
+                println!("{}: {count} input cases, {} C calls, {:.6} seconds",
+                    stringify!($precision), 2 * count, start.elapsed().as_secs_f64());
+            }
+        };
+    }
+
+    input_test!(input_checks_f64, f64);
+    input_test!(input_checks_f32, f32);
 
     replay_test!(replay_f64, f64, "values.tsv", 756);
     replay_test!(replay_f32, f32, "values_f32.tsv", 799);
