@@ -1,0 +1,27 @@
+name: saturation_region3
+module: region3
+status: implemented
+row: STEAM-SATURATED-STATES-ABOVE-623K
+functions: [saturated_liquid_region3, saturated_vapor_region3]
+signatures: |
+  pub fn saturated_liquid_region3<T: Float>(t: T) -> Result<State<T>, Error>
+  pub fn saturated_vapor_region3<T: Float>(t: T) -> Result<State<T>, Error>
+summary: Saturated liquid and vapor above 623.15 K from region 3 density roots at the saturation pressure.
+fixture: ../data/saturation_region3.tsv saturated_liquid_region3
+formula: First sign change of region 3 pressure minus p_s(t), scanned in density, bisected to adjacent f64 values, lower end evaluated.
+range_note: 623.15 <= t <= 647.0 K with rounded bounds.
+citations:
+  - source: IAPWS R7-97(2012), equations recalled in region3 and the independent oracle.
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: oracle_f64 and oracle_f32 replay independent 60-digit roots with O/S agreement, bounds and input errors.
+    test: tests/saturation_region3.rs
+  - route: T
+    what: route_t_agrees_with_region_1_and_2_at_623_15 compares rho, h, s with saturated_liquid and saturated_vapor.
+    test: tests/saturation_region3.rs
+  - route: P
+    what: route_p_orders_and_monotony checks rho_l > 322 > rho_v, rho_l falls, rho_v rises and h_v - h_l falls with t.
+    test: tests/saturation_region3.rs
+types: [f32, f64]
