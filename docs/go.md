@@ -1,7 +1,7 @@
 # Go library
 
-The module `go/` is a pure Go port of every public Rust function in this repository.
-Package `steam` uses the standard library only. It has no C dependency and is not published.
+The module `go/` is a pure Go port of every public Rust function in this repository. Package `steam` uses the standard library only. It has
+no C dependency and is not published.
 
 ## Status
 
@@ -19,9 +19,8 @@ Package `steam` uses the standard library only. It has no C dependency and is no
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-steam-rust/go`; its package name is `steam`.
-Nothing is published. Use a clone and a local replacement in your application's `go.mod`:
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-steam-rust/go`; its package name is `steam`. Nothing is published.
+Use a clone and a local replacement in your application's `go.mod`:
 
 ```go
 module example.com/water
@@ -33,18 +32,15 @@ require github.com/ricemath/ricemath-steam-rust/go v0.0.0
 replace github.com/ricemath/ricemath-steam-rust/go => /path/to/ricemath-steam-rust/go
 ```
 
-Import `"github.com/ricemath/ricemath-steam-rust/go"` and call, for example,
-`steam.StatePt(3.0, 300.0)`. The functions return a value and an `error`.
-Check the error before using the value. The zero value returned with an error is not a result.
+Import `"github.com/ricemath/ricemath-steam-rust/go"` and call, for example, `steam.StatePt(3.0, 300.0)`. The functions return a value and
+an `error`. Check the error before using the value. The zero value returned with an error is not a result.
 
 ## API
 
-Each numeric function accepts `float32` or `float64` through the type set
-`Float` (`~float32 | ~float64`), which also permits named types with those underlying types.
-All arguments of one call have the same type. Untyped floating constants select `float64`;
-use `steam.Region1(float32(3), float32(300))` for a `State[float32]`.
-Bounds round to the argument type; final results round to that type after calculation in `float64`.
-`Version` names the Rust crate version that this module ports.
+Each numeric function accepts `float32` or `float64` through the type set `Float` (`~float32 | ~float64`), which also permits named types
+with those underlying types. All arguments of one call have the same type. Untyped floating constants select `float64`; use
+`steam.Region1(float32(3), float32(300))` for a `State[float32]`. Bounds round to the argument type; final results round to that type after
+calculation in `float64`. `Version` names the Rust crate version that this module ports.
 
 | Rust function | Go function | Inputs | Result |
 |---|---|---|---|
@@ -90,8 +86,8 @@ Bounds round to the argument type; final results round to that type after calcul
 | `Error::OutOfRange` | `*OutOfRangeError`, sentinel `ErrOutOfRange` |
 | `Error::NoValue` | `*NoValueError`, sentinel `ErrNoValue` |
 
-The fields of `State[T]` use the following IF97 units (MPa and kJ, rather than Pa and J).
-The symbols in the function table use these same units.
+The fields of `State[T]` use the following IF97 units (MPa and kJ, rather than Pa and J). The symbols in the function table use these same
+units.
 
 | Go field | Rust field / input symbol | Meaning | Unit |
 |---|---|---|---|
@@ -106,31 +102,26 @@ The symbols in the function table use these same units.
 | Cv | cv | Isochoric heat capacity | kJ/(kg K) |
 | W | w | Speed of sound | m/s |
 
-Quality x is a unitless vapor mass fraction from 0 to 1.
-Thermal coefficient arrays give expansion alpha (1/K), isothermal compressibility kappa (1/MPa),
-and Joule-Thomson coefficient mu (K/MPa), in that order.
+Quality x is a unitless vapor mass fraction from 0 to 1. Thermal coefficient arrays give expansion alpha (1/K), isothermal compressibility
+kappa (1/MPa), and Joule-Thomson coefficient mu (K/MPa), in that order.
 
-The direct region functions check numeric envelopes, not every physical region boundary.
-`StatePt` rejects region 3 because it requires density; use `Region3` or `Region3Pt` explicitly.
-`ThermalCoefficientsPt` accepts regions 1 and 2; use `Region5ThermalCoefficients` for region 5.
-`StatePh` and `StatePs` invert single-phase regions 1 and 2; region 5 has separate inverse functions.
-`SaturatedLiquid`, `SaturatedVapor`, wet properties and vaporization enthalpy stop at 623.15 K;
-the separate region 3 saturation functions cover the higher-temperature branch.
-Viscosity uses the industrial form with mu2 = 1. Background conductivity omits critical enhancement.
-The caller must check physical validity of a transport density-temperature pair.
+The direct region functions check numeric envelopes, not every physical region boundary. `StatePt` rejects region 3 because it requires
+density; use `Region3` or `Region3Pt` explicitly. `ThermalCoefficientsPt` accepts regions 1 and 2; use `Region5ThermalCoefficients` for
+region 5. `StatePh` and `StatePs` invert single-phase regions 1 and 2; region 5 has separate inverse functions. `SaturatedLiquid`,
+`SaturatedVapor`, wet properties and vaporization enthalpy stop at 623.15 K; the separate region 3 saturation functions cover the
+higher-temperature branch. Viscosity uses the industrial form with mu2 = 1. Background conductivity omits critical enhancement. The caller
+must check physical validity of a transport density-temperature pair.
 
 ## Errors
 
-Use `errors.Is(err, steam.ErrInvalidInput)`, `errors.Is(err, steam.ErrOutOfRange)` or
-`errors.Is(err, steam.ErrNoValue)` to identify the category, including through wrapped errors.
-Use `errors.As` with `var detail *steam.InvalidInputError` (or `*steam.OutOfRangeError`,
-`*steam.NoValueError`) to read details. The first two types hold `Name` and `Reason`;
-`NoValueError` holds `Reason` only. Checks follow argument order.
+Use `errors.Is(err, steam.ErrInvalidInput)`, `errors.Is(err, steam.ErrOutOfRange)` or `errors.Is(err, steam.ErrNoValue)` to identify the
+category, including through wrapped errors. Use `errors.As` with `var detail *steam.InvalidInputError` (or `*steam.OutOfRangeError`,
+`*steam.NoValueError`) to read details. The first two types hold `Name` and `Reason`; `NoValueError` holds `Reason` only. Checks follow
+argument order.
 
-Invalid input includes NaN, infinity and nonpositive pressure or temperature.
-Transport density may be zero. Inverse enthalpy and entropy inputs require finiteness.
-An otherwise valid argument outside the equation range gives `ErrOutOfRange`.
-A nonfinite computed result in the output type gives `ErrNoValue`.
+Invalid input includes NaN, infinity and nonpositive pressure or temperature. Transport density may be zero. Inverse enthalpy and entropy
+inputs require finiteness. An otherwise valid argument outside the equation range gives `ErrOutOfRange`. A nonfinite computed result in the
+output type gives `ErrNoValue`.
 
 The concrete error texts equal Rust `Display` (substitute the stored name and reason):
 
@@ -142,23 +133,20 @@ no value: {reason}
 
 ## Results and bits
 
-Go functions follow the steps of the Rust code. Go's `math` transcendental functions do not use
-Rust's `libm` algorithms. Go also computes `float32` calls in `float64` and rounds their results.
-Go results can therefore differ from Rust results in the last bits; they are not bit-identical.
-The Go tests hold every replayed result within each fixture row's tolerance, using the same
-bounds as the Rust tests. Fixture coverage is not a bound for every possible input.
+Go functions follow the steps of the Rust code. Go's `math` transcendental functions do not use Rust's `libm` algorithms. Go also computes
+`float32` calls in `float64` and rounds their results. Go results can therefore differ from Rust results in the last bits; they are not
+bit-identical. The Go tests hold every replayed result within each fixture row's tolerance, using the same bounds as the Rust tests. Fixture
+coverage is not a bound for every possible input.
 
-Products that feed a sum are written `T(x*y) + z`, with an explicit conversion to the calculation
-type (normally `float64`). This forces rounding of the product so no architecture fuses the
-multiply and add into an FMA.
+Products that feed a sum are written `T(x*y) + z`, with an explicit conversion to the calculation type (normally `float64`). This forces
+rounding of the product so no architecture fuses the multiply and add into an FMA.
 
 ## Tests
 
-From the clone, run `cd go && go test -race ./...`.
-Replays use `tests/fixtures/values.tsv` and `values_f32.tsv`, plus paired files in `tests/data/`
-named `region3_pt.tsv`, `saturation_region3.tsv`, `saturation_slope.tsv`, `region5_inverse.tsv`,
-`region5_coefficients.tsv`, `state_ph.tsv`, `thermal_coefficients.tsv` and `wet_steam.tsv`.
-Each paired file has a `_f32.tsv` version. The fixtures are generated; never edit their numbers.
+From the clone, run `cd go && go test -race ./...`. Replays use `tests/fixtures/values.tsv` and `values_f32.tsv`, plus paired files in
+`tests/data/` named `region3_pt.tsv`, `saturation_region3.tsv`, `saturation_slope.tsv`, `region5_inverse.tsv`, `region5_coefficients.tsv`,
+`state_ph.tsv`, `thermal_coefficients.tsv` and `wet_steam.tsv`. Each paired file has a `_f32.tsv` version. The fixtures are generated; never
+edit their numbers.
 
 The Go steps of `tools/gate.sh` run the following from `go/`, with offline module lookup:
 
@@ -173,32 +161,24 @@ CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
 ```
 
-Formatting commands must print nothing. `golangci-lint` uses `go/.golangci.yml`.
-The gate skips optional tools that are absent; without a C compiler it runs plain tests and benchmarks
-with `CGO_ENABLED=0` because the race detector needs a C compiler.
-It cross builds with `CGO_ENABLED=0` for linux/arm64, darwin/arm64, windows/amd64, js/wasm and
-big-endian linux/s390x, then runs `go vet` for linux/s390x:
+Formatting commands must print nothing. `golangci-lint` uses `go/.golangci.yml`. The gate skips optional tools that are absent; without a C
+compiler it runs plain tests and benchmarks with `CGO_ENABLED=0` because the race detector needs a C compiler. It cross builds with
+`CGO_ENABLED=0` for linux/arm64, darwin/arm64, windows/amd64, js/wasm and big-endian linux/s390x, then runs `go vet` for linux/s390x:
 
 ```sh
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build ./...
-CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build ./...
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./...
-CGO_ENABLED=0 GOOS=js GOARCH=wasm go build ./...
-CGO_ENABLED=0 GOOS=linux GOARCH=s390x go build ./...
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...
+done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-Run the full project check from the repository root with `nice -n 10 tools/gate.sh`.
-Its final line must be `GATE GREEN`.
+Run the full project check from the repository root with `nice -n 10 tools/gate.sh`. Its final line must be `GATE GREEN`.
 
 ## Example
 
-The following function bodies need imports `errors`, `fmt`, `math` and
-`"github.com/ricemath/ricemath-steam-rust/go"` (package `steam`).
-`go/example_test.go` checks five examples with fixed output and 10 significant digits.
-The shown inputs are the first good B23 row and the first saturation error row in `values.tsv`.
-`TestDocsGoHoldsTheExample` keeps these marked bodies and their combined output equal to this document.
-`TestDocsGoNamesEveryFunction` checks all 30 names against the existing Rust-to-Go test map.
+Import `errors`, `fmt`, `math` and `"github.com/ricemath/ricemath-steam-rust/go"` (package `steam`). `go/example_test.go` checks five
+examples with fixed output and 10 significant digits. These inputs are the first good B23 row and first saturation error row in
+`values.tsv`. `TestDocsGoHoldsTheExample` checks the shown code and output; `TestDocsGoNamesEveryFunction` checks all 30 mapped names.
 
 ```go
 p, err := steam.B23Pressure(623.15)
