@@ -212,13 +212,19 @@ fn inverse<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, Error> 
     let p = check("p", p, 0.0, 50.0, false, "p <= 50 MPa")?;
     let x = x.to_f64();
     if !x.is_finite() {
-        return Err(Error::InvalidInput { name, reason: "must be finite" });
+        return Err(Error::InvalidInput {
+            name,
+            reason: "must be finite",
+        });
     }
     let value = |t| eval::<f64>(p, t).map(|st| if name == "h" { st.h } else { st.s });
     let (mut lo, mut hi) = (1073.15, 2273.15);
     let high = value(hi)?;
     if x < value(lo)? || x > high {
-        return Err(Error::OutOfRange { name, reason: "1073.15 K <= t <= 2273.15 K" });
+        return Err(Error::OutOfRange {
+            name,
+            reason: "1073.15 K <= t <= 2273.15 K",
+        });
     }
     if x == high {
         return eval(p, hi);
@@ -228,7 +234,13 @@ fn inverse<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, Error> 
         if mid <= lo || mid >= hi {
             return eval(p, lo);
         }
-        if value(mid)? <= x { lo = mid; } else { hi = mid; }
+        if value(mid)? <= x {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
     }
-    Err(Error::NoValue { reason: "temperature root did not converge" })
+    Err(Error::NoValue {
+        reason: "temperature root did not converge",
+    })
 }

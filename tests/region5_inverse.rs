@@ -26,7 +26,9 @@ fn round_trips<T: Float>() {
         if c[7] == "-" {
             continue;
         }
-        if c[0] != "region5.h" { continue; }
+        if c[0] != "region5.h" {
+            continue;
+        }
         let p = c[1].parse::<f64>().unwrap();
         let t = c[2].parse::<f64>().unwrap();
         let st = region5(T::from_f64(p), T::from_f64(t)).unwrap();
@@ -99,3 +101,38 @@ fn oracle_f32() {
     replay::<f32>(include_str!("data/region5_inverse_f32.tsv"));
 }
 
+#[test]
+fn endpoints_and_adjacent_roots() {
+    // Given forward endpoints, when inverted, then both temperature limits are recovered.
+    for p in [0.001_f64, 0.5, 5.0, 30.0, 50.0] {
+        for t in [1073.15, 2273.15] {
+            let st = region5(p, t).unwrap();
+            for (name, x) in [("region5_ph", st.h), ("region5_ps", st.s)] {
+                assert!((solve(name, p, x).unwrap().t - t).abs() <= f64::EPSILON * t);
+                let outside = if t < 1500.0 {
+                    f64::from_bits(x.to_bits() - 1)
+                } else {
+                    f64::from_bits(x.to_bits() + 1)
+                };
+                assert!(matches!(
+                    solve(name, p, outside),
+                    Err(Error::OutOfRange { .. })
+                ));
+            }
+        }
+        // Given interior properties, when solved, then the next temperature exceeds the target.
+        for t in [1200.0, 1500.0, 2000.0] {
+            let st = region5(p, t).unwrap();
+            for (name, x) in [("region5_ph", st.h), ("region5_ps", st.s)] {
+                let got = solve(name, p, x).unwrap();
+                let next = region5(p, f64::from_bits(got.t.to_bits() + 1)).unwrap();
+                let (low, high) = if name == "region5_ph" {
+                    (got.h, next.h)
+                } else {
+                    (got.s, next.s)
+                };
+                assert!(low <= x && high > x);
+            }
+        }
+    }
+}

@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import argparse
-import math
 import importlib
+import math
+import platform
 import sys
 from pathlib import Path
-import platform
 
 import mpmath
 import numpy as np
@@ -29,7 +29,8 @@ def mirrored(p: float, x: float, fld: str) -> dict:
             lo = mid
         else:
             hi = mid
-    raise G.GeneratorError("mirror did not converge")
+    msg = "mirror did not converge"
+    raise G.GeneratorError(msg)
 
 
 def table(typ: type) -> list[list]:
@@ -50,7 +51,8 @@ def table(typ: type) -> list[list]:
                     x = np.nextafter(x, typ(-math.inf))
                 x = float(x)
                 if not low <= x <= high:
-                    raise G.GeneratorError("rounded input outside mirror bounds")
+                    msg = "rounded input outside mirror bounds"
+                    raise G.GeneratorError(msg)
                 root = mp.findroot(lambda t, a=p, b=x, q=fld:
                                    F.region5(mpf(a), t, route="O")[q] - mpf(b),
                                    (mpf(1073), mpf(1200)))
@@ -58,7 +60,8 @@ def table(typ: type) -> list[list]:
                                     F.region5(mpf(a), t, route="S")[q] - mpf(b),
                                     (mpf(2274), mpf(2000)))
                 if abs(root - other) > mpf("1e-30") * abs(root):
-                    raise G.GeneratorError("oracle root routes disagree")
+                    msg = "oracle root routes disagree"
+                    raise G.GeneratorError(msg)
                 oracle = {"t": root, **F.region5(mpf(p), root, route="O")}
                 mirror = mirrored(p, x, fld)
                 for field in ["t", "v", fld]:
@@ -69,6 +72,16 @@ def table(typ: type) -> list[list]:
                     worst[key] = max(worst.get(key, 0), err)
                     rows.append([key, p, x, "-", o, scale, 0, "-", "-",
                                  "up" if field == "t" else "-", f"{name}-{p}"])
+    rows.extend(input_errors())
+    for row in rows:
+        if row[3] == "-":
+            row[6] = 2 ** math.ceil(math.log2(max(16, 4 * worst[row[0]])))
+    return rows
+
+
+def input_errors() -> list[list]:
+    """Build invalid inputs, range failures, and pressure-first errors."""
+    rows = []
     for fld in ["h", "s"]:
         name = f"region5_p{fld}"
         for p in [math.nan, math.inf, -math.inf, -1, 0, 51]:
@@ -77,9 +90,6 @@ def table(typ: type) -> list[list]:
         for x in [math.nan, math.inf, -math.inf, -1e6, 1e6]:
             code = f"InvalidInput:{fld}" if not math.isfinite(x) else f"OutOfRange:{fld}"
             rows.append([name, 1, x, code, 0, 0, 16, "-", "-", "-", "-"])
-    for row in rows:
-        if row[3] == "-":
-            row[6] = 2 ** math.ceil(math.log2(max(16, 4 * worst[row[0]])))
     return rows
 
 
