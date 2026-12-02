@@ -7,3 +7,4 @@ Focused Go race tests passed, including both float types and all retained satura
 Full gate continues successfully through Rust test suites, including region3, region3_pt and region4. No behavior changes were needed for the retained formatting finding; waiting for remaining gate checks.
 Gate passed the standard and no_std Rust tests, committed validation-report comparison and documentation checks. It is now running target builds and the remaining C and Go checks.
 Gate passed the reported formatter step, then staticcheck failed because its default cache is on a read-only filesystem. Rerun the unchanged gate with XDG_CACHE_HOME and Go lint caches in writable /tmp directories.
+Gate rerun with writable cache paths has reached Go static analysis again; Rust, C, documentation, target builds and both Go formatter checks passed.
