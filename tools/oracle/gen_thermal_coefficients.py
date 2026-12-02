@@ -80,8 +80,8 @@ def table(typ: type) -> list[list]:
                             raise ArithmeticError(msg)
                 mirrored = coefficients(p, t, wanted, mirror=True)
                 fields = []
-                for i, (o, y) in enumerate(zip(oracle, mirrored, strict=True)):
-                    o = float(o)
+                for i, (reference, y) in enumerate(zip(oracle, mirrored, strict=True)):
+                    o = float(reference)
                     scale = abs(o)
                     error = abs(float(typ(y)) - o) / (np.finfo(typ).eps * scale)
                     worst[i] = max(worst[i], error)
@@ -106,8 +106,9 @@ def main() -> None:
     args = parser.parse_args()
     for typ, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         header = [
-            f"# generator: tools/oracle/gen_thermal_coefficients.py 1.0; date {args.date}; "
-            f"python {platform.python_version()}; mpmath {mpmath.__version__}; numpy {np.__version__}",
+            (f"# generator: tools/oracle/gen_thermal_coefficients.py 1.0; date {args.date}; "
+             f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
+             f"numpy {np.__version__}"),
             f"# {typ.__name__}; rounded inputs; p MPa, t K; alpha 1/K, kappa 1/MPa, mu K/MPa",
             "# O: 60-digit analytic; S: 100-digit diff(v,h), relative agreement <= 1e-30",
             "# |y-o| <= k eps scale; scale=|o|; k=pow2 >= max(16,4*worst numpy mirror error)",
