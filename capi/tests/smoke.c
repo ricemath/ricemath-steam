@@ -38,16 +38,11 @@ static void suite##suffix(void) \
     CHECK(rm_steam_saturated_liquid##suffix((T)300, &a, NULL) == 0); FIELDS(FINITE) \
     CHECK(fabs((double)a.p - (double)p) <= (reltol) * fabs((double)p)); \
     CHECK(rm_steam_saturated_vapor##suffix((T)300, &a, NULL) == 0); FIELDS(FINITE) \
-    CHECK(rm_steam_b23_pressure##suffix((T)800, &v, NULL) == 0); \
-    CHECK(isfinite(v)); \
-    CHECK(rm_steam_b23_temperature##suffix((T)60, &v, NULL) == 0); \
-    CHECK(isfinite(v)); \
-    CHECK(rm_steam_surface_tension##suffix((T)300, &v, NULL) == 0); \
-    CHECK(isfinite(v)); \
-    CHECK(rm_steam_viscosity##suffix((T)1000, (T)300, &v, NULL) == 0); \
-    CHECK(isfinite(v)); \
-    CHECK(rm_steam_thermal_conductivity_background##suffix((T)1000, (T)300, &v, NULL) == 0); \
-    CHECK(isfinite(v)); \
+    CHECK(rm_steam_b23_pressure##suffix((T)800, &v, NULL) == 0); CHECK(isfinite(v)); \
+    CHECK(rm_steam_b23_temperature##suffix((T)60, &v, NULL) == 0); CHECK(isfinite(v)); \
+    CHECK(rm_steam_surface_tension##suffix((T)300, &v, NULL) == 0); CHECK(isfinite(v)); \
+    CHECK(rm_steam_viscosity##suffix((T)1000, (T)300, &v, NULL) == 0); CHECK(isfinite(v)); \
+    CHECK(rm_steam_thermal_conductivity_background##suffix((T)1000, (T)300, &v, NULL) == 0); CHECK(isfinite(v)); \
     CHECK(rm_steam_region_of##suffix((T)3, (T)300, &region, NULL) == 0); \
     CHECK(region == RM_STEAM_REGION_1); \
     CHECK(rm_steam_region_of##suffix((T)0.0035, (T)300, &region, NULL) == 0); \
