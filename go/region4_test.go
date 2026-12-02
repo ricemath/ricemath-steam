@@ -38,8 +38,10 @@ func TestSaturationRoundTripAndInputChecks(t *testing.T) {
 // slopeReplay follows the Rust replay: bound k*eps*max(|o|,1), eps of the table type.
 func slopeReplay[T Float](t *testing.T) replayReport {
 	t.Helper()
-	funcs := map[string]func(float64) (float64, error){"saturation_pressure_slope": SaturationPressureSlope[float64],
-		"saturation_temperature_slope": SaturationTemperatureSlope[float64], "vaporization_enthalpy": VaporizationEnthalpy[float64]}
+	funcs := map[string]func(float64) (float64, error){
+		"saturation_pressure_slope":    SaturationPressureSlope[float64],
+		"saturation_temperature_slope": SaturationTemperatureSlope[float64], "vaporization_enthalpy": VaporizationEnthalpy[float64],
+	}
 	var rep replayReport
 	for _, r := range dataRows[T](t, "saturation_slope") {
 		got, err := funcs[r[0]](number(t, r[1]))
