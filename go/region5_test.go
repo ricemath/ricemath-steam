@@ -46,11 +46,17 @@ func TestRegion5InputChecks(t *testing.T) {
 		p, temp float64
 		want    string
 	}{
-		{math.NaN(), math.NaN(), "InvalidInput:p"}, {51, math.NaN(), "OutOfRange:p"},
-		{1, 1073, "OutOfRange:t"}, {1, 2273.16, "OutOfRange:t"},
-		{0, 1500, "InvalidInput:p"}, {-1, 1500, "InvalidInput:p"},
-		{math.Inf(1), 1500, "InvalidInput:p"}, {1, math.NaN(), "InvalidInput:t"},
-		{1, 0, "InvalidInput:t"}, {1, -1, "InvalidInput:t"}, {1, math.Inf(1), "InvalidInput:t"},
+		{math.NaN(), math.NaN(), "InvalidInput:p"},
+		{51, math.NaN(), "OutOfRange:p"},
+		{1, 1073, "OutOfRange:t"},
+		{1, 2273.16, "OutOfRange:t"},
+		{0, 1500, "InvalidInput:p"},
+		{-1, 1500, "InvalidInput:p"},
+		{math.Inf(1), 1500, "InvalidInput:p"},
+		{1, math.NaN(), "InvalidInput:t"},
+		{1, 0, "InvalidInput:t"},
+		{1, -1, "InvalidInput:t"},
+		{1, math.Inf(1), "InvalidInput:t"},
 	}
 	for _, c := range cases {
 		_, err := Region5(c.p, c.temp)
