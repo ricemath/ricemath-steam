@@ -43,6 +43,7 @@ func checkedPt[T Float](p, t T) (float64, float64, error) {
 	}
 	return pressure, temp, nil
 }
+
 func regionAt(p, t float64) Region {
 	if t <= 623.15 {
 		if p >= satPressure64(t) {
@@ -138,6 +139,7 @@ func inverseLimits(p float64) (float64, float64, error) {
 	t, err := SaturationTemperature(p)
 	return t, t, err
 }
+
 func inverseProperty(p, t float64, one bool, name string) (float64, error) {
 	st, err := region2OrOne[float64](p, t, one)
 	if name == "h" {
@@ -145,12 +147,14 @@ func inverseProperty(p, t float64, one bool, name string) (float64, error) {
 	}
 	return st.S, err
 }
+
 func region2OrOne[T Float](p, t float64, one bool) (State[T], error) {
 	if one {
 		return region1Eval[T](p, t)
 	}
 	return region2Eval[T](p, t)
 }
+
 func inverseState[T Float](p, y T, name string) (State[T], error) {
 	pressure, err := check("p", p, 0, 100, false, "p <= 100 MPa")
 	if err != nil {
@@ -251,9 +255,11 @@ func ThermalCoefficientsPt[T Float](p T, t T) ([3]T, error) {
 	}
 	return out, nil
 }
+
 func wetPressure[T Float](p T) (float64, error) {
 	return check("p", p, satPressure64(273.15), satPressure64(623.15), false, "saturation pressure at 273.15 K <= p <= saturation pressure at 623.15 K")
 }
+
 func wetPhases(p float64) (State[float64], State[float64], error) {
 	var t float64
 	if p < 0.000611213 {
@@ -281,12 +287,14 @@ func wetPhases(p float64) (State[float64], State[float64], error) {
 	b, err := region2Eval[float64](p, t)
 	return a, b, err
 }
+
 func wetArgument[T Float](name string, y T) (float64, error) {
 	if !isFinite(y) {
 		return 0, &InvalidInputError{Name: name, Reason: "must be finite"}
 	}
 	return float64(y), nil
 }
+
 func wetQuality[T Float](p, y T, entropy bool) (T, error) {
 	pressure, err := wetPressure(p)
 	if err != nil {
