@@ -7,10 +7,14 @@ import "fmt"
 type Region int
 
 const (
-	RegionOne   Region = 1 // Liquid up to 623.15 K, at or above saturation pressure.
-	RegionTwo   Region = 2 // Vapor below 1073.15 K, below saturation or B23 pressure.
-	RegionThree Region = 3 // Dense fluid above 623.15 K, at or above B23 pressure.
-	RegionFive  Region = 5 // Steam from 1073.15 K, limited to 50 MPa above that boundary.
+	// RegionOne is liquid up to 623.15 K, at or above saturation pressure.
+	RegionOne Region = 1
+	// RegionTwo is vapor below 1073.15 K, below saturation or B23 pressure.
+	RegionTwo Region = 2
+	// RegionThree is dense fluid above 623.15 K, at or above B23 pressure.
+	RegionThree Region = 3
+	// RegionFive is steam from 1073.15 K, limited to 50 MPa above that boundary.
+	RegionFive Region = 5
 )
 
 // String returns the unitless region name, without errors.
@@ -87,9 +91,9 @@ func StatePt[T Float](p T, t T) (State[T], error) {
 		return region2Eval[T](pressure, temp)
 	case RegionFive:
 		return region5Eval[T](pressure, temp)
-	default:
-		return State[T]{}, &OutOfRangeError{Name: "p", Reason: "region 3 needs the density"}
+	case RegionThree:
 	}
+	return State[T]{}, &OutOfRangeError{Name: "p", Reason: "region 3 needs the density"}
 }
 
 // SaturatedLiquid evaluates region 1 at the unrounded saturation pressure of t (K).
@@ -155,6 +159,21 @@ func region2OrOne[T Float](p, t float64, one bool) (State[T], error) {
 	return region2Eval[T](p, t)
 }
 
+func inverseBracket(p, x float64, name string) (float64, float64, bool, error) {
+ liquidEnd, vaporStart, err := inverseLimits(p)
+ if err != nil { return 0, 0, false, err }
+ if liquidEnd >= 273.15 {
+  endpoint, e := inverseProperty(p, liquidEnd, true, name)
+  if e != nil { return 0, 0, false, e }
+  if x <= endpoint { return 273.15, liquidEnd, true, nil }
+ }
+ endpoint, err := inverseProperty(p, vaporStart, false, name)
+ if err != nil { return 0, 0, false, err }
+ if x >= endpoint { return vaporStart, 1073.15, false, nil }
+ reason := "two-phase"
+ if p > satPressure64(623.15) { reason = "region 3" }
+ return 0, 0, false, &OutOfRangeError{Name: name, Reason: reason}
+}
 func inverseState[T Float](p, y T, name string) (State[T], error) {
 	pressure, err := check("p", p, 0, 100, false, "p <= 100 MPa")
 	if err != nil {
@@ -164,33 +183,8 @@ func inverseState[T Float](p, y T, name string) (State[T], error) {
 	if err != nil {
 		return State[T]{}, err
 	}
-	liquidEnd, vaporStart, err := inverseLimits(pressure)
-	if err != nil {
-		return State[T]{}, err
-	}
-	one := false
-	if liquidEnd >= 273.15 {
-		endpoint, e := inverseProperty(pressure, liquidEnd, true, name)
-		if e != nil {
-			return State[T]{}, e
-		}
-		one = x <= endpoint
-	}
-	lo, hi := 273.15, liquidEnd
-	if !one {
-		endpoint, e := inverseProperty(pressure, vaporStart, false, name)
-		if e != nil {
-			return State[T]{}, e
-		}
-		if x < endpoint {
-			reason := "two-phase"
-			if pressure > satPressure64(623.15) {
-				reason = "region 3"
-			}
-			return State[T]{}, &OutOfRangeError{Name: name, Reason: reason}
-		}
-		lo, hi = vaporStart, 1073.15
-	}
+	lo, hi, one, err := inverseBracket(pressure, x, name)
+	if err != nil { return State[T]{}, err }
 	low, err := inverseProperty(pressure, lo, one, name)
 	if err != nil {
 		return State[T]{}, err
@@ -238,7 +232,7 @@ func ThermalCoefficientsPt[T Float](p T, t T) ([3]T, error) {
 		pi, tau, g = region2Gibbs(pressure, temp)
 	case RegionThree:
 		return [3]T{}, &OutOfRangeError{Name: "p", Reason: "region 3 needs the density"}
-	default:
+	case RegionFive:
 		return [3]T{}, &OutOfRangeError{Name: "t", Reason: "thermal coefficients require region 1 or 2"}
 	}
 	alpha := (1 - float64(tau*g[5])/g[1]) / temp
