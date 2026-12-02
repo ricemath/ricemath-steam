@@ -46,6 +46,9 @@ func checkDocExamples(document, source string) error {
 	var output strings.Builder
 	for _, example := range doc.Examples(file) {
 		if example.Name == "B23Pressure" || example.Name == "_errors" {
+			if example.Output == "" {
+				return fmt.Errorf("marked example %s has no checked output", example.Name)
+			}
 			output.WriteString(example.Output)
 		}
 	}
