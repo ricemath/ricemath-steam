@@ -53,6 +53,11 @@ def table(typ: type) -> list[str]:
     for _, _, cells in rows:
         for i, cell in enumerate(cells):
             cell[2] = 2 ** math.ceil(math.log2(max(16, 4 * worst[i])))
+    return encode(rows)
+
+
+def encode(rows: list) -> list[str]:
+    """Group numeric cases by function and append generated error expectations."""
     result = []
     for name, start, end in (("wet_properties_px", 0, 4), ("quality_ph", 4, 5),
                              ("quality_ps", 5, 6)):
@@ -82,7 +87,7 @@ def main() -> None:
         header = [
             (f"# gen_wet_steam.py 1.0; {args.date}; Python {platform.python_version()}; "
              f"mpmath {mpmath.__version__}; numpy {np.__version__}; type {typ.__name__}"),
-            "# One row per function; semicolon cases: p MPa,x, then argument,oracle,k,scale per field",
+            "# Function rows; semicolon cases: p MPa,x, then argument,oracle,k,scale per field",
             "# Error cases: p,argument,ErrorKind:name; pressure checked first",
             "# O: 60 digits at rounded inputs; mirror: numpy f64 then round to type",
             "# bound k eps scale; k pow2 >= 16, >= 4 mirror error; quality scale >= 1",
