@@ -66,7 +66,10 @@ impl<T: Output> Output for RmSteamState<T> {
         ];
         let mut bits = Vec::new();
         if !field.is_empty() {
-            let (_, value) = fields.iter().find(|(name, _)| *name == field).unwrap();
+            let (_, value) = fields
+                .iter()
+                .find(|(name, _)| *name == field)
+                .unwrap_or_else(|| panic!("unknown state field {field}"));
             bits.extend(value.bits(""));
         }
         for (_, value) in fields {
@@ -112,7 +115,7 @@ fn same_detail(a: &RmSteamErrorDetail, b: &RmSteamErrorDetail) -> bool {
 
 // Each call receives a fresh output marker and a completely dirty detail struct.
 fn compare<V: Output>(
-    core: Result<V, Error>,
+    expected: Result<V, Error>,
     inputs: &[&str],
     field: &str,
     mut call: impl FnMut(&mut V, *mut RmSteamErrorDetail) -> i32,
@@ -120,7 +123,7 @@ fn compare<V: Output>(
     let mut out = V::marker();
     let mut actual_detail = dirty_detail();
     let code = call(&mut out, &raw mut actual_detail);
-    let (expected_code, expected_out, expected_detail, error) = match core {
+    let (expected_code, expected_out, expected_detail, error) = match expected {
         Ok(value) => (0, value, detail(0), false),
         Err(e) => (
             c::error_code(&e, inputs),
@@ -194,13 +197,27 @@ macro_rules! replay {
 
 fn rows(text: &str) -> impl Iterator<Item = (&str, &str, &str)> {
     let mut lines = text.lines().filter(|line| !line.starts_with('#'));
-    let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
-    let column = |name| columns.iter().position(|c| *c == name).unwrap();
+    let columns: Vec<_> = lines
+        .next()
+        .unwrap_or_else(|| panic!("missing fixture header"))
+        .split('\t')
+        .collect();
+    let column = |name| {
+        columns
+            .iter()
+            .position(|c| *c == name)
+            .unwrap_or_else(|| panic!("missing column {name}"))
+    };
     let (key, a1, a2) = (column("function"), column("a1"), column("a2"));
     lines.map(move |line| {
         let cells: Vec<_> = line.split('\t').collect();
         assert_eq!(cells.len(), columns.len(), "malformed fixture row {line}");
-        (cells[key], cells[a1], cells[a2])
+        let cell = |index| {
+            *cells
+                .get(index)
+                .unwrap_or_else(|| panic!("missing cell {index}"))
+        };
+        (cell(key), cell(a1), cell(a2))
     })
 }
 
