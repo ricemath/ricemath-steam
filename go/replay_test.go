@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math"
 	"strings"
-	"testing"
 
 	"github.com/ricemath/ricemath-steam-rust/go/internal/fixture"
 )
@@ -148,17 +147,8 @@ func replay[T Float, V any](t replayReporter, key string, f func([]T) (V, error)
 				failures = append(failures, at+": route T")
 			}
 		}
-		if r[9] != "-" {
-			if prev, exists := last[r[10]]; exists {
-				step := y - prev[0]
-				if r[9] != "up" {
-					step = prev[0] - y
-				}
-				if !(-step <= 2*math.Max(bound, prev[1])) {
-					failures = append(failures, at+": route P")
-				}
-			}
-			last[r[10]] = [2]float64{y, bound}
+		if !monotonic(r, y, bound, last) {
+			failures = append(failures, at+": route P")
 		}
 	}
 	if report.Rows == 0 {
@@ -170,5 +160,15 @@ func replay[T Float, V any](t replayReporter, key string, f func([]T) (V, error)
 	return report
 }
 
-// Keep the testing reporter contract checked even for captured mutation failures.
-var _ replayReporter = (*testing.T)(nil)
+func monotonic(r []string, y, bound float64, last map[string][2]float64) bool {
+	if r[9] == "-" {
+		return true
+	}
+	prev, exists := last[r[10]]
+	last[r[10]] = [2]float64{y, bound}
+	step := y - prev[0]
+	if r[9] != "up" {
+		step = prev[0] - y
+	}
+	return !exists || -step <= 2*math.Max(bound, prev[1])
+}
