@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_steam.h`, every function in f64 and f32, not published).
+
 ## 0.1.0 (not yet published)
 
 - Water and steam states: `region1`, `region2`, `region3` (density and temperature), and `region5`.
