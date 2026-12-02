@@ -10,8 +10,6 @@ import (
 	"github.com/ricemath/ricemath-steam-rust/go/internal/fixture"
 )
 
-type replayReporter = testing.TB
-
 type replayReport struct {
 	Rows, Errors, TRows int
 	Worst               float64
@@ -24,8 +22,7 @@ func fileOf[T Float]() string {
 	return "values.tsv"
 }
 
-func rows[T Float](t replayReporter) [][]string {
-	t.Helper()
+func rows[T Float](t testing.TB) [][]string {
 	table, err := fixture.Read("../tests/fixtures/" + fileOf[T]())
 	if err != nil {
 		t.Fatalf("fixture: %v", err)
@@ -37,8 +34,7 @@ func rows[T Float](t replayReporter) [][]string {
 	return table.Rows
 }
 
-func number(t replayReporter, s string) float64 {
-	t.Helper()
+func number(t testing.TB, s string) float64 {
 	v, _, err := fixture.Float(s)
 	if err != nil {
 		t.Fatalf("bad number %q: %v", s, err)
@@ -68,34 +64,28 @@ func stateField[T Float](s State[T], field string) float64 {
 	return float64(v)
 }
 
-func scalarField[T Float](v T, field string) float64 {
-	if field != "" {
-		panic("a value has no field " + field)
-	}
-	return float64(v)
-}
-
-// replayField accepts either the argument type or its State result.
 func replayField[T Float, V any](v V, field string) float64 {
 	if state, ok := any(v).(State[T]); ok {
 		return stateField(state, field)
 	}
-	return scalarField(any(v).(T), field)
+	if field != "" {
+		panic("a value has no field " + field)
+	}
+	return float64(any(v).(T))
 }
 
-func replay1[T Float, V any](t replayReporter, key string, f func(T) (V, error)) replayReport {
+func replay1[T Float, V any](t testing.TB, key string, f func(T) (V, error)) replayReport {
 	return replay(t, key, func(a []T) (V, error) { return f(a[0]) }, replayField[T, V])
 }
 
-func replay2[T Float, V any](t replayReporter, key string, f func(T, T) (V, error)) replayReport {
+func replay2[T Float, V any](t testing.TB, key string, f func(T, T) (V, error)) replayReport {
 	return replay(t, key, func(a []T) (V, error) { return f(a[0], a[1]) }, replayField[T, V])
 }
 
 // replay preserves routes O: |y-o| <= k eps scale, T: |y-t| <= bound+tp,
 // and P: no reverse step exceeding twice the larger adjacent bound. NaN fails
-// every bound; zero scale requires equality. All failures are reported together.
-func replay[T Float, V any](t replayReporter, key string, f func([]T) (V, error), field func(V, string) float64) replayReport {
-	t.Helper()
+// every bound; zero scale requires equality. Failures are reported together.
+func replay[T Float, V any](t testing.TB, key string, f func([]T) (V, error), field func(V, string) float64) replayReport {
 	var report replayReport
 	failures := make([]string, 0)
 	require := func(ok bool, message string) {
@@ -113,12 +103,7 @@ func replay[T Float, V any](t replayReporter, key string, f func([]T) (V, error)
 			continue
 		}
 		report.Rows++
-		args := make([]T, 0, 2)
-		for _, s := range r[1:3] {
-			if s != "-" {
-				args = append(args, fromF64[T](number(t, s)))
-			}
-		}
+		args := arguments[T](t, r)
 		got, err := f(args)
 		at := fmt.Sprintf("%s %s%v", fileOf[T](), r[0], args)
 		if r[3] != "-" {
@@ -162,4 +147,14 @@ func monotonic(r []string, y, bound float64, last map[string][2]float64) bool {
 		step = prev[0] - y
 	}
 	return !exists || -step <= 2*math.Max(bound, prev[1])
+}
+
+func arguments[T Float](t testing.TB, r []string) []T {
+	args := make([]T, 0, 2)
+	for _, s := range r[1:3] {
+		if s != "-" {
+			args = append(args, fromF64[T](number(t, s)))
+		}
+	}
+	return args
 }
