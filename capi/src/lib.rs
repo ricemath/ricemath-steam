@@ -602,15 +602,15 @@ mod tests {
                     detailed_error($r1, 3.0, 700.0, 514, "t", "273.15 K <= t <= 623.15 K");
                     detailed_error($pt, 50.0, 700.0, 258, "p", "region 3 needs the density");
                     let mut d = dirty_detail();
-                    // SAFETY: null output is allowed; detail is valid and aligned.
                     assert_eq!(
+                        // SAFETY: null output is allowed; detail is valid and aligned.
                         unsafe { $r1(-1.0, 300.0, core::ptr::null_mut(), &raw mut d) },
                         772
                     );
                     detail_is(&d, 772, "out", "the pointer is null");
                     d = dirty_detail();
-                    // SAFETY: null output is allowed; detail is valid and aligned.
                     assert_eq!(
+                        // SAFETY: null output is allowed; detail is valid and aligned.
                         unsafe { $sl(300.0, core::ptr::null_mut(), &raw mut d) },
                         516
                     );
@@ -696,8 +696,8 @@ mod tests {
                     fails2($r5, 60.0, 1500.0, 2 + 256);
                     fails2($pt, 50.0, 700.0, 2 + 256);
                     let mut o = marker();
-                    // SAFETY: `o` is a valid output.
                     assert_eq!(
+                        // SAFETY: `o` is valid; null detail is allowed.
                         unsafe { $sl(650.0, &raw mut o, core::ptr::null_mut()) },
                         2 + 256
                     );
@@ -706,8 +706,8 @@ mod tests {
 
                 #[test]
                 fn null_out() {
-                    // SAFETY: a null output is allowed.
                     let c2 =
+                        // SAFETY: null output and detail are allowed.
                         unsafe { $r1(3.0, 300.0, core::ptr::null_mut(), core::ptr::null_mut()) };
                     // SAFETY: a null output is allowed.
                     let c1 = unsafe { $sl(300.0, core::ptr::null_mut(), core::ptr::null_mut()) };
