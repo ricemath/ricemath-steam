@@ -37,7 +37,7 @@
 //!
 //! The fixture rows of `region_of` keep a distance of 1e-4 (relative) from each boundary.
 
-use crate::error::{Error, check};
+use crate::error::{Error, check, value};
 use crate::float::Float;
 use crate::state::State;
 
@@ -394,4 +394,51 @@ fn inverse_state<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, E
     } else {
         crate::region2::eval(p, lo)
     }
+}
+
+/// Isobaric expansion (1/K), isothermal compressibility (1/MPa), and the
+/// Joule–Thomson coefficient (K/MPa), in that order, for regions 1 and 2.
+///
+/// # Usage
+///
+/// Supply pressure `p` in `MPa` and temperature `t` in K. The phase is selected
+/// as in [`state_pt`]. Both float types compute in `f64` and round at the end.
+/// The Gibbs derivatives give `alpha = (1 - tau g_pitau / g_pi) / t`,
+/// `kappa = -(pi g_pipi / g_pi) / p`, and `mu = 1000 v (t alpha - 1) / cp`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite or nonpositive inputs, checked `p` first;
+/// [`Error::OutOfRange`] for inputs outside [`state_pt`]'s bounds, for region 3
+/// (name `"p"`), or for region 5 (name `"t"`). [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// let [alpha, kappa, mu] =
+///     ricemath_steam::select::thermal_coefficients_pt(0.1_f64, 300.0).unwrap();
+/// assert!(alpha > 0.0 && kappa > 0.0 && mu.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`state_pt`] returns the state; [`region_of`] identifies the IF97 region.
+pub fn thermal_coefficients_pt<T: Float>(p: T, t: T) -> Result<[T; 3], Error> {
+    let (p, t) = checked_pt(p, t)?;
+    let (pi, tau, g) = match region_at(p, t) {
+        Region::One => crate::region1::gibbs(p, t),
+        Region::Two => crate::region2::gibbs(p, t),
+        Region::Three => return Err(Error::OutOfRange {
+            name: "p", reason: "region 3 needs the density",
+        }),
+        Region::Five => return Err(Error::OutOfRange {
+            name: "t", reason: "thermal coefficients require region 1 or 2",
+        }),
+    };
+    let alpha = (1.0 - tau * g.5 / g.1) / t;
+    let kappa = -(pi * g.2 / g.1) / p;
+    let v = (crate::state::R * t) * (pi * g.1) / (p * 1000.0);
+    let cp = -(crate::state::R * ((tau * tau) * g.4));
+    let mu = 1000.0 * v * (t * alpha - 1.0) / cp;
+    Ok([value(alpha)?, value(kappa)?, value(mu)?])
 }

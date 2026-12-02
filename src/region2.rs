@@ -102,7 +102,7 @@
 use crate::error::{Error, check};
 use crate::float::Float;
 use crate::series::{Term, series, sums};
-use crate::state::{State, from_gibbs};
+use crate::state::{Gibbs, State, from_gibbs};
 
 /// Ideal-gas terms `(0, J, n)` in the documented summation order.
 const IDEAL: [Term; 9] = [
@@ -208,6 +208,12 @@ pub fn region2<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
 
 /// Evaluate the region 2 Gibbs form without input checks for region selection.
 pub(crate) fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>, Error> {
+    let (pi, tau, g) = gibbs(p, t);
+    from_gibbs(p, t, pi, tau, g)
+}
+
+/// Reduced variables and Gibbs derivatives without input checks.
+pub(crate) fn gibbs(p: f64, t: f64) -> (f64, f64, Gibbs) {
     let pi = p;
     let tau = 540.0 / t;
     let d = series(&RESIDUAL, pi, tau - 0.5);
@@ -220,5 +226,5 @@ pub(crate) fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>, Error> {
         i2 + d.fyy,
         d.fxy,
     );
-    from_gibbs(p, t, pi, tau, g)
+    (pi, tau, g)
 }
