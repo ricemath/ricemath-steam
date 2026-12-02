@@ -97,6 +97,12 @@ Route T checks printed IAPWS verification values: 97 checks for `f64` and 65 for
 The report's `worst` is |result − oracle| / (epsilon × scale), not relative error; fixture bounds use `k × epsilon × scale`, with the scale and `k` rules in the plan.
 These measurements cover fixture points, not all inputs; region 3 near the critical point is ill-conditioned. Fixtures and generator hashes are checked by the gate.
 
+## C library
+
+The C library `capi/` gives every function to C in f64 and f32, also without `std`, with the bits of the Rust result.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published. See
+[docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The following sources are recorded in [the specs](spec/), [provenance](PROVENANCE.md) and [NOTICE](NOTICE).
