@@ -53,7 +53,8 @@ def table(typ: type) -> list[str]:
     for _, _, cells in rows:
         for i, cell in enumerate(cells):
             cell[2] = 2 ** math.ceil(math.log2(max(16, 4 * worst[i])))
-    return ["\t".join([str(p), str(x), *[",".join(map(str, c)) for c in cells]])
+    return ["\t".join(["wet_properties_px", str(p), str(x),
+                      *[",".join(map(str, c)) for c in cells]])
             for p, x, cells in rows]
 
 
@@ -68,7 +69,7 @@ def main() -> None:
         header = [
             (f"# gen_wet_steam.py 1.0; {args.date}; Python {platform.python_version()}; "
              f"mpmath {mpmath.__version__}; numpy {np.__version__}; type {typ.__name__}"),
-            "# p MPa, x; cells v,u,h,s,quality_ph,quality_ps: argument,oracle,k,scale",
+            "# function, p MPa, x; cells v,u,h,s,quality_ph,quality_ps: argument,oracle,k,scale",
             "# O: 60 digits at rounded inputs; mirror: numpy f64 then round to type",
             "# bound k eps scale; k pow2 >= 16, >= 4 mirror error; quality scale >= 1",
             "# u,h scale >= R T; s >= R; endpoint inverse inputs moved inward by ULPs",
