@@ -450,8 +450,14 @@ pub fn thermal_coefficients_pt<T: Float>(p: T, t: T) -> Result<[T; 3], Error> {
 }
 
 fn wet_pressure<T: Float>(p: T) -> Result<f64, Error> {
-    check("p", p, crate::region4::pressure(273.15), crate::region4::pressure(623.15),
-        false, "saturation pressure at 273.15 K <= p <= saturation pressure at 623.15 K")
+    check(
+        "p",
+        p,
+        crate::region4::pressure(273.15),
+        crate::region4::pressure(623.15),
+        false,
+        "saturation pressure at 273.15 K <= p <= saturation pressure at 623.15 K",
+    )
 }
 
 fn wet_phases(p: f64) -> Result<(State<f64>, State<f64>), Error> {
@@ -462,7 +468,10 @@ fn wet_phases(p: f64) -> Result<(State<f64>, State<f64>), Error> {
 fn wet_argument<T: Float>(name: &'static str, y: T) -> Result<f64, Error> {
     let y = y.to_f64();
     if !y.is_finite() {
-        return Err(Error::InvalidInput { name, reason: "must be finite" });
+        return Err(Error::InvalidInput {
+            name,
+            reason: "must be finite",
+        });
     }
     Ok(y)
 }
@@ -472,9 +481,16 @@ fn wet_quality<T: Float>(p: T, y: T, entropy: bool) -> Result<T, Error> {
     let name = if entropy { "s" } else { "h" };
     let y = wet_argument(name, y)?;
     let (liquid, vapor) = wet_phases(p)?;
-    let (lo, hi) = if entropy { (liquid.s, vapor.s) } else { (liquid.h, vapor.h) };
+    let (lo, hi) = if entropy {
+        (liquid.s, vapor.s)
+    } else {
+        (liquid.h, vapor.h)
+    };
     if y < T::from_f64(lo).to_f64() || y > T::from_f64(hi).to_f64() {
-        return Err(Error::OutOfRange { name, reason: "between saturated liquid and vapor" });
+        return Err(Error::OutOfRange {
+            name,
+            reason: "between saturated liquid and vapor",
+        });
     }
     value(((y - lo) / (hi - lo)).clamp(0.0, 1.0))
 }
@@ -539,9 +555,17 @@ pub fn wet_properties_px<T: Float>(p: T, x: T) -> Result<[T; 4], Error> {
     let p = wet_pressure(p)?;
     let x = wet_argument("x", x)?;
     if !(0.0..=1.0).contains(&x) {
-        return Err(Error::OutOfRange { name: "x", reason: "0 <= x <= 1" });
+        return Err(Error::OutOfRange {
+            name: "x",
+            reason: "0 <= x <= 1",
+        });
     }
     let (a, b) = wet_phases(p)?;
     let mix = |lo, hi| value(if x >= 1.0 { hi } else { lo + x * (hi - lo) });
-    Ok([mix(a.v, b.v)?, mix(a.u, b.u)?, mix(a.h, b.h)?, mix(a.s, b.s)?])
+    Ok([
+        mix(a.v, b.v)?,
+        mix(a.u, b.u)?,
+        mix(a.h, b.h)?,
+        mix(a.s, b.s)?,
+    ])
 }
