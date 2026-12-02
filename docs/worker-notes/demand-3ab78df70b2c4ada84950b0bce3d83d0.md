@@ -8,3 +8,4 @@ Full gate continues successfully through Rust test suites, including region3, re
 Gate passed the standard and no_std Rust tests, committed validation-report comparison and documentation checks. It is now running target builds and the remaining C and Go checks.
 Gate passed the reported formatter step, then staticcheck failed because its default cache is on a read-only filesystem. Rerun the unchanged gate with XDG_CACHE_HOME and Go lint caches in writable /tmp directories.
 Gate rerun with writable cache paths has reached Go static analysis again; Rust, C, documentation, target builds and both Go formatter checks passed.
+Go static analysis reported zero issues; full Go race tests and benchmark command passed. The final Go cross builds are still running with writable caches.
