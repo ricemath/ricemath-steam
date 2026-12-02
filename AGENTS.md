@@ -99,3 +99,12 @@
 | `tools/lint/` | Lint standard v1 |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+Each fallible C function takes a caller-owned detail pointer last; null is allowed.
+`rm_steam_error_kind`, `rm_steam_error_kind_name` and `rm_steam_version` have no detail argument.
+Use compact `Fault` errors and `finish` to write one complete detail, including after caught panics.
+Order: check null `out`, call the core, write `out` on success, write detail, return the code.
+The code identifies the C argument position; `field` names the core argument even if absent from C inputs.
+There is no stored error state; each call in progress uses its own non-overlapping detail struct.
