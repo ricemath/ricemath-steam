@@ -6,6 +6,7 @@ import importlib
 import math
 import platform
 import sys
+from itertools import chain
 from pathlib import Path
 
 import numpy as np
@@ -47,7 +48,8 @@ def table(typ: type) -> list[str]:
                 scale = max(abs(o), 1 if i >= 4 else
                             0.461526 * float(t) if field in ("u", "h") else
                             0.461526 if field == "s" else 0)
-                worst[i] = max(worst[i], abs(float(typ(mirror)) - o) / (np.finfo(typ).eps * scale))
+                worst[i] = max(worst[i], abs(float(typ(mirror)) - o) /
+                               (float(np.finfo(typ).eps) * scale))
                 cells.append([argument, o, 0, scale])
             rows.append([p, x, cells])
     for _, _, cells in rows:
@@ -61,7 +63,7 @@ def encode(rows: list) -> list[str]:
     result = []
     for name, start, end in (("wet_properties_px", 0, 4), ("quality_ph", 4, 5),
                              ("quality_ps", 5, 6)):
-        cases = [",".join(map(str, [p, x, *[v for c in cells[start:end] for v in c]]))
+        cases = [",".join(map(str, [p, x, *chain.from_iterable(cells[start:end])]))
                  for p, x, cells in rows]
         argument = {"wet_properties_px": "x", "quality_ph": "h", "quality_ps": "s"}[name]
         for p in (math.nan, math.inf, -1, 0, 1e-4, 20):
@@ -76,8 +78,7 @@ def encode(rows: list) -> list[str]:
     return result
 
 
-def main() -> None:
-    """Write both input types with measured bounds and generator provenance."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
@@ -95,7 +96,3 @@ def main() -> None:
         ]
         (G.ROOT / "tests" / "data" / f"wet_steam{suffix}.tsv").write_text(
             "\n".join(header + rows) + "\n", encoding="utf-8")
-
-
-if __name__ == "__main__":
-    main()
