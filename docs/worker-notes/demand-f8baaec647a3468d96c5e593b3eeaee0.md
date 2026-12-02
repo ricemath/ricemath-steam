@@ -7,3 +7,4 @@ Read project rules; CodeGraph index is empty, so inspected requested source dire
 Failing test confirmed: fixture package missing. Added Go API and reader; next run formatting, race tests, and strict lint.
 Focused Go race tests pass (1.042 s package elapsed, including race shutdown). Added all five gate steps and quality rule; checking strict lint next.
 Initial gate found lint baseline rejects Go suppressions. Removed suppression via cleaned input path; fixing errorlint complaints in tests.
+Strict golangci-lint now passes with zero issues. Full gate rerun measures Go duration and uses writable tool caches.
