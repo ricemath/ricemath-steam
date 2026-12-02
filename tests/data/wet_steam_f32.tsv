@@ -1,5 +1,5 @@
 # gen_wet_steam.py 1.0; 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; type float32
-# One row per function; semicolon cases: p MPa,x, then argument,oracle,k,scale per field
+# Function rows; semicolon cases: p MPa,x, then argument,oracle,k,scale per field
 # Error cases: p,argument,ErrorKind:name; pressure checked first
 # O: 60 digits at rounded inputs; mirror: numpy f64 then round to type
 # bound k eps scale; k pow2 >= 16, >= 4 mirror error; quality scale >= 1
