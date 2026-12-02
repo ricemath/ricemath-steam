@@ -8,18 +8,16 @@ extern "C" {
 /* Status: 0 success; else kind + 256 * (position + 1), position zero-based;
  * kind alone for an unnamed argument.
  * Kinds: 1 invalid_input, 2 out_of_range, 3 no_value, 4 null_pointer, 5 panic, 6 unknown_error.
- * rm_steam_error_kind extracts the kind;
- * rm_steam_error_kind_name returns its static name (0: ok; unrecognized: unknown).
+ * rm_steam_error_kind extracts it; rm_steam_error_kind_name returns its static name.
  * Units: pressure MPa, temperature K, density kg/m^3, specific volume m^3/kg,
  * energies kJ/kg, entropy and heat capacities kJ/(kg K), speed of sound m/s;
  * viscosity Pa s, thermal conductivity W/(m K), surface tension N/m.
  * The _f32 calls calculate in f64 and round each result once to f32.
  * Region codes: 1 liquid, 2 steam, 3 dense fluid, 5 high-temperature steam.
- * Outputs are written only on code 0. Null out gives a null_pointer error.
- * Null detail is allowed; else it receives complete details on every call.
+ * Outputs are written only on code 0. Null out gives a null_pointer error; null detail is allowed.
+ * Non-null detail receives complete details on every call.
  * Non-null pointers must be aligned, valid for one write, and non-overlapping.
- * No stored state: calls may run on any thread at the same time, with separate outputs/details.
- * Returned strings are static; never free them.
+ * Stateless: concurrent calls use separate outputs/details. Strings are static; never free them.
  */
 #define RM_STEAM_OK 0
 #define RM_STEAM_INVALID_INPUT 1
