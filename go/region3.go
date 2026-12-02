@@ -14,12 +14,10 @@ var region3Table = []term{
 	{10, 0, 0.80964802996215e-4}, {10, 1, -0.16557679795037e-3}, {11, 26, -0.44923899061815e-4},
 }
 
-// Region3 returns the IF97 state at density rho in kg/m³ and t in K from the
-// Helmholtz function phi=n1 ln(delta)+sum n delta^I tau^J, delta=rho/322 and
-// tau=647.096/t; State documents output units, p is in MPa. Range: rho>0 and
-// 623.15..863.15 K with bounds rounded to T; region boundaries are unchecked.
-// InvalidInputError names rho then t for nonfinite or nonpositive input;
-// OutOfRangeError names t outside the range; NoValueError denotes a nonfinite field.
+// Region3 returns the IF97 state at rho in kg/m³ and t in K (p in MPa) from
+// phi=n1 ln(delta)+sum n delta^I tau^J, delta=rho/322, tau=647.096/t. Range:
+// rho>0, 623.15..863.15 K. InvalidInputError names rho then t (nonfinite or
+// nonpositive); OutOfRangeError names t; NoValueError denotes a nonfinite field.
 func Region3[T Float](rho T, t T) (State[T], error) {
 	d, err := check("rho", rho, 0, math.Inf(1), false, "rho > 0 kg/m^3")
 	if err != nil {
@@ -61,13 +59,11 @@ func region3Eval[T Float](rho, t float64) (State[T], error) {
 	return State[T]{out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[7], out[8], out[9]}, nil
 }
 
-// Region3Pt returns the supercritical Region 3 state at p in MPa and t in K.
-// Density is bracketed from 322 kg/m³ by factors of 1.25 (at most 40 steps),
-// then bisected in float64 (at most 200 steps); the lower end is evaluated and
-// rounded to T, and p is the pressure of the equation. Range: 0<p<=100 MPa,
-// 647.096..863.15 K, p>=B23(t). InvalidInputError names p then t for nonfinite
-// or nonpositive input; OutOfRangeError names p above 100 or below B23, or t
-// outside the range; NoValueError denotes a failed bracket, bisection or field.
+// Region3Pt returns the Region 3 state at p in MPa and t in K. Density is
+// bracketed from 322 kg/m³ by factors of 1.25 (40 steps), then bisected (200
+// steps). Range: 0<p<=100 MPa, 647.096..863.15 K, p>=B23(t). InvalidInputError
+// names p then t; OutOfRangeError names p (above 100 or below B23) or t;
+// NoValueError denotes a failed bracket, bisection or field.
 func Region3Pt[T Float](p T, t T) (State[T], error) {
 	pr, err := check("p", p, 0, 100, false, "0 < p <= 100 MPa")
 	if err != nil {
@@ -155,23 +151,18 @@ func saturatedRoot[T Float](t T, start, step float64, hit func(float64) bool) (S
 	return State[T]{}, &NoValueError{Reason: errNoRoot}
 }
 
-// SaturatedLiquidRegion3 returns the saturated liquid at t in K from the
-// Region 3 density root of p(rho)=ps, ps the saturation pressure in float64.
-// The root is the first sign change of p-ps scanning down from rho=765 in steps
-// of 2 to 322 kg/m³, then bisected; the lower end is rounded to T.
-// Range: 623.15..647.0 K. InvalidInputError names t for nonfinite or nonpositive
-// input; OutOfRangeError names t outside the range; NoValueError denotes no root
-// or a nonfinite field.
+// SaturatedLiquidRegion3 returns the saturated liquid at t in K: the density
+// root of p(rho)=ps, first sign change scanning down from 765 in steps of 2 to
+// 322 kg/m³, then bisected. Range: 623.15..647.0 K. InvalidInputError names t;
+// OutOfRangeError names t; NoValueError denotes no root or a nonfinite field.
 func SaturatedLiquidRegion3[T Float](t T) (State[T], error) {
 	return saturatedRoot[T](t, 765, -2, func(d float64) bool { return d < 0 })
 }
 
-// SaturatedVaporRegion3 returns the saturated vapor at t in K from the
-// Region 3 density root of p(rho)=ps, ps the saturation pressure in float64.
-// The root is the first sign change of p-ps scanning up from rho=40 in steps of
-// 1 kg/m³, then bisected; the lower end is rounded to T. Range: 623.15..647.0 K.
-// InvalidInputError names t for nonfinite or nonpositive input; OutOfRangeError
-// names t outside the range; NoValueError denotes no root or a nonfinite field.
+// SaturatedVaporRegion3 returns the saturated vapor at t in K: the density
+// root of p(rho)=ps, first sign change scanning up from 40 in steps of 1 to
+// 322 kg/m³, then bisected. Range: 623.15..647.0 K. InvalidInputError names t;
+// OutOfRangeError names t; NoValueError denotes no root or a nonfinite field.
 func SaturatedVaporRegion3[T Float](t T) (State[T], error) {
 	return saturatedRoot[T](t, 40, 1, func(d float64) bool { return d >= 0 })
 }
