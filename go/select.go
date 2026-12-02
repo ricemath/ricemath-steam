@@ -207,7 +207,8 @@ func selectValues[T Float, A interface{ [3]T | [4]T }](raw []float64) (A, error)
 }
 
 func wetPhases(p float64) (State[float64], State[float64], error) {
-	var t float64
+	// Callers already checked saturation bounds; retain bisection below the public inverse's minimum.
+	t := satTemp64(p)
 	if p < 0.000611213 {
 		lo, hi := 273., 274.
 		for range 50 {
@@ -219,12 +220,6 @@ func wetPhases(p float64) (State[float64], State[float64], error) {
 			}
 		}
 		t = lo + float64((hi-lo)*0.5)
-	} else {
-		var err error
-		t, err = SaturationTemperature(p)
-		if err != nil {
-			return State[float64]{}, State[float64]{}, err
-		}
 	}
 	a, err := region1Eval[float64](p, t)
 	if err != nil {
