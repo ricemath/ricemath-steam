@@ -11,6 +11,12 @@ import (
 func TestRegion5Replay(t *testing.T) {
 	t.Run("replay_f64", region5Replay[float64])
 	t.Run("replay_f32", region5Replay[float32])
+	t.Run("coefficients_oracle_f64", region5CoefficientsReplay[float64])
+	t.Run("coefficients_oracle_f32", region5CoefficientsReplay[float32])
+	t.Run("inverse_oracle_f64", region5InverseReplay[float64])
+	t.Run("inverse_oracle_f32", region5InverseReplay[float32])
+	t.Run("release_round_trips_f64", region5RoundTrips[float64])
+	t.Run("release_round_trips_f32", region5RoundTrips[float32])
 }
 
 func region5Replay[T Float](t *testing.T) {
@@ -74,11 +80,6 @@ func TestRegion5F32RangeBounds(t *testing.T) {
 			expect(t, err == nil, p, temp, err)
 		}
 	}
-}
-
-func TestRegion5ThermalCoefficientsOracle(t *testing.T) {
-	t.Run("oracle_f64", region5CoefficientsReplay[float64])
-	t.Run("oracle_f32", region5CoefficientsReplay[float32])
 }
 
 func region5CoefficientsReplay[T Float](t *testing.T) {
@@ -159,11 +160,6 @@ func region5Solve[T Float](name string, p, x T) (State[T], error) {
 	return Region5Ps(p, x)
 }
 
-func TestRegion5PhPsOracle(t *testing.T) {
-	t.Run("oracle_f64", region5InverseReplay[float64])
-	t.Run("oracle_f32", region5InverseReplay[float32])
-}
-
 func region5InverseReplay[T Float](t *testing.T) {
 	t.Helper()
 	var rep replayReport
@@ -196,11 +192,6 @@ func region5InverseReplay[T Float](t *testing.T) {
 	}
 	t.Logf("region5_inverse (%s) replay: %+v, monotone steps: %d", fileOf[T](), rep, steps)
 	expect(t, rep.Rows == 172 && rep.Errors == 22 && steps == 40, rep, steps)
-}
-
-func TestRegion5PhPsReleaseRoundTrips(t *testing.T) {
-	t.Run("f64", region5RoundTrips[float64])
-	t.Run("f32", region5RoundTrips[float32])
 }
 
 func region5RoundTrips[T Float](t *testing.T) {
