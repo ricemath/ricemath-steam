@@ -10,14 +10,7 @@ import (
 	"github.com/ricemath/ricemath-steam-rust/go/internal/fixture"
 )
 
-type (
-	replayReporter = testing.TB
-	replayReporter interface {
-		Helper()
-		Errorf(string, ...any)
-		Fatalf(string, ...any)
-	}
-)
+type replayReporter = testing.TB
 
 type replayReport struct {
 	Rows, Errors, TRows int
@@ -141,10 +134,8 @@ func replay[T Float, V any](t replayReporter, key string, f func([]T) (V, error)
 		scale := number(t, r[5])
 		bound := number(t, r[6]) * epsilon[T]() * scale
 		diff := math.Abs(y - o)
-		if scale != 0 {
+		if diff != 0 {
 			report.Worst = math.Max(report.Worst, diff/(epsilon[T]()*scale))
-		} else if diff != 0 {
-			report.Worst = math.Inf(1)
 		}
 		require(diff <= bound, fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
 		if r[7] != "-" && r[8] != "-" {
