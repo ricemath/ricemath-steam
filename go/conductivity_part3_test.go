@@ -122,7 +122,7 @@ func TestRegion2EnthalpyRisesWithTemperature(t *testing.T) {
 }
 
 func TestIntegerPowers(t *testing.T) {
-	for _, tc := range [][3]float64{{2, 10, 1024}, {2, -3, 0.125}, {7.5, 0, 1}, {-3, 3, -27}} {
+	for _, tc := range [][3]float64{{2, 10, 1024}, {2, -3, 0.125}, {7.5, 0, 1}, {-3, 3, -27}, {2, -2147483648, 0}} {
 		expect(t, math.Float64bits(powi(tc[0], int(tc[1]))) == math.Float64bits(tc[2]), tc)
 	}
 }

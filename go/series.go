@@ -10,9 +10,9 @@ type (
 )
 
 func powi(x float64, n int) float64 {
-	base, e, acc := x, n, 1.
-	if e < 0 {
-		e = -e
+	base, e, acc := x, uint(n), 1.
+	if n < 0 {
+		e = uint(-(n + 1)) + 1
 	}
 	for e > 0 {
 		if e&1 == 1 {
