@@ -5,15 +5,19 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"testing"
 
 	"github.com/ricemath/ricemath-steam-rust/go/internal/fixture"
 )
 
-type replayReporter interface {
-	Helper()
-	Errorf(string, ...any)
-	Fatalf(string, ...any)
-}
+type (
+	replayReporter = testing.TB
+	replayReporter interface {
+		Helper()
+		Errorf(string, ...any)
+		Fatalf(string, ...any)
+	}
+)
 type replayReport struct {
 	Rows, Errors, TRows int
 	Worst               float64
@@ -100,6 +104,11 @@ func replay[T Float, V any](t replayReporter, key string, f func([]T) (V, error)
 	t.Helper()
 	var report replayReport
 	failures := make([]string, 0)
+	require := func(ok bool, message string) {
+		if !ok {
+			failures = append(failures, message)
+		}
+	}
 	last := make(map[string][2]float64)
 	for _, r := range rows[T](t) {
 		name, ok := strings.CutPrefix(r[0], key+".")
@@ -120,9 +129,7 @@ func replay[T Float, V any](t replayReporter, key string, f func([]T) (V, error)
 		at := fmt.Sprintf("%s %s%v", fileOf[T](), r[0], args)
 		if r[3] != "-" {
 			report.Errors++
-			if !errorMatches(r[3], err) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, r[3], err))
-			}
+			require(errorMatches(r[3], err), fmt.Sprintf("%s: expected %s, got %v", at, r[3], err))
 			continue
 		}
 		if err != nil {
@@ -138,22 +145,14 @@ func replay[T Float, V any](t replayReporter, key string, f func([]T) (V, error)
 		} else if diff != 0 {
 			report.Worst = math.Inf(1)
 		}
-		if !(diff <= bound) {
-			failures = append(failures, fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
-		}
+		require(diff <= bound, fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
 		if r[7] != "-" && r[8] != "-" {
 			report.TRows++
-			if !(math.Abs(y-number(t, r[7])) <= bound+number(t, r[8])) {
-				failures = append(failures, at+": route T")
-			}
+			require(math.Abs(y-number(t, r[7])) <= bound+number(t, r[8]), at+": route T")
 		}
-		if !monotonic(r, y, bound, last) {
-			failures = append(failures, at+": route P")
-		}
+		require(monotonic(r, y, bound, last), at+": route P")
 	}
-	if report.Rows == 0 {
-		failures = append(failures, "no rows of "+key)
-	}
+	require(report.Rows > 0, "no rows of "+key)
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s %s\n%s", fileOf[T](), key, strings.Join(failures, "\n"))
 	}
