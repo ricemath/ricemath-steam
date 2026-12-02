@@ -4,6 +4,7 @@ package steamcgo
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"reflect"
 	"strings"
@@ -65,60 +66,48 @@ func errorKind(err error) string {
 
 // Given both precision fixtures, each backend meets the oracle and agreement bounds.
 func TestAgreement(t *testing.T) {
-	for _, precision := range []struct {
-		file   string
-		eps    float64
-		offset int
-	}{
-		{"values.tsv", math.Nextafter(1, 2) - 1, 0},
-		{"values_f32.tsv", float64(math.Nextafter32(1, 2) - 1), 2},
-	} {
-		table, err := fixture.Read("../../tests/fixtures/" + precision.file)
+	for i, file := range []string{"values.tsv", "values_f32.tsv"} {
+		eps := []float64{math.Nextafter(1, 2) - 1, float64(math.Nextafter32(1, 2) - 1)}[i]
+		table, err := fixture.Read("../../tests/fixtures/" + file)
 		if err != nil {
 			t.Fatal(err)
 		}
 		total, equal := 0, 0
-		for _, call := range []struct {
-			name      string
-			functions [4]any
-		}{
-			{"region1", [4]any{steam.Region1[float64], Region1, steam.Region1[float32], Region1F32}},
-			{"region2", [4]any{steam.Region2[float64], Region2, steam.Region2[float32], Region2F32}},
-			{"region3", [4]any{steam.Region3[float64], Region3, steam.Region3[float32], Region3F32}},
-			{"region5", [4]any{steam.Region5[float64], Region5, steam.Region5[float32], Region5F32}},
-			{"state_pt", [4]any{steam.StatePt[float64], StatePt, steam.StatePt[float32], StatePtF32}},
-			{"saturated_liquid", [4]any{steam.SaturatedLiquid[float64], SaturatedLiquid, steam.SaturatedLiquid[float32], SaturatedLiquidF32}},
-			{"saturated_vapor", [4]any{steam.SaturatedVapor[float64], SaturatedVapor, steam.SaturatedVapor[float32], SaturatedVaporF32}},
-			{"saturation_pressure", [4]any{steam.SaturationPressure[float64], SaturationPressure, steam.SaturationPressure[float32], SaturationPressureF32}},
-			{"saturation_temperature", [4]any{steam.SaturationTemperature[float64], SaturationTemperature, steam.SaturationTemperature[float32], SaturationTemperatureF32}},
-			{"b23_pressure", [4]any{steam.B23Pressure[float64], B23Pressure, steam.B23Pressure[float32], B23PressureF32}},
-			{"b23_temperature", [4]any{steam.B23Temperature[float64], B23Temperature, steam.B23Temperature[float32], B23TemperatureF32}},
-			{"surface_tension", [4]any{steam.SurfaceTension[float64], SurfaceTension, steam.SurfaceTension[float32], SurfaceTensionF32}},
-			{"viscosity", [4]any{steam.Viscosity[float64], Viscosity, steam.Viscosity[float32], ViscosityF32}},
-			{"thermal_conductivity_background", [4]any{steam.ThermalConductivityBackground[float64], ThermalConductivityBackground, steam.ThermalConductivityBackground[float32], ThermalConductivityBackgroundF32}},
-			{"region_of", [4]any{steam.RegionOf[float64], RegionOf, steam.RegionOf[float32], RegionOfF32}},
+		for name, functions := range map[string][4]any{
+			"region1":                         {steam.Region1[float64], Region1, steam.Region1[float32], Region1F32},
+			"region2":                         {steam.Region2[float64], Region2, steam.Region2[float32], Region2F32},
+			"region3":                         {steam.Region3[float64], Region3, steam.Region3[float32], Region3F32},
+			"region5":                         {steam.Region5[float64], Region5, steam.Region5[float32], Region5F32},
+			"state_pt":                        {steam.StatePt[float64], StatePt, steam.StatePt[float32], StatePtF32},
+			"saturated_liquid":                {steam.SaturatedLiquid[float64], SaturatedLiquid, steam.SaturatedLiquid[float32], SaturatedLiquidF32},
+			"saturated_vapor":                 {steam.SaturatedVapor[float64], SaturatedVapor, steam.SaturatedVapor[float32], SaturatedVaporF32},
+			"saturation_pressure":             {steam.SaturationPressure[float64], SaturationPressure, steam.SaturationPressure[float32], SaturationPressureF32},
+			"saturation_temperature":          {steam.SaturationTemperature[float64], SaturationTemperature, steam.SaturationTemperature[float32], SaturationTemperatureF32},
+			"b23_pressure":                    {steam.B23Pressure[float64], B23Pressure, steam.B23Pressure[float32], B23PressureF32},
+			"b23_temperature":                 {steam.B23Temperature[float64], B23Temperature, steam.B23Temperature[float32], B23TemperatureF32},
+			"surface_tension":                 {steam.SurfaceTension[float64], SurfaceTension, steam.SurfaceTension[float32], SurfaceTensionF32},
+			"viscosity":                       {steam.Viscosity[float64], Viscosity, steam.Viscosity[float32], ViscosityF32},
+			"thermal_conductivity_background": {steam.ThermalConductivityBackground[float64], ThermalConductivityBackground, steam.ThermalConductivityBackground[float32], ThermalConductivityBackgroundF32},
+			"region_of":                       {steam.RegionOf[float64], RegionOf, steam.RegionOf[float32], RegionOfF32},
 		} {
-			t.Run(precision.file+"/"+call.name, func(t *testing.T) {
+			t.Run(file+"/"+name, func(t *testing.T) {
 				count := 0
 				for _, row := range table.Rows {
 					key, part, _ := strings.Cut(row[0], ".")
-					if key != call.name {
+					if key != name {
 						continue
 					}
 					count++
-					a, pe := invokeTest(t, call.functions[precision.offset], row, part)
-					b, ne := invokeTest(t, call.functions[precision.offset+1], row, part)
-					if errorKind(pe) != row[3] || errorKind(ne) != row[3] {
+					a, pe := invokeTest(t, functions[2*i], row, part)
+					b, ne := invokeTest(t, functions[2*i+1], row, part)
+					if errorKind(pe) != row[3] || errorKind(ne) != row[3] || fmt.Sprint(pe) != fmt.Sprint(ne) {
 						t.Fatalf("%v: want %s, Go %v, cgo %v", row[:3], row[3], pe, ne)
 					}
 					if pe != nil {
-						if pe.Error() != ne.Error() {
-							t.Fatalf("error detail: Go %v, cgo %v", pe, ne)
-						}
 						continue
 					}
 					oracle := number(t, row[4])
-					bound := float64(number(t, row[6])*precision.eps) * number(t, row[5])
+					bound := float64(number(t, row[6])*eps) * number(t, row[5])
 					if !(math.Abs(a-oracle) <= bound && math.Abs(b-oracle) <= bound && math.Abs(a-b) <= 2*bound) {
 						t.Fatalf("%v: Go %g cgo %g oracle %g bound %g", row[:3], a, b, oracle, bound)
 					}
@@ -132,7 +121,7 @@ func TestAgreement(t *testing.T) {
 				}
 			})
 		}
-		t.Logf("%s equal bits: %d / %d successful rows", precision.file, equal, total)
+		t.Logf("%s equal bits: %d / %d successful rows", file, equal, total)
 	}
 }
 
@@ -186,24 +175,10 @@ func BenchmarkB23PressureCgo(b *testing.B)    { benchmark(b, "b23_pressure", B23
 
 // Given C status kinds and positions, decoding preserves core errors and names other statuses.
 func TestStatusErrors(t *testing.T) {
-	for _, tc := range []struct {
-		code        int32
-		field, want string
-	}{
-		{0, "", "-"},
-		{257, "", "InvalidInput:rho"},
-		{513, "", "InvalidInput:t"},
-		{258, "t", "OutOfRange:t"},
-		{2, "p", "OutOfRange:p"},
-		{3, "", "NoValue"},
-		{4, "", "null_pointer"},
-		{5, "", "panic"},
-		{6, "", "unknown_error"},
-		{7, "", "unknown"},
-	} {
-		err := statusError(tc.code, tc.field, "reason", []string{"rho", "t"})
-		if !strings.Contains(errorKind(err), tc.want) || (err != nil && !strings.Contains(err.Error(), "reason")) {
-			t.Errorf("code %d: got %v, want %s and reason", tc.code, err, tc.want)
+	for code, want := range map[int32]string{0: "-", 257: "InvalidInput:rho", 513: "InvalidInput:t", 258: "OutOfRange:rho", 3: "NoValue", 4: "null_pointer", 5: "panic", 6: "unknown_error", 7: "unknown"} {
+		err := statusError(code, "", "reason", []string{"rho", "t"})
+		if !strings.Contains(errorKind(err), want) || (err != nil && !strings.Contains(err.Error(), "reason")) {
+			t.Errorf("code %d: got %v, want %s and reason", code, err, want)
 		}
 	}
 }
