@@ -160,20 +160,33 @@ func region2OrOne[T Float](p, t float64, one bool) (State[T], error) {
 }
 
 func inverseBracket(p, x float64, name string) (float64, float64, bool, error) {
- liquidEnd, vaporStart, err := inverseLimits(p)
- if err != nil { return 0, 0, false, err }
- if liquidEnd >= 273.15 {
-  endpoint, e := inverseProperty(p, liquidEnd, true, name)
-  if e != nil { return 0, 0, false, e }
-  if x <= endpoint { return 273.15, liquidEnd, true, nil }
- }
- endpoint, err := inverseProperty(p, vaporStart, false, name)
- if err != nil { return 0, 0, false, err }
- if x >= endpoint { return vaporStart, 1073.15, false, nil }
- reason := "two-phase"
- if p > satPressure64(623.15) { reason = "region 3" }
- return 0, 0, false, &OutOfRangeError{Name: name, Reason: reason}
+	liquidEnd, vaporStart, err := inverseLimits(p)
+	if err != nil {
+		return 0, 0, false, err
+	}
+	if liquidEnd >= 273.15 {
+		endpoint, e := inverseProperty(p, liquidEnd, true, name)
+		if e != nil {
+			return 0, 0, false, e
+		}
+		if x <= endpoint {
+			return 273.15, liquidEnd, true, nil
+		}
+	}
+	endpoint, err := inverseProperty(p, vaporStart, false, name)
+	if err != nil {
+		return 0, 0, false, err
+	}
+	if x >= endpoint {
+		return vaporStart, 1073.15, false, nil
+	}
+	reason := "two-phase"
+	if p > satPressure64(623.15) {
+		reason = "region 3"
+	}
+	return 0, 0, false, &OutOfRangeError{Name: name, Reason: reason}
 }
+
 func inverseState[T Float](p, y T, name string) (State[T], error) {
 	pressure, err := check("p", p, 0, 100, false, "p <= 100 MPa")
 	if err != nil {
@@ -184,7 +197,9 @@ func inverseState[T Float](p, y T, name string) (State[T], error) {
 		return State[T]{}, err
 	}
 	lo, hi, one, err := inverseBracket(pressure, x, name)
-	if err != nil { return State[T]{}, err }
+	if err != nil {
+		return State[T]{}, err
+	}
 	low, err := inverseProperty(pressure, lo, one, name)
 	if err != nil {
 		return State[T]{}, err

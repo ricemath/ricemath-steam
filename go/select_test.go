@@ -3,7 +3,7 @@ package steam
 import (
 	"math"
 	"os"
- "path/filepath"
+	"path/filepath"
 	"strings"
 	"testing"
 )
