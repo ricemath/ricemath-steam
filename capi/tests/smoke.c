@@ -89,10 +89,8 @@ int main(void)
         CHECK(rm_steam_viscosity(1000, 300, NULL, &d) == 772);
         CHECK(strcmp(d.field, "out") == 0);
         CHECK(rm_steam_viscosity(1000, 300, &x, &d) == 0);
-        {
-            static const rm_steam_error_detail zero;
-            CHECK(memcmp(&d, &zero, sizeof d) == 0);
-        }
+        CHECK(d.code == 0 && d.set == 0 && d.expected == 0 && d.found == 0 && d.index == 0);
+        CHECK(d.expected_value == 0.0 && d.found_value == 0.0 && d.field[0] == '\0' && d.reason[0] == '\0');
     }
     CHECK(rm_steam_error_kind(257) == 1);
     CHECK(strcmp(rm_steam_error_kind_name(257), "invalid_input") == 0);
