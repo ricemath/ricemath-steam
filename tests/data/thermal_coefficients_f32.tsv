@@ -1,8 +1,7 @@
 # generator: tools/oracle/gen_thermal_coefficients.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5
-# float32; rounded inputs; p MPa, t K; alpha 1/K, kappa 1/MPa, mu K/MPa
+# float32; rounded inputs; function p(MPa) t(K) error (oracle scale k) for alpha(1/K), kappa(1/MPa), mu(K/MPa); tab separated
 # O: 60-digit analytic; S: 100-digit diff(v,h), relative agreement <= 1e-30
 # |y-o| <= k eps scale; scale=|o|; k=pow2 >= max(16,4*worst numpy mirror error)
-# function p t error (oracle scale k) for alpha, kappa, mu; tab separated
 thermal_coefficients_pt	0.10000000149011612	273.1499938964844	-	-6.769388531117858e-05	6.769388531117858e-05	16	0.0005088081823274701	0.0005088081823274701	16	-0.2414184339767793	0.2414184339767793	16
 thermal_coefficients_pt	0.10000000149011612	277.0	-	-1.8143530688262933e-06	1.8143530688262933e-06	16	0.0004952887598417039	0.0004952887598417039	16	-0.23778180378184838	0.23778180378184838	16
 thermal_coefficients_pt	0.10000000149011612	300.0	-	0.00027437381560277847	0.00027437381560277847	16	0.00044954567853804843	0.00044954567853804843	16	-0.22024292434187603	0.22024292434187603	16
