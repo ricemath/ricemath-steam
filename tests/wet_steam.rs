@@ -7,7 +7,7 @@ use ricemath_steam::{
 fn replay<T: Float>(text: &str) {
     let mut count = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')) {
-        let c: Vec<_> = line.split('\t').collect();
+        let c: Vec<_> = line.split('\t').skip(1).collect();
         let p = T::from_f64(c[0].parse().unwrap());
         let x = T::from_f64(c[1].parse().unwrap());
         for (i, cell) in c[2..].iter().enumerate() {
