@@ -1,6 +1,4 @@
 """Generate thermal coefficients with analytic, numerical, and numpy routes."""
-from __future__ import annotations
-
 import argparse
 import importlib
 import math
@@ -31,8 +29,8 @@ def coefficients(p: object, t: object, r: int, *, mirror: bool) -> tuple:
     """Evaluate analytic derivatives or their independent numpy arithmetic mirror."""
     if mirror:
         p, t = np.float64(p), np.float64(t)
-    pi, tau = (p / 16.53, 1386 / t) if mirror and r == 1 else (
-        (p / mpf("16.53"), 1386 / t) if r == 1 else (p, 540 / t))
+    pi = p / (np.float64("16.53") if mirror else mpf("16.53")) if r == 1 else p
+    tau = (1386 if r == 1 else 540) / t
     series = M.series if mirror else F.analytic
     if r == 1:
         x, y = (7.1, 1.222) if mirror else (mpf("7.1"), mpf("1.222"))
@@ -109,10 +107,10 @@ def main() -> None:
             (f"# generator: tools/oracle/gen_thermal_coefficients.py 1.0; date {args.date}; "
              f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
              f"numpy {np.__version__}"),
-            f"# {typ.__name__}; rounded inputs; p MPa, t K; alpha 1/K, kappa 1/MPa, mu K/MPa",
+            (f"# {typ.__name__}; rounded inputs; function p(MPa) t(K) error "
+             "(oracle scale k) for alpha(1/K), kappa(1/MPa), mu(K/MPa); tab separated"),
             "# O: 60-digit analytic; S: 100-digit diff(v,h), relative agreement <= 1e-30",
             "# |y-o| <= k eps scale; scale=|o|; k=pow2 >= max(16,4*worst numpy mirror error)",
-            "# function p t error (oracle scale k) for alpha, kappa, mu; tab separated",
         ]
         text = "\n".join(header + ["\t".join(map(str, row)) for row in table(typ)]) + "\n"
         (HERE.parent.parent / "tests" / "data" / f"thermal_coefficients{suffix}.tsv").write_text(
