@@ -156,6 +156,7 @@ Key prefix `STEAM-`.
 | REGION-SELECT-AND-PT-STATE | `select` | region 2, region 5, B23 rows |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 15 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 The seven rows without a dependency edit disjoint files (their own module, test and spec file) and run in
 parallel. Only the seed and the report row edit `src/lib.rs` and `tools/gate.sh`; only the seed and the
@@ -165,7 +166,7 @@ release row edit `Cargo.toml`, `README.md` and `CHANGELOG.md`.
 
 IAPWS-95; the IF97 backward equations and region 3 v(p,T); the conductivity critical enhancement; the
 metastable vapor; saturated states above 623.15 K; dielectric constant and refractive index; IAPWS-08
-seawater (THERMO-6 `ricemath-teos10`); C, WebAssembly, Go and Python bindings; calculator pages; units.
+seawater (THERMO-6 `ricemath-teos10`); WebAssembly, Go and Python bindings; calculator pages; units.
 
 ## Not measured or not done in the seed
 
