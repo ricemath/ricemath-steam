@@ -373,68 +373,28 @@ mod tests {
         text_is(&d.reason, reason);
     }
 
+    #[rustfmt::skip]
     #[test]
     fn detail_layout() {
         type D = RmSteamErrorDetail;
         assert_eq!(size_of::<D>(), 208);
-        assert_eq!(
-            [
-                offset_of!(D, code),
-                offset_of!(D, set),
-                offset_of!(D, expected),
-                offset_of!(D, found),
-                offset_of!(D, index),
-                offset_of!(D, expected_value),
-                offset_of!(D, found_value),
-                offset_of!(D, field),
-                offset_of!(D, reason),
-            ],
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
-        );
-        assert_eq!(
-            [
-                RM_STEAM_DETAIL_EXPECTED,
-                RM_STEAM_DETAIL_FOUND,
-                RM_STEAM_DETAIL_INDEX,
-                RM_STEAM_DETAIL_EXPECTED_VALUE,
-                RM_STEAM_DETAIL_FOUND_VALUE
-            ],
-            [1, 2, 4, 8, 16]
-        );
+        assert_eq!([
+            offset_of!(D, code), offset_of!(D, set), offset_of!(D, expected),
+            offset_of!(D, found), offset_of!(D, index), offset_of!(D, expected_value),
+            offset_of!(D, found_value), offset_of!(D, field), offset_of!(D, reason),
+        ], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_STEAM_DETAIL_EXPECTED, RM_STEAM_DETAIL_FOUND, RM_STEAM_DETAIL_INDEX,
+            RM_STEAM_DETAIL_EXPECTED_VALUE, RM_STEAM_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
     }
 
+    #[rustfmt::skip]
     #[test]
     fn fault_details() {
         let cases = [
-            (
-                Error::InvalidInput {
-                    name: "rho",
-                    reason: "r",
-                },
-                ["rho", "t", "out"],
-                257,
-                "rho",
-                "r",
-            ),
-            (
-                Error::OutOfRange {
-                    name: "q",
-                    reason: "x",
-                },
-                ["p", "t", "out"],
-                2,
-                "q",
-                "x",
-            ),
-            (
-                Error::NoValue {
-                    reason: "the result is not a finite value of the type",
-                },
-                ["p", "t", "out"],
-                3,
-                "",
-                "the result is not a finite value of the type",
-            ),
+            (Error::InvalidInput { name: "rho", reason: "r" }, ["rho", "t", "out"], 257, "rho", "r"),
+            (Error::OutOfRange { name: "q", reason: "x" }, ["p", "t", "out"], 2, "q", "x"),
+            (Error::NoValue { reason: "the result is not a finite value of the type" },
+                ["p", "t", "out"], 3, "", "the result is not a finite value of the type"),
         ];
         for (e, inputs, code, field, reason) in cases {
             detail_is(&fault_of(&e, &inputs).detail(), code, field, reason);
@@ -501,6 +461,8 @@ mod tests {
             mod $m {
                 use super::*;
                 type T = $T;
+                type Two = unsafe extern "C" fn(T, T, *mut RmSteamState<T>, *mut RmSteamErrorDetail) -> i32;
+                type One = unsafe extern "C" fn(T, *mut RmSteamState<T>, *mut RmSteamErrorDetail) -> i32;
                 const NAN: T = T::NAN;
 
                 fn marker() -> RmSteamState<T> {
@@ -519,12 +481,7 @@ mod tests {
                 }
 
                 fn two(
-                    f: unsafe extern "C" fn(
-                        T,
-                        T,
-                        *mut RmSteamState<T>,
-                        *mut RmSteamErrorDetail,
-                    ) -> i32,
+                    f: Two,
                     c: fn(T, T) -> Result<State<T>, Error>,
                     a: T,
                     b: T,
@@ -536,11 +493,7 @@ mod tests {
                 }
 
                 fn one(
-                    f: unsafe extern "C" fn(
-                        T,
-                        *mut RmSteamState<T>,
-                        *mut RmSteamErrorDetail,
-                    ) -> i32,
+                    f: One,
                     c: fn(T) -> Result<State<T>, Error>,
                     a: T,
                 ) {
@@ -551,12 +504,7 @@ mod tests {
                 }
 
                 fn fails2(
-                    f: unsafe extern "C" fn(
-                        T,
-                        T,
-                        *mut RmSteamState<T>,
-                        *mut RmSteamErrorDetail,
-                    ) -> i32,
+                    f: Two,
                     a: T,
                     b: T,
                     code: i32,
@@ -568,12 +516,7 @@ mod tests {
                 }
 
                 fn detailed_error(
-                    f: unsafe extern "C" fn(
-                        T,
-                        T,
-                        *mut RmSteamState<T>,
-                        *mut RmSteamErrorDetail,
-                    ) -> i32,
+                    f: Two,
                     a: T,
                     b: T,
                     code: i32,
