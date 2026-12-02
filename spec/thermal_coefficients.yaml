@@ -1,0 +1,26 @@
+name: thermal_coefficients
+module: select
+status: implemented
+row: STEAM-EXPANSION-COMPRESSIBILITY-JT
+functions: [thermal_coefficients_pt]
+signatures: |
+  pub fn thermal_coefficients_pt<T: Float>(p: T, t: T) -> Result<[T; 3], Error>
+summary: Isobaric expansion, isothermal compressibility and Joule-Thomson coefficient.
+fixture: ../data/thermal_coefficients.tsv thermal_coefficients_pt
+formula: Gibbs derivatives give alpha=(1-tau*g_pitau/g_pi)/t, kappa=-(pi*g_pipi/g_pi)/p, mu=1000*v*(t*alpha-1)/cp.
+range_note: state_pt input bounds; regions 1 and 2 only; region 3 rejects p and region 5 rejects t.
+citations:
+  - source: IAPWS R7-97(2012), equations recalled in region modules and oracle.
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: oracle_f64 and oracle_f32 replay independently generated analytic derivatives, checked by diff(v,h).
+    test: tests/thermal_coefficients.rs
+  - route: T
+    what: release_heat_capacity_identity checks cp-cv at all six region 1 and 2 release verification states.
+    test: tests/thermal_coefficients.rs
+  - route: P
+    what: physical_properties checks liquid expansion signs and dilute steam; replay checks positive compressibility.
+    test: tests/thermal_coefficients.rs
+types: [f32, f64]
