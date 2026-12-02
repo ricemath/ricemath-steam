@@ -7,6 +7,7 @@
 
 use core::ffi::c_char;
 
+use ricemath_steam::select::Region;
 use ricemath_steam::{Error, State};
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
@@ -32,6 +33,40 @@ pub const RM_STEAM_NULL_POINTER: i32 = 4;
 pub const RM_STEAM_PANIC: i32 = 5;
 /// Status kind: an error variant that this version does not know.
 pub const RM_STEAM_UNKNOWN_ERROR: i32 = 6;
+
+/// IF97 region 1: liquid water.
+pub const RM_STEAM_REGION_1: i32 = 1;
+/// IF97 region 2: steam.
+pub const RM_STEAM_REGION_2: i32 = 2;
+/// IF97 region 3: dense fluid.
+pub const RM_STEAM_REGION_3: i32 = 3;
+/// IF97 region 5: high-temperature steam.
+pub const RM_STEAM_REGION_5: i32 = 5;
+
+/// Maps an IF97 region to its C code, or the unknown-error code for a future variant.
+#[must_use]
+pub fn region_code(r: Region) -> i32 {
+    match r {
+        Region::One => RM_STEAM_REGION_1,
+        Region::Two => RM_STEAM_REGION_2,
+        Region::Three => RM_STEAM_REGION_3,
+        Region::Five => RM_STEAM_REGION_5,
+        _ => RM_STEAM_UNKNOWN_ERROR,
+    }
+}
+
+fn known_region(r: Region) -> Result<i32, Fault> {
+    let code = region_code(r);
+    if code == RM_STEAM_UNKNOWN_ERROR {
+        Err(Fault {
+            code,
+            field: "",
+            reason: "the region is not known to this version",
+        })
+    } else {
+        Ok(code)
+    }
+}
 
 /// The expected integer is present.
 pub const RM_STEAM_DETAIL_EXPECTED: u32 = 1;
@@ -242,6 +277,74 @@ unsafe fn run<T: ricemath_steam::Float>(
     }
 }
 
+/// Runs a scalar or region call, preserving the output on errors and caught panics.
+///
+/// # Safety
+/// `out` is null or aligned and valid for one write of `V`.
+unsafe fn run_value<V>(
+    inputs: &[&str],
+    out: *mut V,
+    call: impl FnOnce() -> Result<V, Fault>,
+) -> Result<(), Fault> {
+    if out.is_null() {
+        return Err(Fault {
+            code: RM_STEAM_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1),
+            field: "out",
+            reason: "the pointer is null",
+        });
+    }
+    #[cfg(feature = "std")]
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) else {
+        return Err(Fault {
+            code: RM_STEAM_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
+    };
+    #[cfg(not(feature = "std"))]
+    let result = call();
+    let value = result?;
+    // SAFETY: null was checked and the caller guarantees a valid, aligned output.
+    unsafe { out.write(value) };
+    Ok(())
+}
+
+macro_rules! export_value {
+    ($doc:literal, $n:ident, $T:ty, $V:ty, $core:path, $convert:path, $($a:ident),+) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and valid for one result write.
+        /// `detail` is null or aligned and valid for one struct write, without overlap
+        /// with another argument. The library does not check overlap.
+        /// A thread or task uses its own detail struct for each call in progress.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $n($($a: $T,)+ out: *mut $V, detail: *mut RmSteamErrorDetail) -> i32 {
+            let inputs = &[$(stringify!($a)),+];
+            // SAFETY: the caller upholds the contract of `out`.
+            let result = unsafe { run_value(inputs, out, || {
+                $core($($a),+).map_err(|e| fault_of(&e, inputs)).and_then($convert)
+            }) };
+            // SAFETY: the caller upholds the contract of `detail`.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+macro_rules! value1 {
+    ($doc:literal, $f64n:ident, $f32n:ident, $core:path, $a:ident) => {
+        export_value!($doc, $f64n, f64, f64, $core, Ok, $a);
+        export_value!($doc, $f32n, f32, f32, $core, Ok, $a);
+    };
+}
+
+macro_rules! value2 {
+    ($doc:literal, $f64n:ident, $f32n:ident, $core:path, $a:ident, $b:ident) => {
+        export_value!($doc, $f64n, f64, f64, $core, Ok, $a, $b);
+        export_value!($doc, $f32n, f32, f32, $core, Ok, $a, $b);
+    };
+}
+
 macro_rules! export {
     ($doc:literal, $n:ident, $T:ty, $core:path, $($a:ident),+) => {
         #[doc = $doc]
@@ -277,7 +380,7 @@ macro_rules! state1 {
 
 #[rustfmt::skip]
 mod exports {
-    use super::{RmSteamErrorDetail, RmSteamState, finish, run};
+    use super::{RmSteamErrorDetail, RmSteamState, fault_of, finish, known_region, run, run_value};
     state2!("Region 1 state at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region1, rm_steam_region1_f32, ricemath_steam::region1::region1, p, t);
     state2!("Region 2 state at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region2, rm_steam_region2_f32, ricemath_steam::region2::region2, p, t);
     state2!("Region 3 state at density `rho` (kg/m^3) and temperature `t` (K).", rm_steam_region3, rm_steam_region3_f32, ricemath_steam::region3::region3, rho, t);
@@ -285,6 +388,15 @@ mod exports {
     state2!("State at pressure `p` (`MPa`) and temperature `t` (K), region chosen by the library.", rm_steam_state_pt, rm_steam_state_pt_f32, ricemath_steam::select::state_pt, p, t);
     state1!("Saturated liquid state at temperature `t` (K).", rm_steam_saturated_liquid, rm_steam_saturated_liquid_f32, ricemath_steam::select::saturated_liquid, t);
     state1!("Saturated vapor state at temperature `t` (K).", rm_steam_saturated_vapor, rm_steam_saturated_vapor_f32, ricemath_steam::select::saturated_vapor, t);
+    value1!("Saturation pressure in `MPa` at temperature `t` (K).", rm_steam_saturation_pressure, rm_steam_saturation_pressure_f32, ricemath_steam::region4::saturation_pressure, t);
+    value1!("Saturation temperature in K at pressure `p` (`MPa`).", rm_steam_saturation_temperature, rm_steam_saturation_temperature_f32, ricemath_steam::region4::saturation_temperature, p);
+    value1!("B23 pressure in `MPa` at temperature `t` (K).", rm_steam_b23_pressure, rm_steam_b23_pressure_f32, ricemath_steam::b23::b23_pressure, t);
+    value1!("B23 temperature in K at pressure `p` (`MPa`).", rm_steam_b23_temperature, rm_steam_b23_temperature_f32, ricemath_steam::b23::b23_temperature, p);
+    value1!("Surface tension in N/m at temperature `t` (K).", rm_steam_surface_tension, rm_steam_surface_tension_f32, ricemath_steam::surface::surface_tension, t);
+    value2!("Viscosity in Pa s at density `rho` (kg/m^3) and temperature `t` (K).", rm_steam_viscosity, rm_steam_viscosity_f32, ricemath_steam::viscosity::viscosity, rho, t);
+    value2!("Background thermal conductivity in W/(m K) at density `rho` (kg/m^3) and temperature `t` (K).", rm_steam_thermal_conductivity_background, rm_steam_thermal_conductivity_background_f32, ricemath_steam::conductivity::thermal_conductivity_background, rho, t);
+    export_value!("IF97 region number (dimensionless) at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region_of, f64, i32, ricemath_steam::select::region_of, known_region, p, t);
+    export_value!("IF97 region number (dimensionless) at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region_of_f32, f32, i32, ricemath_steam::select::region_of, known_region, p, t);
 }
 pub use exports::*;
 
@@ -673,6 +785,8 @@ mod tests {
                 use super::*;
                 type T = $T;
                 type One = unsafe extern "C" fn(T, *mut T, *mut RmSteamErrorDetail) -> i32;
+                type CoreOne = fn(T) -> Result<T, Error>;
+                type CoreTwo = fn(T, T) -> Result<T, Error>;
                 type Two = unsafe extern "C" fn(T, T, *mut T, *mut RmSteamErrorDetail) -> i32;
 
                 // Given valid inputs, when scalar exports run, then their bits match the core.
@@ -680,24 +794,40 @@ mod tests {
                 fn values() {
                     let boundary = ricemath_steam::b23_pressure(623.15_f64).unwrap();
                     let boundary = <T as ricemath_steam::Float>::from_f64(boundary);
-                    let ones: [(One, fn(T) -> Result<T, Error>, &[T]); 5] = [
-                        ($sp, ricemath_steam::saturation_pressure, &[300.0, 373.15, 647.096]),
+                    let ones: [(One, CoreOne, &[T]); 5] = [
+                        (
+                            $sp,
+                            ricemath_steam::saturation_pressure,
+                            &[300.0, 373.15, 647.096],
+                        ),
                         ($st, ricemath_steam::saturation_temperature, &[0.1, 22.064]),
                         ($bp, ricemath_steam::b23_pressure, &[623.15, 800.0]),
                         ($bt, ricemath_steam::b23_temperature, &[boundary, 60.0]),
                         ($sf, ricemath_steam::surface_tension, &[300.0, 647.096]),
                     ];
-                    let mut out: T = 7.0;
+                    let marker: T = 7.0;
+                    let mut out = marker;
                     let mut d = dirty_detail();
                     for (f, core, inputs) in ones {
                         for &a in inputs {
+                            let before = out.to_bits();
                             // SAFETY: output and detail are valid and do not overlap.
-                            assert_eq!(unsafe { f(a, &raw mut out, &raw mut d) }, 0);
-                            assert_eq!(out.to_bits(), core(a).unwrap().to_bits());
-                            detail_is(&d, 0, "", "");
+                            let code = unsafe { f(a, &raw mut out, &raw mut d) };
+                            match core(a) {
+                                Ok(value) => {
+                                    assert_eq!(code, 0);
+                                    assert_eq!(out.to_bits(), value.to_bits());
+                                    detail_is(&d, 0, "", "");
+                                }
+                                Err(e) => {
+                                    // The f64 B23 boundary rounds below the inverse's lower bound.
+                                    assert_eq!(code, error_code(&e, &["p"]));
+                                    assert_eq!(out.to_bits(), before);
+                                }
+                            }
                         }
                     }
-                    let twos: [(Two, fn(T, T) -> Result<T, Error>); 2] = [
+                    let twos: [(Two, CoreTwo); 2] = [
                         ($mu, ricemath_steam::viscosity),
                         ($tc, ricemath_steam::thermal_conductivity_background),
                     ];
@@ -713,20 +843,35 @@ mod tests {
                 // Given four regions, when classified, then the C codes match IF97 and the core.
                 #[test]
                 fn regions() {
-                    for (p, t, expected) in [(3.0, 300.0, 1), (0.0035, 300.0, 2),
-                        (50.0, 700.0, 3), (30.0, 1500.0, 5)] {
+                    for (p, t, expected) in [
+                        (3.0, 300.0, 1),
+                        (0.0035, 300.0, 2),
+                        (50.0, 700.0, 3),
+                        (30.0, 1500.0, 5),
+                    ] {
                         let mut out = -1;
                         // SAFETY: output is valid; null detail is allowed.
-                        assert_eq!(unsafe { $region(p, t, &raw mut out, core::ptr::null_mut()) }, 0);
+                        assert_eq!(
+                            unsafe { $region(p, t, &raw mut out, core::ptr::null_mut()) },
+                            0
+                        );
                         assert_eq!(out, expected);
                         assert_eq!(out, region_code(ricemath_steam::region_of(p, t).unwrap()));
                     }
                     let mut out = -1;
                     // SAFETY: output is valid; null detail is allowed.
-                    assert_eq!(unsafe { $region(60.0, 1500.0, &raw mut out, core::ptr::null_mut()) }, 258);
+                    assert_eq!(
+                        unsafe { $region(60.0, 1500.0, &raw mut out, core::ptr::null_mut()) },
+                        258
+                    );
                     assert_eq!(out, -1);
                     // SAFETY: null output and detail are allowed.
-                    assert_eq!(unsafe { $region(3.0, 300.0, core::ptr::null_mut(), core::ptr::null_mut()) }, 772);
+                    assert_eq!(
+                        unsafe {
+                            $region(3.0, 300.0, core::ptr::null_mut(), core::ptr::null_mut())
+                        },
+                        772
+                    );
                 }
 
                 // Given invalid inputs, when called with either detail form, then outputs survive.
@@ -737,7 +882,8 @@ mod tests {
                         ($st, -1.0, 257, "p", "must be finite and greater than 0"),
                         ($bt, 10.0, 258, "p", "16.5291643 <= p <= 100 MPa"),
                     ];
-                    let mut out: T = 7.0;
+                    let marker: T = 7.0;
+                    let mut out = marker;
                     let mut d = dirty_detail();
                     for (f, a, code, field, reason) in ones {
                         // SAFETY: output and detail are valid and do not overlap.
@@ -745,7 +891,7 @@ mod tests {
                         detail_is(&d, code, field, reason);
                         // SAFETY: output is valid; null detail is allowed.
                         assert_eq!(unsafe { f(a, &raw mut out, core::ptr::null_mut()) }, code);
-                        assert_eq!(out.to_bits(), (7.0 as T).to_bits());
+                        assert_eq!(out.to_bits(), marker.to_bits());
                     }
                     for (rho, t, code, field, reason) in [
                         (-1.0, 300.0, 257, "rho", "must be finite and at least 0"),
@@ -755,8 +901,11 @@ mod tests {
                         assert_eq!(unsafe { $mu(rho, t, &raw mut out, &raw mut d) }, code);
                         detail_is(&d, code, field, reason);
                         // SAFETY: output is valid; null detail is allowed.
-                        assert_eq!(unsafe { $mu(rho, t, &raw mut out, core::ptr::null_mut()) }, code);
-                        assert_eq!(out.to_bits(), (7.0 as T).to_bits());
+                        assert_eq!(
+                            unsafe { $mu(rho, t, &raw mut out, core::ptr::null_mut()) },
+                            code
+                        );
+                        assert_eq!(out.to_bits(), marker.to_bits());
                     }
                 }
 
@@ -765,12 +914,21 @@ mod tests {
                 fn null_outputs() {
                     let mut d = dirty_detail();
                     // SAFETY: null output is allowed; detail is valid.
-                    assert_eq!(unsafe { $mu(-1.0, 300.0, core::ptr::null_mut(), &raw mut d) }, 772);
+                    assert_eq!(
+                        unsafe { $mu(-1.0, 300.0, core::ptr::null_mut(), &raw mut d) },
+                        772
+                    );
                     detail_is(&d, 772, "out", "the pointer is null");
                     // SAFETY: null output and detail are allowed.
-                    assert_eq!(unsafe { $mu(-1.0, 300.0, core::ptr::null_mut(), core::ptr::null_mut()) }, 772);
+                    assert_eq!(
+                        unsafe { $mu(-1.0, 300.0, core::ptr::null_mut(), core::ptr::null_mut()) },
+                        772
+                    );
                     // SAFETY: null output is allowed; detail is valid.
-                    assert_eq!(unsafe { $sp(700.0, core::ptr::null_mut(), &raw mut d) }, 516);
+                    assert_eq!(
+                        unsafe { $sp(700.0, core::ptr::null_mut(), &raw mut d) },
+                        516
+                    );
                     detail_is(&d, 516, "out", "the pointer is null");
                 }
             }
