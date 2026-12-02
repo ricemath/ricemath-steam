@@ -46,6 +46,11 @@ def bracket(*, liquid: bool, t: float) -> tuple[float, float]:
     raise ArithmeticError(msg)
 
 
+def residual(r: object, t: object, ps: object) -> object:
+    """Analytic region 3 pressure minus the saturation pressure."""
+    return analytic(r, t)["p"] - ps
+
+
 def mirrored(*, liquid: bool, t: float) -> dict:
     """Mirror the bisection to adjacent f64 values, returning the lower end."""
     lo, hi = bracket(liquid=liquid, t=t)
@@ -73,14 +78,15 @@ def table(typ: type) -> list[list]:
             ts = mpf(t)
             ps = F.saturation_pressure(ts, route="O")
 
+            fun = partial(residual, t=ts, ps=ps)
             root = mp.findroot(
-                lambda r, b=ts, c=ps: analytic(r, b)["p"] - c,
+                fun,
                 (mpf(lo), mpf(hi)),
                 solver="bisect",
                 maxsteps=250,
             )
             second = mp.findroot(
-                lambda r, b=ts, c=ps: analytic(r, b)["p"] - c,
+                fun,
                 (root * mpf("0.9999999"), root * mpf("1.0000001")),
             )
             assert abs(root - second) <= mpf("1e-30") * abs(root)
