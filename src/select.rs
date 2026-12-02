@@ -448,3 +448,138 @@ pub fn thermal_coefficients_pt<T: Float>(p: T, t: T) -> Result<[T; 3], Error> {
     let mu = 1000.0 * v * (t * alpha - 1.0) / cp;
     Ok([value(alpha)?, value(kappa)?, value(mu)?])
 }
+
+fn wet_pressure<T: Float>(p: T) -> Result<f64, Error> {
+    check(
+        "p",
+        p,
+        crate::region4::pressure(273.15),
+        crate::region4::pressure(623.15),
+        false,
+        "saturation pressure at 273.15 K <= p <= saturation pressure at 623.15 K",
+    )
+}
+
+fn wet_phases(p: f64) -> Result<(State<f64>, State<f64>), Error> {
+    // The public inverse rounds its minimum pressure upward; invert the small gap here.
+    let t = if p < 0.000_611_213 {
+        let (mut lo, mut hi) = (273.0, 274.0);
+        for _ in 0..50 {
+            let mid = lo + (hi - lo) * 0.5;
+            if crate::region4::pressure(mid) < p {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        lo + (hi - lo) * 0.5
+    } else {
+        crate::region4::saturation_temperature(p)?
+    };
+    Ok((crate::region1::eval(p, t)?, crate::region2::eval(p, t)?))
+}
+
+fn wet_argument<T: Float>(name: &'static str, y: T) -> Result<f64, Error> {
+    let y = y.to_f64();
+    if !y.is_finite() {
+        return Err(Error::InvalidInput {
+            name,
+            reason: "must be finite",
+        });
+    }
+    Ok(y)
+}
+
+fn wet_quality<T: Float>(p: T, y: T, entropy: bool) -> Result<T, Error> {
+    let p = wet_pressure(p)?;
+    let name = if entropy { "s" } else { "h" };
+    let y = wet_argument(name, y)?;
+    let (liquid, vapor) = wet_phases(p)?;
+    let (lo, hi) = if entropy {
+        (liquid.s, vapor.s)
+    } else {
+        (liquid.h, vapor.h)
+    };
+    if y < T::from_f64(lo).to_f64() || y > T::from_f64(hi).to_f64() {
+        return Err(Error::OutOfRange {
+            name,
+            reason: "between saturated liquid and vapor",
+        });
+    }
+    value(((y - lo) / (hi - lo)).clamp(0.0, 1.0))
+}
+
+/// Vapor mass fraction from pressure (`MPa`) and enthalpy (kJ/kg).
+/// # Usage
+/// Use within the saturation dome from 273.15 K through 623.15 K.
+/// Computes `(h - h_liquid) / (h_vapor - h_liquid)` in `f64`, then rounds.
+/// Bounds round to the input type; accepted rounded endpoints give quality in `[0, 1]`.
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite inputs or nonpositive pressure, checked first.
+/// [`Error::OutOfRange`] names `p` outside the saturation range, or `h` outside the dome.
+/// # Examples
+/// ```
+/// use ricemath_steam::select::{quality_ph, wet_properties_px};
+/// let h = wet_properties_px(1.0_f64, 0.5).unwrap()[2];
+/// assert!((quality_ph(1.0, h).unwrap() - 0.5).abs() < 1e-9);
+/// ```
+/// # See also
+/// [`quality_ps`], [`wet_properties_px`], [`state_ph`].
+pub fn quality_ph<T: Float>(p: T, h: T) -> Result<T, Error> {
+    wet_quality(p, h, false)
+}
+
+/// Vapor mass fraction from pressure (`MPa`) and entropy (kJ/(kg K)).
+/// # Usage
+/// Use within the saturation dome from 273.15 K through 623.15 K.
+/// Computes `(s - s_liquid) / (s_vapor - s_liquid)` in `f64`, then rounds.
+/// Bounds round to the input type; accepted rounded endpoints give quality in `[0, 1]`.
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite inputs or nonpositive pressure, checked first.
+/// [`Error::OutOfRange`] names `p` outside the saturation range, or `s` outside the dome.
+/// # Examples
+/// ```
+/// use ricemath_steam::select::{quality_ps, wet_properties_px};
+/// let s = wet_properties_px(1.0_f64, 0.5).unwrap()[3];
+/// assert!((quality_ps(1.0, s).unwrap() - 0.5).abs() < 1e-9);
+/// ```
+/// # See also
+/// [`quality_ph`], [`wet_properties_px`], [`state_ps`].
+pub fn quality_ps<T: Float>(p: T, s: T) -> Result<T, Error> {
+    wet_quality(p, s, true)
+}
+
+/// Mixture `[v, u, h, s]` from pressure (`MPa`) and vapor mass fraction.
+/// # Usage
+/// Use `0 <= x <= 1` and saturation pressures from 273.15 K through 623.15 K.
+/// Units are m³/kg, kJ/kg, kJ/kg and kJ/(kg K), respectively.
+/// Each property is `liquid + x (vapor - liquid)` in `f64`, rounded at the end.
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite inputs or nonpositive pressure, checked first.
+/// [`Error::OutOfRange`] names `p` outside the saturation range or `x` outside `[0, 1]`.
+/// [`Error::NoValue`] if a result is nonfinite in the output type.
+/// # Examples
+/// ```
+/// let [v, u, h, s] = ricemath_steam::select::wet_properties_px(1.0_f64, 0.5).unwrap();
+/// assert!(v > 0.0 && h > u && s > 0.0);
+/// ```
+/// # See also
+/// [`quality_ph`], [`quality_ps`], [`saturated_liquid`], [`saturated_vapor`].
+pub fn wet_properties_px<T: Float>(p: T, x: T) -> Result<[T; 4], Error> {
+    let p = wet_pressure(p)?;
+    let x = wet_argument("x", x)?;
+    if !(0.0..=1.0).contains(&x) {
+        return Err(Error::OutOfRange {
+            name: "x",
+            reason: "0 <= x <= 1",
+        });
+    }
+    let (a, b) = wet_phases(p)?;
+    let mix = |lo, hi| value(if x >= 1.0 { hi } else { lo + x * (hi - lo) });
+    Ok([
+        mix(a.v, b.v)?,
+        mix(a.u, b.u)?,
+        mix(a.h, b.h)?,
+        mix(a.s, b.s)?,
+    ])
+}
