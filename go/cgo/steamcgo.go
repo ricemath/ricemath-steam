@@ -38,16 +38,7 @@ static result call(int function, int narrow, double a, double b) {
 #undef TWO
  if (narrow) {
   r.value = value;
-  r.state.p = state.p;
-  r.state.t = state.t;
-  r.state.rho = state.rho;
-  r.state.v = state.v;
-  r.state.u = state.u;
-  r.state.h = state.h;
-  r.state.s = state.s;
-  r.state.cp = state.cp;
-  r.state.cv = state.cv;
-  r.state.w = state.w;
+  r.state = (rm_steam_state){state.p, state.t, state.rho, state.v, state.u, state.h, state.s, state.cp, state.cv, state.w};
  }
  return r;
 }
