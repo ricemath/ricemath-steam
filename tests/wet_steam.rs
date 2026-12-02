@@ -7,27 +7,26 @@ use ricemath_steam::{
 fn replay<T: Float>(text: &str) {
     let mut count = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')) {
-        let c: Vec<_> = line.split('\t').skip(1).collect();
-        let p = T::from_f64(c[0].parse().unwrap());
-        let x = T::from_f64(c[1].parse().unwrap());
-        for (i, cell) in c[2..].iter().enumerate() {
-            let a: Vec<f64> = cell.split(',').map(|v| v.parse().unwrap()).collect();
-            let got = if i < 4 {
-                wet_properties_px(p, x).unwrap()[i]
-            } else if i == 4 {
-                quality_ph(p, T::from_f64(a[0])).unwrap()
-            } else {
-                quality_ps(p, T::from_f64(a[0])).unwrap()
+        let (name, cases) = line.split_once('\t').unwrap();
+        for case in cases.split(';') {
+            let c: Vec<f64> = case.split(',').map(|v| v.parse().unwrap()).collect();
+            let p = T::from_f64(c[0]);
+            for (i, a) in c[2..].chunks_exact(4).enumerate() {
+                let got = match name {
+                    "quality_ph" => quality_ph(p, T::from_f64(a[0])).unwrap(),
+                    "quality_ps" => quality_ps(p, T::from_f64(a[0])).unwrap(),
+                    _ => wet_properties_px(p, T::from_f64(c[1])).unwrap()[i],
+                }
+                .to_f64();
+                assert!(
+                    (got - a[1]).abs() <= a[2] * T::EPSILON.to_f64() * a[3],
+                    "{case}: {got}"
+                );
             }
-            .to_f64();
-            assert!(
-                (got - a[1]).abs() <= a[2] * T::EPSILON.to_f64() * a[3],
-                "{line}: {got}"
-            );
+            count += 1;
         }
-        count += 1;
     }
-    assert_eq!(count, 30);
+    assert_eq!(count, 90);
 }
 #[test]
 fn oracle_tables() {
