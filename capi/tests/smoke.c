@@ -23,7 +23,7 @@ static void check(int ok, const char *name)
 #define SUITE(suffix, T, S, htol, ptol, ttol, reltol) \
 static void suite##suffix(void) \
 { \
-    S a = {0}, b = {0}; T v = (T)0, p = (T)0; int32_t region = 0; \
+    S a = {0}; S b = {0}; T v = (T)0; T p = (T)0; int32_t region = 0; \
     CHECK(rm_steam_region1##suffix((T)3, (T)300, &a, NULL) == 0); \
     CHECK(fabs((double)a.h - 115.331273) <= (htol)); \
     CHECK(rm_steam_state_pt##suffix((T)3, (T)300, &b, NULL) == 0); \
