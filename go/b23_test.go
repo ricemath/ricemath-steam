@@ -23,7 +23,7 @@ func replayB23[T Float](t *testing.T, printed int) {
 }
 func TestReplayF64(t *testing.T) { replayB23[float64](t, 1) }
 func TestReplayF32(t *testing.T) { replayB23[float32](t, 0) }
-func TestB23RoundTrip(t *testing.T) {
+func TestB23PressureRoundTrip(t *testing.T) {
 	for _, temp := range []float64{623.15, 700, 800, 863.15} {
 		p, err := B23Pressure(temp)
 		expect(t, err == nil, err)
@@ -58,7 +58,11 @@ func b23Inputs[T Float](t *testing.T) {
 		}
 	}
 }
-func TestB23BothRiseAndInputChecks(t *testing.T) { b23Inputs[float64](t); b23Inputs[float32](t) }
+
+func TestB23PressureAndB23TemperatureBothRiseAndInputChecks(t *testing.T) {
+	b23Inputs[float64](t)
+	b23Inputs[float32](t)
+}
 
 type replayCapture struct {
 	*testing.T
