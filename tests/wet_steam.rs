@@ -8,7 +8,7 @@ fn replay<T: Float>(text: &str) {
         let p = T::from_f64(c[0].parse().unwrap());
         let x = T::from_f64(c[1].parse().unwrap());
         for (i, cell) in c[2..].iter().enumerate() {
-            let a: Vec<f64> = cell.split(,).map(|v| v.parse().unwrap()).collect();
+            let a: Vec<f64> = cell.split(',').map(|v| v.parse().unwrap()).collect();
             let got = if i < 4 { wet_properties_px(p, x).unwrap()[i] }
                 else if i == 4 { quality_ph(p, T::from_f64(a[0])).unwrap() }
                 else { quality_ps(p, T::from_f64(a[0])).unwrap() }.to_f64();
