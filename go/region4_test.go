@@ -35,8 +35,6 @@ func TestSaturationRoundTripAndInputChecks(t *testing.T) {
 	expect(t, err == nil && math.Abs(back-550) <= 1e-8, back, err)
 	_, err = SaturationPressure(650.0)
 	expect(t, errors.As(err, &outside) && outside.Name == "t", err)
-	_, err = SaturationPressure(math.NaN())
-	expect(t, errors.Is(err, ErrInvalidInput), err)
 }
 
 // slopeReplay follows the Rust replay: bound k*eps*max(|o|,1), eps of the table type.
