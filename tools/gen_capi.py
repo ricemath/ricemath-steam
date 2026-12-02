@@ -3,6 +3,7 @@
 import pathlib
 import re
 import sys
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = pathlib.Path("capi/include/ricemath_steam.h")
@@ -39,7 +40,7 @@ GROUPS = {
 }
 
 
-def reject(line: int, item: str) -> None:
+def reject(line: int, item: str) -> NoReturn:
     """Reject an unsupported item with its source line."""
     msg = f"capi/src/lib.rs:{line}: cannot map: {item}"
     raise ValueError(msg)
