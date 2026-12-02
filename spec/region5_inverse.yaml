@@ -1,0 +1,27 @@
+name: region5_inverse
+module: region5
+status: implemented
+row: STEAM-REGION5-PH-PS-INVERSE
+functions: [region5_ph, region5_ps]
+signatures: |
+  pub fn region5_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error>
+  pub fn region5_ps<T: Float>(p: T, s: T) -> Result<State<T>, Error>
+summary: Region 5 state from pressure and enthalpy or entropy.
+fixture: ../data/region5_inverse.tsv region5_ph
+formula: Bisection on the forward Gibbs equation to adjacent f64 temperatures, returning the lower end.
+range_note: 0 < p <= 50 MPa; finite h or s within the forward values at 1073.15 and 2273.15 K.
+citations:
+  - source: IAPWS R7-97(2012), equations recalled in region5 and the independent oracle.
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: oracle_f64 and oracle_f32 replay 60-digit roots checked by numeric Gibbs derivatives from the opposite end.
+    test: tests/region5_inverse.rs
+  - route: T
+    what: release_round_trips recovers temperatures at release verification states from values.tsv.
+    test: tests/region5_inverse.rs
+  - route: P
+    what: Replay checks increasing temperatures; endpoints_and_adjacent_roots checks endpoints and the lower-end rule.
+    test: tests/region5_inverse.rs
+types: [f32, f64]
