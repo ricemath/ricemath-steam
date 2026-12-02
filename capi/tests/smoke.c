@@ -19,7 +19,6 @@ static void check(int ok, const char *name)
 #define LAYOUT32(f, i) CHECK(offsetof(rm_steam_state_f32, f) == (i) * sizeof(float));
 #define EQUAL(f, i) CHECK(a.f == b.f);
 #define FINITE(f, i) CHECK(isfinite(a.f));
-#define CALL(n) rm_steam_##n##suffix
 /* Given both C types, when exports run, then layouts, values and errors agree. */
 #define SUITE(suffix, T, S, htol, ptol, ttol, reltol) \
 static void suite##suffix(void) \
