@@ -108,7 +108,7 @@ fn endpoints_and_adjacent_roots() {
         for t in [1073.15, 2273.15] {
             let st = region5(p, t).unwrap();
             for (name, x) in [("region5_ph", st.h), ("region5_ps", st.s)] {
-                assert!((solve(name, p, x).unwrap().t - t).abs() <= f64::EPSILON * t);
+                assert_eq!(solve(name, p, x).unwrap().t.to_bits(), t.to_bits());
                 let outside = if t < 1500.0 {
                     f64::from_bits(x.to_bits() - 1)
                 } else {
