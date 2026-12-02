@@ -4,8 +4,7 @@ import "math"
 
 const gasConstant = 0.461526
 
-// State holds IF97 properties from Gibbs or Helmholtz derivatives. Construction
-// returns NoValueError if any rounded property is nonfinite, in field order.
+// State holds IF97 properties; construction returns NoValueError for nonfinite fields, in field order.
 type State[T Float] struct {
 	P   T // Pressure, MPa.
 	T   T // Temperature, K.

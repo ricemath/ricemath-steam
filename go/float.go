@@ -3,9 +3,8 @@ package steam
 import "math"
 
 // Conversions widen exactly or narrow to nearest, ties to even. math.Sqrt
-// is correctly rounded like libm::sqrt; float32 results round after float64
-// evaluation. Float has no other math methods. Future math wrappers may use
-// algorithms other than libm and must meet the shared fixture tolerances.
+// is correctly rounded like libm::sqrt; float32 rounds after float64 evaluation.
+// Float has no other math methods; later algorithms must meet fixture tolerances.
 func is32[T Float]() bool { return T(1+0x1p-24) == 1 }
 
 func epsilon[T Float]() float64 {
