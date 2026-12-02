@@ -821,6 +821,8 @@ mod tests {
                                 }
                                 Err(e) => {
                                     // The f64 B23 boundary rounds below the inverse's lower bound.
+                                    assert_eq!(a.to_bits(), boundary.to_bits());
+                                    assert_eq!(code, 258);
                                     assert_eq!(code, error_code(&e, &["p"]));
                                     assert_eq!(out.to_bits(), before);
                                 }
@@ -850,8 +852,8 @@ mod tests {
                         (30.0, 1500.0, 5),
                     ] {
                         let mut out = -1;
-                        // SAFETY: output is valid; null detail is allowed.
                         assert_eq!(
+                            // SAFETY: output is valid; null detail is allowed.
                             unsafe { $region(p, t, &raw mut out, core::ptr::null_mut()) },
                             0
                         );
@@ -859,14 +861,14 @@ mod tests {
                         assert_eq!(out, region_code(ricemath_steam::region_of(p, t).unwrap()));
                     }
                     let mut out = -1;
-                    // SAFETY: output is valid; null detail is allowed.
                     assert_eq!(
+                        // SAFETY: output is valid; null detail is allowed.
                         unsafe { $region(60.0, 1500.0, &raw mut out, core::ptr::null_mut()) },
                         258
                     );
                     assert_eq!(out, -1);
-                    // SAFETY: null output and detail are allowed.
                     assert_eq!(
+                        // SAFETY: null output and detail are allowed.
                         unsafe {
                             $region(3.0, 300.0, core::ptr::null_mut(), core::ptr::null_mut())
                         },
@@ -900,8 +902,8 @@ mod tests {
                         // SAFETY: output and detail are valid and do not overlap.
                         assert_eq!(unsafe { $mu(rho, t, &raw mut out, &raw mut d) }, code);
                         detail_is(&d, code, field, reason);
-                        // SAFETY: output is valid; null detail is allowed.
                         assert_eq!(
+                            // SAFETY: output is valid; null detail is allowed.
                             unsafe { $mu(rho, t, &raw mut out, core::ptr::null_mut()) },
                             code
                         );
@@ -913,19 +915,19 @@ mod tests {
                 #[test]
                 fn null_outputs() {
                     let mut d = dirty_detail();
-                    // SAFETY: null output is allowed; detail is valid.
                     assert_eq!(
+                        // SAFETY: null output is allowed; detail is valid.
                         unsafe { $mu(-1.0, 300.0, core::ptr::null_mut(), &raw mut d) },
                         772
                     );
                     detail_is(&d, 772, "out", "the pointer is null");
-                    // SAFETY: null output and detail are allowed.
                     assert_eq!(
+                        // SAFETY: null output and detail are allowed.
                         unsafe { $mu(-1.0, 300.0, core::ptr::null_mut(), core::ptr::null_mut()) },
                         772
                     );
-                    // SAFETY: null output is allowed; detail is valid.
                     assert_eq!(
+                        // SAFETY: null output is allowed; detail is valid.
                         unsafe { $sp(700.0, core::ptr::null_mut(), &raw mut d) },
                         516
                     );
