@@ -78,7 +78,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	// Changing the displayed result must identify the affected output line.
 	marker := "<!-- expected output of go/example_test.go -->\n```text\n"
 	before, after, _ := strings.Cut(document, marker)
-	mutated := before + marker + "wrong result" + after[strings.IndexByte(after, n):]
+	mutated := before + marker + "wrong result" + after[strings.IndexByte(after, '\n'):]
 	if err := checkDocExamples(mutated, source); err == nil || !strings.Contains(err.Error(), "line 1") {
 		t.Fatalf("changed output must fail at line 1, got %v", err)
 	}
