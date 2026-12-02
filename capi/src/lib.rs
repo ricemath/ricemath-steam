@@ -105,9 +105,8 @@ unsafe fn run<T: ricemath_steam::Float>(
         return RM_STEAM_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1);
     }
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) {
-        Ok(r) => r,
-        Err(_) => return RM_STEAM_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) else {
+        return RM_STEAM_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = call();
@@ -169,7 +168,7 @@ macro_rules! state1 {
 }
 
 state2!(
-    "Region 1 state at pressure `p` (MPa) and temperature `t` (K).",
+    "Region 1 state at pressure `p` (`MPa`) and temperature `t` (K).",
     rm_steam_region1,
     rm_steam_region1_f32,
     ricemath_steam::region1::region1,
@@ -177,7 +176,7 @@ state2!(
     t
 );
 state2!(
-    "Region 2 state at pressure `p` (MPa) and temperature `t` (K).",
+    "Region 2 state at pressure `p` (`MPa`) and temperature `t` (K).",
     rm_steam_region2,
     rm_steam_region2_f32,
     ricemath_steam::region2::region2,
@@ -193,7 +192,7 @@ state2!(
     t
 );
 state2!(
-    "Region 5 state at pressure `p` (MPa) and temperature `t` (K).",
+    "Region 5 state at pressure `p` (`MPa`) and temperature `t` (K).",
     rm_steam_region5,
     rm_steam_region5_f32,
     ricemath_steam::region5::region5,
@@ -201,7 +200,7 @@ state2!(
     t
 );
 state2!(
-    "State at pressure `p` (MPa) and temperature `t` (K), region chosen by the library.",
+    "State at pressure `p` (`MPa`) and temperature `t` (K), region chosen by the library.",
     rm_steam_state_pt,
     rm_steam_state_pt_f32,
     ricemath_steam::select::state_pt,
@@ -249,11 +248,8 @@ const VERSION_LEN: usize = ricemath_steam::VERSION.len() + 1;
 static VERSION_BYTES: [u8; VERSION_LEN] = {
     let src = ricemath_steam::VERSION.as_bytes();
     let mut a = [0u8; VERSION_LEN];
-    let mut i = 0;
-    while i < src.len() {
-        a[i] = src[i];
-        i += 1;
-    }
+    // SAFETY: `src` has `VERSION_LEN - 1` bytes and `a` has `VERSION_LEN`; they do not overlap.
+    unsafe { core::ptr::copy_nonoverlapping(src.as_ptr(), a.as_mut_ptr(), src.len()) };
     a
 };
 
@@ -268,6 +264,11 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
     use core::mem::{align_of, offset_of, size_of};
+
+    fn cs(p: *const c_char) -> &'static str {
+        // SAFETY: every caller passes a pointer to a static C string.
+        unsafe { CStr::from_ptr(p) }.to_str().unwrap()
+    }
 
     fn same<T: ricemath_steam::Float + PartialEq>(
         a: &RmSteamState<T>,
@@ -381,12 +382,10 @@ mod tests {
                 #[test]
                 fn null_out() {
                     // SAFETY: a null output is allowed.
-                    assert_eq!(
-                        unsafe { $r1(3.0, 300.0, core::ptr::null_mut()) },
-                        4 + 256 * 3
-                    );
+                    let c2 = unsafe { $r1(3.0, 300.0, core::ptr::null_mut()) };
                     // SAFETY: a null output is allowed.
-                    assert_eq!(unsafe { $sl(300.0, core::ptr::null_mut()) }, 4 + 256 * 2);
+                    let c1 = unsafe { $sl(300.0, core::ptr::null_mut()) };
+                    assert_eq!((c2, c1), (4 + 256 * 3, 4 + 256 * 2));
                 }
             }
         };
@@ -458,35 +457,11 @@ mod tests {
         for (k, n) in names.iter().enumerate() {
             let c = i32::try_from(k).unwrap();
             assert_eq!(rm_steam_error_kind(c), c);
-            // SAFETY: the pointer is a static C string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_steam_error_kind_name(c)) }
-                    .to_str()
-                    .unwrap(),
-                *n
-            );
+            assert_eq!(cs(rm_steam_error_kind_name(c)), *n);
         }
-        // SAFETY: the pointer is a static C string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_steam_error_kind_name(2 + 512)) }
-                .to_str()
-                .unwrap(),
-            "out_of_range"
-        );
-        // SAFETY: the pointer is a static C string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_steam_error_kind_name(99)) }
-                .to_str()
-                .unwrap(),
-            "unknown"
-        );
-        // SAFETY: the pointer is a static C string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_steam_version()) }
-                .to_str()
-                .unwrap(),
-            ricemath_steam::VERSION
-        );
+        assert_eq!(cs(rm_steam_error_kind_name(2 + 512)), "out_of_range");
+        assert_eq!(cs(rm_steam_error_kind_name(99)), "unknown");
+        assert_eq!(cs(rm_steam_version()), ricemath_steam::VERSION);
     }
 
     #[test]
