@@ -6,14 +6,14 @@ import platform
 import sys
 from pathlib import Path
 
-import mpmath
 import numpy as np
-from mpmath import mp, mpf
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 F = importlib.import_module("formulas")
 M = importlib.import_module("mirror")
+mpmath = importlib.import_module("mpmath")
+mp, mpf = mpmath.mp, mpmath.mpf
 
 
 def region(p: float, t: float) -> int:
@@ -25,10 +25,12 @@ def region(p: float, t: float) -> int:
     return 2 if t < 1073.15 else 5
 
 
-def coefficients(p: object, t: object, r: int, *, mirror: bool) -> tuple:
+def coefficients(p: float, t: float, r: int, *, mirror: bool) -> tuple:
     """Evaluate analytic derivatives or their independent numpy arithmetic mirror."""
     if mirror:
         p, t = np.float64(p), np.float64(t)
+    else:
+        p, t = mpf(p), mpf(t)
     pi = p / (np.float64("16.53") if mirror else mpf("16.53")) if r == 1 else p
     tau = (1386 if r == 1 else 540) / t
     series = M.series if mirror else F.analytic
@@ -46,16 +48,6 @@ def coefficients(p: object, t: object, r: int, *, mirror: bool) -> tuple:
     return alpha, kappa, 1000 * v * (t * alpha - 1) / cp
 
 
-def numerical(p: mpf, t: mpf, r: int) -> tuple:
-    """Differentiate volume and enthalpy, without using thermal derivative formulas."""
-    fn = getattr(F, f"region{r}")
-    v = fn(p, t, route="O")["v"]
-    vt = mp.diff(lambda b: fn(p, b, route="O")["v"], t)
-    vp = mp.diff(lambda a: fn(a, t, route="O")["v"], p)
-    ht = mp.diff(lambda b: fn(p, b, route="O")["h"], t)
-    hp = mp.diff(lambda a: fn(a, t, route="O")["h"], p)
-    return vt / v, -vp / v, -hp / ht
-
 
 def table(typ: type) -> list[list]:
     """Build rounded-input rows and power-of-two bounds from mirror errors only."""
@@ -66,12 +58,19 @@ def table(typ: type) -> list[list]:
         for pressure in pressures:
             for temperature in temperatures:
                 p, t = float(typ(pressure)), float(typ(temperature))
-                mp.dps = 60
                 if region(p, t) != wanted:
                     continue
-                oracle = coefficients(mpf(p), mpf(t), wanted, mirror=False)
+                oracle = coefficients(p, t, wanted, mirror=False)
                 with mp.workdps(100):
-                    other = numerical(mpf(p), mpf(t), wanted)
+                    # Differentiate v and h independently of the coefficient formulas.
+                    fn = getattr(F, f"region{wanted}")
+                    a, b = mpf(p), mpf(t)
+                    v = fn(a, b, route="O")["v"]
+                    vt = mp.diff(lambda x, fn=fn, a=a: fn(a, x, route="O")["v"], b)
+                    vp = mp.diff(lambda x, fn=fn, b=b: fn(x, b, route="O")["v"], a)
+                    ht = mp.diff(lambda x, fn=fn, a=a: fn(a, x, route="O")["h"], b)
+                    hp = mp.diff(lambda x, fn=fn, b=b: fn(x, b, route="O")["h"], a)
+                    other = vt / v, -vp / v, -hp / ht
                     for a, b in zip(oracle, other, strict=True):
                         if abs(a - b) > mpf("1e-30") * abs(a):
                             msg = f"O/S disagreement at {p}, {t}: {a}, {b}"
@@ -82,7 +81,7 @@ def table(typ: type) -> list[list]:
                     o = float(reference)
                     scale = abs(o)
                     error = abs(float(typ(y)) - o) / (np.finfo(typ).eps * scale)
-                    worst[i] = max(worst[i], error)
+                    worst[i] = max(worst[i], float(error))
                     fields.extend([o, scale, 0])
                 rows.append(["thermal_coefficients_pt", p, t, "-", *fields])
     for row in rows:
@@ -102,7 +101,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    for typ, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    for typ, suffix in ((np.float64, ""), (np.float32, "_f32")):
         header = [
             (f"# generator: tools/oracle/gen_thermal_coefficients.py 1.0; date {args.date}; "
              f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
@@ -112,7 +111,8 @@ def main() -> None:
             "# O: 60-digit analytic; S: 100-digit diff(v,h), relative agreement <= 1e-30",
             "# |y-o| <= k eps scale; scale=|o|; k=pow2 >= max(16,4*worst numpy mirror error)",
         ]
-        text = "\n".join(header + ["\t".join(map(str, row)) for row in table(typ)]) + "\n"
+        with mp.workdps(60):
+            text = "\n".join(header + ["\t".join(map(str, row)) for row in table(typ)]) + "\n"
         (HERE.parent.parent / "tests" / "data" / f"thermal_coefficients{suffix}.tsv").write_text(
             text, encoding="utf-8")
 
