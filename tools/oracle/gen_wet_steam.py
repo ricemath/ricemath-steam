@@ -58,6 +58,15 @@ def table(typ: type) -> list[str]:
                              ("quality_ps", 5, 6)):
         cases = [",".join(map(str, [p, x, *[v for c in cells[start:end] for v in c]]))
                  for p, x, cells in rows]
+        argument = {"wet_properties_px": "x", "quality_ph": "h", "quality_ps": "s"}[name]
+        for p in (math.nan, math.inf, -1, 0, 1e-4, 20):
+            code = "OutOfRange:p" if p in (1e-4, 20) else "InvalidInput:p"
+            cases.append(f"{p},nan,{code}")
+        for y in (math.nan, math.inf, -math.inf, -0.1, 1e6):
+            code = "InvalidInput" if not math.isfinite(y) else "OutOfRange"
+            cases.append(f"1,{y},{code}:{argument}")
+        if name == "wet_properties_px":
+            cases.append("1,1.1,OutOfRange:x")
         result.append(name + "\t" + ";".join(cases))
     return result
 
@@ -74,6 +83,7 @@ def main() -> None:
             (f"# gen_wet_steam.py 1.0; {args.date}; Python {platform.python_version()}; "
              f"mpmath {mpmath.__version__}; numpy {np.__version__}; type {typ.__name__}"),
             "# One row per function; semicolon cases: p MPa,x, then argument,oracle,k,scale per field",
+            "# Error cases: p,argument,ErrorKind:name; pressure checked first",
             "# O: 60 digits at rounded inputs; mirror: numpy f64 then round to type",
             "# bound k eps scale; k pow2 >= 16, >= 4 mirror error; quality scale >= 1",
             "# u,h scale >= R T; s >= R; endpoint inverse inputs moved inward by ULPs",
