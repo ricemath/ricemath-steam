@@ -132,10 +132,10 @@ func inverseState[T Float](p, y T, name string) (State[T], error) {
 	if err != nil {
 		return State[T]{}, err
 	}
-	x, err := wetArgument(name, y)
-	if err != nil {
-		return State[T]{}, err
+	if !isFinite(y) {
+		return State[T]{}, &InvalidInputError{Name: name, Reason: "must be finite"}
 	}
+	x := float64(y)
 	lo, hi, one, err := inverseBracket(pressure, x, name)
 	if err != nil {
 		return State[T]{}, err
@@ -206,10 +206,6 @@ func selectValues[T Float, A interface{ [3]T | [4]T }](raw []float64) (A, error)
 	return out, nil
 }
 
-func wetPressure[T Float](p T) (float64, error) {
-	return check("p", p, satPressure64(273.15), satPressure64(623.15), false, "saturation pressure at 273.15 K <= p <= saturation pressure at 623.15 K")
-}
-
 func wetPhases(p float64) (State[float64], State[float64], error) {
 	var t float64
 	if p < 0.000611213 {
@@ -238,23 +234,16 @@ func wetPhases(p float64) (State[float64], State[float64], error) {
 	return a, b, err
 }
 
-func wetArgument[T Float](name string, y T) (float64, error) {
-	if !isFinite(y) {
-		return 0, &InvalidInputError{Name: name, Reason: "must be finite"}
-	}
-	return float64(y), nil
-}
-
 func wetQuality[T Float](p, y T, entropy bool) (T, error) {
-	pressure, err := wetPressure(p)
+	pressure, err := check("p", p, satPressure64(273.15), satPressure64(623.15), false, "saturation pressure at 273.15 K <= p <= saturation pressure at 623.15 K")
 	if err != nil {
 		return 0, err
 	}
 	name := map[bool]string{false: "h", true: "s"}[entropy]
-	x, err := wetArgument(name, y)
-	if err != nil {
-		return 0, err
+	if !isFinite(y) {
+		return 0, &InvalidInputError{Name: name, Reason: "must be finite"}
 	}
+	x := float64(y)
 	a, b, err := wetPhases(pressure)
 	if err != nil {
 		return 0, err
@@ -275,14 +264,14 @@ func QualityPs[T Float](p T, s T) (T, error) { return wetQuality(p, s, true) }
 
 // WetPropertiesPx returns [v,u,h,s]=liquid+x*(vapor-liquid), with x=1 exact. p: MPa, x: mass fraction; outputs: m³/kg, kJ/kg, kJ/kg, kJ/(kg K). InvalidInputError checks p then x; OutOfRangeError rejects p outside saturation at 273.15..623.15 K or x outside [0,1]; NoValueError denotes nonfinite results.
 func WetPropertiesPx[T Float](p T, x T) ([4]T, error) {
-	pressure, err := wetPressure(p)
+	pressure, err := check("p", p, satPressure64(273.15), satPressure64(623.15), false, "saturation pressure at 273.15 K <= p <= saturation pressure at 623.15 K")
 	if err != nil {
 		return [4]T{}, err
 	}
-	quality, err := wetArgument("x", x)
-	if err != nil {
-		return [4]T{}, err
+	if !isFinite(x) {
+		return [4]T{}, &InvalidInputError{Name: "x", Reason: "must be finite"}
 	}
+	quality := float64(x)
 	if quality < 0 || quality > 1 {
 		return [4]T{}, &OutOfRangeError{Name: "x", Reason: "0 <= x <= 1"}
 	}
