@@ -1,0 +1,130 @@
+package steam
+
+import (
+	"math"
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+func viscosityReplay[T Float](t *testing.T, printed int) {
+	t.Helper()
+	r := replay2(t, "viscosity", Viscosity[T])
+	t.Logf("Viscosity: %+v", r)
+	expect(t, r.Rows == 95 && r.Errors == 11 && r.TRows == printed, r)
+}
+
+func TestViscosityReplayF64(t *testing.T) { viscosityReplay[float64](t, 11) }
+func TestViscosityReplayF32(t *testing.T) { viscosityReplay[float32](t, 0) }
+
+func viscosityDiluteGas[T Float](t *testing.T) {
+	t.Helper()
+	var previous T
+	for _, temp := range []float64{300, 400, 500, 600, 700, 800, 900, 1000, 1100} {
+		mu, err := Viscosity(T(0), T(temp))
+		expect(t, err == nil && mu > previous, temp, mu, err)
+		previous = mu
+	}
+}
+
+func TestViscosityDiluteGasIncreasesWithTemperature(t *testing.T) {
+	viscosityDiluteGas[float64](t)
+	viscosityDiluteGas[float32](t)
+}
+
+func viscosityGrid[T Float](t *testing.T) {
+	t.Helper()
+	for _, rho := range []float64{0, 1, 500, 1000} {
+		for _, temp := range []float64{300, 600, 900} {
+			mu, err := Viscosity(T(rho), T(temp))
+			expect(t, err == nil && mu > 0 && isFinite(mu), rho, temp, mu, err)
+		}
+	}
+}
+
+func TestViscosityGridIsPositiveAndFinite(t *testing.T) {
+	viscosityGrid[float64](t)
+	viscosityGrid[float32](t)
+}
+
+func viscosityInputs[T Float](t *testing.T) {
+	t.Helper()
+	for _, rho := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), -1} {
+		_, err := Viscosity(T(rho), T(math.NaN()))
+		expect(t, errorMatches("InvalidInput:rho", err), rho, err)
+	}
+	for _, temp := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), -1, math.Copysign(0, -1), 0} {
+		_, err := Viscosity(T(0), T(temp))
+		expect(t, errorMatches("InvalidInput:t", err), temp, err)
+	}
+	for _, temp := range []float64{1, 273, 1200} {
+		_, err := Viscosity(T(0), T(temp))
+		expect(t, errorMatches("OutOfRange:t", err), temp, err)
+	}
+	for _, rho := range []float64{0, math.Copysign(0, -1)} {
+		for _, temp := range []float64{273.15, 300, 1173.15} {
+			_, err := Viscosity(T(rho), T(temp))
+			expect(t, err == nil, rho, temp, err)
+		}
+	}
+	_, err := Viscosity(T(math.MaxFloat32), T(300))
+	expect(t, errorMatches("NoValue", err), err)
+}
+
+func TestViscosityInputChecksAndRoundedBounds(t *testing.T) {
+	viscosityInputs[float64](t)
+	viscosityInputs[float32](t)
+	for _, temp := range []float64{math.Nextafter(273.15, math.Inf(-1)), math.Nextafter(1173.15, math.Inf(1))} {
+		_, err := Viscosity(0.0, temp)
+		expect(t, errorMatches("OutOfRange:t", err), temp, err)
+	}
+	for _, temp := range []float32{
+		math.Nextafter32(273.15, float32(math.Inf(-1))),
+		math.Nextafter32(1173.15, float32(math.Inf(1))),
+	} {
+		_, err := Viscosity(float32(0), temp)
+		expect(t, errorMatches("OutOfRange:t", err), temp, err)
+	}
+}
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	ports := map[string]any{
+		"b23_pressure": B23Pressure[float64], "b23_temperature": B23Temperature[float64],
+		"thermal_conductivity_background": ThermalConductivityBackground[float64],
+		"region1": Region1[float64], "region2": Region2[float64], "region3": Region3[float64],
+		"region3_pt": Region3Pt[float64], "saturated_liquid_region3": SaturatedLiquidRegion3[float64],
+		"saturated_vapor_region3": SaturatedVaporRegion3[float64],
+		"saturation_pressure": SaturationPressure[float64], "saturation_temperature": SaturationTemperature[float64],
+		"saturation_pressure_slope": SaturationPressureSlope[float64],
+		"saturation_temperature_slope": SaturationTemperatureSlope[float64],
+		"vaporization_enthalpy": VaporizationEnthalpy[float64],
+		"region5": Region5[float64], "region5_ph": Region5Ph[float64], "region5_ps": Region5Ps[float64],
+		"region5_thermal_coefficients": Region5ThermalCoefficients[float64],
+		"region_of": RegionOf[float64], "state_pt": StatePt[float64],
+		"saturated_liquid": SaturatedLiquid[float64], "saturated_vapor": SaturatedVapor[float64],
+		"state_ph": StatePh[float64], "state_ps": StatePs[float64],
+		"thermal_coefficients_pt": ThermalCoefficientsPt[float64],
+		"quality_ph": QualityPh[float64], "quality_ps": QualityPs[float64], "wet_properties_px": WetPropertiesPx[float64],
+		"surface_tension": SurfaceTension[float64], "viscosity": Viscosity[float64],
+	}
+	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)\b`)
+	seen := make(map[string]bool, len(ports))
+	for _, module := range []string{"b23", "conductivity", "region1", "region2", "region3", "region4", "region5", "select", "surface", "viscosity"} {
+		source, err := os.ReadFile("../src/" + module + ".rs")
+		expect(t, err == nil, module, err)
+		production, _, _ := strings.Cut(string(source), "#[cfg(test)]")
+		functions := declaration.FindAllStringSubmatch(production, -1)
+		expect(t, len(functions) > 0, "no public functions in", module)
+		for _, match := range functions {
+			name := match[1]
+			expect(t, !seen[name], "duplicate Rust function", name)
+			seen[name] = true
+			expect(t, ports[name] != nil, "missing Go function", name)
+		}
+	}
+	expect(t, len(seen) == 30 && len(ports) == 30, len(seen), len(ports))
+	for name := range ports {
+		expect(t, seen[name], "Go function has no Rust function", name)
+	}
+}
