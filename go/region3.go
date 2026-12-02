@@ -92,36 +92,24 @@ func Region3Pt[T Float](p T, t T) (State[T], error) {
 
 // densityBracket finds densities with pressure below and at least p.
 func densityBracket(p, t float64) (float64, float64, error) {
-	lo, hi := 322., 322.
-	start, err := region3Eval[float64](lo, t)
+	x := 322.
+	s, err := region3Eval[float64](x, t)
 	if err != nil {
 		return 0, 0, err
 	}
-	upward := start.P < p
+	up := s.P < p
 	for range 40 {
-		if upward {
-			hi *= 1.25
+		prev := x
+		if up {
+			x *= 1.25
 		} else {
-			lo /= 1.25
+			x /= 1.25
 		}
-		probe := hi
-		if !upward {
-			probe = lo
-		}
-		s, err := region3Eval[float64](probe, t)
-		if err != nil {
+		if s, err = region3Eval[float64](x, t); err != nil {
 			return 0, 0, err
 		}
-		if upward && s.P >= p {
-			return lo, hi, nil
-		}
-		if !upward && s.P < p {
-			return lo, hi, nil
-		}
-		if upward {
-			lo = hi
-		} else {
-			hi = lo
+		if (s.P >= p) == up {
+			return math.Min(prev, x), math.Max(prev, x), nil
 		}
 	}
 	return 0, 0, &NoValueError{Reason: "density root could not be bracketed"}
@@ -150,6 +138,26 @@ func bisectDensity[T Float](lo, hi, t float64, below func(float64) bool, failure
 
 const errNoRoot = "no saturation density root found"
 
+// saturatedRoot scans rho from start by step to 322 for the first density
+// where hit(p-ps) holds, then bisects that step.
+func saturatedRoot[T Float](t T, start, step float64, hit func(float64) bool) (State[T], error) {
+	k, err := check("t", t, 623.15, 647.0, false, "623.15 K <= t <= 647.0 K")
+	if err != nil {
+		return State[T]{}, err
+	}
+	ps := satPressure64(k)
+	for x := start; (step > 0 && x < 322) || (step < 0 && x-2 >= 322); x += step {
+		s, err := region3Eval[float64](x+step, k)
+		if err != nil {
+			return State[T]{}, err
+		}
+		if hit(s.P - ps) {
+			return bisectDensity[T](math.Min(x, x+step), math.Max(x, x+step), k, func(r float64) bool { return r-ps < 0 }, errNoRoot)
+		}
+	}
+	return State[T]{}, &NoValueError{Reason: errNoRoot}
+}
+
 // SaturatedLiquidRegion3 returns the saturated liquid at t in K from the
 // Region 3 density root of p(rho)=ps, ps the saturation pressure in float64.
 // The root is the first sign change of p-ps scanning down from rho=765 in steps
@@ -158,21 +166,7 @@ const errNoRoot = "no saturation density root found"
 // input; OutOfRangeError names t outside the range; NoValueError denotes no root
 // or a nonfinite field.
 func SaturatedLiquidRegion3[T Float](t T) (State[T], error) {
-	k, err := check("t", t, 623.15, 647.0, false, "623.15 K <= t <= 647.0 K")
-	if err != nil {
-		return State[T]{}, err
-	}
-	ps := satPressure64(k)
-	for hi := 765.; hi-2 >= 322; hi -= 2 {
-		s, err := region3Eval[float64](hi-2, k)
-		if err != nil {
-			return State[T]{}, err
-		}
-		if s.P-ps < 0 {
-			return bisectDensity[T](hi-2, hi, k, func(x float64) bool { return x-ps < 0 }, errNoRoot)
-		}
-	}
-	return State[T]{}, &NoValueError{Reason: errNoRoot}
+	return saturatedRoot[T](t, 765, -2, func(d float64) bool { return d < 0 })
 }
 
 // SaturatedVaporRegion3 returns the saturated vapor at t in K from the
@@ -182,19 +176,5 @@ func SaturatedLiquidRegion3[T Float](t T) (State[T], error) {
 // InvalidInputError names t for nonfinite or nonpositive input; OutOfRangeError
 // names t outside the range; NoValueError denotes no root or a nonfinite field.
 func SaturatedVaporRegion3[T Float](t T) (State[T], error) {
-	k, err := check("t", t, 623.15, 647.0, false, "623.15 K <= t <= 647.0 K")
-	if err != nil {
-		return State[T]{}, err
-	}
-	ps := satPressure64(k)
-	for lo := 40.; lo < 322; lo++ {
-		s, err := region3Eval[float64](lo+1, k)
-		if err != nil {
-			return State[T]{}, err
-		}
-		if s.P-ps >= 0 {
-			return bisectDensity[T](lo, lo+1, k, func(x float64) bool { return x-ps < 0 }, errNoRoot)
-		}
-	}
-	return State[T]{}, &NoValueError{Reason: errNoRoot}
+	return saturatedRoot[T](t, 40, 1, func(d float64) bool { return d >= 0 })
 }
