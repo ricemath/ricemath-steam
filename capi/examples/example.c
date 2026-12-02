@@ -21,6 +21,6 @@ int main(void)
     printf("region1_f32(3, 300): code %d h %.6g kJ/kg\n", (int)code, (double)f.h);
     code = rm_steam_state_pt(50, 700, &s, &d);
     printf("state_pt(50, 700): code %d kind %s argument %d field %s\n", (int)code,
-           rm_steam_error_kind_name(code), (int)(code / 256 - 1), d.field);
+           rm_steam_error_kind_name(code), code / 256 - 1, d.field);
     return 0;
 }
