@@ -19,10 +19,7 @@ func selectReplay[T Float](t *testing.T) {
 	t.Logf("saturated_liquid: %+v", replay1(t, "saturated_liquid", SaturatedLiquid[T]))
 	t.Logf("saturated_vapor: %+v", replay1(t, "saturated_vapor", SaturatedVapor[T]))
 	for _, key := range []string{"state_ph", "thermal_coefficients", "wet_steam"} {
-		suffix := ".tsv"
-		if is32[T]() {
-			suffix = "_f32.tsv"
-		}
+		suffix := strings.TrimPrefix(fileOf[T](), "values")
 		data, err := os.ReadFile("../tests/data/" + key + suffix)
 		if err != nil {
 			t.Fatal(err)
@@ -41,54 +38,48 @@ func selectReplay[T Float](t *testing.T) {
 			for _, row := range cases {
 				report.Rows++
 				got, err := selectCase[T](t, row)
-				if row[3] != "-" {
+				if row[3] != "-" || err != nil {
 					report.Errors++
-					if !errorMatches(row[3], err) {
+					if row[3] == "-" || !errorMatches(row[3], err) {
 						t.Errorf("%v: %v", row[:4], err)
 					}
 					continue
 				}
-				if err != nil {
-					t.Fatal(err)
-				}
 				for i, v := range got {
 					j := 4 + 3*i
 					bound := number(t, row[j+1]) * number(t, row[j+2]) * epsilon[T]()
-					if !(math.Abs(v-number(t, row[j])) <= bound) || (key == "state_ph" && !monotonic(row, v, bound, last)) {
+					if !(math.Abs(float64(v)-number(t, row[j])) <= bound) || (key == "state_ph" && !monotonic(row, float64(v), bound, last)) {
 						t.Errorf("%s %v: component %d got %g bound %g", key, row[:3], i, v, bound)
 					}
 				}
 			}
 		}
 		t.Logf("%s: %+v", key, report)
-		count := map[string]int{"state_ph": 642, "thermal_coefficients": 42, "wet_steam": 184}[key]
-		if key == "thermal_coefficients" && is32[T]() {
-			count = 39
-		}
+		count := map[string]int{"state_ph": 642, "thermal_coefficients": map[bool]int{true: 39, false: 42}[is32[T]()], "wet_steam": 214}[key]
 		if report.Rows != count {
 			t.Fatalf("%s: rows %d, want %d", key, report.Rows, count)
 		}
 	}
 }
 
-func selectCase[T Float](t *testing.T, c []string) ([]float64, error) {
+func selectCase[T Float](t *testing.T, c []string) ([]T, error) {
 	p, y := T(number(t, c[1])), T(number(t, c[2]))
 	name, field, _ := strings.Cut(c[0], ".")
 	if field == "" {
 		field = "t"
 	}
-	cases := map[string]func() ([]float64, error){
-		"state_ph": func() ([]float64, error) { z, e := StatePh(p, y); return []float64{stateField(z, field)}, e },
-		"state_ps": func() ([]float64, error) { z, e := StatePs(p, y); return []float64{stateField(z, field)}, e },
-		"thermal_coefficients_pt": func() ([]float64, error) {
+	cases := map[string]func() ([]T, error){
+		"state_ph": func() ([]T, error) { z, e := StatePh(p, y); return []T{T(stateField(z, field))}, e },
+		"state_ps": func() ([]T, error) { z, e := StatePs(p, y); return []T{T(stateField(z, field))}, e },
+		"thermal_coefficients_pt": func() ([]T, error) {
 			z, e := ThermalCoefficientsPt(p, y)
-			return []float64{float64(z[0]), float64(z[1]), float64(z[2])}, e
+			return z[:], e
 		},
-		"quality_ph": func() ([]float64, error) { z, e := QualityPh(p, y); return []float64{float64(z)}, e },
-		"quality_ps": func() ([]float64, error) { z, e := QualityPs(p, y); return []float64{float64(z)}, e },
-		"wet_properties_px": func() ([]float64, error) {
+		"quality_ph": func() ([]T, error) { z, e := QualityPh(p, y); return []T{z}, e },
+		"quality_ps": func() ([]T, error) { z, e := QualityPs(p, y); return []T{z}, e },
+		"wet_properties_px": func() ([]T, error) {
 			z, e := WetPropertiesPx(p, y)
-			return []float64{float64(z[int(number(t, field))])}, e
+			return []T{z[int(number(t, field))]}, e
 		},
 	}
 	return cases[name]()
