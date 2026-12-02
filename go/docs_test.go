@@ -6,6 +6,7 @@ import (
 	"go/doc"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"strings"
 	"testing"
@@ -13,7 +14,7 @@ import (
 
 func docFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,8 +74,8 @@ func checkDocExamples(document, source string) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	document := docFile(t, "../docs/go.md")
-	source := docFile(t, "example_test.go")
+	document := docFile(t, "docs/go.md")
+	source := docFile(t, "go/example_test.go")
 	if err := checkDocExamples(document, source); err != nil {
 		t.Fatal(err)
 	}
@@ -88,8 +89,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	document := docFile(t, "../docs/go.md")
-	file, err := parser.ParseFile(token.NewFileSet(), "viscosity_test.go", docFile(t, "viscosity_test.go"), 0)
+	document := docFile(t, "docs/go.md")
+	file, err := parser.ParseFile(token.NewFileSet(), "viscosity_test.go", docFile(t, "go/viscosity_test.go"), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
