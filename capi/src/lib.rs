@@ -210,6 +210,68 @@ mod tests {
         unsafe { CStr::from_ptr(p) }.to_str().unwrap()
     }
 
+    fn dirty_detail() -> RmSteamErrorDetail {
+        RmSteamErrorDetail {
+            code: -1, set: u32::MAX, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [7; 32], reason: [7; 128],
+        }
+    }
+
+    fn text_is(actual: &[c_char], expected: &str) {
+        assert!(expected.len() < actual.len());
+        for (a, b) in actual.iter().zip(expected.bytes().chain(core::iter::repeat(0))) {
+            assert_eq!(*a, c_char::from_ne_bytes([b]));
+        }
+    }
+
+    fn detail_is(d: &RmSteamErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!((d.code, d.set, d.expected, d.found, d.index), (code, 0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        text_is(&d.field, field);
+        text_is(&d.reason, reason);
+    }
+
+    #[test]
+    fn detail_layout() {
+        type D = RmSteamErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
+        assert_eq!([
+            offset_of!(D, code), offset_of!(D, set), offset_of!(D, expected),
+            offset_of!(D, found), offset_of!(D, index), offset_of!(D, expected_value),
+            offset_of!(D, found_value), offset_of!(D, field), offset_of!(D, reason),
+        ], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_STEAM_DETAIL_EXPECTED, RM_STEAM_DETAIL_FOUND, RM_STEAM_DETAIL_INDEX,
+            RM_STEAM_DETAIL_EXPECTED_VALUE, RM_STEAM_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+
+    #[test]
+    fn fault_details() {
+        let cases = [
+            (Error::InvalidInput { name: "rho", reason: "r" }, ["rho", "t", "out"], 257, "rho", "r"),
+            (Error::OutOfRange { name: "q", reason: "x" }, ["p", "t", "out"], 2, "q", "x"),
+            (Error::NoValue { reason: "the result is not a finite value of the type" },
+                ["p", "t", "out"], 3, "", "the result is not a finite value of the type"),
+        ];
+        for (e, inputs, code, field, reason) in cases {
+            detail_is(&fault_of(&e, &inputs).detail(), code, field, reason);
+        }
+    }
+
+    #[test]
+    fn detail_text_boundaries() {
+        for (text, expected) in [
+            ("abcdefghijklmnopqrstuvwxyz12345", "abcdefghijklmnopqrstuvwxyz12345"),
+            ("abcdefghijklmnopqrstuvwxyz123456", "abcdefghijklmnopqrstuvwxyz12345"),
+            ("abcdefghijklmnopqrstuvwxyz12345678901234", "abcdefghijklmnopqrstuvwxyz12345"),
+            ("abcdefghijklmnopqrstuvwxyz1234é", "abcdefghijklmnopqrstuvwxyz1234"),
+        ] {
+            let d = Fault { code: 1, field: text, reason: text }.detail();
+            detail_is(&d, 1, expected, text);
+            let bytes = d.field.map(|c| c.to_ne_bytes()[0]);
+            assert!(core::str::from_utf8(&bytes).is_ok());
+        }
+    }
+
     fn same<T: ricemath_steam::Float + PartialEq>(
         a: &RmSteamState<T>,
         b: &State<T>,
@@ -256,38 +318,95 @@ mod tests {
                 }
 
                 fn two(
-                    f: unsafe extern "C" fn(T, T, *mut RmSteamState<T>) -> i32,
+                    f: unsafe extern "C" fn(T, T, *mut RmSteamState<T>, *mut RmSteamErrorDetail) -> i32,
                     c: fn(T, T) -> Result<State<T>, Error>,
                     a: T,
                     b: T,
                 ) {
                     let mut o = marker();
                     // SAFETY: `o` is a valid output.
-                    assert_eq!(unsafe { f(a, b, &raw mut o) }, 0);
+                    assert_eq!(unsafe { f(a, b, &raw mut o, core::ptr::null_mut()) }, 0);
                     same(&o, &c(a, b).unwrap(), $bits);
                 }
 
                 fn one(
-                    f: unsafe extern "C" fn(T, *mut RmSteamState<T>) -> i32,
+                    f: unsafe extern "C" fn(T, *mut RmSteamState<T>, *mut RmSteamErrorDetail) -> i32,
                     c: fn(T) -> Result<State<T>, Error>,
                     a: T,
                 ) {
                     let mut o = marker();
                     // SAFETY: `o` is a valid output.
-                    assert_eq!(unsafe { f(a, &raw mut o) }, 0);
+                    assert_eq!(unsafe { f(a, &raw mut o, core::ptr::null_mut()) }, 0);
                     same(&o, &c(a).unwrap(), $bits);
                 }
 
                 fn fails2(
-                    f: unsafe extern "C" fn(T, T, *mut RmSteamState<T>) -> i32,
+                    f: unsafe extern "C" fn(T, T, *mut RmSteamState<T>, *mut RmSteamErrorDetail) -> i32,
                     a: T,
                     b: T,
                     code: i32,
                 ) {
                     let mut o = marker();
                     // SAFETY: `o` is a valid output.
-                    assert_eq!(unsafe { f(a, b, &raw mut o) }, code);
+                    assert_eq!(unsafe { f(a, b, &raw mut o, core::ptr::null_mut()) }, code);
                     assert_eq!(o, marker());
+                }
+
+                fn detailed_error(
+                    f: unsafe extern "C" fn(T, T, *mut RmSteamState<T>, *mut RmSteamErrorDetail) -> i32,
+                    a: T, b: T, code: i32, field: &str, reason: &str,
+                ) {
+                    let mut o = marker();
+                    let mut d = dirty_detail();
+                    // SAFETY: outputs are valid, aligned and do not overlap.
+                    assert_eq!(unsafe { f(a, b, &raw mut o, &raw mut d) }, code);
+                    assert_eq!(o, marker());
+                    detail_is(&d, code, field, reason);
+                    fails2(f, a, b, code);
+                }
+
+                #[test]
+                fn error_details_and_clear() {
+                    detailed_error($r1, -1.0, 300.0, 257, "p", "must be finite and greater than 0");
+                    detailed_error($r1, 3.0, 700.0, 514, "t", "273.15 K <= t <= 623.15 K");
+                    detailed_error($pt, 50.0, 700.0, 258, "p", "region 3 needs the density");
+                    let mut d = dirty_detail();
+                    // SAFETY: null output is allowed; detail is valid and aligned.
+                    assert_eq!(unsafe { $r1(-1.0, 300.0, core::ptr::null_mut(), &raw mut d) }, 772);
+                    detail_is(&d, 772, "out", "the pointer is null");
+                    d = dirty_detail();
+                    // SAFETY: null output is allowed; detail is valid and aligned.
+                    assert_eq!(unsafe { $sl(300.0, core::ptr::null_mut(), &raw mut d) }, 516);
+                    detail_is(&d, 516, "out", "the pointer is null");
+                    let mut o = marker();
+                    // SAFETY: outputs are valid, aligned and do not overlap.
+                    assert_eq!(unsafe { $r1(3.0, 300.0, &raw mut o, &raw mut d) }, 0);
+                    detail_is(&d, 0, "", "");
+                    same(&o, &ricemath_steam::region1::region1::<T>(3.0, 300.0).unwrap(), $bits);
+                }
+
+                #[cfg(feature = "std")]
+                #[test]
+                fn panic_detail() {
+                    let mut o = marker();
+                    let mut d = dirty_detail();
+                    // SAFETY: `o` is a valid output.
+                    let result = unsafe { run::<T>(&["p", "t"], &raw mut o, || panic!("test")) };
+                    // SAFETY: `d` is valid and aligned for one write.
+                    assert_eq!(unsafe { finish(result, &raw mut d) }, 5);
+                    detail_is(&d, 5, "", "the library had an internal error");
+                    assert_eq!(o, marker());
+                }
+
+                #[cfg(feature = "std")]
+                #[test]
+                fn independent_threads() {
+                    std::thread::scope(|s| {
+                        s.spawn(|| detailed_error($r1, -1.0, 300.0, 257, "p", "must be finite and greater than 0"));
+                        s.spawn(|| detailed_error($r1, 3.0, 700.0, 514, "t", "273.15 K <= t <= 623.15 K"));
+                        s.spawn(|| detailed_error($pt, 50.0, 700.0, 258, "p", "region 3 needs the density"));
+                        s.spawn(|| detailed_error($r1, 3.0, NAN, 513, "t", "must be finite and greater than 0"));
+                    });
                 }
 
                 #[test]
@@ -315,16 +434,16 @@ mod tests {
                     fails2($pt, 50.0, 700.0, 2 + 256);
                     let mut o = marker();
                     // SAFETY: `o` is a valid output.
-                    assert_eq!(unsafe { $sl(650.0, &raw mut o) }, 2 + 256);
+                    assert_eq!(unsafe { $sl(650.0, &raw mut o, core::ptr::null_mut()) }, 2 + 256);
                     assert_eq!(o, marker());
                 }
 
                 #[test]
                 fn null_out() {
                     // SAFETY: a null output is allowed.
-                    let c2 = unsafe { $r1(3.0, 300.0, core::ptr::null_mut()) };
+                    let c2 = unsafe { $r1(3.0, 300.0, core::ptr::null_mut(), core::ptr::null_mut()) };
                     // SAFETY: a null output is allowed.
-                    let c1 = unsafe { $sl(300.0, core::ptr::null_mut()) };
+                    let c1 = unsafe { $sl(300.0, core::ptr::null_mut(), core::ptr::null_mut()) };
                     assert_eq!((c2, c1), (4 + 256 * 3, 4 + 256 * 2));
                 }
             }
