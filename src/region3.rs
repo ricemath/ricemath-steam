@@ -303,3 +303,115 @@ fn density_bracket(p: f64, t: f64) -> Result<(f64, f64), Error> {
         reason: "density root could not be bracketed",
     })
 }
+
+/// Saturated liquid at `t` (K) from the region 3 density root at the saturation pressure.
+///
+/// The pressure `ps` is `crate::region4::pressure(t)` in `f64`. The root is the first sign
+/// change of `eval(rho, t).p - ps` scanning from `rho = 765` down in steps of 2 to 322, then
+/// bisected to adjacent `f64` densities; the lower end is evaluated and rounded to `T`.
+/// Range: `623.15 <= t <= 647.0` K (the generator found both roots at 647.0 K and the
+/// region 3 equation gives no root further up). The crate root does not re-export it.
+///
+/// # Usage
+///
+/// Use this for the liquid on the saturation line above 623.15 K, reached by the module path.
+/// Below 623.15 K use [`crate::saturated_liquid`]. Prefer `f64` near the critical point.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `t` is NaN, infinite or not greater than 0;
+/// [`Error::OutOfRange`] outside the range; [`Error::NoValue`] when no sign change exists
+/// or a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let s = ricemath_steam::region3::saturated_liquid_region3(640.0_f64)?;
+/// assert!(s.rho > 322.0);
+/// # Ok::<(), ricemath_steam::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`saturated_vapor_region3`] gives the vapor; [`crate::saturated_liquid`] covers
+/// temperatures up to 623.15 K.
+pub fn saturated_liquid_region3<T: Float>(t: T) -> Result<State<T>, Error> {
+    let t = check("t", t, 623.15, 647.0, false, "623.15 K <= t <= 647.0 K")?;
+    let ps = crate::region4::pressure(t);
+    let mut hi = 765.0;
+    loop {
+        let lo = hi - 2.0;
+        if lo < 322.0 {
+            return Err(NO_ROOT);
+        }
+        if eval::<f64>(lo, t)?.p - ps < 0.0 {
+            return saturation_root(lo, hi, t, ps);
+        }
+        hi = lo;
+    }
+}
+
+/// Saturated vapor at `t` (K) from the region 3 density root at the saturation pressure.
+///
+/// The pressure `ps` is `crate::region4::pressure(t)` in `f64`. The root is the first sign
+/// change of `eval(rho, t).p - ps` scanning from `rho = 40` up in steps of 1, then bisected
+/// to adjacent `f64` densities; the lower end is evaluated and rounded to `T`.
+/// Range: `623.15 <= t <= 647.0` K (the generator found both roots at 647.0 K).
+/// The crate root does not re-export it.
+///
+/// # Usage
+///
+/// Use this for the vapor on the saturation line above 623.15 K, reached by the module path.
+/// Below 623.15 K use [`crate::saturated_vapor`]. Prefer `f64` near the critical point.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `t` is NaN, infinite or not greater than 0;
+/// [`Error::OutOfRange`] outside the range; [`Error::NoValue`] when no sign change exists
+/// or a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let s = ricemath_steam::region3::saturated_vapor_region3(640.0_f64)?;
+/// assert!(s.rho < 322.0);
+/// # Ok::<(), ricemath_steam::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`saturated_liquid_region3`] gives the liquid; [`crate::saturated_vapor`] covers
+/// temperatures up to 623.15 K.
+pub fn saturated_vapor_region3<T: Float>(t: T) -> Result<State<T>, Error> {
+    let t = check("t", t, 623.15, 647.0, false, "623.15 K <= t <= 647.0 K")?;
+    let ps = crate::region4::pressure(t);
+    let mut lo = 40.0;
+    while lo < 322.0 {
+        let hi = lo + 1.0;
+        if eval::<f64>(hi, t)?.p - ps >= 0.0 {
+            return saturation_root(lo, hi, t, ps);
+        }
+        lo = hi;
+    }
+    Err(NO_ROOT)
+}
+
+const NO_ROOT: Error = Error::NoValue {
+    reason: "no saturation density root found",
+};
+
+/// Bisect `p(rho) - ps` between `lo` (below zero) and `hi` (at least zero).
+fn saturation_root<T: Float>(mut lo: f64, mut hi: f64, t: f64, ps: f64) -> Result<State<T>, Error> {
+    for _ in 0..200 {
+        let mid = lo + (hi - lo) * 0.5;
+        if mid <= lo || mid >= hi {
+            return eval(lo, t);
+        }
+        if eval::<f64>(mid, t)?.p - ps < 0.0 {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Err(NO_ROOT)
+}
