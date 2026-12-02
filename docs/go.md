@@ -14,7 +14,7 @@
 | 6 | Region 5, selection, inverse states and wet properties | Done |
 | 7 | Surface tension and viscosity; complete function map | Done |
 | 8 | This document and checked examples | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -188,3 +188,14 @@ Invalid input: true
 Argument: t; reason: must be finite and greater than 0
 Error: invalid input t: must be finite and greater than 0
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-steam-rust/go/cgo` (package `steamcgo`) for Rust results through the C library. First run `cargo build --release -p ricemath-steam-capi` from the repository root. Enable cgo and provide a C compiler; the package links `target/release/libricemath_steam_capi.a` with `dl`, `pthread` and `m`. Its 15 numeric functions return scalars, `steam.State`, or `steam.Region`, and the same concrete steam errors. Float64 calls use the API table names; float32 calls add `F32`. Each concurrent call owns its output and error detail. Package documentation lists functions without C entry points. With `CGO_ENABLED=0`, only documentation is built. One 100 ms benchmark run on Intel(R) Xeon(R) CPU @ 2.80GHz used each function's first good `values.tsv` row: Reproduce from `go/`: `go test -run '^$' -bench . -benchtime 100ms ./cgo/`. Times include wrapper costs and vary. Choose pure Go by default for its complete API and simple cross builds; choose cgo when exposed functions must return Rust results. Agreement replay found equal bits for 5,181/5,204 successful float64 rows and 5,161/5,161 float32 rows; all met both bounds.
+
+| Benchmark | ns/op |
+|---|---:|
+| SurfaceTensionGo | 102.2 |
+| SurfaceTensionCgo | 463.9 |
+| B23PressureGo | 10.73 |
+| B23PressureCgo | 462.2 |
