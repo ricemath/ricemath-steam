@@ -20,7 +20,7 @@ my $results = $ENV{RICEMATH_STEAM_RESULTS} // 'target/perl/fixture_results.tsv';
 open my $fh, '<', $results or croak "Rust results $results: $!";
 my $seen = replay($fh);
 close $fh or croak "Rust results: $!";
-ok( ( $seen->{$_} // 0 ) >= 2, "$_ has two valid inputs" ) for @exports;
+ok( scalar keys %{ $seen->{$_} // {} } >= 2, "$_ has two distinct valid inputs" ) for @exports;
 
 sub replay {
     my ($stream) = @_;
@@ -52,7 +52,7 @@ sub replay {
             [ map { unpack 'H*', pack $format, $_ } @want ],
             "$name Rust bits $case"
         );
-        $seen{$name}++;
+        $seen{$name}{$args} = 1;
     }
     return \%seen;
 }
