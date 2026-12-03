@@ -184,7 +184,9 @@ if have ruff; then
 fi
 step "Python: ctypes package tests against the release C library"
 if python3 -c 'import pytest' >/dev/null 2>&1; then
-  PYTHONPATH=python python3 -m pytest -q python/tests
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/python/fixture_results.tsv
+  RICEMATH_STEAM_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests
 else
   echo "SKIPPED: pytest is not installed; Python package tests"
 fi
