@@ -1,0 +1,10 @@
+STEAM-WASM-3: fix gate failures (cargo fmt, END line parse in replay.mjs)
+
+cargo fmt --check failed on wasm/examples/fixture_results.rs; formatted it.
+replay.mjs split the END line on a tab, but the example prints "END <count>";
+it now reads the count after "END ". Task files total 399 lines.
+
+tools/gate.sh: GATE GREEN. types check: 3 value exports, 31 functions.
+wasm replay: 14673 fixture rows with equal bits.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
