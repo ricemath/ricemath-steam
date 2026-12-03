@@ -30,4 +30,4 @@ __all__ = [
     "UnknownError",
     "__version__",
 ]
-__all__.extend(FUNCTIONS)
+__all__ += list(FUNCTIONS)
