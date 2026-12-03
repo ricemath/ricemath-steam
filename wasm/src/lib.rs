@@ -186,7 +186,11 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     let r = match function {
         0 => emit(b23::b23_pressure(a), inputs, out),
         1 => emit(b23::b23_temperature(a), inputs, out),
-        2 => emit(conductivity::thermal_conductivity_background(a, b), inputs, out),
+        2 => emit(
+            conductivity::thermal_conductivity_background(a, b),
+            inputs,
+            out,
+        ),
         3 => emit(region1::region1(a, b), inputs, out),
         4 => emit(region2::region2(a, b), inputs, out),
         5 => emit(region4::saturation_pressure(a), inputs, out),
@@ -331,7 +335,7 @@ pub extern "C" fn rm_steam_wasm_version() -> u32 {
 mod tests {
     use super::*;
 
-    fn flat<T: Float, V: Values<T>>(r: Core<V>) -> Vec<f64> {
+    fn flat<V: Values>(r: Core<V>) -> Vec<f64> {
         let mut v = Vec::new();
         r.unwrap().write(&mut v).unwrap();
         v
@@ -350,36 +354,95 @@ mod tests {
         let h5 = region5::region5(c(0.5), c(1500.0)).unwrap();
         let (h5, s5) = (h5.h.to_f64(), h5.s.to_f64());
         let cases: [(u32, &[f64], Vec<f64>); 30] = [
-            (0, &[623.15], flat::<T, _>(b23::b23_pressure(c(623.15)))),
-            (1, &[16.5], flat::<T, _>(b23::b23_temperature(c(16.5)))),
-            (2, &[998.0, 300.0], flat::<T, _>(conductivity::thermal_conductivity_background(c(998.0), c(300.0)))),
-            (3, &[3.0, 300.0], flat::<T, _>(region1::region1(c(3.0), c(300.0)))),
-            (4, &[0.001, 300.0], flat::<T, _>(region2::region2(c(0.001), c(300.0)))),
-            (5, &[300.0], flat::<T, _>(region4::saturation_pressure(c(300.0)))),
-            (6, &[300.0], flat::<T, _>(region4::saturation_pressure_slope(c(300.0)))),
-            (7, &[1.0], flat::<T, _>(region4::saturation_temperature_slope(c(1.0)))),
-            (8, &[400.0], flat::<T, _>(region4::vaporization_enthalpy(c(400.0)))),
-            (9, &[1.0], flat::<T, _>(region4::saturation_temperature(c(1.0)))),
-            (10, &[500.0, 650.0], flat::<T, _>(region3::region3(c(500.0), c(650.0)))),
-            (11, &[25.5, 650.0], flat::<T, _>(region3::region3_pt(c(25.5), c(650.0)))),
-            (12, &[640.0], flat::<T, _>(region3::saturated_liquid_region3(c(640.0)))),
-            (13, &[640.0], flat::<T, _>(region3::saturated_vapor_region3(c(640.0)))),
-            (14, &[0.5, 1500.0], flat::<T, _>(region5::region5(c(0.5), c(1500.0)))),
-            (15, &[0.5, 1500.0], flat::<T, _>(region5::region5_thermal_coefficients(c(0.5), c(1500.0)))),
-            (16, &[0.5, h5], flat::<T, _>(region5::region5_ph(c(0.5), c(h5)))),
-            (17, &[0.5, s5], flat::<T, _>(region5::region5_ps(c(0.5), c(s5)))),
-            (18, &[3.0, 300.0], flat::<T, _>(select::region_of(c(3.0), c(300.0)))),
-            (19, &[3.0, 300.0], flat::<T, _>(select::state_pt(c(3.0), c(300.0)))),
-            (20, &[400.0], flat::<T, _>(select::saturated_liquid(c(400.0)))),
-            (21, &[400.0], flat::<T, _>(select::saturated_vapor(c(400.0)))),
-            (22, &[3.0, h1], flat::<T, _>(select::state_ph(c(3.0), c(h1)))),
-            (23, &[3.0, 1.0], flat::<T, _>(select::state_ps(c(3.0), c(1.0)))),
-            (24, &[3.0, 300.0], flat::<T, _>(select::thermal_coefficients_pt(c(3.0), c(300.0)))),
-            (25, &[1.0, 1500.0], flat::<T, _>(select::quality_ph(c(1.0), c(1500.0)))),
-            (26, &[1.0, 4.0], flat::<T, _>(select::quality_ps(c(1.0), c(4.0)))),
-            (27, &[1.0, 0.5], flat::<T, _>(select::wet_properties_px(c(1.0), c(0.5)))),
-            (28, &[300.0], flat::<T, _>(surface::surface_tension(c(300.0)))),
-            (29, &[998.0, 300.0], flat::<T, _>(viscosity::viscosity(c(998.0), c(300.0)))),
+            (0, &[623.15], flat(b23::b23_pressure(c(623.15)))),
+            (1, &[16.5], flat(b23::b23_temperature(c(16.5)))),
+            (
+                2,
+                &[998.0, 300.0],
+                flat(conductivity::thermal_conductivity_background(
+                    c(998.0),
+                    c(300.0),
+                )),
+            ),
+            (3, &[3.0, 300.0], flat(region1::region1(c(3.0), c(300.0)))),
+            (
+                4,
+                &[0.001, 300.0],
+                flat(region2::region2(c(0.001), c(300.0))),
+            ),
+            (5, &[300.0], flat(region4::saturation_pressure(c(300.0)))),
+            (
+                6,
+                &[300.0],
+                flat(region4::saturation_pressure_slope(c(300.0))),
+            ),
+            (
+                7,
+                &[1.0],
+                flat(region4::saturation_temperature_slope(c(1.0))),
+            ),
+            (8, &[400.0], flat(region4::vaporization_enthalpy(c(400.0)))),
+            (9, &[1.0], flat(region4::saturation_temperature(c(1.0)))),
+            (
+                10,
+                &[500.0, 650.0],
+                flat(region3::region3(c(500.0), c(650.0))),
+            ),
+            (
+                11,
+                &[25.5, 650.0],
+                flat(region3::region3_pt(c(25.5), c(650.0))),
+            ),
+            (
+                12,
+                &[640.0],
+                flat(region3::saturated_liquid_region3(c(640.0))),
+            ),
+            (
+                13,
+                &[640.0],
+                flat(region3::saturated_vapor_region3(c(640.0))),
+            ),
+            (
+                14,
+                &[0.5, 1500.0],
+                flat(region5::region5(c(0.5), c(1500.0))),
+            ),
+            (
+                15,
+                &[0.5, 1500.0],
+                flat(region5::region5_thermal_coefficients(c(0.5), c(1500.0))),
+            ),
+            (16, &[0.5, h5], flat(region5::region5_ph(c(0.5), c(h5)))),
+            (17, &[0.5, s5], flat(region5::region5_ps(c(0.5), c(s5)))),
+            (18, &[3.0, 300.0], flat(select::region_of(c(3.0), c(300.0)))),
+            (19, &[3.0, 300.0], flat(select::state_pt(c(3.0), c(300.0)))),
+            (20, &[400.0], flat(select::saturated_liquid(c(400.0)))),
+            (21, &[400.0], flat(select::saturated_vapor(c(400.0)))),
+            (22, &[3.0, h1], flat(select::state_ph(c(3.0), c(h1)))),
+            (23, &[3.0, 1.0], flat(select::state_ps(c(3.0), c(1.0)))),
+            (
+                24,
+                &[3.0, 300.0],
+                flat(select::thermal_coefficients_pt(c(3.0), c(300.0))),
+            ),
+            (
+                25,
+                &[1.0, 1500.0],
+                flat(select::quality_ph(c(1.0), c(1500.0))),
+            ),
+            (26, &[1.0, 4.0], flat(select::quality_ps(c(1.0), c(4.0)))),
+            (
+                27,
+                &[1.0, 0.5],
+                flat(select::wet_properties_px(c(1.0), c(0.5))),
+            ),
+            (28, &[300.0], flat(surface::surface_tension(c(300.0)))),
+            (
+                29,
+                &[998.0, 300.0],
+                flat(viscosity::viscosity(c(998.0), c(300.0))),
+            ),
         ];
         for (n, args, expected) in &cases {
             same::<T>(*n, args, expected);
@@ -397,7 +460,10 @@ mod tests {
         let mut out = vec![1.0];
         let f = call::<f64>(3, &[-1.0, 300.0], &mut out).unwrap_err();
         let want = region1::region1(-1.0_f64, 300.0).unwrap_err();
-        assert_eq!(f.code(), ricemath_steam_capi::error_code(&want, &["p", "t"]));
+        assert_eq!(
+            f.code(),
+            ricemath_steam_capi::error_code(&want, &["p", "t"])
+        );
         assert!(out.is_empty());
         let d = f.detail();
         assert_eq!(d.field.first(), Some(&i8::try_from(b'p').unwrap()));
