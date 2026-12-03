@@ -157,6 +157,7 @@ Key prefix `STEAM-`.
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 15 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
+| STEAM-WASM-1 to -4 | WebAssembly module `wasm/`, JavaScript wrapper `wasm/js/`, gate steps (types check, fixture replay, example), docs/wasm.md | C-LIBRARY-1 to -7 |
 
 The seven rows without a dependency edit disjoint files (their own module, test and spec file) and run in
 parallel. Only the seed and the report row edit `src/lib.rs` and `tools/gate.sh`; only the seed and the
