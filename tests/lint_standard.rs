@@ -1,0 +1,61 @@
+//! Acceptance tests for lint standard v1 and its exception scanner.
+
+use std::io::Write;
+use std::process::{Command, Stdio};
+
+/// Checks Rust attributes without creating source files in the repository.
+fn exceptions(source: &str) -> String {
+    let script = r#"
+import runpy
+import sys
+checker = runpy.run_path("tools/lint/check_lints.py")
+faults = []
+count = checker["rust_exceptions"](sys.stdin.read(), "probe.rs", faults)
+print(count)
+print("\n".join(faults), end="")
+"#;
+    let mut child = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success());
+    String::from_utf8(output.stdout).unwrap()
+}
+
+#[test]
+fn reason_text_is_not_a_lint_directive() {
+    // Given a reason containing lint syntax, when scanned, then only the real lint counts.
+    assert_eq!(
+        exceptions(r##"#[expect(dead_code, reason = "allow(unused), expect(unused)")]"##),
+        "1\n"
+    );
+}
+
+#[test]
+fn conditional_exceptions_need_reasons_and_count_each_lint() {
+    // Given conditional attributes, when scanned, then each lint counts and missing reasons fail.
+    assert_eq!(
+        exceptions(r##"#[cfg_attr(test, expect(dead_code, unused_imports, reason = "test"))]"##),
+        "2\n"
+    );
+    assert!(exceptions("#[cfg_attr(test, expect(dead_code))]").contains("needs a reason"));
+    assert!(exceptions("#[cfg_attr(test, allow(dead_code))]").contains("is forbidden"));
+}
+
+#[test]
+fn standard_and_mutation_checks_pass() {
+    // Given this repository, when the checker tests independent mutations, then it passes.
+    for args in [vec!["-I", "tools/lint/check_lints.py"], vec!["-I", "tools/lint/check_lints.py", "--self-test"]] {
+        let output = Command::new("python3")
+            .args(args)
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    }
+}
