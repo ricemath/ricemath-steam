@@ -36,7 +36,7 @@ print("\n".join(faults), end="")
 fn reason_text_is_not_a_lint_directive() {
     // Given a reason containing lint syntax, when scanned, then only the real lint counts.
     assert_eq!(
-        exceptions(r##"#[expect(dead_code, reason = "allow(unused), expect(unused)")]"##),
+        exceptions(r#"#[expect(dead_code, reason = "allow(unused), expect(unused)")]"#),
         "1\n"
     );
 }
@@ -45,7 +45,7 @@ fn reason_text_is_not_a_lint_directive() {
 fn conditional_exceptions_need_reasons_and_count_each_lint() {
     // Given conditional attributes, when scanned, then each lint counts and missing reasons fail.
     assert_eq!(
-        exceptions(r##"#[cfg_attr(test, expect(dead_code, unused_imports, reason = "test"))]"##),
+        exceptions(r#"#[cfg_attr(test, expect(dead_code, unused_imports, reason = "test"))]"#),
         "2\n"
     );
     assert!(exceptions("#[cfg_attr(test, expect(dead_code))]").contains("needs a reason"));
