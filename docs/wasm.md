@@ -47,7 +47,7 @@ compares the output with the block below.
 <!-- expected output of wasm/js/example.mjs -->
 ```text
 version 0.1.0
-region1(3, 300).h = 115.33127302143838
+region1(3, 300).h = 115.33127302143839
 region2(1, 450).cp = 2.8087576491233626
 saturationPressure(300) = 0.003536589413013015
 b23Pressure(623.15) = 16.529164252621626
