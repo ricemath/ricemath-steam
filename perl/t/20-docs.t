@@ -3,14 +3,14 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
-use FindBin qw($Bin);
-use File::Spec ();
+use Carp                  qw(croak);
+use FindBin               qw($Bin);
+use File::Spec            ();
 use Math::RiceMath::Steam ();
 
-my $root = File::Spec->rel2abs("$Bin/../..");
+my $root     = File::Spec->rel2abs("$Bin/../..");
 my $document = "$root/docs/perl.md";
-my $example = "$root/perl/examples/example.pl";
+my $example  = "$root/perl/examples/example.pl";
 
 sub read_text {
     my ($path) = @_;
@@ -24,8 +24,9 @@ sub read_text {
 my $doc = read_text($document);
 my ($source) = $doc =~ / ^```perl\n (.*?) ^``` /xmsg;
 is( $source, read_text($example), 'Perl block equals the complete example script' );
-my ($expected) = $doc =~
-    / ^<!--\ expected\ output\ of\ perl\/examples\/example[.]pl\ -->\n\s*```text\n (.*?) ^``` /xms;
+my ($expected)
+    = $doc
+    =~ / ^<!--\ expected\ output\ of\ perl\/examples\/example[.]pl\ -->\n\s*```text\n (.*?) ^``` /xms;
 ok( defined $expected && length $expected, 'expected output block exists after marker' );
 
 my $output;
@@ -35,7 +36,7 @@ my $output;
     ok( close($pipe), 'example exits successfully' );
 }
 my @want = split /\n/xms, $expected // q{}, -1;
-my @got = split /\n/xms, $output // q{}, -1;
+my @got  = split /\n/xms, $output   // q{}, -1;
 is( scalar @got, scalar @want, 'output line count including final newline' );
 for my $index ( 0 .. $#want ) {
     is( $got[$index], $want[$index], 'example output line ' . ( $index + 1 ) );
