@@ -18,38 +18,44 @@ ok( Math::RiceMath::Steam->can($_), "$_ exists" ) for @exports;
 my $results = $ENV{RICEMATH_STEAM_RESULTS} // 'target/perl/fixture_results.tsv';
 ## no critic (InputOutput::RequireBriefOpen) -- Stream the Rust replay without buffering.
 open my $fh, '<', $results or croak "Rust results $results: $!";
-my %seen;
-while ( my $line = <$fh> ) {
-    chomp $line;
-    my ( $tag, $type, $id, $case, $args, $bits, $status, $field ) = split /\t/xms, $line;
-    next if $tag ne 'R' || $id < 14 || $id > 29;
-    my $name = $names[ $id - 14 ] . ( $type eq 'f32' ? '_f32' : q{} );
-    my $call = Math::RiceMath::Steam->can($name);
-    next if !$call;
-    my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
-    if ($status) {
-        my $error = dies { $call->(@args) };
-        my $class = ( $status % 256 ) == 1 ? 'InvalidInput' : 'OutOfRange';
-        isa_ok( $error, ["Math::RiceMath::Steam::Error::$class"] );
-        is( $error->status, $status, "$name status" );
-        is( $error->field,  $field,  "$name field" );
-        next;
-    }
-    my $value = $call->(@args);
-    my @got
-        = ref $value eq 'HASH'  ? @{$value}{@fields}
-        : ref $value eq 'ARRAY' ? @{$value}
-        :                         ($value);
-    my @want   = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
-    my $format = $type eq 'f32' ? 'f' : 'd';
-    is( [ map { unpack 'H*', pack $format, $_ } @got ],
-        [ map { unpack 'H*', pack $format, $_ } @want ],
-        "$name Rust bits $case"
-    );
-    $seen{$name}++;
-}
+my $seen = replay($fh);
 close $fh or croak "Rust results: $!";
-ok( ( $seen{$_} // 0 ) >= 2, "$_ has two valid inputs" ) for @exports;
+ok( ( $seen->{$_} // 0 ) >= 2, "$_ has two valid inputs" ) for @exports;
+
+sub replay {
+    my ($stream) = @_;
+    my %seen;
+    while ( my $line = <$stream> ) {
+        chomp $line;
+        my ( $tag, $type, $id, $case, $args, $bits, $status, $field ) = split /\t/xms, $line;
+        next if $tag ne 'R' || $id < 14 || $id > 29;
+        my $name = $names[ $id - 14 ] . ( $type eq 'f32' ? '_f32' : q{} );
+        my $call = Math::RiceMath::Steam->can($name);
+        next if !$call;
+        my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
+        if ($status) {
+            my $error = dies { $call->(@args) };
+            my $class = ( $status % 256 ) == 1 ? 'InvalidInput' : 'OutOfRange';
+            isa_ok( $error, ["Math::RiceMath::Steam::Error::$class"] );
+            is( $error->status, $status, "$name status" );
+            is( $error->field,  $field,  "$name field" );
+            next;
+        }
+        my $value = $call->(@args);
+        my @got
+            = ref $value eq 'HASH'  ? @{$value}{@fields}
+            : ref $value eq 'ARRAY' ? @{$value}
+            :                         ($value);
+        my @want   = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
+        my $format = $type eq 'f32' ? 'f' : 'd';
+        is( [ map { unpack 'H*', pack $format, $_ } @got ],
+            [ map { unpack 'H*', pack $format, $_ } @want ],
+            "$name Rust bits $case"
+        );
+        $seen{$name}++;
+    }
+    return \%seen;
+}
 
 # Given an invalid input in each module, when called, then all C detail fields survive.
 for my $case (
