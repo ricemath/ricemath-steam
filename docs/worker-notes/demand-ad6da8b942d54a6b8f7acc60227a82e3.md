@@ -2,3 +2,4 @@ Implement Perl part 3 bindings for region5, selection, surface tension and visco
 Read the repository plan, provenance and existing binding conventions before edits.
 Write focused Perl tests first, including Rust bit comparisons, errors and POD coverage.
 Use the allowed C-export exceptions if required and finish with the project gate.
+All required C exports already exist; added the part 3 tests first and started the baseline replay. Added table entries, POD and array/integer output handling; next verify bit comparisons and formatting.
