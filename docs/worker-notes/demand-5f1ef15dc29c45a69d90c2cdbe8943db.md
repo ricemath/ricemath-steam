@@ -11,3 +11,4 @@ Full gate stopped at Go staticcheck because its default cache is read-only. Reru
 The gate rerun uses writable build caches. The retained dependency-loading fix remains intact; only Steam.pm formatting and loader-test ordering changed in this continuation.
 Gate rerun has reached Go static analysis with writable caches; earlier Rust, C, documentation and formatting checks remain green.
 Go staticcheck and golangci-lint pass (0 issues). Gate now runs Go race tests and benchmarks before cross-builds and the final WebAssembly/Perl checks.
+Go race tests and benchmarks pass. Waiting for cross-platform builds and final WebAssembly/Perl gate steps; implementation and focused tests complete.
