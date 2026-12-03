@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/steam",
+  "private": true,
+  "type": "module",
+  "main": "./steam.js",
+  "types": "./steam.d.ts",
+  "exports": {".": {"types": "./steam.d.ts", "import": "./steam.js"}},
+  "license": "MIT OR Apache-2.0"
+}
