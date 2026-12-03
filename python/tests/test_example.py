@@ -19,14 +19,16 @@ def output_block(document: str, example: str) -> str:
     tail = document.split(marker, 1)[1].lstrip()
     assert tail.startswith("```text\n")
     output, fence, _ = tail.removeprefix("```text\n").partition("```")
-    assert fence and output.strip(), "The expected output block must not be empty"
+    assert fence
+    assert output.strip(), "The expected output block must not be empty"
     return output
 
 
 def test_example_matches_python_and_c_documents() -> None:
     """Given the example, when run, then its output equals both documented C and Python blocks."""
     done = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         env=os.environ | {"PYTHONPATH": str(ROOT / "python")},
         capture_output=True,
         text=True,
