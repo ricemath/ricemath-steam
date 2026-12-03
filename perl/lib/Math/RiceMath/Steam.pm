@@ -10,35 +10,44 @@ use Math::RiceMath::Steam::FFI;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
-my $ffi = Math::RiceMath::Steam::FFI::load();
+my $ffi       = Math::RiceMath::Steam::FFI::load();
 my @functions = (
-    [ b23_pressure => 't' ], [ b23_temperature => 'p' ],
+    [ b23_pressure                    => 't' ],
+    [ b23_temperature                 => 'p' ],
     [ thermal_conductivity_background => 'rho', 't' ],
-    [ region1 => 'p', 't' ], [ region2 => 'p', 't' ],
-    [ saturation_pressure => 't' ], [ saturation_pressure_slope => 't' ],
-    [ saturation_temperature_slope => 'p' ], [ vaporization_enthalpy => 't' ],
-    [ saturation_temperature => 'p' ], [ region3 => 'rho', 't' ],
-    [ region3_pt => 'p', 't' ], [ saturated_liquid_region3 => 't' ],
-    [ saturated_vapor_region3 => 't' ],
+    [ region1                         => 'p',   't' ],
+    [ region2                         => 'p',   't' ],
+    [ saturation_pressure             => 't' ],
+    [ saturation_pressure_slope       => 't' ],
+    [ saturation_temperature_slope    => 'p' ],
+    [ vaporization_enthalpy           => 't' ],
+    [ saturation_temperature          => 'p' ],
+    [ region3                         => 'rho', 't' ],
+    [ region3_pt                      => 'p',   't' ],
+    [ saturated_liquid_region3        => 't' ],
+    [ saturated_vapor_region3         => 't' ],
 );
+
 for my $row (@functions) {
     my ( $base, @args ) = @{$row};
     for my $suffix ( q{}, '_f32' ) {
-        my $name = $base . $suffix;
-        my $number = $suffix ? 'float' : 'double';
-        my $state = $base =~ /region[123]/xms;
-        my $class = 'Math::RiceMath::Steam::FFI::State' . ( $suffix ? '32' : q{} );
-        my $output = $state ? ( $suffix ? 'state32' : 'state' ) : "$number*";
+        my $name     = $base . $suffix;
+        my $number   = $suffix ? 'float' : 'double';
+        my $state    = $base =~ /region[123]/xms;
+        my $class    = 'Math::RiceMath::Steam::FFI::State' . ( $suffix ? '32' : q{} );
+        my $output   = $state ? ( $suffix ? 'state32' : 'state' ) : "$number*";
         my $function = $ffi->function( "rm_steam_$name",
-            [ ( ($number) x @args ), $output, 'detail' ], 'int32' );
-        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table functions.
+            [ ( ($number) x @args ), $output, 'detail' ], 'sint32' );
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table functions.
         *{$name} = sub {
             croak "$name expects (" . join( ', ', @args ) . ')' if @_ != @args;
             my $detail = Math::RiceMath::Steam::FFI::Detail->new;
             my $result = $state ? $class->new : 0;
             my $status = $function->call( @_, $state ? $result : \$result, $detail );
             Math::RiceMath::Steam::Error->from_detail($detail) if $status;
-            return $state ? { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS } : $result;
+            return $state
+                ? { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS }
+                : $result;
         };
         push @EXPORT_OK, $name;
     }

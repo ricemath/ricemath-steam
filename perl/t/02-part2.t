@@ -3,19 +3,20 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
+use Carp                  qw(croak);
 use Math::RiceMath::Steam ();
 
 my @names = qw(b23_pressure b23_temperature thermal_conductivity_background region1 region2
     saturation_pressure saturation_pressure_slope saturation_temperature_slope vaporization_enthalpy
     saturation_temperature region3 region3_pt saturated_liquid_region3 saturated_vapor_region3);
-my @fields = qw(p t rho v u h s cp cv w);
+my @fields  = qw(p t rho v u h s cp cv w);
 my @exports = sort map { ( $_, "${_}_f32" ) } @names;
 is( [ sort @Math::RiceMath::Steam::EXPORT_OK ], \@exports, 'all 28 functions exported' );
 
 # Given Rust fixture_results from one run of cargo run -p ricemath-steam-wasm
 # --example fixture_results, when Perl calls each function, then every result bit agrees.
 my $results = $ENV{RICEMATH_STEAM_RESULTS} // 'target/perl/fixture_results.tsv';
+## no critic (InputOutput::RequireBriefOpen) -- Stream the Rust replay without buffering.
 open my $fh, '<', $results or croak "Rust results $results: $!";
 my %seen;
 while ( my $line = <$fh> ) {
@@ -29,35 +30,47 @@ while ( my $line = <$fh> ) {
     if ($status) {
         my $error = dies { $call->(@args) };
         my $class = ( $status % 256 ) == 1 ? 'InvalidInput' : 'OutOfRange';
-        isa_ok( $error, [ "Math::RiceMath::Steam::Error::$class", 'Math::RiceMath::Steam::Error' ] );
+        isa_ok( $error,
+            [ "Math::RiceMath::Steam::Error::$class", 'Math::RiceMath::Steam::Error' ] );
         is( $error->status, $status, "$name status" );
-        is( $error->field, $field, "$name field" );
+        is( $error->field,  $field,  "$name field" );
         next;
     }
-    my $value = $call->(@args);
-    my @got = ref $value ? @{$value}{@fields} : ($value);
-    my @want = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
+    my $value  = $call->(@args);
+    my @got    = ref $value ? @{$value}{@fields} : ($value);
+    my @want   = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
     my $format = $type eq 'f32' ? 'f' : 'd';
     is( [ map { unpack 'H*', pack $format, $_ } @got ],
-        [ map { unpack 'H*', pack $format, $_ } @want ], "$name Rust bits $case" );
+        [ map { unpack 'H*', pack $format, $_ } @want ],
+        "$name Rust bits $case"
+    );
     $seen{$name}++;
 }
 close $fh or croak "Rust results: $!";
 ok( ( $seen{$_} // 0 ) >= 2, "$_ has two valid inputs" ) for @exports;
 
 # Given invalid inputs in every module, when called, then detail fields survive the exception.
-for my $case ( [ b23_pressure => 0 ], [ thermal_conductivity_background => -1, 300 ],
-    [ region1 => 0, 300 ], [ region2 => 0, 700 ], [ saturation_pressure => 0 ],
-    [ region3 => 0, 650 ] )
+for my $case (
+    [ b23_pressure                    => 0 ],
+    [ thermal_conductivity_background => -1, 300 ],
+    [ region1                         =>  0, 300 ],
+    [ region2                         =>  0, 700 ],
+    [ saturation_pressure             => 0 ],
+    [ region3                         => 0, 650 ]
+    )
 {
     my ( $name, @args ) = @{$case};
     my $error = dies { Math::RiceMath::Steam->can($name)->(@args) };
     isa_ok( $error, ['Math::RiceMath::Steam::Error::InvalidInput'] );
-    is( $error->kind, 1, "$name kind" );
+    is( $error->kind,      1,               "$name kind" );
     is( $error->kind_name, 'invalid_input', "$name kind name" );
-    is( $error->position, 0, "$name position" );
-    is( $error->reason, $name eq 'thermal_conductivity_background'
-        ? 'must be finite and at least 0' : 'must be finite and greater than 0', "$name reason" );
+    is( $error->position,  0,               "$name position" );
+    is( $error->reason,
+        $name eq 'thermal_conductivity_background'
+        ? 'must be finite and at least 0'
+        : 'must be finite and greater than 0',
+        "$name reason"
+    );
     is( $error->expected, undef, "$name absent numeric detail" );
     like( "$error", qr/invalid_input/xms, "$name string message" );
 }
