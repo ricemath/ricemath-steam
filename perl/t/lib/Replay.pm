@@ -110,7 +110,7 @@ sub replay {
         chomp $line;
         next                     if $line eq q{};
         croak 'Record after END' if defined $report->{end};
-        if ( $line =~ /\AEND ([0-9]+)\z/xms ) {
+        if ( $line =~ /\AEND\x20([0-9]+)\z/xms ) {
             $report->{end} = 0 + $1;
         }
         elsif ( $line =~ /\AR\t/xms ) {
