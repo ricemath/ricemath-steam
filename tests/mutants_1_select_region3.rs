@@ -36,7 +36,7 @@ fn liquid_bits(p: f64, t: f64) -> Result<[u64; 4], Error> {
     Ok(bits4([s.v, s.u, s.h, s.s]))
 }
 
-/// `wet_phases`, pressure gap below 0.000611213 MPa: the liquid is at the bisected temperature.
+/// `wet_phases`, pressure gap below 0.000611213 `MPa`: the liquid is at the bisected temperature.
 #[test]
 fn wet_phases_gap_pressures_use_the_bisected_temperature() -> Result<(), Error> {
     let p_min = saturation_pressure(T_MIN)?;
@@ -54,7 +54,7 @@ fn wet_phases_gap_pressures_use_the_bisected_temperature() -> Result<(), Error> 
     Ok(())
 }
 
-/// `wet_phases`, pressure exactly 0.000611213 MPa: the saturation temperature is used.
+/// `wet_phases`, pressure exactly 0.000611213 `MPa`: the saturation temperature is used.
 #[test]
 fn wet_phases_at_the_gap_limit_use_the_saturation_temperature() -> Result<(), Error> {
     let p = 0.000_611_213;
