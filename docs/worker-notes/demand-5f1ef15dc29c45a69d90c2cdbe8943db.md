@@ -8,3 +8,4 @@ Focused prove exposed two failing assertions: the missing-library test ran after
 Focused Perl suite passes: 17,479 assertions in 7 seconds, including all 28 exports, Rust-bit replay, typed errors and loader paths. Formatting, Perl::Critic and POD checks pass. Full gate has passed Rust tests and no_std host tests.
 Full gate has passed generated C header checks, 368 C smoke checks, microcontroller no_std builds, and C examples. Go build and vet are running; no further code changes needed.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing repository configuration.
+The gate rerun uses writable build caches. The retained dependency-loading fix remains intact; only Steam.pm formatting and loader-test ordering changed in this continuation.
