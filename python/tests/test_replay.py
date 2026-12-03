@@ -99,7 +99,11 @@ def result_bits(value: object) -> tuple[str, ...]:
         values = value
     else:
         values = (value,)
-    return tuple(struct.pack(">d", float(v)).hex() for v in values)
+    bits = []
+    for scalar in values:
+        assert isinstance(scalar, (int, float)), f"Unexpected result scalar: {scalar!r}"
+        bits.append(struct.pack(">d", float(scalar)).hex())
+    return tuple(bits)
 
 
 def compare_call(row: ReplayRow) -> str | None:
