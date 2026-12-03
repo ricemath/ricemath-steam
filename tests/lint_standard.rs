@@ -94,12 +94,12 @@ fn comment_delimiters_in_strings_preserve_active_attributes() {
     // Given string and nested comment delimiters, when scanned, then active lints remain visible.
     assert_eq!(
         exceptions(
-            r###"
+            r##"
 /* outer /* nested */ #[allow(dead_code)] */
 const EXAMPLE: &str = r#"/* #[allow(dead_code)] //"#;
 #[expect(dead_code, reason = "/* a reason, not a comment */")]
 fn probe() {}
-"###
+"##
         ),
         "1\n"
     );
