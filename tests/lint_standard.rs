@@ -72,3 +72,19 @@ fn standard_and_mutation_checks_pass() {
         );
     }
 }
+
+#[test]
+fn comments_cannot_supply_an_exception_reason() {
+    // Given a commented reason, when scanned, then the exception still needs a reason string.
+    assert!(
+        exceptions(r#"#[expect(dead_code /*, reason = "comment only"*/)]"#)
+            .contains("needs a reason")
+    );
+    // Given comments containing lint syntax, when scanned, then only active lints count.
+    assert_eq!(
+        exceptions(
+            r#"#[expect(dead_code, /* allow(unused) /* nested */ expect(unused) */ reason = "ok")]"#
+        ),
+        "1\n"
+    );
+}
