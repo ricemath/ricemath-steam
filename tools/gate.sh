@@ -177,10 +177,9 @@ else
   diff -u target/wasm/example.expected target/wasm/example.out
 fi
 
-<<<<<<< HEAD
-step "Python: package and part 2 lint, package formatting"
+step "Python: package lint and formatting"
 if have ruff; then
-  ruff check --config tools/lint/ruff.toml python/ricemath_steam python/tests/test_part2.py
+  ruff check --config tools/lint/ruff.toml python
   ruff format --config tools/lint/ruff.toml --check python
 fi
 step "Python: ctypes package tests against the release C library"
@@ -188,7 +187,8 @@ if python3 -c 'import pytest' >/dev/null 2>&1; then
   PYTHONPATH=python python3 -m pytest -q python/tests
 else
   echo "SKIPPED: pytest is not installed; Python package tests"
-=======
+fi
+
 PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
 step "Perl: perl -c and podchecker (perl/)"
@@ -236,7 +236,6 @@ else
   mkdir -p target/perl
   cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" RICEMATH_STEAM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
->>>>>>> 7fee12b9f5eaba3fc6e85c1051aa8983a1ac6b05
 fi
 
 printf '\nGATE GREEN\n'
