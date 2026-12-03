@@ -75,10 +75,47 @@ for my $case (
     like( "$error", qr/invalid_input/xms, "$name string message" );
 }
 
+# Given loader paths and synthetic C details, when used, then errors keep their types and set fields.
+{
+    local $ENV{RICEMATH_STEAM_LIB} = 'missing-steam-library';
+    my $error = dies { Math::RiceMath::Steam::FFI::load() };
+    isa_ok( $error, ['Math::RiceMath::Steam::Error::LibraryNotFound'] );
+    like( "$error", qr/missing-steam-library.*target/xms, 'both library locations named' );
+}
+{
+    local $ENV{RICEMATH_STEAM_LIB};
+    delete $ENV{RICEMATH_STEAM_LIB};
+    ok( Math::RiceMath::Steam::FFI::load(), 'repository fallback loads' );
+}
+for my $kind ( 1 .. 6 ) {
+    my $detail = Math::RiceMath::Steam::FFI::Detail->new(
+        code           => $kind,
+        set            => 31,
+        expected       => 7,
+        found          => 8,
+        index          => 9,
+        expected_value => 1.5,
+        found_value    => 2.5
+    );
+    my $error = dies { Math::RiceMath::Steam::Error->from_detail($detail) };
+    isa_ok( $error,
+        [ 'Math::RiceMath::Steam::Error::' . $Math::RiceMath::Steam::Error::KINDS[$kind] ] );
+    is( [ map { $error->$_ } qw(expected found index expected_value found_value) ],
+        [ 7, 8, 9, 1.5, 2.5 ],
+        'set bits preserve numbers'
+    );
+    is( $error->position, undef, 'unnamed position' );
+}
+my $second = dies { Math::RiceMath::Steam::region1( 3, 0 ) };
+is( $second->position, 1,   'second argument position' );
+is( $second->field,    't', 'second argument field' );
+like( dies { Math::RiceMath::Steam::region1(3) }, qr/expects/xms, 'arity checked' );
+
 # Given the public exports, when POD is read, then each name is documented.
 open my $pod, '<', $INC{'Math/RiceMath/Steam.pm'} or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD: $!";
+$text = ( split /__END__/xms, $text, 2 )[1];
 like( $text, qr/\Q$_\E/xms, "$_ POD" ) for @exports;
 done_testing;
 
