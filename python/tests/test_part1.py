@@ -185,16 +185,20 @@ def test_bits_of_rust_core(name: str, args: tuple[float, ...], bits: str) -> Non
     assert _bits(result, single=name.endswith("_f32")) == bits
 
 
-@pytest.mark.parametrize(("name", "args", "error", "status", "field", "position"), ERRORS)
+@pytest.mark.parametrize(
+    ("name", "args", "expected"),
+    [
+        (name, args, (error, status, field, position))
+        for name, args, error, status, field, position in ERRORS
+    ],
+)
 def test_error_classes(
     name: str,
     args: tuple[float, ...],
-    error: type[ricemath_steam.SteamError],
-    status: int,
-    field: str,
-    position: int,
+    expected: tuple[type[ricemath_steam.SteamError], int, str, int],
 ) -> None:
     """Given an error input, when a function runs, then it raises the class of the C code."""
+    error, status, field, position = expected
     for suffix in ("", "_f32"):
         with pytest.raises(error) as caught:
             getattr(ricemath_steam, name + suffix)(*args)
