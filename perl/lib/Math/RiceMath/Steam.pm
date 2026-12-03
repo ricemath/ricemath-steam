@@ -97,6 +97,7 @@ Math::RiceMath::Steam - Perl binding of the ricemath-steam C library
 This module binds the C library built by the C<capi/> crate with L<FFI::Platypus>.
 Functions may be imported explicitly. Each C<_f32> twin accepts and returns values
 rounded to single precision. State functions return a hash with C<p t rho v u h s cp cv w>.
+Coefficient and wet-property functions return array references in the order documented below.
 
 =head1 FUNCTIONS
 
