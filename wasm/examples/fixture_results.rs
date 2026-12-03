@@ -24,57 +24,33 @@ enum Shape {
     Wet,
 }
 
-const FILES: [(&str, &str, Shape); 18] = [
+/// A fixture file of `tests/data/` with its `_f32` twin.
+macro_rules! pair {
+    ($n:literal, $s:expr) => {
+        [
+            ($n, include_str!(concat!("../../tests/data/", $n, ".tsv")), $s),
+            (
+                concat!($n, "_f32"),
+                include_str!(concat!("../../tests/data/", $n, "_f32.tsv")),
+                $s,
+            ),
+        ]
+    };
+}
+
+const VALUES: [(&str, &str, Shape); 2] = [
     ("values", include_str!("../../tests/fixtures/values.tsv"), Shape::Table),
     ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv"), Shape::Table),
-    ("region3_pt", include_str!("../../tests/data/region3_pt.tsv"), Shape::Table),
-    ("region3_pt_f32", include_str!("../../tests/data/region3_pt_f32.tsv"), Shape::Table),
-    (
-        "region5_coefficients",
-        include_str!("../../tests/data/region5_coefficients.tsv"),
-        Shape::Table,
-    ),
-    (
-        "region5_coefficients_f32",
-        include_str!("../../tests/data/region5_coefficients_f32.tsv"),
-        Shape::Table,
-    ),
-    ("region5_inverse", include_str!("../../tests/data/region5_inverse.tsv"), Shape::Table),
-    (
-        "region5_inverse_f32",
-        include_str!("../../tests/data/region5_inverse_f32.tsv"),
-        Shape::Table,
-    ),
-    (
-        "saturation_region3",
-        include_str!("../../tests/data/saturation_region3.tsv"),
-        Shape::Short,
-    ),
-    (
-        "saturation_region3_f32",
-        include_str!("../../tests/data/saturation_region3_f32.tsv"),
-        Shape::Short,
-    ),
-    ("saturation_slope", include_str!("../../tests/data/saturation_slope.tsv"), Shape::Table),
-    (
-        "saturation_slope_f32",
-        include_str!("../../tests/data/saturation_slope_f32.tsv"),
-        Shape::Table,
-    ),
-    ("state_ph", include_str!("../../tests/data/state_ph.tsv"), Shape::Table),
-    ("state_ph_f32", include_str!("../../tests/data/state_ph_f32.tsv"), Shape::Table),
-    (
-        "thermal_coefficients",
-        include_str!("../../tests/data/thermal_coefficients.tsv"),
-        Shape::Table,
-    ),
-    (
-        "thermal_coefficients_f32",
-        include_str!("../../tests/data/thermal_coefficients_f32.tsv"),
-        Shape::Table,
-    ),
-    ("wet_steam", include_str!("../../tests/data/wet_steam.tsv"), Shape::Wet),
-    ("wet_steam_f32", include_str!("../../tests/data/wet_steam_f32.tsv"), Shape::Wet),
+];
+const DATA: [[(&str, &str, Shape); 2]; 8] = [
+    pair!("region3_pt", Shape::Table),
+    pair!("region5_coefficients", Shape::Table),
+    pair!("region5_inverse", Shape::Table),
+    pair!("saturation_region3", Shape::Short),
+    pair!("saturation_slope", Shape::Table),
+    pair!("state_ph", Shape::Table),
+    pair!("thermal_coefficients", Shape::Table),
+    pair!("wet_steam", Shape::Wet),
 ];
 
 /// One call: the function name, the arguments and the expected error (`None` for a value).
@@ -211,7 +187,7 @@ fn replay<T: Float>(tag: &str, rows: &[Row], out: &mut String) -> Result<usize, 
 fn all() -> Result<String, String> {
     let mut out = String::new();
     let mut count = 0;
-    for (name, text, shape) in FILES {
+    for (name, text, shape) in VALUES.into_iter().chain(DATA.into_iter().flatten()) {
         let rows = match shape {
             Shape::Table => table(name, text, false)?,
             Shape::Short => table(name, text, true)?,
