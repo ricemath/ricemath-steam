@@ -12,23 +12,23 @@ our @FIELDS = qw(p t rho v u h s cp cv w);
 
 {
 
-    package Math::RiceMath::Steam::FFI::State; ## no critic (Modules::ProhibitMultiplePackages) -- Internal ABI record.
+    package Math::RiceMath::Steam::FFI::State;    ## no critic (Modules::ProhibitMultiplePackages) -- Internal ABI record.
     use FFI::Platypus::Record;
     record_layout_1( map { ( double => $_ ) } @Math::RiceMath::Steam::FFI::FIELDS );
 }
 {
 
-    package Math::RiceMath::Steam::FFI::State32; ## no critic (Modules::ProhibitMultiplePackages) -- Internal ABI record.
+    package Math::RiceMath::Steam::FFI::State32;    ## no critic (Modules::ProhibitMultiplePackages) -- Internal ABI record.
     use FFI::Platypus::Record;
     record_layout_1( map { ( float => $_ ) } @Math::RiceMath::Steam::FFI::FIELDS );
 }
 {
 
-    package Math::RiceMath::Steam::FFI::Detail; ## no critic (Modules::ProhibitMultiplePackages) -- Internal ABI record.
+    package Math::RiceMath::Steam::FFI::Detail;     ## no critic (Modules::ProhibitMultiplePackages) -- Internal ABI record.
     use FFI::Platypus::Record;
     record_layout_1(
         sint32        => 'code',
-        uint32       => 'set',
+        uint32        => 'set',
         uint64        => 'expected',
         uint64        => 'found',
         uint64        => 'index',
