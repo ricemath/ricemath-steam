@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Water and steam properties (IAPWS-IF97): a ctypes package over the C library."""
 
 from ._errors import (
