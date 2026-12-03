@@ -1,7 +1,0 @@
-STEAM-WASM-4: expected output block in docs/wasm.md
-
-The block under the marker is copied from a run of wasm/js/example.mjs.
-Try done: one changed digit in the block made the gate example step fail with a diff; the digit was put back.
-tools/gate.sh ends with GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
