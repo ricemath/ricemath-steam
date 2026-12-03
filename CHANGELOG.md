@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python ctypes package `python/ricemath_steam`, thread checks and checked example in `docs/python.md` (not published, no wheel).
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_steam.h`, every function in f64 and f32, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/steam.js`, with `docs/wasm.md` (not published).
 
