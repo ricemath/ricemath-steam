@@ -107,16 +107,29 @@ def declarations(source: str) -> dict[int, list[str]]:
 
 def check_templates(source: str) -> None:
     """Reject changed forwarding macros before generating their declarations."""
-    for macro in ("state1", "state2", "value1", "value2"):
+    for macro in ("state1", "state2", "value1", "value2", "array2"):
         body = re.search(r"macro_rules! " + macro + r" \{(.*?)\n\}", source, re.DOTALL)
         inputs = "$a, $b" if macro.endswith("2") else "$a"
         for name, typ in (("$f64n", "f64"), ("$f32n", "f32")):
             args = f"$doc, {name}, {typ}, $core, {inputs}"
-            if macro.startswith("value"):
-                args = f"$doc, {name}, {typ}, {typ}, $core, Ok, {inputs}"
+            if macro.startswith(("value", "array")):
+                output = f"[{typ}; $len]" if macro == "array2" else typ
+                args = f"$doc, {name}, {typ}, {output}, $core, Ok, {inputs}"
             call = ("export" if macro.startswith("state") else "export_value") + f"!({args});"
             if not body or call not in body[1]:
                 reject(source.count("\n", 0, body.start()) + 1 if body else 1, macro)
+
+
+def array_length(macro: str, parts: list[str], line: int) -> str:
+    """Read and validate the array length of a paired array export."""
+    if macro != "array2":
+        return ""
+    if len(parts) != 6:
+        reject(line, ", ".join(parts))
+    length = parts.pop(3)
+    if length not in {"3", "4"}:
+        reject(line, ", ".join(parts))
+    return length
 
 
 def invocations(source: str) -> dict[int, list[str]]:
@@ -125,17 +138,21 @@ def invocations(source: str) -> dict[int, list[str]]:
     exports = source[source.index("mod exports {") : source.index("pub use exports::*;")]
     for raw in exports.splitlines()[2:-1]:
         line = source[: source.index(raw)].count("\n") + 1
-        m = re.fullmatch(r'\s*(state[12]|value[12]|export_value)!\("(?:[^"\\]|\\.)*", (.*)\);', raw)
+        m = re.fullmatch(
+            r'\s*(state[12]|value[12]|array2|export_value)!\("(?:[^"\\]|\\.)*", (.*)\);', raw
+        )
         if not m:
             reject(line, raw)
         macro, tail = m.groups()
         parts = tail.split(", ")
+        length = ""
         if macro == "export_value":
             expected = ["i32", "ricemath_steam::select::region_of", "known_region", "p", "t"]
             if len(parts) != 7 or parts[2:] != expected:
                 reject(line, raw)
             names, types, inputs = [parts[0]], [parts[1]], parts[-2:]
         else:
+            length = array_length(macro, parts, line)
             count = int(macro[-1])
             if len(parts) != 3 + count or not re.fullmatch(r"ricemath_steam::\w+::\w+", parts[2]):
                 reject(line, raw)
@@ -152,8 +169,9 @@ def invocations(source: str) -> dict[int, list[str]]:
                 out = "int32_t"
             if name in GROUPS:
                 output.append(f"/* {GROUPS[name]} */")
+            pointer = {"array2": f"{scalar} (*out)[{length}]"}.get(macro, f"{out} *out")
             args = ", ".join(
-                [*(f"{scalar} {a}" for a in inputs), f"{out} *out", "rm_steam_error_detail *detail"]
+                [*(f"{scalar} {a}" for a in inputs), pointer, "rm_steam_error_detail *detail"]
             )
             output.append(f"int32_t {name}({args});")
         result[source.index(raw)] = output

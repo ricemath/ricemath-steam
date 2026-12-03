@@ -58,6 +58,21 @@ static void suite##suffix(void) \
     CHECK(region == RM_STEAM_REGION_3); \
     CHECK(rm_steam_region_of##suffix((T)30, (T)1500, &region, NULL) == 0); \
     CHECK(region == RM_STEAM_REGION_5); \
+    T triple[3] = {0}; T wet[4] = {0}; \
+    CHECK(rm_steam_region5_thermal_coefficients##suffix((T)30, (T)1500, &triple, NULL) == 0); \
+    CHECK(rm_steam_region5_ph##suffix((T)1, (T)5000, &a, NULL) == 0); \
+    CHECK(rm_steam_region5_ps##suffix((T)1, (T)9, &a, NULL) == 0); \
+    CHECK(rm_steam_state_ph##suffix((T)3, (T)500, &a, NULL) == 0); \
+    CHECK(rm_steam_state_ps##suffix((T)3, (T)1, &a, NULL) == 0); \
+    CHECK(rm_steam_thermal_coefficients_pt##suffix((T)3, (T)300, &triple, NULL) == 0); \
+    CHECK(rm_steam_quality_ph##suffix((T)1, (T)1500, &v, NULL) == 0); \
+    CHECK(rm_steam_quality_ps##suffix((T)1, (T)4, &v, NULL) == 0); \
+    CHECK(rm_steam_wet_properties_px##suffix((T)1, (T)0.5, &wet, NULL) == 0); \
+    CHECK(isfinite(triple[0]) && isfinite(wet[3])); \
+    T saved = wet[3]; \
+    CHECK(rm_steam_wet_properties_px##suffix((T)1, (T)2, &wet, NULL) == 514); \
+    CHECK(wet[3] == saved); \
+    CHECK(rm_steam_region5_thermal_coefficients##suffix((T)1, (T)1500, NULL, NULL) == 772); \
     a = b; \
     CHECK(rm_steam_region1##suffix((T)-1, (T)300, &a, NULL) == 257); \
     FIELDS(EQUAL) \

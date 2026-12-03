@@ -8,7 +8,7 @@ import inspect
 from collections.abc import Callable
 
 from ._errors import check
-from ._native import LIB, OUTPUTS, STATE_FIELDS, Detail
+from ._native import LIB, OUTPUTS, PROTOTYPES, STATE_FIELDS, Detail, StateF32, StateF64
 
 
 @dataclasses.dataclass(frozen=True)
@@ -52,32 +52,77 @@ TABLE = (
     ("region3_pt", ("p", "t")),
     ("saturated_liquid_region3", ("t",)),
     ("saturated_vapor_region3", ("t",)),
+    ("region5", ("p", "t")),
+    ("region5_thermal_coefficients", ("p", "t")),
+    ("region5_ph", ("p", "h")),
+    ("region5_ps", ("p", "s")),
+    ("region_of", ("p", "t")),
+    ("state_pt", ("p", "t")),
+    ("saturated_liquid", ("t",)),
+    ("saturated_vapor", ("t",)),
+    ("state_ph", ("p", "h")),
+    ("state_ps", ("p", "s")),
+    ("thermal_coefficients_pt", ("p", "t")),
+    ("quality_ph", ("p", "h")),
+    ("quality_ps", ("p", "s")),
+    ("wet_properties_px", ("p", "x")),
+    ("surface_tension", ("t",)),
+    ("viscosity", ("rho", "t")),
 )
 
 
-def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., State | float]:
+def _make(
+    name: str,
+    params: tuple[str, ...],
+    *,
+    single: bool,
+) -> Callable[..., State | float | Region | tuple[float, ...]]:
     """Make the Python function of one C function (`single`: the `_f32` twin)."""
     public = name + ("_f32" if single else "")
     cname = f"rm_steam_{public}"
     function = getattr(LIB, cname)
+    scalar = ctypes.c_float if single else ctypes.c_double
+    if cname not in OUTPUTS:
+        out_type = {
+            "region5_thermal_coefficients": scalar * 3,
+            "thermal_coefficients_pt": scalar * 3,
+            "wet_properties_px": scalar * 4,
+            "quality_ph": scalar,
+            "quality_ps": scalar,
+        }.get(name, StateF32 if single else StateF64)
+        OUTPUTS[cname] = out_type
+        PROTOTYPES[cname] = (
+            *(scalar,) * len(params),
+            ctypes.POINTER(out_type),
+            ctypes.POINTER(Detail),
+        )
+        function.argtypes = list(PROTOTYPES[cname])
+        function.restype = ctypes.c_int32
     out_type = OUTPUTS[cname]
     is_state = issubclass(out_type, ctypes.Structure)
+    result_type = State if is_state else float
+    if issubclass(out_type, ctypes.Array):
+        result_type = tuple[float, ...]
+    elif name == "region_of":
+        result_type = Region
     signature = inspect.Signature(
         [
             inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
             for p in params
         ],
-        return_annotation=State if is_state else float,
+        return_annotation=result_type,
     )
 
-    def call(*args: float, **kwargs: float) -> State | float:
+    def call(*args: float, **kwargs: float) -> State | float | Region | tuple[float, ...]:
         values = signature.bind(*args, **kwargs).args
         out = out_type()
         detail = Detail()
         check(function(*map(float, values), ctypes.byref(out), ctypes.byref(detail)), detail)
         if is_state:
             return State(**{field: getattr(out, field) for field in STATE_FIELDS})
-        return out.value
+        if isinstance(out, ctypes.Array):
+            return tuple(out)
+        return Region(out.value) if name == "region_of" else out.value
 
     call.__name__ = call.__qualname__ = public
     call.__doc__ = (
