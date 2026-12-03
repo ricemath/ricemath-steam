@@ -28,7 +28,7 @@ my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my $offset = index $doc, $marker;
 ok( $offset >= 0, 'expected output marker exists' );
 my $after_marker = $offset >= 0 ? substr $doc, $offset + length $marker : q{};
-my ($expected) = $after_marker =~ /\A\n\s*```text\n (.*?) ^```/xms;
+my ($expected)   = $after_marker =~ /\A\n\s*```text\n (.*?) ^```/xms;
 ok( defined $expected && length $expected, 'expected output block exists after marker' );
 
 my $output;
