@@ -64,8 +64,10 @@ def decode_line(line: str) -> ReplayRow:
     marker, precision, number, label, arguments, results, status, field = line.split("\t")
     assert marker == "R", f"Bad row marker: {marker}"
     assert precision in {"f64", "f32"}, f"Bad precision: {precision}"
-    args = () if arguments == "-" else tuple(
-        struct.unpack(">d", bytes.fromhex(bits))[0] for bits in arguments.split(",")
+    args = (
+        ()
+        if arguments == "-"
+        else tuple(struct.unpack(">d", bytes.fromhex(bits))[0] for bits in arguments.split(","))
     )
     bits = () if results == "-" else tuple(results.split(","))
     return ReplayRow(precision, int(number), label, args, bits, int(status), field)
