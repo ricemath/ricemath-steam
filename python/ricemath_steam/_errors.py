@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Errors of the C library: one class per kind of status code."""
 
 from ._native import LIB, Detail

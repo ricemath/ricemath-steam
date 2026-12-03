@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The public functions, made from one table by one factory."""
 
 import ctypes
@@ -62,7 +63,10 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
     out_type = OUTPUTS[cname]
     is_state = issubclass(out_type, ctypes.Structure)
     signature = inspect.Signature(
-        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for p in params],
+        [
+            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
+            for p in params
+        ],
         return_annotation=State if is_state else float,
     )
 
