@@ -8,3 +8,4 @@ Perlcritic now passes after the replay refactor. Tightened coverage to require t
 The gate passed source lint checks and is compiling the workspace tests. Added a POD sentence specifying array-reference return values; no C exports or gate changes were needed.
 The standard Rust tests and validation-report comparison passed. The full gate is checking no_std host mode before the remaining binding and Perl checks.
 The gate passed Rust/std/no_std/docs/embedded and C checks, then staticcheck failed writing its read-only default cache. Rerunning with XDG_CACHE_HOME in writable /tmp; no repository fix is needed for that environment restriction.
+The gate retry with a writable cache has passed the Rust checks again; waiting for the remaining Go, WebAssembly, Python and Perl checks.
