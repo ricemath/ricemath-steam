@@ -1,0 +1,137 @@
+# Python package
+
+## Status
+
+`python/ricemath_steam` is a local Python package over the Rust C library. It is not published;
+there is no wheel. The package uses only the Python standard library at runtime. Tests use pytest.
+
+## Why ctypes
+
+The standard-library `ctypes` module calls the existing C ABI directly. The package contains no
+thermodynamic equations and needs no compiled Python extension. It uses the same Rust core as C,
+with explicit C prototypes and caller-owned output and error detail structs.
+
+## Setup
+
+From the repository root, build the shared C library and run the example:
+
+```sh
+cargo build --offline --locked --release -j 2 -p ricemath-steam-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The loader searches `target/release/libricemath_steam_capi.so` on Linux,
+`target/release/libricemath_steam_capi.dylib` on macOS, or
+`target/release/ricemath_steam_capi.dll` on Windows. To use another build, set
+`RICEMATH_STEAM_LIB` to the shared library's path. An explicit path takes precedence over the
+default; a missing file raises `LibraryNotFoundError`. Keep `python/` on `PYTHONPATH` for imports.
+The environment variable selects the native library, not the Python package location.
+
+## API
+
+Import with `import ricemath_steam as steam`. Functions accept positional or keyword arguments
+in the listed order. Unsuffixed names use C `double`; `_f32` names use C `float` for inputs and
+outputs. Both return Python floats, immutable `State` objects, `Region` values or tuples.
+Input ranges and units match the corresponding Rust and [C functions](c-api.md).
+
+The following table names every public export. For each function the two C names correspond
+to the two Python names in order. All computational functions can raise `SteamError` subclasses.
+
+| Python name | C function or representation | Inputs | Result |
+|---|---|---|---|
+| `b23_pressure`, `b23_pressure_f32` | `rm_steam_b23_pressure`, `rm_steam_b23_pressure_f32` | t (K) | float (MPa) |
+| `b23_temperature`, `b23_temperature_f32` | `rm_steam_b23_temperature`, `rm_steam_b23_temperature_f32` | p (MPa) | float (K) |
+| `thermal_conductivity_background`, `thermal_conductivity_background_f32` | `rm_steam_thermal_conductivity_background`, `rm_steam_thermal_conductivity_background_f32` | rho (kg/m³), t (K) | float (W/(m K)), without critical enhancement |
+| `region1`, `region1_f32` | `rm_steam_region1`, `rm_steam_region1_f32` | p, t | State |
+| `region2`, `region2_f32` | `rm_steam_region2`, `rm_steam_region2_f32` | p, t | State |
+| `region3`, `region3_f32` | `rm_steam_region3`, `rm_steam_region3_f32` | rho, t | State |
+| `region5`, `region5_f32` | `rm_steam_region5`, `rm_steam_region5_f32` | p, t | State |
+| `saturation_pressure`, `saturation_pressure_f32` | `rm_steam_saturation_pressure`, `rm_steam_saturation_pressure_f32` | t | float (MPa) |
+| `saturation_temperature`, `saturation_temperature_f32` | `rm_steam_saturation_temperature`, `rm_steam_saturation_temperature_f32` | p | float (K) |
+| `saturation_pressure_slope`, `saturation_pressure_slope_f32` | `rm_steam_saturation_pressure_slope`, `rm_steam_saturation_pressure_slope_f32` | t | float (MPa/K) |
+| `saturation_temperature_slope`, `saturation_temperature_slope_f32` | `rm_steam_saturation_temperature_slope`, `rm_steam_saturation_temperature_slope_f32` | p | float (K/MPa) |
+| `vaporization_enthalpy`, `vaporization_enthalpy_f32` | `rm_steam_vaporization_enthalpy`, `rm_steam_vaporization_enthalpy_f32` | t | float (kJ/kg) |
+| `region3_pt`, `region3_pt_f32` | `rm_steam_region3_pt`, `rm_steam_region3_pt_f32` | p, t | State |
+| `saturated_liquid_region3`, `saturated_liquid_region3_f32` | `rm_steam_saturated_liquid_region3`, `rm_steam_saturated_liquid_region3_f32` | t | State |
+| `saturated_vapor_region3`, `saturated_vapor_region3_f32` | `rm_steam_saturated_vapor_region3`, `rm_steam_saturated_vapor_region3_f32` | t | State |
+| `region5_thermal_coefficients`, `region5_thermal_coefficients_f32` | `rm_steam_region5_thermal_coefficients`, `rm_steam_region5_thermal_coefficients_f32` | p, t | tuple (alpha, kappa, mu) |
+| `region5_ph`, `region5_ph_f32` | `rm_steam_region5_ph`, `rm_steam_region5_ph_f32` | p, h | State |
+| `region5_ps`, `region5_ps_f32` | `rm_steam_region5_ps`, `rm_steam_region5_ps_f32` | p, s | State |
+| `region_of`, `region_of_f32` | `rm_steam_region_of`, `rm_steam_region_of_f32` | p, t | Region |
+| `state_pt`, `state_pt_f32` | `rm_steam_state_pt`, `rm_steam_state_pt_f32` | p, t | State |
+| `saturated_liquid`, `saturated_liquid_f32` | `rm_steam_saturated_liquid`, `rm_steam_saturated_liquid_f32` | t | State |
+| `saturated_vapor`, `saturated_vapor_f32` | `rm_steam_saturated_vapor`, `rm_steam_saturated_vapor_f32` | t | State |
+| `state_ph`, `state_ph_f32` | `rm_steam_state_ph`, `rm_steam_state_ph_f32` | p, h | State |
+| `state_ps`, `state_ps_f32` | `rm_steam_state_ps`, `rm_steam_state_ps_f32` | p, s | State |
+| `thermal_coefficients_pt`, `thermal_coefficients_pt_f32` | `rm_steam_thermal_coefficients_pt`, `rm_steam_thermal_coefficients_pt_f32` | p, t | tuple (alpha, kappa, mu) |
+| `quality_ph`, `quality_ph_f32` | `rm_steam_quality_ph`, `rm_steam_quality_ph_f32` | p, h | float (vapor mass fraction) |
+| `quality_ps`, `quality_ps_f32` | `rm_steam_quality_ps`, `rm_steam_quality_ps_f32` | p, s | float (vapor mass fraction) |
+| `wet_properties_px`, `wet_properties_px_f32` | `rm_steam_wet_properties_px`, `rm_steam_wet_properties_px_f32` | p, x | tuple (v, u, h, s) |
+| `surface_tension`, `surface_tension_f32` | `rm_steam_surface_tension`, `rm_steam_surface_tension_f32` | t | float (N/m) |
+| `viscosity`, `viscosity_f32` | `rm_steam_viscosity`, `rm_steam_viscosity_f32` | rho, t | float (Pa s), industrial form |
+| `State` | `rm_steam_state`, `rm_steam_state_f32` | — | frozen dataclass of ten Python floats |
+| `Region` | C region code | — | IntEnum: LIQUID=1, STEAM=2, DENSE_FLUID=3, HIGH_TEMPERATURE_STEAM=5 |
+| `SteamError` | nonzero C status and `rm_steam_error_detail` | — | base exception with fields below |
+| `InvalidInputError` | kind 1: invalid_input | — | SteamError and ValueError |
+| `OutOfRangeError` | kind 2: out_of_range | — | SteamError and ValueError |
+| `NoValueError` | kind 3: no_value | — | SteamError and ArithmeticError |
+| `NullPointerError` | kind 4: null_pointer | — | SteamError |
+| `PanicError` | kind 5: panic | — | SteamError |
+| `UnknownError` | kind 6 or unrecognized kind | — | SteamError |
+| `LibraryNotFoundError` | library loader | — | OSError subclass raised during import |
+| `__version__` | `rm_steam_version` | — | str: native library version |
+
+Units: p in MPa, t in K, rho in kg/m³, h and u in kJ/kg, s in kJ/(kg K), and x is
+dimensionless. `State` fields are `p`, `t`, `rho`, `v` (m³/kg), `u`, `h`, `s`,
+`cp` and `cv` (kJ/(kg K)), and `w` (m/s), in that order. Thermal coefficient tuples contain
+expansion alpha (1/K), isothermal compressibility kappa (1/MPa), and Joule–Thomson mu (K/MPa).
+
+`SteamError` fields are `status` (the full C code), `kind` (integer), `kind_name` (string),
+`name` (core argument name), `reason` (text), and `position` (zero-based C argument position,
+or None if unnamed). Optional detail fields `expected`, `found`, `index`, `expected_value`,
+and `found_value` are None unless their C detail set bit is present. Present steam errors set
+none of these bits. Catch `SteamError` for any native failure, or a subclass for a particular kind.
+
+## Threads
+
+The C library has no state. Each Python call creates its own output and detail struct.
+`ctypes.CDLL` releases the interpreter lock during a C call, so independent calls can execute
+concurrently. `python/tests/test_threads.py` uses `ThreadPoolExecutor(max_workers=8)` to run
+every native replay input four times, including errors and both precisions. It checks each
+result against serial bits, and each error against its serial class, status and name, in under 20 s.
+
+## Equal bits
+
+The package delegates computation to the C library and retains its result bits. The core computes
+in f64 for both precisions, then rounds outputs once for f32. Python widens C float outputs exactly
+to Python floats. f32 inputs are rounded by ctypes before the call. Equal bits refer to matching
+inputs, precision and native library build, not identical values between f32 and f64 calculations.
+
+`python/tests/test_replay.py` reads R lines from `RICEMATH_STEAM_RESULTS`, generated by the native
+Rust fixture runner. It compares all state fields, tuples, scalar values, status codes and error
+names. The gate creates this file and runs pytest against the release library. To run locally:
+
+```sh
+mkdir -p target/python
+cargo run --offline --locked -j 2 --quiet -p ricemath-steam-wasm --example fixture_results > target/python/fixture_results.tsv
+RICEMATH_STEAM_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests
+```
+
+## Example
+
+Run `python/examples/example.py` with the setup above. It prints the same lines and numeric
+formats as `capi/examples/example.c`, including the f32 result and a caught out-of-range error.
+`python/tests/test_example.py` runs the example in a subprocess and compares its complete output
+with this block and the [C example block](c-api.md#example). It also checks every `__all__` name
+against the API table.
+
+<!-- expected output of python/examples/example.py -->
+```text
+state_pt(3, 300): code 0 rho 997.852940098482 h 115.331273021438 s 0.392294792402624 w 1507.73920966903
+region_of(3, 300): code 0 region 1
+saturation_pressure(373.15): code 0 0.10141797792131 MPa
+saturated_vapor(373.15): code 0 h 2675.57202922083 kJ/kg
+viscosity(1000, 300): code 0 0.000853131452479611 Pa s
+region1_f32(3, 300): code 0 h 115.331 kJ/kg
+state_pt(50, 700): code 258 kind out_of_range argument 0 field p
+```
