@@ -182,3 +182,26 @@ assert.deepEqual(names.sort(), Object.keys(m.f64).sort());
 console.log('errors and declaration parity: PASS');
 JS
 ```
+
+## Tests and proof of equal bits
+
+The gate step `WebAssembly: module builds; types check and fixture replay under Node, same bits as the
+native build` runs after the C library steps. It is SKIPPED, with a line that starts with `SKIPPED:`,
+when `node` or the target `wasm32-unknown-unknown` is missing. Otherwise it:
+
+1. builds the module and copies it to `target/wasm/steam.wasm`;
+2. runs `wasm/tests/check-types.mjs`: the value exports of `steam.js` equal the names that the module
+   exports at run time (no `export {` and no `export default`), each has a declaration in `steam.d.ts`
+   and back, `Functions` equals `Object.keys(m.f64)`, and `package.json` is private with no dependency.
+   It prints a line that starts with `types check:`;
+3. writes `target/wasm/fixture_results.tsv` with the native example `wasm/examples/fixture_results.rs`.
+   The example calls `call` for every row of the fixture files of `tests/fixtures/` and `tests/data/`
+   (f64 and f32), and prints one `R` line per row (type, function number, case, arguments and results
+   as 16 hex digits of `to_bits`, status, detail field) and the last line `END <count>`;
+4. runs `wasm/tests/replay.mjs`: it checks that the module has no import, calls each `R` line through
+   `call`, and compares the status, the bits (NaN by bits) and the detail field. It exits 1 for a
+   difference (at most 20 are printed), for a count that differs from `END` and for a function number
+   without a line. It prints `wasm replay: <n> fixture rows with equal bits`.
+
+A result that differs only in WebAssembly is a defect of `wasm/src/lib.rs` or `wasm/js/steam.js`; no
+fixture changes for it.
