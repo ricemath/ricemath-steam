@@ -126,3 +126,17 @@ sub replay {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - Replay native fixture records through the public Perl binding
+
+=head1 DESCRIPTION
+
+Reads C<R> and C<END> records from the native fixture result generator.
+Checks exact result bits, status codes and error field names, and retains
+the first ten differences with the total row and difference counts.
+
+=cut
