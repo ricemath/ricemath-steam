@@ -410,15 +410,15 @@ mod exports {
     state2!("Region 3 state at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region3_pt, rm_steam_region3_pt_f32, ricemath_steam::region3::region3_pt, p, t);
     state1!("Saturated liquid region 3 state at temperature `t` (K).", rm_steam_saturated_liquid_region3, rm_steam_saturated_liquid_region3_f32, ricemath_steam::region3::saturated_liquid_region3, t);
     state1!("Saturated vapor region 3 state at temperature `t` (K).", rm_steam_saturated_vapor_region3, rm_steam_saturated_vapor_region3_f32, ricemath_steam::region3::saturated_vapor_region3, t);
-    array2!("Region 5 [alpha (1/K), kappa (1/MPa), mu (K/MPa)] at p (MPa), t (K).", rm_steam_region5_thermal_coefficients, rm_steam_region5_thermal_coefficients_f32, ricemath_steam::region5::region5_thermal_coefficients, 3, p, t);
-    state2!("Region 5 state at p (MPa), h (kJ/kg).", rm_steam_region5_ph, rm_steam_region5_ph_f32, ricemath_steam::region5::region5_ph, p, h);
-    state2!("Region 5 state at p (MPa), s (kJ/(kg K)).", rm_steam_region5_ps, rm_steam_region5_ps_f32, ricemath_steam::region5::region5_ps, p, s);
-    state2!("Selected state at p (MPa), h (kJ/kg).", rm_steam_state_ph, rm_steam_state_ph_f32, ricemath_steam::select::state_ph, p, h);
-    state2!("Selected state at p (MPa), s (kJ/(kg K)).", rm_steam_state_ps, rm_steam_state_ps_f32, ricemath_steam::select::state_ps, p, s);
-    array2!("Selected [alpha (1/K), kappa (1/MPa), mu (K/MPa)] at p (MPa), t (K).", rm_steam_thermal_coefficients_pt, rm_steam_thermal_coefficients_pt_f32, ricemath_steam::select::thermal_coefficients_pt, 3, p, t);
-    value2!("Vapor mass fraction at p (MPa), h (kJ/kg).", rm_steam_quality_ph, rm_steam_quality_ph_f32, ricemath_steam::select::quality_ph, p, h);
-    value2!("Vapor mass fraction at p (MPa), s (kJ/(kg K)).", rm_steam_quality_ps, rm_steam_quality_ps_f32, ricemath_steam::select::quality_ps, p, s);
-    array2!("Mixture [v, u, h, s] at p (MPa), vapor mass fraction x; IF97 units.", rm_steam_wet_properties_px, rm_steam_wet_properties_px_f32, ricemath_steam::select::wet_properties_px, 4, p, x);
+    array2!("Region 5 [alpha (1/K), kappa (1/`MPa`), mu (K/`MPa`)] at p (`MPa`), t (K).", rm_steam_region5_thermal_coefficients, rm_steam_region5_thermal_coefficients_f32, ricemath_steam::region5::region5_thermal_coefficients, 3, p, t);
+    state2!("Region 5 state at p (`MPa`), h (kJ/kg).", rm_steam_region5_ph, rm_steam_region5_ph_f32, ricemath_steam::region5::region5_ph, p, h);
+    state2!("Region 5 state at p (`MPa`), s (kJ/(kg K)).", rm_steam_region5_ps, rm_steam_region5_ps_f32, ricemath_steam::region5::region5_ps, p, s);
+    state2!("Selected state at p (`MPa`), h (kJ/kg).", rm_steam_state_ph, rm_steam_state_ph_f32, ricemath_steam::select::state_ph, p, h);
+    state2!("Selected state at p (`MPa`), s (kJ/(kg K)).", rm_steam_state_ps, rm_steam_state_ps_f32, ricemath_steam::select::state_ps, p, s);
+    array2!("Selected [alpha (1/K), kappa (1/`MPa`), mu (K/`MPa`)] at p (`MPa`), t (K).", rm_steam_thermal_coefficients_pt, rm_steam_thermal_coefficients_pt_f32, ricemath_steam::select::thermal_coefficients_pt, 3, p, t);
+    value2!("Vapor mass fraction at p (`MPa`), h (kJ/kg).", rm_steam_quality_ph, rm_steam_quality_ph_f32, ricemath_steam::select::quality_ph, p, h);
+    value2!("Vapor mass fraction at p (`MPa`), s (kJ/(kg K)).", rm_steam_quality_ps, rm_steam_quality_ps_f32, ricemath_steam::select::quality_ps, p, s);
+    array2!("Mixture [v, u, h, s] at p (`MPa`), vapor mass fraction x; IF97 units.", rm_steam_wet_properties_px, rm_steam_wet_properties_px_f32, ricemath_steam::select::wet_properties_px, 4, p, x);
 }
 pub use exports::*;
 
