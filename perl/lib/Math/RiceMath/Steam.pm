@@ -30,16 +30,18 @@ my @functions = (
 for my $row (@functions) {
     my ( $base, @args ) = @{$row};
     for my $suffix ( q{}, '_f32' ) {
-        my $name     = $base . $suffix;
-        my $number   = $suffix ? 'float' : 'double';
-        my $state    = $base =~ /region[123]/xms;
-        my $class    = 'Math::RiceMath::Steam::FFI::State' . ( $suffix ? '32' : q{} );
-        my $output   = $state ? ( $suffix ? 'state32' : 'state' ) : "$number*";
+        my $name   = $base . $suffix;
+        my $number = $suffix ? 'float' : 'double';
+        my $state  = $base =~ /region[123]/xms;
+        my $class  = 'Math::RiceMath::Steam::FFI::State' . ( $suffix ? '32' : q{} );
+        my $output = $state ? ( $suffix ? 'state32' : 'state' ) : "$number*";
         my $function;
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table functions.
         *{$name} = sub {
             croak "$name expects (" . join( ', ', @args ) . ')' if @_ != @args;
-            $function //= Math::RiceMath::Steam::FFI::load()->function( "rm_steam_$name",
+            $function
+                //= Math::RiceMath::Steam::FFI::load()
+                ->function( "rm_steam_$name",
                 [ ( ($number) x @args ), $output, 'detail' ], 'sint32' );
             my $detail = Math::RiceMath::Steam::FFI::Detail->new;
             my $result = $state ? $class->new : 0;
