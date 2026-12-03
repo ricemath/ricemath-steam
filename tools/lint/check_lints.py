@@ -183,24 +183,19 @@ def rust_attributes(text: str) -> Iterator[str]:
 
 def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     """Collect unsuppressed Python diagnostics, using only the standard config."""
-    paths = [
-        str(path.relative_to(root))
-        for path in files(root)
-        if path.suffix == ".py" and path.relative_to(root).parts[0] in {"tools", "tests"}
-    ]
-    executable = shutil.which("ruff")
-    if executable is None:
+    if shutil.which("ruff") is None:
         return set()
-    # Execute the resolved Ruff binary with source paths as arguments, without a shell.
+    # Fixed argument list, no shell; Ruff walks the two source folders itself.
     result = subprocess.run(
         [
-            executable,
+            "ruff",
             "check",
             "--config",
             "tools/lint/ruff.toml",
             "--output-format",
             "json",
-            *paths,
+            "tools",
+            "tests",
         ],
         cwd=root,
         capture_output=True,
