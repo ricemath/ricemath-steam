@@ -5,3 +5,4 @@ Verified the retained loader uses lazy FFI loading; this environment lacks FFI::
 Located Perl dependencies and lint tools in the existing local Perl installation. Reproduced the exact retained perltidy failure; applied its formatting to Steam.pm. Full gate running.
 Applied perltidy output exactly; Perl::Critic passes all four implementation/test files. Focused prove is queued behind the initial workspace build.
 Focused prove exposed two failing assertions: the missing-library test ran after load() cached its handle. Moved path checks before first load, preserving both missing-path and fallback assertions.
+Focused Perl suite passes: 17,479 assertions in 7 seconds, including all 28 exports, Rust-bit replay, typed errors and loader paths. Formatting, Perl::Critic and POD checks pass. Full gate has passed Rust tests and no_std host tests.
