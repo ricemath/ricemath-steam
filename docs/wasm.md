@@ -11,8 +11,32 @@ one numbered export, and reads a result list of f64. The f32 form rounds each ar
 | --- | --- | --- |
 | 1 | Module `wasm/` with the calls of 30 functions, and this document | done |
 | 2 | JavaScript wrapper | done |
-| 3 | Gate step with the types check and the fixture replay | not done |
-| 4 | Document and example | not done |
+| 3 | Gate step with the types check and the fixture replay | done |
+| 4 | Document and example | done |
+
+## Build
+
+The target is an owner step: `rustup target add wasm32-unknown-unknown`. Then, from the repository root:
+
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-steam-wasm
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm`.
+
+## Use from Node
+
+Read the `.wasm` file, pass the bytes to `load` from `wasm/js/steam.js`, and call the members of
+`m.f64` or `m.f32`. See the code under `## JavaScript wrapper` and the `## Example` below.
+
+## Rules
+
+- One instance per thread (or per caller): an instance has one mutable call buffer.
+- The module has no import; `load` needs none.
+- `m.f32` rounds each argument to f32 and the result to f32; `m.f64` does not.
+- An argument list of more than 16777216 values is refused with status 100 (`bad_call`).
+- A panic in the module is a `WebAssembly.RuntimeError`, not a `SteamError`.
+- The package `@ricemath/steam` is private and is not published.
 
 ## Module ABI
 
