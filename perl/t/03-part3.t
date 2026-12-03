@@ -3,13 +3,13 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
+use Carp                  qw(croak);
 use Math::RiceMath::Steam ();
 
 my @names = qw(region5 region5_thermal_coefficients region5_ph region5_ps region_of
     state_pt saturated_liquid saturated_vapor state_ph state_ps thermal_coefficients_pt
     quality_ph quality_ps wet_properties_px surface_tension viscosity);
-my @fields = qw(p t rho v u h s cp cv w);
+my @fields  = qw(p t rho v u h s cp cv w);
 my @exports = map { ( $_, "${_}_f32" ) } @names;
 ok( Math::RiceMath::Steam->can($_), "$_ exists" ) for @exports;
 
@@ -32,16 +32,20 @@ while ( my $line = <$fh> ) {
         my $class = ( $status % 256 ) == 1 ? 'InvalidInput' : 'OutOfRange';
         isa_ok( $error, ["Math::RiceMath::Steam::Error::$class"] );
         is( $error->status, $status, "$name status" );
-        is( $error->field, $field, "$name field" );
+        is( $error->field,  $field,  "$name field" );
         next;
     }
     my $value = $call->(@args);
-    my @got = ref $value eq 'HASH' ? @{$value}{@fields}
-        : ref $value eq 'ARRAY' ? @{$value} : ($value);
-    my @want = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
+    my @got
+        = ref $value eq 'HASH'  ? @{$value}{@fields}
+        : ref $value eq 'ARRAY' ? @{$value}
+        :                         ($value);
+    my @want   = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
     my $format = $type eq 'f32' ? 'f' : 'd';
     is( [ map { unpack 'H*', pack $format, $_ } @got ],
-        [ map { unpack 'H*', pack $format, $_ } @want ], "$name Rust bits $case" );
+        [ map { unpack 'H*', pack $format, $_ } @want ],
+        "$name Rust bits $case"
+    );
     $seen{$name}++;
 }
 close $fh or croak "Rust results: $!";
@@ -49,10 +53,10 @@ ok( ( $seen{$_} // 0 ) >= 2, "$_ has two valid inputs" ) for @exports;
 
 # Given an invalid input in each module, when called, then all C detail fields survive.
 for my $case (
-    [ region5 => [ 0, 1500 ], 'p', 'must be finite and greater than 0' ],
-    [ state_pt => [ 3, 0 ], 't', 'must be finite and greater than 0' ],
-    [ surface_tension => [ 0 ], 't', 'must be finite and greater than 0' ],
-    [ viscosity => [ -1, 300 ], 'rho', 'must be finite and at least 0' ]
+    [ region5         => [ 0, 1500 ], 'p',   'must be finite and greater than 0' ],
+    [ state_pt        => [ 3, 0 ],    't',   'must be finite and greater than 0' ],
+    [ surface_tension => [0],         't',   'must be finite and greater than 0' ],
+    [ viscosity       => [ -1, 300 ], 'rho', 'must be finite and at least 0' ]
     )
 {
     my ( $base, $args, $field, $reason ) = @{$case};
@@ -60,14 +64,17 @@ for my $case (
         my $name = $base . $suffix;
         my $call = Math::RiceMath::Steam->can($name);
         next if !$call;
-        my $error = dies { $call->(@{$args}) };
+        my $error = dies { $call->( @{$args} ) };
         isa_ok( $error, ['Math::RiceMath::Steam::Error::InvalidInput'] );
         my $position = $base eq 'state_pt' ? 1 : 0;
         is( [ map { $error->$_ } qw(status kind kind_name position field reason) ],
             [ 1 + 256 * ( $position + 1 ), 1, 'invalid_input', $position, $field, $reason ],
-            "$name complete named detail" );
+            "$name complete named detail"
+        );
         is( [ map { $error->$_ } qw(expected found index expected_value found_value) ],
-            [ (undef) x 5 ], "$name absent numeric detail" );
+            [ (undef) x 5 ],
+            "$name absent numeric detail"
+        );
         like( dies { $call->() }, qr/expects/xms, "$name checks arity" );
     }
 }
