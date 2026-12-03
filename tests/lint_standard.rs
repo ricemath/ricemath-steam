@@ -21,7 +21,12 @@ print("\n".join(faults), end="")
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
     let output = child.wait_with_output().unwrap();
     assert!(output.status.success());
     String::from_utf8(output.stdout).unwrap()
@@ -50,12 +55,20 @@ fn conditional_exceptions_need_reasons_and_count_each_lint() {
 #[test]
 fn standard_and_mutation_checks_pass() {
     // Given this repository, when the checker tests independent mutations, then it passes.
-    for args in [vec!["-I", "tools/lint/check_lints.py"], vec!["-I", "tools/lint/check_lints.py", "--self-test"]] {
+    for args in [
+        vec!["-I", "tools/lint/check_lints.py"],
+        vec!["-I", "tools/lint/check_lints.py", "--self-test"],
+    ] {
         let output = Command::new("python3")
             .args(args)
             .current_dir(env!("CARGO_MANIFEST_DIR"))
             .output()
             .unwrap();
-        assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+        assert!(
+            output.status.success(),
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
     }
 }
