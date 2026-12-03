@@ -29,5 +29,5 @@ __all__ = [
     "SteamError",
     "UnknownError",
     "__version__",
-    *FUNCTIONS,
 ]
+__all__.extend(FUNCTIONS)
