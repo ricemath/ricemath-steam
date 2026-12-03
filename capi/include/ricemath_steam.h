@@ -73,6 +73,18 @@ int32_t rm_steam_thermal_conductivity_background_f32(float rho, float t, float *
 /* Region selection: dimensionless IF97 region code. */
 int32_t rm_steam_region_of(double p, double t, int32_t *out, rm_steam_error_detail *detail);
 int32_t rm_steam_region_of_f32(float p, float t, int32_t *out, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_pressure_slope(double t, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_pressure_slope_f32(float t, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_temperature_slope(double p, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_temperature_slope_f32(float p, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_vaporization_enthalpy(double t, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_vaporization_enthalpy_f32(float t, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_region3_pt(double p, double t, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_region3_pt_f32(float p, float t, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_liquid_region3(double t, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_liquid_region3_f32(float t, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_vapor_region3(double t, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_vapor_region3_f32(float t, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
 int32_t rm_steam_error_kind(int32_t code);
 const char *rm_steam_error_kind_name(int32_t code);
 const char *rm_steam_version(void);
