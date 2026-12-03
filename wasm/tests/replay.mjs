@@ -38,8 +38,8 @@ let rows = 0;
 let end = -1;
 for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
   if (line === '') continue;
+  if (line.startsWith('END ')) { end = Number(line.slice(4)); continue; }
   const f = line.split('\t');
-  if (f[0] === 'END') { end = Number(f[1]); continue; }
   if (f[0] !== 'R' || f.length !== 8) { note(`bad line: ${line}`); continue; }
   const [, type, number, label, args, results, status, field] = f;
   rows++;
