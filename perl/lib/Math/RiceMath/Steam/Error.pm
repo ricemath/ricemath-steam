@@ -2,6 +2,7 @@ package Math::RiceMath::Steam::Error;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
 
 our @KINDS = qw(UnknownError InvalidInput OutOfRange NoValue NullPointer Panic UnknownError);
@@ -9,16 +10,21 @@ our @NAMES = qw(unknown invalid_input out_of_range no_value null_pointer panic u
 
 sub throw {
     my ( $class, %values ) = @_;
-    die bless \%values, $class;
+    croak bless \%values, $class;
 }
 
 sub from_detail {
     my ( $class, $detail ) = @_;
     my $status = $detail->code;
-    my $kind = $status % 256;
-    my %values = ( status => $status, kind => $kind, kind_name => $NAMES[$kind] // 'unknown',
-        field => $detail->field, reason => $detail->reason,
-        position => $status >= 256 ? int( $status / 256 ) - 1 : undef );
+    my $kind   = $status % 256;
+    my %values = (
+        status    => $status,
+        kind      => $kind,
+        kind_name => $NAMES[$kind] // 'unknown',
+        field     => $detail->field,
+        reason    => $detail->reason,
+        position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
+    );
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
         $values{$name} = $detail->$name if $detail->set & $bit;
@@ -29,14 +35,16 @@ sub from_detail {
     return $subclass->throw(%values);
 }
 
-for my $name (qw(status kind kind_name field reason position expected found index
-    expected_value found_value message))
+for my $name (
+    qw(status kind kind_name field reason position expected found index
+    expected_value found_value message)
+    )
 {
-    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install fixed accessors.
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install fixed accessors.
     *{$name} = sub { return $_[0]->{$name}; };
 }
 for my $name ( @KINDS, 'LibraryNotFound' ) {
-    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Declare fixed error classes.
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Declare fixed error classes.
     @{ __PACKAGE__ . "::${name}::ISA" } = (__PACKAGE__);
 }
 
