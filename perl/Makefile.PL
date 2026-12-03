@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 
@@ -16,3 +18,5 @@ WriteMakefile(
         license     => [qw(mit apache_2_0)],
     },
 );
+
+1;
