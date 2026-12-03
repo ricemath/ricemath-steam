@@ -13,6 +13,19 @@ my @fields  = qw(p t rho v u h s cp cv w);
 my @exports = sort map { ( $_, "${_}_f32" ) } @names;
 is( [ sort @Math::RiceMath::Steam::EXPORT_OK ], \@exports, 'all 28 functions exported' );
 
+# Given an unloaded library, when resolving paths, then missing paths throw and the default loads.
+{
+    local $ENV{RICEMATH_STEAM_LIB} = 'missing-steam-library';
+    my $error = dies { Math::RiceMath::Steam::FFI::load() };
+    isa_ok( $error, ['Math::RiceMath::Steam::Error::LibraryNotFound'] );
+    like( "$error", qr/missing-steam-library.*target/xms, 'both library locations named' );
+}
+{
+    local $ENV{RICEMATH_STEAM_LIB} = undef;
+    delete $ENV{RICEMATH_STEAM_LIB};
+    ok( Math::RiceMath::Steam::FFI::load(), 'repository fallback loads' );
+}
+
 # Given Rust fixture_results from one run of cargo run -p ricemath-steam-wasm
 # --example fixture_results, when Perl calls each function, then every result bit agrees.
 my $results = $ENV{RICEMATH_STEAM_RESULTS} // 'target/perl/fixture_results.tsv';
@@ -75,18 +88,7 @@ for my $case (
     like( "$error", qr/invalid_input/xms, "$name string message" );
 }
 
-# Given loader paths and synthetic C details, when used, then errors keep their types and set fields.
-{
-    local $ENV{RICEMATH_STEAM_LIB} = 'missing-steam-library';
-    my $error = dies { Math::RiceMath::Steam::FFI::load() };
-    isa_ok( $error, ['Math::RiceMath::Steam::Error::LibraryNotFound'] );
-    like( "$error", qr/missing-steam-library.*target/xms, 'both library locations named' );
-}
-{
-    local $ENV{RICEMATH_STEAM_LIB} = undef;
-    delete $ENV{RICEMATH_STEAM_LIB};
-    ok( Math::RiceMath::Steam::FFI::load(), 'repository fallback loads' );
-}
+# Given synthetic C details, when converted, then errors preserve set fields.
 for my $kind ( 1 .. 6 ) {
     my $detail = Math::RiceMath::Steam::FFI::Detail->new(
         code           => $kind,
