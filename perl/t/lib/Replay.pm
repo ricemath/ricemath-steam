@@ -2,8 +2,8 @@ package Replay;
 
 use strict;
 use warnings;
-use Carp qw(croak);
-use Scalar::Util qw(blessed);
+use Carp                  qw(croak);
+use Scalar::Util          qw(blessed);
 use Math::RiceMath::Steam ();
 
 # Function numbers follow wasm/examples/fixture_results.rs. No current function
@@ -19,6 +19,7 @@ my @functions = map { [ $_, [] ] } qw(
 );
 my @fields = qw(p t rho v u h s cp cv w);
 my %calls;
+
 for my $row (@functions) {
     for my $type (qw(f64 f32)) {
         my $name = $row->[0] . ( $type eq 'f32' ? '_f32' : q{} );
@@ -40,6 +41,7 @@ sub value_of {
 sub bits_of {
     my ( $value, $type ) = @_;
     if ( $type eq 'f32' ) {
+
         # Match the native protocol: f32 values are widened to f64 for printing.
         my $bits = unpack 'L<', pack 'f<', $value;
         $value = unpack 'f<', pack 'L<', $bits;
@@ -57,7 +59,7 @@ sub difference {
 sub result_of {
     my ( $call, $args, $type ) = @_;
     my $value;
-    my $ok = eval { $value = $call->( @{$args} ); 1; };
+    my $ok    = eval { $value = $call->( @{$args} ); 1; };
     my $error = $@;
     if ( !$ok ) {
         croak "Unexpected exception: $error"
@@ -87,14 +89,14 @@ sub check_row {
     $report->{seen}{"$name/$type"}++;
     my @got;
     my $ok = eval { @got = result_of( $calls{"$name/$type"}, \@args, $type ); 1; };
+
     if ( !$ok ) {
         difference( $report, "$label $name $type: $@" );
         return;
     }
     my @want = ( $status, $field, $bits );
     if ( join( qq{\t}, @got ) ne join( qq{\t}, @want ) ) {
-        difference( $report,
-            "$label $name $type: status/field/bits [@got], native [@want]" );
+        difference( $report, "$label $name $type: status/field/bits [@got], native [@want]" );
     }
     return;
 }
@@ -106,7 +108,7 @@ sub replay {
     open my $stream, '<', $path or croak "RICEMATH_STEAM_RESULTS $path: $!";
     while ( my $line = <$stream> ) {
         chomp $line;
-        next if $line eq q{};
+        next                     if $line eq q{};
         croak 'Record after END' if defined $report->{end};
         if ( $line =~ /\AEND ([0-9]+)\z/xms ) {
             $report->{end} = 0 + $1;

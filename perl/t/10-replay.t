@@ -5,7 +5,7 @@ use warnings;
 use Test2::V0;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
-use Carp qw(croak);
+use Carp   qw(croak);
 use Replay ();
 
 # Given no results path, when replay starts, then it names the required variable.
