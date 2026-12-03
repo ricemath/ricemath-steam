@@ -11,3 +11,4 @@ Gate reached Go lint after Rust/default/no_std/doc tests and C smoke passed, the
 The gate rerun again passed Rust checks and C smoke; Go analysis is now using writable caches under target/. Awaiting remaining binding and report checks; replay implementation remains unchanged and Python checks are green.
 - 2026-12-03T13:23:12Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-beafc61539dd482bae9dcd2e1dee1624.md, python/tests/test_replay.py.
 Writable-cache rerun cleared Go static analysis (0 issues), race tests and benchmarks. Go cross builds are running; no source fixes were required for the earlier cache failure.
+Go cross builds passed and WebAssembly release build/types check passed. Gate emitted a database-lock message during native replay generation; checking whether the command recovers before changing anything.
