@@ -1,0 +1,8 @@
+STEAM-PERL-1: Perl dist perl/ (Math::RiceMath::Steam), lint configs and Perl gate steps
+
+Adds perl/ (Makefile.PL, MANIFEST, .perlcriticrc, .perltidyrc, Steam.pm, t/00-dist.t),
+the four Perl steps of tools/gate.sh and the AGENTS.md item 8.
+No C export was needed; no function of the 30 changed.
+Not run here: prove, podchecker and gate.sh (the commands were refused).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
