@@ -29,9 +29,7 @@ def test_threads_equal_serial_bits() -> None:
     assert rows
     assert len(rows) == end
     assert {(row.precision, row.number) for row in rows} == {
-        (precision, number)
-        for precision in ("f64", "f32")
-        for number in range(len(FUNCTIONS))
+        (precision, number) for precision in ("f64", "f32") for number in range(len(FUNCTIONS))
     }
     serial = [outcome(row) for row in rows]
     assert any(row.status for row in rows), "The replay must exercise errors too"
