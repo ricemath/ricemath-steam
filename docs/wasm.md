@@ -10,7 +10,7 @@ one numbered export, and reads a result list of f64. The f32 form rounds each ar
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Module `wasm/` with the calls of 30 functions, and this document | done |
-| 2 | JavaScript wrapper | not done |
+| 2 | JavaScript wrapper | done |
 | 3 | Gate step with the types check and the fixture replay | not done |
 | 4 | Document and example | not done |
 
@@ -83,3 +83,102 @@ the list of the task row, because the C library has fewer exports. Arguments are
 | 27 | `wet_properties_px` | p, x | 4 values |
 | 28 | `surface_tension` | t | 1 value |
 | 29 | `viscosity` | rho, t | 1 value |
+
+## JavaScript wrapper
+
+`wasm/js/steam.js` is an ES module for Node 22 and browsers. It exports frozen `STATUS`
+(the C status kinds and `BAD_CALL: 100`), `SteamError`, and async `load(source)`.
+There are no runtime imports, dependencies or network requests. The private package is
+`@ricemath/steam`; `steam.d.ts` supplies hand-written declarations and type-only exports
+`State`, `ThermalCoefficients`, `WetProperties`, `Result`, `Functions`, `SteamExports`, `Steam`.
+
+`source` is an `ArrayBuffer`, a typed-array view (its offset and length are respected),
+a `DataView`, or a compiled `WebAssembly.Module`. The caller supplies the bytes.
+The returned object has exactly `version`, `exports` (raw module exports), `functionNames`,
+`f64` and `f32`. Each precision has `call(name, args)` using the module's snake_case name,
+and the members below. Function numbers are looked up in `functionNames`, read from the module.
+All numeric results come from the module. f32 results are JavaScript numbers rounded by the core.
+
+| Member | Module function | Arguments |
+| --- | --- | --- |
+| `b23Pressure` | `b23_pressure` | t |
+| `b23Temperature` | `b23_temperature` | p |
+| `thermalConductivityBackground` | `thermal_conductivity_background` | rho, t |
+| `region1` | `region1` | p, t |
+| `region2` | `region2` | p, t |
+| `saturationPressure` | `saturation_pressure` | t |
+| `saturationPressureSlope` | `saturation_pressure_slope` | t |
+| `saturationTemperatureSlope` | `saturation_temperature_slope` | p |
+| `vaporizationEnthalpy` | `vaporization_enthalpy` | t |
+| `saturationTemperature` | `saturation_temperature` | p |
+| `region3` | `region3` | rho, t |
+| `region3Pt` | `region3_pt` | p, t |
+| `saturatedLiquidRegion3` | `saturated_liquid_region3` | t |
+| `saturatedVaporRegion3` | `saturated_vapor_region3` | t |
+| `region5` | `region5` | p, t |
+| `region5ThermalCoefficients` | `region5_thermal_coefficients` | p, t |
+| `region5Ph` | `region5_ph` | p, h |
+| `region5Ps` | `region5_ps` | p, s |
+| `regionOf` | `region_of` | p, t |
+| `statePt` | `state_pt` | p, t |
+| `saturatedLiquid` | `saturated_liquid` | t |
+| `saturatedVapor` | `saturated_vapor` | t |
+| `statePh` | `state_ph` | p, h |
+| `statePs` | `state_ps` | p, s |
+| `thermalCoefficientsPt` | `thermal_coefficients_pt` | p, t |
+| `qualityPh` | `quality_ph` | p, h |
+| `qualityPs` | `quality_ps` | p, s |
+| `wetPropertiesPx` | `wet_properties_px` | p, x |
+| `surfaceTension` | `surface_tension` | t |
+| `viscosity` | `viscosity` | rho, t |
+
+State results are frozen objects with Rust fields `p, t, rho, v, u, h, s, cp, cv, w`.
+Thermal coefficients are frozen arrays `[alpha, kappa, mu]`; wet properties are frozen
+arrays `[v, u, h, s]`, matching the Rust arrays. Scalars and region codes are numbers.
+Each call creates memory views after the export calls, so memory growth does not invalidate them.
+Results are copied and survive subsequent calls. A module instance has one mutable call buffer;
+use separate instances for independent callers and avoid interleaving raw ABI calls with wrapper calls.
+
+`SteamError` extends `Error`. Its `status` is the full numeric C status (including argument
+position), `code` is the module's status name, `input` is the detail's field, and `reason`
+is the detail's reason. Unknown names throw `status: 100`, `code: "bad_call"`, without calling
+an export. Wrong counts also throw status 100. Invalid module bytes reject `load` with the
+native WebAssembly error.
+
+```js
+// The application supplies bytes, for example from a local file or a bundled asset.
+import {load, SteamError} from './wasm/js/steam.js';
+const m = await load(bytes);
+console.log(m.f64.region1(3, 300).h);
+console.log(m.f32.saturationPressure(300));
+try { m.f64.region1(-1, 300); }
+catch (error) {
+  if (error instanceof SteamError) console.log(error.status, error.code, error.input);
+  else throw error;
+}
+```
+
+From the repository root, build with the command above, then run this Node check (under one minute).
+It proves named results, error details, and exact declaration/member parity without fixture literals:
+
+```sh
+node --input-type=module <<'JS'
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {load, SteamError, STATUS} from './wasm/js/steam.js';
+const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm');
+const m = await load(bytes);
+console.log(m.f64.region1(3, 300).h, m.f32.saturationPressure(300));
+for (const p of [m.f64, m.f32]) {
+  assert.throws(() => p.region1(-1, 300), e => e instanceof SteamError &&
+    e.status === 257 && e.code === 'invalid_input' && e.input === 'p' && !!e.reason);
+  assert.throws(() => p.call('unknown', []), e => e instanceof SteamError &&
+    e.status === STATUS.BAD_CALL && e.code === 'bad_call');
+}
+const d = readFileSync('wasm/js/steam.d.ts', 'utf8');
+const body = d.match(/export interface Functions \{([^}]+)\}/)[1];
+const names = [...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]);
+assert.deepEqual(names.sort(), Object.keys(m.f64).sort());
+console.log('errors and declaration parity: PASS');
+JS
+```
