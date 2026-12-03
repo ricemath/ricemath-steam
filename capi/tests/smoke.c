@@ -43,6 +43,13 @@ static void suite##suffix(void) \
     CHECK(rm_steam_surface_tension##suffix((T)300, &v, NULL) == 0); CHECK(isfinite(v)); \
     CHECK(rm_steam_viscosity##suffix((T)1000, (T)300, &v, NULL) == 0); CHECK(isfinite(v)); \
     CHECK(rm_steam_thermal_conductivity_background##suffix((T)1000, (T)300, &v, NULL) == 0); CHECK(isfinite(v)); \
+    CHECK(rm_steam_saturation_pressure_slope##suffix((T)373.15, &v, NULL) == 0); CHECK(v > 0); \
+    CHECK(rm_steam_saturation_temperature_slope##suffix((T)0.1, &v, NULL) == 0); CHECK(v > 0); \
+    CHECK(rm_steam_vaporization_enthalpy##suffix((T)373.15, &v, NULL) == 0); CHECK(v > 2000); \
+    CHECK(rm_steam_region3_pt##suffix((T)25, (T)650, &a, NULL) == 0); FIELDS(FINITE) \
+    CHECK(rm_steam_saturated_liquid_region3##suffix((T)640, &a, NULL) == 0); FIELDS(FINITE) \
+    CHECK(rm_steam_saturated_vapor_region3##suffix((T)640, &a, NULL) == 0); FIELDS(FINITE) \
+    CHECK(rm_steam_region3_pt##suffix((T)-1, (T)650, &a, NULL) == 257); \
     CHECK(rm_steam_region_of##suffix((T)3, (T)300, &region, NULL) == 0); \
     CHECK(region == RM_STEAM_REGION_1); \
     CHECK(rm_steam_region_of##suffix((T)0.0035, (T)300, &region, NULL) == 0); \

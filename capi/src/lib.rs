@@ -397,6 +397,12 @@ mod exports {
     value2!("Background thermal conductivity in W/(m K) at density `rho` (kg/m^3) and temperature `t` (K).", rm_steam_thermal_conductivity_background, rm_steam_thermal_conductivity_background_f32, ricemath_steam::conductivity::thermal_conductivity_background, rho, t);
     export_value!("IF97 region number (dimensionless) at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region_of, f64, i32, ricemath_steam::select::region_of, known_region, p, t);
     export_value!("IF97 region number (dimensionless) at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region_of_f32, f32, i32, ricemath_steam::select::region_of, known_region, p, t);
+    value1!("Slope of the saturation pressure in `MPa`/K at temperature `t` (K).", rm_steam_saturation_pressure_slope, rm_steam_saturation_pressure_slope_f32, ricemath_steam::region4::saturation_pressure_slope, t);
+    value1!("Slope of the saturation temperature in K/`MPa` at pressure `p` (`MPa`).", rm_steam_saturation_temperature_slope, rm_steam_saturation_temperature_slope_f32, ricemath_steam::region4::saturation_temperature_slope, p);
+    value1!("Enthalpy of vaporization in kJ/kg at temperature `t` (K).", rm_steam_vaporization_enthalpy, rm_steam_vaporization_enthalpy_f32, ricemath_steam::region4::vaporization_enthalpy, t);
+    state2!("Region 3 state at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region3_pt, rm_steam_region3_pt_f32, ricemath_steam::region3::region3_pt, p, t);
+    state1!("Saturated liquid region 3 state at temperature `t` (K).", rm_steam_saturated_liquid_region3, rm_steam_saturated_liquid_region3_f32, ricemath_steam::region3::saturated_liquid_region3, t);
+    state1!("Saturated vapor region 3 state at temperature `t` (K).", rm_steam_saturated_vapor_region3, rm_steam_saturated_vapor_region3_f32, ricemath_steam::region3::saturated_vapor_region3, t);
 }
 pub use exports::*;
 
