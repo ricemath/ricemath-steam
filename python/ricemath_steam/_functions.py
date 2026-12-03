@@ -72,7 +72,10 @@ TABLE = (
 
 
 def _make(
-    name: str, params: tuple[str, ...], *, single: bool
+    name: str,
+    params: tuple[str, ...],
+    *,
+    single: bool,
 ) -> Callable[..., State | float | Region | tuple[float, ...]]:
     """Make the Python function of one C function (`single`: the `_f32` twin)."""
     public = name + ("_f32" if single else "")
