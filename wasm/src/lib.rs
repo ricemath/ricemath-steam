@@ -1,0 +1,442 @@
+//! WebAssembly module of `ricemath-steam` with a plain C ABI.
+//!
+//! The host writes the argument list (f64) into the module memory, calls one numbered export and
+//! reads the result list (f64) back. There is no import. The f32 form rounds each argument to f32.
+
+use core::cell::RefCell;
+use core::ffi::CStr;
+
+use ricemath_steam::select::{self, Region};
+use ricemath_steam::{Error, Float, State};
+use ricemath_steam::{b23, conductivity, region1, region2, region3, region4, region5};
+use ricemath_steam::{surface, viscosity};
+use ricemath_steam_capi::{RmSteamErrorDetail, fault_of, region_code};
+
+/// Status of a call that the module refuses: wrong count, unknown number or list too long.
+pub const RM_STEAM_WASM_BAD_CALL: i32 = 100;
+/// The largest argument list, in values.
+pub const MAX_VALUES: usize = 16_777_216;
+
+macro_rules! table {
+    ($(($name:literal, [$($arg:literal),*])),+ $(,)?) => {
+        /// The name of each function; the index is the function number.
+        pub const FUNCTION_NAMES: [&CStr; 30] = [$($name),+];
+        const INPUTS: [&[&str]; 30] = [$(&[$($arg),*]),+];
+    };
+}
+
+table!(
+    (c"b23_pressure", ["t"]),
+    (c"b23_temperature", ["p"]),
+    (c"thermal_conductivity_background", ["rho", "t"]),
+    (c"region1", ["p", "t"]),
+    (c"region2", ["p", "t"]),
+    (c"saturation_pressure", ["t"]),
+    (c"saturation_pressure_slope", ["t"]),
+    (c"saturation_temperature_slope", ["p"]),
+    (c"vaporization_enthalpy", ["t"]),
+    (c"saturation_temperature", ["p"]),
+    (c"region3", ["rho", "t"]),
+    (c"region3_pt", ["p", "t"]),
+    (c"saturated_liquid_region3", ["t"]),
+    (c"saturated_vapor_region3", ["t"]),
+    (c"region5", ["p", "t"]),
+    (c"region5_thermal_coefficients", ["p", "t"]),
+    (c"region5_ph", ["p", "h"]),
+    (c"region5_ps", ["p", "s"]),
+    (c"region_of", ["p", "t"]),
+    (c"state_pt", ["p", "t"]),
+    (c"saturated_liquid", ["t"]),
+    (c"saturated_vapor", ["t"]),
+    (c"state_ph", ["p", "h"]),
+    (c"state_ps", ["p", "s"]),
+    (c"thermal_coefficients_pt", ["p", "t"]),
+    (c"quality_ph", ["p", "h"]),
+    (c"quality_ps", ["p", "s"]),
+    (c"wet_properties_px", ["p", "x"]),
+    (c"surface_tension", ["t"]),
+    (c"viscosity", ["rho", "t"]),
+);
+
+/// A failed call.
+#[derive(Clone, Copy, Debug)]
+pub enum Fault {
+    /// The call is wrong: the reason is a fixed text.
+    BadCall(&'static str),
+    /// The core function returned an error.
+    Core(ricemath_steam_capi::Fault),
+}
+
+impl Fault {
+    /// The status code: 100 or the C code of the core error.
+    #[must_use]
+    pub fn code(&self) -> i32 {
+        self.detail().code
+    }
+
+    /// The detail struct of the C library.
+    #[must_use]
+    pub fn detail(&self) -> RmSteamErrorDetail {
+        match self {
+            Self::BadCall(_) => RmSteamErrorDetail {
+                code: RM_STEAM_WASM_BAD_CALL,
+                ..empty_detail()
+            },
+            Self::Core(f) => f.detail(),
+        }
+    }
+}
+
+fn empty_detail() -> RmSteamErrorDetail {
+    RmSteamErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+
+type Core<T> = Result<T, Error>;
+
+fn put<T: Float>(out: &mut Vec<f64>, values: &[T]) {
+    out.extend(values.iter().map(|v| v.to_f64()));
+}
+
+fn state<T: Float>(s: &State<T>, out: &mut Vec<f64>) {
+    put(out, &[s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w]);
+}
+
+/// A result that the call turns into a list of values.
+trait Values {
+    fn write(&self, out: &mut Vec<f64>) -> Result<(), Error>;
+}
+
+impl Values for f64 {
+    fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
+        put(out, &[*self]);
+        Ok(())
+    }
+}
+
+impl Values for f32 {
+    fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
+        put(out, &[*self]);
+        Ok(())
+    }
+}
+
+impl<T: Float, const N: usize> Values for [T; N] {
+    fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
+        put(out, self);
+        Ok(())
+    }
+}
+
+impl<T: Float> Values for State<T> {
+    fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
+        state(self, out);
+        Ok(())
+    }
+}
+
+impl Values for Region {
+    fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
+        let code = region_code(*self);
+        if code == ricemath_steam_capi::RM_STEAM_UNKNOWN_ERROR {
+            return Err(Error::NoValue {
+                reason: "the region is not known to this version",
+            });
+        }
+        out.push(f64::from(code));
+        Ok(())
+    }
+}
+
+fn emit<V: Values>(r: Core<V>, inputs: &[&str], out: &mut Vec<f64>) -> Result<(), Fault> {
+    r.and_then(|v| v.write(out))
+        .map_err(|e| Fault::Core(fault_of(&e, inputs)))
+}
+
+/// Calls function number `function` with the argument list `args` and writes the result list.
+///
+/// The call has no formula of its own: it calls the core function with the arguments rounded to
+/// `T`. A result struct gives its fields in field order.
+///
+/// # Errors
+/// `Fault::BadCall` for a list above `MAX_VALUES`, an unknown number or a wrong count;
+/// `Fault::Core` for an error of the core function.
+pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("the argument list is too long"));
+    }
+    let Some(inputs) = usize::try_from(function).ok().and_then(|i| INPUTS.get(i)) else {
+        return Err(Fault::BadCall("unknown function number"));
+    };
+    if args.len() != inputs.len() {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let x = |i: usize| T::from_f64(args.get(i).copied().unwrap_or(0.0));
+    let (a, b) = (x(0), x(1));
+    let r = match function {
+        0 => emit(b23::b23_pressure(a), inputs, out),
+        1 => emit(b23::b23_temperature(a), inputs, out),
+        2 => emit(conductivity::thermal_conductivity_background(a, b), inputs, out),
+        3 => emit(region1::region1(a, b), inputs, out),
+        4 => emit(region2::region2(a, b), inputs, out),
+        5 => emit(region4::saturation_pressure(a), inputs, out),
+        6 => emit(region4::saturation_pressure_slope(a), inputs, out),
+        7 => emit(region4::saturation_temperature_slope(a), inputs, out),
+        8 => emit(region4::vaporization_enthalpy(a), inputs, out),
+        9 => emit(region4::saturation_temperature(a), inputs, out),
+        10 => emit(region3::region3(a, b), inputs, out),
+        11 => emit(region3::region3_pt(a, b), inputs, out),
+        12 => emit(region3::saturated_liquid_region3(a), inputs, out),
+        13 => emit(region3::saturated_vapor_region3(a), inputs, out),
+        14 => emit(region5::region5(a, b), inputs, out),
+        15 => emit(region5::region5_thermal_coefficients(a, b), inputs, out),
+        16 => emit(region5::region5_ph(a, b), inputs, out),
+        17 => emit(region5::region5_ps(a, b), inputs, out),
+        18 => emit(select::region_of(a, b), inputs, out),
+        19 => emit(select::state_pt(a, b), inputs, out),
+        20 => emit(select::saturated_liquid(a), inputs, out),
+        21 => emit(select::saturated_vapor(a), inputs, out),
+        22 => emit(select::state_ph(a, b), inputs, out),
+        23 => emit(select::state_ps(a, b), inputs, out),
+        24 => emit(select::thermal_coefficients_pt(a, b), inputs, out),
+        25 => emit(select::quality_ph(a, b), inputs, out),
+        26 => emit(select::quality_ps(a, b), inputs, out),
+        27 => emit(select::wet_properties_px(a, b), inputs, out),
+        28 => emit(surface::surface_tension(a), inputs, out),
+        _ => emit(viscosity::viscosity(a, b), inputs, out),
+    };
+    if r.is_err() {
+        out.clear();
+    }
+    r
+}
+
+struct Store {
+    args: Vec<f64>,
+    result: Vec<f64>,
+    detail: RmSteamErrorDetail,
+}
+
+thread_local! {
+    static STORE: RefCell<Store> = const {
+        RefCell::new(Store { args: Vec::new(), result: Vec::new(), detail: RmSteamErrorDetail {
+            code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+            found_value: 0.0, field: [0; 32], reason: [0; 128],
+        } })
+    };
+}
+
+fn with_store<R>(f: impl FnOnce(&mut Store) -> R) -> R {
+    STORE.with(|s| f(&mut s.borrow_mut()))
+}
+
+fn address<T>(p: *const T) -> u32 {
+    u32::try_from(p.addr()).unwrap_or(0)
+}
+
+fn run<T: Float>(function: u32) -> i32 {
+    with_store(|s| {
+        let r = call::<T>(function, &s.args, &mut s.result);
+        s.detail = r.err().map_or_else(empty_detail, |f| f.detail());
+        s.detail.code
+    })
+}
+
+/// Sets the argument list to `count` values (zero) and returns its address; 0 for a count above
+/// `MAX_VALUES`. The address is valid until the next call of this function.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_args(count: u32) -> u32 {
+    with_store(|s| {
+        let n = usize::try_from(count).unwrap_or(usize::MAX);
+        if n > MAX_VALUES {
+            return 0;
+        }
+        s.args.clear();
+        s.args.resize(n, 0.0);
+        address(s.args.as_ptr())
+    })
+}
+
+/// Runs function `function` in f64; returns the status (0, a C code or 100).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_call(function: u32) -> i32 {
+    run::<f64>(function)
+}
+
+/// Runs function `function` with each argument rounded to f32; returns the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_call_f32(function: u32) -> i32 {
+    run::<f32>(function)
+}
+
+/// The address of the result list.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_result_ptr() -> u32 {
+    with_store(|s| address(s.result.as_ptr()))
+}
+
+/// The number of values in the result list.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_result_len() -> u32 {
+    with_store(|s| u32::try_from(s.result.len()).unwrap_or(0))
+}
+
+/// The address of the detail struct of the last call (`RmSteamErrorDetail` of the C library).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_error_ptr() -> u32 {
+    with_store(|s| address(core::ptr::from_ref(&s.detail)))
+}
+
+/// The number of functions.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_function_count() -> u32 {
+    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
+}
+
+/// The address of the name (zero-ended text) of a function; 0 for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_function_name(function: u32) -> u32 {
+    usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i))
+        .map_or(0, |n| address(n.as_ptr()))
+}
+
+/// The address of the name of a status kind (`bad_call` for 100).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_status_name(status: i32) -> u32 {
+    if status == RM_STEAM_WASM_BAD_CALL {
+        return address(c"bad_call".as_ptr());
+    }
+    address(ricemath_steam_capi::rm_steam_error_kind_name(status))
+}
+
+/// The address of the library version (zero-ended text).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_version() -> u32 {
+    address(ricemath_steam_capi::rm_steam_version())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn flat<T: Float, V: Values<T>>(r: Core<V>) -> Vec<f64> {
+        let mut v = Vec::new();
+        r.unwrap().write(&mut v).unwrap();
+        v
+    }
+
+    fn same<T: Float>(function: u32, args: &[f64], expected: &[f64]) {
+        let mut out = Vec::new();
+        call::<T>(function, args, &mut out).unwrap();
+        let bits = |v: &[f64]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&out), bits(expected), "function {function}");
+    }
+
+    fn all<T: Float>() {
+        let c = |v: f64| T::from_f64(v);
+        let h1 = region1::region1(c(3.0), c(300.0)).unwrap().h.to_f64();
+        let h5 = region5::region5(c(0.5), c(1500.0)).unwrap();
+        let (h5, s5) = (h5.h.to_f64(), h5.s.to_f64());
+        let cases: [(u32, &[f64], Vec<f64>); 30] = [
+            (0, &[623.15], flat::<T, _>(b23::b23_pressure(c(623.15)))),
+            (1, &[16.5], flat::<T, _>(b23::b23_temperature(c(16.5)))),
+            (2, &[998.0, 300.0], flat::<T, _>(conductivity::thermal_conductivity_background(c(998.0), c(300.0)))),
+            (3, &[3.0, 300.0], flat::<T, _>(region1::region1(c(3.0), c(300.0)))),
+            (4, &[0.001, 300.0], flat::<T, _>(region2::region2(c(0.001), c(300.0)))),
+            (5, &[300.0], flat::<T, _>(region4::saturation_pressure(c(300.0)))),
+            (6, &[300.0], flat::<T, _>(region4::saturation_pressure_slope(c(300.0)))),
+            (7, &[1.0], flat::<T, _>(region4::saturation_temperature_slope(c(1.0)))),
+            (8, &[400.0], flat::<T, _>(region4::vaporization_enthalpy(c(400.0)))),
+            (9, &[1.0], flat::<T, _>(region4::saturation_temperature(c(1.0)))),
+            (10, &[500.0, 650.0], flat::<T, _>(region3::region3(c(500.0), c(650.0)))),
+            (11, &[25.5, 650.0], flat::<T, _>(region3::region3_pt(c(25.5), c(650.0)))),
+            (12, &[640.0], flat::<T, _>(region3::saturated_liquid_region3(c(640.0)))),
+            (13, &[640.0], flat::<T, _>(region3::saturated_vapor_region3(c(640.0)))),
+            (14, &[0.5, 1500.0], flat::<T, _>(region5::region5(c(0.5), c(1500.0)))),
+            (15, &[0.5, 1500.0], flat::<T, _>(region5::region5_thermal_coefficients(c(0.5), c(1500.0)))),
+            (16, &[0.5, h5], flat::<T, _>(region5::region5_ph(c(0.5), c(h5)))),
+            (17, &[0.5, s5], flat::<T, _>(region5::region5_ps(c(0.5), c(s5)))),
+            (18, &[3.0, 300.0], flat::<T, _>(select::region_of(c(3.0), c(300.0)))),
+            (19, &[3.0, 300.0], flat::<T, _>(select::state_pt(c(3.0), c(300.0)))),
+            (20, &[400.0], flat::<T, _>(select::saturated_liquid(c(400.0)))),
+            (21, &[400.0], flat::<T, _>(select::saturated_vapor(c(400.0)))),
+            (22, &[3.0, h1], flat::<T, _>(select::state_ph(c(3.0), c(h1)))),
+            (23, &[3.0, 1.0], flat::<T, _>(select::state_ps(c(3.0), c(1.0)))),
+            (24, &[3.0, 300.0], flat::<T, _>(select::thermal_coefficients_pt(c(3.0), c(300.0)))),
+            (25, &[1.0, 1500.0], flat::<T, _>(select::quality_ph(c(1.0), c(1500.0)))),
+            (26, &[1.0, 4.0], flat::<T, _>(select::quality_ps(c(1.0), c(4.0)))),
+            (27, &[1.0, 0.5], flat::<T, _>(select::wet_properties_px(c(1.0), c(0.5)))),
+            (28, &[300.0], flat::<T, _>(surface::surface_tension(c(300.0)))),
+            (29, &[998.0, 300.0], flat::<T, _>(viscosity::viscosity(c(998.0), c(300.0)))),
+        ];
+        for (n, args, expected) in &cases {
+            same::<T>(*n, args, expected);
+        }
+    }
+
+    #[test]
+    fn every_function_gives_the_core_bits() {
+        all::<f64>();
+        all::<f32>();
+    }
+
+    #[test]
+    fn core_errors_give_the_c_code_and_detail() {
+        let mut out = vec![1.0];
+        let f = call::<f64>(3, &[-1.0, 300.0], &mut out).unwrap_err();
+        let want = region1::region1(-1.0_f64, 300.0).unwrap_err();
+        assert_eq!(f.code(), ricemath_steam_capi::error_code(&want, &["p", "t"]));
+        assert!(out.is_empty());
+        let d = f.detail();
+        assert_eq!(d.field.first(), Some(&i8::try_from(b'p').unwrap()));
+        let f = call::<f64>(28, &[1.0], &mut out).unwrap_err();
+        let want = surface::surface_tension(1.0_f64).unwrap_err();
+        assert_eq!(f.code(), ricemath_steam_capi::error_code(&want, &["t"]));
+        assert_ne!(f.code(), 0);
+        let f = call::<f64>(1, &[1e9], &mut out).unwrap_err();
+        assert!(matches!(f, Fault::Core(_)));
+    }
+
+    #[test]
+    fn a_wrong_call_gives_100_and_an_empty_list() {
+        for (function, count) in [(3_u32, 1_usize), (3, 3), (30, 2), (u32::MAX, 0)] {
+            let mut out = vec![1.0];
+            let f = call::<f64>(function, &vec![1.0; count], &mut out).unwrap_err();
+            assert!(matches!(f, Fault::BadCall(_)));
+            assert_eq!((f.code(), out.len()), (100, 0));
+        }
+        let mut out = Vec::new();
+        let long = vec![0.0; MAX_VALUES + 1];
+        assert_eq!(call::<f64>(0, &long, &mut out).unwrap_err().code(), 100);
+        let n = u32::try_from(MAX_VALUES + 1).unwrap();
+        assert_eq!(rm_steam_wasm_args(n), 0);
+        assert_eq!(rm_steam_wasm_args(2) == 0, false);
+        assert_eq!(rm_steam_wasm_call(30), 100);
+        assert_eq!(rm_steam_wasm_result_len(), 0);
+    }
+
+    #[test]
+    fn names_count_and_state_exports() {
+        assert_eq!(FUNCTION_NAMES.len(), 30);
+        assert_eq!(rm_steam_wasm_function_count(), 30);
+        assert_eq!(rm_steam_wasm_function_name(30), 0);
+        assert_ne!(rm_steam_wasm_function_name(29), 0);
+        assert_ne!(rm_steam_wasm_status_name(100), rm_steam_wasm_status_name(1));
+        assert_ne!(rm_steam_wasm_version(), 0);
+        assert_eq!(rm_steam_wasm_args(1) == 0, false);
+        assert_eq!(rm_steam_wasm_call(5), 100);
+        assert_ne!(rm_steam_wasm_error_ptr(), 0);
+    }
+}
