@@ -5,3 +5,4 @@ Reproduced both Pyright errors; added a numeric type check before bit encoding. 
 All 150 Python package tests passed in 3.63 seconds, including replay of 14,673 native rows. The full gate is running; no code outside the replay test was changed.
 Gate checks have passed fixtures, specs, formatting, lint, Rust workspace tests, and no_std host tests; remaining binding and documentation checks are in progress.
 The gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in target so the same gate can finish without repository configuration changes.
+The gate rerun uses a writable cache and is passing the repeated Rust checks. Replay remains 14,673 rows with all 150 Python tests passing in 3.63 seconds.
