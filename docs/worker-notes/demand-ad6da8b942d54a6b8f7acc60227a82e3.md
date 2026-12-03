@@ -5,3 +5,4 @@ Use the allowed C-export exceptions if required and finish with the project gate
 All required C exports already exist; added the part 3 tests first and started the baseline replay. Added table entries, POD and array/integer output handling; next verify bit comparisons and formatting.
 Baseline failed 96 checks as expected; implemented bindings pass all 9,247 focused checks in 3 seconds. Refactored the test replay into a helper to satisfy perlcritic; starting the complete gate.
 Perlcritic now passes after the replay refactor. Tightened coverage to require two distinct argument sets per function and precision; the complete gate is running.
+The gate passed source lint checks and is compiling the workspace tests. Added a POD sentence specifying array-reference return values; no C exports or gate changes were needed.
