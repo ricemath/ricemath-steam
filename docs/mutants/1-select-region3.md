@@ -1,4 +1,4 @@
-Mutants not caught before this row: 25; killed by this row: 17; listed as equivalent: 8 (cargo-mutants was not on the machine; each kill was reasoned from the code and checked with the tests, the equivalents were not killable).
+Mutants not caught before this row: 25; killed by this row: 18; listed as equivalent: 7 (cargo-mutants was not on the machine; each kill was reasoned from the code and checked with the tests, the equivalents were not killable).
 
 ## Equivalent mutants
 
@@ -12,7 +12,7 @@ Mutants not caught before this row: 25; killed by this row: 17; listed as equiva
 | src/select.rs `wet_phases`, `pressure(mid) < p` | `<` to `<=` | It differs only when `pressure(mid)` equals `p` bit for bit at a dyadic midpoint, and then the bracket moves by less than one ulp of the final `t`. |
 | src/series.rs `powi`, `n < 0` | `<` to `<=` | For `n = 0` the value is `acc = 1.0`, and `1.0 / 1.0` is `1.0`. |
 
-The table has 8 rows, one for each of the 8 equivalent mutants.
+The table has 7 rows, one for each of the 7 equivalent mutants.
 
 ## Mutants killed
 
