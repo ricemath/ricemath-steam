@@ -10,3 +10,4 @@ Full gate has passed generated C header checks, 368 C smoke checks, microcontrol
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing repository configuration.
 The gate rerun uses writable build caches. The retained dependency-loading fix remains intact; only Steam.pm formatting and loader-test ordering changed in this continuation.
 Gate rerun has reached Go static analysis with writable caches; earlier Rust, C, documentation and formatting checks remain green.
+Go staticcheck and golangci-lint pass (0 issues). Gate now runs Go race tests and benchmarks before cross-builds and the final WebAssembly/Perl checks.
