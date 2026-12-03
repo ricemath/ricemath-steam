@@ -2,13 +2,13 @@
 """Part 2: Rust bit parity, array outputs, region codes and per-call error details."""
 
 import ctypes
-import dataclasses
 import inspect
-import struct
 
 import pytest
 import ricemath_steam as steam
 from ricemath_steam import _native
+
+from test_part1 import _bits
 
 # Bit patterns from one run of the Rust core through the C exports, not oracle fixtures.
 # Each line gives comma-separated function/inputs, then a colon and all output bits in order.
@@ -97,13 +97,8 @@ def test_bits_of_rust_core(name: str, args: tuple[float, ...], bits: str) -> Non
     """Given valid inputs, when either precision runs, then every result bit matches Rust."""
     assert name in steam.__all__
     result = getattr(steam, name)(*args)
-    values = dataclasses.astuple(result) if isinstance(result, steam.State) else result
-    if not isinstance(values, tuple):
-        values = (values,)
-    fmt, integer, width = ("<f", "<I", 8) if name.endswith("_f32") else ("<d", "<Q", 16)
-    actual = "".join(
-        format(struct.unpack(integer, struct.pack(fmt, v))[0], f"0{width}x") for v in values
-    )
+    values = result if isinstance(result, tuple) else (result,)
+    actual = "".join(_bits(v, single=name.endswith("_f32")) for v in values)
     assert actual == bits
     assert result == getattr(steam, name)(
         **dict(zip(inspect.signature(getattr(steam, name)).parameters, args, strict=True))
