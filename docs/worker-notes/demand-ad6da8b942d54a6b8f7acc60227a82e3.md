@@ -3,3 +3,4 @@ Read the repository plan, provenance and existing binding conventions before edi
 Write focused Perl tests first, including Rust bit comparisons, errors and POD coverage.
 Use the allowed C-export exceptions if required and finish with the project gate.
 All required C exports already exist; added the part 3 tests first and started the baseline replay. Added table entries, POD and array/integer output handling; next verify bit comparisons and formatting.
+Baseline failed 96 checks as expected; implemented bindings pass all 9,247 focused checks in 3 seconds. Refactored the test replay into a helper to satisfy perlcritic; starting the complete gate.
