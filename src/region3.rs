@@ -415,3 +415,56 @@ fn saturation_root<T: Float>(mut lo: f64, mut hi: f64, t: f64, ps: f64) -> Resul
     }
     Err(NO_ROOT)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{density_bracket, eval, region3_pt, saturation_root};
+    use crate::error::Error;
+    use crate::state::State;
+
+    fn pressure_at(rho: f64, t: f64) -> Result<f64, Error> {
+        Ok(eval::<f64>(rho, t)?.p)
+    }
+
+    /// `saturation_root`: a pressure equal to the one at the first midpoint puts the root
+    /// below that midpoint.
+    #[test]
+    fn saturation_root_equal_pressure_at_midpoint() -> Result<(), Error> {
+        let t = 800.0;
+        let ps = pressure_at(400.0, t)?;
+        let s: State<f64> = saturation_root(300.0, 500.0, t, ps)?;
+        assert!(s.rho < 400.0);
+        Ok(())
+    }
+
+    /// `density_bracket`: a target equal to the pressure at 322 gives the bracket below 322;
+    /// a target equal to the pressure at 322 / 1.25 gives the bracket below that density.
+    #[test]
+    fn density_bracket_equal_pressure_at_the_first_probes() -> Result<(), Error> {
+        let first = 322.0 / 1.25;
+        for t in [650.0, 700.0, 800.0] {
+            let (lo, hi) = density_bracket(pressure_at(322.0, t)?, t)?;
+            assert!(lo < 322.0 && hi.to_bits() == 322.0_f64.to_bits(), "t = {t}");
+            let (lo, hi) = density_bracket(pressure_at(first, t)?, t)?;
+            assert!(lo < first && hi.to_bits() == first.to_bits(), "t = {t}");
+        }
+        Ok(())
+    }
+
+    /// `region3_pt`: a pressure equal to the one at the first midpoint (362.25) gives a
+    /// density below that midpoint.
+    #[test]
+    fn region3_pt_equal_pressure_at_midpoint() -> Result<(), Error> {
+        let mut tested = 0;
+        for t in [650.0, 700.0, 750.0, 800.0, 850.0, 860.0] {
+            let p = pressure_at(362.25, t)?;
+            if p > 100.0 || p < crate::b23::pressure(t) {
+                continue;
+            }
+            tested += 1;
+            assert!(region3_pt::<f64>(p, t)?.rho < 362.25, "t = {t}");
+        }
+        assert!(tested > 0);
+        Ok(())
+    }
+}

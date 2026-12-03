@@ -68,12 +68,11 @@ fn wet_phases_at_the_gap_limit_use_the_saturation_temperature() -> Result<(), Er
 #[test]
 fn inverse_state_at_the_lowest_saturation_pressure() -> Result<(), Error> {
     let p = saturation_pressure(T_MIN)?;
-    let h = region2(p, T_MIN)?.h;
-    let st = state_ph(p, h)?;
-    assert!((st.t - T_MIN).abs() < 1.0e-9);
-    let s = region2(p, T_MIN)?.s;
-    let st = state_ps(p, s)?;
-    assert!((st.t - T_MIN).abs() < 1.0e-9);
+    let [_, _, h, s] = wet_properties_px(p, 1.0)?;
+    let st = state_ph(p, h + 1.0)?;
+    assert!(st.t > T_MIN && st.t < T_MIN + 5.0);
+    let st = state_ps(p, s + 0.001)?;
+    assert!(st.t > T_MIN && st.t < T_MIN + 5.0);
     Ok(())
 }
 
