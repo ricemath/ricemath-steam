@@ -177,6 +177,7 @@ else
   diff -u target/wasm/example.expected target/wasm/example.out
 fi
 
+<<<<<<< HEAD
 step "Python: package and part 2 lint, package formatting"
 if have ruff; then
   ruff check --config tools/lint/ruff.toml python/ricemath_steam python/tests/test_part2.py
@@ -187,6 +188,55 @@ if python3 -c 'import pytest' >/dev/null 2>&1; then
   PYTHONPATH=python python3 -m pytest -q python/tests
 else
   echo "SKIPPED: pytest is not installed; Python package tests"
+=======
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+if have perl; then
+  for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort); do
+    perl -Iperl/lib -c "$f"
+  done
+  if have podchecker; then
+    for f in $(find perl -type f -name '*.pm' | sort); do
+      rc=0
+      out=$(podchecker -warnings -warnings "$f" 2>&1) || rc=$?
+      if [ "$rc" -ne 0 ] || printf '%s\n' "$out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then
+        printf '%s\n' "$out"
+        exit 1
+      fi
+    done
+  fi
+fi
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+perl_bad=$(grep -rnE '##[[:space:]]*no[[:space:]]+critic' perl | grep -vE '## no critic \([A-Za-z]+::[A-Za-z:]+\) -- ' || true)
+if [ -n "$perl_bad" ]; then
+  printf '%s\n' "$perl_bad"
+  echo "a no critic line needs a named policy and ' -- reason'"
+  exit 1
+fi
+if have perlcritic; then
+  find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort | xargs perlcritic --profile perl/.perlcriticrc
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort); do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then
+  echo "SKIPPED: Perl module FFI::Platypus 2.00 is not installed; Perl tests"
+elif ! perl -MTest2::V0 -e1 2>/dev/null; then
+  echo "SKIPPED: Perl module Test2::V0 is not installed; Perl tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-steam-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" RICEMATH_STEAM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+>>>>>>> 7fee12b9f5eaba3fc6e85c1051aa8983a1ac6b05
 fi
 
 printf '\nGATE GREEN\n'
