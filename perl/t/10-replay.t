@@ -45,22 +45,31 @@ for my $name ( Replay::function_names() ) {
     like( $message, qr/RICEMATH_STEAM_RESULTS/xms, 'failure names required variable' );
 }
 
-# Given changed statuses in native records, when replayed, then differences are
+# Given changed values in native records, when replayed, then differences are
 # counted and only the first ten are retained for diagnostics.
 {
     open my $native, '<', $path or croak "Native results: $!";
     my $line = <$native>;
     close $native or croak "Native results: $!";
     chomp $line;
-    my @columns = split /\t/xms, $line;
-    $columns[6]++;
-    my ( $sample, $sample_path ) = tempfile( UNLINK => 1 );
-    print {$sample} join( qq{\t}, @columns ), qq{\n} for 1 .. 12;
-    print {$sample} "END 12\n";
-    close $sample or croak "Changed results: $!";
-    my $changed = Replay::replay($sample_path);
-    is( $changed->{failures},                12, 'changed status is rejected for every row' );
-    is( scalar @{ $changed->{differences} }, 10, 'first ten differences are retained' );
+    my @columns   = split /\t/xms, $line;
+    my @mutations = (
+        [ status => 6, $columns[6] + 1 ],
+        [ field  => 7, $columns[7] . 'changed' ],
+        [ bits   => 5, ( $columns[5] =~ /\A0/xms ? '1' : '0' ) . substr( $columns[5], 1 ) ],
+    );
+    for my $mutation (@mutations) {
+        my ( $name, $index, $value ) = @{$mutation};
+        my @changed_columns = @columns;
+        $changed_columns[$index] = $value;
+        my ( $sample, $sample_path ) = tempfile( UNLINK => 1 );
+        print {$sample} join( qq{\t}, @changed_columns ), qq{\n} for 1 .. 12;
+        print {$sample} "END 12\n";
+        close $sample or croak "Changed results: $!";
+        my $changed = Replay::replay($sample_path);
+        is( $changed->{failures},                12, "changed $name is rejected for every row" );
+        is( scalar @{ $changed->{differences} }, 10, "$name: first ten differences retained" );
+    }
 }
 
 done_testing;
