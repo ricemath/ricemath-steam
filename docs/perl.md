@@ -145,4 +145,38 @@ The final line of a successful full gate is `GATE GREEN`.
 This is the complete `perl/examples/example.pl`. Run it from the repository root
 with `perl -Iperl/lib perl/examples/example.pl` after building the shared library.
 
-<!-- checked script and output inserted from the example run -->
+```perl
+package main;
+
+use strict;
+use warnings;
+use Carp                  qw(croak);
+use Math::RiceMath::Steam qw(state_pt saturation_pressure region3 viscosity surface_tension);
+
+my $water = state_pt( 3, 300 );
+printf "Water enthalpy: %.6f kJ/kg\n", $water->{h};
+printf "Boiling pressure: %.6f MPa\n", saturation_pressure(373.15);
+my $dense = region3( 500, 650 );
+printf "Dense water pressure: %.6f MPa\n", $dense->{p};
+printf "Viscosity: %.9f Pa s\n",           viscosity( 1000, 300 );
+printf "Surface tension: %.6f N/m\n",      surface_tension(300);
+
+my $ok    = eval { state_pt( 0, 300 ); 1; };
+my $error = $@;
+if ( !$ok ) {
+    croak $error if !ref $error || !$error->isa('Math::RiceMath::Steam::Error::InvalidInput');
+    printf "Caught %s on %s\n", $error->kind_name, $error->field;
+}
+
+1;
+```
+
+<!-- expected output of perl/examples/example.pl -->
+```text
+Water enthalpy: 115.331273 kJ/kg
+Boiling pressure: 0.101418 MPa
+Dense water pressure: 25.583702 MPa
+Viscosity: 0.000853131 Pa s
+Surface tension: 0.071686 N/m
+Caught invalid_input on p
+```
