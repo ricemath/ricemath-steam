@@ -12,3 +12,5 @@ The gate rerun uses writable build caches. The retained dependency-loading fix r
 Gate rerun has reached Go static analysis with writable caches; earlier Rust, C, documentation and formatting checks remain green.
 Go staticcheck and golangci-lint pass (0 issues). Gate now runs Go race tests and benchmarks before cross-builds and the final WebAssembly/Perl checks.
 Go race tests and benchmarks pass. Waiting for cross-platform builds and final WebAssembly/Perl gate steps; implementation and focused tests complete.
+Cross-platform Go builds continue without reported failures; no further edits made. Waiting for the required full gate result.
+COMPLETE: full tools/gate.sh exits 0 and ends GATE GREEN with writable cache environment. Final Perl prove passes 17,479 assertions in 5 seconds; syntax, POD, Perl::Critic and perltidy all pass. Only Perl implementation/test changes and this required worker note differ in this continuation.
