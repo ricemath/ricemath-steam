@@ -119,27 +119,37 @@ def check_templates(source: str) -> None:
                 reject(source.count("\n", 0, body.start()) + 1 if body else 1, macro)
 
 
+def array_length(macro: str, parts: list[str], line: int) -> str:
+    """Read and validate the array length of a paired array export."""
+    if macro != "array2":
+        return ""
+    length = parts.pop(3)
+    if length not in {"3", "4"}:
+        reject(line, ", ".join(parts))
+    return length
+
+
 def invocations(source: str) -> dict[int, list[str]]:
     """Expand the paired function macros and region selectors."""
     result = {}
     exports = source[source.index("mod exports {") : source.index("pub use exports::*;")]
     for raw in exports.splitlines()[2:-1]:
         line = source[: source.index(raw)].count("\n") + 1
-        m = re.fullmatch(r'\s*(state[12]|value[12]|array2|export_value)!\("(?:[^"\\]|\\.)*", (.*)\);', raw)
+        m = re.fullmatch(
+            r'\s*(state[12]|value[12]|array2|export_value)!\("(?:[^"\\]|\\.)*", (.*)\);', raw
+        )
         if not m:
             reject(line, raw)
         macro, tail = m.groups()
         parts = tail.split(", ")
+        length = ""
         if macro == "export_value":
             expected = ["i32", "ricemath_steam::select::region_of", "known_region", "p", "t"]
             if len(parts) != 7 or parts[2:] != expected:
                 reject(line, raw)
             names, types, inputs = [parts[0]], [parts[1]], parts[-2:]
         else:
-            if macro == "array2":
-                length = parts.pop(3)
-                if length not in {"3", "4"}:
-                    reject(line, raw)
+            length = array_length(macro, parts, line)
             count = int(macro[-1])
             if len(parts) != 3 + count or not re.fullmatch(r"ricemath_steam::\w+::\w+", parts[2]):
                 reject(line, raw)
@@ -156,7 +166,7 @@ def invocations(source: str) -> dict[int, list[str]]:
                 out = "int32_t"
             if name in GROUPS:
                 output.append(f"/* {GROUPS[name]} */")
-            pointer = f"{scalar} (*out)[{length}]" if macro == "array2" else f"{out} *out"
+            pointer = {"array2": f"{scalar} (*out)[{length}]"}.get(macro, f"{out} *out")
             args = ", ".join(
                 [*(f"{scalar} {a}" for a in inputs), pointer, "rm_steam_error_detail *detail"]
             )
