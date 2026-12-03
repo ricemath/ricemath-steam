@@ -28,7 +28,11 @@ enum Shape {
 macro_rules! pair {
     ($n:literal, $s:expr) => {
         [
-            ($n, include_str!(concat!("../../tests/data/", $n, ".tsv")), $s),
+            (
+                $n,
+                include_str!(concat!("../../tests/data/", $n, ".tsv")),
+                $s,
+            ),
             (
                 concat!($n, "_f32"),
                 include_str!(concat!("../../tests/data/", $n, "_f32.tsv")),
@@ -39,8 +43,16 @@ macro_rules! pair {
 }
 
 const VALUES: [(&str, &str, Shape); 2] = [
-    ("values", include_str!("../../tests/fixtures/values.tsv"), Shape::Table),
-    ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv"), Shape::Table),
+    (
+        "values",
+        include_str!("../../tests/fixtures/values.tsv"),
+        Shape::Table,
+    ),
+    (
+        "values_f32",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        Shape::Table,
+    ),
 ];
 const DATA: [[(&str, &str, Shape); 2]; 8] = [
     pair!("region3_pt", Shape::Table),
@@ -62,7 +74,8 @@ struct Row {
 }
 
 fn num(text: &str) -> Result<f64, String> {
-    text.parse().map_err(|e| format!("bad number {text:?}: {e}"))
+    text.parse()
+        .map_err(|e| format!("bad number {text:?}: {e}"))
 }
 
 fn base(key: &str) -> String {
@@ -78,8 +91,7 @@ fn table(name: &str, text: &str, short: bool) -> Result<Vec<Row>, String> {
         let f: Vec<&str> = line.split('\t').collect();
         let at = format!("{name}:{}", i + 1);
         let (columns, error) = if short { (1..2, 2) } else { (1..3, 3) };
-        let (Some(key), Some(error), Some(args)) = (f.first(), f.get(error), f.get(columns))
-        else {
+        let (Some(key), Some(error), Some(args)) = (f.first(), f.get(error), f.get(columns)) else {
             return Err(format!("{at}: bad row"));
         };
         let mut values = Vec::new();
@@ -109,7 +121,12 @@ fn wet(name: &str, text: &str) -> Result<Vec<Row>, String> {
             let c: Vec<&str> = case.split(',').collect();
             let label = format!("{name}:{}.{j}", i + 1);
             let mut make = |label: String, args: Vec<f64>, error: Option<String>| {
-                rows.push(Row { label, function: function.to_string(), args, error });
+                rows.push(Row {
+                    label,
+                    function: function.to_string(),
+                    args,
+                    error,
+                });
             };
             if let [p, y, error] = c.as_slice() {
                 make(label, vec![num(p)?, num(y)?], Some((*error).to_string()));
@@ -133,7 +150,10 @@ fn hex(values: &[f64]) -> String {
     if values.is_empty() {
         return "-".to_string();
     }
-    let parts: Vec<String> = values.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
+    let parts: Vec<String> = values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect();
     parts.join(",")
 }
 
@@ -157,12 +177,18 @@ fn replay<T: Float>(tag: &str, rows: &[Row], out: &mut String) -> Result<usize, 
             .position(|n| n.to_bytes() == r.function.as_bytes())
             .ok_or_else(|| format!("{at}: unknown function {}", r.function))?;
         let mut result = Vec::new();
-        let got = call::<T>(u32::try_from(number).map_err(|e| e.to_string())?, &r.args, &mut result);
+        let got = call::<T>(
+            u32::try_from(number).map_err(|e| e.to_string())?,
+            &r.args,
+            &mut result,
+        );
         let (status, field) = match (got, &r.error) {
             (Err(Fault::BadCall(why)), _) => return Err(format!("{at}: bad call: {why}")),
             (Ok(()), None) => (0, String::new()),
             (Ok(()), Some(want)) => return Err(format!("{at}: expected {want}, got a value")),
-            (Err(f), None) => return Err(format!("{at}: expected a value, got status {}", f.code())),
+            (Err(f), None) => {
+                return Err(format!("{at}: expected a value, got status {}", f.code()));
+            }
             (Err(f), Some(want)) => {
                 let d = f.detail();
                 let field: String = d
@@ -172,14 +198,26 @@ fn replay<T: Float>(tag: &str, rows: &[Row], out: &mut String) -> Result<usize, 
                     .map(char::from)
                     .collect();
                 if !expect(want, d.code, &field) {
-                    return Err(format!("{at}: expected {want}, got status {} {field}", d.code));
+                    return Err(format!(
+                        "{at}: expected {want}, got status {} {field}",
+                        d.code
+                    ));
                 }
                 (d.code, field)
             }
         };
-        let field = if field.is_empty() { "-" } else { field.as_str() };
-        writeln!(out, "R\t{tag}\t{number}\t{at}\t{}\t{}\t{status}\t{field}", hex(&r.args), hex(&result))
-            .map_err(|e| e.to_string())?;
+        let field = if field.is_empty() {
+            "-"
+        } else {
+            field.as_str()
+        };
+        writeln!(
+            out,
+            "R\t{tag}\t{number}\t{at}\t{}\t{}\t{status}\t{field}",
+            hex(&r.args),
+            hex(&result)
+        )
+        .map_err(|e| e.to_string())?;
     }
     Ok(rows.len())
 }
