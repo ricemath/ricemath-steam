@@ -3,4 +3,7 @@
 MANIFEST
 Makefile.PL
 lib/Math/RiceMath/Steam.pm
+lib/Math/RiceMath/Steam/FFI.pm
+lib/Math/RiceMath/Steam/Error.pm
 t/00-dist.t
+t/02-part2.t
