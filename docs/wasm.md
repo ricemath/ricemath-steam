@@ -1,0 +1,85 @@
+# WebAssembly module and JavaScript wrapper
+
+The workspace member `wasm/` (crate `ricemath-steam-wasm`, not published) builds a WebAssembly
+module with a plain C ABI: no wasm-bindgen and no import. It uses the code and the detail struct
+of the C library `capi/`. The host writes an argument list of f64 into the module memory, calls
+one numbered export, and reads a result list of f64. The f32 form rounds each argument to f32.
+
+## Status
+
+| Part | Content | State |
+| --- | --- | --- |
+| 1 | Module `wasm/` with the calls of 30 functions, and this document | done |
+| 2 | JavaScript wrapper | not done |
+| 3 | Gate step with the types check and the fixture replay | not done |
+| 4 | Document and example | not done |
+
+## Module ABI
+
+Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-steam-wasm`.
+An address is a `u32` offset in the module memory.
+
+Exports:
+
+| Export | Meaning |
+| --- | --- |
+| `rm_steam_wasm_args(count) -> u32` | Sets the argument list to `count` zero values and returns its address; 0 if `count` is above 16777216. The address is valid until the next call of this export. |
+| `rm_steam_wasm_call(function) -> i32` | Runs a function in f64 and returns the status. |
+| `rm_steam_wasm_call_f32(function) -> i32` | The same, with each argument rounded to f32. |
+| `rm_steam_wasm_result_ptr() -> u32` | Address of the result list (f64 values). |
+| `rm_steam_wasm_result_len() -> u32` | Number of values of the result list. |
+| `rm_steam_wasm_error_ptr() -> u32` | Address of the detail struct of the last call. |
+| `rm_steam_wasm_function_count() -> u32` | Number of functions (30). |
+| `rm_steam_wasm_function_name(function) -> u32` | Address of the zero-ended name; 0 for an unknown number. |
+| `rm_steam_wasm_status_name(status) -> u32` | Address of the zero-ended name of the kind of a status. |
+| `rm_steam_wasm_version() -> u32` | Address of the zero-ended library version. |
+
+Call order: `args(count)`, write the `count` values at the returned address, `call` or `call_f32`,
+then read `result_len` values at `result_ptr`. A call that fails leaves the result list empty. Call
+`result_ptr` after the call: the address can change. The module has one state per thread.
+
+Record layout: the detail struct is `RmSteamErrorDetail` of `capi/` (see `docs/c-api.md`): `code`
+(i32), `set` (u32), `expected`, `found`, `index` (u64), `expected_value`, `found_value` (f64),
+`field` (32 bytes) and `reason` (128 bytes). A state result has 10 values in the order
+`p, t, rho, v, u, h, s, cp, cv, w`.
+
+Status codes: 0 is success. A core error has the C code of `capi/`: `kind + 256 * (k + 1)`, with `k`
+the 0-based position of the named argument, or `kind` alone. 100 (`bad_call`,
+`RM_STEAM_WASM_BAD_CALL`) is a wrong argument count, an unknown function number or an argument list
+above 16777216 values.
+
+Function numbers (the index of `FUNCTION_NAMES`). The module has 30 functions; the numbers follow
+the list of the task row, because the C library has fewer exports. Arguments are in the order shown.
+
+| No | Function | Arguments | Result |
+| --- | --- | --- | --- |
+| 0 | `b23_pressure` | t | 1 value |
+| 1 | `b23_temperature` | p | 1 value |
+| 2 | `thermal_conductivity_background` | rho, t | 1 value |
+| 3 | `region1` | p, t | state (10) |
+| 4 | `region2` | p, t | state (10) |
+| 5 | `saturation_pressure` | t | 1 value |
+| 6 | `saturation_pressure_slope` | t | 1 value |
+| 7 | `saturation_temperature_slope` | p | 1 value |
+| 8 | `vaporization_enthalpy` | t | 1 value |
+| 9 | `saturation_temperature` | p | 1 value |
+| 10 | `region3` | rho, t | state (10) |
+| 11 | `region3_pt` | p, t | state (10) |
+| 12 | `saturated_liquid_region3` | t | state (10) |
+| 13 | `saturated_vapor_region3` | t | state (10) |
+| 14 | `region5` | p, t | state (10) |
+| 15 | `region5_thermal_coefficients` | p, t | 3 values |
+| 16 | `region5_ph` | p, h | state (10) |
+| 17 | `region5_ps` | p, s | state (10) |
+| 18 | `region_of` | p, t | region code (1 value) |
+| 19 | `state_pt` | p, t | state (10) |
+| 20 | `saturated_liquid` | t | state (10) |
+| 21 | `saturated_vapor` | t | state (10) |
+| 22 | `state_ph` | p, h | state (10) |
+| 23 | `state_ps` | p, s | state (10) |
+| 24 | `thermal_coefficients_pt` | p, t | 3 values |
+| 25 | `quality_ph` | p, h | 1 value |
+| 26 | `quality_ps` | p, s | 1 value |
+| 27 | `wet_properties_px` | p, x | 4 values |
+| 28 | `surface_tension` | t | 1 value |
+| 29 | `viscosity` | rho, t | 1 value |
