@@ -85,6 +85,12 @@ Each function also exists as `_f32`. The result is in `out`.
 | `rm_steam_viscosity` | `rho` kg/m^3, `t` K | transport range | Pa s |
 | `rm_steam_thermal_conductivity_background` | `rho` kg/m^3, `t` K | transport range | W/(m K) |
 | `rm_steam_region_of` | `p` MPa, `t` K | regions 1, 2, 3, 5 | region code |
+| `rm_steam_saturation_pressure_slope` | `t` K | saturation line | MPa/K |
+| `rm_steam_saturation_temperature_slope` | `p` MPa | saturation line | K/MPa |
+| `rm_steam_vaporization_enthalpy` | `t` K | saturation line | kJ/kg |
+| `rm_steam_region3_pt` | `p` MPa, `t` K | region 3 | `rm_steam_state` |
+| `rm_steam_saturated_liquid_region3` | `t` K | 623.15 K to 647.0 K | `rm_steam_state` |
+| `rm_steam_saturated_vapor_region3` | `t` K | 623.15 K to 647.0 K | `rm_steam_state` |
 
 A call outside its range returns an error code. The exact range of each function is that of the Rust function of
 the same name.
