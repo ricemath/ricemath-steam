@@ -6,10 +6,10 @@ use warnings;
 use Test2::V0;
 use File::Find ();
 use File::Spec ();
-use Carp qw(croak);
+use Carp       qw(croak);
 
 # The test runs from the repository root (prove perl/t) or from perl/ (make test).
-my $perl_dir = -f 'perl/MANIFEST' ? 'perl' : '.';
+my $perl_dir = -f 'perl/MANIFEST' ? 'perl'       : '.';
 my $cargo    = -f 'Cargo.toml'    ? 'Cargo.toml' : File::Spec->catfile( '..', 'Cargo.toml' );
 
 my %listed;
@@ -23,8 +23,7 @@ close $mh or croak "MANIFEST: $!";
 
 my %found;
 File::Find::find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if -d $_;
             my $rel = File::Spec->abs2rel( $_, $perl_dir );
@@ -35,8 +34,8 @@ File::Find::find(
     $perl_dir
 );
 
-ok( $found{$_}, "MANIFEST line exists: $_" ) for sort keys %listed;
-ok( $listed{$_}, "file is in MANIFEST: $_" ) for sort keys %found;
+ok( $found{$_},  "MANIFEST line exists: $_" ) for sort keys %listed;
+ok( $listed{$_}, "file is in MANIFEST: $_" )  for sort keys %found;
 
 my $cargo_version;
 open my $ch, '<', $cargo or croak "Cargo.toml: $!";
