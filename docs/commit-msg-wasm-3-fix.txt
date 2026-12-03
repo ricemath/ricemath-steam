@@ -1,0 +1,6 @@
+STEAM-WASM-3: move the commit message file out of the repository root
+
+commit-msg.txt sat in the repository root, where the launcher does not
+save a new file. It now lives at docs/commit-msg-wasm-3.txt.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
