@@ -353,12 +353,9 @@ mod tests {
         assert_eq!(bits(&out), bits(expected), "function {function}");
     }
 
-    fn all<T: Float + Values>() {
+    fn first<T: Float + Values>() {
         let c = |v: f64| T::from_f64(v);
-        let h1 = region1(c(3.0), c(300.0)).unwrap().h.to_f64();
-        let h5 = region5(c(0.5), c(1500.0)).unwrap();
-        let (h5, s5) = (h5.h.to_f64(), h5.s.to_f64());
-        let cases: [(u32, &[f64], Vec<f64>); 30] = [
+        let cases: [(u32, &[f64], Vec<f64>); 15] = [
             (0, &[623.15], flat(b23::b23_pressure(c(623.15)))),
             (1, &[20.0], flat(b23::b23_temperature(c(20.0)))),
             (
@@ -401,6 +398,18 @@ mod tests {
                 flat(region3::saturated_vapor_region3(c(640.0))),
             ),
             (14, &[0.5, 1500.0], flat(region5(c(0.5), c(1500.0)))),
+        ];
+        for (n, args, expected) in &cases {
+            same::<T>(*n, args, expected);
+        }
+    }
+
+    fn second<T: Float + Values>() {
+        let c = |v: f64| T::from_f64(v);
+        let h1 = region1(c(3.0), c(300.0)).unwrap().h.to_f64();
+        let h5 = region5(c(0.5), c(1500.0)).unwrap();
+        let (h5, s5) = (h5.h.to_f64(), h5.s.to_f64());
+        let cases: [(u32, &[f64], Vec<f64>); 15] = [
             (
                 15,
                 &[0.5, 1500.0],
@@ -440,8 +449,10 @@ mod tests {
 
     #[test]
     fn every_function_gives_the_core_bits() {
-        all::<f64>();
-        all::<f32>();
+        first::<f64>();
+        first::<f32>();
+        second::<f64>();
+        second::<f32>();
     }
 
     #[test]
@@ -453,7 +464,7 @@ mod tests {
             f.code(),
             ricemath_steam_capi::error_code(&want, &["p", "t"])
         );
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
         let d = f.detail();
         assert_eq!(d.field.first(), Some(&i8::try_from(b'p').unwrap()));
         let f = call::<f64>(28, &[1.0], &mut out).unwrap_err();
