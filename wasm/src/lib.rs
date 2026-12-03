@@ -116,18 +116,9 @@ trait Values {
     fn write(&self, out: &mut Vec<f64>) -> Result<(), Error>;
 }
 
-impl Values for f64 {
-    fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
-        put(out, &[*self]);
-        Ok(())
-    }
-}
-
-impl Values for f32 {
-    fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
-        put(out, &[*self]);
-        Ok(())
-    }
+/// A scalar result is a list of one value.
+fn one<T>(r: Core<T>) -> Core<[T; 1]> {
+    r.map(|v| [v])
 }
 
 impl<T: Float, const N: usize> Values for [T; N] {
@@ -184,20 +175,20 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     let x = |i: usize| T::from_f64(args.get(i).copied().unwrap_or(0.0));
     let (a, b) = (x(0), x(1));
     let r = match function {
-        0 => emit(b23::b23_pressure(a), inputs, out),
-        1 => emit(b23::b23_temperature(a), inputs, out),
+        0 => emit(one(b23::b23_pressure(a)), inputs, out),
+        1 => emit(one(b23::b23_temperature(a)), inputs, out),
         2 => emit(
-            conductivity::thermal_conductivity_background(a, b),
+            one(conductivity::thermal_conductivity_background(a, b)),
             inputs,
             out,
         ),
-        3 => emit(region1::region1(a, b), inputs, out),
-        4 => emit(region2::region2(a, b), inputs, out),
-        5 => emit(region4::saturation_pressure(a), inputs, out),
-        6 => emit(region4::saturation_pressure_slope(a), inputs, out),
-        7 => emit(region4::saturation_temperature_slope(a), inputs, out),
-        8 => emit(region4::vaporization_enthalpy(a), inputs, out),
-        9 => emit(region4::saturation_temperature(a), inputs, out),
+        3 => emit(region1(a, b), inputs, out),
+        4 => emit(region2(a, b), inputs, out),
+        5 => emit(one(region4::saturation_pressure(a)), inputs, out),
+        6 => emit(one(region4::saturation_pressure_slope(a)), inputs, out),
+        7 => emit(one(region4::saturation_temperature_slope(a)), inputs, out),
+        8 => emit(one(region4::vaporization_enthalpy(a)), inputs, out),
+        9 => emit(one(region4::saturation_temperature(a)), inputs, out),
         10 => emit(region3::region3(a, b), inputs, out),
         11 => emit(region3::region3_pt(a, b), inputs, out),
         12 => emit(region3::saturated_liquid_region3(a), inputs, out),
@@ -213,11 +204,11 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         22 => emit(select::state_ph(a, b), inputs, out),
         23 => emit(select::state_ps(a, b), inputs, out),
         24 => emit(select::thermal_coefficients_pt(a, b), inputs, out),
-        25 => emit(select::quality_ph(a, b), inputs, out),
-        26 => emit(select::quality_ps(a, b), inputs, out),
+        25 => emit(one(select::quality_ph(a, b)), inputs, out),
+        26 => emit(one(select::quality_ps(a, b)), inputs, out),
         27 => emit(select::wet_properties_px(a, b), inputs, out),
-        28 => emit(surface::surface_tension(a), inputs, out),
-        _ => emit(viscosity::viscosity(a, b), inputs, out),
+        28 => emit(one(surface::surface_tension(a)), inputs, out),
+        _ => emit(one(viscosity::viscosity(a, b)), inputs, out),
     };
     if r.is_err() {
         out.clear();
@@ -335,6 +326,20 @@ pub extern "C" fn rm_steam_wasm_version() -> u32 {
 mod tests {
     use super::*;
 
+    impl Values for f64 {
+        fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
+            put(out, &[*self]);
+            Ok(())
+        }
+    }
+
+    impl Values for f32 {
+        fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
+            put(out, &[*self]);
+            Ok(())
+        }
+    }
+
     fn flat<V: Values>(r: Core<V>) -> Vec<f64> {
         let mut v = Vec::new();
         r.unwrap().write(&mut v).unwrap();
@@ -348,9 +353,9 @@ mod tests {
         assert_eq!(bits(&out), bits(expected), "function {function}");
     }
 
-    fn all<T: Float>() {
+    fn all<T: Float + Values>() {
         let c = |v: f64| T::from_f64(v);
-        let h1 = region1::region1(c(3.0), c(300.0)).unwrap().h.to_f64();
+        let h1 = region1(c(3.0), c(300.0)).unwrap().h.to_f64();
         let h5 = region5::region5(c(0.5), c(1500.0)).unwrap();
         let (h5, s5) = (h5.h.to_f64(), h5.s.to_f64());
         let cases: [(u32, &[f64], Vec<f64>); 30] = [
@@ -364,11 +369,11 @@ mod tests {
                     c(300.0),
                 )),
             ),
-            (3, &[3.0, 300.0], flat(region1::region1(c(3.0), c(300.0)))),
+            (3, &[3.0, 300.0], flat(region1(c(3.0), c(300.0)))),
             (
                 4,
                 &[0.001, 300.0],
-                flat(region2::region2(c(0.001), c(300.0))),
+                flat(region2(c(0.001), c(300.0))),
             ),
             (5, &[300.0], flat(region4::saturation_pressure(c(300.0)))),
             (
@@ -459,7 +464,7 @@ mod tests {
     fn core_errors_give_the_c_code_and_detail() {
         let mut out = vec![1.0];
         let f = call::<f64>(3, &[-1.0, 300.0], &mut out).unwrap_err();
-        let want = region1::region1(-1.0_f64, 300.0).unwrap_err();
+        let want = region1(-1.0_f64, 300.0).unwrap_err();
         assert_eq!(
             f.code(),
             ricemath_steam_capi::error_code(&want, &["p", "t"])
