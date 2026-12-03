@@ -227,9 +227,11 @@ def check_configs(root: Path) -> list[str]:
 def rust_exceptions(text: str, name: str, faults: list[str]) -> int:
     """Count expected lints and reject forbidden or unexplained attributes."""
     count = 0
-    for attribute in rust_attributes(text):
+    for raw_attribute in rust_attributes(text):
         # Keep string delimiters for the reason check, but never scan their contents as lints.
-        attribute = re.sub(r'r(\#*)".*?"\1|"(?:\\.|[^"\\])*"', '""', attribute, flags=re.DOTALL)
+        attribute = re.sub(
+            r'r(\#*)".*?"\1|"(?:\\.|[^"\\])*"', '""', raw_attribute, flags=re.DOTALL
+        )
         if re.search(r"\ballow\s*\(", attribute):
             faults.append(f"check_lints: {name}: allow attribute is forbidden")
         for match in re.finditer(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
