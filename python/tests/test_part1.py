@@ -245,7 +245,7 @@ def test_version_is_cargo_version() -> None:
 
 def test_missing_library_fails_import() -> None:
     """Given a missing library file, when the package is imported, then the import fails."""
-    env = {**os.environ, "RICEMATH_STEAM_LIB": str(ROOT / "target" / "no-such-library.so")}
+    env = os.environ | {"RICEMATH_STEAM_LIB": str(ROOT / "target" / "no-such-library.so")}
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(
         [sys.executable, "-c", "import ricemath_steam"],
