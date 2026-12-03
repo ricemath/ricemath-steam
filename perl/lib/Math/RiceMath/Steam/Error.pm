@@ -25,6 +25,7 @@ sub from_detail {
         reason    => $detail->reason,
         position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
     );
+    $values{$_} =~ s/\x00.*\z//xms for qw(field reason);
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
         $values{$name} = $detail->$name if $detail->set & $bit;
