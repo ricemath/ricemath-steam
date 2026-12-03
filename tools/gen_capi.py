@@ -125,7 +125,7 @@ def invocations(source: str) -> dict[int, list[str]]:
     exports = source[source.index("mod exports {") : source.index("pub use exports::*;")]
     for raw in exports.splitlines()[2:-1]:
         line = source[: source.index(raw)].count("\n") + 1
-        m = re.fullmatch(r'\s*(state[12]|value[12]|export_value)!\("(?:[^"\\]|\\.)*", (.*)\);', raw)
+        m = re.fullmatch(r'\s*(state[12]|value[12]|array2|export_value)!\("(?:[^"\\]|\\.)*", (.*)\);', raw)
         if not m:
             reject(line, raw)
         macro, tail = m.groups()
@@ -136,6 +136,10 @@ def invocations(source: str) -> dict[int, list[str]]:
                 reject(line, raw)
             names, types, inputs = [parts[0]], [parts[1]], parts[-2:]
         else:
+            if macro == "array2":
+                length = parts.pop(3)
+                if length not in {"3", "4"}:
+                    reject(line, raw)
             count = int(macro[-1])
             if len(parts) != 3 + count or not re.fullmatch(r"ricemath_steam::\w+::\w+", parts[2]):
                 reject(line, raw)
@@ -152,8 +156,9 @@ def invocations(source: str) -> dict[int, list[str]]:
                 out = "int32_t"
             if name in GROUPS:
                 output.append(f"/* {GROUPS[name]} */")
+            pointer = f"{scalar} (*out)[{length}]" if macro == "array2" else f"{out} *out"
             args = ", ".join(
-                [*(f"{scalar} {a}" for a in inputs), f"{out} *out", "rm_steam_error_detail *detail"]
+                [*(f"{scalar} {a}" for a in inputs), pointer, "rm_steam_error_detail *detail"]
             )
             output.append(f"int32_t {name}({args});")
         result[source.index(raw)] = output
