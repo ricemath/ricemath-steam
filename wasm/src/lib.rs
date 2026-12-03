@@ -481,7 +481,7 @@ mod tests {
         rm_steam_wasm_args(2);
         assert_eq!(with_store(|s| s.args.len()), 2);
         assert_eq!(rm_steam_wasm_call(30), 100);
-        assert_eq!(rm_steam_wasm_call_f32(3), 100);
+        assert_eq!(rm_steam_wasm_call_f32(5), 100);
         assert_eq!(rm_steam_wasm_result_len(), 0);
     }
 
