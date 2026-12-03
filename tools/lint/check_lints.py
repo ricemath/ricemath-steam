@@ -130,9 +130,39 @@ def significant(text: str) -> list[str]:
     ]
 
 
+RUST_STRING = r'r(\#*)".*?"\1|"(?:\\.|[^"\\])*"'
+
+
+def rust_without_comments(text: str) -> str:
+    """Remove Rust comments, preserving strings and handling nested block comments."""
+    token = re.compile(RUST_STRING + r"|//[^\n]*|/\*", re.DOTALL)
+    parts = []
+    position = 0
+    while match := token.search(text, position):
+        parts.append(text[position : match.start()])
+        position = match.end()
+        if match.group() == "/*":
+            depth = 1
+            for marker in re.finditer(r"/\*|\*/", text[position:]):
+                depth += 1 if marker.group() == "/*" else -1
+                if depth == 0:
+                    position += marker.end()
+                    break
+            else:
+                position = len(text)
+            parts.append(" ")
+        elif match.group().startswith("//"):
+            parts.append(" ")
+        else:
+            parts.append(match.group())
+    parts.append(text[position:])
+    return "".join(parts)
+
+
 def rust_attributes(text: str) -> Iterator[str]:
     """Extract complete attributes, ignoring comments and ordinary string literals."""
-    token = re.compile(r'//[^\n]*|/\*.*?\*/|r(\#*)".*?"\1|"(?:\\.|[^"\\])*"|#\s*!?\s*\[', re.DOTALL)
+    text = rust_without_comments(text)
+    token = re.compile(RUST_STRING + r"|#\s*!?\s*\[", re.DOTALL)
     position = 0
     while match := token.search(text, position):
         position = match.end()
