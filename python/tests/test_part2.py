@@ -7,10 +7,22 @@ import pytest
 import ricemath_steam as steam
 
 NAMES = (
-    "region5", "region5_thermal_coefficients", "region5_ph", "region5_ps",
-    "region_of", "state_pt", "saturated_liquid", "saturated_vapor", "state_ph", "state_ps",
-    "thermal_coefficients_pt", "quality_ph", "quality_ps", "wet_properties_px",
-    "surface_tension", "viscosity",
+    "region5",
+    "region5_thermal_coefficients",
+    "region5_ph",
+    "region5_ps",
+    "region_of",
+    "state_pt",
+    "saturated_liquid",
+    "saturated_vapor",
+    "state_ph",
+    "state_ps",
+    "thermal_coefficients_pt",
+    "quality_ph",
+    "quality_ps",
+    "wet_properties_px",
+    "surface_tension",
+    "viscosity",
 )
 
 
