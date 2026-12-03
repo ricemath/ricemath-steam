@@ -1,5 +1,0 @@
-STEAM-REFACTORY-1-CHECK-LINTS: clear ruff S603 in check_lints.py
-
-Run Ruff through asyncio.create_subprocess_exec and drop the S603 pair from ruff-baseline.toml.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
