@@ -26,7 +26,8 @@ def test_threads_equal_serial_bits() -> None:
     """Given R inputs, when eight threads repeat them four times, then serial bits match."""
     started = time.monotonic()
     rows, end = load_results()
-    assert rows and len(rows) == end
+    assert rows
+    assert len(rows) == end
     assert {(row.precision, row.number) for row in rows} == {
         (precision, number)
         for precision in ("f64", "f32")
