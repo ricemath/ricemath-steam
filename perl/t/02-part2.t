@@ -83,7 +83,7 @@ for my $case (
     like( "$error", qr/missing-steam-library.*target/xms, 'both library locations named' );
 }
 {
-    local $ENV{RICEMATH_STEAM_LIB};
+    local $ENV{RICEMATH_STEAM_LIB} = undef;
     delete $ENV{RICEMATH_STEAM_LIB};
     ok( Math::RiceMath::Steam::FFI::load(), 'repository fallback loads' );
 }
@@ -106,9 +106,9 @@ for my $kind ( 1 .. 6 ) {
     );
     is( $error->position, undef, 'unnamed position' );
 }
-my $second = dies { Math::RiceMath::Steam::region1( 3, 0 ) };
-is( $second->position, 1,   'second argument position' );
-is( $second->field,    't', 'second argument field' );
+my $argument_error = dies { Math::RiceMath::Steam::region1( 3, 0 ) };
+is( $argument_error->position, 1,   'second argument position' );
+is( $argument_error->field,    't', 'second argument field' );
 like( dies { Math::RiceMath::Steam::region1(3) }, qr/expects/xms, 'arity checked' );
 
 # Given the public exports, when POD is read, then each name is documented.
