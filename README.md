@@ -103,6 +103,10 @@ The C library `capi/` gives every function to C in f64 and f32, also without `st
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published. See
 [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The workspace member `wasm/` builds a WebAssembly module with a plain C ABI, and `wasm/js/` is an ES module wrapper for Node and browsers. Neither is published. See [docs/wasm.md](docs/wasm.md).
+
 A pure Go port of every function is in `go/` (package `steam`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
 ## Citations and licence
