@@ -110,6 +110,11 @@ The workspace member `wasm/` builds a WebAssembly module with a plain C ABI, and
 A pure Go port of every function is in `go/` (package `steam`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 The Perl binding `Math::RiceMath::Steam` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 
+## Python
+
+The `python/ricemath_steam` package uses standard-library ctypes to call the C library in f64 and f32.
+It is not published and has no wheel. See [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 The following sources are recorded in [the specs](spec/), [provenance](PROVENANCE.md) and [NOTICE](NOTICE).
