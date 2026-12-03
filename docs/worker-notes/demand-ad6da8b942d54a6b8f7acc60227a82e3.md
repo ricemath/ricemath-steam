@@ -9,3 +9,4 @@ The gate passed source lint checks and is compiling the workspace tests. Added a
 The standard Rust tests and validation-report comparison passed. The full gate is checking no_std host mode before the remaining binding and Perl checks.
 The gate passed Rust/std/no_std/docs/embedded and C checks, then staticcheck failed writing its read-only default cache. Rerunning with XDG_CACHE_HOME in writable /tmp; no repository fix is needed for that environment restriction.
 The gate retry with a writable cache has passed the Rust checks again; waiting for the remaining Go, WebAssembly, Python and Perl checks.
+Writable-cache retry passed the 394 C smoke checks and Go static analysis (zero issues); Go race tests and benchmarks are running next.
