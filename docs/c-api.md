@@ -92,6 +92,18 @@ Each function also exists as `_f32`. The result is in `out`.
 | `rm_steam_saturated_liquid_region3` | `t` K | 623.15 K to 647.0 K | `rm_steam_state` |
 | `rm_steam_saturated_vapor_region3` | `t` K | 623.15 K to 647.0 K | `rm_steam_state` |
 
+| `rm_steam_region5_thermal_coefficients` | `p, t` | same as Rust | `double[3]`: alpha, kappa, mu |
+| `rm_steam_region5_ph` | `p, h` | same as Rust | `rm_steam_state` |
+| `rm_steam_region5_ps` | `p, s` | same as Rust | `rm_steam_state` |
+| `rm_steam_state_ph` | `p, h` | same as Rust | `rm_steam_state` |
+| `rm_steam_state_ps` | `p, s` | same as Rust | `rm_steam_state` |
+| `rm_steam_thermal_coefficients_pt` | `p, t` | same as Rust | `double[3]`: alpha, kappa, mu |
+| `rm_steam_quality_ph` | `p, h` | same as Rust | vapor mass fraction |
+| `rm_steam_quality_ps` | `p, s` | same as Rust | vapor mass fraction |
+| `rm_steam_wet_properties_px` | `p, x` | same as Rust | `double[4]`: v, u, h, s |
+
+Array outputs point to one complete array (`double (*out)[3]`, for example).
+
 A call outside its range returns an error code. The exact range of each function is that of the Rust function of
 the same name.
 

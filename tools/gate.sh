@@ -177,6 +177,18 @@ else
   diff -u target/wasm/example.expected target/wasm/example.out
 fi
 
+step "Python: package lint and formatting"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml python
+  ruff format --config tools/lint/ruff.toml --check python
+fi
+step "Python: ctypes package tests against the release C library"
+if python3 -c 'import pytest' >/dev/null 2>&1; then
+  PYTHONPATH=python python3 -m pytest -q python/tests
+else
+  echo "SKIPPED: pytest is not installed; Python package tests"
+fi
+
 PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
 step "Perl: perl -c and podchecker (perl/)"
