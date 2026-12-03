@@ -189,11 +189,11 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         7 => emit(one(region4::saturation_temperature_slope(a)), inputs, out),
         8 => emit(one(region4::vaporization_enthalpy(a)), inputs, out),
         9 => emit(one(region4::saturation_temperature(a)), inputs, out),
-        10 => emit(region3::region3(a, b), inputs, out),
+        10 => emit(region3(a, b), inputs, out),
         11 => emit(region3::region3_pt(a, b), inputs, out),
         12 => emit(region3::saturated_liquid_region3(a), inputs, out),
         13 => emit(region3::saturated_vapor_region3(a), inputs, out),
-        14 => emit(region5::region5(a, b), inputs, out),
+        14 => emit(region5(a, b), inputs, out),
         15 => emit(region5::region5_thermal_coefficients(a, b), inputs, out),
         16 => emit(region5::region5_ph(a, b), inputs, out),
         17 => emit(region5::region5_ps(a, b), inputs, out),
@@ -208,7 +208,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         26 => emit(one(select::quality_ps(a, b)), inputs, out),
         27 => emit(select::wet_properties_px(a, b), inputs, out),
         28 => emit(one(surface::surface_tension(a)), inputs, out),
-        _ => emit(one(viscosity::viscosity(a, b)), inputs, out),
+        _ => emit(one(viscosity(a, b)), inputs, out),
     };
     if r.is_err() {
         out.clear();
@@ -356,11 +356,11 @@ mod tests {
     fn all<T: Float + Values>() {
         let c = |v: f64| T::from_f64(v);
         let h1 = region1(c(3.0), c(300.0)).unwrap().h.to_f64();
-        let h5 = region5::region5(c(0.5), c(1500.0)).unwrap();
+        let h5 = region5(c(0.5), c(1500.0)).unwrap();
         let (h5, s5) = (h5.h.to_f64(), h5.s.to_f64());
         let cases: [(u32, &[f64], Vec<f64>); 30] = [
             (0, &[623.15], flat(b23::b23_pressure(c(623.15)))),
-            (1, &[16.5], flat(b23::b23_temperature(c(16.5)))),
+            (1, &[20.0], flat(b23::b23_temperature(c(20.0)))),
             (
                 2,
                 &[998.0, 300.0],
@@ -370,11 +370,7 @@ mod tests {
                 )),
             ),
             (3, &[3.0, 300.0], flat(region1(c(3.0), c(300.0)))),
-            (
-                4,
-                &[0.001, 300.0],
-                flat(region2(c(0.001), c(300.0))),
-            ),
+            (4, &[0.001, 300.0], flat(region2(c(0.001), c(300.0)))),
             (5, &[300.0], flat(region4::saturation_pressure(c(300.0)))),
             (
                 6,
@@ -388,11 +384,7 @@ mod tests {
             ),
             (8, &[400.0], flat(region4::vaporization_enthalpy(c(400.0)))),
             (9, &[1.0], flat(region4::saturation_temperature(c(1.0)))),
-            (
-                10,
-                &[500.0, 650.0],
-                flat(region3::region3(c(500.0), c(650.0))),
-            ),
+            (10, &[500.0, 650.0], flat(region3(c(500.0), c(650.0)))),
             (
                 11,
                 &[25.5, 650.0],
@@ -408,11 +400,7 @@ mod tests {
                 &[640.0],
                 flat(region3::saturated_vapor_region3(c(640.0))),
             ),
-            (
-                14,
-                &[0.5, 1500.0],
-                flat(region5::region5(c(0.5), c(1500.0))),
-            ),
+            (14, &[0.5, 1500.0], flat(region5(c(0.5), c(1500.0)))),
             (
                 15,
                 &[0.5, 1500.0],
@@ -443,11 +431,7 @@ mod tests {
                 flat(select::wet_properties_px(c(1.0), c(0.5))),
             ),
             (28, &[300.0], flat(surface::surface_tension(c(300.0)))),
-            (
-                29,
-                &[998.0, 300.0],
-                flat(viscosity::viscosity(c(998.0), c(300.0))),
-            ),
+            (29, &[998.0, 300.0], flat(viscosity(c(998.0), c(300.0)))),
         ];
         for (n, args, expected) in &cases {
             same::<T>(*n, args, expected);
@@ -493,8 +477,11 @@ mod tests {
         assert_eq!(call::<f64>(0, &long, &mut out).unwrap_err().code(), 100);
         let n = u32::try_from(MAX_VALUES + 1).unwrap();
         assert_eq!(rm_steam_wasm_args(n), 0);
-        assert_eq!(rm_steam_wasm_args(2) == 0, false);
+        // A native address may not fit in 32 bits, so the tests read the store, not the address.
+        rm_steam_wasm_args(2);
+        assert_eq!(with_store(|s| s.args.len()), 2);
         assert_eq!(rm_steam_wasm_call(30), 100);
+        assert_eq!(rm_steam_wasm_call_f32(3), 100);
         assert_eq!(rm_steam_wasm_result_len(), 0);
     }
 
@@ -503,11 +490,14 @@ mod tests {
         assert_eq!(FUNCTION_NAMES.len(), 30);
         assert_eq!(rm_steam_wasm_function_count(), 30);
         assert_eq!(rm_steam_wasm_function_name(30), 0);
-        assert_ne!(rm_steam_wasm_function_name(29), 0);
-        assert_ne!(rm_steam_wasm_status_name(100), rm_steam_wasm_status_name(1));
-        assert_ne!(rm_steam_wasm_version(), 0);
-        assert_eq!(rm_steam_wasm_args(1) == 0, false);
-        assert_eq!(rm_steam_wasm_call(5), 100);
-        assert_ne!(rm_steam_wasm_error_ptr(), 0);
+        rm_steam_wasm_args(1);
+        with_store(|s| s.args = vec![300.0]);
+        assert_eq!(rm_steam_wasm_call(5), 0);
+        assert_eq!(rm_steam_wasm_result_len(), 1);
+        assert_eq!(rm_steam_wasm_call_f32(5), 0);
+        with_store(|s| s.args = vec![1.0]);
+        assert_eq!(rm_steam_wasm_call(5), 2 + 256);
+        assert_eq!(with_store(|s| s.detail.code), 2 + 256);
+        assert_eq!(rm_steam_wasm_result_len(), 0);
     }
 }
