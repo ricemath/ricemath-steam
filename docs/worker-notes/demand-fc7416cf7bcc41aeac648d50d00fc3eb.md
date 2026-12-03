@@ -1,3 +1,3 @@
 Plan: add wasm/examples/fixture_results.rs, wasm/tests/check-types.mjs, wasm/tests/replay.mjs, a gate step in tools/gate.sh and a docs/wasm.md section.
-First read wasm/src/lib.rs, wasm/js/steam.js and tools/gate.sh to learn the `call` ABI.
-- 2026-12-03T09:42:50Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/mutants/1-select-region3.md, docs/worker-notes/demand-fc7416cf7bcc41aeac648d50d00fc3eb.md, src/region3.rs, tests/mutants_1_select_region3.rs.
+Done: the native example runs and prints 14673 R lines plus END (checked with cargo). The two Node scripts, the gate step and the docs section are written.
+Not done: this machine has no wasm32-unknown-unknown target, and node and rustup calls need approval, so the scripts never ran against a module, the two failure tries of step 6 were not made, and tools/gate.sh was not run.
