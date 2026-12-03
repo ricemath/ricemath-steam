@@ -120,6 +120,7 @@ def test_bits_of_rust_core(name: str, args: tuple[float, ...], bits: str) -> Non
         ("wet_properties_px", (1.0, 2.0), (steam.OutOfRangeError, 514, "x", 1)),
         ("region5_ph", (1.0, float("nan")), (steam.InvalidInputError, 513, "h", 1)),
         ("thermal_coefficients_pt", (1.0, float("inf")), (steam.InvalidInputError, 513, "t", 1)),
+        ("region5_thermal_coefficients", (-1.0, 1500.0), (steam.InvalidInputError, 257, "p", 0)),
     ],
 )
 @pytest.mark.parametrize("suffix", ["", "_f32"])
