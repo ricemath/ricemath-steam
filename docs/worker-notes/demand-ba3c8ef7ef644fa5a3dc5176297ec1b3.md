@@ -6,3 +6,4 @@ Replay tests written first; unset results fails explicitly. Building wasm and na
 Confirmed base fails naming region2; implemented all 26 bindings with documented units, ranges and ordered spills. Running replay and dispatch tests.
 All 10 Node tests pass; 7,338 f64 R lines match, none unbound. Type checks pass; correcting two strict template-expression lint findings before the full gate.
 Strict lint now passes; reformatted the count message. Full gate is running. Diff contains only the three authorized Excel files and this explicitly required worker record, within 400 added lines.
+Excel lint and formatting pass. Full gate passed Rust, no_std, docs and C checks; continuing through the existing Go and binding checks.
