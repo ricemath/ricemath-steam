@@ -12,3 +12,4 @@ Rust workspace tests and documentation tests pass. Replaced replay newline index
 Standalone XLL clang-tidy, cppcheck, strict MinGW syntax, and the refreshed native document parser all pass. The gate has passed std/no_std Rust tests and reached documentation/cross-target checks.
 The gate passed Rust docs, embedded no_std builds, C smoke checks and both C example links; it is continuing through the language-binding checks. No source changes are pending beyond validation.
 - 2026-12-04T16:02:26Z launcher: no commit for 60 s; 528 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-bb215e3e0b71407eabc07c69d9a081ca.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
+- 2026-12-04T16:03:27Z launcher: no commit for 60 s; 589 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-bb215e3e0b71407eabc07c69d9a081ca.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
