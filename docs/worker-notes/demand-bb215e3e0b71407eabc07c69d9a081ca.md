@@ -19,3 +19,4 @@ The gate passed Rust docs, embedded no_std builds, C smoke checks and both C exa
 Gate stopped at Go staticcheck because its default external cache is read-only. Rerunning the full gate with XDG_CACHE_HOME under target/cache, without changing project configuration.
 The cache-adjusted gate rerun is in progress; the guide, harness checks, README-only bullet diff, and strict standalone C checks are complete.
 The rerun reached Go static analysis with the writable cache; waiting for the remaining binding steps. No additional edits or dependencies are needed.
+Go race tests and benchmarks passed; the gate is running cross-platform binding builds using the new cache. The Windows XLL target remains the only known task-specific validation prerequisite missing.
