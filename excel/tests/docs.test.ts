@@ -57,11 +57,15 @@ await test("Given the document, when the example runs, then its output and sourc
   const changed = document.replace(expected.text, expected.text.replace("Formula", "Changed"));
   assert.notEqual(changed, document);
   assert.throws(
-    (): void => { { { { { { { { { { equalOutput(chang; }ed; }, ; }re; }su; }lt; }.s; }td; }ou; }t); },
+    (): void => {
+      equalOutput(changed, result.stdout);
+    },
     new RegExp(`docs/excel.md line ${String(expected.line)}:`),
   );
-  const shortened = document.replace(expected.text, expected.text.split("\n").slic { (1). { oin( { \n") { ;
-   { sser { .t; }hr { ws; }(( { : ; }vo { d ; }=> { eq; }ualOutp; }ut(shor; }tened, ; }result.; }stdout); }, /example output differs/);
+  const shortened = document.replace(expected.text, expected.text.split("\n").slice(1).join("\n"));
+  assert.throws((): void => {
+    equalOutput(shortened, result.stdout);
+  }, /example output differs/);
 });
 
 await test("Given metadata, when the document is read, then every id and required section exists", async (): Promise<void> => {
