@@ -110,6 +110,7 @@ The workspace member `wasm/` builds a WebAssembly module with a plain C ABI, and
 A pure Go port of every function is in `go/` (package `steam`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 The Perl binding `Math::RiceMath::Steam` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions use the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
+- [Excel add-in](docs/excel.md)
 
 ## Python
 
