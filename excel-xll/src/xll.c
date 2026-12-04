@@ -9,6 +9,10 @@
 
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback callback;
+/* Excel12v order differs from the host callback order. */
+static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+    return callback(fn, count, args, out);
+}
 static _Thread_local XLOPER12 result, cells[10];
 static XLOPER12 *finish(int32_t code) {
     if (code != RM_STEAM_OK) {
@@ -31,7 +35,7 @@ static XLOPER12 *state2(int32_t (*fn)(double, double, rm_steam_state *, rm_steam
     const int32_t code = fn(first, second, &state, NULL);
     if (code != RM_STEAM_OK) { return finish(code); }
     const double values[] = {state.p, state.t, state.rho, state.v, state.u, state.h, state.s, state.cp, state.cv, state.w};
-    for (size_t i = 0; i < 10; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+    for (size_t i = 0; i < 10; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; } // NOLINT(misc-include-cleaner): MinGW defines size_t behind the included stddef.h.
     result.xltype = xltypeMulti;
     result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = 10;
     return &result;
@@ -65,7 +69,7 @@ int WINAPI xlAutoOpen(void) {
     memcpy((void *)&callback, (const void *)&address, sizeof callback);
     XLOPER12 module = {0};
     XLOPER12 registered = {0};
-    if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
+    if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0] && ok != 0; ++i) {
         XLOPER12 values[9] = {0};
@@ -80,11 +84,11 @@ int WINAPI xlAutoOpen(void) {
             if (ok == 0) { break; }
         }
         if (ok != 0) {
-            ok = callback(xlfRegister, 10, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
+            ok = excel12v(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
         }
     }
     XLOPER12 *release[] = {&module};
-    if (callback(xlFree, 1, release, NULL) != xlretSuccess) { ok = 0; }
+    if (excel12v(xlFree, NULL, 1, release) != xlretSuccess) { ok = 0; }
     return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
