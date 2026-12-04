@@ -1,4 +1,4 @@
-function r = saturation_pressure(t)
+function varargout = saturation_pressure(t)
 %SATURATION_PRESSURE IF97 steam function saturation_pressure (C export rm_steam_saturation_pressure).
 %   r = ricemath.steam.saturation_pressure(t)
 %
@@ -10,5 +10,5 @@ function r = saturation_pressure(t)
 %   Errors: ricemath:steam:<kind> with kind one of invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_steam_call('saturation_pressure', t);
+    [varargout{1:nargout}] = ricemath_steam_call('saturation_pressure', t);
 end

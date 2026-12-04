@@ -1,4 +1,4 @@
-function r = saturation_temperature(p)
+function varargout = saturation_temperature(p)
 %SATURATION_TEMPERATURE IF97 steam function saturation_temperature (C export rm_steam_saturation_temperature).
 %   r = ricemath.steam.saturation_temperature(p)
 %
@@ -10,5 +10,5 @@ function r = saturation_temperature(p)
 %   Errors: ricemath:steam:<kind> with kind one of invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_steam_call('saturation_temperature', p);
+    [varargout{1:nargout}] = ricemath_steam_call('saturation_temperature', p);
 end

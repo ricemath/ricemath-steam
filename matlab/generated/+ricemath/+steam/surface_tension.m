@@ -1,4 +1,4 @@
-function r = surface_tension(t)
+function varargout = surface_tension(t)
 %SURFACE_TENSION IF97 steam function surface_tension (C export rm_steam_surface_tension).
 %   r = ricemath.steam.surface_tension(t)
 %
@@ -10,5 +10,5 @@ function r = surface_tension(t)
 %   Errors: ricemath:steam:<kind> with kind one of invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_steam_call('surface_tension', t);
+    [varargout{1:nargout}] = ricemath_steam_call('surface_tension', t);
 end
