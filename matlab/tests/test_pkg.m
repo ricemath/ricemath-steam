@@ -3,10 +3,13 @@
 %!test
 %! original_path = path();
 %! original_dir = pwd();
-%! [old_prefix, old_arch] = pkg('prefix');
-%! old_list = pkg('local_list');
 %! work = tempname();
 %! mkdir(work);
+%! old_config = getenv('XDG_CONFIG_HOME');
+%! setenv('XDG_CONFIG_HOME', fullfile(work, 'config'));
+%! config_cleanup = onCleanup(@() setenv('XDG_CONFIG_HOME', old_config));
+%! [old_prefix, old_arch] = pkg('prefix');
+%! old_list = pkg('local_list');
 %! unwind_protect
 %!     cleanup = onCleanup(@() rmdir(work, 's'));
 %!     addpath(fullfile(original_dir, 'matlab', 'pkg'));
