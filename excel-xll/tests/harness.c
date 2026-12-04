@@ -22,7 +22,7 @@ static void check(int ok, const char *what) {
     if (!ok) { ++failures; (void)fprintf(stderr, "FAIL: %s\n", what); }
 }
 static int equal_text(const XLOPER12 *value, const char *text) {
-    const size_t length = strlen(text);
+    const size_t length = strlen(text); // NOLINT(misc-include-cleaner): MinGW defines size_t behind the included stddef.h.
     if (value->xltype != xltypeStr || value->val.str == NULL ||
         value->val.str[0] != length) { return 0; }
     for (size_t i = 0; i < length; ++i) {
@@ -91,6 +91,22 @@ static void check_state(HMODULE module) {
         check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid state");
     }
 }
+static void lifecycle(HMODULE module) {
+    FARPROC address = GetProcAddress(module, "xlAutoClose");
+    int (WINAPI *close_addin)(void) = NULL;
+    check(address != NULL, "xlAutoClose");
+    if (address != NULL) { memcpy((void *)&close_addin, (const void *)&address, sizeof close_addin); check(close_addin() == 1, "close"); }
+    address = GetProcAddress(module, "xlAddInManagerInfo12");
+    XLOPER12 * (WINAPI *info)(const XLOPER12 *) = NULL;
+    check(address != NULL, "manager export");
+    if (address != NULL) {
+        memcpy((void *)&info, (const void *)&address, sizeof info);
+        const XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
+        check(equal_text(info(&action), "ricemath steam"), "manager name");
+        const XLOPER12 *bad = info(NULL);
+        check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "manager error");
+    }
+}
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
@@ -117,6 +133,8 @@ int main(int argc, char **argv) {
     check_state(module);
     reject_registration = 1;
     check(open_addin() == 0, "registration failure");
+    check(frees == 2, "name freed after registration failure");
+    lifecycle(module);
     check(FreeLibrary(module) != 0, "unload");
     (void)printf("XLL harness: %d failures, %zu UDFs checked\n", failures, sizeof rows / sizeof rows[0]);
     return failures == 0 ? 0 : 1;
