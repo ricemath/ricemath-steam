@@ -1,31 +1,50 @@
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from "node:fs";
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  copyFileSync,
+  existsSync,
+  readdirSync,
+} from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (path) => readFileSync(join(root, path), "utf8");
-const fail = (message) => { throw new Error(message); };
+const fail = (message) => {
+  throw new Error(message);
+};
 const shape = (type) => {
   if (!/^(number|string|boolean)(\[\]\[\])?$/.test(type)) fail(`Unsupported type: ${type}`);
-  return { type: type.replace("[][]", ""), dimensionality: type.endsWith("[][]") ? "matrix" : "scalar" };
+  return {
+    type: type.replace("[][]", ""),
+    dimensionality: type.endsWith("[][]") ? "matrix" : "scalar",
+  };
 };
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(join(root, "excel/src")).filter((f) => f.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(join(root, "excel/src"))
+    .filter((f) => f.endsWith(".ts"))
+    .sort()) {
     const text = read(`excel/src/${file}`);
-    for (const match of text.matchAll(/\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\):\s*([^\s{]+)/g)) {
+    for (const match of text.matchAll(
+      /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\):\s*([^\s{]+)/g,
+    )) {
       const doc = match[1].replace(/^\s*\* ?/gm, "").trim();
       const id = /@customfunction\s+(\w+)/.exec(doc)?.[1];
       if (!id) continue;
       const description = doc.split("@")[0].trim().replace(/\s+/g, " ");
       if (!description) fail(`${id}: missing description`);
-      const parameters = match[3].split(",").filter((p) => p.trim()).map((param) => {
-        const [name, type] = param.trim().split(/\s*:\s*/);
-        const description = new RegExp(`@param\\s+${name}([^@]*)`).exec(doc)?.[1]?.trim();
-        if (!description) fail(`${id}: missing @param text for ${name}`);
-        return { name, description: description.replace(/\s+/g, " "), ...shape(type) };
-      });
+      const parameters = match[3]
+        .split(",")
+        .filter((p) => p.trim())
+        .map((param) => {
+          const [name, type] = param.trim().split(/\s*:\s*/);
+          const description = new RegExp(`@param\\s+${name}([^@]*)`).exec(doc)?.[1]?.trim();
+          if (!description) fail(`${id}: missing @param text for ${name}`);
+          return { name, description: description.replace(/\s+/g, " "), ...shape(type) };
+        });
       if (functions.some((f) => f.id === id)) fail(`${id}: duplicate id`);
       functions.push({ id, name: id, description, parameters, result: shape(match[4]) });
     }
@@ -38,7 +57,8 @@ function functionsJson(check) {
   const text = `${JSON.stringify(data, null, 2)}\n`;
   const path = "excel/generated/functions.json";
   if (check) {
-    const old = read(path).split("\n"), lines = text.split("\n");
+    const old = read(path).split("\n"),
+      lines = text.split("\n");
     let id = data.functions[0].id;
     for (let i = 0; i < Math.max(old.length, lines.length); i++) {
       id = /"id": "([^"]+)"/.exec(lines[i] ?? "")?.[1] ?? id;
@@ -56,12 +76,21 @@ function xmlCheck(xml) {
   const body = xml.replace(/<\?xml[^?]*\?>/, "").replace(/<!--[\s\S]*?-->/g, "");
   for (const token of body.match(/<[^>]*>|[^<]+/g) ?? []) {
     if (!token.startsWith("<")) {
-      if ((!stack.length && token.trim()) || /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(token)) fail("Malformed XML text");
+      if (
+        (!stack.length && token.trim()) ||
+        /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(token)
+      )
+        fail("Malformed XML text");
       continue;
     }
     const closing = /^<\/([\w:.-]+)\s*>$/.exec(token);
-    if (closing) { if (stack.pop() !== closing[1]) fail("Malformed XML closing tag"); continue; }
-    const opening = /^<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))*)\s*\/?\s*>$/.exec(token);
+    if (closing) {
+      if (stack.pop() !== closing[1]) fail("Malformed XML closing tag");
+      continue;
+    }
+    const opening = /^<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))*)\s*\/?\s*>$/.exec(
+      token,
+    );
     if (!opening) fail("Malformed XML tag");
     if (!stack.length) roots++;
     if (!token.endsWith("/>")) stack.push(opening[1]);
@@ -72,26 +101,49 @@ function checkManifest() {
   const xml = read("excel/manifest.xml");
   xmlCheck(xml);
   if (!/<Id>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}<\/Id>/i.test(xml)) fail("Invalid manifest Id");
-  if (!/<bt:String id="Namespace" DefaultValue="STEAM"\s*\/>/.test(xml) || !/<Namespace resid="Namespace"\s*\/>/.test(xml)) fail("Expected namespace STEAM");
+  if (
+    !/<bt:String id="Namespace" DefaultValue="STEAM"\s*\/>/.test(xml) ||
+    !/<Namespace resid="Namespace"\s*\/>/.test(xml)
+  )
+    fail("Expected namespace STEAM");
   const version = JSON.parse(read("excel/package.json")).version;
-  if (!xml.includes(`<Version>${version}.0</Version>`)) fail("Manifest Version differs from package.json");
+  if (!xml.includes(`<Version>${version}.0</Version>`))
+    fail("Manifest Version differs from package.json");
   const files = new Map([
     ["excel/src/functions.html", "excel/src/functions.html"],
     ["excel/src/register.js", "excel/src/register.ts"],
     ["excel/generated/functions.json", "excel/generated/functions.json"],
   ]);
-  for (const match of xml.matchAll(/(?:DefaultValue|SourceLocation)="(https:[^"]+)"|<SourceLocation[^>]*>(https:[^<]+)<\/SourceLocation>/g)) {
+  for (const match of xml.matchAll(
+    /(?:DefaultValue|SourceLocation)="(https:[^"]+)"|<SourceLocation[^>]*>(https:[^<]+)<\/SourceLocation>/g,
+  )) {
     const url = new URL(match[1] ?? match[2]);
     const file = files.get(url.pathname.slice(1));
-    if (url.origin !== "https://localhost:3000" || url.search || url.hash || !file || !existsSync(join(root, file))) fail(`Missing manifest resource: ${url}`);
+    if (
+      url.origin !== "https://localhost:3000" ||
+      url.search ||
+      url.hash ||
+      !file ||
+      !existsSync(join(root, file))
+    )
+      fail(`Missing manifest resource: ${url}`);
   }
 }
 function build(out) {
   if (!out) fail("build requires an output directory");
   checkManifest();
   const dest = resolve(out);
-  execFileSync("tsc", ["-p", join(root, "excel/tsconfig.json"), "--rootDir", root, "--outDir", dest], { stdio: "inherit" });
-  const files = ["wasm/js/steam.js", "excel/src/functions.html", "excel/generated/functions.json", "excel/manifest.xml"];
+  execFileSync(
+    "tsc",
+    ["-p", join(root, "excel/tsconfig.json"), "--rootDir", root, "--outDir", dest],
+    { stdio: "inherit" },
+  );
+  const files = [
+    "wasm/js/steam.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ];
   if (existsSync(join(root, "target/wasm/steam.wasm"))) files.push("target/wasm/steam.wasm");
   else console.log("SKIPPED: steam.wasm is not built");
   for (const file of files) {

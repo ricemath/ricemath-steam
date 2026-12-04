@@ -58,7 +58,7 @@ await test("Given manifest, when checked, then bad namespace, resource, version 
   const xml = await read("excel/manifest.xml");
   assert.equal(run("check-manifest").status, 0);
   for (const changed of [
-    xml.replace(">STEAM<", ">OTHER<"),
+    xml.replace('DefaultValue="STEAM"', 'DefaultValue="OTHER"'),
     xml.replace("generated/functions.json", "missing.json"),
     xml.replace("0.1.0.0", "0.2.0.0"),
     xml.replace("</Hosts>", "</Broken>"),
