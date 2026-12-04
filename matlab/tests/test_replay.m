@@ -39,7 +39,7 @@ function test_replay()
             failures = failures + 1;
             if numel(differences) < 10
                 differences{end + 1} = sprintf('line %d %s (%s): %s', ...
-                                              line_number, names{id}, f{4}, why);
+                                               line_number, names{id}, f{4}, why);
             end
         end
     end
