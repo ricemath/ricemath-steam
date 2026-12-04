@@ -13,3 +13,4 @@ The cache-adjusted gate has reached Go lint again after passing the repeated Rus
 The cache override resolved staticcheck; Go lint reports zero issues and race tests pass. The full gate is continuing toward MATLAB and the other binding checks.
 Go race tests and benchmarks passed; the gate is building the declared cross-platform Go targets. The task files remain unchanged while these required checks run.
 The gate passed cross builds, WebAssembly equal-bit fixture replay and all 153 Python binding tests; it is now running the remaining language checks.
+The gate MATLAB lint checks pass; test_docs passes 2/2 and test_pkg passes 1/1, including real archive install/load/uninstall. Existing fixture replay is still running; Octave emits a harmless missing-MEX-help cache warning.
