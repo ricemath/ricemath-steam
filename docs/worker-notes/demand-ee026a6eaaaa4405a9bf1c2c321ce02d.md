@@ -7,6 +7,8 @@ Keep existing `CITATION.cff` text. Downloads stay in `.github/workflows/gate-set
 No Python product code, no new root file outside the allowlist, no publish, no push.
 
 Tried: read CITATION.cff (owner fields already absent), gate.sh prerequisite and pin steps, gate-prerequisites.mjs. mh_style prints MISS_HIT 0.9.44. The only --manifest-path is capi/Cargo.toml. The rust-toolchain action hash is truncated in the packet (`1.100.1`); next is resolve that pin, then write the four files and the gate step.
+
+Wrote .zenodo.json, ci.yml, gate-setup.sh, the release-files step, and prerequisite tests. Rust-toolchain pin is master HEAD df2a88e9fe4098bad09cb42c3dec7187f15861fc (2026-11-14); the packet lost that hash. node --test gate-prerequisites.mjs: 53 pass. Next: tools/gate.sh.
 - 2026-12-04T18:26:41Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ee026a6eaaaa4405a9bf1c2c321ce02d.md.
 - 2026-12-04T18:27:41Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ee026a6eaaaa4405a9bf1c2c321ce02d.md.
 - 2026-12-04T18:28:42Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-ee026a6eaaaa4405a9bf1c2c321ce02d.md.
