@@ -1,0 +1,2 @@
+- Plan: write tools/matlab/gen_mex.py (header parser -> table + wrappers), mex_core.c, ricemath_steam_call.m, miss_hit.cfg, tests, gate steps, AGENTS item.
+- Why: owner decision D51 route B; no Octave on this host, so only gcc/cppcheck/clang-tidy/mh_* can be run here.
