@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_steam.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback callback;
@@ -58,8 +61,9 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     if (address == NULL) { return 0; }
-    memcpy(&callback, &address, sizeof callback);
-    XLOPER12 module = {0}, registered = {0};
+    memcpy((void *)&callback, (const void *)&address, sizeof callback);
+    XLOPER12 module = {0};
+    XLOPER12 registered = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0] && ok != 0; ++i) {

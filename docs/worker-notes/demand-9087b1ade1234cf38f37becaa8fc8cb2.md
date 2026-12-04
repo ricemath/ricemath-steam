@@ -4,3 +4,4 @@ Add only the authorized provenance row, quality rule, and final gate steps.
 Run focused checks and the project gate; record timings and limitations here.
 Read PLAN, provenance and C API; CodeGraph index is empty, so using direct reads. All XLL toolchains are installed.
 Harness written first: compilation failed on absent xll_abi.h. Added own ABI, four UDFs, registration, and authorized source/rule edits.
+Focused XLL build now running; all five new files and final gate block are written. Checking cross compiler and analyzers before full gate.

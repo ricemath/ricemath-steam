@@ -2,6 +2,9 @@
 #include "ricemath_steam.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 #define UDF(name, id, shape, help) {"xll_" #name, "STEAM." #id, TYPE_##shape, help},
 static const struct { const char *symbol, *name, *type, *help; } rows[] = {
@@ -41,6 +44,10 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     }
     check(0, "unknown registration"); return 1;
 }
+static uint64_t bits(double value) {
+    uint64_t raw = 0;
+    memcpy(&raw, &value, sizeof raw); return raw;
+}
 static void scalar(HMODULE module, const char *name, double first, double second,
                    double expected, int unary) {
     FARPROC address = GetProcAddress(module, name);
@@ -49,11 +56,35 @@ static void scalar(HMODULE module, const char *name, double first, double second
     check(address != NULL, name);
     if (address == NULL) { return; }
     XLOPER12 *result = NULL;
-    if (unary != 0) { memcpy(&one, &address, sizeof one); result = one(first); }
-    else { memcpy(&two, &address, sizeof two); result = two(first, second); }
-    check(result->xltype == xltypeNum && memcmp(&result->val.num, &expected, sizeof expected) == 0, name);
+    if (unary != 0) { memcpy((void *)&one, (const void *)&address, sizeof one); result = one(first); }
+    else { memcpy((void *)&two, (const void *)&address, sizeof two); result = two(first, second); }
+    check(result->xltype == xltypeNum && bits(result->val.num) == bits(expected), name);
     result = unary != 0 ? one(-1.0) : two(-1.0, second);
     check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid scalar");
+}
+static void check_state(HMODULE module) {
+    FARPROC address = GetProcAddress(module, "xll_region1");
+    XLOPER12 *(*state)(double, double) = NULL;
+    check(address != NULL, "region1 export");
+    if (address != NULL) {
+        memcpy((void *)&state, (const void *)&address, sizeof state);
+        rm_steam_state reference;
+        check(rm_steam_region1(3, 300, &reference, NULL) == 0, "C state");
+        const double values[] = {reference.p, reference.t, reference.rho, reference.v, reference.u,
+                                reference.h, reference.s, reference.cp, reference.cv, reference.w};
+        XLOPER12 *result = state(3, 300);
+        check(result->xltype == xltypeMulti && result->val.array.rows == 1 &&
+              result->val.array.columns == 10, "state shape");
+        if (result->xltype == xltypeMulti && result->val.array.lparray != NULL &&
+            result->val.array.rows == 1 && result->val.array.columns == 10) {
+            for (size_t i = 0; i < 10; ++i) {
+                check(result->val.array.lparray[i].xltype == xltypeNum &&
+                      bits(result->val.array.lparray[i].val.num) == bits(values[i]), "state bits");
+            }
+        }
+        result = state(-1, 300);
+        check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid state");
+    }
 }
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
@@ -67,7 +98,7 @@ int main(int argc, char **argv) {
     int (WINAPI *open_addin)(void) = NULL;
     check(address != NULL, "xlAutoOpen");
     if (address == NULL) { return 1; }
-    memcpy(&open_addin, &address, sizeof open_addin);
+    memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin);
     check(open_addin() == 1, "open");
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1, "registered once"); }
     check(frees == 1, "name freed");
@@ -78,28 +109,7 @@ int main(int argc, char **argv) {
     scalar(module, "xll_b23_temperature", 20, 0, expected, 1);
     check(rm_steam_thermal_conductivity_background(1000, 300, &expected, NULL) == 0, "C conductivity");
     scalar(module, "xll_thermal_conductivity_background", 1000, 300, expected, 0);
-    address = GetProcAddress(module, "xll_region1");
-    XLOPER12 *(*state)(double, double) = NULL;
-    check(address != NULL, "region1 export");
-    if (address != NULL) {
-        memcpy(&state, &address, sizeof state);
-        rm_steam_state reference;
-        check(rm_steam_region1(3, 300, &reference, NULL) == 0, "C state");
-        const double values[] = {reference.p, reference.t, reference.rho, reference.v, reference.u,
-                                reference.h, reference.s, reference.cp, reference.cv, reference.w};
-        XLOPER12 *result = state(3, 300);
-        check(result->xltype == xltypeMulti && result->val.array.rows == 1 &&
-              result->val.array.columns == 10, "state shape");
-        if (result->xltype == xltypeMulti && result->val.array.lparray != NULL &&
-            result->val.array.rows == 1 && result->val.array.columns == 10) {
-            for (size_t i = 0; i < 10; ++i) {
-                check(result->val.array.lparray[i].xltype == xltypeNum &&
-                      memcmp(&result->val.array.lparray[i].val.num, &values[i], sizeof(double)) == 0, "state bits");
-            }
-        }
-        result = state(-1, 300);
-        check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid state");
-    }
+    check_state(module);
     reject_registration = 1;
     check(open_addin() == 0, "registration failure");
     check(FreeLibrary(module) != 0, "unload");
