@@ -29,22 +29,55 @@ static XLOPER12 *scalar2(int32_t (*fn)(double, double, double *, rm_steam_error_
     result.xltype = xltypeNum;
     return finish(fn(first, second, &result.val.num, NULL));
 }
+static XLOPER12 *array_result(const double *values, int32_t count) {
+    for (int32_t i = 0; i < count; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+    result.xltype = xltypeMulti;
+    result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = count;
+    return &result;
+}
+static XLOPER12 *state_result(const rm_steam_state *state, int32_t code) {
+    if (code != RM_STEAM_OK) { return finish(code); }
+    const double values[] = {state->p, state->t, state->rho, state->v, state->u,
+                            state->h, state->s, state->cp, state->cv, state->w};
+    return array_result(values, 10);
+}
 static XLOPER12 *state2(int32_t (*fn)(double, double, rm_steam_state *, rm_steam_error_detail *), double first, double second) {
     rm_steam_state state;
     const int32_t code = fn(first, second, &state, NULL);
-    if (code != RM_STEAM_OK) { return finish(code); }
-    const double values[] = {state.p, state.t, state.rho, state.v, state.u, state.h, state.s, state.cp, state.cv, state.w};
-    for (uint64_t i = 0; i < 10; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
-    result.xltype = xltypeMulti;
-    result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = 10;
-    return &result;
+    return state_result(&state, code);
 }
+static XLOPER12 *state1(int32_t (*fn)(double, rm_steam_state *, rm_steam_error_detail *), double first) {
+    rm_steam_state state;
+    const int32_t code = fn(first, &state, NULL);
+    return state_result(&state, code);
+}
+static XLOPER12 *integer2(int32_t (*fn)(double, double, int32_t *, rm_steam_error_detail *), double first, double second) {
+    int32_t value = 0;
+    const int32_t code = fn(first, second, &value, NULL);
+    result.xltype = xltypeNum; result.val.num = (double)value;
+    return finish(code);
+}
+#define ARRAY_HELPER(count) \
+    static XLOPER12 *array##count(int32_t (*fn)(double, double, double (*)[count], rm_steam_error_detail *), double first, double second) { \
+        double values[count]; const int32_t code = fn(first, second, &values, NULL); \
+        if (code != RM_STEAM_OK) { return finish(code); } \
+        return array_result(values, count); }
+ARRAY_HELPER(3)
+ARRAY_HELPER(4)
 #define U1(name) __declspec(dllexport) XLOPER12 *xll_##name(double first); \
     XLOPER12 *xll_##name(double first) { return scalar1(rm_steam_##name, first); }
 #define U2(name) __declspec(dllexport) XLOPER12 *xll_##name(double first, double second); \
     XLOPER12 *xll_##name(double first, double second) { return scalar2(rm_steam_##name, first, second); }
 #define S2(name) __declspec(dllexport) XLOPER12 *xll_##name(double first, double second); \
     XLOPER12 *xll_##name(double first, double second) { return state2(rm_steam_##name, first, second); }
+#define S1(name) __declspec(dllexport) XLOPER12 *xll_##name(double first); \
+    XLOPER12 *xll_##name(double first) { return state1(rm_steam_##name, first); }
+#define I2(name) __declspec(dllexport) XLOPER12 *xll_##name(double first, double second); \
+    XLOPER12 *xll_##name(double first, double second) { return integer2(rm_steam_##name, first, second); }
+#define ARRAY_UDF(name, count) __declspec(dllexport) XLOPER12 *xll_##name(double first, double second); \
+    XLOPER12 *xll_##name(double first, double second) { return array##count(rm_steam_##name, first, second); }
+#define A3(name) ARRAY_UDF(name, 3)
+#define A4(name) ARRAY_UDF(name, 4)
 #define UDF(name, id, shape, help) shape(name)
 #include "udf_list.h"
 #undef UDF
