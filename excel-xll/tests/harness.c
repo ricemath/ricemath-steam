@@ -137,6 +137,6 @@ int main(int argc, char **argv) {
     check(frees == 2, "name freed after registration failure");
     lifecycle(module);
     check(FreeLibrary(module) != 0, "unload");
-    (void)printf("XLL harness: %d failures, %zu UDFs checked\n", failures, sizeof rows / sizeof rows[0]);
+    (void)printf("XLL harness: %d failures, %lu UDFs checked\n", failures, (unsigned long)(sizeof rows / sizeof rows[0]));
     return failures == 0 ? 0 : 1;
 }
