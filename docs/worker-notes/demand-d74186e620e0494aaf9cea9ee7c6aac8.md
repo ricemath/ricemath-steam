@@ -8,3 +8,4 @@ Focused document checks now pass; parameter comparison permits the table’s sem
 Strict TypeScript and ESLint passed. Prettier requested one wrap in the stronger parameter assertion; applied it. The gate remains in the core test build.
 README comparison against the merged dependency confirms exactly one added Excel bullet. Core tests and doctests passed; the gate is compiling the no_std checks next.
 Prettier and whitespace checks passed after formatting. Waiting for the gate’s remaining builds; no additional source changes are needed.
+No_std tests, Rust documentation, microcontroller core build and C smoke checks passed. Gate is proceeding through the binding builds.
