@@ -20,7 +20,7 @@ end
 %!    f(end + 1:8) = {''};
 %!  end
 %!  fclose(fid);
-%!  bytes = uint8(hex2dec(reshape(f{5}, 2, [])'));
+%!  bytes = uint8(hex2dec(reshape(strrep(f{5}, ',', ''), 2, [])'));
 %!  args = typecast(reshape(flipud(reshape(bytes, 8, [])), 1, []), 'double');
 %!  bits = f{6};
 %!endfunction
