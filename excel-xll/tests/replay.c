@@ -34,15 +34,15 @@ static int hex_values(char *text, double *values, unsigned capacity) {
     if (strcmp(text, "-") == 0) { return 0; }
     unsigned count = 0;
     char *cursor = text;
-    while (*cursor != 0) {
+    while (*cursor != '\0') {
         if (count == capacity || strspn(cursor, "0123456789abcdefABCDEF") != 16) { return -1; }
         char *end = NULL;
         errno = 0;
         const uint64_t raw = strtoull(cursor, &end, 16);
         if (errno != 0 || end == cursor) { return -1; }
         memcpy(&values[count], &raw, sizeof raw); ++count;
-        if (*end == 0) { break; }
-        if (*end != , || end[1] == 0) { return -1; }
+        if (*end == '\0') { break; }
+        if (*end != ',' || end[1] == '\0') { return -1; }
         cursor = end + 1;
     }
     return (int)count;
