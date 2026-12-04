@@ -78,6 +78,10 @@ function why = compare_row(wrapper, f)
         else
             assert(isempty(r), 'error result must be empty');
             status = err.status;
+            assert(err.code == status && err.set == 0, 'detail code or set differs');
+            assert(isequal(sort(fieldnames(err)), ...
+                           sort({'status'; 'kind_name'; 'message'; 'code'; ...
+                                 'set'; 'field'; 'reason'})), 'detail presence differs');
             if ~isempty(err.field)
                 field = err.field;
             end
