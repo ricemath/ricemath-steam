@@ -87,6 +87,15 @@ test('prerequisite block lists the tools and Rust targets', () => {
   assert.deepEqual(targets, ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu']);
 });
 
+// Given the gate's cross builds, when Rust selects this checkout, then all targets are requested.
+test('toolchain declares every Rust target required by the gate', () => {
+  const toolchain = readFileSync(new URL('../../rust-toolchain.toml', import.meta.url), 'utf8');
+  const declared = toolchain.match(/^targets\s*=\s*\[([^\]]*)\]/m);
+  assert.ok(declared, 'rust-toolchain.toml must request the gate cross targets');
+  const names = Array.from(declared[1].matchAll(/"([^"]+)"/g), (match) => match[1]);
+  assert.deepEqual(names.toSorted(), targets.toSorted());
+});
+
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, () => {
     assertFailure(run({ missingTool: tool }), `required tool ${tool} is not installed`);
