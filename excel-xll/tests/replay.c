@@ -129,6 +129,17 @@ static int fields_of(char *line, char **fields) {
     return 0;
 }
 struct ReplayCounts { unsigned replayed, skipped, differences, valid[30]; };
+static void replay_parser_checks(void) {
+    double values[2] = {0};
+    check(hex_values("-", values, 2) == 0, "absent values");
+    check(hex_values("8000000000000000,7ff0000000000000", values, 2) == 2 &&
+          bits(values[0]) == UINT64_C(0x8000000000000000), "hex bits preserve negative zero");
+    check(hex_values("xyz", values, 2) == -1, "reject invalid hex");
+    check(hex_values("0000000000000000,", values, 2) == -1, "reject missing hex");
+    check(hex_values("0000000000000000", values, 0) == -1, "reject excess values");
+    check(decimal("-1") == UINT_MAX && decimal("999999999999999999999999") == UINT_MAX,
+          "reject invalid decimal");
+}
 static void replay_line(HMODULE module, char *line, struct ReplayCounts *counts) {
     char *fields[8];
     if (!fields_of(line, fields) || strcmp(fields[0], "R") != 0) { check(0, "malformed results row"); return; }
@@ -153,6 +164,7 @@ static void replay_line(HMODULE module, char *line, struct ReplayCounts *counts)
     if (code == 0) { check(c_bits(name, args, values, count), name); ++counts->valid[number]; }
 }
 static void replay(HMODULE module, const char *filename) {
+    replay_parser_checks();
     FILE *input = filename == NULL ? NULL : fopen(filename, "r");
     check(input != NULL, "results file required");
     if (input == NULL) { return; }
