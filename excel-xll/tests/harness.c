@@ -109,6 +109,7 @@ static void lifecycle(HMODULE module) {
     }
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The replay shares harness checks in the gate's single translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The document check shares harness checks in the gate's single translation unit.
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
@@ -125,6 +126,7 @@ int main(int argc, char **argv) {
     check(open_addin() == 1, "open");
     for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1, "registered once"); }
     check(frees == 1, "name freed");
+    docs(module);
     coverage();
     replay(module, argc >= 3 ? argv[2] : NULL);
     double expected = 0;
