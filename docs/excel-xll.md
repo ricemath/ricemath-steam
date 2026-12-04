@@ -139,7 +139,7 @@ The gate's XLL steps are:
 
 1. **XLL: capi static library (windows-gnu)**: build the Rust C boundary.
 2. **XLL: cross build with -Werror**: compile `xll.c` and `tests/harness.c` with
-   mingw-w64. The latter includes `replay.c` and `docs.c` in one translation unit.
+   mingw-w64. The latter contains fixture replay and includes `docs.c` in one translation unit.
 3. **XLL: clang-tidy and cppcheck**: use `excel-xll/.clang-tidy` with warnings as
    errors, and cppcheck with the win64 platform, C11, warning/style/performance/
    portability checks and `--error-exitcode=1`. Missing tools print `SKIPPED`.

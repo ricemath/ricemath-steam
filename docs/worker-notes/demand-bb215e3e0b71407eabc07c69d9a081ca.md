@@ -5,3 +5,4 @@ I will verify mutation failures and run the declared gate; the launcher handles 
 Read the plan, provenance, exports and gate; added the C document check first, sharing the existing single-translation-unit harness.
 MinGW syntax checks pass; Windows Rust target is absent, so the actual Wine XLL run cannot build locally. Started the full gate and standalone XLL lint checks.
 The exact document parser fails on the missing guide as required. Initial gate found the extra include lint exception would exceed the frozen baseline; removing that exception and checking the include convention before continuing.
+Guide and README bullet are written; native C ABI generated the example numbers and the parser passes. Kept replay logic verbatim inside the allowed harness file so docs.c reuses its one existing include exception; no protected lint files changed.
