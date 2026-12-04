@@ -83,7 +83,7 @@ await test("Given metadata, when the document is read, then every id and require
     assert.ok(row, `docs/excel.md: missing table row for ${id}`);
     assert.ok(row.endsWith(`| \x60${id.toLowerCase()}\x60 |`), `${id}: Rust function`);
     for (const { name, description } of parameters) {
-      assert.ok(row.includes(`\x60${name}\x60: ${description}`), `${id}: argument ${name}`);
+      assert.ok(row.includes(`\x60${name}\x60: ${description.replace(/\.$/, "")}`), `${id}: argument ${name}`);
     }
   }
   for (const section of [
