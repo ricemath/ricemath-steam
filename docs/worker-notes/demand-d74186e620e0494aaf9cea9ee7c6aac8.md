@@ -12,3 +12,4 @@ No_std tests, Rust documentation, microcontroller core build and C smoke checks 
 Gate stopped at Go staticcheck because its host cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/task-cache.
 Gate rerun is passing cached core and C checks with the writable task cache; awaiting binding checks and the Excel suite.
 The rerun reached Go static analysis using target/task-cache without the prior read-only cache error. All preceding checks passed again.
+Go static analysis reports zero issues and race tests pass. Building wasm for a direct focused document test while the gate completes its remaining checks.
