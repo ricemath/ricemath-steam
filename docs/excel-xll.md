@@ -44,7 +44,6 @@ All inputs and results are double precision. The table lists arguments in call o
 | `STEAM.WET_PROPERTIES_PX` | `p`: Pressure in MPa, saturation at 273.15 K through 623.15 K; `x`: Dimensionless vapor mass fraction, 0 <= x <= 1. | `rm_steam_wet_properties_px` |
 | `STEAM.SURFACE_TENSION` | `t`: Temperature in K, 273.15 <= t <= 647.096. | `rm_steam_surface_tension` |
 | `STEAM.VISCOSITY` | `rho`: Finite density in kg/m^3, rho >= 0; `t`: Temperature in K, 273.15 <= t <= 1173.15. | `rm_steam_viscosity` |
-
 The direct region functions do not check phase boundaries: region 1 does not check the saturation side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary. `STATE_PT` excludes region 3; use `REGION3` with density or `REGION3_PT` in its supercritical range. `STATE_PH`, `STATE_PS` and `THERMAL_COEFFICIENTS_PT` cover regions 1 and 2 only; the region 5 inverse functions have separate names. Quality and wet properties use saturation through 623.15 K. `VISCOSITY` uses the industrial form, with no critical enhancement. The background conductivity also omits critical enhancement; the caller must choose a physically valid density and temperature.
 
 ## Errors
@@ -82,13 +81,7 @@ The gate uses offline, locked Cargo builds with `-j 2`, builds the C static libr
 3. **XLL: clang-tidy and cppcheck**: use `excel-xll/.clang-tidy` with warnings as errors, and cppcheck with the win64 platform, C11, warning/style/performance/ portability checks and `--error-exitcode=1`. Missing tools print `SKIPPED`.
 4. **XLL: UDF harness under wine**: load the actual XLL, validate registrations, callback behavior, output shape, error mapping and lifecycle, replay the fixtures, and compare the example and function table with this document. The first differing example line is printed. Run from the repository root so the document path resolves.
 
-Compiler flags:
-```text
--std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion
--Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align
--Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
--Icapi/include -Iexcel-xll/src
-```
+Compiler flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src`.
 The XLL additionally uses `-static-libgcc -shared`. Exceptions use only `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`. Never use a blanket lint suppression. The gate runs the harness as follows after creating its native fixture result stream:
 
 ```sh
