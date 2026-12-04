@@ -21,3 +21,5 @@ The cache-adjusted gate rerun is in progress; the guide, harness checks, README-
 The rerun reached Go static analysis with the writable cache; waiting for the remaining binding steps. No additional edits or dependencies are needed.
 Go race tests and benchmarks passed; the gate is running cross-platform binding builds using the new cache. The Windows XLL target remains the only known task-specific validation prerequisite missing.
 Still waiting for the gate cross-build steps; no new failures, and no project source edits since the final checks.
+Go cross builds and WebAssembly fixture replay passed (14,673 rows with equal bits); remaining binding checks are running before the final XLL skip report.
+Perl tests and MATLAB checks passed. Added and verified a missing-final-example-line diagnostic so deletion also identifies the first differing line; rerunning C lint for that final edge case.
