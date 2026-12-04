@@ -107,8 +107,8 @@ static mxArray *evaluate(const rmx_entry *e, const mxArray *const *args)
         outs[k] = mxCreateNumericArray(e->is_struct ? ndim : nd, dims, cls, mxREAL);
     }
     for (mwSize i = 0; i < n; i++) {
-        double a[RMX_MAXIN];
-        double res[RMX_MAXOUT];
+        double a[RMX_MAXIN] = {0.0};
+        double res[RMX_MAXOUT] = {0.0};
         rm_steam_error_detail d;
         (void)memset(&d, 0, sizeof d);
         for (int j = 0; j < e->nin; j++) {
