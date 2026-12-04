@@ -23,3 +23,5 @@ stub docs. No upstream code is ported.
 Statement: the authors did not read, translate or run the source or tests of any steam property library
 (GPL or other) while writing this repository, and did not read the IAPWS releases in the seed session.
 Nothing was downloaded.
+
+Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
