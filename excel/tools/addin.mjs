@@ -74,7 +74,9 @@ function xmlCheck(xml) {
   const stack = [];
   let roots = 0;
   const body = xml.replace(/<\?xml[^?]*\?>/, "").replace(/<!--[\s\S]*?-->/g, "");
-  for (const token of body.match(/<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = body.match(/<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join("") !== body) fail("Malformed XML token");
+  for (const token of tokens) {
     if (!token.startsWith("<")) {
       if (
         (!stack.length && token.trim()) ||
@@ -92,6 +94,8 @@ function xmlCheck(xml) {
       token,
     );
     if (!opening) fail("Malformed XML tag");
+    const attributes = [...opening[2].matchAll(/([\w:.-]+)\s*=/g)].map((m) => m[1]);
+    if (new Set(attributes).size !== attributes.length) fail("Duplicate XML attribute");
     if (!stack.length) roots++;
     if (!token.endsWith("/>")) stack.push(opening[1]);
   }
@@ -100,6 +104,10 @@ function xmlCheck(xml) {
 function checkManifest() {
   const xml = read("excel/manifest.xml");
   xmlCheck(xml);
+  const resources = new Set([...xml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  for (const [, id] of xml.matchAll(/\bresid="([^"]+)"/g)) {
+    if (!resources.has(id)) fail(`Missing manifest resource id: ${id}`);
+  }
   if (!/<Id>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}<\/Id>/i.test(xml)) fail("Invalid manifest Id");
   if (
     !/<bt:String id="Namespace" DefaultValue="STEAM"\s*\/>/.test(xml) ||
