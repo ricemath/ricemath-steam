@@ -5,3 +5,4 @@ Add seed release files the root still lacks: `.zenodo.json`, a pinned CI workflo
 Keep existing `CITATION.cff` text. Downloads stay in `.github/workflows/gate-setup.sh`, not in `tools/gate.sh`. Prove filled-doi copies fail and the real files pass via `gate-prerequisites.mjs`. Then run `tools/gate.sh` until the last line is `GATE GREEN`.
 
 No Python product code, no new root file outside the allowlist, no publish, no push.
+- 2026-12-04T18:26:41Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ee026a6eaaaa4405a9bf1c2c321ce02d.md.
