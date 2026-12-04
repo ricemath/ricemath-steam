@@ -237,5 +237,106 @@ static int fields_of(char *line, char **fields) {
         if (tab == NULL) { return 0; }
         *tab = '\0'; line = tab + 1;
     }
-    retu
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5318 bytes)
+    return 0;
+}
+struct ReplayCounts { unsigned replayed, skipped, differences, valid[30]; };
+static void replay_parser_checks(void) {
+    double values[2] = {0};
+    check(hex_values("-", values, 2) == 0, "absent values");
+    check(hex_values("8000000000000000,7ff0000000000000", values, 2) == 2 &&
+          bits(values[0]) == UINT64_C(0x8000000000000000), "hex bits preserve negative zero");
+    check(hex_values("xyz", values, 2) == -1, "reject invalid hex");
+    check(hex_values("0000000000000000,", values, 2) == -1, "reject missing hex");
+    check(hex_values("0000000000000000", values, 0) == -1, "reject excess values");
+    check(decimal("-1") == UINT_MAX && decimal("999999999999999999999999") == UINT_MAX,
+          "reject invalid decimal");
+}
+static void replay_line(HMODULE module, char *line, struct ReplayCounts *counts) {
+    char *fields[8];
+    if (!fields_of(line, fields) || strcmp(fields[0], "R") != 0) { check(0, "malformed results row"); return; }
+    const unsigned number = decimal(fields[2]);
+    const unsigned status = decimal(fields[6]);
+    if (number >= sizeof functions / sizeof functions[0] || status == UINT_MAX) { check(0, "bad function or status"); return; }
+    if (strcmp(fields[1], "f32") == 0) { return; }
+    if (strcmp(fields[1], "f64") != 0) { check(0, "bad precision"); return; }
+    const char *name = functions[number];
+    if (!registered(name)) { ++counts->skipped; return; }
+    double args[2] = {0};
+    double values[10] = {0};
+    const int argc = hex_values(fields[4], args, 2);
+    const int count = hex_values(fields[5], values, 10);
+    const int code = (int)status;
+    const XLOPER12 *got = invoke(module, name, args, argc);
+    ++counts->replayed;
+    if (count < 0 || !same_result(got, values, count, code)) {
+        if (counts->differences < 10) { (void)fprintf(stderr, "Replay difference: %s %s status %d\n", fields[3], name, code); }
+        ++counts->differences; return;
+    }
+    if (code == 0) { check(c_bits(name, args, values, count), name); ++counts->valid[number]; }
+}
+static void replay(HMODULE module, const char *filename) {
+    replay_parser_checks();
+    FILE *input = filename == NULL ? NULL : fopen(filename, "r");
+    check(input != NULL, "results file required");
+    if (input == NULL) { return; }
+    unsigned total = 0;
+    unsigned end = UINT_MAX;
+    struct ReplayCounts counts = {0};
+    char line[2048];
+    while (fgets(line, sizeof line, input) != NULL) {
+        if (strncmp(line, "END ", 4) == 0) {
+            char *newline = strpbrk(line, "\r\n");
+            if (newline != NULL) { *newline = '\0'; }
+            end = decimal(line + 4); break;
+        }
+        ++total; replay_line(module, line, &counts);
+    }
+    if (feof(input) == 0 && ferror(input) == 0) {
+        check(fgetc(input) == EOF && ferror(input) == 0, "read complete results");
+    } else { check(0, "results require END before EOF or read error"); }
+    check(fclose(input) == 0, "close results");
+    check(total != 0 && end == total, "END count");
+    check(counts.differences == 0, "replay bits and mapped errors");
+    for (uint64_t i = 0; i < sizeof functions / sizeof functions[0]; ++i) {
+        if (registered(functions[i])) { check(counts.valid[i] != 0, functions[i]); }
+    }
+    (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total lines)\n",
+                 counts.replayed, counts.skipped, counts.differences, total);
+}
+
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The document check shares harness checks in the gate's single translation unit.
+int main(int argc, char **argv) {
+    check(argc >= 2, "XLL path required");
+    if (argc < 2) { return 1; }
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 1; }
+    HMODULE module = LoadLibraryW(path);
+    check(module != NULL, "LoadLibraryW");
+    if (module == NULL) { return 1; }
+    FARPROC address = GetProcAddress(module, "xlAutoOpen");
+    int (WINAPI *open_addin)(void) = NULL;
+    check(address != NULL, "xlAutoOpen");
+    if (address == NULL) { return 1; }
+    memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin);
+    check(open_addin() == 1, "open");
+    for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1, "registered once"); }
+    check(frees == 1, "name freed");
+    docs(module);
+    coverage();
+    replay(module, argc >= 3 ? argv[2] : NULL);
+    double expected = 0;
+    check(rm_steam_b23_pressure(700, &expected, NULL) == 0, "C pressure");
+    scalar(module, "xll_b23_pressure", 700, 0, expected, 1);
+    check(rm_steam_b23_temperature(20, &expected, NULL) == 0, "C temperature");
+    scalar(module, "xll_b23_temperature", 20, 0, expected, 1);
+    check(rm_steam_thermal_conductivity_background(1000, 300, &expected, NULL) == 0, "C conductivity");
+    scalar(module, "xll_thermal_conductivity_background", 1000, 300, expected, 0);
+    check_state(module);
+    reject_registration = 1;
+    check(open_addin() == 0, "registration failure");
+    check(frees == 2, "name freed after registration failure");
+    lifecycle(module);
+    check(FreeLibrary(module) != 0, "unload");
+    (void)printf("XLL harness: %d failures, %lu UDFs checked\n", failures, (unsigned long)(sizeof rows / sizeof rows[0]));
+    return failures == 0 ? 0 : 1;
+}
