@@ -1,0 +1,4 @@
+I will implement the XLL documentation row within its four named paths.
+First I will read the plan, provenance rules, XLL exports, and harness conventions.
+I will add a failing harness document check, then document the registered functions and checked example.
+I will verify mutation failures and run the declared gate; the launcher handles commits.
