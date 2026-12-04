@@ -15,3 +15,4 @@ The rerun reached Go static analysis using target/task-cache without the prior r
 Go static analysis reports zero issues and race tests pass. Building wasm for a direct focused document test while the gate completes its remaining checks.
 Go race tests and benchmarks completed; gate is cross-building Go targets. Wasm build is in progress for direct Excel verification.
 Direct wasm document test passes for output, source parity and mutations of every output line; example execution took about half a second. Gate continues Go cross-builds.
+All three direct docs tests passed (about one second total). No remaining document failures; full gate is still in Go cross-builds.
