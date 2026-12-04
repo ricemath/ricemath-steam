@@ -1,4 +1,5 @@
 import { call, engine } from "./engine.ts";
+import type { State } from "../../wasm/js/steam.js";
 
 /**
  * Pressure on the boundary between regions 2 and 3.
@@ -44,4 +45,245 @@ export function region1(p: number, t: number): number[][] {
     const s = engine().f64.region1(p, t);
     return [[s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w]];
   });
+}
+
+function spill(s: State): number[][] {
+  return [[s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w]];
+}
+
+/** Vapor state in region 2; saturation and B23 sides are not checked.
+ * @customfunction REGION2
+ * @param p Pressure in MPa, 0 < p <= 100.
+ * @param t Temperature in K, 273.15 <= t <= 1073.15.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function region2(p: number, t: number): number[][] {
+  return call(() => spill(engine().f64.region2(p, t)));
+}
+
+/** Pressure on the saturation line.
+ * @customfunction SATURATION_PRESSURE
+ * @param t Temperature in K, 273.15 <= t <= 647.096.
+ * @returns Pressure in MPa. */
+export function saturation_pressure(t: number): number {
+  return call(() => engine().f64.saturationPressure(t));
+}
+
+/** Pressure derivative along the saturation line.
+ * @customfunction SATURATION_PRESSURE_SLOPE
+ * @param t Temperature in K, 273.15 <= t <= 647.096.
+ * @returns Pressure slope in MPa/K. */
+export function saturation_pressure_slope(t: number): number {
+  return call(() => engine().f64.saturationPressureSlope(t));
+}
+
+/** Temperature derivative along the saturation line.
+ * @customfunction SATURATION_TEMPERATURE_SLOPE
+ * @param p Pressure in MPa, 0.000611213 <= p <= 22.064.
+ * @returns Temperature slope in K/MPa. */
+export function saturation_temperature_slope(p: number): number {
+  return call(() => engine().f64.saturationTemperatureSlope(p));
+}
+
+/** Vapor enthalpy minus liquid enthalpy at saturation.
+ * @customfunction VAPORIZATION_ENTHALPY
+ * @param t Temperature in K, 273.15 <= t <= 623.15.
+ * @returns Enthalpy in kJ/kg. */
+export function vaporization_enthalpy(t: number): number {
+  return call(() => engine().f64.vaporizationEnthalpy(t));
+}
+
+/** Temperature on the saturation line.
+ * @customfunction SATURATION_TEMPERATURE
+ * @param p Pressure in MPa, 0.000611213 <= p <= 22.064.
+ * @returns Temperature in K. */
+export function saturation_temperature(p: number): number {
+  return call(() => engine().f64.saturationTemperature(p));
+}
+
+/** Region 3 state from density; phase boundaries are not checked.
+ * @customfunction REGION3
+ * @param rho Finite density in kg/m^3, rho > 0.
+ * @param t Temperature in K, 623.15 <= t <= 863.15.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function region3(rho: number, t: number): number[][] {
+  return call(() => spill(engine().f64.region3(rho, t)));
+}
+
+/** Supercritical region 3 state from pressure and temperature.
+ * @customfunction REGION3_PT
+ * @param p Pressure in MPa, 0 < p <= 100 and p >= B23(t).
+ * @param t Temperature in K, 647.096 <= t <= 863.15.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function region3_pt(p: number, t: number): number[][] {
+  return call(() => spill(engine().f64.region3Pt(p, t)));
+}
+
+/** Saturated liquid from the region 3 density root.
+ * @customfunction SATURATED_LIQUID_REGION3
+ * @param t Temperature in K, 623.15 <= t <= 647.0.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function saturated_liquid_region3(t: number): number[][] {
+  return call(() => spill(engine().f64.saturatedLiquidRegion3(t)));
+}
+
+/** Saturated vapor from the region 3 density root.
+ * @customfunction SATURATED_VAPOR_REGION3
+ * @param t Temperature in K, 623.15 <= t <= 647.0.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function saturated_vapor_region3(t: number): number[][] {
+  return call(() => spill(engine().f64.saturatedVaporRegion3(t)));
+}
+
+/** Hot steam state in region 5.
+ * @customfunction REGION5
+ * @param p Pressure in MPa, 0 < p <= 50.
+ * @param t Temperature in K, 1073.15 <= t <= 2273.15.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function region5(p: number, t: number): number[][] {
+  return call(() => spill(engine().f64.region5(p, t)));
+}
+
+/** Thermal coefficients in region 5.
+ * @customfunction REGION5_THERMAL_COEFFICIENTS
+ * @param p Pressure in MPa, 0 < p <= 50.
+ * @param t Temperature in K, 1073.15 <= t <= 2273.15.
+ * @returns One row: alpha (1/K), kappa (1/MPa), mu (K/MPa). */
+export function region5_thermal_coefficients(p: number, t: number): number[][] {
+  return call(() => [[...engine().f64.region5ThermalCoefficients(p, t)]]);
+}
+
+/** Region 5 state from pressure and enthalpy.
+ * @customfunction REGION5_PH
+ * @param p Pressure in MPa, 0 < p <= 50.
+ * @param h Finite enthalpy in kJ/kg, between region5(p, 1073.15) and region5(p, 2273.15).
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function region5_ph(p: number, h: number): number[][] {
+  return call(() => spill(engine().f64.region5Ph(p, h)));
+}
+
+/** Region 5 state from pressure and entropy.
+ * @customfunction REGION5_PS
+ * @param p Pressure in MPa, 0 < p <= 50.
+ * @param s Finite entropy in kJ/(kg K), between region5(p, 1073.15) and region5(p, 2273.15).
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function region5_ps(p: number, s: number): number[][] {
+  return call(() => spill(engine().f64.region5Ps(p, s)));
+}
+
+/** Classify a pressure and temperature by IF97 region.
+ * @customfunction REGION_OF
+ * @param p Pressure in MPa, 0 < p <= 100; p <= 50 when t > 1073.15.
+ * @param t Temperature in K, 273.15 <= t <= 2273.15.
+ * @returns Region number: 1 (liquid), 2 (vapor), 3 (dense fluid), 5 (hot steam). */
+export function region_of(p: number, t: number): number {
+  return call(() => engine().f64.regionOf(p, t));
+}
+
+/** State from pressure and temperature, excluding region 3.
+ * @customfunction STATE_PT
+ * @param p Pressure in MPa, 0 < p <= 100; p <= 50 when t > 1073.15.
+ * @param t Temperature in K, 273.15 <= t <= 2273.15.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function state_pt(p: number, t: number): number[][] {
+  return call(() => spill(engine().f64.statePt(p, t)));
+}
+
+/** Liquid state on the saturation line.
+ * @customfunction SATURATED_LIQUID
+ * @param t Temperature in K, 273.15 <= t <= 623.15.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function saturated_liquid(t: number): number[][] {
+  return call(() => spill(engine().f64.saturatedLiquid(t)));
+}
+
+/** Vapor state on the saturation line.
+ * @customfunction SATURATED_VAPOR
+ * @param t Temperature in K, 273.15 <= t <= 623.15.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function saturated_vapor(t: number): number[][] {
+  return call(() => spill(engine().f64.saturatedVapor(t)));
+}
+
+/** State from pressure and enthalpy in regions 1 and 2.
+ * @customfunction STATE_PH
+ * @param p Pressure in MPa, 0 < p <= 100.
+ * @param h Finite enthalpy in kJ/kg, within regions 1 or 2 at 273.15 <= t <= 1073.15 K.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function state_ph(p: number, h: number): number[][] {
+  return call(() => spill(engine().f64.statePh(p, h)));
+}
+
+/** State from pressure and entropy in regions 1 and 2.
+ * @customfunction STATE_PS
+ * @param p Pressure in MPa, 0 < p <= 100.
+ * @param s Finite entropy in kJ/(kg K), within regions 1 or 2 at 273.15 <= t <= 1073.15 K.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). */
+export function state_ps(p: number, s: number): number[][] {
+  return call(() => spill(engine().f64.statePs(p, s)));
+}
+
+/** Thermal coefficients in regions 1 and 2.
+ * @customfunction THERMAL_COEFFICIENTS_PT
+ * @param p Pressure in MPa, 0 < p <= 100.
+ * @param t Temperature in K, 273.15 <= t <= 1073.15; regions 1 and 2 only.
+ * @returns One row: alpha (1/K), kappa (1/MPa), mu (K/MPa). */
+export function thermal_coefficients_pt(p: number, t: number): number[][] {
+  return call(() => [[...engine().f64.thermalCoefficientsPt(p, t)]]);
+}
+
+/** Vapor mass fraction from pressure and enthalpy.
+ * @customfunction QUALITY_PH
+ * @param p Pressure in MPa, saturation at 273.15 K through 623.15 K.
+ * @param h Finite enthalpy in kJ/kg, between saturated liquid and vapor values.
+ * @returns Dimensionless vapor mass fraction, 0 <= x <= 1. */
+export function quality_ph(p: number, h: number): number {
+  return call(() => engine().f64.qualityPh(p, h));
+}
+
+/** Vapor mass fraction from pressure and entropy.
+ * @customfunction QUALITY_PS
+ * @param p Pressure in MPa, saturation at 273.15 K through 623.15 K.
+ * @param s Finite entropy in kJ/(kg K), between saturated liquid and vapor values.
+ * @returns Dimensionless vapor mass fraction, 0 <= x <= 1. */
+export function quality_ps(p: number, s: number): number {
+  return call(() => engine().f64.qualityPs(p, s));
+}
+
+/** Mixture properties from pressure and vapor mass fraction.
+ * @customfunction WET_PROPERTIES_PX
+ * @param p Pressure in MPa, saturation at 273.15 K through 623.15 K.
+ * @param x Dimensionless vapor mass fraction, 0 <= x <= 1.
+ * @returns One row: v (m^3/kg), u (kJ/kg), h (kJ/kg), s (kJ/(kg K)). */
+export function wet_properties_px(p: number, x: number): number[][] {
+  return call(() => [[...engine().f64.wetPropertiesPx(p, x)]]);
+}
+
+/** Surface tension of water against its vapor.
+ * @customfunction SURFACE_TENSION
+ * @param t Temperature in K, 273.15 <= t <= 647.096.
+ * @returns Surface tension in N/m. */
+export function surface_tension(t: number): number {
+  return call(() => engine().f64.surfaceTension(t));
+}
+
+/** Industrial viscosity of water and steam.
+ * @customfunction VISCOSITY
+ * @param rho Finite density in kg/m^3, rho >= 0.
+ * @param t Temperature in K, 273.15 <= t <= 1173.15.
+ * @returns Dynamic viscosity in Pa s. */
+export function viscosity(rho: number, t: number): number {
+  return call(() => engine().f64.viscosity(rho, t));
 }
