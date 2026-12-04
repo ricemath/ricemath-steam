@@ -60,10 +60,10 @@ static void coverage(void) {
     check(ferror(header) == 0, "read C export header");
     check(fclose(header) == 0, "close C export header");
 }
-static int hex_values(char *text, double *values, unsigned capacity) {
+static int hex_values(const char *text, double *values, unsigned capacity) {
     if (strcmp(text, "-") == 0) { return 0; }
     unsigned count = 0;
-    char *cursor = text;
+    const char *cursor = text;
     while (*cursor != '\0') {
         if (count == capacity || strspn(cursor, "0123456789abcdefABCDEF") != 16) { return -1; }
         char *end = NULL;
