@@ -123,7 +123,7 @@ function checkManifest() {
     ["excel/generated/functions.json", "excel/generated/functions.json"],
   ]);
   for (const match of xml.matchAll(
-    /(?:DefaultValue|SourceLocation)="(https:[^"]+)"|<SourceLocation[^>]*>(https:[^<]+)<\/SourceLocation>/g,
+    /<(?:bt:Url|SourceLocation)\b[^>]*\bDefaultValue="([^"]+)"[^>]*>|<SourceLocation[^>]*>([^<]+)<\/SourceLocation>/g,
   )) {
     const url = new URL(match[1] ?? match[2]);
     const file = files.get(url.pathname.slice(1));
