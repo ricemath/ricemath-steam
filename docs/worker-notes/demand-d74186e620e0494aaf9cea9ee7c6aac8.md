@@ -13,3 +13,4 @@ Gate stopped at Go staticcheck because its host cache is read-only. Rerunning th
 Gate rerun is passing cached core and C checks with the writable task cache; awaiting binding checks and the Excel suite.
 The rerun reached Go static analysis using target/task-cache without the prior read-only cache error. All preceding checks passed again.
 Go static analysis reports zero issues and race tests pass. Building wasm for a direct focused document test while the gate completes its remaining checks.
+Go race tests and benchmarks completed; gate is cross-building Go targets. Wasm build is in progress for direct Excel verification.
