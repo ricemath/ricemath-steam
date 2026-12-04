@@ -9,3 +9,4 @@ Final source checks preserve every UDF and the four example lines; README differ
 - 2026-12-04T16:19:48Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-bb215e3e0b71407eabc07c69d9a081ca.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 Final clang-tidy passes; Go lint, race tests and benchmarks pass. Waiting for the gate cross builds using the fresh temporary cache; added-line total remains below 400.
 - 2026-12-04T16:21:49Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-bb215e3e0b71407eabc07c69d9a081ca.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
+Gate passed Go cross builds, WebAssembly, Python and Perl; MATLAB/Octave tests are running, with no source failures. XLL Wine execution will be skipped for the absent Rust Windows target.
