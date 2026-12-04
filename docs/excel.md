@@ -22,38 +22,38 @@ pressure slope in MPa/K, temperature slope in K/MPa, vaporization enthalpy in kJ
 conductivity in W/(m K), surface tension in N/m and viscosity in Pa s.
 Quality is dimensionless; region numbers are 1, 2, 3 or 5.
 
-| Excel name (id after `STEAM.`) | Arguments, units and ranges | Rust function |
+| Excel name | Arguments, units and ranges | Rust function |
 | --- | --- | --- |
 | `STEAM.B23_PRESSURE` | `t`: Temperature in K, 623.15 <= t <= 863.15. | `b23_pressure` |
 | `STEAM.B23_TEMPERATURE` | `p`: Pressure in MPa, 16.5291643 <= p <= 100. | `b23_temperature` |
-| `STEAM.THERMAL_CONDUCTIVITY_BACKGROUND` | `rho`: Finite density in kg/m^3, rho >= 0.; `t`: Temperature in K, 273.15 <= t <= 1173.15. | `thermal_conductivity_background` |
-| `STEAM.REGION1` | `p`: Pressure in MPa, 0 < p <= 100.; `t`: Temperature in K, 273.15 <= t <= 623.15. | `region1` |
-| `STEAM.REGION2` | `p`: Pressure in MPa, 0 < p <= 100.; `t`: Temperature in K, 273.15 <= t <= 1073.15. | `region2` |
+| `STEAM.THERMAL_CONDUCTIVITY_BACKGROUND` | `rho`: Finite density in kg/m^3, rho >= 0; `t`: Temperature in K, 273.15 <= t <= 1173.15. | `thermal_conductivity_background` |
+| `STEAM.REGION1` | `p`: Pressure in MPa, 0 < p <= 100; `t`: Temperature in K, 273.15 <= t <= 623.15. | `region1` |
+| `STEAM.REGION2` | `p`: Pressure in MPa, 0 < p <= 100; `t`: Temperature in K, 273.15 <= t <= 1073.15. | `region2` |
 | `STEAM.SATURATION_PRESSURE` | `t`: Temperature in K, 273.15 <= t <= 647.096. | `saturation_pressure` |
 | `STEAM.SATURATION_PRESSURE_SLOPE` | `t`: Temperature in K, 273.15 <= t <= 647.096. | `saturation_pressure_slope` |
 | `STEAM.SATURATION_TEMPERATURE_SLOPE` | `p`: Pressure in MPa, 0.000611213 <= p <= 22.064. | `saturation_temperature_slope` |
 | `STEAM.VAPORIZATION_ENTHALPY` | `t`: Temperature in K, 273.15 <= t <= 623.15. | `vaporization_enthalpy` |
 | `STEAM.SATURATION_TEMPERATURE` | `p`: Pressure in MPa, 0.000611213 <= p <= 22.064. | `saturation_temperature` |
-| `STEAM.REGION3` | `rho`: Finite density in kg/m^3, rho > 0.; `t`: Temperature in K, 623.15 <= t <= 863.15. | `region3` |
-| `STEAM.REGION3_PT` | `p`: Pressure in MPa, 0 < p <= 100 and p >= B23(t).; `t`: Temperature in K, 647.096 <= t <= 863.15. | `region3_pt` |
+| `STEAM.REGION3` | `rho`: Finite density in kg/m^3, rho > 0; `t`: Temperature in K, 623.15 <= t <= 863.15. | `region3` |
+| `STEAM.REGION3_PT` | `p`: Pressure in MPa, 0 < p <= 100 and p >= B23(t); `t`: Temperature in K, 647.096 <= t <= 863.15. | `region3_pt` |
 | `STEAM.SATURATED_LIQUID_REGION3` | `t`: Temperature in K, 623.15 <= t <= 647.0. | `saturated_liquid_region3` |
 | `STEAM.SATURATED_VAPOR_REGION3` | `t`: Temperature in K, 623.15 <= t <= 647.0. | `saturated_vapor_region3` |
-| `STEAM.REGION5` | `p`: Pressure in MPa, 0 < p <= 50.; `t`: Temperature in K, 1073.15 <= t <= 2273.15. | `region5` |
-| `STEAM.REGION5_THERMAL_COEFFICIENTS` | `p`: Pressure in MPa, 0 < p <= 50.; `t`: Temperature in K, 1073.15 <= t <= 2273.15. | `region5_thermal_coefficients` |
-| `STEAM.REGION5_PH` | `p`: Pressure in MPa, 0 < p <= 50.; `h`: Finite enthalpy in kJ/kg, between region5(p, 1073.15) and region5(p, 2273.15). | `region5_ph` |
-| `STEAM.REGION5_PS` | `p`: Pressure in MPa, 0 < p <= 50.; `s`: Finite entropy in kJ/(kg K), between region5(p, 1073.15) and region5(p, 2273.15). | `region5_ps` |
-| `STEAM.REGION_OF` | `p`: Pressure in MPa, 0 < p <= 100; p <= 50 when t > 1073.15.; `t`: Temperature in K, 273.15 <= t <= 2273.15. | `region_of` |
-| `STEAM.STATE_PT` | `p`: Pressure in MPa, 0 < p <= 100; p <= 50 when t > 1073.15.; `t`: Temperature in K, 273.15 <= t <= 2273.15. | `state_pt` |
+| `STEAM.REGION5` | `p`: Pressure in MPa, 0 < p <= 50; `t`: Temperature in K, 1073.15 <= t <= 2273.15. | `region5` |
+| `STEAM.REGION5_THERMAL_COEFFICIENTS` | `p`: Pressure in MPa, 0 < p <= 50; `t`: Temperature in K, 1073.15 <= t <= 2273.15. | `region5_thermal_coefficients` |
+| `STEAM.REGION5_PH` | `p`: Pressure in MPa, 0 < p <= 50; `h`: Finite enthalpy in kJ/kg, between region5(p, 1073.15) and region5(p, 2273.15). | `region5_ph` |
+| `STEAM.REGION5_PS` | `p`: Pressure in MPa, 0 < p <= 50; `s`: Finite entropy in kJ/(kg K), between region5(p, 1073.15) and region5(p, 2273.15). | `region5_ps` |
+| `STEAM.REGION_OF` | `p`: Pressure in MPa, 0 < p <= 100; p <= 50 when t > 1073.15; `t`: Temperature in K, 273.15 <= t <= 2273.15. | `region_of` |
+| `STEAM.STATE_PT` | `p`: Pressure in MPa, 0 < p <= 100; p <= 50 when t > 1073.15; `t`: Temperature in K, 273.15 <= t <= 2273.15. | `state_pt` |
 | `STEAM.SATURATED_LIQUID` | `t`: Temperature in K, 273.15 <= t <= 623.15. | `saturated_liquid` |
 | `STEAM.SATURATED_VAPOR` | `t`: Temperature in K, 273.15 <= t <= 623.15. | `saturated_vapor` |
-| `STEAM.STATE_PH` | `p`: Pressure in MPa, 0 < p <= 100.; `h`: Finite enthalpy in kJ/kg, within regions 1 or 2 at 273.15 <= t <= 1073.15 K. | `state_ph` |
-| `STEAM.STATE_PS` | `p`: Pressure in MPa, 0 < p <= 100.; `s`: Finite entropy in kJ/(kg K), within regions 1 or 2 at 273.15 <= t <= 1073.15 K. | `state_ps` |
-| `STEAM.THERMAL_COEFFICIENTS_PT` | `p`: Pressure in MPa, 0 < p <= 100.; `t`: Temperature in K, 273.15 <= t <= 1073.15; regions 1 and 2 only. | `thermal_coefficients_pt` |
-| `STEAM.QUALITY_PH` | `p`: Pressure in MPa, saturation at 273.15 K through 623.15 K.; `h`: Finite enthalpy in kJ/kg, between saturated liquid and vapor values. | `quality_ph` |
-| `STEAM.QUALITY_PS` | `p`: Pressure in MPa, saturation at 273.15 K through 623.15 K.; `s`: Finite entropy in kJ/(kg K), between saturated liquid and vapor values. | `quality_ps` |
-| `STEAM.WET_PROPERTIES_PX` | `p`: Pressure in MPa, saturation at 273.15 K through 623.15 K.; `x`: Dimensionless vapor mass fraction, 0 <= x <= 1. | `wet_properties_px` |
+| `STEAM.STATE_PH` | `p`: Pressure in MPa, 0 < p <= 100; `h`: Finite enthalpy in kJ/kg, within regions 1 or 2 at 273.15 <= t <= 1073.15 K. | `state_ph` |
+| `STEAM.STATE_PS` | `p`: Pressure in MPa, 0 < p <= 100; `s`: Finite entropy in kJ/(kg K), within regions 1 or 2 at 273.15 <= t <= 1073.15 K. | `state_ps` |
+| `STEAM.THERMAL_COEFFICIENTS_PT` | `p`: Pressure in MPa, 0 < p <= 100; `t`: Temperature in K, 273.15 <= t <= 1073.15; regions 1 and 2 only. | `thermal_coefficients_pt` |
+| `STEAM.QUALITY_PH` | `p`: Pressure in MPa, saturation at 273.15 K through 623.15 K; `h`: Finite enthalpy in kJ/kg, between saturated liquid and vapor values. | `quality_ph` |
+| `STEAM.QUALITY_PS` | `p`: Pressure in MPa, saturation at 273.15 K through 623.15 K; `s`: Finite entropy in kJ/(kg K), between saturated liquid and vapor values. | `quality_ps` |
+| `STEAM.WET_PROPERTIES_PX` | `p`: Pressure in MPa, saturation at 273.15 K through 623.15 K; `x`: Dimensionless vapor mass fraction, 0 <= x <= 1. | `wet_properties_px` |
 | `STEAM.SURFACE_TENSION` | `t`: Temperature in K, 273.15 <= t <= 647.096. | `surface_tension` |
-| `STEAM.VISCOSITY` | `rho`: Finite density in kg/m^3, rho >= 0.; `t`: Temperature in K, 273.15 <= t <= 1173.15. | `viscosity` |
+| `STEAM.VISCOSITY` | `rho`: Finite density in kg/m^3, rho >= 0; `t`: Temperature in K, 273.15 <= t <= 1173.15. | `viscosity` |
 
 The direct region functions do not check phase boundaries: region 1 does not check the saturation
 side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary.
