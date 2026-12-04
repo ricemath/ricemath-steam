@@ -36,7 +36,7 @@ static double element(const mxArray *m, mwSize i)
     return mxGetPr(m)[i];
 }
 
-static void store(mxArray *m, int single, mwSize i, double v)
+static void store(const mxArray *m, int single, mwSize i, double v)
 {
     if (single) {
         float *f = (float *)mxGetData(m);
