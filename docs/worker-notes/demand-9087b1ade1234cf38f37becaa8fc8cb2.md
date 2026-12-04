@@ -3,3 +3,4 @@ Write the harness first, demonstrate its missing-XLL failure, then add implement
 Add only the authorized provenance row, quality rule, and final gate steps.
 Run focused checks and the project gate; record timings and limitations here.
 Read PLAN, provenance and C API; CodeGraph index is empty, so using direct reads. All XLL toolchains are installed.
+Harness written first: compilation failed on absent xll_abi.h. Added own ABI, four UDFs, registration, and authorized source/rule edits.
