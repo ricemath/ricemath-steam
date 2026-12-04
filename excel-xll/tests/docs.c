@@ -36,15 +36,33 @@ static void docs_example(HMODULE module, char lines[4][256]) {
         (void)puts(lines[i]);
     }
 }
-static void docs(HMODULE module) {
-    char expected[4][256] = {{0}};
-    docs_example(module, expected);
+static unsigned docs_line(const char *line, char expected[4][256], unsigned *index,
+                          unsigned stage, int *different) {
+    if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
+        check(stage == 0, "single example marker"); return 1;
+    }
+    if (stage == 1) {
+        check(strcmp(line, "```text") == 0, "example text fence"); return 2;
+    }
+    if (stage != 2) { return stage; }
+    if (strcmp(line, "```") == 0) { return 3; }
+    const char *wanted = *index < 4 ? expected[*index] : "<end>";
+    if (strcmp(line, wanted) != 0 && *different == 0) {
+        (void)fprintf(stderr, "Example line %u differs: document: %s\nXLL: %s\n",
+                      *index + 1, line, wanted);
+        check(0, "document example differs"); *different = 1;
+    }
+    ++*index;
+    return stage;
+}
+static void docs_guide(char expected[4][256]) {
     FILE *document = fopen("docs/excel-xll.md", "r");
     check(document != NULL, "open docs/excel-xll.md");
     if (document == NULL) { return; }
     unsigned documented[sizeof rows / sizeof rows[0]] = {0};
     char line[2048];
-    unsigned stage = 0, example_line = 0;
+    unsigned stage = 0;
+    unsigned example_line = 0;
     int different = 0;
     const char *required[] = {"not signed", "Unblock", "SmartScreen", "Owner steps",
                               "public reference", "Microsoft SDK", "size checks"};
@@ -60,19 +78,7 @@ static void docs(HMODULE module) {
             (void)snprintf(prefix, sizeof prefix, "| `%s` |", rows[i].name);
             if (strncmp(line, prefix, strlen(prefix)) == 0) { ++documented[i]; }
         }
-        if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
-            check(stage == 0, "single example marker"); stage = 1;
-        } else if (stage == 1) {
-            check(strcmp(line, "```text") == 0, "example text fence"); stage = 2;
-        } else if (stage == 2) {
-            if (strcmp(line, "```") == 0) { stage = 3; continue; }
-            if ((example_line >= 4 || strcmp(line, expected[example_line]) != 0) && different == 0) {
-                (void)fprintf(stderr, "Example line %u differs: document: %s\nXLL: %s\n",
-                              example_line + 1, line, example_line < 4 ? expected[example_line] : "<end>");
-                check(0, "document example differs"); different = 1;
-            }
-            ++example_line;
-        }
+        stage = docs_line(line, expected, &example_line, stage, &different);
     }
     check(ferror(document) == 0, "read guide");
     check(fclose(document) == 0, "close guide");
@@ -83,4 +89,9 @@ static void docs(HMODULE module) {
     for (uint64_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
         check(found[i] != 0, required[i]);
     }
+}
+static void docs(HMODULE module) {
+    char expected[4][256] = {{0}};
+    docs_example(module, expected);
+    docs_guide(expected);
 }
