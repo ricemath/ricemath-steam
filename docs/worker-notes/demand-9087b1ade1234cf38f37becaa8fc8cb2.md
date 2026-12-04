@@ -2,3 +2,4 @@ Implement the XLL ABI, registration, four UDFs, and Wine harness within the name
 Write the harness first, demonstrate its missing-XLL failure, then add implementation.
 Add only the authorized provenance row, quality rule, and final gate steps.
 Run focused checks and the project gate; record timings and limitations here.
+Read PLAN, provenance and C API; CodeGraph index is empty, so using direct reads. All XLL toolchains are installed.
