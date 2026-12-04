@@ -13,14 +13,43 @@
 %! mkdir(fileparts(old_list));
 %! unwind_protect
 %!     cleanup = onCleanup(@() rmdir(work, 's'));
+%!     entries = strsplit(original_path, pathsep());
+%!     entries = cellfun(@make_absolute_filename, entries, 'UniformOutput', false);
+%!     path(strjoin(entries, pathsep()));
 %!     addpath(fullfile(original_dir, 'matlab', 'pkg'));
 %!     mex_file = fullfile(original_dir, 'target', 'matlab', ...
 %!                         ['ricemath_steam_mex.', mexext()]);
 %!     archive = build_pkg(work, mex_file);
 %!     assert(isfile(archive));
+%!     unpacked = fullfile(work, 'unpacked');
+%!     mkdir(unpacked);
+%!     untar(archive, unpacked);
+%!     packages = dir(fullfile(unpacked, 'ricemath-steam-*'));
+%!     package = fullfile(unpacked, packages(1).name);
+%!     for file = {'DESCRIPTION', 'INDEX', 'COPYING', 'LICENSE-MIT', 'LICENSE-APACHE'}
+%!         assert(isfile(fullfile(package, file{1})));
+%!     end
+%!     index = fileread(fullfile(package, 'INDEX'));
+%!     for name = ricemath_steam_mex('functions')
+%!         assert(~isempty(strfind(index, [' ricemath.steam.', name{1}, sprintf('\n')])));
+%!         assert(isfile(fullfile(package, 'inst', '+ricemath', '+steam', [name{1}, '.m'])));
+%!     end
+%!     % Only archive, unpacked, config and dot entries remain; staging was removed.
+%!     assert(numel(dir(work)), 5);
+%!     rejected = false;
+%!     forbidden = fullfile(original_dir, 'matlab', 'pkg', 'must_not_be_created');
+%!     try
+%!         build_pkg(forbidden, mex_file);
+%!     catch ex
+%!         rejected = true;
+%!         assert(~isempty(strfind(ex.message, 'outside the checkout')));
+%!     end
+%!     assert(rejected && ~isfolder(forbidden));
 %!     pkg('prefix', fullfile(work, 'installed'), fullfile(work, 'arch'));
 %!     pkg('local_list', fullfile(work, 'octave_packages'));
-%!     rmpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests');
+%!     rmpath(fullfile(original_dir, 'matlab', 'src'), ...
+%!             fullfile(original_dir, 'matlab', 'generated'), ...
+%!             fullfile(original_dir, 'target', 'matlab'));
 %!     cd(work);
 %!     pkg('install', '-local', archive);
 %!     clear ricemath_steam_mex ricemath_steam_call;
