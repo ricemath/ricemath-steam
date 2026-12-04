@@ -6,3 +6,4 @@ Gate exposed the fixed one-exception lint baseline: two C includes would require
 Kept the required single include exception, reused invoke, and removed redundant build prose; checking total diff size and rerunning compiler/lints and gate.
 Compiler and cppcheck pass; gate passed Rust and C checks, then hit a read-only staticcheck cache. Rerun with a writable temporary cache; Windows GNU target is unavailable for Wine execution.
 Final source checks preserve every UDF and the four example lines; README differs only by its XLL bullet. Gate is rebuilding the Go cache in /tmp; corrected a clang-tidy declaration warning.
+- 2026-12-04T16:19:48Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-bb215e3e0b71407eabc07c69d9a081ca.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
