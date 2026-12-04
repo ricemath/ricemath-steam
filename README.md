@@ -111,6 +111,7 @@ A pure Go port of every function is in `go/` (package `steam`, standard library 
 The Perl binding `Math::RiceMath::Steam` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions use the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 
 ## Python
 
