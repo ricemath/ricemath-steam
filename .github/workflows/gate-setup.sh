@@ -27,7 +27,7 @@ if [ -n "${GITHUB_PATH:-}" ]; then
 fi
 
 cargo fetch --locked
-manifests=$(grep -oE -- '--manifest-path[[:space:]]+[^[:space:]]+' tools/gate.sh | awk '{print $2}' | sort -u)
+manifests=$(grep -oE -- '--manifest-path[[:space:]]+[^[:space:]]+' tools/gate.sh | awk '{print $2}' | sort -u || true)
 for manifest in $manifests; do
   cargo fetch --locked --manifest-path "$manifest"
 done
