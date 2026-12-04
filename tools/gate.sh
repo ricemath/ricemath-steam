@@ -296,9 +296,10 @@ if [ -n "$EXCEL_BAD" ]; then
   echo "eslint-disable needs a named rule and ' -- reason'"
   exit 1
 fi
-if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+if ! have eslint; then :
+elif [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
   echo "SKIPPED: typescript-eslint is not installed"
-elif have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
+else eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
 if have prettier; then prettier --config excel/package.json --check excel; fi
 
 step "Excel: manifest check"
