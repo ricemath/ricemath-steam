@@ -2,6 +2,34 @@
 #include <stdlib.h>
 #include <errno.h>
 
+/* Each successful fixture call is also checked against the C ABI. */
+#define REF_U1(name) code = rm_steam_##name(args[0], values, NULL); *count = 1;
+#define REF_U2(name) code = rm_steam_##name(args[0], args[1], values, NULL); *count = 1;
+#define REF_I2(name) int32_t region = 0; code = rm_steam_##name(args[0], args[1], &region, NULL); values[0] = (double)region; *count = 1;
+#define REF_S1(name) rm_steam_state state = {0}; code = rm_steam_##name(args[0], &state, NULL); REF_STATE
+#define REF_S2(name) rm_steam_state state = {0}; code = rm_steam_##name(args[0], args[1], &state, NULL); REF_STATE
+#define REF_STATE const double flat[] = {state.p, state.t, state.rho, state.v, state.u, state.h, state.s, state.cp, state.cv, state.w}; memcpy(values, flat, sizeof flat); *count = 10;
+#define REF_A(name, size) double array[size] = {0}; code = rm_steam_##name(args[0], args[1], &array, NULL); memcpy(values, array, sizeof array); *count = size;
+#define REF_A3(name) REF_A(name, 3)
+#define REF_A4(name) REF_A(name, 4)
+#define UDF(name, id, shape, help) static int reference_##name(const double *args, double *values, int *count) { int code = 0; REF_##shape(name) return code; }
+#include "udf_list.h"
+#undef UDF
+#define UDF(name, id, shape, help) {#name, reference_##name},
+static const struct { const char *name; int (*call)(const double *, double *, int *); } references[] = {
+#include "udf_list.h"
+};
+#undef UDF
+static int c_bits(const char *name, const double *args, const double *expected, int count) {
+    for (uint64_t i = 0; i < sizeof references / sizeof references[0]; ++i) {
+        if (strcmp(name, references[i].name) != 0) { continue; }
+        double values[10] = {0}; int length = 0;
+        if (references[i].call(args, values, &length) != 0 || length != count) { return 0; }
+        for (int j = 0; j < count; ++j) { if (bits(values[j]) != bits(expected[j])) { return 0; } }
+        return 1;
+    }
+    return 0;
+}
 /* Stable function numbers in the native fixture_results protocol, independent of UDF rows. */
 static const char *const functions[] = {
     "b23_pressure", "b23_temperature", "thermal_conductivity_background", "region1",
@@ -110,7 +138,7 @@ static void replay(HMODULE module, const char *filename) {
         if (count < 0 || !same_result(got, values, count, code)) {
             if (differences < 10) { (void)fprintf(stderr, "Replay difference: %s %s status %d\n", label, name, code); }
             ++differences;
-        } else if (code == 0) { ++valid[number]; }
+        } else if (code == 0) { check(c_bits(name, args, values, count), name); ++valid[number]; }
     }
     check(ferror(input) == 0, "read results");
     check(fclose(input) == 0, "close results");
