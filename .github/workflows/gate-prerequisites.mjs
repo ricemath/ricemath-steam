@@ -180,3 +180,98 @@ test('SKIPPED lines name only a repository file that is not there yet', () => {
   const listed = gate.split('\n').filter((line) => line.includes('rustup target list'));
   assert.equal(listed.length, 1);
 });
+
+function releaseCheckSource() {
+  const marker = "python3 -I - <<'PY'\n";
+  const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0, 'release files step is missing');
+  const from = gate.indexOf(marker, start);
+  assert.ok(from >= 0, 'release files step must run python3 -I');
+  const bodyStart = from + marker.length;
+  const end = gate.indexOf('\nPY\n', bodyStart);
+  assert.ok(end >= 0, 'release files python block is not closed');
+  return gate.slice(bodyStart, end + 1);
+}
+
+function withReleaseCopies(mutate) {
+  const dir = mkdtempSync(join(tmpdir(), 'steam-release-'));
+  writeFileSync(join(dir, 'CITATION.cff'), readFileSync(new URL('../../CITATION.cff', import.meta.url)));
+  writeFileSync(join(dir, '.zenodo.json'), readFileSync(new URL('../../.zenodo.json', import.meta.url)));
+  if (mutate) mutate(dir);
+  const script = join(dir, 'check_release.py');
+  writeFileSync(script, releaseCheckSource());
+  const result = spawnSync('python3', ['-I', script], { cwd: dir, encoding: 'utf8', timeout: 5000 });
+  rmSync(dir, { recursive: true, force: true });
+  return result;
+}
+
+test('real release files pass the release step', () => {
+  const result = withReleaseCopies();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('a filled doi in .zenodo.json fails the release step', () => {
+  const result = withReleaseCopies((dir) => {
+    const zenodo = JSON.parse(readFileSync(join(dir, '.zenodo.json'), 'utf8'));
+    zenodo.doi = '10.5281/zenodo.1';
+    writeFileSync(join(dir, '.zenodo.json'), `${JSON.stringify(zenodo, null, 2)}\n`);
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(`${result.stdout}${result.stderr}`, /\.zenodo\.json doi is not empty/);
+});
+
+test('a filled doi in CITATION.cff fails the release step', () => {
+  const result = withReleaseCopies((dir) => {
+    const path = join(dir, 'CITATION.cff');
+    writeFileSync(path, `${readFileSync(path, 'utf8').replace(/\s*$/, '')}\ndoi: "10.5281/zenodo.1"\n`);
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(`${result.stdout}${result.stderr}`, /CITATION\.cff doi is not empty/);
+});
+
+test('an empty doi string in CITATION.cff still passes the release step', () => {
+  const result = withReleaseCopies((dir) => {
+    const path = join(dir, 'CITATION.cff');
+    writeFileSync(path, `${readFileSync(path, 'utf8').replace(/\s*$/, '')}\ndoi: ""\n`);
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('ci workflow runs the gate on push and pull request with pinned actions', () => {
+  const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(ci, /^name: gate$/m);
+  assert.match(ci, /^on: \[push, pull_request\]$/m);
+  assert.match(ci, /^permissions:\n  contents: read$/m);
+  assert.match(ci, /^    runs-on: ubuntu-24\.04$/m);
+  assert.match(ci, /toolchain: 1\.100\.1/);
+  assert.match(ci, /components: clippy, rustfmt/);
+  assert.match(ci, /node-version: 22/);
+  assert.match(ci, /go-version: '1\.26\.11'/);
+  assert.match(ci, /cache: false/);
+  assert.ok(ci.includes('bash .github/workflows/gate-setup.sh'));
+  assert.ok(ci.includes('node --test .github/workflows/gate-prerequisites.mjs'));
+  assert.ok(ci.includes('nice -n 10 tools/gate.sh'));
+  const uses = ci.split('\n').filter((line) => line.includes('uses:'));
+  assert.equal(uses.length, 4);
+  for (const line of uses) {
+    assert.match(line, /^      - uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
+  }
+});
+
+test('gate setup installs the prerequisite tools and fetches locked crates', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  const syntax = spawnSync('bash', ['-n', new URL('./gate-setup.sh', import.meta.url).pathname], { encoding: 'utf8' });
+  assert.equal(syntax.status, 0, syntax.stderr);
+  assert.ok(setup.includes('sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64'));
+  assert.ok(setup.includes('rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu'));
+  assert.ok(setup.includes('sudo npm install --global typescript@5.9.3'));
+  assert.ok(setup.includes('ruff==0.17.6'));
+  assert.ok(setup.includes('pytest==9.2.0'));
+  assert.ok(setup.includes('miss_hit==0.9.44'));
+  assert.ok(setup.includes('mvdan.cc/gofumpt@v0.8.0'));
+  assert.ok(setup.includes('golang.org/x/tools/cmd/goimports@v0.31.0'));
+  assert.ok(setup.includes('honnef.co/go/tools/cmd/staticcheck@v0.8.2'));
+  assert.ok(setup.includes('github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0'));
+  assert.ok(setup.includes('cargo fetch --locked'));
+  assert.ok(setup.includes('--manifest-path'));
+});
