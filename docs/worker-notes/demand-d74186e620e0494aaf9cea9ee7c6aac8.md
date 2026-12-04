@@ -10,3 +10,4 @@ README comparison against the merged dependency confirms exactly one added Excel
 Prettier and whitespace checks passed after formatting. Waiting for the gate’s remaining builds; no additional source changes are needed.
 No_std tests, Rust documentation, microcontroller core build and C smoke checks passed. Gate is proceeding through the binding builds.
 Gate stopped at Go staticcheck because its host cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/task-cache.
+Gate rerun is passing cached core and C checks with the writable task cache; awaiting binding checks and the Excel suite.
