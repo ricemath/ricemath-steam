@@ -30,7 +30,7 @@
 %!        'each fixture error kind must be checked in both precisions');
 %! kinds = {'invalid_input', 'out_of_range', 'no_value'};
 %! prefixes = {'invalid input ', 'out of range ', 'no value: '};
-%! for k = present
+%! for k = present(:)'
 %!     c = cases{k};
 %!     kind = ceil(k / 2);
 %!     [r, err] = c{1}(c{2}{:});
