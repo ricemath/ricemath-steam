@@ -20,11 +20,32 @@ static void fail(const char *kind, const char *text)
     mexErrMsgIdAndTxt(id, "%s", text);
 }
 
-static void raise_status(int32_t code, const rm_steam_error_detail *d)
+static mxArray *error_detail(int32_t code, const rm_steam_error_detail *d)
 {
-    char text[200];
-    (void)snprintf(text, sizeof text, "%.31s: %.127s", d->field, d->reason);
-    fail(rm_steam_error_kind_name(code), text);
+    const char *names[] = {"status", "kind_name", "code", "set", "field", "reason"};
+    mxArray *s = mxCreateStructMatrix(1, 1, 6, names);
+    mxSetField(s, 0, "status", mxCreateDoubleScalar((double)code));
+    mxSetField(s, 0, "kind_name", mxCreateString(rm_steam_error_kind_name(code)));
+    mxSetField(s, 0, "code", mxCreateDoubleScalar((double)d->code));
+    mxSetField(s, 0, "set", mxCreateDoubleScalar((double)d->set));
+    mxSetField(s, 0, "field", mxCreateString(d->field));
+    mxSetField(s, 0, "reason", mxCreateString(d->reason));
+    const char *optional[] = {"expected", "found", "index", "expected_value", "found_value"};
+    for (unsigned int i = 0; i < 5; i++) {
+        if ((d->set & (1u << i)) != 0) {
+            (void)mxAddField(s, optional[i]);
+            if (i < 3) {
+                const uint64_t values[] = {d->expected, d->found, d->index};
+                mxArray *v = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                *(uint64_t *)mxGetData(v) = values[i];
+                mxSetField(s, 0, optional[i], v);
+            } else {
+                mxSetField(s, 0, optional[i], mxCreateDoubleScalar(
+                    i == 3 ? d->expected_value : d->found_value));
+            }
+        }
+    }
+    return s;
 }
 
 static double element(const mxArray *m, mwSize i)
@@ -81,7 +102,7 @@ static const mxArray *check_args(const rmx_entry *e, const mxArray *const *args,
     return src;
 }
 
-static void evaluate_elements(const rmx_entry *e, const mxArray *const *args,
+static mxArray *evaluate_elements(const rmx_entry *e, const mxArray *const *args,
     int single, mxArray **outs, mwSize n)
 {
     for (mwSize i = 0; i < n; i++) {
@@ -94,16 +115,16 @@ static void evaluate_elements(const rmx_entry *e, const mxArray *const *args,
         }
         const int32_t code = e->fn(single, a, res, &d);
         if (code != 0) {
-            raise_status(code, &d);
-            return;
+            return error_detail(code, &d);
         }
         for (mwSize k = 0; k < (mwSize)e->nout; k++) {
             store(outs[e->is_struct ? k : 0], single, e->is_struct ? i : k * n + i, res[k]);
         }
     }
+    return NULL;
 }
 
-static mxArray *evaluate(const rmx_entry *e, const mxArray *const *args)
+static mxArray *evaluate(const rmx_entry *e, const mxArray *const *args, mxArray **err)
 {
     int single = 0;
     const mxArray *src = check_args(e, args, &single);
@@ -128,7 +149,14 @@ static mxArray *evaluate(const rmx_entry *e, const mxArray *const *args)
     for (mwSize k = 0; k < narr; k++) {
         outs[k] = mxCreateNumericArray(e->is_struct ? ndim : nd, dims, cls, mxREAL);
     }
-    evaluate_elements(e, args, single, outs, n);
+    *err = evaluate_elements(e, args, single, outs, n);
+    if (*err != NULL) {
+        for (mwSize k = 0; k < narr; k++) {
+            mxDestroyArray(outs[k]);
+        }
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    *err = mxCreateDoubleMatrix(0, 0, mxREAL);
     if (!e->is_struct) {
         return outs[0];
     }
@@ -155,7 +183,7 @@ static mxArray *list_functions(void)
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
-    (void)nlhs;
+
     if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
         fail(RMX_ID, "the first argument must be a function name");
         return;
@@ -176,7 +204,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             fail(RMX_ID, "wrong number of input arguments");
             return;
         }
-        plhs[0] = evaluate(&rmx_table[i], &prhs[1]);
+        mxArray *err = NULL;
+        plhs[0] = evaluate(&rmx_table[i], &prhs[1], &err);
+        if (nlhs > 1) {
+            plhs[1] = err;
+        } else {
+            mxDestroyArray(err);
+        }
         return;
     }
     fail(RMX_ID, "unknown function name");

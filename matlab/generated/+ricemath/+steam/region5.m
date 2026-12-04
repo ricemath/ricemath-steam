@@ -1,4 +1,4 @@
-function r = region5(p, t)
+function varargout = region5(p, t)
 %REGION5 IF97 steam function region5 (C export rm_steam_region5).
 %   r = ricemath.steam.region5(p, t)
 %
@@ -11,5 +11,5 @@ function r = region5(p, t)
 %   Errors: ricemath:steam:<kind> with kind one of invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_steam_call('region5', p, t);
+    [varargout{1:nargout}] = ricemath_steam_call('region5', p, t);
 end
