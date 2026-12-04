@@ -12,3 +12,4 @@ All four signatures match base 39440691c180. Removed the last clang-tidy redunda
 Rust workspace and documentation tests passed. Corrected portable harness summary format; XLL static analysis otherwise clean. Full gate continues.
 Full gate passed Rust std/no_std, rustdoc, C smoke, generated-header and example checks; Go checks underway. No C signatures changed from the task base.
 Gate hit a read-only external Go analyzer cache; retry uses target/cache. Wine ignores runtime overrides; testing a private mount namespace with its runtime directory bound inside target/xll, without changing host directories.
+Wine loader identified missing libgcc_s_seh-1.dll from C TLS support. Linking libgcc statically fixes deployment without adding a DLL; private test namespace also needs writable device bindings.
