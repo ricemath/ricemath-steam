@@ -10,3 +10,4 @@ Confirmed README differs from the pre-task base by exactly the requested bullet;
 The gate stopped at Go staticcheck because its default cache is read-only. I am rerunning the unchanged gate with XDG_CACHE_HOME directed into target so lint tools can write their caches.
 All requested source and document files are written; package and document tests pass locally. The gate retry uses only a writable cache environment override; no gate or protected source file has changed.
 The cache-adjusted gate has reached Go lint again after passing the repeated Rust, C and no_std checks. No further implementation changes are needed; waiting for the remaining gate checks.
+The cache override resolved staticcheck; Go lint reports zero issues and race tests pass. The full gate is continuing toward MATLAB and the other binding checks.
