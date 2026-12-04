@@ -81,12 +81,16 @@ await test("Given errors, when call maps them, then kinds and identity survive",
 });
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-const excelSteps = gate.slice(gate.indexOf("EXCEL_T0=$SECONDS"));
+const excelSteps = gate.slice(gate.indexOf("EXCEL_T0=$SECONDS"), gate.indexOf("XLL_T0=$SECONDS"));
 assert.ok(excelSteps.startsWith("EXCEL_T0=$SECONDS"));
 const scratchRoot = new URL("../../target/excel/", import.meta.url);
 await mkdir(scratchRoot, { recursive: true });
 const scratch = await mkdtemp(fileURLToPath(new URL("gate-test-", scratchRoot)));
 await mkdir(join(scratch, "excel"));
+const jsTools = join(scratch, "js-tools");
+for (const module of ["@types/node", "typescript-eslint"]) {
+  await mkdir(join(jsTools, "node_modules", module), { recursive: true });
+}
 const runGate = (): ReturnType<typeof spawnSync> =>
   spawnSync(
     "bash",
@@ -95,23 +99,38 @@ const runGate = (): ReturnType<typeof spawnSync> =>
       `
 set -euo pipefail
 step() { printf '\n== %s\n' "$*"; }
-have() { echo "SKIPPED: $1 is not installed"; return 1; }
+fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+tsc() { :; }
+eslint() { :; }
+prettier() { :; }
+node() { :; }
+JS_TOOLS="$RICEMATH_JS_TOOLS"
 ${excelSteps}`,
     ],
     {
       cwd: scratch,
       encoding: "utf8",
-      env: { ...process.env, RICEMATH_JS_TOOLS: join(scratch, "missing-tools") },
+      env: { ...process.env, RICEMATH_JS_TOOLS: jsTools },
       timeout: 10_000,
     },
   );
-await test("Given missing tools, when Excel gate runs, then it skips and ends green", (): void => {
+await test("Given Excel prerequisites, when Excel gate runs, then every check completes", (): void => {
   const result = runGate();
   assert.equal(result.status, 0, String(result.stderr));
-  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
-    assert.ok(String(result.stdout).includes(`SKIPPED: ${tool} is not installed`));
+  const output = String(result.stdout);
+  for (const check of [
+    "tsc --strict",
+    "eslint",
+    "manifest check",
+    "custom functions",
+    "add-in build",
+    "Excel steps:",
+  ]) {
+    assert.ok(output.includes(check), output);
   }
-  assert.ok(String(result.stdout).trimEnd().endsWith("GATE GREEN"));
+  assert.equal(output.includes("XLL:"), false);
+  assert.equal(output.includes("GATE GREEN"), false);
 });
 await test("Given malformed lint exceptions, when gated, then file and line are named", async (): Promise<void> => {
   const file = join(scratch, "excel", "bad.ts");
