@@ -1,9 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_steam.h"
 #include <string.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <windows.h>
 
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback callback;
@@ -50,9 +47,8 @@ static const struct { const char *symbol, *type, *name, *help; } rows[] = {
 #undef UDF
 /* Strings are bounded Pascal UTF-16, populated from our ASCII metadata. */
 static int text(XLOPER12 *value, XCHAR buffer[256], const char *source) {
-    size_t length = 0;
-    while (length < 255 && source[length] != '\0') { ++length; }
-    if (length == 255 && source[length] != '\0') { return 0; }
+    const size_t length = strlen(source);
+    if (length > 255) { return 0; }
     buffer[0] = (XCHAR)length;
     for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)source[i]; }
     value->xltype = xltypeStr; value->val.str = buffer; return 1;

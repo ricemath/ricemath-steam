@@ -2,9 +2,6 @@
 #include "ricemath_steam.h"
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <windows.h>
 
 #define UDF(name, id, shape, help) {"xll_" #name, "STEAM." #id, TYPE_##shape, help},
 static const struct { const char *symbol, *name, *type, *help; } rows[] = {
@@ -55,7 +52,7 @@ static void scalar(HMODULE module, const char *name, double first, double second
     XLOPER12 *(*two)(double, double) = NULL;
     check(address != NULL, name);
     if (address == NULL) { return; }
-    XLOPER12 *result = NULL;
+    const XLOPER12 *result = NULL;
     if (unary != 0) { memcpy((void *)&one, (const void *)&address, sizeof one); result = one(first); }
     else { memcpy((void *)&two, (const void *)&address, sizeof two); result = two(first, second); }
     check(result->xltype == xltypeNum && bits(result->val.num) == bits(expected), name);
@@ -72,7 +69,7 @@ static void check_state(HMODULE module) {
         check(rm_steam_region1(3, 300, &reference, NULL) == 0, "C state");
         const double values[] = {reference.p, reference.t, reference.rho, reference.v, reference.u,
                                 reference.h, reference.s, reference.cp, reference.cv, reference.w};
-        XLOPER12 *result = state(3, 300);
+        const XLOPER12 *result = state(3, 300);
         check(result->xltype == xltypeMulti && result->val.array.rows == 1 &&
               result->val.array.columns == 10, "state shape");
         if (result->xltype == xltypeMulti && result->val.array.lparray != NULL &&
