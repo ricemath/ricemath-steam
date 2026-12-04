@@ -285,7 +285,9 @@ static void replay(HMODULE module, const char *filename) {
     char line[2048];
     while (fgets(line, sizeof line, input) != NULL) {
         if (strncmp(line, "END ", 4) == 0) {
-            line[strcspn(line, "\r\n")] = '\0'; end = decimal(line + 4); break;
+            char *newline = strpbrk(line, "\r\n");
+            if (newline != NULL) { *newline = '\0'; }
+            end = decimal(line + 4); break;
         }
         ++total; replay_line(module, line, &counts);
     }
