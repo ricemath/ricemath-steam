@@ -17,7 +17,7 @@ static XLOPER12 *finish(int32_t code) {
     if (code != RM_STEAM_OK) {
         const int32_t kind = rm_steam_error_kind(code);
         result.xltype = xltypeErr;
-        result.val.err = kind >= RM_STEAM_INVALID_INPUT && kind <= RM_STEAM_NO_VALUE ? xlerrNum : xlerrValue;
+        result.val.err = (kind == RM_STEAM_INVALID_INPUT || kind == RM_STEAM_NO_VALUE) ? xlerrNum : xlerrValue;
     }
     return &result;
 }

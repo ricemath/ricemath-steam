@@ -65,6 +65,8 @@ static void scalar(HMODULE module, const char *name, double first, double second
     check(result->xltype == xltypeNum && bits(result->val.num) == bits(expected), name);
     result = unary != 0 ? one(-1.0) : two(-1.0, second);
     check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid scalar");
+    result = unary != 0 ? one(1.0) : two(first, 1.0);
+    check(result->xltype == xltypeErr && result->val.err == xlerrValue, "out-of-range scalar");
 }
 static void check_state(HMODULE module) {
     FARPROC address = GetProcAddress(module, "xll_region1");
