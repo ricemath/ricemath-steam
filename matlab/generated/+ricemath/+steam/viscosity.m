@@ -1,4 +1,4 @@
-function r = viscosity(rho, t)
+function varargout = viscosity(rho, t)
 %VISCOSITY IF97 steam function viscosity (C export rm_steam_viscosity).
 %   r = ricemath.steam.viscosity(rho, t)
 %
@@ -11,5 +11,5 @@ function r = viscosity(rho, t)
 %   Errors: ricemath:steam:<kind> with kind one of invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_steam_call('viscosity', rho, t);
+    [varargout{1:nargout}] = ricemath_steam_call('viscosity', rho, t);
 end

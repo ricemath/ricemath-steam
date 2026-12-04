@@ -1,4 +1,4 @@
-function r = wet_properties_px(p, x)
+function varargout = wet_properties_px(p, x)
 %WET_PROPERTIES_PX IF97 steam function wet_properties_px (C export rm_steam_wet_properties_px).
 %   r = ricemath.steam.wet_properties_px(p, x)
 %
@@ -11,5 +11,5 @@ function r = wet_properties_px(p, x)
 %   Errors: ricemath:steam:<kind> with kind one of invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_steam_call('wet_properties_px', p, x);
+    [varargout{1:nargout}] = ricemath_steam_call('wet_properties_px', p, x);
 end

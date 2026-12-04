@@ -1,4 +1,4 @@
-function r = saturated_vapor(t)
+function varargout = saturated_vapor(t)
 %SATURATED_VAPOR IF97 steam function saturated_vapor (C export rm_steam_saturated_vapor).
 %   r = ricemath.steam.saturated_vapor(t)
 %
@@ -10,5 +10,5 @@ function r = saturated_vapor(t)
 %   Errors: ricemath:steam:<kind> with kind one of invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_steam_call('saturated_vapor', t);
+    [varargout{1:nargout}] = ricemath_steam_call('saturated_vapor', t);
 end
