@@ -44,7 +44,7 @@ export const associations = {
 
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("steam.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Unable to load steam.wasm: ${response.status}`);
+  if (!response.ok) throw new Error(`Unable to load steam.wasm: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = CustomFunctions.ErrorCode;
   setErrorFactory((code, message): object => {
