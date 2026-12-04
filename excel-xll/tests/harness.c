@@ -108,6 +108,7 @@ static void lifecycle(HMODULE module) {
         check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "manager error");
     }
 }
+#include "replay.c"
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
@@ -124,6 +125,8 @@ int main(int argc, char **argv) {
     check(open_addin() == 1, "open");
     for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1, "registered once"); }
     check(frees == 1, "name freed");
+    coverage();
+    replay(module, argc >= 3 ? argv[2] : NULL);
     double expected = 0;
     check(rm_steam_b23_pressure(700, &expected, NULL) == 0, "C pressure");
     scalar(module, "xll_b23_pressure", 700, 0, expected, 1);

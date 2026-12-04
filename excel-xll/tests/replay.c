@@ -1,0 +1,124 @@
+/* Included by harness.c so the existing gate compiles and checks this replay. */
+#include <stdlib.h>
+#include <errno.h>
+
+/* Stable function numbers in the native fixture_results protocol, independent of UDF rows. */
+static const char *const functions[] = {
+    "b23_pressure", "b23_temperature", "thermal_conductivity_background", "region1",
+    "region2", "saturation_pressure", "saturation_pressure_slope", "saturation_temperature_slope",
+    "vaporization_enthalpy", "saturation_temperature", "region3", "region3_pt",
+    "saturated_liquid_region3", "saturated_vapor_region3", "region5", "region5_thermal_coefficients",
+    "region5_ph", "region5_ps", "region_of", "state_pt", "saturated_liquid", "saturated_vapor",
+    "state_ph", "state_ps", "thermal_coefficients_pt", "quality_ph", "quality_ps",
+    "wet_properties_px", "surface_tension", "viscosity"
+};
+static void coverage(void) {
+    FILE *header = fopen("capi/include/ricemath_steam.h", "r");
+    check(header != NULL, "C export header required");
+    if (header == NULL) { return; }
+    char line[1024], name[128];
+    while (fgets(line, sizeof line, header) != NULL) {
+        if (sscanf(line, "int32_t rm_steam_%127[^ (]", name) != 1 ||
+            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        int found = 0;
+        for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+            if (strcmp(rows[i].symbol + 4, name) == 0) { found = 1; }
+        }
+        if (!found) { (void)fprintf(stderr, "Missing UDF: rm_steam_%s\n", name); }
+        check(found, name);
+    }
+    check(ferror(header) == 0, "read C export header");
+    check(fclose(header) == 0, "close C export header");
+}
+static int hex_values(char *text, double *values, unsigned capacity) {
+    if (strcmp(text, "-") == 0) { return 0; }
+    unsigned count = 0;
+    char *cursor = text;
+    while (*cursor != 0) {
+        if (count == capacity || strspn(cursor, "0123456789abcdefABCDEF") != 16) { return -1; }
+        char *end = NULL;
+        errno = 0;
+        const uint64_t raw = strtoull(cursor, &end, 16);
+        if (errno != 0 || end == cursor) { return -1; }
+        memcpy(&values[count], &raw, sizeof raw); ++count;
+        if (*end == 0) { break; }
+        if (*end != , || end[1] == 0) { return -1; }
+        cursor = end + 1;
+    }
+    return (int)count;
+}
+static const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, int count) {
+    char symbol[128];
+    if (snprintf(symbol, sizeof symbol, "xll_%s", name) < 0) { return NULL; }
+    FARPROC address = GetProcAddress(module, symbol);
+    if (address == NULL) { return NULL; }
+    XLOPER12 *(*one)(double) = NULL;
+    XLOPER12 *(*two)(double, double) = NULL;
+    if (count == 1) { memcpy((void *)&one, (const void *)&address, sizeof one); return one(args[0]); }
+    if (count == 2) { memcpy((void *)&two, (const void *)&address, sizeof two); return two(args[0], args[1]); }
+    return NULL;
+}
+static int same_result(const XLOPER12 *got, const double *expected, int count, int code) {
+    if (got == NULL) { return 0; }
+    if (code != 0) {
+        const int kind = rm_steam_error_kind(code);
+        const int error = kind == RM_STEAM_INVALID_INPUT || kind == RM_STEAM_NO_VALUE ? xlerrNum : xlerrValue;
+        return count == 0 && got->xltype == xltypeErr && got->val.err == error;
+    }
+    if (count == 1) { return got->xltype == xltypeNum && bits(got->val.num) == bits(expected[0]); }
+    if (count < 1 || got->xltype != xltypeMulti || got->val.array.rows != 1 ||
+        got->val.array.columns != count || got->val.array.lparray == NULL) { return 0; }
+    for (int i = 0; i < count; ++i) {
+        const XLOPER12 *cell = &got->val.array.lparray[i];
+        if (cell->xltype != xltypeNum || bits(cell->val.num) != bits(expected[i])) { return 0; }
+    }
+    return 1;
+}
+static int registered(const char *name) {
+    for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        if (strcmp(rows[i].symbol + 4, name) == 0) { return 1; }
+    }
+    return 0;
+}
+static void replay(HMODULE module, const char *filename) {
+    FILE *input = filename == NULL ? NULL : fopen(filename, "r");
+    check(input != NULL, "results file required");
+    if (input == NULL) { return; }
+    unsigned total = 0, replayed = 0, skipped = 0, differences = 0, end = 0;
+    unsigned valid[sizeof functions / sizeof functions[0]] = {0};
+    char line[2048];
+    while (fgets(line, sizeof line, input) != NULL) {
+        if (sscanf(line, "END %u", &end) == 1) { break; }
+        char tag[8], label[128], arg_text[512], value_text[512], field[128], extra;
+        unsigned number = 0;
+        int code = 0;
+        const int fields = sscanf(line, "R\t%7s\t%u\t%127s\t%511s\t%511s\t%d\t%127s %c",
+                                  tag, &number, label, arg_text, value_text, &code, field, &extra);
+        ++total;
+        if (fields != 7 || number >= sizeof functions / sizeof functions[0] ||
+            (strcmp(tag, "f64") != 0 && strcmp(tag, "f32") != 0)) {
+            check(0, "malformed results row"); continue;
+        }
+        if (strcmp(tag, "f32") == 0) { continue; }
+        const char *name = functions[number];
+        if (!registered(name)) { ++skipped; continue; }
+        double args[2] = {0}, values[10] = {0};
+        const int argc = hex_values(arg_text, args, 2);
+        const int count = hex_values(value_text, values, 10);
+        const XLOPER12 *got = invoke(module, name, args, argc);
+        ++replayed;
+        if (count < 0 || !same_result(got, values, count, code)) {
+            if (differences < 10) { (void)fprintf(stderr, "Replay difference: %s %s status %d\n", label, name, code); }
+            ++differences;
+        } else if (code == 0) { ++valid[number]; }
+    }
+    check(ferror(input) == 0, "read results");
+    check(fclose(input) == 0, "close results");
+    check(total != 0 && end == total, "END count");
+    check(differences == 0, "replay bits and mapped errors");
+    for (uint64_t i = 0; i < sizeof functions / sizeof functions[0]; ++i) {
+        if (registered(functions[i])) { check(valid[i] != 0, functions[i]); }
+    }
+    (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total lines)\n",
+                 replayed, skipped, differences, total);
+}
