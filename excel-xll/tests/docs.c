@@ -68,7 +68,8 @@ static void docs_guide(char expected[4][256]) {
                               "public reference", "Microsoft SDK", "size checks"};
     unsigned found[sizeof required / sizeof required[0]] = {0};
     while (fgets(line, sizeof line, document) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0';
+        char *newline = strpbrk(line, "\r\n");
+        if (newline != NULL) { *newline = '\0'; }
         check(strstr(line, "TODO") == NULL, "guide has no TODO");
         for (uint64_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
             if (strstr(line, required[i]) != NULL) { found[i] = 1; }
