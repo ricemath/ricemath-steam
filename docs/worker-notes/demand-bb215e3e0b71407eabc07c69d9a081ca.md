@@ -4,3 +4,4 @@ Run the focused document harness and project gate; leave the result on disk for 
 Found copied replay code in harness.c; restored the existing replay.c include and reused invoke for document examples to remove duplication.
 Gate exposed the fixed one-exception lint baseline: two C includes would require a forbidden baseline edit. Retained the established single include and shortened prose paragraphs plus reused invoke instead.
 Kept the required single include exception, reused invoke, and removed redundant build prose; checking total diff size and rerunning compiler/lints and gate.
+Compiler and cppcheck pass; gate passed Rust and C checks, then hit a read-only staticcheck cache. Rerun with a writable temporary cache; Windows GNU target is unavailable for Wine execution.
