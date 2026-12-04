@@ -9,3 +9,4 @@ Strict lint now passes; reformatted the count message. Full gate is running. Dif
 Excel lint and formatting pass. Full gate passed Rust, no_std, docs and C checks; continuing through the existing Go and binding checks.
 Full gate stopped at staticcheck because its default cache is read-only. Rerunning unchanged gate with writable XDG and golangci cache directories under target/.
 Writable caches resolved staticcheck; Go lint reports zero issues. Waiting for race tests and the remaining gate steps; no source changes needed.
+Go race tests and cross builds passed; wasm replay matched 14,673 rows and Python passed 153 tests. Gate is continuing through Perl and MATLAB before Excel.
