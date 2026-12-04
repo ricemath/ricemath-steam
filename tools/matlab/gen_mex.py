@@ -37,7 +37,7 @@ def parse(text):
         if not m or m.group(1).endswith("_f32") or m.group(1) in SKIP:
             continue
         args = [a.strip() for a in m.group(2).split(",")]
-        inputs = [a.split()[-1] for a in args if a.startswith("double ")]
+        inputs = [a.split()[-1] for a in args if a.startswith("double ") and "*" not in a]
         out = next(a for a in args if " *out" in a or "(*out)" in a)
         if "rm_steam_state" in out:
             found.append((m.group(1), inputs, "state", len(names)))
@@ -51,7 +51,7 @@ def parse(text):
 def caller(name, inputs, kind, count, names):
     """The C function that calls both exports and widens the result into doubles."""
     lines = [f"static int32_t rmx_{name}(int single, const double *a, double *res,"]
-    lines += ["    rm_steam_error_detail *d)", "{", "    int32_t c;"]
+    lines += ["    rm_steam_error_detail *d)", "{"]
     for single in (True, False):
         suffix, ctype = ("_f32", "float") if single else ("", "double")
         cast = (lambda i: f"(float)a[{i}]") if single else (lambda i: f"a[{i}]")
@@ -62,21 +62,20 @@ def caller(name, inputs, kind, count, names):
             "int": "int32_t o = 0;",
             "scalar": f"{ctype} o = 0;",
         }[kind]
-        conv = f"({'double'})" if single or kind == "int" else ""
+        conv = "(double)" if single or kind == "int" else ""
         if kind == "state":
             body = [f"res[{i}] = {conv}o.{f};" for i, f in enumerate(names)]
         elif kind == "array":
             body = [f"res[{i}] = {conv}o[{i}];" for i in range(count)]
         else:
             body = [f"res[0] = {conv}o;"]
-        lines += ["    if (single) {" if single else "    else {", f"        {decl}"]
-        lines.append(f"        c = rm_steam_{name}{suffix}({args}, &o, d);")
+        lines.append("    if (single) {" if single else "    {")
+        lines += [f"        {decl}", f"        int32_t c = rm_steam_{name}{suffix}({args}, &o, d);"]
         lines.append("        if (c == 0) {")
         lines += [f"            {b}" for b in body]
-        lines += ["        }", "    }"] if single else ["        }", "    }"]
-    lines += ["    return c;", "}"]
-    # The two branches above share one if/else chain; fix the brace layout of the first.
-    return "\n".join(lines).replace("    }\n    else {", "    } else {")
+        lines += ["        }", "        return c;", "    }"]
+    lines += ["}"]
+    return "\n".join(lines)
 
 
 def table(funcs, names):
