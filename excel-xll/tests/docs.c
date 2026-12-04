@@ -60,7 +60,8 @@ static void docs_guide(char expected[4][256]) {
     if (document == NULL) { return; }
     unsigned documented[sizeof rows / sizeof rows[0]] = {0};
     char line[2048];
-    unsigned stage = 0, example_line = 0;
+    unsigned stage = 0;
+    unsigned example_line = 0;
     int different = 0;
     const char *required[] = {"not signed", "Unblock", "SmartScreen", "Owner steps",
                               "public reference", "Microsoft SDK", "size checks"};
