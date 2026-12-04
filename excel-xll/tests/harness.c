@@ -108,7 +108,7 @@ static void lifecycle(HMODULE module) {
         check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "manager error");
     }
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The replay shares harness checks in the gate's single translation unit.
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
