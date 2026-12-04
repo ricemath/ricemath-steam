@@ -45,7 +45,14 @@ static unsigned docs_line(const char *line, char expected[4][256], unsigned *ind
         check(strcmp(line, "```text") == 0, "example text fence"); return 2;
     }
     if (stage != 2) { return stage; }
-    if (strcmp(line, "```") == 0) { return 3; }
+    if (strcmp(line, "```") == 0) {
+        if (*index < 4 && *different == 0) {
+            (void)fprintf(stderr, "Example line %u differs: document: <end>\nXLL: %s\n",
+                          *index + 1, expected[*index]);
+            check(0, "document example line missing"); *different = 1;
+        }
+        return 3;
+    }
     const char *wanted = *index < 4 ? expected[*index] : "<end>";
     if (strcmp(line, wanted) != 0 && *different == 0) {
         (void)fprintf(stderr, "Example line %u differs: document: %s\nXLL: %s\n",
