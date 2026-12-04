@@ -19,3 +19,4 @@ All three direct docs tests passed (about one second total). No remaining docume
 Go cross-builds and wasm replay (14,673 rows) passed, as did the gate’s Python checks. Gate is validating Perl and then MATLAB/Excel.
 Perl passed all tests; MATLAB lint passed. Octave documentation and error tests passed and remaining Octave tests are running before Excel.
 - 2026-12-04T12:51:01Z launcher: no commit for 60 s; 744 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-d74186e620e0494aaf9cea9ee7c6aac8.md, excel/tests/docs.test.ts, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
+MATLAB replay passed 14,673 rows with zero differences; gate has reached Excel metadata, type, lint, Node test and build checks.
