@@ -1,9 +1,9 @@
 #ifndef RICEMATH_STEAM_XLL_ABI_H
 #define RICEMATH_STEAM_XLL_ABI_H
 /* Own interoperability declarations; supports 64-bit Windows only. */
-#include <stddef.h> // IWYU pragma: export
-#include <stdint.h> // IWYU pragma: export
-#include <windows.h> // IWYU pragma: export
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #if !defined(_WIN64)
 #error "The XLL requires 64-bit Windows"
 #endif

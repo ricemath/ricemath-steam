@@ -1,6 +1,11 @@
 #include "xll_abi.h"
 #include "ricemath_steam.h"
 #include <string.h>
+#include <stddef.h> // IWYU pragma: keep
+#include <stdint.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
 
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback callback;

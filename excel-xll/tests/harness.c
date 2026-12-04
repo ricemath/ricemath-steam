@@ -2,6 +2,14 @@
 #include "ricemath_steam.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h> // IWYU pragma: keep
+#include <stdint.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <winnt.h>
+#include <stringapiset.h>
+#include <winnls.h>
 
 #define UDF(name, id, shape, help) {"xll_" #name, "STEAM." #id, TYPE_##shape, help},
 static const struct { const char *symbol, *name, *type, *help; } rows[] = {
