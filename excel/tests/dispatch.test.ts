@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
 import { test } from "node:test";
 import { load, STATUS, SteamError } from "../../wasm/js/steam.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -75,4 +77,55 @@ await test("Given errors, when call maps them, then kinds and identity survive",
     (error: unknown): boolean => error === custom && custom.code === "#NUM!",
   );
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelSteps = gate.slice(gate.indexOf("EXCEL_T0=$SECONDS"));
+assert.ok(excelSteps.startsWith("EXCEL_T0=$SECONDS"));
+const scratchRoot = new URL("../../target/excel/", import.meta.url);
+await mkdir(scratchRoot, { recursive: true });
+const scratch = await mkdtemp(new URL("gate-test-", scratchRoot));
+await mkdir(join(scratch, "excel"));
+const runGate = (): ReturnType<typeof spawnSync> =>
+  spawnSync(
+    "bash",
+    [
+      "-c",
+      `
+set -euo pipefail
+step() { printf '\n== %s\n' "$*"; }
+have() { echo "SKIPPED: $1 is not installed"; return 1; }
+${excelSteps}`,
+    ],
+    {
+      cwd: scratch,
+      encoding: "utf8",
+      env: { ...process.env, RICEMATH_JS_TOOLS: join(scratch, "missing-tools") },
+      timeout: 10_000,
+    },
+  );
+await test("Given missing tools, when Excel gate runs, then it skips and ends green", (): void => {
+  const result = runGate();
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
+    assert.ok(String(result.stdout).includes(`SKIPPED: ${tool} is not installed`));
+  }
+  assert.ok(String(result.stdout).trimEnd().endsWith("GATE GREEN"));
+});
+await test("Given malformed lint exceptions, when gated, then file and line are named", async (): Promise<void> => {
+  const file = join(scratch, "excel", "bad.ts");
+  for (const comment of [
+    "// eslint-disable",
+    "// eslint-disable-next-line no-console",
+    "// eslint-disable-next-line -- missing rule",
+  ]) {
+    await writeFile(file, `${comment}\n`);
+    const result = runGate();
+    assert.equal(result.status, 1);
+    assert.ok(String(result.stdout).includes("excel/bad.ts:1:"));
+  }
+  const valid = "// eslint-disable-next-line no-console -- intentional test\n";
+  await writeFile(file, valid);
+  assert.equal(runGate().status, 0);
+  assert.equal(await readFile(file, "utf8"), valid);
 });
