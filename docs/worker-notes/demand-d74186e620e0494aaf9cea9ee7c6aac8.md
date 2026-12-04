@@ -4,3 +4,5 @@ I will run focused Excel tests and the declared project gate, then record the ou
 Initial inspection: the merged checkout already contains the document and tests; checking gate behavior and README scope before making any fixes.
 Removed an extra README blank line so this row adds only its bullet. Strengthened document tests to validate every table row and parameter, and every changed output line.
 Focused metadata test found a parameter-description mismatch; inspecting generated text before correcting the comparison. Gate is still running core checks.
+Focused document checks now pass; parameter comparison permits the table’s semicolon punctuation while retaining units and ranges. Strict TypeScript and lint verification are in progress.
+Strict TypeScript and ESLint passed. Prettier requested one wrap in the stronger parameter assertion; applied it. The gate remains in the core test build.
