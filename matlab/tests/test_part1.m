@@ -1,11 +1,11 @@
 function test_part1()
-%TEST_PART1 Octave tests of the MEX gateway and the wrappers of ricemath.steam (part 1).
-%   Run by run_tests.m through test() from the repository root. The expected bits come from one
-%   Rust run (cargo run -p ricemath-steam-wasm --example fixture_results); the file named by
-%   RICEMATH_STEAM_RESULTS holds them. Function numbers 3, 5 and 24 are region1,
-%   saturation_pressure and thermal_coefficients_pt in the table of the wasm crate.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave tests of the MEX gateway and the wrappers of ricemath.steam (part 1).
+    %   Run by run_tests.m through test() from the repository root. The expected bits come from one
+    %   Rust run (cargo run -p ricemath-steam-wasm --example fixture_results); the file named by
+    %   RICEMATH_STEAM_RESULTS holds them. Function numbers 3, 5 and 24 are region1,
+    %   saturation_pressure and thermal_coefficients_pt in the table of the wasm crate.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function [args, bits] = rust_row(id, tag)
