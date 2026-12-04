@@ -33,7 +33,7 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
-cd "$(dirname "$0")/.."
+cd -- "${BASH_SOURCE[0]%/*}/.."
 J="-j 2"
 step() { printf '\n== %s\n' "$*"; }
 
