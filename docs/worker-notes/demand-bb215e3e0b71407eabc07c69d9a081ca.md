@@ -17,3 +17,4 @@ The gate passed Rust docs, embedded no_std builds, C smoke checks and both C exa
 - 2026-12-04T16:05:29Z launcher: no commit for 60 s; 710 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-bb215e3e0b71407eabc07c69d9a081ca.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 - 2026-12-04T16:06:29Z launcher: no commit for 60 s; 771 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-bb215e3e0b71407eabc07c69d9a081ca.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 Gate stopped at Go staticcheck because its default external cache is read-only. Rerunning the full gate with XDG_CACHE_HOME under target/cache, without changing project configuration.
+The cache-adjusted gate rerun is in progress; the guide, harness checks, README-only bullet diff, and strict standalone C checks are complete.
