@@ -62,7 +62,9 @@ await test("Given native results, when Excel functions replay every f64 R line, 
     }
     replayed++;
   }
-  console.log(`Excel replay: ${String(replayed)} f64 R lines; unbound: ${JSON.stringify([...missing])}`);
+  console.log(
+    `Excel replay: ${String(replayed)} f64 R lines; unbound: ${JSON.stringify([...missing])}`,
+  );
   assert.equal(replayed, rows.length);
 });
 
