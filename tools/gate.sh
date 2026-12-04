@@ -53,6 +53,89 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import sys
+from pathlib import Path
+
+OWNER_KEYS = ("orcid", "doi", "date-released")
+
+
+def fail(message):
+    sys.stderr.write(f"gate: ERROR: {message}\n")
+    raise SystemExit(1)
+
+
+def unquote(value):
+    text = value.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        return text[1:-1]
+    return text
+
+
+def parse_citation(text):
+    top = {}
+    owners = []
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if ":" not in stripped:
+            continue
+        key, value = stripped.split(":", 1)
+        key = key.strip()
+        if key in OWNER_KEYS:
+            owners.append((key, unquote(value)))
+        if raw[:1] not in (" ", "\t") and key not in top:
+            top[key] = unquote(value)
+    return top, owners
+
+
+def main():
+    root = Path(".")
+    citation_path = root / "CITATION.cff"
+    zenodo_path = root / ".zenodo.json"
+    if not citation_path.is_file():
+        fail("CITATION.cff is missing")
+    if not zenodo_path.is_file():
+        fail(".zenodo.json is missing")
+    top, owners = parse_citation(citation_path.read_text(encoding="utf-8"))
+    if top.get("cff-version") != "1.2.0":
+        fail("CITATION.cff cff-version is not 1.2.0")
+    title = top.get("title", "")
+    if not title:
+        fail("CITATION.cff title is missing")
+    if top.get("license") != "MIT OR Apache-2.0":
+        fail('CITATION.cff license is not "MIT OR Apache-2.0"')
+    for key, value in owners:
+        if value != "":
+            fail(f"CITATION.cff {key} is not empty")
+    try:
+        zenodo = json.loads(zenodo_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        fail(f".zenodo.json is not JSON: {exc}")
+    if not isinstance(zenodo, dict):
+        fail(".zenodo.json is not a JSON object")
+    if zenodo.get("title") != title:
+        fail(".zenodo.json title does not equal the CITATION.cff title")
+    if zenodo.get("license") != "MIT OR Apache-2.0":
+        fail(".zenodo.json license is not MIT OR Apache-2.0")
+    for key in ("doi", "publication_date"):
+        if zenodo.get(key) != "":
+            fail(f".zenodo.json {key} is not empty")
+    creators = zenodo.get("creators")
+    if not isinstance(creators, list) or not creators:
+        fail(".zenodo.json creators is missing")
+    for index, creator in enumerate(creators):
+        if not isinstance(creator, dict) or creator.get("orcid") != "":
+            fail(f".zenodo.json creators[{index}] orcid is not empty")
+
+
+if __name__ == "__main__":
+    main()
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
