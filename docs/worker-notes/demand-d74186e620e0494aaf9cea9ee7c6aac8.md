@@ -9,3 +9,4 @@ Strict TypeScript and ESLint passed. Prettier requested one wrap in the stronger
 README comparison against the merged dependency confirms exactly one added Excel bullet. Core tests and doctests passed; the gate is compiling the no_std checks next.
 Prettier and whitespace checks passed after formatting. Waiting for the gate’s remaining builds; no additional source changes are needed.
 No_std tests, Rust documentation, microcontroller core build and C smoke checks passed. Gate is proceeding through the binding builds.
+Gate stopped at Go staticcheck because its host cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/task-cache.
