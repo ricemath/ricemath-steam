@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 export function fields(path: string | URL): string[][] {
-  return readFileSync(path, "utf8").split("\n").filter((s) => s && !s.startsWith("#")).map((s) => s.split("\t"));
+  return readFileSync(path, "utf8")
+    .split("\n")
+    .filter((s) => s && !s.startsWith("#"))
+    .map((s) => s.split("\t"));
 }
 export function numberOf(hex: string): number {
   const view = new DataView(new ArrayBuffer(8));
@@ -20,7 +23,7 @@ export function list(value: string): string[] {
 export function results(path: string): string[][] {
   const rows = fields(path);
   const end = rows.pop();
-  assert.equal(end?.[0], `END ${rows.length}`);
+  assert.equal(end?.[0], `END ${String(rows.length)}`);
   for (const row of rows) {
     assert.equal(row.length, 8);
     assert.equal(row[0], "R");
