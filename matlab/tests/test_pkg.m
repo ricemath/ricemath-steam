@@ -10,6 +10,7 @@
 %! config_cleanup = onCleanup(@() setenv('XDG_CONFIG_HOME', old_config));
 %! [old_prefix, old_arch] = pkg('prefix');
 %! old_list = pkg('local_list');
+%! mkdir(fileparts(old_list));
 %! unwind_protect
 %!     cleanup = onCleanup(@() rmdir(work, 's'));
 %!     addpath(fullfile(original_dir, 'matlab', 'pkg'));
@@ -19,18 +20,18 @@
 %!     assert(isfile(archive));
 %!     pkg('prefix', fullfile(work, 'installed'), fullfile(work, 'arch'));
 %!     pkg('local_list', fullfile(work, 'octave_packages'));
-%!     pkg('install', '-local', archive);
-%!     rmpath(fullfile(original_dir, 'matlab', 'src'), ...
-%!             fullfile(original_dir, 'matlab', 'generated'), ...
-%!             fullfile(original_dir, 'target', 'matlab'));
+%!     rmpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests');
 %!     cd(work);
+%!     pkg('install', '-local', archive);
 %!     clear ricemath_steam_mex ricemath_steam_call;
 %!     pkg('load', 'ricemath-steam');
 %!     assert(strncmp(which('ricemath_steam_mex'), work, numel(work)));
 %!     r = ricemath.steam.region1(3, 300);
 %!     assert(r.p, 3);
 %!     assert(isfinite(r.h));
-%!     assert(ricemath.steam.version(), '0.1.0');
+%!     version = regexp(fileread(fullfile(original_dir, 'Cargo.toml')), ...
+%!                      'version\s*=\s*"([^"]+)"', 'tokens', 'once');
+%!     assert(ricemath.steam.version(), version{1});
 %!     pkg('uninstall', '-local', 'ricemath-steam');
 %! unwind_protect_cleanup
 %!     cd(original_dir);
