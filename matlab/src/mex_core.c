@@ -81,6 +81,28 @@ static const mxArray *check_args(const rmx_entry *e, const mxArray *const *args,
     return src;
 }
 
+static void evaluate_elements(const rmx_entry *e, const mxArray *const *args,
+    int single, mxArray **outs, mwSize n)
+{
+    for (mwSize i = 0; i < n; i++) {
+        double a[RMX_MAXIN] = {0.0};
+        double res[RMX_MAXOUT] = {0.0};
+        rm_steam_error_detail d;
+        (void)memset(&d, 0, sizeof d);
+        for (int j = 0; j < e->nin; j++) {
+            a[j] = element(args[j], mxGetNumberOfElements(args[j]) == 1 ? 0 : i);
+        }
+        const int32_t code = e->fn(single, a, res, &d);
+        if (code != 0) {
+            raise_status(code, &d);
+            return;
+        }
+        for (mwSize k = 0; k < (mwSize)e->nout; k++) {
+            store(outs[e->is_struct ? k : 0], single, e->is_struct ? i : k * n + i, res[k]);
+        }
+    }
+}
+
 static mxArray *evaluate(const rmx_entry *e, const mxArray *const *args)
 {
     int single = 0;
@@ -106,23 +128,7 @@ static mxArray *evaluate(const rmx_entry *e, const mxArray *const *args)
     for (mwSize k = 0; k < narr; k++) {
         outs[k] = mxCreateNumericArray(e->is_struct ? ndim : nd, dims, cls, mxREAL);
     }
-    for (mwSize i = 0; i < n; i++) {
-        double a[RMX_MAXIN] = {0.0};
-        double res[RMX_MAXOUT] = {0.0};
-        rm_steam_error_detail d;
-        (void)memset(&d, 0, sizeof d);
-        for (int j = 0; j < e->nin; j++) {
-            a[j] = element(args[j], mxGetNumberOfElements(args[j]) == 1 ? 0 : i);
-        }
-        const int32_t code = e->fn(single, a, res, &d);
-        if (code != 0) {
-            raise_status(code, &d);
-            return NULL;
-        }
-        for (mwSize k = 0; k < nout; k++) {
-            store(outs[e->is_struct ? k : 0], single, e->is_struct ? i : k * n + i, res[k]);
-        }
-    }
+    evaluate_elements(e, args, single, outs, n);
     if (!e->is_struct) {
         return outs[0];
     }
