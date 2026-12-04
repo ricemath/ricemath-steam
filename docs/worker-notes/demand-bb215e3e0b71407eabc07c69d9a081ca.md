@@ -24,3 +24,5 @@ Still waiting for the gate cross-build steps; no new failures, and no project so
 Go cross builds and WebAssembly fixture replay passed (14,673 rows with equal bits); remaining binding checks are running before the final XLL skip report.
 Perl tests and MATLAB checks passed. Added and verified a missing-final-example-line diagnostic so deletion also identifies the first differing line; rerunning C lint for that final edge case.
 - 2026-12-04T16:13:04Z launcher: no commit for 60 s; 1166 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-bb215e3e0b71407eabc07c69d9a081ca.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
+The final parser edge-case check passes; waiting for the gate to finish MATLAB/Excel and report its XLL prerequisite skips.
+Finished: cache-adjusted tools/gate.sh exited 0 with final line GATE GREEN; direct MinGW syntax, clang-tidy, cppcheck and native C document/mutation checks passed. Actual XLL build/Wine replay is unrun because x86_64-pc-windows-gnu is not installed; all requested files are written and README differs by exactly one bullet.
