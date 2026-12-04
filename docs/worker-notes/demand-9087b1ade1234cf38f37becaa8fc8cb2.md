@@ -13,3 +13,4 @@ Rust workspace and documentation tests passed. Corrected portable harness summar
 Full gate passed Rust std/no_std, rustdoc, C smoke, generated-header and example checks; Go checks underway. No C signatures changed from the task base.
 Gate hit a read-only external Go analyzer cache; retry uses target/cache. Wine ignores runtime overrides; testing a private mount namespace with its runtime directory bound inside target/xll, without changing host directories.
 Wine loader identified missing libgcc_s_seh-1.dll from C TLS support. Linking libgcc statically fixes deployment without adding a DLL; private test namespace also needs writable device bindings.
+Focused XLL gate passes: GCC -Werror, clang-tidy, cppcheck, Wine registration/UDF/lifecycle tests; 0 failures, 4 UDFs. Kept Wine prefix: XLL steps 21 s. Measuring fresh prefix next.
