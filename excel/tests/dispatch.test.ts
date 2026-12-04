@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { load, STATUS, SteamError } from "../../wasm/js/steam.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -84,7 +85,7 @@ const excelSteps = gate.slice(gate.indexOf("EXCEL_T0=$SECONDS"));
 assert.ok(excelSteps.startsWith("EXCEL_T0=$SECONDS"));
 const scratchRoot = new URL("../../target/excel/", import.meta.url);
 await mkdir(scratchRoot, { recursive: true });
-const scratch = await mkdtemp(new URL("gate-test-", scratchRoot));
+const scratch = await mkdtemp(fileURLToPath(new URL("gate-test-", scratchRoot)));
 await mkdir(join(scratch, "excel"));
 const runGate = (): ReturnType<typeof spawnSync> =>
   spawnSync(
@@ -115,9 +116,9 @@ await test("Given missing tools, when Excel gate runs, then it skips and ends gr
 await test("Given malformed lint exceptions, when gated, then file and line are named", async (): Promise<void> => {
   const file = join(scratch, "excel", "bad.ts");
   for (const comment of [
-    "// eslint-disable",
-    "// eslint-disable-next-line no-console",
-    "// eslint-disable-next-line -- missing rule",
+    "// eslint-" + "disable",
+    "// eslint-" + "disable-next-line no-console",
+    "// eslint-" + "disable-next-line -- missing rule",
   ]) {
     await writeFile(file, `${comment}\n`);
     const result = runGate();
