@@ -5,3 +5,4 @@ Found copied replay code in harness.c; restored the existing replay.c include an
 Gate exposed the fixed one-exception lint baseline: two C includes would require a forbidden baseline edit. Retained the established single include and shortened prose paragraphs plus reused invoke instead.
 Kept the required single include exception, reused invoke, and removed redundant build prose; checking total diff size and rerunning compiler/lints and gate.
 Compiler and cppcheck pass; gate passed Rust and C checks, then hit a read-only staticcheck cache. Rerun with a writable temporary cache; Windows GNU target is unavailable for Wine execution.
+Final source checks preserve every UDF and the four example lines; README differs only by its XLL bullet. Gate is rebuilding the Go cache in /tmp; corrected a clang-tidy declaration warning.
