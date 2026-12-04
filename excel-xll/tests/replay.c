@@ -1,6 +1,7 @@
 /* Included by harness.c so the existing gate compiles and checks this replay. */
 #include <stdlib.h>
 #include <errno.h>
+#include <limits.h>
 
 /* Each successful fixture call is also checked against the C ABI. */
 #define REF_U1(name) code = rm_steam_##name(args[0], values, NULL); *count = 1;
@@ -44,7 +45,8 @@ static void coverage(void) {
     FILE *header = fopen("capi/include/ricemath_steam.h", "r");
     check(header != NULL, "C export header required");
     if (header == NULL) { return; }
-    char line[1024], name[128];
+    char line[1024];
+    char name[128];
     while (fgets(line, sizeof line, header) != NULL) {
         if (sscanf(line, "int32_t rm_steam_%127[^ (]", name) != 1 ||
             strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
@@ -108,45 +110,69 @@ static int registered(const char *name) {
     }
     return 0;
 }
+static unsigned decimal(const char *text) {
+    char *end = NULL;
+    errno = 0;
+    const unsigned long value = strtoul(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\0' || value > INT_MAX || *text == '-') { return UINT_MAX; }
+    return (unsigned)value;
+}
+static int fields_of(char *line, char **fields) {
+    line[strcspn(line, "\r\n")] = '\0';
+    for (int i = 0; i < 8; ++i) {
+        fields[i] = line;
+        char *tab = strchr(line, '\t');
+        if (i == 7) { return tab == NULL; }
+        if (tab == NULL) { return 0; }
+        *tab = '\0'; line = tab + 1;
+    }
+    return 0;
+}
+struct ReplayCounts { unsigned replayed, skipped, differences, valid[30]; };
+static void replay_line(HMODULE module, char *line, struct ReplayCounts *counts) {
+    char *fields[8];
+    if (!fields_of(line, fields) || strcmp(fields[0], "R") != 0) { check(0, "malformed results row"); return; }
+    const unsigned number = decimal(fields[2]);
+    const unsigned status = decimal(fields[6]);
+    if (number >= sizeof functions / sizeof functions[0] || status == UINT_MAX) { check(0, "bad function or status"); return; }
+    if (strcmp(fields[1], "f32") == 0) { return; }
+    if (strcmp(fields[1], "f64") != 0) { check(0, "bad precision"); return; }
+    const char *name = functions[number];
+    if (!registered(name)) { ++counts->skipped; return; }
+    double args[2] = {0};
+    double values[10] = {0};
+    const int argc = hex_values(fields[4], args, 2);
+    const int count = hex_values(fields[5], values, 10);
+    const int code = (int)status;
+    const XLOPER12 *got = invoke(module, name, args, argc);
+    ++counts->replayed;
+    if (count < 0 || !same_result(got, values, count, code)) {
+        if (counts->differences < 10) { (void)fprintf(stderr, "Replay difference: %s %s status %d\n", fields[3], name, code); }
+        ++counts->differences; return;
+    }
+    if (code == 0) { check(c_bits(name, args, values, count), name); ++counts->valid[number]; }
+}
 static void replay(HMODULE module, const char *filename) {
     FILE *input = filename == NULL ? NULL : fopen(filename, "r");
     check(input != NULL, "results file required");
     if (input == NULL) { return; }
-    unsigned total = 0, replayed = 0, skipped = 0, differences = 0, end = 0;
-    unsigned valid[sizeof functions / sizeof functions[0]] = {0};
+    unsigned total = 0;
+    unsigned end = UINT_MAX;
+    struct ReplayCounts counts = {0};
     char line[2048];
     while (fgets(line, sizeof line, input) != NULL) {
-        if (sscanf(line, "END %u", &end) == 1) { break; }
-        char tag[8], label[128], arg_text[512], value_text[512], field[128], extra;
-        unsigned number = 0;
-        int code = 0;
-        const int fields = sscanf(line, "R\t%7s\t%u\t%127s\t%511s\t%511s\t%d\t%127s %c",
-                                  tag, &number, label, arg_text, value_text, &code, field, &extra);
-        ++total;
-        if (fields != 7 || number >= sizeof functions / sizeof functions[0] ||
-            (strcmp(tag, "f64") != 0 && strcmp(tag, "f32") != 0)) {
-            check(0, "malformed results row"); continue;
+        if (strncmp(line, "END ", 4) == 0) {
+            line[strcspn(line, "\r\n")] = '\0'; end = decimal(line + 4); break;
         }
-        if (strcmp(tag, "f32") == 0) { continue; }
-        const char *name = functions[number];
-        if (!registered(name)) { ++skipped; continue; }
-        double args[2] = {0}, values[10] = {0};
-        const int argc = hex_values(arg_text, args, 2);
-        const int count = hex_values(value_text, values, 10);
-        const XLOPER12 *got = invoke(module, name, args, argc);
-        ++replayed;
-        if (count < 0 || !same_result(got, values, count, code)) {
-            if (differences < 10) { (void)fprintf(stderr, "Replay difference: %s %s status %d\n", label, name, code); }
-            ++differences;
-        } else if (code == 0) { check(c_bits(name, args, values, count), name); ++valid[number]; }
+        ++total; replay_line(module, line, &counts);
     }
-    check(ferror(input) == 0, "read results");
+    check(fgetc(input) == EOF && ferror(input) == 0, "read complete results");
     check(fclose(input) == 0, "close results");
     check(total != 0 && end == total, "END count");
-    check(differences == 0, "replay bits and mapped errors");
+    check(counts.differences == 0, "replay bits and mapped errors");
     for (uint64_t i = 0; i < sizeof functions / sizeof functions[0]; ++i) {
-        if (registered(functions[i])) { check(valid[i] != 0, functions[i]); }
+        if (registered(functions[i])) { check(counts.valid[i] != 0, functions[i]); }
     }
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total lines)\n",
-                 replayed, skipped, differences, total);
+                 counts.replayed, counts.skipped, counts.differences, total);
 }
