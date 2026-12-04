@@ -15,3 +15,5 @@ Gate hit a read-only external Go analyzer cache; retry uses target/cache. Wine i
 Wine loader identified missing libgcc_s_seh-1.dll from C TLS support. Linking libgcc statically fixes deployment without adding a DLL; private test namespace also needs writable device bindings.
 Focused XLL gate passes: GCC -Werror, clang-tidy, cppcheck, Wine registration/UDF/lifecycle tests; 0 failures, 4 UDFs. Kept Wine prefix: XLL steps 21 s. Measuring fresh prefix next.
 - 2026-12-04T13:43:21Z launcher: no commit for 60 s; 673 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-9087b1ade1234cf38f37becaa8fc8cb2.md, excel-xll/.clang-tidy, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, tools/gate.sh.
+Fresh Wine prefix: all XLL steps pass in 30 s; kept prefix: 21 s. Both print 0 failures for 4 UDFs and GATE GREEN. Go, wasm (14673 rows), Python (153 tests), Perl (26890 tests) pass.
+Commit note: Excel C API facts: public Microsoft reference, own declarations (owner decision 2026-12-04).
