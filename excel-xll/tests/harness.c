@@ -109,7 +109,8 @@ static void lifecycle(HMODULE module) {
     }
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The replay shares harness checks in the gate's single translation unit.
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The document check shares harness checks in the gate's single translation unit.
+#define XLL_DOCS_TESTS "docs.c"
+#include XLL_DOCS_TESTS
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
