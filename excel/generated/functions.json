@@ -1,0 +1,622 @@
+{
+  "functions": [
+    {
+      "id": "B23_PRESSURE",
+      "name": "B23_PRESSURE",
+      "description": "Pressure on the boundary between regions 2 and 3.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 623.15 <= t <= 863.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "B23_TEMPERATURE",
+      "name": "B23_TEMPERATURE",
+      "description": "Temperature on the boundary between regions 2 and 3.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 16.5291643 <= p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THERMAL_CONDUCTIVITY_BACKGROUND",
+      "name": "THERMAL_CONDUCTIVITY_BACKGROUND",
+      "description": "Thermal conductivity without the critical enhancement.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Finite density in kg/m^3, rho >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1173.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REGION1",
+      "name": "REGION1",
+      "description": "Liquid water state in region 1; the saturation side is not checked.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 623.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION2",
+      "name": "REGION2",
+      "description": "Vapor state in region 2; saturation and B23 sides are not checked.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1073.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_PRESSURE",
+      "name": "SATURATION_PRESSURE",
+      "description": "Pressure on the saturation line.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 647.096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SATURATION_PRESSURE_SLOPE",
+      "name": "SATURATION_PRESSURE_SLOPE",
+      "description": "Pressure derivative along the saturation line.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 647.096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SATURATION_TEMPERATURE_SLOPE",
+      "name": "SATURATION_TEMPERATURE_SLOPE",
+      "description": "Temperature derivative along the saturation line.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0.000611213 <= p <= 22.064.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VAPORIZATION_ENTHALPY",
+      "name": "VAPORIZATION_ENTHALPY",
+      "description": "Vapor enthalpy minus liquid enthalpy at saturation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 623.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SATURATION_TEMPERATURE",
+      "name": "SATURATION_TEMPERATURE",
+      "description": "Temperature on the saturation line.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0.000611213 <= p <= 22.064.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REGION3",
+      "name": "REGION3",
+      "description": "Region 3 state from density; phase boundaries are not checked.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Finite density in kg/m^3, rho > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 623.15 <= t <= 863.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION3_PT",
+      "name": "REGION3_PT",
+      "description": "Supercritical region 3 state from pressure and temperature.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100 and p >= B23(t).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 647.096 <= t <= 863.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATED_LIQUID_REGION3",
+      "name": "SATURATED_LIQUID_REGION3",
+      "description": "Saturated liquid from the region 3 density root.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 623.15 <= t <= 647.0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATED_VAPOR_REGION3",
+      "name": "SATURATED_VAPOR_REGION3",
+      "description": "Saturated vapor from the region 3 density root.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 623.15 <= t <= 647.0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION5",
+      "name": "REGION5",
+      "description": "Hot steam state in region 5.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 50.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 1073.15 <= t <= 2273.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION5_THERMAL_COEFFICIENTS",
+      "name": "REGION5_THERMAL_COEFFICIENTS",
+      "description": "Thermal coefficients in region 5.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 50.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 1073.15 <= t <= 2273.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION5_PH",
+      "name": "REGION5_PH",
+      "description": "Region 5 state from pressure and enthalpy.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 50.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Finite enthalpy in kJ/kg, between region5(p, 1073.15) and region5(p, 2273.15).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION5_PS",
+      "name": "REGION5_PS",
+      "description": "Region 5 state from pressure and entropy.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 50.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Finite entropy in kJ/(kg K), between region5(p, 1073.15) and region5(p, 2273.15).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION_OF",
+      "name": "REGION_OF",
+      "description": "Classify a pressure and temperature by IF97 region.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100; p <= 50 when t > 1073.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 2273.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STATE_PT",
+      "name": "STATE_PT",
+      "description": "State from pressure and temperature, excluding region 3.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100; p <= 50 when t > 1073.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 2273.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATED_LIQUID",
+      "name": "SATURATED_LIQUID",
+      "description": "Liquid state on the saturation line.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 623.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATED_VAPOR",
+      "name": "SATURATED_VAPOR",
+      "description": "Vapor state on the saturation line.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 623.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_PH",
+      "name": "STATE_PH",
+      "description": "State from pressure and enthalpy in regions 1 and 2.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Finite enthalpy in kJ/kg, within regions 1 or 2 at 273.15 <= t <= 1073.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_PS",
+      "name": "STATE_PS",
+      "description": "State from pressure and entropy in regions 1 and 2.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Finite entropy in kJ/(kg K), within regions 1 or 2 at 273.15 <= t <= 1073.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THERMAL_COEFFICIENTS_PT",
+      "name": "THERMAL_COEFFICIENTS_PT",
+      "description": "Thermal coefficients in regions 1 and 2.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1073.15; regions 1 and 2 only.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QUALITY_PH",
+      "name": "QUALITY_PH",
+      "description": "Vapor mass fraction from pressure and enthalpy.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, saturation at 273.15 K through 623.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Finite enthalpy in kJ/kg, between saturated liquid and vapor values.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "QUALITY_PS",
+      "name": "QUALITY_PS",
+      "description": "Vapor mass fraction from pressure and entropy.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, saturation at 273.15 K through 623.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Finite entropy in kJ/(kg K), between saturated liquid and vapor values.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WET_PROPERTIES_PX",
+      "name": "WET_PROPERTIES_PX",
+      "description": "Mixture properties from pressure and vapor mass fraction.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, saturation at 273.15 K through 623.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless vapor mass fraction, 0 <= x <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SURFACE_TENSION",
+      "name": "SURFACE_TENSION",
+      "description": "Surface tension of water against its vapor.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 647.096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VISCOSITY",
+      "name": "VISCOSITY",
+      "description": "Industrial viscosity of water and steam.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Finite density in kg/m^3, rho >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1173.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
