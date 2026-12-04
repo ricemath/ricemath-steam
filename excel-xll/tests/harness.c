@@ -2,7 +2,6 @@
 #include "ricemath_steam.h"
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h> // IWYU pragma: keep
 #include <stdint.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
@@ -22,10 +21,10 @@ static void check(int ok, const char *what) {
     if (!ok) { ++failures; (void)fprintf(stderr, "FAIL: %s\n", what); }
 }
 static int equal_text(const XLOPER12 *value, const char *text) {
-    const size_t length = strlen(text); // NOLINT(misc-include-cleaner): MinGW defines size_t behind the included stddef.h.
+    const uint64_t length = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL ||
         value->val.str[0] != length) { return 0; }
-    for (size_t i = 0; i < length; ++i) {
+    for (uint64_t i = 0; i < length; ++i) {
         if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; }
     }
     return 1;
@@ -37,7 +36,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn == xlFree) { ++frees; return xlretSuccess; }
     if (fn == xlCoerce && count >= 1) { *result = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || count != 10) { check(0, "callback arguments"); return 1; }
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+    for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (!equal_text(args[1], rows[i].symbol)) { continue; }
         ++seen[i];
         check(equal_text(args[2], rows[i].type), "type text");
@@ -82,7 +81,7 @@ static void check_state(HMODULE module) {
               result->val.array.columns == 10, "state shape");
         if (result->xltype == xltypeMulti && result->val.array.lparray != NULL &&
             result->val.array.rows == 1 && result->val.array.columns == 10) {
-            for (size_t i = 0; i < 10; ++i) {
+            for (uint64_t i = 0; i < 10; ++i) {
                 check(result->val.array.lparray[i].xltype == xltypeNum &&
                       bits(result->val.array.lparray[i].val.num) == bits(values[i]), "state bits");
             }
@@ -121,7 +120,7 @@ int main(int argc, char **argv) {
     if (address == NULL) { return 1; }
     memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin);
     check(open_addin() == 1, "open");
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1, "registered once"); }
+    for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1, "registered once"); }
     check(frees == 1, "name freed");
     double expected = 0;
     check(rm_steam_b23_pressure(700, &expected, NULL) == 0, "C pressure");
@@ -136,6 +135,6 @@ int main(int argc, char **argv) {
     check(frees == 2, "name freed after registration failure");
     lifecycle(module);
     check(FreeLibrary(module) != 0, "unload");
-    (void)printf("XLL harness: %d failures, %zu UDFs checked\n", failures, sizeof rows / sizeof rows[0]);
+    (void)printf("XLL harness: %d failures, %llu UDFs checked\n", failures, (unsigned long long)(sizeof rows / sizeof rows[0]));
     return failures == 0 ? 0 : 1;
 }

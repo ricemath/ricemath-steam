@@ -1,7 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_steam.h"
 #include <string.h>
-#include <stddef.h> // IWYU pragma: keep
 #include <stdint.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
@@ -35,7 +34,7 @@ static XLOPER12 *state2(int32_t (*fn)(double, double, rm_steam_state *, rm_steam
     const int32_t code = fn(first, second, &state, NULL);
     if (code != RM_STEAM_OK) { return finish(code); }
     const double values[] = {state.p, state.t, state.rho, state.v, state.u, state.h, state.s, state.cp, state.cv, state.w};
-    for (size_t i = 0; i < 10; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; } // NOLINT(misc-include-cleaner): MinGW defines size_t behind the included stddef.h.
+    for (uint64_t i = 0; i < 10; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
     result.xltype = xltypeMulti;
     result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = 10;
     return &result;
@@ -56,10 +55,10 @@ static const struct { const char *symbol, *type, *name, *help; } rows[] = {
 #undef UDF
 /* Strings are bounded Pascal UTF-16, populated from our ASCII metadata. */
 static int text(XLOPER12 *value, XCHAR buffer[256], const char *source) {
-    const size_t length = strlen(source);
+    const uint64_t length = strlen(source);
     if (length > 255) { return 0; }
     buffer[0] = (XCHAR)length;
-    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)source[i]; }
+    for (uint64_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)source[i]; }
     value->xltype = xltypeStr; value->val.str = buffer; return 1;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
@@ -71,13 +70,13 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 registered = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0] && ok != 0; ++i) {
+    for (uint64_t i = 0; i < sizeof rows / sizeof rows[0] && ok != 0; ++i) {
         XLOPER12 values[9] = {0};
         XCHAR buffers[9][256];
         const char *texts[] = {rows[i].symbol, rows[i].type, rows[i].name,
                                "", NULL, "ricemath steam", "", "", rows[i].help};
         XLOPER12 *args[10] = {&module};
-        for (size_t j = 0; j < 9; ++j) {
+        for (uint64_t j = 0; j < 9; ++j) {
             args[j + 1] = &values[j];
             if (texts[j] != NULL) { ok = text(&values[j], buffers[j], texts[j]); }
             else { values[j].xltype = xltypeNum; values[j].val.num = 1; }
