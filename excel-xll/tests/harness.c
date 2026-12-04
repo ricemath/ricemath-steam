@@ -228,7 +228,8 @@ static unsigned decimal(const char *text) {
     return (unsigned)value;
 }
 static int fields_of(char *line, char **fields) {
-    line[strcspn(line, "\r\n")] = '\0';
+    char *newline = strpbrk(line, "\r\n");
+    if (newline != NULL) { *newline = '\0'; }
     for (int i = 0; i < 8; ++i) {
         fields[i] = line;
         char *tab = strchr(line, '\t');
@@ -288,7 +289,9 @@ static void replay(HMODULE module, const char *filename) {
         }
         ++total; replay_line(module, line, &counts);
     }
-    check(fgetc(input) == EOF && ferror(input) == 0, "read complete results");
+    if (feof(input) == 0 && ferror(input) == 0) {
+        check(fgetc(input) == EOF && ferror(input) == 0, "read complete results");
+    } else { check(0, "results require END before EOF or read error"); }
     check(fclose(input) == 0, "close results");
     check(total != 0 && end == total, "END count");
     check(counts.differences == 0, "replay bits and mapped errors");
