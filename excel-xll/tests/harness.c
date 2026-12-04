@@ -108,8 +108,7 @@ static void lifecycle(HMODULE module) {
         check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "manager error");
     }
 }
-#define XLL_REPLAY_SOURCE "replay.c"
-#include XLL_REPLAY_SOURCE
+#include <../tests/replay.c>
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
