@@ -1,3 +1,4 @@
 I will read the plan and existing MATLAB binding, then add the checked example and user document.
 I will build the Octave package only in temporary staging directories and test installation and loading.
 I will keep changes to the task's named files, plus this required work record, and run the declared gate.
+Read the binding, gate commands and package help; Octave and all MATLAB lint tools are available. Next I am adding failing documentation and isolated-package tests.
