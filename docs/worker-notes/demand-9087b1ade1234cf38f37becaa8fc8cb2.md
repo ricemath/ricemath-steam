@@ -6,3 +6,4 @@ Read PLAN, provenance and C API; CodeGraph index is empty, so using direct reads
 Harness written first: compilation failed on absent xll_abi.h. Added own ABI, four UDFs, registration, and authorized source/rule edits.
 Focused XLL build now running; all five new files and final gate block are written. Checking cross compiler and analyzers before full gate.
 GCC cross build passes. Fixed cppcheck bounded-string and const warnings; testing umbrella-header export annotations for clang include-cleaner.
+Cppcheck is clean; added lifecycle tests and Excel12v adapter. Two narrow include-cleaner exceptions document MinGW size_t header handling.
