@@ -6,7 +6,7 @@ function test_replay()
     fid = fopen(path, 'r');
     assert(fid >= 0, 'RICEMATH_STEAM_RESULTS cannot be opened');
     cleanup = onCleanup(@() fclose(fid));
-    tokens = regexp(fileread('wasm/src/lib.rs'), '\(c"([^"]+)"', 'tokens');
+    tokens = regexp(fileread('wasm/src/lib.rs'), '^\s*\(c"([^"]+)"', 'tokens', 'lineanchors');
     names = cellfun(@(t) t{1}, tokens, 'UniformOutput', false);
     wrappers = cellfun(@(n) str2func(['ricemath.steam.', n]), names, 'UniformOutput', false);
     seen = false(size(names));
