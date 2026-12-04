@@ -10,3 +10,4 @@ Cppcheck is clean; added lifecycle tests and Excel12v adapter. Two narrow includ
 Skip-path checks pass for missing compiler, target, and Wine. Gate found lint-baseline restrictions: replaced size_t uses to avoid exceptions. Wine needs a writable XDG_RUNTIME_DIR in this sandbox; retrying with /tmp.
 All four signatures match base 39440691c180. Removed the last clang-tidy redundant cast; full gate has passed lint and is running Rust tests.
 Rust workspace and documentation tests passed. Corrected portable harness summary format; XLL static analysis otherwise clean. Full gate continues.
+Full gate passed Rust std/no_std, rustdoc, C smoke, generated-header and example checks; Go checks underway. No C signatures changed from the task base.
