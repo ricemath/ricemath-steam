@@ -123,9 +123,11 @@ def wrapper(func: Func, names: list[str]) -> str:
 
 def version_wrapper() -> str:
     """Write the wrapper of the version function."""
-    lines = ["function v = version()", "%VERSION version text of the C library (equals Cargo.toml).",
-             "%   v = ricemath.steam.version()", "%", COPYRIGHT,
-             "    v = ricemath_steam_call('version');", "end", ""]
+    lines = [
+        "function v = version()", "%VERSION version text of the C library (equals Cargo.toml).",
+        "%   v = ricemath.steam.version()", "%", COPYRIGHT,
+        "    v = ricemath_steam_call('version');", "end", "",
+    ]
     return "\n".join(lines)
 
 
