@@ -240,4 +240,37 @@ else
   RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" RICEMATH_STEAM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+MATLAB_T0=$SECONDS
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+BAD_STYLE=$(grep -rn 'mh:ignore_style' matlab --include='*.m' | grep -v -e 'mh:ignore_style -- [^ ]' || true)
+BAD_JUSTIFY=$(grep -rn 'pragma Justify' matlab --include='*.m' | grep -v -E 'Justify\([a-z_]+, *"[^"]*", *"[^"]+"\)' || true)
+if [ -n "$BAD_STYLE$BAD_JUSTIFY" ]; then echo "lint exception without a reason: $BAD_STYLE $BAD_JUSTIFY"; exit 1; fi
+for mh in mh_style mh_lint; do
+  if have "$mh"; then "$mh" matlab; else echo "SKIPPED: $mh is not installed"; fi
+done
+if have mh_metric; then mh_metric --ci matlab; else echo "SKIPPED: mh_metric is not installed"; fi
+
+step "MATLAB: MEX gateway C lint"
+if ! have mkoctfile; then echo "SKIPPED: mkoctfile is not installed; MEX gateway C lint"
+else
+  MX_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MX_INC -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MX_INC; else echo "SKIPPED: clang-tidy is not installed"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I"$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c; else echo "SKIPPED: cppcheck is not installed"; fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! have octave || ! have mkoctfile; then echo "SKIPPED: octave or mkoctfile is not installed; MEX build and Octave tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-steam-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_steam_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_steam_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_STEAM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+echo "MATLAB steps: $((SECONDS - MATLAB_T0)) s"
+
 printf '\nGATE GREEN\n'
