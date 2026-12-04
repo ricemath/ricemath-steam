@@ -8,3 +8,4 @@ Focused XLL build now running; all five new files and final gate block are writt
 GCC cross build passes. Fixed cppcheck bounded-string and const warnings; testing umbrella-header export annotations for clang include-cleaner.
 Cppcheck is clean; added lifecycle tests and Excel12v adapter. Two narrow include-cleaner exceptions document MinGW size_t header handling.
 Skip-path checks pass for missing compiler, target, and Wine. Gate found lint-baseline restrictions: replaced size_t uses to avoid exceptions. Wine needs a writable XDG_RUNTIME_DIR in this sandbox; retrying with /tmp.
+All four signatures match base 39440691c180. Removed the last clang-tidy redundant cast; full gate has passed lint and is running Rust tests.
