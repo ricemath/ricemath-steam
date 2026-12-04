@@ -112,7 +112,6 @@ static void lifecycle(HMODULE module) {
 #include <stdlib.h>
 #include <errno.h>
 #include <limits.h>
-
 /* Each successful fixture call is also checked against the C ABI. */
 #define REF_U1(name) code = rm_steam_##name(args[0], values, NULL); *count = 1;
 #define REF_U2(name) code = rm_steam_##name(args[0], args[1], values, NULL); *count = 1;
@@ -303,7 +302,6 @@ static void replay(HMODULE module, const char *filename) {
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total lines)\n",
                  counts.replayed, counts.skipped, counts.differences, total);
 }
-
 #include "docs.c" // NOLINT(bugprone-suspicious-include): The document check shares harness checks in the gate's single translation unit.
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
