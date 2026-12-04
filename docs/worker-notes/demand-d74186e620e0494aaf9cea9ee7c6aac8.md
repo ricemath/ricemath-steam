@@ -17,3 +17,4 @@ Go race tests and benchmarks completed; gate is cross-building Go targets. Wasm 
 Direct wasm document test passes for output, source parity and mutations of every output line; example execution took about half a second. Gate continues Go cross-builds.
 All three direct docs tests passed (about one second total). No remaining document failures; full gate is still in Go cross-builds.
 Go cross-builds and wasm replay (14,673 rows) passed, as did the gate’s Python checks. Gate is validating Perl and then MATLAB/Excel.
+Perl passed all tests; MATLAB lint passed. Octave documentation and error tests passed and remaining Octave tests are running before Excel.
