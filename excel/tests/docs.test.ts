@@ -54,14 +54,17 @@ await test("Given the document, when the example runs, then its output and sourc
   equalOutput(document, result.stdout);
   assert.equal(block(document, "ts").text, await read("excel/examples/example.ts"));
   const expected = block(document, "text", marker);
-  const changed = document.replace(expected.text, expected.text.replace("Formula", "Changed"));
-  assert.notEqual(changed, document);
-  assert.throws(
-    (): void => {
-      equalOutput(changed, result.stdout);
-    },
-    new RegExp(`docs/excel.md line ${String(expected.line)}:`),
-  );
+  const lines = expected.text.trimEnd().split("\n");
+  for (const [index, line] of lines.entries()) {
+    const changed = document.replace(expected.text, expected.text.replace(line, `${line} changed`));
+    assert.notEqual(changed, document);
+    assert.throws(
+      (): void => {
+        equalOutput(changed, result.stdout);
+      },
+      new RegExp(`docs/excel.md line ${String(expected.line + index)}:`),
+    );
+  }
   const shortened = document.replace(expected.text, expected.text.split("\n").slice(1).join("\n"));
   assert.throws((): void => {
     equalOutput(shortened, result.stdout);
@@ -71,10 +74,17 @@ await test("Given the document, when the example runs, then its output and sourc
 await test("Given metadata, when the document is read, then every id and required section exists", async (): Promise<void> => {
   const document = await read("docs/excel.md");
   const metadata = JSON.parse(await read("excel/generated/functions.json")) as {
-    functions: { id: string }[];
+    functions: { id: string; parameters: { name: string; description: string }[] }[];
   };
-  for (const { id } of metadata.functions) {
-    assert.ok(document.includes(`\x60STEAM.${id}\x60`), `docs/excel.md: missing ${id}`);
+  const rows = document.split("\n").filter((line): boolean => line.startsWith("| `STEAM."));
+  assert.equal(rows.length, metadata.functions.length, "one table row per function");
+  for (const { id, parameters } of metadata.functions) {
+    const row = rows.find((line): boolean => line.startsWith(`| \x60STEAM.${id}\x60 |`));
+    assert.ok(row, `docs/excel.md: missing table row for ${id}`);
+    assert.ok(row.endsWith(`| \x60${id.toLowerCase()}\x60 |`), `${id}: Rust function`);
+    for (const { name, description } of parameters) {
+      assert.ok(row.includes(`\x60${name}\x60: ${description}`), `${id}: argument ${name}`);
+    }
   }
   for (const section of [
     "Status",
@@ -92,4 +102,10 @@ await test("Given metadata, when the document is read, then every id and require
   assert.ok(!document.includes("TODO"));
   const readme = await read("README.md");
   assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length, 2);
+});
+
+await test("Given a missing document block, when compared, then the marker is named", (): void => {
+  assert.throws((): void => {
+    equalOutput("", "");
+  }, /docs\/excel\.md: missing <!-- expected output of excel\/examples\/example\.ts -->/);
 });
