@@ -8,3 +8,4 @@ All 10 Node tests pass; 7,338 f64 R lines match, none unbound. Type checks pass;
 Strict lint now passes; reformatted the count message. Full gate is running. Diff contains only the three authorized Excel files and this explicitly required worker record, within 400 added lines.
 Excel lint and formatting pass. Full gate passed Rust, no_std, docs and C checks; continuing through the existing Go and binding checks.
 Full gate stopped at staticcheck because its default cache is read-only. Rerunning unchanged gate with writable XDG and golangci cache directories under target/.
+Writable caches resolved staticcheck; Go lint reports zero issues. Waiting for race tests and the remaining gate steps; no source changes needed.
