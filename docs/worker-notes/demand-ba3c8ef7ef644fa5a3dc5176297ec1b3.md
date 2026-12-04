@@ -10,3 +10,4 @@ Excel lint and formatting pass. Full gate passed Rust, no_std, docs and C checks
 Full gate stopped at staticcheck because its default cache is read-only. Rerunning unchanged gate with writable XDG and golangci cache directories under target/.
 Writable caches resolved staticcheck; Go lint reports zero issues. Waiting for race tests and the remaining gate steps; no source changes needed.
 Go race tests and cross builds passed; wasm replay matched 14,673 rows and Python passed 153 tests. Gate is continuing through Perl and MATLAB before Excel.
+Complete: unchanged tools/gate.sh exited 0 with final line GATE GREEN using writable cache environment paths. All 10 Excel tests passed in 0.716 s; 7,338 f64 R lines matched with no unbound functions. Launcher handles commits.
