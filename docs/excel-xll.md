@@ -10,9 +10,7 @@ Use the [Office.js add-in](excel.md) where its required host features exist: Exc
 
 ## Functions
 
-All inputs and results are double precision. The table lists arguments in call order; use IF97 units (MPa and kJ). The C column names functions in the [C library](c-api.md); the XLL supplies their output and detail arguments.
-
-State functions return a row of ten cells: `p, t, rho, v, u, h, s, cp, cv, w`, with units MPa, K, kg/m³, m³/kg, kJ/kg, kJ/kg, kJ/(kg K), kJ/(kg K), kJ/(kg K), m/s. Thermal coefficients return `[alpha, kappa, mu]` in 1/K, 1/MPa, K/MPa. `WET_PROPERTIES_PX` returns `[v, u, h, s]` in m³/kg, kJ/kg, kJ/kg, kJ/(kg K). Use Excel spill support or select the output row and enter an array formula in older Excel. Other functions return one cell. Pressure results use MPa; temperature K; pressure slope MPa/K; temperature slope K/MPa; vaporization enthalpy kJ/kg; conductivity W/(m K); surface tension N/m; viscosity Pa s. Quality is a dimensionless vapor mass fraction. `REGION_OF` returns the enum numbers 1 (liquid), 2 (vapor), 3 (dense fluid) or 5 (high-temperature vapor), corresponding to `RM_STEAM_REGION_1`, `_2`, `_3`, `_5`.
+All inputs and results are double precision. The table lists arguments in call order; use IF97 units (MPa and kJ). The C column names functions in the [C library](c-api.md); the XLL supplies their output and detail arguments. State functions return a row of ten cells: `p, t, rho, v, u, h, s, cp, cv, w`, with units MPa, K, kg/m³, m³/kg, kJ/kg, kJ/kg, kJ/(kg K), kJ/(kg K), kJ/(kg K), m/s. Thermal coefficients return `[alpha, kappa, mu]` in 1/K, 1/MPa, K/MPa. `WET_PROPERTIES_PX` returns `[v, u, h, s]` in m³/kg, kJ/kg, kJ/kg, kJ/(kg K). Use Excel spill support or select the output row and enter an array formula in older Excel. Other functions return one cell. Pressure results use MPa; temperature K; pressure slope MPa/K; temperature slope K/MPa; vaporization enthalpy kJ/kg; conductivity W/(m K); surface tension N/m; viscosity Pa s. Quality is a dimensionless vapor mass fraction. `REGION_OF` returns the enum numbers 1 (liquid), 2 (vapor), 3 (dense fluid) or 5 (high-temperature vapor), corresponding to `RM_STEAM_REGION_1`, `_2`, `_3`, `_5`.
 
 | Excel name | Arguments, units and ranges | C function |
 | --- | --- | --- |
@@ -49,7 +47,6 @@ State functions return a row of ten cells: `p, t, rho, v, u, h, s, cp, cv, w`, w
 
 The direct region functions do not check phase boundaries: region 1 does not check the saturation side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary. `STATE_PT` excludes region 3; use `REGION3` with density or `REGION3_PT` in its supercritical range. `STATE_PH`, `STATE_PS` and `THERMAL_COEFFICIENTS_PT` cover regions 1 and 2 only; the region 5 inverse functions have separate names. Quality and wet properties use saturation through 623.15 K. `VISCOSITY` uses the industrial form, with no critical enhancement. The background conductivity also omits critical enhancement; the caller must choose a physically valid density and temperature.
 
-
 ## Errors
 
 `#NUM!` means invalid input (including NaN, infinity or an invalid sign) or no finite result. `#VALUE!` means out of range or another C boundary error. Excel performs numeric argument coercion before calling the UDFs; host conversion errors can occur before the XLL runs. The XLL returns an error cell rather than C error detail text. Direct region functions check their numeric bounds, not every physical phase boundary. Conductivity omits the critical enhancement; viscosity uses the industrial form. See the C library and core function documents for limits and error details.
@@ -62,14 +59,7 @@ Run from the repository root with Rust, mingw-w64 (`x86_64-w64-mingw32-gcc`), th
 nice -n 10 tools/gate.sh
 ```
 
-The gate uses offline, locked Cargo builds with `-j 2`. Its XLL commands build the C static library, obtain its native link libraries, then compile the XLL and harness:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-steam-capi
-nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-steam-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-The gate passes the reported native libraries to mingw-w64. Its output is `target/xll/ricemath_steam.xll`; the executable test host is `target/xll/harness.exe`. Missing prerequisites cause explicit `SKIPPED` messages; a green gate with those messages does not prove that the XLL ran. A complete gate ends with `GATE GREEN`. There is no signing step or certificate placeholder in the build.
+The gate uses offline, locked Cargo builds with `-j 2`, builds the C static library for `x86_64-pc-windows-gnu`, obtains native libraries with `cargo rustc -- --print native-static-libs`, then links with mingw-w64. Outputs are `target/xll/ricemath_steam.xll` and `target/xll/harness.exe`. Missing prerequisites print `SKIPPED`; this does not prove the XLL ran. A complete gate ends with `GATE GREEN`. There is no signing step or certificate placeholder.
 
 ## Install and unblock
 
@@ -87,35 +77,29 @@ The gate passes the reported native libraries to mingw-w64. Its output is `targe
 
 ## Lint and tests
 
-The gate's XLL steps are:
-
 1. **XLL: capi static library (windows-gnu)**: build the Rust C boundary.
 2. **XLL: cross build with -Werror**: compile `xll.c` and `tests/harness.c` with mingw-w64. The latter contains fixture replay and includes `docs.c` in one translation unit.
 3. **XLL: clang-tidy and cppcheck**: use `excel-xll/.clang-tidy` with warnings as errors, and cppcheck with the win64 platform, C11, warning/style/performance/ portability checks and `--error-exitcode=1`. Missing tools print `SKIPPED`.
 4. **XLL: UDF harness under wine**: load the actual XLL, validate registrations, callback behavior, output shape, error mapping and lifecycle, replay the fixtures, and compare the example and function table with this document. The first differing example line is printed. Run from the repository root so the document path resolves.
 
-The compiler flags are:
-
+Compiler flags:
 ```text
 -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion
 -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align
 -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
 -Icapi/include -Iexcel-xll/src
 ```
-
 The XLL additionally uses `-static-libgcc -shared`. Exceptions use only `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`. Never use a blanket lint suppression. The gate runs the harness as follows after creating its native fixture result stream:
 
 ```sh
 nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-steam-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_steam.xll target/xll/fixture_results.tsv tests/fixtures
 ```
-
 Wine uses the isolated prefix `target/xll/wine`; the DLL overrides disable Mono and MSHTML loading. The harness checks the ABI without Excel. Actual registration, installation, array behavior and policy warnings in Excel remain owner checks.
 
 ## Example
 
 The harness calls exported UDFs from three different modules (region4, surface and viscosity), prints numeric results with 12 significant digits, and checks one `#NUM!` case. These lines describe worksheet calls; enter each with a leading `=` in Excel.
-
 <!-- expected output of the XLL harness example -->
 ```text
 STEAM.SATURATION_PRESSURE(373.15) = 0.101417977921
