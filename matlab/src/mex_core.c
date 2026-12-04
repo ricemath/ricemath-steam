@@ -52,7 +52,7 @@ static int same_shape(const mxArray *a, const mxArray *b)
     if (nd != mxGetNumberOfDimensions(b)) {
         return 0;
     }
-    return memcmp(mxGetDimensions(a), mxGetDimensions(b), nd * sizeof(mwSize)) == 0;
+    return memcmp(mxGetDimensions(a), mxGetDimensions(b), (size_t)nd * sizeof(mwSize)) == 0;
 }
 
 /* Checks the arguments; returns the array that gives the shape; sets single. */
@@ -85,11 +85,11 @@ static mxArray *evaluate(const rmx_entry *e, const mxArray *const *args)
 {
     int single = 0;
     const mxArray *src = check_args(e, args, &single);
-    const mwSize n = mxGetNumberOfElements(src);
+    const mwSize n = (mwSize)mxGetNumberOfElements(src);
     const mwSize nout = (mwSize)e->nout;
     mwSize dims[RMX_MAXDIM];
     mwSize nd = mxGetNumberOfDimensions(src);
-    memcpy(dims, mxGetDimensions(src), nd * sizeof(mwSize));
+    memcpy(dims, mxGetDimensions(src), (size_t)nd * sizeof(mwSize));
     const mwSize ndim = nd;
     if (!e->is_struct && nout > 1) {
         if (n == 1 && nd == 2) {
