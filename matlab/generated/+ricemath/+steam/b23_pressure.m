@@ -1,4 +1,4 @@
-function r = b23_pressure(t)
+function varargout = b23_pressure(t)
 %B23_PRESSURE IF97 steam function b23_pressure (C export rm_steam_b23_pressure).
 %   r = ricemath.steam.b23_pressure(t)
 %
@@ -10,5 +10,5 @@ function r = b23_pressure(t)
 %   Errors: ricemath:steam:<kind> with kind one of invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_steam_call('b23_pressure', t);
+    [varargout{1:nargout}] = ricemath_steam_call('b23_pressure', t);
 end

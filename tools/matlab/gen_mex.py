@@ -110,14 +110,14 @@ def wrapper(func: Func, names: list[str]) -> str:
         "scalar": "value, the input shape",
     }[kind]
     args = ", ".join(inputs)
-    lines = [f"function r = {name}({args})"]
+    lines = [f"function varargout = {name}({args})"]
     lines += [f"%{name.upper()} IF97 steam function {name} (C export rm_steam_{name})."]
     lines += [f"%   r = ricemath.steam.{name}({args})", "%"]
     lines += ["%   Inputs (real double or single arrays; scalars broadcast; single gives single):"]
     lines += [f"%     {a}  {UNITS[a]}" for a in inputs]
     lines += ["%", f"%   Output r: {outs}.", "%"]
     lines += [f"%   Errors: ricemath:steam:<kind> with kind one of {KINDS}.", "%", COPYRIGHT]
-    lines += [f"    r = ricemath_steam_call('{name}', {args});", "end", ""]
+    lines += [f"    [varargout{{1:nargout}}] = ricemath_steam_call('{name}', {args});", "end", ""]
     return "\n".join(lines)
 
 

@@ -1,4 +1,4 @@
-function r = b23_temperature(p)
+function varargout = b23_temperature(p)
 %B23_TEMPERATURE IF97 steam function b23_temperature (C export rm_steam_b23_temperature).
 %   r = ricemath.steam.b23_temperature(p)
 %
@@ -10,5 +10,5 @@ function r = b23_temperature(p)
 %   Errors: ricemath:steam:<kind> with kind one of invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_steam_call('b23_temperature', p);
+    [varargout{1:nargout}] = ricemath_steam_call('b23_temperature', p);
 end

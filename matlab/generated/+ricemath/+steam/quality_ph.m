@@ -1,4 +1,4 @@
-function r = quality_ph(p, h)
+function varargout = quality_ph(p, h)
 %QUALITY_PH IF97 steam function quality_ph (C export rm_steam_quality_ph).
 %   r = ricemath.steam.quality_ph(p, h)
 %
@@ -11,5 +11,5 @@ function r = quality_ph(p, h)
 %   Errors: ricemath:steam:<kind> with kind one of invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_steam_call('quality_ph', p, h);
+    [varargout{1:nargout}] = ricemath_steam_call('quality_ph', p, h);
 end
