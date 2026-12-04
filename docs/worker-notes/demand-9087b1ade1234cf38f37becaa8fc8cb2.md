@@ -9,3 +9,4 @@ GCC cross build passes. Fixed cppcheck bounded-string and const warnings; testin
 Cppcheck is clean; added lifecycle tests and Excel12v adapter. Two narrow include-cleaner exceptions document MinGW size_t header handling.
 Skip-path checks pass for missing compiler, target, and Wine. Gate found lint-baseline restrictions: replaced size_t uses to avoid exceptions. Wine needs a writable XDG_RUNTIME_DIR in this sandbox; retrying with /tmp.
 All four signatures match base 39440691c180. Removed the last clang-tidy redundant cast; full gate has passed lint and is running Rust tests.
+Rust workspace and documentation tests passed. Corrected portable harness summary format; XLL static analysis otherwise clean. Full gate continues.
