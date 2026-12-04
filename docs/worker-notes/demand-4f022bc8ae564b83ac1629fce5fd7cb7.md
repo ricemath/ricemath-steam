@@ -4,3 +4,5 @@ I will keep changes to the task's named files, plus this required work record, a
 Read the binding, gate commands and package help; Octave and all MATLAB lint tools are available. Next I am adding failing documentation and isolated-package tests.
 Added the failing tests first and implemented the example and external-only package staging. Initial package test exposed Octave default-list initialization outside the sandbox; I am isolating its configuration before package access.
 The new documentation tests and isolated pkg install/load/uninstall test pass. The example output is captured from Octave, not typed. Next I am checking package contents, rejected in-tree staging, and the full gate.
+Package contents and INDEX coverage now pass, and rejected in-checkout output leaves no directory. Fixed relative-path invalidation during Octave untar; all MATLAB style, lint and metric checks pass. Full gate is running.
+Verified a real document mutation: test_docs fails with the exact changed output line. The launcher already snapshotted README, so the README-only-line check must compare with the pre-task base rather than the moving HEAD.
