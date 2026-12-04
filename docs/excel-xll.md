@@ -52,9 +52,7 @@ The direct region functions do not check phase boundaries: region 1 does not che
 
 ## Build
 
-Run from the repository root with Rust, mingw-w64 (`x86_64-w64-mingw32-gcc`), the `x86_64-pc-windows-gnu` Rust target, and Wine already installed. Run `nice -n 10 tools/gate.sh`.
-
-The gate uses offline, locked Cargo builds with `-j 2`, builds the C static library for `x86_64-pc-windows-gnu`, obtains native libraries with `cargo rustc -- --print native-static-libs`, then links with mingw-w64. Outputs are `target/xll/ricemath_steam.xll` and `target/xll/harness.exe`. Missing prerequisites print `SKIPPED`; this does not prove the XLL ran. A complete gate ends with `GATE GREEN`. There is no signing step or certificate placeholder.
+Run from the repository root with Rust, mingw-w64 (`x86_64-w64-mingw32-gcc`), the `x86_64-pc-windows-gnu` Rust target, and Wine already installed. Run `nice -n 10 tools/gate.sh`. The gate uses offline, locked Cargo builds with `-j 2`, builds the C static library for `x86_64-pc-windows-gnu`, obtains native libraries with `cargo rustc -- --print native-static-libs`, then links with mingw-w64. Outputs are `target/xll/ricemath_steam.xll` and `target/xll/harness.exe`. Missing prerequisites print `SKIPPED`; this does not prove the XLL ran. A complete gate ends with `GATE GREEN`. There is no signing step or certificate placeholder.
 
 ## Install and unblock
 
