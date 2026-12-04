@@ -5,25 +5,17 @@ static void docs_example(HMODULE module, char lines[4][256]) {
         double first, second;
         int unary;
     } examples[] = {
-        {"xll_saturation_pressure", "STEAM.SATURATION_PRESSURE(373.15)", 373.15, 0, 1},
-        {"xll_surface_tension", "STEAM.SURFACE_TENSION(300)", 300, 0, 1},
-        {"xll_viscosity", "STEAM.VISCOSITY(1000, 300)", 1000, 300, 0},
-        {"xll_saturation_pressure", "STEAM.SATURATION_PRESSURE(-1)", -1, 0, 1}
+        {"saturation_pressure", "STEAM.SATURATION_PRESSURE(373.15)", 373.15, 0, 1},
+        {"surface_tension", "STEAM.SURFACE_TENSION(300)", 300, 0, 1},
+        {"viscosity", "STEAM.VISCOSITY(1000, 300)", 1000, 300, 0},
+        {"saturation_pressure", "STEAM.SATURATION_PRESSURE(-1)", -1, 0, 1}
     };
     for (uint64_t i = 0; i < 4; ++i) {
-        FARPROC address = GetProcAddress(module, examples[i].symbol);
-        XLOPER12 *(*one)(double) = NULL;
-        XLOPER12 *(*two)(double, double) = NULL;
-        check(address != NULL, "document example export");
-        if (address == NULL) { continue; }
-        const XLOPER12 *result = NULL;
-        if (examples[i].unary != 0) {
-            memcpy((void *)&one, (const void *)&address, sizeof one);
-            result = one(examples[i].first);
-        } else {
-            memcpy((void *)&two, (const void *)&address, sizeof two);
-            result = two(examples[i].first, examples[i].second);
-        }
+        const double args[] = {examples[i].first, examples[i].second};
+        const XLOPER12 *result = invoke(module, examples[i].symbol, args,
+                                       examples[i].unary != 0 ? 1 : 2);
+        check(result != NULL, "document example export");
+        if (result == NULL) { continue; }
         if (i < 3) {
             check(result->xltype == xltypeNum, "document example numeric result");
             if (result->xltype != xltypeNum) { continue; }
