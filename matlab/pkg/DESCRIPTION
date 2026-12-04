@@ -1,0 +1,10 @@
+Name: ricemath-steam
+Version: 0.1.0
+Date: 2026-12-04
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Water and steam properties by IAPWS-IF97
+Description: MATLAB and Octave functions over the ricemath-steam C library.
+ Computes water and steam states, saturation and transport properties.
+Depends: octave (>= 8.0.0)
+License: MIT OR Apache-2.0
