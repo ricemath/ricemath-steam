@@ -19,3 +19,6 @@ Fresh Wine prefix: all XLL steps pass in 30 s; kept prefix: 21 s. Both print 0 f
 Commit note: Excel C API facts: public Microsoft reference, own declarations (owner decision 2026-12-04).
 - 2026-12-04T13:44:52Z launcher: no commit for 60 s; 763 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-9087b1ade1234cf38f37becaa8fc8cb2.md, excel-xll/.clang-tidy, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, tools/gate.sh.
 Excel gate extraction tests exposed a helper integration issue: use the existing have function so simulated missing tools skip XLL steps too. Corrected out-of-range mapping to VALUE per packet, with scalar range regression checks.
+Final validation: complete tools/gate.sh exited 0 with last line GATE GREEN; all 19 Excel tests passed and Wine reported 0 failures for 4 UDFs. Final kept-prefix XLL steps: 10 s; fresh-prefix measurement: 30 s.
+Gate execution used bwrap with writable target/xll/runtime mounted privately at /run/user/1001, writable /dev, and caches under target/cache; host services and protected paths were unchanged.
+COMPLETE: five XLL files, final gate block, authorized AGENTS/provenance additions and this required record are ready; no git writes, publish or push performed.
