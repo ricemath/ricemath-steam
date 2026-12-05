@@ -35,12 +35,42 @@ impl Float for f32 {
     const MANTISSA_DIGITS: u32 = f32::MANTISSA_DIGITS;
 
     #[inline]
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the narrowing to f32 is the purpose of this function"
-    )]
     fn from_f64(v: f64) -> Self {
-        v as f32
+        // Round the binary significand directly so the intentional narrowing needs no cast.
+        let bits = v.to_bits();
+        let sign = (bits >> 32) & 0x8000_0000;
+        let exponent = (bits >> 52) & 0x7ff;
+        let fraction = bits & 0x000f_ffff_ffff_ffff;
+        let magnitude = if exponent == 0x7ff {
+            // Preserve the retained payload bits and quiet signaling NaNs.
+            0x7f80_0000
+                | if fraction == 0 {
+                    0
+                } else {
+                    (fraction >> 29) | 0x0040_0000
+                }
+        } else if exponent >= 1151 {
+            0x7f80_0000
+        } else if exponent < 873 {
+            0
+        } else {
+            // Normal results discard 29 bits. Subnormals discard additional bits;
+            // exponent 873 includes the tie between zero and the least subnormal.
+            let (shift, exponent_bits) = if exponent >= 897 {
+                (29, (exponent - 897) << 23)
+            } else {
+                (926 - exponent, 0)
+            };
+            let significand = (1_u64 << 52) | fraction;
+            let retained = significand >> shift;
+            let remainder = significand & ((1_u64 << shift) - 1);
+            let halfway = 1_u64 << (shift - 1);
+            let round_up = remainder > halfway || (remainder == halfway && retained & 1 != 0);
+            // Carry propagates into the exponent, including overflow to infinity.
+            exponent_bits + retained + u64::from(round_up)
+        };
+        let [_, _, _, _, a, b, c, d] = (sign | magnitude).to_be_bytes();
+        Self::from_bits(u32::from_be_bytes([a, b, c, d]))
     }
     #[inline]
     fn to_f64(self) -> f64 {
