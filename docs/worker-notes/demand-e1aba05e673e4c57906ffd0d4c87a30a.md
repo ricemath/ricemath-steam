@@ -4,3 +4,4 @@ I will run focused lint checks and the repository gate, and record their results
 Reproduced TS2345, TS2352 and TS7019 by checking steam.js directly; the project include selects only steam.d.ts. Added type-only annotations at the three sites; no matching JavaScript baseline entry exists.
 Direct strict JavaScript type checking, project TypeScript checking and Node syntax checking now pass. The gate has passed Clippy, lint standard checks and workspace tests; it continues through the remaining bindings.
 The first gate run stopped at Go Staticcheck because its default cache is read-only. I will rerun with temporary writable cache locations; no repository configuration changes are needed.
+Compared the JavaScript syntax trees with the original base: runtime structure is identical after removing comments and redundant parentheses. The rerun passed Go Staticcheck and golangci-lint with temporary caches.
