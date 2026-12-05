@@ -56,7 +56,10 @@ fn special_values_and_overflow() {
         (-f64::MIN_POSITIVE, -0.0),
         (f64::from_bits(1), 0.0),
     ] {
-        assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected.to_bits());
+        assert_eq!(
+            <f32 as Float>::from_f64(input).to_bits(),
+            expected.to_bits()
+        );
     }
     let overflow = f64::from(f32::MAX) + f64::from_bits(1126_u64 << 52);
     assert_eq!(
@@ -64,7 +67,11 @@ fn special_values_and_overflow() {
         f32::MAX.to_bits()
     );
     assert_eq!(<f32 as Float>::from_f64(overflow), f32::INFINITY);
-    for bits in [0x7ff0_0000_0000_0001, 0x7fff_ffff_ffff_ffff, 0xfff8_1234_5678_9abc] {
+    for bits in [
+        0x7ff0_0000_0000_0001,
+        0x7fff_ffff_ffff_ffff,
+        0xfff8_1234_5678_9abc,
+    ] {
         assert!(<f32 as Float>::from_f64(f64::from_bits(bits)).is_nan());
     }
 }

@@ -56,7 +56,7 @@ impl Float for f32 {
         } else {
             // Normal results discard 29 bits. Subnormals discard additional bits;
             // exponent 873 includes the tie between zero and the least subnormal.
-            let (shift, bias) = if exponent >= 897 {
+            let (shift, exponent_bits) = if exponent >= 897 {
                 (29, (exponent - 897) << 23)
             } else {
                 (926 - exponent, 0)
@@ -67,7 +67,7 @@ impl Float for f32 {
             let halfway = 1_u64 << (shift - 1);
             let round_up = remainder > halfway || (remainder == halfway && retained & 1 != 0);
             // Carry propagates into the exponent, including overflow to infinity.
-            bias + retained + u64::from(round_up)
+            exponent_bits + retained + u64::from(round_up)
         };
         let [_, _, _, _, a, b, c, d] = (sign | magnitude).to_be_bytes();
         Self::from_bits(u32::from_be_bytes([a, b, c, d]))
