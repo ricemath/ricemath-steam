@@ -6,3 +6,4 @@ Direct strict JavaScript type checking, project TypeScript checking and Node syn
 The first gate run stopped at Go Staticcheck because its default cache is read-only. I will rerun with temporary writable cache locations; no repository configuration changes are needed.
 Compared the JavaScript syntax trees with the original base: runtime structure is identical after removing comments and redundant parentheses. The rerun passed Go Staticcheck and golangci-lint with temporary caches.
 Public Rust exports, C headers, TypeScript declarations, baseline and fixtures match the base. Go race tests passed; the gate is running cross builds before WebAssembly and the remaining binding checks.
+WebAssembly API checks and all 14,673 fixture rows passed with identical bits; Python and Perl suites also passed. The gate is finishing Octave, Excel and XLL checks.
