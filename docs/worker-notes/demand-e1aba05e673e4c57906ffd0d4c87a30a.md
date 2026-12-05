@@ -8,3 +8,4 @@ Compared the JavaScript syntax trees with the original base: runtime structure i
 Public Rust exports, C headers, TypeScript declarations, baseline and fixtures match the base. Go race tests passed; the gate is running cross builds before WebAssembly and the remaining binding checks.
 WebAssembly API checks and all 14,673 fixture rows passed with identical bits; Python and Perl suites also passed. The gate is finishing Octave, Excel and XLL checks.
 Octave replay had zero differences and Excel checks passed. The final XLL Wine harness could not create its server directory under read-only /run/user/1000; retrying the gate with a private temporary XDG_RUNTIME_DIR.
+The final gate retry uses only temporary cache/runtime environment overrides. Repeated Rust, C, Go, WebAssembly, Python and Perl checks passed; awaiting completion of the remaining binding checks.
