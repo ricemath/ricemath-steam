@@ -60,8 +60,8 @@ const stateFields = ['p', 't', 'rho', 'v', 'u', 'h', 's', 'cp', 'cv', 'w'];
  */
 export async function load(source) {
   const module = source instanceof WebAssembly.Module ? source :
-    await WebAssembly.compile(source instanceof ArrayBuffer ? source :
-      new Uint8Array(source.buffer, source.byteOffset, source.byteLength));
+    await WebAssembly.compile(/** @type {BufferSource} */ (source instanceof ArrayBuffer ? source :
+      new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
   const instance = await WebAssembly.instantiate(module);
   const e = /** @type {import('./steam.d.ts').SteamExports} */ (instance.exports);
   /** Read text only after its export call has returned, using the current memory. @param {number} ptr */
@@ -96,8 +96,10 @@ export async function load(source) {
       const values = Array.from(new Float64Array(e.memory.buffer, resultPtr, length));
       if (length === 1) return values[0];
       if (length === stateFields.length) {
+        // The field list and checked result length supply every State property.
         return /** @type {import('./steam.d.ts').State} */ (
-          Object.freeze(Object.fromEntries(stateFields.map((field, i) => [field, values[i]]))));
+          /** @type {unknown} */ (
+            Object.freeze(Object.fromEntries(stateFields.map((field, i) => [field, values[i]])))));
       }
       return /** @type {import('./steam.d.ts').ThermalCoefficients | import('./steam.d.ts').WetProperties} */ (
         Object.freeze(values));
@@ -105,6 +107,7 @@ export async function load(source) {
     const functions = {call};
     for (const [member, name, inputs] of members) {
       Object.defineProperty(functions, member, {enumerable: true,
+        /** @param {...number} args */
         value: (...args) => {
           if (args.length !== inputs.length) {
             throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', `expected arguments: ${inputs.join(', ')}`);
