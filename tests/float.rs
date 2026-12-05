@@ -30,10 +30,10 @@ fn rounding_boundaries() {
                 (midpoint, even),
                 (f64::from_bits(midpoint.to_bits() + 1), upper),
             ] {
-                for sign in [1.0, -1.0] {
+                for (sign, sign_f32) in [(1.0, 1.0_f32), (-1.0, -1.0_f32)] {
                     assert_eq!(
                         <f32 as Float>::from_f64(value * sign).to_bits(),
-                        (expected * sign as f32).to_bits(),
+                        (expected * sign_f32).to_bits(),
                         "input: {value:?}, sign: {sign}"
                     );
                 }
