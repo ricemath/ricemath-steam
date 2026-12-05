@@ -7,3 +7,4 @@ The first gate run stopped at Go Staticcheck because its default cache is read-o
 Compared the JavaScript syntax trees with the original base: runtime structure is identical after removing comments and redundant parentheses. The rerun passed Go Staticcheck and golangci-lint with temporary caches.
 Public Rust exports, C headers, TypeScript declarations, baseline and fixtures match the base. Go race tests passed; the gate is running cross builds before WebAssembly and the remaining binding checks.
 WebAssembly API checks and all 14,673 fixture rows passed with identical bits; Python and Perl suites also passed. The gate is finishing Octave, Excel and XLL checks.
+Octave replay had zero differences and Excel checks passed. The final XLL Wine harness could not create its server directory under read-only /run/user/1000; retrying the gate with a private temporary XDG_RUNTIME_DIR.
