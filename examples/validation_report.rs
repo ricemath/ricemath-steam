@@ -1,22 +1,144 @@
 //! Replay every fixture key and write a deterministic JSON validation report.
 
-#[expect(
-    clippy::panic,
-    clippy::indexing_slicing,
-    reason = "the test helper is written for tests and panics on a failed row"
-)]
-#[path = "../tests/common/mod.rs"]
-mod common;
-
 use core::fmt::Write as _;
+use std::collections::HashMap;
 use std::{env, fs, io};
 
-use common::Value;
 use ricemath_steam::{
     Error, Float, Region, b23_pressure, b23_temperature, region_of, region1, region2, region3,
     region5, saturated_liquid, saturated_vapor, saturation_pressure, saturation_temperature,
     state_pt, surface_tension, thermal_conductivity_background, viscosity,
 };
+
+type Failure = Box<dyn core::error::Error>;
+
+#[derive(Clone, Debug)]
+struct Row {
+    key: String,
+    args: Vec<f64>,
+    error: Option<String>,
+    o: f64,
+    scale: f64,
+    k: f64,
+    t: Option<(f64, f64)>,
+    mono: String,
+    group: String,
+}
+
+fn invalid(message: &str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, message)
+}
+
+fn optional_number(text: &str) -> Result<Option<f64>, Failure> {
+    if text == "-" {
+        Ok(None)
+    } else {
+        Ok(Some(text.parse()?))
+    }
+}
+
+fn parse_rows(text: &str) -> Result<Vec<Row>, Failure> {
+    let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+    let columns = "function\ta1\ta2\terror\to\tscale\tk\tt\ttp\tmono\tgroup";
+    if lines.next() != Some(columns) {
+        return Err(invalid("fixture column line").into());
+    }
+    lines
+        .map(|line| {
+            let fields: Vec<_> = line.split('\t').collect();
+            let [key, a1, a2, error, o, scale, k, t, tp, mono, group] = fields.as_slice() else {
+                return Err(invalid("fixture row must have eleven columns").into());
+            };
+            let value = *error == "-";
+            let args = [a1, a2]
+                .into_iter()
+                .map(|v| optional_number(v))
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
+                .flatten()
+                .collect();
+            Ok(Row {
+                key: (*key).to_owned(),
+                args,
+                error: (!value).then(|| (*error).to_owned()),
+                o: if value { o.parse()? } else { f64::NAN },
+                scale: if value { scale.parse()? } else { f64::NAN },
+                k: if value { k.parse()? } else { f64::NAN },
+                t: optional_number(t)?.zip(optional_number(tp)?),
+                mono: (*mono).to_owned(),
+                group: (*group).to_owned(),
+            })
+        })
+        .collect()
+}
+
+fn rows<T: Float>() -> Result<Vec<Row>, Failure> {
+    let name = if T::MANTISSA_DIGITS == 53 {
+        "values.tsv"
+    } else {
+        "values_f32.tsv"
+    };
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(name);
+    parse_rows(&fs::read_to_string(path)?)
+}
+
+fn error_matches(want: &str, got: &Result<impl Float, Error>) -> bool {
+    if let Some(name) = want.strip_prefix("InvalidInput:") {
+        matches!(got, Err(Error::InvalidInput { name: n, .. }) if *n == name)
+    } else if let Some(name) = want.strip_prefix("OutOfRange:") {
+        matches!(got, Err(Error::OutOfRange { name: n, .. }) if *n == name)
+    } else {
+        matches!(got, Err(Error::NoValue { .. }))
+    }
+}
+
+fn within(error: f64, bound: f64) -> bool {
+    error <= bound
+}
+
+fn validate<T: Float>(key: &str, rows: &[Row]) -> Result<(usize, usize, usize), Failure> {
+    let eps = T::EPSILON.to_f64();
+    let (mut count, mut error_rows, mut t_rows) = (0, 0, 0);
+    let mut last: HashMap<&str, (f64, f64)> = HashMap::new();
+    for row in rows.iter().filter(|row| row.key == key) {
+        count += 1;
+        let args: Vec<T> = row.args.iter().map(|&v| T::from_f64(v)).collect();
+        let got = evaluate(key, &args);
+        if let Some(want) = &row.error {
+            error_rows += 1;
+            if !error_matches(want, &got) {
+                return Err(invalid(&format!("{key}: expected {want}, got {got:?}")).into());
+            }
+            continue;
+        }
+        let y = got?.to_f64();
+        let bound = row.k * eps * row.scale;
+        if !within((y - row.o).abs(), bound) {
+            return Err(invalid(&format!("{key}: route O failed")).into());
+        }
+        if let Some((t, tp)) = row.t {
+            t_rows += 1;
+            if !within((y - t).abs(), bound + tp) {
+                return Err(invalid(&format!("{key}: route T failed")).into());
+            }
+        }
+        if row.mono != "-" {
+            if let Some(&(py, pb)) = last.get(row.group.as_str()) {
+                let step = if row.mono == "up" { y - py } else { py - y };
+                if !within(-step, 2.0 * bound.max(pb)) {
+                    return Err(invalid(&format!("{key}: route P failed")).into());
+                }
+            }
+            last.insert(&row.group, (y, bound));
+        }
+    }
+    if count == 0 {
+        return Err(invalid(&format!("no rows of {key}")).into());
+    }
+    Ok((count, error_rows, t_rows))
+}
 
 // Use the test closures, projecting a state to the field named by the fixture key.
 fn evaluate<T: Float>(key: &str, a: &[T]) -> Result<T, Error> {
@@ -36,7 +158,22 @@ fn evaluate<T: Float>(key: &str, a: &[T]) -> Result<T, Error> {
         _ => None,
     };
     if let Some(state) = state {
-        return state.map(|s| T::from_f64(s.field(field)));
+        let s = state?;
+        return match field {
+            "p" => Ok(s.p),
+            "t" => Ok(s.t),
+            "rho" => Ok(s.rho),
+            "v" => Ok(s.v),
+            "u" => Ok(s.u),
+            "h" => Ok(s.h),
+            "s" => Ok(s.s),
+            "cp" => Ok(s.cp),
+            "cv" => Ok(s.cv),
+            "w" => Ok(s.w),
+            _ => Err(Error::NoValue {
+                reason: "unknown fixture field",
+            }),
+        };
     }
     match function {
         "saturation_pressure" => saturation_pressure(first),
@@ -61,11 +198,8 @@ fn evaluate<T: Float>(key: &str, a: &[T]) -> Result<T, Error> {
     }
 }
 
-fn entry<T: Float + Value>(
-    key: &str,
-    rows: &[common::Row],
-) -> Result<String, Box<dyn core::error::Error>> {
-    let report = common::replay::<T, _, _>(key, |a| evaluate(key, a));
+fn entry<T: Float>(key: &str, rows: &[Row]) -> Result<String, Box<dyn core::error::Error>> {
+    let (rows_count, error_rows, t_rows) = validate::<T>(key, rows)?;
     let mut worst = 0.0_f64;
     for row in rows.iter().filter(|r| r.key == key && r.error.is_none()) {
         let args: Vec<T> = row.args.iter().map(|&v| T::from_f64(v)).collect();
@@ -78,7 +212,7 @@ fn entry<T: Float + Value>(
         };
         worst = worst.max(scaled);
     }
-    let (rows, error_rows, t_rows) = report.counts();
+    let rows = rows_count;
     let kind = if T::MANTISSA_DIGITS == 53 {
         "f64"
     } else {
@@ -90,15 +224,17 @@ fn entry<T: Float + Value>(
 }
 
 fn report() -> Result<String, Box<dyn core::error::Error>> {
-    let double = common::rows::<f64>();
-    let single = common::rows::<f32>();
+    let double = rows::<f64>()?;
+    let single = rows::<f32>()?;
     let mut keys = Vec::new();
     for row in &double {
         if !keys.contains(&row.key.as_str()) {
             keys.push(row.key.as_str());
         }
     }
-    assert_eq!(keys.len(), 64, "fixture key count");
+    if keys.len() != 64 {
+        return Err(invalid("fixture key count").into());
+    }
     let mut output = String::from("[\n");
     let mut separator = "";
     for key in keys {
@@ -125,7 +261,41 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 
 #[cfg(test)]
 mod tests {
-    use super::report;
+    use super::{parse_rows, report, validate};
+
+    /// Given malformed fixture input, when parsed, then it returns an error without panicking.
+    #[test]
+    fn malformed_fixtures_return_errors() {
+        for text in [
+            "",
+            "wrong columns",
+            "function\ta1\ta2\terror\to\tscale\tk\tt\ttp\tmono\tgroup\nshort",
+        ] {
+            assert!(parse_rows(text).is_err());
+        }
+    }
+
+    /// Given fixture mutations, when replayed, then O, T, P and error checks reject them.
+    #[test]
+    fn invalid_replays_return_errors() {
+        let rows = super::rows::<f64>().unwrap();
+        let key = "saturation_pressure";
+        assert!(validate::<f64>(key, &rows).is_ok());
+        assert!(validate::<f64>("missing", &rows).is_err());
+        for route in ["O", "T", "P", "error"] {
+            let mut changed = rows.clone();
+            for row in changed.iter_mut().filter(|r| r.key == key) {
+                match route {
+                    "O" if row.error.is_none() => row.o = f64::NAN,
+                    "T" if row.t.is_some() => row.t = Some((f64::NAN, 0.0)),
+                    "P" if row.mono == "up" => row.mono = "down".to_owned(),
+                    "error" if row.error.is_some() => row.error = Some("NoValue".to_owned()),
+                    _ => {}
+                }
+            }
+            assert!(validate::<f64>(key, &changed).is_err(), "route {route}");
+        }
+    }
 
     /// Given all fixtures, when rendered twice, then 128 ordered entries have identical bytes.
     #[test]
