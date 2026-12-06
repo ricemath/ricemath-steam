@@ -1,0 +1,3 @@
+STEAM-REFACTORY-7: drop docs.c standalone scaffolding that broke cppcheck; keep size_t loops
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
