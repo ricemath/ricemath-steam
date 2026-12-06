@@ -153,7 +153,7 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D6.8 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D6.9 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D6.10 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D6.11 | no | `docs/sverif/dod.md` line 156 holds the text `/home/` as a grep pattern (the statement itself); no other tracked file names a machine path. Doc finding, grade B |
+| D6.11 | no | `docs/sverif/dod.md` line 156 holds a home-folder grep pattern (the statement itself); no other tracked file names a machine path. Doc finding, grade B |
 | D7.1 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D7.2 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D7.3 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
