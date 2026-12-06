@@ -1,0 +1,27 @@
+# Draft spec, not in spec/ (not checked by tools/check_specs.py).
+name: state_hs
+module: select
+status: proposed
+row: PROPOSED-STATE-HS
+functions: [state_hs]
+signatures: |
+  pub fn state_hs<T: Float>(h: T, s: T) -> Result<State<T>, Error>
+summary: "State from enthalpy and entropy, the turbine input form"
+fixture: "none yet; made by tools/oracle/gen_fixtures.py in the implementing row"
+formula: "two-variable root solve on (p, t) with forward equations; two-phase by quality"
+range_note: "regions 1, 2 and wet; region 3 excluded"
+citations:
+  - source: "IAPWS R7-97(2012), IAPWS-IF97 (PROVENANCE.md); release not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the same definitions as the base function; error rows included"
+    test: tests/select.rs
+  - route: T
+    what: "round trip at verification states of the release"
+    test: tests/select.rs
+  - route: P
+    what: "round trip with the base function; monotone in the main input"
+    test: tests/select.rs
+types: [f32, f64]

@@ -1,0 +1,27 @@
+# Draft spec, not in spec/ (not checked by tools/check_specs.py).
+name: viscosity_pt
+module: viscosity
+status: proposed
+row: PROPOSED-VISCOSITY-PT
+functions: [viscosity_pt]
+signatures: |
+  pub fn viscosity_pt<T: Float>(p: T, t: T) -> Result<T, Error>
+summary: "Viscosity of water and steam from pressure and temperature"
+fixture: "none yet; made by tools/oracle/gen_fixtures.py in the implementing row"
+formula: "state_pt density, then viscosity(rho, t) of IAPWS R12-08"
+range_note: "regions 1 and 2 first; region 3 after region3_pt"
+citations:
+  - source: "IAPWS R7-97(2012), IAPWS-IF97 (PROVENANCE.md); release not read; IAPWS R12-08 (2008); release not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the same definitions as the base function; error rows included"
+    test: tests/viscosity.rs
+  - route: T
+    what: "viscosity verification values of the release at the given rho, t"
+    test: tests/viscosity.rs
+  - route: P
+    what: "round trip with the base function; monotone in the main input"
+    test: tests/viscosity.rs
+types: [f32, f64]
