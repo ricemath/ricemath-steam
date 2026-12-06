@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
 #ifndef XLL_HARNESS_UNIT
 #define UDF(name, id, shape, help) {"xll_" #name, "STEAM." #id, TYPE_##shape, help},
 static const struct { const char *symbol, *name, *type, *help; } rows[] = {
@@ -12,8 +14,9 @@ static const struct { const char *symbol, *name, *type, *help; } rows[] = {
 #undef UDF
 static void check(int ok, const char *what) { if (ok == 0) { (void)fprintf(stderr, "FAIL: %s\n", what); } }
 static const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, int count) {
+    static const XLOPER12 none = {{0}, 0};
     (void)module; (void)name; (void)args; (void)count;
-    return NULL;
+    return &none;
 }
 void docs_alone(HMODULE module);
 #endif
