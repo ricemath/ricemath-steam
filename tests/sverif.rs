@@ -12,8 +12,8 @@ use ricemath_steam::select::{
     quality_ph, quality_ps, state_ph, state_ps, thermal_coefficients_pt, wet_properties_px,
 };
 use ricemath_steam::{
-    Error, Float, State, b23_pressure, b23_temperature, region1, region2, region3, region5,
-    region_of, saturated_liquid, saturated_vapor, saturation_pressure, saturation_temperature,
+    Error, Float, State, b23_pressure, b23_temperature, region_of, region1, region2, region3,
+    region5, saturated_liquid, saturated_vapor, saturation_pressure, saturation_temperature,
     state_pt, surface_tension, thermal_conductivity_background, viscosity,
 };
 use std::fs;
@@ -51,7 +51,9 @@ fn call<T: Float>(name: &str, field: &str, a: &[T]) -> Result<f64, Error> {
         "quality_ps" => sc(quality_ps(a0, a1)),
         "region_of" => region_of(a0, a1).map(|r| f64::from(r as u8)),
         "thermal_coefficients_pt" => thermal_coefficients_pt(a0, a1).map(|v| v[0].to_f64()),
-        "region5_thermal_coefficients" => region5_thermal_coefficients(a0, a1).map(|v| v[0].to_f64()),
+        "region5_thermal_coefficients" => {
+            region5_thermal_coefficients(a0, a1).map(|v| v[0].to_f64())
+        }
         "wet_properties_px" => wet_properties_px(a0, a1).map(|v| v[0].to_f64()),
         _ => panic!("unknown function {name}"),
     }
@@ -59,15 +61,25 @@ fn call<T: Float>(name: &str, field: &str, a: &[T]) -> Result<f64, Error> {
 
 /// Reads the fresh points: (key, args, o, scale, k64, k32).
 fn fresh() -> Vec<(String, Vec<f64>, f64, f64, f64, f64)> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = fs::read_to_string(path).expect("fresh_points.tsv");
-    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "), "first line");
+    assert!(
+        text.starts_with("# generator: tools/sverif/fresh_points.py "),
+        "first line"
+    );
     text.lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("key\t"))
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
             let n = |s: &str| s.parse::<f64>().expect("number");
-            let args = f[1..3].iter().filter(|v| **v != "-").map(|v| n(v)).collect();
+            let args = f[1..3]
+                .iter()
+                .filter(|v| **v != "-")
+                .map(|v| n(v))
+                .collect();
             (f[0].to_string(), args, n(f[3]), n(f[4]), n(f[5]), n(f[6]))
         })
         .collect()
@@ -95,7 +107,12 @@ fn replay_fresh<T: Float>() {
         }
     }
     assert!(rows.len() > 200, "too few rows");
-    assert!(bad.is_empty(), "{} failed rows:\n{}", bad.len(), bad.join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} failed rows:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
 }
 
 #[test]
@@ -110,7 +127,9 @@ fn fresh_points_f32() {
 
 #[test]
 fn fresh_points_are_new() {
-    let fx = |n: &str| fs::read_to_string(format!("{}/tests/fixtures/{n}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let fx = |n: &str| {
+        fs::read_to_string(format!("{}/tests/fixtures/{n}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+    };
     let old: Vec<String> = [fx("values.tsv"), fx("values_f32.tsv")]
         .iter()
         .flat_map(|t| t.lines().filter(|l| !l.starts_with('#')))
@@ -122,43 +141,82 @@ fn fresh_points_are_new() {
     for (key, args, ..) in fresh() {
         let name = key.split('.').next().unwrap_or("");
         let a1 = args.get(1).map_or("-".to_string(), |v| format!("{v:?}"));
-        assert!(!old.contains(&format!("{name}|{:?}|{a1}", args[0])), "{key} {args:?} is a fixture input");
+        assert!(
+            !old.contains(&format!("{name}|{:?}|{a1}", args[0])),
+            "{key} {args:?} is a fixture input"
+        );
     }
 }
 
 /// (function, valid first argument, name of the first and of the second argument).
 const FUNCS: [(&str, f64, &str, &str); 26] = [
-    ("region1", 10.0, "p", "t"), ("region2", 1.0, "p", "t"), ("region3", 400.0, "rho", "t"),
-    ("region5", 1.0, "p", "t"), ("state_pt", 1.0, "p", "t"), ("state_ph", 1.0, "p", "h"),
-    ("state_ps", 1.0, "p", "s"), ("region5_ph", 1.0, "p", "h"), ("region5_ps", 1.0, "p", "s"),
-    ("viscosity", 100.0, "rho", "t"), ("thermal_conductivity_background", 100.0, "rho", "t"),
-    ("region_of", 1.0, "p", "t"), ("thermal_coefficients_pt", 1.0, "p", "t"),
-    ("region5_thermal_coefficients", 1.0, "p", "t"), ("quality_ph", 1.0, "p", "h"),
-    ("quality_ps", 1.0, "p", "s"), ("wet_properties_px", 1.0, "p", "x"),
-    ("saturated_liquid", 500.0, "t", "t"), ("saturated_vapor", 500.0, "t", "t"),
-    ("saturation_pressure", 500.0, "t", "t"), ("saturation_temperature", 1.0, "p", "p"),
-    ("saturation_pressure_slope", 500.0, "t", "t"), ("saturation_temperature_slope", 1.0, "p", "p"),
-    ("b23_pressure", 700.0, "t", "t"), ("b23_temperature", 50.0, "p", "p"),
+    ("region1", 10.0, "p", "t"),
+    ("region2", 1.0, "p", "t"),
+    ("region3", 400.0, "rho", "t"),
+    ("region5", 1.0, "p", "t"),
+    ("state_pt", 1.0, "p", "t"),
+    ("state_ph", 1.0, "p", "h"),
+    ("state_ps", 1.0, "p", "s"),
+    ("region5_ph", 1.0, "p", "h"),
+    ("region5_ps", 1.0, "p", "s"),
+    ("viscosity", 100.0, "rho", "t"),
+    ("thermal_conductivity_background", 100.0, "rho", "t"),
+    ("region_of", 1.0, "p", "t"),
+    ("thermal_coefficients_pt", 1.0, "p", "t"),
+    ("region5_thermal_coefficients", 1.0, "p", "t"),
+    ("quality_ph", 1.0, "p", "h"),
+    ("quality_ps", 1.0, "p", "s"),
+    ("wet_properties_px", 1.0, "p", "x"),
+    ("saturated_liquid", 500.0, "t", "t"),
+    ("saturated_vapor", 500.0, "t", "t"),
+    ("saturation_pressure", 500.0, "t", "t"),
+    ("saturation_temperature", 1.0, "p", "p"),
+    ("saturation_pressure_slope", 500.0, "t", "t"),
+    ("saturation_temperature_slope", 1.0, "p", "p"),
+    ("b23_pressure", 700.0, "t", "t"),
+    ("b23_temperature", 50.0, "p", "p"),
     ("surface_tension", 400.0, "t", "t"),
 ];
 
 fn is_two(name: &str) -> bool {
-    !matches!(name, "saturated_liquid" | "saturated_vapor" | "saturation_pressure" | "saturation_temperature"
-        | "saturation_pressure_slope" | "saturation_temperature_slope" | "b23_pressure"
-        | "b23_temperature" | "surface_tension")
+    !matches!(
+        name,
+        "saturated_liquid"
+            | "saturated_vapor"
+            | "saturation_pressure"
+            | "saturation_temperature"
+            | "saturation_pressure_slope"
+            | "saturation_temperature_slope"
+            | "b23_pressure"
+            | "b23_temperature"
+            | "surface_tension"
+    )
 }
 
 fn bad_input<T: Float>(bad: T) {
     for (name, v1, n1, n2) in FUNCS {
         let ok = T::from_f64(v1);
         // first argument bad
-        let r = call(name, "h", &[bad, T::from_f64(1.0)][..if is_two(name) { 2 } else { 1 }]);
-        assert!(matches!(&r, Err(Error::InvalidInput { name: n, .. }) if *n == n1), "{name}({bad:?}): {r:?}");
+        let r = call(
+            name,
+            "h",
+            &[bad, T::from_f64(1.0)][..if is_two(name) { 2 } else { 1 }],
+        );
+        assert!(
+            matches!(&r, Err(Error::InvalidInput { name: n, .. }) if *n == n1),
+            "{name}({bad:?}): {r:?}"
+        );
         if is_two(name) {
             let r = call(name, "h", &[ok, bad]);
-            assert!(matches!(&r, Err(Error::InvalidInput { name: n, .. }) if *n == n2), "{name}(_, {bad:?}): {r:?}");
+            assert!(
+                matches!(&r, Err(Error::InvalidInput { name: n, .. }) if *n == n2),
+                "{name}(_, {bad:?}): {r:?}"
+            );
             let r = call(name, "h", &[bad, bad]);
-            assert!(matches!(&r, Err(Error::InvalidInput { name: n, .. }) if *n == n1), "{name}(bad, bad): {r:?}");
+            assert!(
+                matches!(&r, Err(Error::InvalidInput { name: n, .. }) if *n == n1),
+                "{name}(bad, bad): {r:?}"
+            );
         }
     }
 }
@@ -180,10 +238,18 @@ fn infinities_are_invalid_input_in_both_types() {
 #[test]
 fn zero_and_negative_are_invalid_input() {
     for bad in [0.0_f64, -1.0, -0.0] {
-        for (name, ..) in FUNCS.iter().filter(|f| !matches!(f.0, "viscosity" | "thermal_conductivity_background" | "region3")) {
+        for (name, ..) in FUNCS.iter().filter(|f| {
+            !matches!(
+                f.0,
+                "viscosity" | "thermal_conductivity_background" | "region3"
+            )
+        }) {
             let a = [bad, 500.0][..if is_two(name) { 2 } else { 1 }].to_vec();
             let r = call::<f64>(name, "h", &a);
-            assert!(matches!(r, Err(Error::InvalidInput { .. })), "{name}({bad}): {r:?}");
+            assert!(
+                matches!(r, Err(Error::InvalidInput { .. })),
+                "{name}({bad}): {r:?}"
+            );
         }
     }
 }
@@ -206,11 +272,19 @@ fn largest_finite_value_is_never_a_wrong_number() {
 fn tiny_values_give_error_or_finite_never_nan() {
     for (name, ..) in FUNCS {
         for tiny in [1e-300_f64, f64::from_bits(1)] {
-            if let Ok(v) = call::<f64>(name, "h", &[tiny, 500.0][..if is_two(name) { 2 } else { 1 }]) {
+            if let Ok(v) = call::<f64>(
+                name,
+                "h",
+                &[tiny, 500.0][..if is_two(name) { 2 } else { 1 }],
+            ) {
                 assert!(v.is_finite(), "{name}({tiny:e}) = {v}");
             }
         }
-        if let Ok(v) = call::<f32>(name, "h", &[f32::from_bits(1), 500.0][..if is_two(name) { 2 } else { 1 }]) {
+        if let Ok(v) = call::<f32>(
+            name,
+            "h",
+            &[f32::from_bits(1), 500.0][..if is_two(name) { 2 } else { 1 }],
+        ) {
             assert!(v.is_finite(), "{name} f32 subnormal = {v}");
         }
     }
@@ -225,7 +299,10 @@ fn ends<T: Float>() {
     let outside = |n: &str, a: &[f64], arg: &str| {
         let a: Vec<T> = a.iter().map(|&v| T::from_f64(v)).collect();
         let r = call(n, "h", &a);
-        assert!(matches!(&r, Err(Error::OutOfRange { name, .. }) if *name == arg), "{n}{a:?}: {r:?}");
+        assert!(
+            matches!(&r, Err(Error::OutOfRange { name, .. }) if *name == arg),
+            "{n}{a:?}: {r:?}"
+        );
     };
     inside("region1", &[100.0, 273.15]);
     inside("region1", &[50.0, 623.15]);
@@ -270,7 +347,10 @@ fn range_ends_accepted_and_beyond_rejected_f32() {
 #[test]
 fn critical_temperature_rounded_in_f32_gives_zero_surface_tension() {
     let t = 647.096_f32;
-    assert!(f64::from(t) > 647.096, "premise: the f32 value is above the decimal value");
+    assert!(
+        f64::from(t) > 647.096,
+        "premise: the f32 value is above the decimal value"
+    );
     assert_eq!(surface_tension(t).expect("accepted"), 0.0);
     let p = saturation_pressure(t).expect("accepted");
     assert!((f64::from(p) - 22.064).abs() < 1e-5, "{p}");
@@ -279,7 +359,10 @@ fn critical_temperature_rounded_in_f32_gives_zero_surface_tension() {
 #[test]
 fn state_pt_region3_is_out_of_range_for_p() {
     let r = state_pt(60.0_f64, 700.0);
-    assert!(matches!(r, Err(Error::OutOfRange { name: "p", .. })), "{r:?}");
+    assert!(
+        matches!(r, Err(Error::OutOfRange { name: "p", .. })),
+        "{r:?}"
+    );
 }
 
 #[test]
@@ -299,12 +382,22 @@ fn state_pt_equals_the_region_function_bit_for_bit() {
 #[test]
 fn identities_h_rho_cp_cv_on_fresh_points() {
     let mut n = 0;
-    for (key, a, ..) in fresh().iter().filter(|r| r.0.ends_with(".h") && !r.0.starts_with("region3")) {
+    for (key, a, ..) in fresh()
+        .iter()
+        .filter(|r| r.0.ends_with(".h") && !r.0.starts_with("region3"))
+    {
         let name = key.split('.').next().unwrap_or("");
         let s = |f: &str| call::<f64>(name, f, &a.clone()).expect("state");
         let (h, u, v) = (s("h"), s("u"), s("v"));
-        let p = if name.starts_with("saturated") { call::<f64>("saturation_pressure", "", &a[..1]).expect("ps") } else { a[0] };
-        assert!((h - (u + p * 1000.0 * v)).abs() <= 1e-9 * h.abs().max(1.0), "{key}: h = u + pv");
+        let p = if name.starts_with("saturated") {
+            call::<f64>("saturation_pressure", "", &a[..1]).expect("ps")
+        } else {
+            a[0]
+        };
+        assert!(
+            (h - (u + p * 1000.0 * v)).abs() <= 1e-9 * h.abs().max(1.0),
+            "{key}: h = u + pv"
+        );
         assert!((s("rho") * v - 1.0).abs() < 1e-12, "{key}: rho v");
         assert!(s("cp") > s("cv") && s("cv") > 0.0, "{key}: cp > cv > 0");
         n += 1;
@@ -341,7 +434,8 @@ fn fixture_replay_still_runs() {
 #[ignore = "SVERIF F1: saturation_temperature rejects saturation_pressure(273.15), the lower end of the line"]
 fn f1_round_trip_at_the_lower_end_of_the_saturation_line() {
     let p = saturation_pressure(273.15_f64).expect("ps");
-    let t = saturation_temperature(p).expect("a pressure given by the crate itself must be accepted");
+    let t =
+        saturation_temperature(p).expect("a pressure given by the crate itself must be accepted");
     assert!(((t - 273.15) / 273.15).abs() < 1e-9, "{t}");
 }
 
@@ -354,7 +448,10 @@ fn f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound() {
         let field = key.split_once('.').map_or("", |x| x.1);
         let y = call::<f64>("saturated_liquid", field, args).expect("inside the range");
         if (y - o).abs() > k64 * eps * scale {
-            bad.push(format!("{key}{args:?}: oracle {o:e}, got {y:e}, bound {:e}", k64 * eps * scale));
+            bad.push(format!(
+                "{key}{args:?}: oracle {o:e}, got {y:e}, bound {:e}",
+                k64 * eps * scale
+            ));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
