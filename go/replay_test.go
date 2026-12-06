@@ -71,7 +71,11 @@ func replayField[T Float, V any](v V, field string) float64 {
 	if field != "" {
 		panic("a value has no field " + field)
 	}
-	return float64(any(v).(T))
+	scalar, ok := any(v).(T)
+	if !ok {
+		panic("a replay value has an unexpected type")
+	}
+	return float64(scalar)
 }
 
 func replay1[T Float, V any](t testing.TB, key string, f func(T) (V, error)) replayReport {

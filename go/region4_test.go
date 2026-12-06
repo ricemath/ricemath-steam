@@ -28,7 +28,8 @@ func TestSaturationReplay(t *testing.T) {
 }
 
 func TestSaturationRoundTripAndInputChecks(t *testing.T) {
-	p, _ := SaturationPressure(550.0)
+	p, err := SaturationPressure(550.0)
+	expect(t, err == nil, err)
 	back, err := SaturationTemperature(p)
 	expect(t, err == nil && math.Abs(back-550) <= 1e-8, back, err)
 	_, err = SaturationPressure(650.0)
