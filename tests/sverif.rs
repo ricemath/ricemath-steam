@@ -25,7 +25,7 @@ fn call<T: Float>(name: &str, field: &str, a: &[T]) -> Result<f64, Error> {
     let a0 = a[0];
     let a1 = a.get(1).copied().unwrap_or(a0);
     let st = |r: Result<State<T>, Error>| r.map(|s| s.field(field));
-    let sc = |r: Result<T, Error>| r.map(|v| v.to_f64());
+    let sc = |r: Result<T, Error>| r.map(Float::to_f64);
     match name {
         "region1" => st(region1(a0, a1)),
         "region2" => st(region2(a0, a1)),
@@ -220,7 +220,11 @@ fn nan_is_invalid_input_in_both_types() {
 fn infinities_are_invalid_input_in_both_types() {
     for s in [1.0, -1.0] {
         bad_input(s * f64::INFINITY);
-        bad_input(s as f32 * f32::INFINITY);
+        bad_input(if s > 0.0 {
+            f32::INFINITY
+        } else {
+            f32::NEG_INFINITY
+        });
     }
 }
 
@@ -249,9 +253,9 @@ fn largest_finite_value_is_never_a_wrong_number() {
         let two = is_two(name);
         for big in [f64::MAX, f64::from(f32::MAX)] {
             let r = call::<f64>(name, "h", &[big, big][..if two { 2 } else { 1 }]);
-            assert!(matches!(r, Err(_)), "{name}({big:e}) gave {r:?}");
+            assert!(r.is_err(), "{name}({big:e}) gave {r:?}");
             let r = call::<f32>(name, "h", &[f32::MAX, f32::MAX][..if two { 2 } else { 1 }]);
-            assert!(matches!(r, Err(_)), "{name} f32 max gave {r:?}");
+            assert!(r.is_err(), "{name} f32 max gave {r:?}");
             let _ = v1;
         }
     }
@@ -382,7 +386,7 @@ fn identities_h_rho_cp_cv_on_fresh_points() {
     let mut n = 0;
     for (key, a, ..) in fresh()
         .iter()
-        .filter(|r| r.0.ends_with(".h") && !r.0.starts_with("region3"))
+        .filter(|r| r.0.rsplit('.').next() == Some("h") && !r.0.starts_with("region3"))
     {
         let name = key.split('.').next().unwrap_or("");
         let s = |f: &str| call::<f64>(name, f, &a.clone()).expect("state");
