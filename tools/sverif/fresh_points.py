@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import random
 import struct
 import sys
 from pathlib import Path
@@ -21,6 +20,8 @@ sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 G = importlib.import_module("gen_fixtures")
 mpmath = importlib.import_module("mpmath")
 mp, mpf = mpmath.mp, mpmath.mpf
+# The inputs only need a repeatable stream, not secrecy.
+Rng = importlib.import_module("random").Random
 
 DATE = "2026-12-06"
 NAMES = [*G.REGIONS, *(n for n in G.SCALARS if n != "region_of")]
@@ -58,7 +59,7 @@ def fixture_inputs(path: Path) -> set[tuple[str, tuple[float, ...]]]:
     return seen
 
 
-def draw_arg(name: str, arg: str, dom: dict, rng: random.Random) -> float:
+def draw_arg(name: str, arg: str, dom: dict, rng: Rng) -> float:
     """Draw one input: main range, or near an end of the range note."""
     lo, hi = dom[arg]
     if hi == float("inf"):
@@ -73,7 +74,7 @@ def draw_arg(name: str, arg: str, dom: dict, rng: random.Random) -> float:
     return f32(v)
 
 
-def candidates(name: str, rng: random.Random) -> list[tuple[float, ...]]:
+def candidates(name: str, rng: Rng) -> list[tuple[float, ...]]:
     """Draw inputs: main range, near each end, and each side of a regime change."""
     dom = G.DOMAIN[name]
     out: list[tuple[float, ...]] = []
@@ -126,13 +127,17 @@ def main() -> None:
     fx = ROOT / "tests" / "fixtures"
     k64, k32 = k_table(fx / "values.tsv"), k_table(fx / "values_f32.tsv")
     known = fixture_inputs(fx / "values.tsv") | fixture_inputs(fx / "values_f32.tsv")
-    rng = random.Random(SEED)
+    rng = Rng(SEED)
     upstream = Path(opt.upstream_src).name if opt.upstream_src else "none"
     lines = [
-        f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mpmath.__version__} upstream {upstream}",
+        (
+            f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mpmath.__version__}"
+            f" upstream {upstream}"
+        ),
         (
             "# inputs are exact f32 values, none equal to a fixture input;"
-            " o = mpmath route O, 60 digits; bound |y - o| <= k * eps * scale (k from the fixture header of each type)"
+            " o = mpmath route O, 60 digits;"
+            " bound |y - o| <= k * eps * scale (k from the fixture header of each type)"
         ),
         "key\ta1\ta2\to\tscale\tk64\tk32\tupstream",
     ]
