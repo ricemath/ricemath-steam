@@ -125,7 +125,37 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 
 #[cfg(test)]
 mod tests {
-    use super::report;
+    use super::{parse_rows, report, validate};
+
+    /// Given malformed fixture input, when parsed, then it returns an error without panicking.
+    #[test]
+    fn malformed_fixtures_return_errors() {
+        for text in ["", "wrong columns", "function\ta1\ta2\terror\to\tscale\tk\tt\ttp\tmono\tgroup\nshort"] {
+            assert!(parse_rows(text).is_err());
+        }
+    }
+
+    /// Given fixture mutations, when replayed, then O, T, P and error checks reject them.
+    #[test]
+    fn invalid_replays_return_errors() {
+        let rows = super::rows::<f64>().unwrap();
+        let key = "saturation_pressure";
+        assert!(validate::<f64>(key, &rows).is_ok());
+        assert!(validate::<f64>("missing", &rows).is_err());
+        for route in ["O", "T", "P", "error"] {
+            let mut changed = rows.clone();
+            for row in changed.iter_mut().filter(|r| r.key == key) {
+                match route {
+                    "O" if row.error.is_none() => row.o = f64::NAN,
+                    "T" if row.t.is_some() => row.t = Some((f64::NAN, 0.0)),
+                    "P" if row.mono == "up" => row.mono = "down".to_owned(),
+                    "error" if row.error.is_some() => row.error = Some("NoValue".to_owned()),
+                    _ => {}
+                }
+            }
+            assert!(validate::<f64>(key, &changed).is_err(), "route {route}");
+        }
+    }
 
     /// Given all fixtures, when rendered twice, then 128 ordered entries have identical bytes.
     #[test]
