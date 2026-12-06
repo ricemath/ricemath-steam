@@ -7,20 +7,25 @@ upstream value or `-`. Inputs are exact values of f32 (so f64 and f32 read the s
 Usage: python3 tools/sverif/fresh_points.py [--upstream-src PATH]
 """
 
+from __future__ import annotations
+
 import argparse
-import random
+import importlib
 import struct
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-import gen_fixtures as G
-import mpmath
-from mpmath import mp, mpf
+G = importlib.import_module("gen_fixtures")
+mpmath = importlib.import_module("mpmath")
+mp, mpf = mpmath.mp, mpmath.mpf
 
 DATE = "2026-12-06"
 NAMES = [*G.REGIONS, *(n for n in G.SCALARS if n != "region_of")]
+SEED = 20261206
+WANT = 5
+TRIES = 400
 
 
 def f32(v: float) -> float:
@@ -36,14 +41,15 @@ def k_table(path: Path) -> dict[str, float]:
                 e.rsplit(" ", 1)[0].strip(): float(e.rsplit(" ", 1)[1])
                 for e in line.split(":", 1)[1].split(",")
             }
-    raise SystemExit("no k line in " + str(path))
+    msg = f"no k line in {path}"
+    raise SystemExit(msg)
 
 
 def fixture_inputs(path: Path) -> set[tuple[str, tuple[float, ...]]]:
     """Return (function, inputs) of every row of a fixture file."""
     seen = set()
     for line in path.read_text().splitlines():
-        if line.startswith("#") or line.startswith("function"):
+        if line.startswith(("#", "function")):
             continue
         f = line.split("\t")
         args = tuple(float(v) for v in f[1:3] if v != "-")
@@ -51,26 +57,28 @@ def fixture_inputs(path: Path) -> set[tuple[str, tuple[float, ...]]]:
     return seen
 
 
-def candidates(name: str, rng: random.Random) -> list[tuple[float, ...]]:
+def draw_arg(name: str, arg: str, dom: dict, rng: object) -> float:
+    """Draw one input: main range, or near an end of the range note."""
+    lo, hi = dom[arg]
+    if hi == float("inf"):
+        hi = 1100.0 if name != "region3" else 760.0
+    if arg == "p":
+        lo = max(lo, 1e-3)
+        v = lo * (hi / lo) ** rng.random()
+    else:
+        v = lo + (hi - lo) * rng.random()
+    if rng.random() < 0.25:
+        v = (lo + (hi - lo) * 1e-4) if rng.random() < 0.5 else (hi - (hi - lo) * 1e-4)
+    return f32(v)
+
+
+def candidates(name: str, rng: object) -> list[tuple[float, ...]]:
     """Draw inputs: main range, near each end, and each side of a regime change."""
     dom = G.DOMAIN[name]
     out: list[tuple[float, ...]] = []
-    names = G.arg_names(name)
-    for _ in range(400):
-        a = []
-        for arg in names:
-            lo, hi = dom[arg]
-            if hi == float("inf"):
-                hi = 1100.0 if name != "region3" else 760.0
-            if arg == "p":
-                lo = max(lo, 1e-3)
-                v = lo * (hi / lo) ** rng.random()
-            else:
-                v = lo + (hi - lo) * rng.random()
-            if rng.random() < 0.25:  # near an end of the range note
-                v = (lo + (hi - lo) * 1e-4) if rng.random() < 0.5 else (hi - (hi - lo) * 1e-4)
-            a.append(f32(v))
-        if name == "region3" and rng.random() < 0.3:  # near the critical point
+    for _ in range(TRIES):
+        a = [draw_arg(name, arg, dom, rng) for arg in G.arg_names(name)]
+        if name == "region3" and rng.random() < 0.3:
             a = [f32(322 + rng.uniform(-8, 8)), f32(647.096 + rng.uniform(-14, 14))]
         out.append(tuple(a))
     return out
@@ -89,12 +97,27 @@ def valid(name: str, a: tuple[float, ...]) -> bool:
     return True
 
 
-def sig17(x: mpf) -> str:
+def sig17(x: object) -> str:
     """Return 17 significant digits."""
     return mpmath.nstr(x, 17, min_fixed=-30, max_fixed=30)
 
 
+def rows_for(name: str, a: tuple[float, ...], k64: dict, k32: dict) -> list[str]:
+    """Return the tsv rows of one input point."""
+    rows = []
+    for fld, val in G.oracle(name, a, "O").items():
+        key = G.key_of(name, fld)
+        near = G.hard(name, a)
+        kk = key + " near critical" if near and key + " near critical" in k64 else key
+        scale = G.scale_of(name, fld, a, float(val))
+        args = [*(repr(v) for v in a), *["-"] * (2 - len(a))]
+        ks = [repr(scale), repr(k64[kk]), repr(k32[kk])]
+        rows.append("\t".join([key, *args, sig17(val), *ks, "-"]))
+    return rows
+
+
 def main() -> None:
+    """Write the tsv."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
@@ -102,34 +125,25 @@ def main() -> None:
     fx = ROOT / "tests" / "fixtures"
     k64, k32 = k_table(fx / "values.tsv"), k_table(fx / "values_f32.tsv")
     known = fixture_inputs(fx / "values.tsv") | fixture_inputs(fx / "values_f32.tsv")
-    rng = random.Random(20261206)
-    upstream = "none" if not opt.upstream_src else Path(opt.upstream_src).name
+    rng = importlib.import_module("random").Random(SEED)
+    upstream = Path(opt.upstream_src).name if opt.upstream_src else "none"
     lines = [
-        f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mpmath.__version__} upstream {upstream}",
-        "# inputs are exact f32 values, none equal to a fixture input; o = mpmath route O, 60 digits;"
-        " bound |y - o| <= k * eps * scale (k from the fixture header of each type)",
+        "# generator: tools/sverif/fresh_points.py "
+        f"{DATE} mpmath {mpmath.__version__} upstream {upstream}",
+        "# inputs are exact f32 values, none equal to a fixture input;"
+        " o = mpmath route O, 60 digits; bound |y - o| <= k * eps * scale (k from the fixture header of each type)",
         "key\ta1\ta2\to\tscale\tk64\tk32\tupstream",
     ]
     for name in NAMES:
         taken: list[tuple[float, ...]] = []
         for a in candidates(name, rng):
-            if len(taken) >= 5:
+            if len(taken) >= WANT:
                 break
             if a in taken or (name, a) in known or not valid(name, a):
                 continue
             taken.append(a)
         for a in taken:
-            orc = G.oracle(name, a, "O")
-            for fld, val in orc.items():
-                key = G.key_of(name, fld)
-                near = G.hard(name, a)
-                kk = key + " near critical" if near and key + " near critical" in k64 else key
-                o = float(val)
-                scale = G.scale_of(name, fld, a, o)
-                args = [repr(v) for v in a] + ["-"] * (2 - len(a))
-                lines.append(
-                    "\t".join([key, *args, sig17(val), repr(scale), repr(k64[kk]), repr(k32[kk]), "-"])
-                )
+            lines.extend(rows_for(name, a, k64, k32))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.write_text("\n".join(lines) + "\n")
     print(f"wrote {len(lines) - 3} rows to {out.relative_to(ROOT)}")
