@@ -70,10 +70,10 @@ static void docs_guide(char expected[4][256]) {
         char *newline = strpbrk(line, "\r\n");
         if (newline != NULL) { *newline = '\0'; }
         check(strstr(line, "TODO") == NULL, "guide has no TODO");
-        for (uint64_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
+        for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
             if (strstr(line, required[i]) != NULL) { found[i] = 1; }
         }
-        for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
             char prefix[128];
             (void)snprintf(prefix, sizeof prefix, "| `%s` |", rows[i].name);
             if (strncmp(line, prefix, strlen(prefix)) == 0) { ++documented[i]; }
@@ -83,8 +83,8 @@ static void docs_guide(char expected[4][256]) {
     check(ferror(document) == 0, "read guide");
     check(fclose(document) == 0, "close guide");
     check(stage == 3 && example_line == 4, "complete four-line example block");
-    for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(documented[i] == 1, rows[i].name); }
-    for (uint64_t i = 0; i < sizeof required / sizeof required[0]; ++i) { check(found[i] != 0, required[i]); }
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(documented[i] == 1, rows[i].name); }
+    for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) { check(found[i] != 0, required[i]); }
 }
 static void docs(HMODULE module) {
     char expected[4][256] = {{0}};
