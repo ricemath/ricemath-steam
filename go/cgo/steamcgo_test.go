@@ -25,7 +25,11 @@ func invokeTest(t *testing.T, f any, row []string, part string) (float64, error)
 	}
 	out := fn.Call(args)
 	if !out[1].IsNil() {
-		return 0, out[1].Interface().(error)
+		err, ok := out[1].Interface().(error)
+		if !ok {
+			t.Fatal("an invoked function returned an unexpected error type")
+		}
+		return 0, err
 	}
 	v := out[0]
 	if part != "" {
