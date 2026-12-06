@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import random
 import struct
 import sys
 from pathlib import Path
@@ -57,7 +58,7 @@ def fixture_inputs(path: Path) -> set[tuple[str, tuple[float, ...]]]:
     return seen
 
 
-def draw_arg(name: str, arg: str, dom: dict, rng: object) -> float:
+def draw_arg(name: str, arg: str, dom: dict, rng: random.Random) -> float:
     """Draw one input: main range, or near an end of the range note."""
     lo, hi = dom[arg]
     if hi == float("inf"):
@@ -72,7 +73,7 @@ def draw_arg(name: str, arg: str, dom: dict, rng: object) -> float:
     return f32(v)
 
 
-def candidates(name: str, rng: object) -> list[tuple[float, ...]]:
+def candidates(name: str, rng: random.Random) -> list[tuple[float, ...]]:
     """Draw inputs: main range, near each end, and each side of a regime change."""
     dom = G.DOMAIN[name]
     out: list[tuple[float, ...]] = []
@@ -125,13 +126,14 @@ def main() -> None:
     fx = ROOT / "tests" / "fixtures"
     k64, k32 = k_table(fx / "values.tsv"), k_table(fx / "values_f32.tsv")
     known = fixture_inputs(fx / "values.tsv") | fixture_inputs(fx / "values_f32.tsv")
-    rng = importlib.import_module("random").Random(SEED)
+    rng = random.Random(SEED)
     upstream = Path(opt.upstream_src).name if opt.upstream_src else "none"
     lines = [
-        "# generator: tools/sverif/fresh_points.py "
-        f"{DATE} mpmath {mpmath.__version__} upstream {upstream}",
-        "# inputs are exact f32 values, none equal to a fixture input;"
-        " o = mpmath route O, 60 digits; bound |y - o| <= k * eps * scale (k from the fixture header of each type)",
+        f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mpmath.__version__} upstream {upstream}",
+        (
+            "# inputs are exact f32 values, none equal to a fixture input;"
+            " o = mpmath route O, 60 digits; bound |y - o| <= k * eps * scale (k from the fixture header of each type)"
+        ),
         "key\ta1\ta2\to\tscale\tk64\tk32\tupstream",
     ]
     for name in NAMES:
