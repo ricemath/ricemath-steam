@@ -302,7 +302,6 @@ static void replay(HMODULE module, const char *filename) {
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total lines)\n",
                  counts.replayed, counts.skipped, counts.differences, total);
 }
-#define RICEMATH_DOCS_PART 1
 #include "docs.c" // NOLINT(bugprone-suspicious-include): The document check shares harness checks in the gate's single translation unit.
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
