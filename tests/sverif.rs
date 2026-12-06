@@ -148,35 +148,24 @@ fn fresh_points_are_new() {
     }
 }
 
-/// (function, valid first argument, name of the first and of the second argument).
-const FUNCS: [(&str, f64, &str, &str); 26] = [
-    ("region1", 10.0, "p", "t"),
-    ("region2", 1.0, "p", "t"),
-    ("region3", 400.0, "rho", "t"),
-    ("region5", 1.0, "p", "t"),
-    ("state_pt", 1.0, "p", "t"),
-    ("state_ph", 1.0, "p", "h"),
-    ("state_ps", 1.0, "p", "s"),
-    ("region5_ph", 1.0, "p", "h"),
-    ("region5_ps", 1.0, "p", "s"),
-    ("viscosity", 100.0, "rho", "t"),
-    ("thermal_conductivity_background", 100.0, "rho", "t"),
-    ("region_of", 1.0, "p", "t"),
-    ("thermal_coefficients_pt", 1.0, "p", "t"),
-    ("region5_thermal_coefficients", 1.0, "p", "t"),
-    ("quality_ph", 1.0, "p", "h"),
-    ("quality_ps", 1.0, "p", "s"),
-    ("wet_properties_px", 1.0, "p", "x"),
-    ("saturated_liquid", 500.0, "t", "t"),
-    ("saturated_vapor", 500.0, "t", "t"),
-    ("saturation_pressure", 500.0, "t", "t"),
-    ("saturation_temperature", 1.0, "p", "p"),
-    ("saturation_pressure_slope", 500.0, "t", "t"),
-    ("saturation_temperature_slope", 1.0, "p", "p"),
-    ("b23_pressure", 700.0, "t", "t"),
-    ("b23_temperature", 50.0, "p", "p"),
-    ("surface_tension", 400.0, "t", "t"),
-];
+/// Function, valid first argument, name of the first and of the second argument.
+const FUNCS_TEXT: &str = "region1 10 p t;region2 1 p t;region3 400 rho t;region5 1 p t;state_pt 1 p t;\
+state_ph 1 p h;state_ps 1 p s;region5_ph 1 p h;region5_ps 1 p s;viscosity 100 rho t;\
+thermal_conductivity_background 100 rho t;region_of 1 p t;thermal_coefficients_pt 1 p t;\
+region5_thermal_coefficients 1 p t;quality_ph 1 p h;quality_ps 1 p s;wet_properties_px 1 p x;\
+saturated_liquid 500 t t;saturated_vapor 500 t t;saturation_pressure 500 t t;\
+saturation_temperature 1 p p;saturation_pressure_slope 500 t t;saturation_temperature_slope 1 p p;\
+b23_pressure 700 t t;b23_temperature 50 p p;surface_tension 400 t t";
+
+fn funcs() -> Vec<(&'static str, f64, &'static str, &'static str)> {
+    FUNCS_TEXT
+        .split(';')
+        .map(|e| {
+            let f: Vec<&str> = e.split(' ').collect();
+            (f[0], f[1].parse().expect("number"), f[2], f[3])
+        })
+        .collect()
+}
 
 fn is_two(name: &str) -> bool {
     !matches!(
@@ -194,7 +183,7 @@ fn is_two(name: &str) -> bool {
 }
 
 fn bad_input<T: Float>(bad: T) {
-    for (name, v1, n1, n2) in FUNCS {
+    for (name, v1, n1, n2) in funcs() {
         let ok = T::from_f64(v1);
         // first argument bad
         let r = call(
@@ -238,7 +227,7 @@ fn infinities_are_invalid_input_in_both_types() {
 #[test]
 fn zero_and_negative_are_invalid_input() {
     for bad in [0.0_f64, -1.0, -0.0] {
-        for (name, ..) in FUNCS.iter().filter(|f| {
+        for (name, ..) in funcs().iter().filter(|f| {
             !matches!(
                 f.0,
                 "viscosity" | "thermal_conductivity_background" | "region3"
@@ -256,7 +245,7 @@ fn zero_and_negative_are_invalid_input() {
 
 #[test]
 fn largest_finite_value_is_never_a_wrong_number() {
-    for (name, v1, ..) in FUNCS {
+    for (name, v1, ..) in funcs() {
         let two = is_two(name);
         for big in [f64::MAX, f64::from(f32::MAX)] {
             let r = call::<f64>(name, "h", &[big, big][..if two { 2 } else { 1 }]);
@@ -270,7 +259,7 @@ fn largest_finite_value_is_never_a_wrong_number() {
 
 #[test]
 fn tiny_values_give_error_or_finite_never_nan() {
-    for (name, ..) in FUNCS {
+    for (name, ..) in funcs() {
         for tiny in [1e-300_f64, f64::from_bits(1)] {
             if let Ok(v) = call::<f64>(
                 name,
@@ -290,48 +279,57 @@ fn tiny_values_give_error_or_finite_never_nan() {
     }
 }
 
+/// (function, arguments, the argument that is out of range, or "" when inside).
+const ENDS: [(&str, &[f64], &str); 36] = [
+    ("region1", &[100.0, 273.15], ""),
+    ("region1", &[50.0, 623.15], ""),
+    ("region1", &[50.0, 624.0], "t"),
+    ("region1", &[101.0, 400.0], "p"),
+    ("region1", &[50.0, 273.0], "t"),
+    ("region2", &[1.0, 1073.15], ""),
+    ("region2", &[1.0, 1074.0], "t"),
+    ("region3", &[400.0, 863.15], ""),
+    ("region3", &[400.0, 623.0], "t"),
+    ("region3", &[400.0, 864.0], "t"),
+    ("region5", &[50.0, 2273.15], ""),
+    ("region5", &[1.0, 1073.15], ""),
+    ("region5", &[51.0, 1500.0], "p"),
+    ("region5", &[1.0, 2274.0], "t"),
+    ("region5", &[1.0, 1073.0], "t"),
+    ("saturation_pressure", &[273.15], ""),
+    ("saturation_pressure", &[647.096], ""),
+    ("saturation_pressure", &[648.0], "t"),
+    ("saturation_temperature", &[22.064], ""),
+    ("saturation_temperature", &[22.1], "p"),
+    ("saturation_temperature", &[0.0005], "p"),
+    ("b23_pressure", &[863.15], ""),
+    ("b23_temperature", &[100.0], ""),
+    ("b23_temperature", &[101.0], "p"),
+    ("surface_tension", &[647.096], ""),
+    ("surface_tension", &[648.0], "t"),
+    ("viscosity", &[0.0, 1173.15], ""),
+    ("viscosity", &[10.0, 1174.0], "t"),
+    ("thermal_conductivity_background", &[0.0, 1173.15], ""),
+    ("thermal_conductivity_background", &[10.0, 1174.0], "t"),
+    ("region_of", &[50.0, 2273.15], ""),
+    ("region_of", &[1.0, 2274.0], "t"),
+    ("state_pt", &[100.0, 273.15], ""),
+    ("state_pt", &[101.0, 400.0], "p"),
+    ("saturated_liquid", &[623.15], ""),
+    ("saturated_vapor", &[273.15], ""),
+];
+
 fn ends<T: Float>() {
-    let inside = |n: &str, a: &[f64]| {
+    for (name, a, out) in ENDS {
         let a: Vec<T> = a.iter().map(|&v| T::from_f64(v)).collect();
-        let r = call(n, "h", &a);
-        assert!(r.is_ok(), "{n}{a:?} should be inside: {r:?}");
-    };
-    let outside = |n: &str, a: &[f64], arg: &str| {
-        let a: Vec<T> = a.iter().map(|&v| T::from_f64(v)).collect();
-        let r = call(n, "h", &a);
-        assert!(
-            matches!(&r, Err(Error::OutOfRange { name, .. }) if *name == arg),
-            "{n}{a:?}: {r:?}"
-        );
-    };
-    inside("region1", &[100.0, 273.15]);
-    inside("region1", &[50.0, 623.15]);
-    outside("region1", &[50.0, 624.0], "t");
-    outside("region1", &[101.0, 400.0], "p");
-    outside("region1", &[50.0, 273.0], "t");
-    inside("region2", &[1.0, 1073.15]);
-    outside("region2", &[1.0, 1074.0], "t");
-    inside("region3", &[400.0, 863.15]);
-    outside("region3", &[400.0, 623.0], "t");
-    outside("region3", &[400.0, 864.0], "t");
-    inside("region5", &[50.0, 2273.15]);
-    inside("region5", &[1.0, 1073.15]);
-    outside("region5", &[51.0, 1500.0], "p");
-    outside("region5", &[1.0, 2274.0], "t");
-    outside("region5", &[1.0, 1073.0], "t");
-    inside("saturation_pressure", &[273.15]);
-    inside("saturation_pressure", &[647.096]);
-    outside("saturation_pressure", &[648.0], "t");
-    inside("saturation_temperature", &[22.064]);
-    outside("saturation_temperature", &[22.1], "p");
-    outside("saturation_temperature", &[0.0005], "p");
-    inside("b23_pressure", &[863.15]);
-    inside("b23_temperature", &[100.0]);
-    outside("b23_temperature", &[101.0], "p");
-    inside("surface_tension", &[647.096]);
-    outside("surface_tension", &[648.0], "t");
-    inside("viscosity", &[0.0, 1173.15]);
-    outside("viscosity", &[10.0, 1174.0], "t");
+        let r = call(name, "h", &a);
+        if out.is_empty() {
+            assert!(r.is_ok(), "{name}{a:?} should be inside: {r:?}");
+        } else {
+            let want = matches!(&r, Err(Error::OutOfRange { name: n, .. }) if *n == out);
+            assert!(want, "{name}{a:?}: {r:?}");
+        }
+    }
 }
 
 #[test]
