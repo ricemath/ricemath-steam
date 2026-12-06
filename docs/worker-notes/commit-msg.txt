@@ -1,5 +1,0 @@
-STEAM-SVERIF-1-DOD: definitions of done for release 0.1
-
-Add docs/sverif/dod.md with 124 statements in classes D1 to D7.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
