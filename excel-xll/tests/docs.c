@@ -1,3 +1,8 @@
+#if __INCLUDE_LEVEL__ == 0
+/* Standalone compilation uses the same helpers and runner as the gate. The
+ * harness includes this file again to define the document checks below. */
+#include "harness.c"
+#else
 /* Given the XLL exports, compare their example output and registered ids with the guide. */
 static void docs_example(HMODULE module, char lines[4][256]) {
     const struct {
@@ -91,3 +96,4 @@ static void docs(HMODULE module) {
     docs_example(module, expected);
     docs_guide(expected);
 }
+#endif
