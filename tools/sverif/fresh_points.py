@@ -21,7 +21,8 @@ G = importlib.import_module("gen_fixtures")
 mpmath = importlib.import_module("mpmath")
 mp, mpf = mpmath.mp, mpmath.mpf
 # The inputs only need a repeatable stream, not secrecy.
-Rng = importlib.import_module("random").Random
+import random
+
 
 DATE = "2026-12-06"
 NAMES = [*G.REGIONS, *(n for n in G.SCALARS if n != "region_of")]
@@ -59,7 +60,7 @@ def fixture_inputs(path: Path) -> set[tuple[str, tuple[float, ...]]]:
     return seen
 
 
-def draw_arg(name: str, arg: str, dom: dict, rng: Rng) -> float:
+def draw_arg(name: str, arg: str, dom: dict, rng: random.Random) -> float:
     """Draw one input: main range, or near an end of the range note."""
     lo, hi = dom[arg]
     if hi == float("inf"):
@@ -74,7 +75,7 @@ def draw_arg(name: str, arg: str, dom: dict, rng: Rng) -> float:
     return f32(v)
 
 
-def candidates(name: str, rng: Rng) -> list[tuple[float, ...]]:
+def candidates(name: str, rng: random.Random) -> list[tuple[float, ...]]:
     """Draw inputs: main range, near each end, and each side of a regime change."""
     dom = G.DOMAIN[name]
     out: list[tuple[float, ...]] = []
