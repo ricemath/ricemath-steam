@@ -1,4 +1,4 @@
-#if __INCLUDE_LEVEL__ == 0
+#ifndef RICEMATH_DOCS_PART
 /* Standalone compilation uses the same helpers and runner as the gate. The
  * harness includes this file again to define the document checks below. */
 #include "harness.c"
