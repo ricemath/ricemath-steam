@@ -1,3 +1,4 @@
+//! probe
 use ricemath_steam::{saturation_pressure, saturation_temperature, state_pt};
 #[test]
 fn probe() {
