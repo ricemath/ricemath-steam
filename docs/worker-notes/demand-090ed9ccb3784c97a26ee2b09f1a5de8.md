@@ -9,3 +9,4 @@ Compared preprocessed harness output with the original base commit: identical. T
 The full project gate is still running; focused standalone and included C compilation passed, with identical preprocessed output and no further source changes needed.
 The full project gate is still running; focused standalone and included C compilation passed, with identical preprocessed output and no further source changes needed.
 The full project gate is still running; focused standalone and included C compilation passed, with identical preprocessed output and no further source changes needed.
+The gate passed Rust/no_std/docs/C checks, then staticcheck failed because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME inside target/ so lint caches are writable.
