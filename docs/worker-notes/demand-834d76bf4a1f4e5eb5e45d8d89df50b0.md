@@ -7,3 +7,4 @@ Reverted circular-include hack in docs.c/harness.c (cause of cppcheck failure); 
 - 2026-12-06T19:35:24Z launcher: no commit for 60 s; 338 s elapsed. Files changed so far: docs/worker-notes/demand-834d76bf4a1f4e5eb5e45d8d89df50b0.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 - 2026-12-06T19:36:24Z launcher: no commit for 60 s; 398 s elapsed. Files changed so far: docs/worker-notes/demand-834d76bf4a1f4e5eb5e45d8d89df50b0.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 - 2026-12-06T19:37:25Z launcher: no commit for 60 s; 459 s elapsed. Files changed so far: docs/worker-notes/demand-834d76bf4a1f4e5eb5e45d8d89df50b0.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
+- 2026-12-06T19:38:25Z launcher: no commit for 60 s; 520 s elapsed. Files changed so far: docs/worker-notes/demand-834d76bf4a1f4e5eb5e45d8d89df50b0.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
