@@ -1,4 +1,22 @@
 /* Given the XLL exports, compare their example output and registered ids with the guide. */
+/* This file is included by harness.c, which defines XLL_HARNESS_UNIT; alone it is a complete unit. */
+#include "xll_abi.h"
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#ifndef XLL_HARNESS_UNIT
+#define UDF(name, id, shape, help) {"xll_" #name, "STEAM." #id, TYPE_##shape, help},
+static const struct { const char *symbol, *name, *type, *help; } rows[] = {
+#include "udf_list.h"
+};
+#undef UDF
+static void check(int ok, const char *what) { if (ok == 0) { (void)fprintf(stderr, "FAIL: %s\n", what); } }
+static const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, int count) {
+    (void)module; (void)name; (void)args; (void)count;
+    return NULL;
+}
+void docs_alone(HMODULE module);
+#endif
 static void docs_example(HMODULE module, char lines[4][256]) {
     const struct {
         const char *symbol, *label;
@@ -70,10 +88,10 @@ static void docs_guide(char expected[4][256]) {
         char *newline = strpbrk(line, "\r\n");
         if (newline != NULL) { *newline = '\0'; }
         check(strstr(line, "TODO") == NULL, "guide has no TODO");
-        for (uint64_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
+        for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
             if (strstr(line, required[i]) != NULL) { found[i] = 1; }
         }
-        for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
             char prefix[128];
             (void)snprintf(prefix, sizeof prefix, "| `%s` |", rows[i].name);
             if (strncmp(line, prefix, strlen(prefix)) == 0) { ++documented[i]; }
@@ -83,11 +101,14 @@ static void docs_guide(char expected[4][256]) {
     check(ferror(document) == 0, "read guide");
     check(fclose(document) == 0, "close guide");
     check(stage == 3 && example_line == 4, "complete four-line example block");
-    for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(documented[i] == 1, rows[i].name); }
-    for (uint64_t i = 0; i < sizeof required / sizeof required[0]; ++i) { check(found[i] != 0, required[i]); }
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(documented[i] == 1, rows[i].name); }
+    for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) { check(found[i] != 0, required[i]); }
 }
 static void docs(HMODULE module) {
     char expected[4][256] = {{0}};
     docs_example(module, expected);
     docs_guide(expected);
 }
+#ifndef XLL_HARNESS_UNIT
+void docs_alone(HMODULE module) { docs(module); }
+#endif
