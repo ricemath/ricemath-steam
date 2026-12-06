@@ -1,0 +1,27 @@
+# Draft spec, not in spec/ (not checked by tools/check_specs.py).
+name: state_tx
+module: wet_steam
+status: proposed
+row: PROPOSED-STATE-TX
+functions: [state_tx]
+signatures: |
+  pub fn state_tx<T: Float>(t: T, x: T) -> Result<[T; 4], Error>
+summary: "Wet-steam v, h, s, u from temperature and quality"
+fixture: "none yet; made by tools/oracle/gen_fixtures.py in the implementing row"
+formula: "mixture of saturated liquid and vapor at saturation_pressure(t), as wet_properties_px"
+range_note: "273.15 <= t <= 623.15 K; 0 <= x <= 1"
+citations:
+  - source: "IAPWS R7-97(2012), IAPWS-IF97 (PROVENANCE.md); release not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the same definitions as the base function; error rows included"
+    test: tests/wet_steam.rs
+  - route: T
+    what: "release verification states of saturation at t, mixed at x = 0 and 1"
+    test: tests/wet_steam.rs
+  - route: P
+    what: "round trip with the base function; monotone in the main input"
+    test: tests/wet_steam.rs
+types: [f32, f64]

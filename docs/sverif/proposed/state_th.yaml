@@ -1,0 +1,28 @@
+# Draft spec, not in spec/ (not checked by tools/check_specs.py).
+name: state_th
+module: select
+status: proposed
+row: PROPOSED-STATE-TH
+functions: [state_th, state_ts]
+signatures: |
+  pub fn state_th<T: Float>(t: T, h: T) -> Result<State<T>, Error>
+  pub fn state_ts<T: Float>(t: T, s: T) -> Result<State<T>, Error>
+summary: "State from temperature and enthalpy or entropy (single phase)"
+fixture: "none yet; made by tools/oracle/gen_fixtures.py in the implementing row"
+formula: "bisection on pressure with the forward region equations, as state_ph"
+range_note: "273.15 <= t <= 1073.15 K; region 1 and 2 only; not two-phase"
+citations:
+  - source: "IAPWS R7-97(2012), IAPWS-IF97 (PROVENANCE.md); release not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the same definitions as the base function; error rows included"
+    test: tests/select.rs
+  - route: T
+    what: "release_round_trips: recover p at verification states"
+    test: tests/select.rs
+  - route: P
+    what: "round trip with the base function; monotone in the main input"
+    test: tests/select.rs
+types: [f32, f64]

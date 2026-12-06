@@ -1,0 +1,27 @@
+# Draft spec, not in spec/ (not checked by tools/check_specs.py).
+name: region3_vpt
+module: region3
+status: proposed
+row: PROPOSED-REGION3-VPT
+functions: [region3_vpt]
+signatures: |
+  pub fn region3_vpt<T: Float>(p: T, t: T) -> Result<T, Error>
+summary: "Region 3 specific volume v(p,T) (PLAN.md Later list)"
+fixture: "none yet; made by tools/oracle/gen_fixtures.py in the implementing row"
+formula: "density inversion of region 3 as region3_pt, returned as v only"
+range_note: "16.5291643 <= p <= 100 MPa; 623.15 <= t <= 863.15 K, above B23"
+citations:
+  - source: "IAPWS R7-97(2012), IAPWS-IF97 (PROVENANCE.md); release not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the same definitions as the base function; error rows included"
+    test: tests/region3.rs
+  - route: T
+    what: "region3_pt table, v column"
+    test: tests/region3.rs
+  - route: P
+    what: "round trip with the base function; monotone in the main input"
+    test: tests/region3.rs
+types: [f32, f64]
