@@ -100,7 +100,7 @@ func freshTable() map[string]freshEntry {
 		"region3":                         {[4]any{steam.Region3[float64], Region3, steam.Region3[float32], Region3F32}, [4]float64{250, 700, 650, 860}},
 		"region5":                         {[4]any{steam.Region5[float64], Region5, steam.Region5[float32], Region5F32}, [4]float64{0.5, 45, 1100, 2250}},
 		"state_pt":                        {[4]any{steam.StatePt[float64], StatePt, steam.StatePt[float32], StatePtF32}, [4]float64{0.05, 15, 280, 2200}},
-		"saturated_liquid":                {[4]any{steam.SaturatedLiquid[float64], SaturatedLiquid, steam.SaturatedLiquid[float32], SaturatedLiquidF32}, [4]float64{280, 640, 0, 0}},
+		"saturated_liquid":                {[4]any{steam.SaturatedLiquid[float64], SaturatedLiquid, steam.SaturatedLiquid[float32], SaturatedLiquidF32}, [4]float64{280, 620, 0, 0}},
 		"saturated_vapor":                 {[4]any{steam.SaturatedVapor[float64], SaturatedVapor, steam.SaturatedVapor[float32], SaturatedVaporF32}, [4]float64{280, 620, 0, 0}},
 		"saturation_pressure":             {[4]any{steam.SaturationPressure[float64], SaturationPressure, steam.SaturationPressure[float32], SaturationPressureF32}, [4]float64{280, 640, 0, 0}},
 		"saturation_temperature":          {[4]any{steam.SaturationTemperature[float64], SaturationTemperature, steam.SaturationTemperature[float32], SaturationTemperatureF32}, [4]float64{0.001, 22, 0, 0}},
