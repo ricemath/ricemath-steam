@@ -124,6 +124,11 @@ fn horner(coeffs: &[f64], x: f64) -> f64 {
 /// [`crate::viscosity()`] gives dynamic viscosity at the same inputs;
 /// [`crate::state_pt`] supplies density from pressure and temperature;
 /// [`crate::region3()`] evaluates a state from density.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn thermal_conductivity_background<T: Float>(rho: T, t: T) -> Result<T, Error> {
     let rho = check("rho", rho, 0.0, f64::INFINITY, true, "rho >= 0")?;
     let t = check("t", t, 273.15, 1173.15, false, "273.15 K <= t <= 1173.15 K")?;

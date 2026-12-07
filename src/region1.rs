@@ -93,6 +93,11 @@ const TABLE: [Term; 34] = [
 ///
 /// [`crate::state_pt`] selects a region; [`crate::region2()`] evaluates vapor;
 /// [`crate::saturated_liquid`] evaluates liquid on the saturation line.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn region1<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let p = check("p", p, 0.0, 100.0, false, "p <= 100 MPa")?;
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
