@@ -6,3 +6,6 @@ mark yes/no/SKIPPED; route T stays SKIPPED when no release exists. Add findings 
 Update last line SVERIF grade/date/commit. Run tools/gate.sh.
 
 - start: writing notes, reading report.
+- reads done with Grep/Glob (src pub fn, spec routes, PLAN.md, docs/*.md, tools/oracle imports, docs/mutants).
+- added test d7_8_a_one_percent_change_fails_the_replay in tests/sverif.rs; it passes.
+- report: 7 yes, 9 no (findings F8-F13, grade B), D2.2/4/6/8 SKIPPED (no release). Last line updated. Next: gate.
