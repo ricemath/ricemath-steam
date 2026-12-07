@@ -5,7 +5,6 @@ package steamcgo
 import (
 	"fmt"
 	"math"
-	"math/rand/v2"
 	"reflect"
 	"testing"
 
@@ -18,23 +17,32 @@ const freshPoints = 20
 // bitsOf flattens a result into its exact bit patterns: floats, integers and struct fields.
 func bitsOf(t *testing.T, v reflect.Value) []uint64 {
 	t.Helper()
-	switch v.Kind() {
-	case reflect.Float64:
+	kind := v.Kind()
+	if kind == reflect.Float64 {
 		return []uint64{math.Float64bits(v.Float())}
-	case reflect.Float32:
-		return []uint64{uint64(math.Float32bits(float32(v.Float())))}
-	case reflect.Int, reflect.Int32, reflect.Int64:
-		return []uint64{uint64(v.Int())}
-	case reflect.Struct:
-		var all []uint64
-		for i := range v.NumField() {
-			all = append(all, bitsOf(t, v.Field(i))...)
-		}
-		return all
-	default:
-		t.Fatalf("unexpected result kind %v", v.Kind())
-		return nil
 	}
+	if kind == reflect.Float32 {
+		return []uint64{uint64(math.Float32bits(float32(v.Float())))}
+	}
+	if kind == reflect.Int {
+		// A region code is a small integer; its float64 bits identify it exactly.
+		return []uint64{math.Float64bits(float64(v.Int()))}
+	}
+	if kind != reflect.Struct {
+		t.Fatalf("unexpected result kind %v", kind)
+	}
+	var all []uint64
+	for i := range v.NumField() {
+		all = append(all, bitsOf(t, v.Field(i))...)
+	}
+	return all
+}
+
+// freshInput is point k of a fixed additive recurrence in [low, high]: new inputs, not fixture
+// rows, the same on each run. The step is the fractional part of the golden ratio or of sqrt 2.
+func freshInput(k int, step, low, high float64) float64 {
+	_, frac := math.Modf(0.5 + float64(k)*step)
+	return low + frac*(high-low)
 }
 
 // call runs one function on fresh inputs and returns its result bits and error text.
@@ -110,13 +118,11 @@ func TestFreshPointsBitEqual(t *testing.T) {
 	for name, e := range freshTable() {
 		for precision, label := range []string{"f64", "f32"} {
 			t.Run(name+"/"+label, func(t *testing.T) {
-				// A fixed seed keeps a failure repeatable; the points are new inputs, not fixture rows.
-				random := rand.New(rand.NewPCG(uint64(len(name))*7919+uint64(precision), 0x5eed))
 				successes := 0
-				for range freshPoints {
+				for k := range freshPoints {
 					inputs := []float64{
-						e.ranges[0] + random.Float64()*(e.ranges[1]-e.ranges[0]),
-						e.ranges[2] + random.Float64()*(e.ranges[3]-e.ranges[2]),
+						freshInput(k+1, (math.Sqrt(5)-1)/2, e.ranges[0], e.ranges[1]),
+						freshInput(k+1, math.Sqrt2-1, e.ranges[2], e.ranges[3]),
 					}
 					want, we := call(t, e.functions[2*precision], inputs)
 					got, ge := call(t, e.functions[2*precision+1], inputs)
