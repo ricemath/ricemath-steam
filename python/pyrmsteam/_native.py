@@ -114,10 +114,7 @@ def find() -> Path:
     An explicit `RICEMATH_STEAM_LIB` takes precedence: a missing file there is an error.
     """
     given = os.environ.get(ENV)
-    if given:
-        candidates = [Path(given)]
-    else:
-        candidates = [wheel_path(), default_path()]
+    candidates = [Path(given)] if given else [wheel_path(), default_path()]
     for path in candidates:
         if path.is_file():
             return path

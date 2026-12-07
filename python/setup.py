@@ -6,7 +6,6 @@ The metadata is in `pyproject.toml`. This file adds the Cargo build and the plat
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -48,8 +47,19 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             msg = "cargo is not on PATH: the wheel needs the Rust C library"
             raise RuntimeError(msg)
-        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-steam-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(
+            [
+                cargo,
+                "build",
+                "--release",
+                "--locked",
+                "--manifest-path",
+                manifest,
+                "-p",
+                "ricemath-steam-capi",
+            ]
+        )
         source = release_dir() / library_name()
         if not source.is_file():
             msg = f"the Cargo build made no {source}"
