@@ -186,9 +186,10 @@ pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
 pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
     let p = pressure(t);
-    let vapor = crate::region2::eval::<T>(p, t)?;
-    let liquid = crate::region1::eval::<T>(p, t)?;
-    value(vapor.h.to_f64() - liquid.h.to_f64())
+    // Both enthalpies stay in f64; the difference is rounded to `T` once.
+    let vapor = crate::region2::eval::<f64>(p, t)?;
+    let liquid = crate::region1::eval::<f64>(p, t)?;
+    value(vapor.h - liquid.h)
 }
 
 /// The saturation temperature (K) of water at the pressure `p` (`MPa`).
