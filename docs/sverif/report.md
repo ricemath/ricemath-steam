@@ -58,15 +58,15 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D1.7 | yes | recheck 1: `grep -c 'pub use\|pub mod' src/lib.rs` gives 23; `pub const VERSION` at src/lib.rs line 81; tests/sverif.rs imports the D1.2 functions by module path |
 | D1.8 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` is empty |
 | D1.9 | yes | `grep -h '^status:' spec/*.yaml | sort | uniq -c` gives 18 implemented |
-| D1.10 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D1.11 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D1.12 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D1.13 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D1.10 | yes | FIX-R2-6: `grep -o 'pub fn [a-z0-9_]*' src/*.rs`: region1, region2, region3, region4 (saturation_pressure, saturation_temperature), region5, b23_pressure and b23_temperature, region3_pt, saturated_liquid_region3 and saturated_vapor_region3, quality_ph and quality_ps, thermal_coefficients_pt and region5_thermal_coefficients |
+| D1.11 | yes | FIX-R2-6: PLAN.md lines 41-52 and 167-171 name each item; the `pub fn` list (D1.10) has no IAPWS-95, IF97 backward equation, region 3 v(p,T) subregion, lambda2, mu2, metastable-vapor, dielectric, refractive index or seawater function. state_ph and state_ps solve the forward equations by bisection; they are not the IF97 backward equations |
+| D1.12 | no | FIX-R2-6: `grep -c 'melting\|sublimation\|compressib\|isobaric cubic\|relative pressure coeff' PLAN.md` gives 0: PLAN.md names neither the melting and sublimation pressures nor the separate Gibbs-derivative helper functions (F8) |
+| D1.13 | no | FIX-R2-6: PLAN.md lines 51-52 (cut 5) and 169-170 still say the saturated states above 623.15 K are later and not in 0.1, but saturated_liquid_region3 and saturated_vapor_region3 exist (src/region3.rs lines 338, 385); the rows list (lines 146-161) has no row for any D1.2 function (F9) |
 | D1.14 | yes | directories capi, wasm, go, go/cgo, python/ricemath_steam exist on the base |
 | D2.1 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
-| D2.2 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D2.2 | SKIPPED | FIX-R2-6, route T: no release document is on the machine. `grep -n 'read:' spec/region1.yaml` gives `read: none`; the source line says "as recalled by the seed author ... release not read". The t column of tests/fixtures/values.tsv is the seed recall, not a release read, so it cannot prove the statement |
 | D2.3 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
-| D2.4 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D2.4 | SKIPPED | FIX-R2-6, route T: no release on the machine; `grep -n 'read:' spec/region2.yaml` gives `read: none` (as D2.2) |
 | D2.5 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
 | D2.6 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D2.7 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
