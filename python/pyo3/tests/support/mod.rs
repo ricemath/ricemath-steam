@@ -42,13 +42,9 @@ fn site() -> &'static Path {
                 fs::copy(&path, package.join(path.file_name().expect("name"))).expect("copy");
             }
         }
-        let name = if cfg!(windows) {
-            "_native_pyo3.pyd"
-        } else {
-            "_native_pyo3.abi3.so"
-        };
+        let ext = if cfg!(windows) { "pyd" } else { "abi3.so" };
         let built = dev.join(format!("debug/{PRE}_native_pyo3{SUF}"));
-        fs::copy(built, package.join(name)).expect("copy");
+        fs::copy(built, package.join(format!("_native_pyo3.{ext}"))).expect("copy");
         dev.join("site")
     })
 }

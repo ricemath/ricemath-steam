@@ -65,10 +65,5 @@ class UnknownError(SteamError):
     """Kind 6, and any kind that is not known."""
 
 
-KINDS = {
-    1: InvalidInputError,
-    2: OutOfRangeError,
-    3: NoValueError,
-    4: NullPointerError,
-    5: PanicError,
-}
+KINDS = {1: InvalidInputError, 2: OutOfRangeError, 3: NoValueError}
+KINDS |= {4: NullPointerError, 5: PanicError}

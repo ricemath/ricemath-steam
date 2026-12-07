@@ -19,8 +19,6 @@ pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
 [lints]
 workspace = true
 
-# Its own workspace: the root workspace excludes this package. The lint tables are a copy of the
-# root lint tables.
 [workspace]
 
 [workspace.lints.rust]
