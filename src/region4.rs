@@ -389,7 +389,10 @@ mod tests {
     fn dd_add_keeps_low_parts() {
         let one = Dd(1.0, 0.0);
         let small = Dd(two_pow(-70), 0.0);
-        assert_eq!(bits(one.add(small)), (1.0_f64.to_bits(), two_pow(-70).to_bits()));
+        assert_eq!(
+            bits(one.add(small)),
+            (1.0_f64.to_bits(), two_pow(-70).to_bits())
+        );
         let a = Dd(1.0, two_pow(-60));
         let want = two_pow(-60) + two_pow(-70);
         assert_eq!(bits(a.add(small)), (1.0_f64.to_bits(), want.to_bits()));
@@ -411,10 +414,16 @@ mod tests {
     fn dd_mul_is_exact_for_short_products() {
         // (1 + 2^-30)^2 = 1 + 2^-29 + 2^-60.
         let a = Dd(1.0 + two_pow(-30), 0.0);
-        assert_eq!(bits(a.mul(a)), ((1.0 + two_pow(-29)).to_bits(), two_pow(-60).to_bits()));
+        assert_eq!(
+            bits(a.mul(a)),
+            ((1.0 + two_pow(-29)).to_bits(), two_pow(-60).to_bits())
+        );
         // (3 + 2^-60)(5 + 2^-61) = 15 + 13 * 2^-61 + 2^-121; the last term is below half an ulp.
         let b = Dd(3.0, two_pow(-60)).mul(Dd(5.0, two_pow(-61)));
-        assert_eq!(bits(b), (15.0_f64.to_bits(), (13.0 * two_pow(-61)).to_bits()));
+        assert_eq!(
+            bits(b),
+            (15.0_f64.to_bits(), (13.0 * two_pow(-61)).to_bits())
+        );
     }
 
     /// `div` of 1 by 3: `3 q = 1 - 2^-54` for `q = fl(1/3)`, so `1/3 = q + q 2^-54` exactly
@@ -429,7 +438,13 @@ mod tests {
     /// `div` then `mul` returns the dividend to double-double accuracy.
     #[test]
     fn dd_div_round_trip() {
-        for (n, d) in [(1.0, 7.0), (2.0, 3.0), (10.0, 9.0), (1.0, 10.0), (647.096, 22.064)] {
+        for (n, d) in [
+            (1.0, 7.0),
+            (2.0, 3.0),
+            (10.0, 9.0),
+            (1.0, 10.0),
+            (647.096, 22.064),
+        ] {
             let q = Dd(n, 0.0).div(Dd(d, 0.0));
             let back = q.mul(Dd(d, 0.0)).sub(Dd(n, 0.0));
             assert!(back.0.abs() <= n * two_pow(-100), "{n}/{d}: {}", back.0);
