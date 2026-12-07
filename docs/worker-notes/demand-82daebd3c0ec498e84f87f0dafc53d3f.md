@@ -1,0 +1,7 @@
+# Worker notes: STEAM-SVERIF-FIX-R2-5 (binding errors and bits)
+
+Plan: read docs/sverif/report.md F3 and D5.1-D5.20; run the binding replay tests (capi, go, go/cgo, wasm, python);
+record command and output per statement in the report as yes/no with evidence; add a replay case only where a
+statement has none. Tests and report only. Keep tools/gate.sh GATE GREEN.
+
+- start: notes written, reading report.
