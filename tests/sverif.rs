@@ -232,12 +232,8 @@ fn bad_input<T: Float>(bad: T) {
 #[test]
 fn edge_loops_cover_the_30_public_functions() {
     assert_eq!(funcs().len(), 30, "D3.1 to D3.5 loop over 30 functions");
-    for name in [
-        "region3_pt",
-        "saturated_liquid_region3",
-        "saturated_vapor_region3",
-        "vaporization_enthalpy",
-    ] {
+    let added = "region3_pt saturated_liquid_region3 saturated_vapor_region3 vaporization_enthalpy";
+    for name in added.split_whitespace() {
         assert!(funcs().iter().any(|f| f.0 == name), "{name} not looped");
     }
 }
@@ -495,22 +491,8 @@ fn f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound() {
 }
 
 /// The functions that return a `State`.
-const STATES: [&str; 14] = [
-    "region1",
-    "region2",
-    "region3",
-    "region5",
-    "state_pt",
-    "state_ph",
-    "state_ps",
-    "region5_ph",
-    "region5_ps",
-    "region3_pt",
-    "saturated_liquid",
-    "saturated_vapor",
-    "saturated_liquid_region3",
-    "saturated_vapor_region3",
-];
+const STATES: &str = "region1 region2 region3 region5 state_pt state_ph state_ps region5_ph \
+region5_ps region3_pt saturated_liquid saturated_vapor saturated_liquid_region3 saturated_vapor_region3";
 
 /// Every output of one call: all fields of a state, all items of an array, or the scalar.
 fn outputs<T: Float>(name: &str, a: &[T]) -> Result<Vec<f64>, Error> {
@@ -522,13 +504,17 @@ fn outputs<T: Float>(name: &str, a: &[T]) -> Result<Vec<f64>, Error> {
         "region5_thermal_coefficients" => region5_thermal_coefficients(a0, a1).map(|v| arr(&v)),
         "wet_properties_px" => wet_properties_px(a0, a1).map(|v| arr(&v)),
         _ => {
-            if !STATES.contains(&name) {
+            if !STATES.split_whitespace().any(|n| n == name) {
                 return call(name, "", a).map(|v| vec![v]);
             }
             FIELDS.iter().map(|f| call(name, f, a)).collect()
         }
     }
 }
+
+/// Five points of regions 1 and 2, and five of region 5, as (p, t).
+const LOW: [(f64, f64); 5] = [(10.0, 400.0), (1.0, 500.0), (0.1, 350.0), (5.0, 700.0), (20.0, 600.0)];
+const HIGH: [(f64, f64); 5] = [(1.0, 1500.0), (10.0, 1200.0), (30.0, 2000.0), (0.5, 1100.0), (50.0, 1800.0)];
 
 /// Five valid inputs of every public function: the fresh points, and forward values for the inverses.
 fn five_inputs() -> Vec<(String, Vec<f64>)> {
@@ -541,28 +527,14 @@ fn five_inputs() -> Vec<(String, Vec<f64>)> {
             out.push((name, args));
         }
     }
-    let low = [
-        (10.0, 400.0),
-        (1.0, 500.0),
-        (0.1, 350.0),
-        (5.0, 700.0),
-        (20.0, 600.0),
-    ];
-    let high = [
-        (1.0, 1500.0),
-        (10.0, 1200.0),
-        (30.0, 2000.0),
-        (0.5, 1100.0),
-        (50.0, 1800.0),
-    ];
-    for (p, t) in low {
+    for (p, t) in LOW {
         let st = state_pt(p, t).expect("state");
         out.push(("state_ph".into(), vec![p, st.h]));
         out.push(("state_ps".into(), vec![p, st.s]));
         out.push(("thermal_coefficients_pt".into(), vec![p, t]));
         out.push(("region_of".into(), vec![p, t]));
     }
-    for (p, t) in high {
+    for (p, t) in HIGH {
         let st = region5(p, t).expect("state");
         out.push(("region5_ph".into(), vec![p, st.h]));
         out.push(("region5_ps".into(), vec![p, st.s]));
@@ -614,12 +586,7 @@ fn f32_result_is_the_f64_result_rounded_once_bit_for_bit() {
         .into_iter()
         .filter(|b| !b.starts_with("vaporization_enthalpy["))
         .collect();
-    assert!(
-        bad.is_empty(),
-        "{} outputs differ:\n{}",
-        bad.len(),
-        bad.join("\n")
-    );
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
 #[test]
@@ -653,20 +620,13 @@ fn clapeyron_relation_at_10_temperatures() {
 
 #[test]
 fn cp_minus_cv_equals_the_thermal_identity() {
-    let pts: [(f64, f64); 5] = [
-        (10.0, 400.0),
-        (0.1, 350.0),
-        (1.0, 500.0),
-        (5.0, 700.0),
-        (0.01, 900.0),
-    ];
-    for (p, t) in pts {
+    for (p, t) in LOW {
         let st = state_pt(p, t).expect("state");
         let [alpha, kappa, _] = thermal_coefficients_pt(p, t).expect("coefficients");
         let rhs = 1000.0 * t * st.v * alpha * alpha / kappa;
         assert!(((st.cp - st.cv) - rhs).abs() <= 1e-9 * st.cp, "{p} {t}");
     }
-    for (p, t) in [(1.0_f64, 1500.0), (30.0, 2000.0), (50.0, 1100.0)] {
+    for (p, t) in HIGH {
         let st = region5(p, t).expect("state");
         let [alpha, kappa, _] = region5_thermal_coefficients(p, t).expect("coefficients");
         let rhs = 1000.0 * t * st.v * alpha * alpha / kappa;
@@ -685,48 +645,38 @@ fn stream(seed: u64) -> impl FnMut() -> f64 {
     }
 }
 
+/// Asserts that a round trip gives back its start within 1e-9 relative.
+fn close(what: &str, got: f64, want: f64) {
+    let ok = ((got - want) / want).abs() < 1e-9;
+    assert!(ok, "{what}: {got} vs {want}");
+}
+
 #[test]
 fn inverse_functions_round_trip_at_100_points() {
     let mut r = stream(20_261_207);
-    let close = |a: f64, b: f64| ((a - b) / b).abs() < 1e-9;
     let mut n = [0; 3];
     while n[0] < 100 {
         let (p, t) = (0.001 * 1e5_f64.powf(r()), 280.0 + 790.0 * r());
         if let Ok(st) = state_pt(p, t)
             && region_of(p, t).is_ok_and(|g| g as u8 != 5)
         {
-            assert!(
-                close(state_ph(p, st.h).expect("ph").t, t),
-                "state_ph {p} {t}"
-            );
-            assert!(
-                close(state_ps(p, st.s).expect("ps").t, t),
-                "state_ps {p} {t}"
-            );
+            close("state_ph", state_ph(p, st.h).expect("ph").t, t);
+            close("state_ps", state_ps(p, st.s).expect("ps").t, t);
             n[0] += 1;
         }
     }
     while n[1] < 100 {
         let (p, t) = (0.001 * 5e4_f64.powf(r()), 1073.15 + 1200.0 * r());
         let st = region5(p, t).expect("region5");
-        assert!(
-            close(region5_ph(p, st.h).expect("ph").t, t),
-            "region5_ph {p} {t}"
-        );
-        assert!(
-            close(region5_ps(p, st.s).expect("ps").t, t),
-            "region5_ps {p} {t}"
-        );
+        close("region5_ph", region5_ph(p, st.h).expect("ph").t, t);
+        close("region5_ps", region5_ps(p, st.s).expect("ps").t, t);
         n[1] += 1;
     }
     while n[2] < 100 {
         let t = 647.1 + 216.0 * r();
         let p = b23_pressure(t).expect("b23") * 1.0001 + 40.0 * r();
         if let Ok(st) = region3_pt(p, t) {
-            assert!(
-                close(region3(st.rho, t).expect("region3").p, p),
-                "region3_pt {p} {t}"
-            );
+            close("region3_pt", region3(st.rho, t).expect("region3").p, p);
             n[2] += 1;
         }
     }
