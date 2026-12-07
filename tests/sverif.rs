@@ -1253,7 +1253,6 @@ fn wet_ends(p: f64) -> (State<f64>, State<f64>) {
 }
 
 #[test]
-#[ignore = "SVERIF F8: quality_ps rejects the entropy of saturated_vapor(saturation_temperature(p))"]
 fn f8_quality_is_1_at_saturated_vapor_of_the_saturation_temperature() {
     for p in [0.01_f64, 0.1, 1.0, 10.0] {
         let t = saturation_temperature(p).expect("ts");

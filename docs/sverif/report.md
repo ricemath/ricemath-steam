@@ -62,6 +62,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored
 - Recheck 2 (base e630db8). Each open finding was checked again:
   - F3: still open, grade B. D2.2, D2.4, D2.6 and D2.8 stay SKIPPED (no release document; every spec has `read: none`). No follow-up row can close them without the release text; the owner must supply a release to read.
   - F8: still open, grade B. The ignored test fails at p = 0.01 MPa, x = 1 (output in Method and tools).
+  - F8: fixed in SVERIF-FIX-R3-1. wet_quality in src/select.rs accepts 64 f64 ulp of the larger bound at the two ends of the wet range and clamps the quality to [0, 1]; f8_quality_is_1_at_saturated_vapor_of_the_saturation_temperature runs without `#[ignore]`, and tests/select.rs checks the ends at 0.01, 0.1, 1 and 10 MPa and OutOfRange at 1e-6 relative outside.
   - F9: still open, grade B. `grep -c 'melting\|sublimation\|compressib\|isobaric cubic\|relative pressure coeff' PLAN.md` gives 0.
   - F10: still open, grade B. PLAN.md lines 51-52 say the saturated states above 623.15 K are later; lines 169-171 list them and "WebAssembly, Go and Python bindings" under later.
   - F11: still open, grade B. `grep -c "rounds once\|caller's number type" src/*.rs` gives 0 for each of the 15 files.
