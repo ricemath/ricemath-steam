@@ -1,22 +1,25 @@
 # SVERIF report: check of the code against docs/sverif/dod.md
 
-Base commit ce3d85e. Date 2026-12-06. Crate `ricemath-steam` 0.1.0.
+Base commit ce3d85e. Date 2026-12-06. Recheck 1 (STEAM-SVERIF-4-RECHECK-1): base commit ba510a8, date 2026-12-07. Crate `ricemath-steam` 0.1.0.
 
 ## Method and tools
 
 - Fresh points: `tools/sverif/fresh_points.py` (mpmath 1.4.1, route O, 60 digits) wrote `tests/sverif/generated/fresh_points.tsv`: 315 rows, 5 inputs per function for 15 functions (in range, near each range end, near the critical point for region 3). Inputs are exact f32 values; none equals a fixture input (`fresh_points_are_new`).
-- Tests: `tests/sverif.rs`, 17 tests that pass and 2 ignored tests that fail. Last run of `cargo test --offline --test sverif`: `test result: ok. 17 passed; 0 failed; 2 ignored`.
-- Ignored tests, run with `-- --ignored`: both FAIL, as below.
+- Tests: `tests/sverif.rs`. Recheck 1 added 7 property tests (`d3_16_...`, `d3_23_and_d4_16_...`, `d4_6_...`, `d4_9_...`, `d4_10_...`, `d4_11_...`, `d4_13_...`). Last run of `cargo test --offline --test sverif`: `test result: ok. 32 passed; 0 failed; 2 ignored`. The fix rows had already removed the `#[ignore]` of the F1 and F2 tests; both pass.
+- Ignored tests, run with `cargo test --offline --test sverif -- --ignored` (recheck 1): both FAIL, as below.
 
 ```
-f1_round_trip_at_the_lower_end_of_the_saturation_line: a pressure given by the crate itself must be accepted: OutOfRange { name: "p", reason: "0.000611213 MPa <= p <= 22.064 MPa" }
-f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound:
-saturated_liquid.u[623.114990234375]: oracle 1.641829552108052e3, got 1.6418295521080765e3, bound 2.3331801232132704e-11
-saturated_liquid.h[623.114990234375]: oracle 1.670572100848455e3, got 1.6705721008484802e3, bound 2.3740257416427184e-11
-saturated_liquid.cv[623.114990234375]: oracle 3.1510706128540797e0, got 3.1510706128443777e0, bound 5.731764054606319e-12
-saturated_liquid.w[623.114990234375]: oracle 5.771829794003315e2, got 5.771829794012567e2, bound 5.249448617181147e-10
+f6_pressure_slope_near_the_critical_point_meets_the_data_bound:
+saturation_pressure_slope[622.1702880859375]: oracle 2.0087178632112115e-1, got 2.008717863211196e-1
+saturation_pressure_slope[603.210205078125]: oracle 1.6565711857479368e-1, got 1.6565711857479196e-1
+f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once:
+vaporization_enthalpy[281.5911560058594][0]: f64 2.480898711150724e3, f32 2.48089892578125e3
+vaporization_enthalpy[455.0528869628906][0]: f64 2.007256769571441e3, f32 2.0072568359375e3
+vaporization_enthalpy[495.4051513671875][0]: f64 1.847567013192609e3, f32 1.84756689453125e3
 test result: FAILED. 0 passed; 2 failed; 0 ignored
 ```
+
+- mpmath (recheck 1): `python3 -I -c 'import mpmath'` works on this run.
 
 ## Missing tools and SKIPPED sources
 
@@ -29,12 +32,14 @@ test result: FAILED. 0 passed; 2 failed; 0 ignored
 
 ## Findings
 
-- F1, grade C, D3.6 / D4.5. Input: p = saturation_pressure(273.15) = 0.0006112126774443454 MPa (f32: 0.0006112124). Expected: saturation_temperature(p) = 273.15 K (the point is on the line at the lower range end). Actual: OutOfRange p, because the range note bound 0.000611213 is above the line value at 273.15 K. Proof: the failing test `f1_round_trip_at_the_lower_end_of_the_saturation_line`.
-- F2, grade C, D2.16. Input: saturated_liquid(623.114990234375), 0.035 K below the upper range end. Expected: oracle values of the table above (mpmath, route O). Actual: errors are 1.1 to 1.9 times the bound with the k of the fixture header for u, h, cv and w (output above). Proof: the failing test `f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound`. Cause (STEAM-SVERIF-FIX-2): not the rounding of p_s. The crate p_s is 16.522062253803032, 11 ulp from the mpmath value 16.52206225380299372, but the mpmath region1 at the crate p differs from the oracle by at most 1.2e-12 (w). The error comes from the f64 evaluation of `region1::eval` at pi near 1 and t near 623 K: u 68, h 68, cv 13870, w 7220 units of eps*scale, against k64 = 64, 64, 8192, 4096. Fixed by STEAM-SVERIF-FIX-2-SATURATED-LIQUID-623K with the owner decision of 2026-12-07 (option 1, a wider k): the cause is the f64 evaluation near the critical point, and the region1 keys already use these factors. tools/oracle/gen_fixtures.py sets a lower limit `K_MIN_F64` for the f64 keys saturated_liquid.u and .h (64 to 128), .cv (8192 to 16384) and .w (4096 to 8192); the fixtures and tests/sverif/generated/fresh_points.tsv are regenerated. The test `f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound` now runs (no `#[ignore]`) over the saturated liquid and vapor rows above 623 K, and `replay_fresh` no longer skips these rows.
-- F3, grade B, SKIPPED statements. 87 statements were SKIPPED in SVERIF-2; SVERIF-FIX-3 checked D2.22, D3.19, D4.7, D4.8, D4.12 and D4.14, so 81 remain SKIPPED, with the reason in the table (checks not done in this run, route X, coverage, public-api). Also not looped in the edge tests: region3_pt, saturated_liquid_region3, saturated_vapor_region3, vaporization_enthalpy. Fresh points are 5 per function, not 10 or 20. Binding checks D5 were by name only.
-- F4, grade B, D6.11. docs/sverif/dod.md named a machine path as a grep pattern (line 156). Fixed by SVERIF-FIX-3: the check now describes the pattern.
+- F1, closed (was grade C), D3.6 / D4.5. Input: p = saturation_pressure(273.15) = 0.0006112126774443454 MPa. Fixed by STEAM-SVERIF-FIX-1-SATURATION-LOWER-END. Evidence (recheck 1): `f1_round_trip_at_the_lower_end_of_the_saturation_line` has no `#[ignore]` and passes in `cargo test --offline --test sverif` (32 passed).
+- F2, closed (was grade C), D2.16. Input: saturated_liquid(623.114990234375), 0.035 K below the upper range end. Expected: oracle values of the table above (mpmath, route O). Actual: errors are 1.1 to 1.9 times the bound with the k of the fixture header for u, h, cv and w (output above). Proof: the failing test `f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound`. Cause (STEAM-SVERIF-FIX-2): not the rounding of p_s. The crate p_s is 16.522062253803032, 11 ulp from the mpmath value 16.52206225380299372, but the mpmath region1 at the crate p differs from the oracle by at most 1.2e-12 (w). The error comes from the f64 evaluation of `region1::eval` at pi near 1 and t near 623 K: u 68, h 68, cv 13870, w 7220 units of eps*scale, against k64 = 64, 64, 8192, 4096. Fixed by STEAM-SVERIF-FIX-2-SATURATED-LIQUID-623K with the owner decision of 2026-12-07 (option 1, a wider k): the cause is the f64 evaluation near the critical point, and the region1 keys already use these factors. tools/oracle/gen_fixtures.py sets a lower limit `K_MIN_F64` for the f64 keys saturated_liquid.u and .h (64 to 128), .cv (8192 to 16384) and .w (4096 to 8192); the fixtures and tests/sverif/generated/fresh_points.tsv are regenerated. The test `f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound` now runs (no `#[ignore]`) over the saturated liquid and vapor rows above 623 K, and `replay_fresh` no longer skips these rows.
+- F3, grade B, SKIPPED statements. 87 statements were SKIPPED in SVERIF-2; SVERIF-FIX-3 checked D2.22, D3.19, D4.7, D4.8, D4.12 and D4.14; recheck 1 checked D1.4 to D1.7, D2.23, D3.16, D3.23, D4.6, D4.9, D4.10, D4.11, D4.13, D4.16, D6.2, D6.7, D6.10, D7.2, D7.3 and D7.4. 61 remain SKIPPED, with the reason in the table: release verification values (route T, D2.2 to D2.8), new oracle points for region3_pt, the region 3 saturation, the slopes, the coefficients, the inverse functions and wet steam (D2.14 to D2.20, D2.24), the hard cases and edge rules (D3.9, D3.12 to D3.15, D3.17, D3.18, D3.21, D3.22), the property statements D4.4, D4.15, D4.17, D4.18, D4.20, the scope reads D1.10 to D1.13, the binding checks D5.1 to D5.20 (by name only), the doc reads D6.3 to D6.6, D6.8, D6.9 and D7.1, D7.7 to D7.11. Route X stays SKIPPED: no upstream code is on the machine.
+- F4, closed (was grade B), D6.11. docs/sverif/dod.md named a machine path as a grep pattern (line 156). Fixed by SVERIF-FIX-3: the check now describes the pattern.
 - F5, grade B, D2.22. vaporization_enthalpy in f32 is not the f64 result rounded once: it rounds the vapor and the liquid enthalpy to f32 and then takes the difference (3 of 5 points differ by some f32 steps). Ignored test `f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once`; the fix is in src/region4.rs (another row).
 - F6, grade B, D2.21. saturation_pressure_slope in f64 at 603 K and 622 K exceeds k = 16 of tests/data/saturation_slope.tsv (about 40 eps relative). Ignored test `f6_pressure_slope_near_the_critical_point_meets_the_data_bound`; the fix is in src/region4.rs or a new k from the generator (another row).
+- F5 and F6 (recheck 1): still open, grade B. The ignored tests fail with the output above.
+- F7, grade B, D6.10 (new in recheck 1). The header of tests/fixtures/values.tsv says `mpmath 1.3.0; numpy 2.3.5`; PROVENANCE.md and the headers of tests/data/*.tsv say mpmath 1.4.1 and numpy 2.5.5. Proof: `head -1 tests/fixtures/values.tsv` and `grep -h '^# generator' tests/data/*.tsv`. The fix is a regeneration of the fixtures in the oracle environment or a corrected PROVENANCE.md (another row).
 
 ## Binding check (D5)
 
@@ -169,4 +174,6 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D7.11 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D7.12 | yes | see the gate line at the end of this report |
 
-GATE_PLACEHOLDER
+Gate (recheck 1): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+
+SVERIF: B 2026-12-07 ba510a8
