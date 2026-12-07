@@ -163,9 +163,12 @@ def extra_row(key: str, args: list[float], o: object, scale: float, ks: tuple) -
 
 def extra_rows(rng: Rng) -> list[str]:
     """Fresh points of the extra functions with their own generators (route O)."""
+    return [*region3_pt_rows(rng), *saturation_region3_rows(rng), *slope_rows(rng)]
+
+
+def region3_pt_rows(rng: Rng) -> list[str]:
+    """Fresh points of region3_pt: a density root of the analytic region 3."""
     r3 = importlib.import_module("gen_region3_pt")
-    sr3 = importlib.import_module("gen_saturation_region3")
-    sl = importlib.import_module("gen_saturation_slope")
     f = G.F
     rows: list[str] = []
     kr = data_k("region3_pt")
@@ -177,8 +180,10 @@ def extra_rows(rng: Rng) -> list[str]:
         if p > 100.0 or ("region3_pt", p) in seen:
             continue
         lo, hi = r3.bracket(r3.analytic, mpf(p), mpf(t))
+
         def fn(rho: object, a: float = p, b: float = t) -> object:
             return r3.analytic(rho, mpf(b))["p"] - mpf(a)
+
         root = mp.findroot(fn, (lo, hi), solver="bisect", maxsteps=250)
         o = {"rho": root} | r3.analytic(root, mpf(t))
         for fld in ("rho", "v", "h", "s", "cp"):
@@ -186,6 +191,14 @@ def extra_rows(rng: Rng) -> list[str]:
             ks = (kr[f"{key}|"], kr[f"{key}|_f32"])
             rows.append(extra_row(key, [p, t], o[fld], scale_for(fld, float(o[fld]), t), ks))
         n += 1
+    return rows
+
+
+def saturation_region3_rows(rng: Rng) -> list[str]:
+    """Fresh points of the region 3 saturated states."""
+    sr3 = importlib.import_module("gen_saturation_region3")
+    f = G.F
+    rows: list[str] = []
     ks3 = data_k("saturation_region3")
     for name, liquid in (("saturated_liquid_region3", True), ("saturated_vapor_region3", False)):
         for _ in range(EXTRA_WANT):
@@ -200,6 +213,14 @@ def extra_rows(rng: Rng) -> list[str]:
                 key = f"{name}.{fld}"
                 ks = (ks3[f"{key}|"], ks3[f"{key}|_f32"])
                 rows.append(extra_row(key, [t], o[fld], scale_for(fld, float(o[fld]), t), ks))
+    return rows
+
+
+def slope_rows(rng: Rng) -> list[str]:
+    """Fresh points of the two slopes and of the vaporization enthalpy."""
+    sl = importlib.import_module("gen_saturation_slope")
+    f = G.F
+    rows: list[str] = []
     ksl = data_k("saturation_slope")
     for name in sl.NAMES:
         ks = (ksl[f"{name}|"], ksl[f"{name}|_f32"])
