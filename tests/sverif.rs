@@ -431,7 +431,7 @@ fn identities_h_rho_cp_cv_on_fresh_points() {
 fn saturation_is_monotone_and_round_trips() {
     let mut last = 0.0;
     for i in 1..60 {
-        let t = 273.15 + f64::from(i) * 6.2;
+        let t = 273.15_f64 + f64::from(i) * 6.2;
         let p = saturation_pressure(t).expect("ps");
         assert!(p > last, "ps rises at {t}");
         last = p;
@@ -729,4 +729,133 @@ fn f6_pressure_slope_near_the_critical_point_meets_the_data_bound() {
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+// SVERIF-4 recheck 1: property checks for statements that SVERIF-2 left SKIPPED.
+
+/// Relative bound of the junction check at 623.15 K: regions 1, 2 and 3 are separate fits.
+const JUNCTION_REL: f64 = 1e-3;
+
+#[test]
+fn d4_6_surface_tension_falls_and_is_zero_at_the_critical_point() {
+    let mut last = f64::INFINITY;
+    for i in 0..=40 {
+        let t = 273.15_f64 + f64::from(i) * (647.0 - 273.15) / 40.0;
+        let s = surface_tension(t).expect("in range");
+        assert!(s > 0.0 && s < last, "{t} K: {s}");
+        last = s;
+    }
+    assert!(surface_tension(647.096_f64).expect("critical") == 0.0);
+}
+
+#[test]
+fn d4_9_vaporization_enthalpy_falls_and_is_positive() {
+    let mut last = f64::INFINITY;
+    for i in 0..=35 {
+        let t = 273.15_f64 + f64::from(i) * 10.0;
+        let h = vaporization_enthalpy(t).expect("in range");
+        assert!(h > 0.0 && h < last, "{t} K: {h}");
+        last = h;
+    }
+}
+
+#[test]
+fn d4_10_saturated_states_share_p_and_t_and_order_the_densities() {
+    let mut last: Option<(State<f64>, State<f64>)> = None;
+    for i in 0..=35 {
+        let t = 273.15_f64 + f64::from(i) * 10.0;
+        let (l, g) = (
+            saturated_liquid(t).expect("l"),
+            saturated_vapor(t).expect("g"),
+        );
+        assert!(l.p == g.p && l.t == g.t && l.rho > g.rho, "{t} K");
+        if let Some((pl, pg)) = last {
+            assert!(l.h > pl.h && g.rho > pg.rho, "{t} K");
+        }
+        last = Some((l, g));
+    }
+    let mut prev = (f64::INFINITY, 0.0);
+    for i in 0..=23 {
+        let t = 623.15 + f64::from(i);
+        let l = saturated_liquid_region3(t).expect("l3");
+        let g = saturated_vapor_region3(t).expect("g3");
+        assert!(l.rho > 322.0 && 322.0 > g.rho, "{t} K");
+        assert!(l.rho < prev.0 && g.rho > prev.1, "{t} K");
+        prev = (l.rho, g.rho);
+    }
+}
+
+#[test]
+fn d4_11_region3_saturation_meets_the_low_side_at_623_15_k() {
+    let t = 623.15_f64;
+    let pairs = [
+        (
+            saturated_liquid(t).expect("l"),
+            saturated_liquid_region3(t).expect("l3"),
+        ),
+        (
+            saturated_vapor(t).expect("g"),
+            saturated_vapor_region3(t).expect("g3"),
+        ),
+    ];
+    for (a, b) in pairs {
+        for (what, x, y) in [("rho", a.rho, b.rho), ("h", a.h, b.h), ("s", a.s, b.s)] {
+            assert!(((x - y) / x).abs() < JUNCTION_REL, "{what}: {x} vs {y}");
+        }
+    }
+}
+
+#[test]
+fn d3_23_and_d4_16_wet_properties_mix_the_saturated_states() {
+    for p in [0.01_f64, 0.1, 1.0, 10.0] {
+        let t = saturation_temperature(p).expect("ts");
+        let (l, g) = (
+            saturated_liquid(t).expect("l"),
+            saturated_vapor(t).expect("g"),
+        );
+        let [l4, g4] = [[l.v, l.u, l.h, l.s], [g.v, g.u, g.h, g.s]];
+        for x in [0.0, 0.5, 1.0] {
+            let m = wet_properties_px(p, x).expect("wet");
+            for i in 0..4 {
+                let want = (1.0 - x) * l4[i] + x * g4[i];
+                assert!((m[i] - want).abs() <= 1e-9 * want.abs(), "{p} {x} {i}");
+            }
+        }
+        for x in [-0.1, 1.1] {
+            assert!(matches!(
+                wet_properties_px(p, x),
+                Err(Error::OutOfRange { name: "x", .. })
+            ));
+        }
+    }
+}
+
+#[test]
+fn d3_16_ideal_gas_limit_at_1e_6_mpa() {
+    for t in [300.0_f64, 600.0, 1000.0] {
+        let st = region2(1e-6, t).expect("region2");
+        assert!(
+            ((1000.0 * st.p * st.v) / (0.461_526 * t) - 1.0).abs() < 1e-6,
+            "{t}"
+        );
+    }
+    for t in [1100.0_f64, 2000.0] {
+        let st = region5(1e-6, t).expect("region5");
+        assert!(
+            ((1000.0 * st.p * st.v) / (0.461_526 * t) - 1.0).abs() < 1e-6,
+            "{t}"
+        );
+    }
+}
+
+#[test]
+fn d4_13_thermal_coefficients_are_positive_and_ideal_at_low_p() {
+    for t in [400.0_f64, 700.0, 1000.0] {
+        let [a, k, _] = thermal_coefficients_pt(1e-4, t).expect("coefficients");
+        assert!(a > 0.0 && k > 0.0, "{t}");
+        assert!(
+            (a * t - 1.0).abs() < 1e-3 && (k * 1e-4 - 1.0).abs() < 1e-3,
+            "{t}"
+        );
+    }
 }
