@@ -12,8 +12,8 @@ from __future__ import annotations
 import argparse
 import importlib
 import struct
-from functools import partial
 import sys
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -128,9 +128,11 @@ def data_k(stem: str) -> dict[str, float]:
     for suffix in ("", "_f32"):
         for line in (DATA / f"{stem}{suffix}.tsv").read_text().splitlines():
             f = line.split("\t")
-            if line.startswith(("#", "function")) or len(f) < 7 or f[3] != "-":
+            short = stem == "saturation_region3"
+            err, kcol = (2, 5) if short else (3, 6)
+            if line.startswith(("#", "function")) or len(f) <= kcol or f[err] != "-":
                 continue
-            k = float(f[6]) if stem != "saturation_region3" else float(f[5])
+            k = float(f[kcol])
             key = f"{f[0]}|{suffix}"
             out[key] = max(out.get(key, 0.0), k)
     return out
