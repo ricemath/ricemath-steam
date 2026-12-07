@@ -92,11 +92,6 @@ fn fresh() -> Vec<(String, Vec<f64>, f64, f64, f64, f64)> {
         .collect()
 }
 
-/// The rows of finding F6: the f64 pressure slope above 595 K exceeds the k of its data file.
-fn is_slope_finding_row(key: &str, args: &[f64]) -> bool {
-    key == "saturation_pressure_slope" && args[0] > 595.0
-}
-
 fn replay_fresh<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let mut bad = Vec::new();
@@ -105,9 +100,6 @@ fn replay_fresh<T: Float>() {
         let (name, field) = key.split_once('.').unwrap_or((key, ""));
         let a: Vec<T> = args.iter().map(|&v| T::from_f64(v)).collect();
         let k = if T::MANTISSA_DIGITS == 53 { k64 } else { k32 };
-        if T::MANTISSA_DIGITS == 53 && is_slope_finding_row(key, args) {
-            continue; // covered by the ignored test of SVERIF F6
-        }
         match call(name, field, &a) {
             Ok(y) if (y - o).abs() <= k * eps * scale => {}
             other => bad.push(format!("{key}{args:?}: oracle {o:e}, got {other:?}")),
@@ -600,15 +592,11 @@ fn rounding_differences(only: Option<&str>) -> Vec<String> {
 
 #[test]
 fn f32_result_is_the_f64_result_rounded_once_bit_for_bit() {
-    let bad: Vec<String> = rounding_differences(None)
-        .into_iter()
-        .filter(|b| !b.starts_with("vaporization_enthalpy["))
-        .collect();
+    let bad = rounding_differences(None);
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
 #[test]
-#[ignore = "SVERIF F5: vaporization_enthalpy rounds both enthalpies to f32 before the difference"]
 fn f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once() {
     let bad = rounding_differences(Some("vaporization_enthalpy"));
     assert!(bad.is_empty(), "{}", bad.join("\n"));
@@ -717,12 +705,15 @@ fn each_error_variant_is_reachable_from_a_public_call() {
 }
 
 #[test]
-#[ignore = "SVERIF F6: saturation_pressure_slope in f64 above 595 K exceeds the k of its data file"]
 fn f6_pressure_slope_near_the_critical_point_meets_the_data_bound() {
     let eps = f64::EPSILON;
     let mut bad = Vec::new();
-    for (key, args, o, scale, k64, _) in fresh().iter().filter(|r| is_slope_finding_row(&r.0, &r.1))
-    {
+    let rows: Vec<_> = fresh()
+        .into_iter()
+        .filter(|r| r.0 == "saturation_pressure_slope" && r.1[0] > 595.0)
+        .collect();
+    assert!(rows.len() >= 2, "too few slope rows above 595 K");
+    for (key, args, o, scale, k64, _) in &rows {
         let y = call::<f64>(key, "", args).expect("inside the range");
         if (y - o).abs() > k64 * eps * scale {
             bad.push(format!("{key}{args:?}: oracle {o:e}, got {y:e}"));
