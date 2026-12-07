@@ -921,7 +921,7 @@ fn d3_12_region_of_at_the_corners_and_exact_boundaries() {
         (1e-4, 623.15, 2),
         // B23 meets 100 MPa at 863.15 K; in f64 b23_pressure(863.15) is just above 100: region 2.
         (100.0, 863.15, 2),
-        (99.9, 863.15 - 0.1, 3),
+        (100.0, 863.15 - 0.1, 3),
         (100.0, 1073.15, 5),
         (50.0, 1073.15, 5),
         (50.0, 2273.15, 5),
