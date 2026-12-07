@@ -1,20 +1,40 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Water and steam properties (IAPWS-IF97): a ctypes package over the C library."""
+"""Water and steam properties (IAPWS-IF97).
 
-from ._errors import (
-    InvalidInputError,
-    NoValueError,
-    NullPointerError,
-    OutOfRangeError,
-    PanicError,
-    SteamError,
-    UnknownError,
+The compiled pyo3 module `_native_pyo3` is used when it is present; else the ctypes layer over the
+C library. Both give the same public names, signatures, results and error classes.
+"""
+
+import importlib
+
+from ._types import NAMES, LibraryNotFoundError, Region, State
+
+_ERRORS = (
+    "InvalidInputError",
+    "NoValueError",
+    "NullPointerError",
+    "OutOfRangeError",
+    "PanicError",
+    "SteamError",
+    "UnknownError",
 )
-from ._functions import FUNCTIONS, Region, State
-from ._native import LIB, LibraryNotFoundError
 
-__version__ = LIB.rm_steam_version().decode("ascii")
+try:
+    _impl = importlib.import_module("._native_pyo3", __name__)
+except ImportError:
+    _impl = None
 
+if _impl is not None:
+    __version__ = _impl.__version__
+    FUNCTIONS = {name: getattr(_impl, name) for name in NAMES}
+    _error_module = _impl
+else:
+    _functions = importlib.import_module("._functions", __name__)
+    _error_module = importlib.import_module("._errors", __name__)
+    __version__ = _error_module.LIB.rm_steam_version().decode("ascii")
+    FUNCTIONS = _functions.FUNCTIONS
+
+globals().update({name: getattr(_error_module, name) for name in _ERRORS})
 globals().update(FUNCTIONS)
 
 __all__ = [

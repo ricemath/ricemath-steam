@@ -6,13 +6,11 @@ import os
 import sys
 from pathlib import Path
 
+from ._types import LibraryNotFoundError
+
 ENV = "RICEMATH_STEAM_LIB"
 ROOT = Path(__file__).resolve().parents[2]
 STATE_FIELDS = ("p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w")
-
-
-class LibraryNotFoundError(OSError):
-    """The C library is in none of the three places that `load` searches."""
 
 
 class Detail(ctypes.Structure):
