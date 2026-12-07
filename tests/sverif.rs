@@ -516,8 +516,20 @@ fn five_inputs() -> Vec<(String, Vec<f64>)> {
             out.push((name, args));
         }
     }
-    let low = [(10.0, 400.0), (1.0, 500.0), (0.1, 350.0), (5.0, 700.0), (20.0, 600.0)];
-    let high = [(1.0, 1500.0), (10.0, 1200.0), (30.0, 2000.0), (0.5, 1100.0), (50.0, 1800.0)];
+    let low = [
+        (10.0, 400.0),
+        (1.0, 500.0),
+        (0.1, 350.0),
+        (5.0, 700.0),
+        (20.0, 600.0),
+    ];
+    let high = [
+        (1.0, 1500.0),
+        (10.0, 1200.0),
+        (30.0, 2000.0),
+        (0.5, 1100.0),
+        (50.0, 1800.0),
+    ];
     for (p, t) in low {
         let st = state_pt(p, t).expect("state");
         out.push(("state_ph".into(), vec![p, st.h]));
@@ -533,7 +545,10 @@ fn five_inputs() -> Vec<(String, Vec<f64>)> {
     }
     for (p, x) in [(1.0, 0.3), (0.1, 0.5), (5.0, 0.9), (10.0, 0.1), (0.01, 0.7)] {
         let ts = saturation_temperature(p).expect("ts");
-        let (l, g) = (saturated_liquid(ts).expect("l"), saturated_vapor(ts).expect("g"));
+        let (l, g) = (
+            saturated_liquid(ts).expect("l"),
+            saturated_vapor(ts).expect("g"),
+        );
         out.push(("quality_ph".into(), vec![p, x * g.h + (1.0 - x) * l.h]));
         out.push(("quality_ps".into(), vec![p, x * g.s + (1.0 - x) * l.s]));
         out.push(("wet_properties_px".into(), vec![p, x]));
@@ -562,7 +577,12 @@ fn f32_result_is_the_f64_result_rounded_once_bit_for_bit() {
             }
         }
     }
-    assert!(bad.is_empty(), "{} outputs differ:\n{}", bad.len(), bad.join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} outputs differ:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
 }
 
 /// Relative bound of the Clapeyron check: region 4, region 1 and region 2 are separate fits.
@@ -580,20 +600,29 @@ fn clapeyron_relation_at_10_temperatures() {
         assert!(((h - rhs) / h).abs() < CLAPEYRON_REL, "{t} K: {h} vs {rhs}");
         let inv = saturation_temperature_slope(p).expect("inverse slope");
         let back = saturation_pressure_slope(saturation_temperature(p).expect("ts"));
-        assert!((inv * back.expect("slope") - 1.0).abs() < 1e-9, "D4.8 at {p} MPa");
+        assert!(
+            (inv * back.expect("slope") - 1.0).abs() < 1e-9,
+            "D4.8 at {p} MPa"
+        );
     }
 }
 
 #[test]
 fn cp_minus_cv_equals_the_thermal_identity() {
-    let pts = [(10.0, 400.0), (0.1, 350.0), (1.0, 500.0), (5.0, 700.0), (0.01, 900.0)];
+    let pts: [(f64, f64); 5] = [
+        (10.0, 400.0),
+        (0.1, 350.0),
+        (1.0, 500.0),
+        (5.0, 700.0),
+        (0.01, 900.0),
+    ];
     for (p, t) in pts {
         let st = state_pt(p, t).expect("state");
         let [alpha, kappa, _] = thermal_coefficients_pt(p, t).expect("coefficients");
         let rhs = 1000.0 * t * st.v * alpha * alpha / kappa;
         assert!(((st.cp - st.cv) - rhs).abs() <= 1e-9 * st.cp, "{p} {t}");
     }
-    for (p, t) in [(1.0, 1500.0), (30.0, 2000.0), (50.0, 1100.0)] {
+    for (p, t) in [(1.0_f64, 1500.0), (30.0, 2000.0), (50.0, 1100.0)] {
         let st = region5(p, t).expect("state");
         let [alpha, kappa, _] = region5_thermal_coefficients(p, t).expect("coefficients");
         let rhs = 1000.0 * t * st.v * alpha * alpha / kappa;
@@ -622,23 +651,38 @@ fn inverse_functions_round_trip_at_100_points() {
         if let Ok(st) = state_pt(p, t)
             && region_of(p, t).is_ok_and(|g| g as u8 != 5)
         {
-            assert!(close(state_ph(p, st.h).expect("ph").t, t), "state_ph {p} {t}");
-            assert!(close(state_ps(p, st.s).expect("ps").t, t), "state_ps {p} {t}");
+            assert!(
+                close(state_ph(p, st.h).expect("ph").t, t),
+                "state_ph {p} {t}"
+            );
+            assert!(
+                close(state_ps(p, st.s).expect("ps").t, t),
+                "state_ps {p} {t}"
+            );
             n[0] += 1;
         }
     }
     while n[1] < 100 {
         let (p, t) = (0.001 * 5e4_f64.powf(r()), 1073.15 + 1200.0 * r());
         let st = region5(p, t).expect("region5");
-        assert!(close(region5_ph(p, st.h).expect("ph").t, t), "region5_ph {p} {t}");
-        assert!(close(region5_ps(p, st.s).expect("ps").t, t), "region5_ps {p} {t}");
+        assert!(
+            close(region5_ph(p, st.h).expect("ph").t, t),
+            "region5_ph {p} {t}"
+        );
+        assert!(
+            close(region5_ps(p, st.s).expect("ps").t, t),
+            "region5_ps {p} {t}"
+        );
         n[1] += 1;
     }
     while n[2] < 100 {
         let t = 647.1 + 216.0 * r();
         let p = b23_pressure(t).expect("b23") * 1.0001 + 40.0 * r();
         if let Ok(st) = region3_pt(p, t) {
-            assert!(close(region3(st.rho, t).expect("region3").p, p), "region3_pt {p} {t}");
+            assert!(
+                close(region3(st.rho, t).expect("region3").p, p),
+                "region3_pt {p} {t}"
+            );
             n[2] += 1;
         }
     }
