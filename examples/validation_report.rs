@@ -12,6 +12,25 @@ use ricemath_steam::{
 
 type Failure = Box<dyn core::error::Error>;
 
+/// The 15 extra public functions: no fixture key, so no route O measurement in this report.
+const NOT_MEASURED: [&str; 15] = [
+    "region3_pt",
+    "saturated_liquid_region3",
+    "saturated_vapor_region3",
+    "saturation_pressure_slope",
+    "saturation_temperature_slope",
+    "vaporization_enthalpy",
+    "region5_thermal_coefficients",
+    "region5_ph",
+    "region5_ps",
+    "state_ph",
+    "state_ps",
+    "thermal_coefficients_pt",
+    "quality_ph",
+    "quality_ps",
+    "wet_properties_px",
+];
+
 #[derive(Clone, Debug)]
 struct Row {
     key: String,
@@ -235,7 +254,7 @@ fn report() -> Result<String, Box<dyn core::error::Error>> {
     if keys.len() != 64 {
         return Err(invalid("fixture key count").into());
     }
-    let mut output = String::from("[\n");
+    let mut output = String::from("{\n\"entries\": [\n");
     let mut separator = "";
     for key in keys {
         for line in [entry::<f64>(key, &double)?, entry::<f32>(key, &single)?] {
@@ -243,7 +262,15 @@ fn report() -> Result<String, Box<dyn core::error::Error>> {
             separator = ",\n";
         }
     }
-    output.push_str("\n]\n");
+    output.push_str("\n],\n\"not_measured\": [");
+    separator = "";
+    for name in NOT_MEASURED {
+        write!(output, "{separator}\"{name}\"")?;
+        separator = ",";
+    }
+    output.push_str(
+        "],\n\"not_measured_reason\": \"extra functions without a fixture key; checked by tests/sverif.rs, not by this report; the accuracy between fixture points and the speed are not measured either\"\n}\n",
+    );
     Ok(output)
 }
 
@@ -261,7 +288,7 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_rows, report, validate};
+    use super::{NOT_MEASURED, parse_rows, report, validate};
 
     /// Given malformed fixture input, when parsed, then it returns an error without panicking.
     #[test]
@@ -309,5 +336,21 @@ mod tests {
             assert!(pair[1].contains("\"type\":\"f32\""));
             assert_eq!(pair[0].split(',').next(), pair[1].split(',').next());
         }
+    }
+
+    /// Given the report, when rendered, then it lists the 15 extra functions as not measured.
+    #[test]
+    fn lists_the_extra_functions_as_not_measured() {
+        let text = report().unwrap();
+        let line = text
+            .lines()
+            .find(|s| s.starts_with("\"not_measured\": ["))
+            .unwrap();
+        for name in NOT_MEASURED {
+            assert!(line.contains(&format!("\"{name}\"")), "{name}");
+            assert!(!text.contains(&format!("\"key\":\"{name}")), "{name}");
+        }
+        assert!(text.starts_with("{\n\"entries\": [\n"));
+        assert!(text.ends_with("}\n"));
     }
 }
