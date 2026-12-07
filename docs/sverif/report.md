@@ -40,6 +40,13 @@ test result: FAILED. 0 passed; 2 failed; 0 ignored
 - F6, grade B, D2.21. saturation_pressure_slope in f64 at 603 K and 622 K exceeds k = 16 of tests/data/saturation_slope.tsv (about 40 eps relative). Ignored test `f6_pressure_slope_near_the_critical_point_meets_the_data_bound`; the fix is in src/region4.rs or a new k from the generator (another row).
 - F5 and F6 (recheck 1): still open, grade B. The ignored tests fail with the output above.
 - F7, grade B, D6.10 (new in recheck 1). The header of tests/fixtures/values.tsv says `mpmath 1.3.0; numpy 2.3.5`; PROVENANCE.md and the headers of tests/data/*.tsv say mpmath 1.4.1 and numpy 2.5.5. Proof: `head -1 tests/fixtures/values.tsv` and `grep -h '^# generator' tests/data/*.tsv`. The fix is a regeneration of the fixtures in the oracle environment or a corrected PROVENANCE.md (another row).
+- F3 (FIX-R2-6): the doc, scope and release reads were done for D1.10 to D1.13, D2.2 to D2.8 (route T), D6.3 to D6.6, D6.8, D6.9, D7.1 and D7.7 to D7.11; 16 statements left SKIPPED (7 yes, 9 no, see the table). D2.2, D2.4, D2.6 and D2.8 stay SKIPPED: no release document is on the machine (every spec has `read: none`), and a route T check needs a value read from the release. New test: `d7_8_a_one_percent_change_fails_the_replay`.
+- F8, grade B, D1.12 (doc finding, new in FIX-R2-6). PLAN.md names neither the melting and sublimation pressures (IAPWS R14) nor the separate Gibbs-derivative helper functions in its scope or "Later" lists. Proof: `grep -c 'melting\|sublimation\|compressib\|isobaric cubic\|relative pressure coeff' PLAN.md` gives 0. The fix is a PLAN.md line (another row).
+- F9, grade B, D1.13 and D6.9 (doc finding, new in FIX-R2-6). PLAN.md is stale: scope cut 5 (lines 51-52) and "Later, not in 0.1" (lines 169-171) name the saturated states above 623.15 K and the WebAssembly, Go and Python bindings, which now exist; the rows list (lines 146-161) has no row for the extra functions of D1.2. The fix is a PLAN.md edit (another row).
+- F10, grade B, D6.3 and D6.5 (doc finding, new in FIX-R2-6). No function doc states its f32 rule ("computes in f64 and rounds once" or "uses the caller's number type"): `grep -c "rounds once\|caller's number type" src/*.rs` gives 0. The module docs of src/region1.rs, src/region4.rs and src/conductivity.rs have no signature line of the spec, and src/region3.rs and src/region4.rs do not list the extra functions. The fix is in the module docs (rows of each module).
+- F11, grade B, D6.6 and D6.8 (doc finding, new in FIX-R2-6). docs/wasm.md states no unit (`grep -c 'MPa\|kJ' docs/wasm.md` gives 0). PLAN.md, README.md and docs/validation-report.json do not name the 15 extra functions and give no list of what is not measured. The fix is a doc edit and a report run (another row).
+- F12, grade B, D7.9 (doc finding, new in FIX-R2-6). The fixture header (line 6 of tests/fixtures/values.tsv and values_f32.tsv) calls the route T values "the verification value of the release as printed"; the specs say they are recalled by the seed author and no release was read. The fix is the generator header text and a regeneration (another row; the fixture rule forbids a hand edit).
+- F13, grade B, D7.10 (doc finding, new in FIX-R2-6). docs/mutants/ holds two notes (select and region3) with no stated bar; the other modules of D1.1 have no mutants result. The fix is a cargo-mutants run per module (another row).
 
 ## Binding check (D5)
 
@@ -176,4 +183,4 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 
 Gate (recheck 1): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 
-SVERIF: B 2026-12-07 ba510a8
+SVERIF: B 2026-12-07 b3b80ce
