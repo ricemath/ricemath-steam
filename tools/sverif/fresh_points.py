@@ -243,6 +243,26 @@ def slope_rows(rng: Random) -> list[str]:
     return rows
 
 
+def upper_vapor_rows(
+    drawn: dict[str, list[tuple[float, ...]]],
+    known: set[tuple[str, tuple[float, ...]]],
+    k64: dict,
+    k32: dict,
+) -> list[str]:
+    """Saturated vapor rows at the t of each saturated liquid point above 623 K (SVERIF F2).
+
+    No random draw: the other rows of the file stay the same.
+    """
+    rows: list[str] = []
+    for a in drawn.get("saturated_liquid", []):
+        if a[0] <= 623.0 or a in drawn.get("saturated_vapor", []):
+            continue
+        if ("saturated_vapor", a) in known or not valid("saturated_vapor", a):
+            continue
+        rows.extend(rows_for("saturated_vapor", a, k64, k32))
+    return rows
+
+
 def main() -> None:
     """Write the tsv."""
     ap = argparse.ArgumentParser()
@@ -266,8 +286,9 @@ def main() -> None:
         ),
         "key\ta1\ta2\to\tscale\tk64\tk32\tupstream",
     ]
+    drawn: dict[str, list[tuple[float, ...]]] = {}
     for name in NAMES:
-        taken: list[tuple[float, ...]] = []
+        taken: list[tuple[float, ...]] = drawn.setdefault(name, [])
         for a in candidates(name, rng):
             if len(taken) >= WANT:
                 break
@@ -276,6 +297,7 @@ def main() -> None:
             taken.append(a)
         for a in taken:
             lines.extend(rows_for(name, a, k64, k32))
+    lines.extend(upper_vapor_rows(drawn, known, k64, k32))
     lines.extend(extra_rows(rng))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.write_text("\n".join(lines) + "\n")
