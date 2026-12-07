@@ -570,8 +570,9 @@ def header(table: Table, date: str) -> list[str]:
             "f64 saturated_liquid u, h, cv, w at least 128, 128, 16384, 8192 (SVERIF F2)"
         ),
         (
-            "# route T: t = the verification value of the release as printed, tp = half a unit "
-            "of its last digit; check |y - t| <= k * eps * scale + tp"
+            "# route T: t = the verification value of the release as recalled by the seed "
+            "author (the release was not read), tp = half a unit of its last digit; check "
+            "|y - t| <= k * eps * scale + tp"
         ),
         (
             "# route P: mono up/down over the rows of one group in file order: no step against "
