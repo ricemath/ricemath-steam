@@ -14,7 +14,7 @@ PANIC_REASON = b"the library had an internal error"
 RM_STEAM_PANIC = 5
 
 
-def _panicking_entry(single: bool) -> object:
+def _panicking_entry(*, single: bool) -> object:
     """Make a C-callable stand-in of `rm_steam_region1` that returns as a caught panic does."""
     scalar = ctypes.c_float if single else ctypes.c_double
     state = _native.StateF32 if single else _native.StateF64
@@ -33,11 +33,11 @@ def _panicking_entry(single: bool) -> object:
     return prototype(entry)
 
 
-@pytest.mark.parametrize("single", [False, True])
-def test_panic_status_raises_panic_error(monkeypatch: pytest.MonkeyPatch, single: bool) -> None:
-    """Given a caught panic in a wrapped call, when the binding checks its status, then PanicError."""
-    suffix = "_f32" if single else ""
-    entry = _panicking_entry(single)
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_panic_status_raises_panic_error(monkeypatch: pytest.MonkeyPatch, suffix: str) -> None:
+    """Given a caught panic in a wrapped call, when the binding checks status, then PanicError."""
+    single = suffix == "_f32"
+    entry = _panicking_entry(single=single)
     monkeypatch.setattr(
         _functions, "LIB", types.SimpleNamespace(**{f"rm_steam_region1{suffix}": entry})
     )
