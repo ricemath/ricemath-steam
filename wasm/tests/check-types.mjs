@@ -37,7 +37,8 @@ same('Functions in steam.d.ts and f64 of the module', declaredMembers, Object.ke
 same('f64 and f32 of the module', Object.keys(m.f64), Object.keys(m.f32));
 
 const pkg = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8'));
-if (pkg.private !== true) problems.push('package.json is not private');
+if ('private' in pkg) problems.push('package.json has private');
+if (pkg.publishConfig?.access !== 'public') problems.push('package.json publishConfig.access is not public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   if (key in pkg) problems.push(`package.json has ${key}`);
 }
@@ -46,4 +47,4 @@ if (problems.length > 0) {
   for (const p of problems) console.error(`types check: ${p}`);
   process.exit(1);
 }
-console.log(`types check: ${jsValues.length} value exports, ${declaredMembers.length} functions, package.json private`);
+console.log(`types check: ${jsValues.length} value exports, ${declaredMembers.length} functions, package.json public with no dependency`);
