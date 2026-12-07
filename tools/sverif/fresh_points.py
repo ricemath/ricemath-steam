@@ -167,7 +167,14 @@ def extra_row(key: str, args: list[float], o: object, scale: float, ks: tuple) -
 
 def extra_rows(rng: Random) -> list[str]:
     """Fresh points of the extra functions with their own generators (route O)."""
-    return [*region3_pt_rows(rng), *saturation_region3_rows(rng), *slope_rows(rng)]
+    return [
+        *region3_pt_rows(rng),
+        *saturation_region3_rows(rng),
+        *slope_rows(rng),
+        *coefficient_rows(rng),
+        *inverse_rows(rng),
+        *wet_rows(rng),
+    ]
 
 
 def region3_pt_rows(rng: Random) -> list[str]:
@@ -235,12 +242,162 @@ def slope_rows(rng: Random) -> list[str]:
             elif name == "saturation_pressure_slope":
                 x = f32(rng.uniform(273.2, 647.0))
                 o = sl.slope(mpf(x))
+                check_slope_with_diff(mpf(x), o)
             else:
                 x = f32(rng.uniform(273.2, 623.1))
                 ps = f.saturation_pressure(mpf(x), route="O")
                 o = f.region2(ps, mpf(x), route="O")["h"] - f.region1(ps, mpf(x), route="O")["h"]
             rows.append(extra_row(name, [x], o, abs(float(o)), ks))
     return rows
+
+
+def check_slope_with_diff(t: object, o: object) -> None:
+    """D2.17: the implicit slope equals `mpmath.diff` of the saturation pressure."""
+    d = mpmath.diff(lambda x: G.F.saturation_pressure(x, route="O"), t)
+    if abs(d - o) > abs(o) * mpf("1e-40"):
+        msg = f"slope at {t}: implicit {o} and mpmath.diff {d} differ"
+        raise SystemExit(msg)
+
+
+def column_k(stem: str, cols: tuple[int, ...]) -> dict[str, list[float]]:
+    """Largest k per column of the numeric rows of a coefficient data file (f64, f32)."""
+    out: dict[str, list[float]] = {}
+    for suffix in ("", "_f32"):
+        worst = [0.0] * len(cols)
+        for line in (DATA / f"{stem}{suffix}.tsv").read_text().splitlines():
+            f = line.split("\t")
+            if line.startswith(("#", "function")) or len(f) <= max(cols) or f[3] != "-":
+                continue
+            worst = [max(w, float(f[c])) for w, c in zip(worst, cols, strict=True)]
+        out[suffix] = worst
+    return out
+
+
+def coefficient_rows(rng: Random) -> list[str]:
+    """D2.19: alpha (first output) of the two coefficient functions at 10 new points."""
+    tc = importlib.import_module("gen_thermal_coefficients")
+    r5 = importlib.import_module("gen_region5_coefficients")
+    rows: list[str] = []
+    kt, k5 = column_k("thermal_coefficients", (6,)), column_k("region5_coefficients", (6,))
+    n = 0
+    while n < EXTRA_WANT:
+        if rng.random() < 0.5:
+            t = f32(rng.uniform(300.0, 620.0))
+            p = f32(float(G.F.saturation_pressure(mpf(t), route="O")) * 1.2 + rng.uniform(0, 80))
+        else:
+            t = f32(rng.uniform(700.0, 1000.0))
+            p = f32(0.01 * 1000 ** rng.random())
+        r = tc.region(p, t)
+        if r not in {1, 2} or p > 100.0:
+            continue
+        o = tc.coefficients(p, t, r, mirror=False)[0]
+        rows.append(extra_row("thermal_coefficients_pt", [p, t], o, abs(float(o)),
+                              (kt[""][0], kt["_f32"][0])))
+        n += 1
+    for _ in range(EXTRA_WANT):
+        t = f32(rng.uniform(1100.0, 2250.0))
+        p = f32(0.01 * 5000 ** rng.random())
+        o = r5.coefficients(p, t, mirror=False)[0]
+        rows.append(extra_row("region5_thermal_coefficients", [p, t], o, abs(float(o)),
+                              (k5[""][0], k5["_f32"][0])))
+    return rows
+
+
+def forward(name: str, p: object, t: object) -> dict:
+    """Region 1, 2 or 5 state of route O at (p, t)."""
+    return {1: G.F.region1, 2: G.F.region2, 5: G.F.region5}[region_number(name, p, t)](
+        p, t, route="O"
+    )
+
+
+def region_number(name: str, p: object, t: object) -> int:
+    """Region of a fresh inverse point: 5 for the region 5 functions, else by t and p_s."""
+    if name.startswith("region5"):
+        return 5
+    if t <= 623.15 and p >= G.F.saturation_pressure(t, route="O"):
+        return 1
+    return 2
+
+
+def inverse_rows(rng: Random) -> list[str]:
+    """D2.20: new targets h or s from fresh forward states; o = the 60-digit root t."""
+    rows: list[str] = []
+    kd = data_k("state_ph") | data_k("region5_inverse")
+    for name in ("region5_ph", "region5_ps", "state_ph", "state_ps"):
+        fld = name[-1]
+        key = f"{name}.t"
+        for i in range(EXTRA_WANT):
+            if name.startswith("region5"):
+                t0, p = rng.uniform(1100.0, 2250.0), f32(0.01 * 5000 ** rng.random())
+            elif i % 2 == 0:
+                t0 = rng.uniform(300.0, 620.0)
+                ps = float(G.F.saturation_pressure(mpf(t0), route="O"))
+                p = f32(ps * 1.2 + rng.uniform(0, 100 - ps * 1.2))
+            else:
+                t0, p = rng.uniform(700.0, 1000.0), f32(0.01 * 1000 ** rng.random())
+            x = f32(float(forward(name, mpf(p), mpf(t0))[fld]))
+
+            def fn(t: object, a: float = p, b: float = x, n: str = name, c: str = fld) -> object:
+                return forward(n, mpf(a), t)[c] - mpf(b)
+
+            o = mp.findroot(fn, mpf(t0), tol=mpf(10) ** -50)
+            ks = (kd[f"{key}|"], kd[f"{key}|_f32"])
+            rows.append(extra_row(key, [p, x], o, abs(float(o)), ks))
+    return rows
+
+
+def wet_k() -> dict[str, tuple[float, float]]:
+    """Largest k of quality (column 4) and of v of wet_properties_px (column 4), per type."""
+    out: dict[str, list[float]] = {}
+    for i, suffix in enumerate(("", "_f32")):
+        for line in (DATA / f"wet_steam{suffix}.tsv").read_text().splitlines():
+            f = line.split("\t")
+            if line.startswith("#") or len(f) < 2:
+                continue
+            for case in f[1].split(";"):
+                c = case.split(",")
+                if ":" not in case and len(c) > 4 and c[4] not in {"-", ""}:
+                    worst = out.setdefault(f[0], [0.0, 0.0])
+                    worst[i] = max(worst[i], float(c[4]))
+    return {k: (v[0], v[1]) for k, v in out.items()}
+
+
+def wet_rows(rng: Random) -> list[str]:
+    """D2.21: quality_ph, quality_ps and v of wet_properties_px at 10 new points each."""
+    f = G.F
+    rows: list[str] = []
+    kw = wet_k()
+    for name in ("quality_ph", "quality_ps", "wet_properties_px"):
+        for _ in range(EXTRA_WANT):
+            p = f32(0.001 * (16.0 / 0.001) ** rng.random())
+            x = f32(rng.uniform(0.05, 0.95))
+            ts = f.saturation_temperature(mpf(p), route="O")
+            liq, vap = f.region1(mpf(p), ts, route="O"), f.region2(mpf(p), ts, route="O")
+            if name == "wet_properties_px":
+                o = liq["v"] + mpf(x) * (vap["v"] - liq["v"])
+                rows.append(extra_row(name, [p, x], o, abs(float(o)), kw[name]))
+                continue
+            fld = name[-1]
+            y = f32(float(liq[fld] + mpf(x) * (vap[fld] - liq[fld])))
+            o = (mpf(y) - liq[fld]) / (vap[fld] - liq[fld])
+            rows.append(extra_row(name, [p, y], o, max(abs(float(o)), 1.0), kw[name]))
+    return rows
+
+
+def critical_rows(k64: dict, k32: dict) -> list[str]:
+    """D2.24: the critical anchors, saturation_pressure(647.096) and region3(322, 647.096).p.
+
+    The inputs are the spec constants (not f32 values); the key has the prefix `critical:`.
+    """
+    tc, rhoc = mpf(G.F.TC), mpf(G.F.RHOC)
+    ps = G.F.saturation_pressure(tc, route="O")
+    p3 = G.F.region3(rhoc, tc, route="O")["p"]
+    kp, k3 = "saturation_pressure", "region3.p near critical"
+    k3 = k3 if k3 in k64 else "region3.p"
+    return [
+        extra_row(f"critical:{kp}", [647.096], ps, float(ps), (k64[kp], k32[kp])),
+        extra_row("critical:region3.p", [322.0, 647.096], p3, float(p3), (k64[k3], k32[k3])),
+    ]
 
 
 def upper_vapor_rows(
@@ -299,6 +456,7 @@ def main() -> None:
             lines.extend(rows_for(name, a, k64, k32))
     lines.extend(upper_vapor_rows(drawn, known, k64, k32))
     lines.extend(extra_rows(rng))
+    lines.extend(critical_rows(k64, k32))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.write_text("\n".join(lines) + "\n")
     print(f"wrote {len(lines) - 3} rows to {out.relative_to(ROOT)}")
