@@ -1,6 +1,6 @@
 # SVERIF report: check of the code against docs/sverif/dod.md
 
-Base commit ce3d85e. Date 2026-12-06. Recheck 1 (STEAM-SVERIF-4-RECHECK-1): base commit ba510a8, date 2026-12-07. Crate `ricemath-steam` 0.1.0.
+Base commit ce3d85e. Date 2026-12-06. Recheck 1 (STEAM-SVERIF-4-RECHECK-1): base commit ba510a8, date 2026-12-07. Recheck 2 (STEAM-SVERIF-4-RECHECK-2): base commit e630db8, date 2026-12-07. Crate `ricemath-steam` 0.1.0.
 
 ## Method and tools
 
@@ -20,6 +20,15 @@ test result: FAILED. 0 passed; 2 failed; 0 ignored
 ```
 
 - mpmath (recheck 1): `python3 -I -c 'import mpmath'` works on this run.
+- Recheck 2 (base e630db8, after fix rows R2-1 to R2-6): `cargo test --offline --test sverif` gives `test result: ok. 54 passed; 0 failed; 1 ignored`. The one ignored test is the F8 test; `cargo test --offline --test sverif -- --ignored` gives:
+
+```
+f8_quality_is_1_at_saturated_vapor_of_the_saturation_temperature:
+0.01 1: Err(OutOfRange { name: "s", reason: "between saturated liquid and vapor" })
+test result: FAILED. 0 passed; 1 failed; 0 ignored
+```
+
+- Recheck 2, SKIPPED statements: D2.2, D2.4, D2.6 and D2.8 (route T) need a value read from the IAPWS release; mpmath and tools/oracle/ cannot give it (they are route O). Still no release document on the machine: they stay SKIPPED. Route X stays SKIPPED (no upstream code).
 
 ## Missing tools and SKIPPED sources
 
@@ -50,6 +59,16 @@ test result: FAILED. 0 passed; 2 failed; 0 ignored
 - F14, grade B, D7.10 (doc finding, new in FIX-R2-6). docs/mutants/ holds two notes (select and region3) with no stated bar; the other modules of D1.1 have no mutants result. The fix is a cargo-mutants run per module (another row).
 - F8, grade B, D3.22 (new in SVERIF-FIX-R2-4). quality_ps(p, s) with s of saturated_vapor(saturation_temperature(p)) gives OutOfRange at p = 0.01 MPa instead of 1: saturated_vapor recomputes p from t, and the vapor entropy at that p is some ulp above the bound of wet_properties_px. Ignored test `f8_quality_is_1_at_saturated_vapor_of_the_saturation_temperature`; the fix is a tolerance of some ulp in src/select.rs (another row).
 - SVERIF-FIX-R2-4 checked D3.9, D3.12 to D3.15, D3.17, D3.18, D3.21, D3.22, D4.4, D4.15, D4.17, D4.18 and D4.20 (all yes, F8 new). 47 statements remained SKIPPED after that row (27 after fix R2-5, see F3). Seen in passing: `Region as u8` is the variant index 0 to 3, so the filter `g as u8 != 5` of `inverse_functions_round_trip_at_100_points` is always true (region 5 points are not excluded there; the test still passes).
+- Recheck 2 (base e630db8). Each open finding was checked again:
+  - F3: still open, grade B. D2.2, D2.4, D2.6 and D2.8 stay SKIPPED (no release document; every spec has `read: none`). No follow-up row can close them without the release text; the owner must supply a release to read.
+  - F8: still open, grade B. The ignored test fails at p = 0.01 MPa, x = 1 (output in Method and tools).
+  - F9: still open, grade B. `grep -c 'melting\|sublimation\|compressib\|isobaric cubic\|relative pressure coeff' PLAN.md` gives 0.
+  - F10: still open, grade B. PLAN.md lines 51-52 say the saturated states above 623.15 K are later; lines 169-171 list them and "WebAssembly, Go and Python bindings" under later.
+  - F11: still open, grade B. `grep -c "rounds once\|caller's number type" src/*.rs` gives 0 for each of the 15 files.
+  - F12: still open, grade B. `grep -c 'MPa\|kJ' docs/wasm.md` gives 0; `grep -c 'region5_ph\|state_ps\|wet_properties_px\|thermal_coefficients_pt\|saturated_vapor_region3\|quality_ps'` gives 0 for PLAN.md, README.md and docs/validation-report.json.
+  - F13: still open, grade B. Line 6 of tests/fixtures/values.tsv and values_f32.tsv still says "t = the verification value of the release as printed".
+  - F14: still open, grade B. `ls docs/mutants/` gives 1-select-region3.md and 2-region3-select.md only.
+  - F15, grade B, D5.5 and D5.14 (binding finding, recorded in F3 by fix R2-5 and given an id in recheck 2). The panic path (RM_STEAM_PANIC) has no test, and the Go cgo test counts equal bits with `t.Logf` (go/cgo test line 128) but does not assert them. The fix is a test hook for the panic code and an assertion of bit equality on 20 fresh points (another row).
 
 ## Binding check (D5)
 
@@ -201,4 +220,8 @@ Replay cases added where a statement had none: capi/tests/replay.rs `version_is_
 
 Gate (recheck 1): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 
-SVERIF: B 2026-12-07 b3b80ce
+Gate (recheck 2): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+
+Grade line before recheck 2: `SVERIF: B 2026-12-07 b3b80ce`.
+
+SVERIF: B 2026-12-07 e630db8
