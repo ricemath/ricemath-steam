@@ -4,3 +4,4 @@ Plan: read AGENTS.md, the mutated functions in region3/select/region5/series; wr
 (or #[cfg(test)] modules) that kill the 8 MISSED mutants; list equivalents and TIMEOUT analysis in docs/mutants/2-region3-select.md; run gate.
 - min1: read code; prior doc 1-select-region3.md already argues most as equivalent; running cargo mutants in bg, probing wet_phases 465/469 to kill
 - min3: cargo mutants run needs approval (denied in this session); working from the list by hand. Adding #[cfg(test)] module to src/select.rs
+- min8: 469 killed by select::tests; 465 checked by hand: equivalent (same t bits at 0.000611213). Doc written; running gate next
