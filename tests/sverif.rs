@@ -863,3 +863,366 @@ fn d4_13_thermal_coefficients_are_positive_and_ideal_at_low_p() {
         );
     }
 }
+
+// SVERIF-FIX-R2-4: the hard cases, the edge rules and the open property statements.
+
+/// The class of `region_of` as its number (1, 2, 3, 5), or 0 for an error.
+fn class<T: Float>(p: f64, t: f64) -> u8 {
+    region_of(T::from_f64(p), T::from_f64(t)).map_or(0, |r| r as u8)
+}
+
+#[test]
+fn d3_9_region_of_switches_branch_1e_4_from_each_boundary() {
+    let up = |x: f64| x * (1.0 + 1e-4);
+    let down = |x: f64| x * (1.0 - 1e-4);
+    for t in [300.0_f64, 450.0, 600.0] {
+        let ps = saturation_pressure(t).expect("ps");
+        assert_eq!((class::<f64>(up(ps), t), class::<f64>(down(ps), t)), (1, 2));
+    }
+    for t in [650.0_f64, 700.0, 800.0] {
+        let pb = b23_pressure(t).expect("b23");
+        assert_eq!((class::<f64>(up(pb), t), class::<f64>(down(pb), t)), (3, 2));
+    }
+    let cases: [(f64, f64, u8); 14] = [
+        (20.0, 623.15 - 1e-4, 1),
+        (20.0, 623.15 + 1e-4, 3),
+        (10.0, 623.15 + 1e-4, 2),
+        (100.0, 863.15 - 1e-4, 3),
+        (100.0, 863.15 + 1e-4, 2),
+        (40.0, 1073.15 - 1e-4, 2),
+        (40.0, 1073.15 + 1e-4, 5),
+        (60.0, 1073.15 - 1e-4, 2),
+        (60.0, 1073.15 + 1e-4, 0),
+        (50.0, 2273.15 - 1e-4, 5),
+        (50.0, 2273.15 + 1e-4, 0),
+        (50.0 + 1e-4, 1500.0, 0),
+        (1.0, 273.15 - 1e-4, 0),
+        (100.0 + 1e-4, 400.0, 0),
+    ];
+    for (p, t, want) in cases {
+        assert_eq!(class::<f64>(p, t), want, "{p} {t}");
+    }
+}
+
+#[test]
+fn d3_12_region_of_at_the_corners_and_exact_boundaries() {
+    // (p, t, class in f64); 0 is an error. Each case is also run in f32.
+    let cases: [(f64, f64, u8); 12] = [
+        (100.0, 273.15, 1),
+        (1e-4, 273.15, 2),
+        (100.0, 623.15, 1),
+        (1e-4, 623.15, 2),
+        (100.0, 863.15, 3),
+        (1e-4, 863.15, 2),
+        (100.0, 1073.15, 5),
+        (50.0, 1073.15, 5),
+        (50.0, 2273.15, 5),
+        (1e-4, 2273.15, 5),
+        (100.0, 2273.15, 0),
+        (100.0, 1500.0, 0),
+    ];
+    for (p, t, want) in cases {
+        assert_eq!(class::<f64>(p, t), want, "f64 {p} {t}");
+        let f = class::<f32>(p, t);
+        // f32 1073.15 rounds up to 1073.150024: above 1073.15 the limit p <= 50 applies.
+        let rounded_bound = p > 50.0 && (t - 1073.15).abs() < 1e-9;
+        if rounded_bound {
+            assert_eq!(f, 0, "f32 {p} {t}");
+        } else {
+            assert_eq!(f, want, "f32 {p} {t}");
+        }
+    }
+}
+
+#[test]
+fn d3_13_region2_at_100_mpa_above_863_15_k_in_f32() {
+    for i in 0..=20 {
+        let t32 = Float::from_f64(863.15 + 210.0 * f64::from(i) / 20.0);
+        let a = region2(100.0_f32, t32).expect("f32");
+        let b = region2(100.0_f64, f64::from(t32)).expect("f64");
+        for f in ["v", "u", "h", "s", "cp", "cv", "w"] {
+            let (x, y) = (a.field(f), b.field(f));
+            assert!(x.is_finite(), "{t32} {f}");
+            let once: f32 = Float::from_f64(y);
+            assert_eq!(x.to_bits(), f64::from(once).to_bits(), "{t32} {f}");
+        }
+    }
+}
+
+#[test]
+fn d3_14_region3_at_the_critical_density_1_k_above_tc() {
+    let rho = 322.0_f64;
+    let at = |t: f64| region3(rho, t).expect("region3");
+    let (a, b, c) = (at(647.096), at(648.096), at(649.096));
+    for f in ["p", "u", "h", "s", "cp", "cv", "w"] {
+        assert!(b.field(f).is_finite() && b.field(f) > 0.0, "{f}");
+    }
+    assert!(a.p < b.p && b.p < c.p);
+    let b32 = region3(322.0_f32, 648.096).expect("f32");
+    for f in ["p", "u", "h", "s", "cp", "cv", "w"] {
+        let (x, y) = (b32.field(f), b.field(f));
+        assert!(
+            x.is_finite() && ((x - y) / y).abs() < 1e-6,
+            "f32 {f}: {x} {y}"
+        );
+    }
+}
+
+#[test]
+fn d3_15_region1_at_273_15_k_uses_an_absolute_error_scale() {
+    let rt = 0.461_526 * 273.15;
+    for p in [0.001_f64, 0.1, 1.0, 10.0, 100.0] {
+        let b = region1(p, 273.15).expect("f64");
+        let p32: f32 = Float::from_f64(p);
+        let a = region1(p32, 273.15_f32).expect("f32");
+        let b2 = region1(f64::from(p32), f64::from(273.15_f32)).expect("f64 at the f32 input");
+        // u and s are near 0: a relative bound would fail; the scale R T and R does not.
+        for (f, scale) in [("u", rt), ("h", rt), ("s", 0.461_526)] {
+            let err = (a.field(f) - b2.field(f)).abs();
+            assert!(err <= f64::from(f32::EPSILON) * scale, "{p} {f}");
+            let err = (b2.field(f) - b.field(f)).abs();
+            assert!(err <= 1e-6 * scale, "{p} {f}");
+        }
+        assert!(b.u.abs() < 1e-3 * rt && b.s.abs() < 1e-3 * 0.461_526, "{p}");
+    }
+}
+
+#[test]
+fn d3_17_transport_at_rho_0_is_the_dilute_gas_value() {
+    let mut last = (0.0, 0.0);
+    for i in 0..=90 {
+        let t = 273.15 + 10.0 * f64::from(i);
+        let mu = viscosity(0.0_f64, t).expect("viscosity");
+        let k = thermal_conductivity_background(0.0_f64, t).expect("conductivity");
+        assert!(mu.is_finite() && mu > last.0, "{t}");
+        assert!(k.is_finite() && k > last.1, "{t}");
+        last = (mu, k);
+    }
+}
+
+#[test]
+fn d3_18_f32_never_gives_infinity_where_f64_is_finite() {
+    let fields = ["v", "rho", "u", "h", "s", "cp", "cv", "w"];
+    for name in ["region1", "region2", "region5", "state_pt"] {
+        for e in -45..=2 {
+            for t in [273.15_f64, 623.15, 1073.15, 2273.15] {
+                let a: [f32; 2] = [Float::from_f64(10.0_f64.powi(e)), Float::from_f64(t)];
+                for f in fields {
+                    match call::<f32>(name, f, &a) {
+                        Ok(v) => assert!(v.is_finite(), "{name}{a:?} {f} = {v}"),
+                        Err(Error::NoValue { .. } | Error::OutOfRange { .. }) => {}
+                        Err(err) => assert!(a[0] == 0.0, "{name}{a:?} {f}: {err:?}"),
+                    }
+                }
+            }
+        }
+    }
+    // A specific volume above f32::MAX: finite in f64, NoValue in f32.
+    let tiny = f32::from_bits(1);
+    let v64 = region2(f64::from(tiny), 1073.15).expect("f64").v;
+    assert!(v64.is_finite() && v64 > f64::from(f32::MAX));
+    assert!(matches!(
+        region2(tiny, 1073.15_f32),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+/// The temperature of an inverse function, or its error.
+type Inverse = fn(f64, f64) -> Result<f64, Error>;
+
+/// Checks that `f(p, y)` accepts `y` and rejects `y` moved outward by 1e-9 relative.
+fn end_case(f: Inverse, p: f64, y: f64, lower: bool, what: &str) {
+    let d = 1e-9 * y.abs().max(1.0);
+    let out = if lower { y - d } else { y + d };
+    let t = f(p, y).unwrap_or_else(|e| panic!("{what} {p} {y}: {e:?}"));
+    assert!(t.is_finite(), "{what} {p} {y}");
+    let r = f(p, out);
+    assert!(
+        matches!(r, Err(Error::OutOfRange { .. })),
+        "{what} {p} {out}: {r:?}"
+    );
+}
+
+#[test]
+fn d3_21_inverse_functions_accept_the_ends_and_reject_beyond() {
+    let ph: Inverse = |p, h| state_ph(p, h).map(|s| s.t);
+    let ps: Inverse = |p, s| state_ps(p, s).map(|s| s.t);
+    let r5h: Inverse = |p, h| region5_ph(p, h).map(|s| s.t);
+    let r5s: Inverse = |p, s| region5_ps(p, s).map(|s| s.t);
+    for p in [1.0_f64, 10.0, 50.0] {
+        let lo = region1(p, 273.15).expect("r1");
+        let hi = region2(p, 1073.15).expect("r2");
+        end_case(ph, p, lo.h, true, "state_ph lo");
+        end_case(ph, p, hi.h, false, "state_ph hi");
+        end_case(ps, p, lo.s, true, "state_ps lo");
+        end_case(ps, p, hi.s, false, "state_ps hi");
+        let lo = region5(p, 1073.15).expect("r5");
+        let hi = region5(p, 2273.15).expect("r5");
+        end_case(r5h, p, lo.h, true, "region5_ph lo");
+        end_case(r5h, p, hi.h, false, "region5_ph hi");
+        end_case(r5s, p, lo.s, true, "region5_ps lo");
+        end_case(r5s, p, hi.s, false, "region5_ps hi");
+    }
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        for r in [ph(1.0, bad), ps(1.0, bad), r5h(1.0, bad), r5s(1.0, bad)] {
+            assert!(matches!(r, Err(Error::InvalidInput { .. })), "{r:?}");
+        }
+    }
+}
+
+#[test]
+fn d3_22_state_ph_rejects_two_phase_and_quality_has_its_ends() {
+    for p in [0.01_f64, 1.0, 10.0] {
+        let t = saturation_temperature(p).expect("ts");
+        let (l, g) = (
+            saturated_liquid(t).expect("l"),
+            saturated_vapor(t).expect("g"),
+        );
+        let r = state_ph(p, 0.5 * (l.h + g.h));
+        assert!(matches!(r, Err(Error::OutOfRange { name: "h", .. })), "{r:?}");
+        let r = state_ps(p, 0.5 * (l.s + g.s));
+        assert!(matches!(r, Err(Error::OutOfRange { name: "s", .. })), "{r:?}");
+        assert!(quality_ph(p, l.h).expect("x0").abs() < 1e-12, "{p}");
+        assert!((quality_ph(p, g.h).expect("x1") - 1.0).abs() < 1e-12, "{p}");
+        assert!(quality_ps(p, l.s).expect("x0").abs() < 1e-12, "{p}");
+        assert!((quality_ps(p, g.s).expect("x1") - 1.0).abs() < 1e-12, "{p}");
+        for r in [
+            quality_ph(p, l.h - 1.0),
+            quality_ph(p, g.h + 1.0),
+            quality_ps(p, l.s - 0.01),
+            quality_ps(p, g.s + 0.01),
+        ] {
+            assert!(matches!(r, Err(Error::OutOfRange { .. })), "{p}: {r:?}");
+        }
+    }
+    // Above the saturation pressure at 623.15 K, between region 1 and region 2: region 3.
+    let p = 20.0_f64;
+    let h1 = region1(p, 623.15).expect("r1").h;
+    let h2 = region2(p, b23_temperature(p).expect("b23")).expect("r2").h;
+    let r = state_ph(p, 0.5 * (h1 + h2));
+    assert!(matches!(r, Err(Error::OutOfRange { name: "h", .. })), "{r:?}");
+}
+
+/// Checks that `g` rises strictly over the points `xs`.
+fn rising(what: &str, xs: impl Iterator<Item = f64>, g: impl Fn(f64) -> f64) {
+    let mut last = f64::NEG_INFINITY;
+    for x in xs {
+        let y = g(x);
+        assert!(y > last, "{what} at {x}: {y} <= {last}");
+        last = y;
+    }
+}
+
+/// 51 points from `a` to `b`.
+fn grid(a: f64, b: f64) -> impl Iterator<Item = f64> {
+    (0..=50).map(move |i| a + (b - a) * f64::from(i) / 50.0)
+}
+
+#[test]
+fn d4_4_h_rises_with_t_and_p_rises_with_rho() {
+    for p in [10.0_f64, 50.0, 100.0] {
+        rising("region1 h", grid(273.15, 623.15), |t| {
+            region1(p, t).expect("r1").h
+        });
+    }
+    for p in [0.001_f64, 0.1, 1.0] {
+        rising("region2 h", grid(400.0, 1073.15), |t| {
+            region2(p, t).expect("r2").h
+        });
+    }
+    for p in [0.1_f64, 10.0, 50.0] {
+        rising("region5 h", grid(1073.15, 2273.15), |t| {
+            region5(p, t).expect("r5").h
+        });
+    }
+    for t in [700.0_f64, 750.0, 850.0] {
+        rising("region3 p", grid(150.0, 700.0), |r| {
+            region3(r, t).expect("r3").p
+        });
+    }
+}
+
+#[test]
+fn d4_15_quality_is_linear_in_h_and_the_mixture_is_linear() {
+    for p in [0.01_f64, 1.0, 10.0] {
+        let t = saturation_temperature(p).expect("ts");
+        let (l, g) = (
+            saturated_liquid(t).expect("l"),
+            saturated_vapor(t).expect("g"),
+        );
+        for i in 0..=8 {
+            let x = f64::from(i) / 8.0;
+            let h = (1.0 - x) * l.h + x * g.h;
+            assert!((quality_ph(p, h).expect("x") - x).abs() < 1e-9, "{p} {x}");
+            let s = (1.0 - x) * l.s + x * g.s;
+            assert!((quality_ps(p, s).expect("x") - x).abs() < 1e-9, "{p} {x}");
+            let [v, _, hm, sm] = wet_properties_px(p, x).expect("wet");
+            let want = [(1.0 - x) * l.v + x * g.v, h, s];
+            for (got, w) in [v, hm, sm].into_iter().zip(want) {
+                assert!((got - w).abs() <= 1e-9 * w.abs(), "{p} {x}");
+            }
+        }
+    }
+}
+
+#[test]
+fn d4_17_transport_is_positive_and_rises_with_t_in_the_gas() {
+    for i in 0..=20 {
+        let rho = 50.0 * f64::from(i);
+        for j in 0..=45 {
+            let t = 273.15 + 20.0 * f64::from(j);
+            let mu = viscosity(rho, t).expect("viscosity");
+            let k = thermal_conductivity_background(rho, t).expect("conductivity");
+            assert!(mu.is_finite() && mu > 0.0, "{rho} {t}");
+            assert!(k.is_finite() && k > 0.0, "{rho} {t}");
+        }
+    }
+    for rho in [0.1_f64, 1.0, 10.0] {
+        rising("viscosity", grid(700.0, 1173.15), |t| {
+            viscosity(rho, t).expect("mu")
+        });
+        rising("conductivity", grid(700.0, 1173.15), |t| {
+            thermal_conductivity_background(rho, t).expect("k")
+        });
+    }
+}
+
+#[test]
+fn d4_18_region_of_agrees_in_f32_and_f64() {
+    let mut n = 0;
+    for i in 0..=60 {
+        let p: f32 = Float::from_f64(1e-4 * 1e6_f64.powf(f64::from(i) / 60.0));
+        for j in 0..=200 {
+            let t: f32 = Float::from_f64(273.15 + 2000.0 * f64::from(j) / 200.0);
+            let (a, b) = (region_of(p, t), region_of(f64::from(p), f64::from(t)));
+            // The only allowed difference: the rounded bounds 273.15, 1073.15, 2273.15, 50, 100.
+            let at_bound = [273.15, 1073.15, 2273.15]
+                .iter()
+                .any(|&e| (f64::from(t) - e).abs() < 1e-3)
+                || [50.0, 100.0]
+                    .iter()
+                    .any(|&e| (f64::from(p) - e).abs() < 1e-5);
+            if !at_bound {
+                assert_eq!(a, b, "{p} {t}");
+                n += 1;
+            }
+        }
+    }
+    assert!(n > 10_000, "{n}");
+}
+
+#[test]
+fn d4_20_limits_at_low_p_and_273_15_k() {
+    for p in [0.001_f64, 0.01, 0.1] {
+        let v = region1(p, 273.15).expect("r1").v;
+        assert!((v - 0.001).abs() < 1e-6, "{p}: {v}");
+    }
+    for t in [300.0_f64, 600.0, 1000.0] {
+        let h: Vec<f64> = [1e-4, 1e-6, 1e-8]
+            .iter()
+            .map(|&p| region2(p, t).expect("r2").h)
+            .collect();
+        assert!(((h[1] - h[2]) / h[2]).abs() < 1e-7, "{t}");
+        assert!(((h[0] - h[2]) / h[2]).abs() < 1e-5, "{t}");
+    }
+}
