@@ -68,9 +68,9 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D2.3 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
 | D2.4 | SKIPPED | FIX-R2-6, route T: no release on the machine; `grep -n 'read:' spec/region2.yaml` gives `read: none` (as D2.2) |
 | D2.5 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
-| D2.6 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D2.6 | SKIPPED | FIX-R2-6, route T: no release on the machine; `grep -n 'read:' spec/region3.yaml` gives `read: none` (as D2.2) |
 | D2.7 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
-| D2.8 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D2.8 | SKIPPED | FIX-R2-6, route T: no release on the machine; `grep -n 'read:' spec/region5.yaml` gives `read: none` (as D2.2) |
 | D2.9 | yes | 5 fresh points for saturation_pressure and saturation_temperature pass |
 | D2.10 | yes | 5 fresh points (`fresh_points_f64/f32`); the statement asks 10 to 20 |
 | D2.11 | yes | 5 fresh points (`fresh_points_f64/f32`); the statement asks 10 to 20 |
@@ -152,26 +152,26 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D5.20 | SKIPPED | the replay tests of capi, go, go/cgo and python name all 15 extra functions (grep by name); error variants and bit-for-bit equality were not read or run |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: function docs: ok, 30 public functions (units, range and citation text not read one by one) |
 | D6.2 | yes | recheck 1: `cargo test --offline --doc`: `test result: ok. 31 passed`; one example per function not counted by name |
-| D6.3 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D6.4 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D6.5 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D6.6 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D6.3 | no | FIX-R2-6: `grep -c "rounds once\|caller's number type" src/*.rs` gives 0 in each module; some docs say "compute in `f64`" (src/region3.rs line 233), but no function doc states which of the two f32 rules applies (F10) |
+| D6.4 | yes | FIX-R2-6: `grep -n 'lower end\|lower density endpoint' src/*.rs`: region3_pt (src/region3.rs lines 225-227, bisected in `f64`, lower density endpoint), saturated_liquid_region3 and saturated_vapor_region3 (lines 311, 358), region5_ph and region5_ps (src/region5.rs lines 204, 234), state_ph (src/select.rs line 280); state_ps (line 309) says "same range and method as [`state_ph`]" |
+| D6.5 | no | FIX-R2-6: `grep -c '^//!.*fn [a-z0-9_]*<' src/*.rs` gives 0 for src/region1.rs, src/region4.rs and src/conductivity.rs, while each spec has a `signatures` key; src/region3.rs has 1 line (region3) but not region3_pt or the saturated_*_region3 functions; src/region4.rs does not list the slope functions or vaporization_enthalpy (F10) |
+| D6.6 | no | FIX-R2-6: the D5 function names are in each binding doc (`grep -c 'region5_ph\|state_ps\|wet_properties_px\|thermal_coefficients_pt\|saturated_vapor_region3\|quality_ps'`: c-api.md 6, go.md 6, python.md 6, wasm.md 12); the error mapping is in each (wasm.md lines 55, 82-87 point to the C codes). `grep -c 'MPa\|kJ' docs/wasm.md` gives 0: docs/wasm.md states no unit (F11) |
 | D6.7 | yes | recheck 1: `grep -h 'locator\|read:' spec/*.yaml | sort | uniq -c`: 18 `read: none`, 18 locators `missing` |
-| D6.8 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D6.9 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D6.8 | no | FIX-R2-6: the PLAN.md accuracy table (lines 116-132) lists the 15 functions of the plan; the same 6 names of D6.6 give 0 hits in PLAN.md, README.md and docs/validation-report.json (112 `"key"` lines, all of the 15 plan functions); no stated list of the functions that are not measured (F11) |
+| D6.9 | no | FIX-R2-6: PLAN.md line 171 lists "WebAssembly, Go and Python bindings" under "Later, not in 0.1", but wasm/, go/, go/cgo and python/ricemath_steam exist (D1.14) and PLAN.md lines 160-161 have rows for them: a stale line (F9) |
 | D6.10 | no | F7: PROVENANCE.md names mpmath 1.4.1 and numpy 2.5.5, but the header of tests/fixtures/values.tsv names mpmath 1.3.0 and numpy 2.3.5; the imports of tools/oracle/*.py are the standard library, mpmath, numpy and local modules |
 | D6.11 | yes | F4 closed by SVERIF-FIX-3: docs/sverif/dod.md describes the pattern, no machine path |
-| D7.1 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D7.1 | yes | FIX-R2-6: `grep -n 'ricemath\|^import\|^from' tools/oracle/*.py`: the only `ricemath` hits are the docstrings of formulas.py line 1 and gen_fixtures.py line 1; the imports are the standard library, mpmath, numpy and the local modules formulas, mirror and gen_*; no generator calls a crate function. The headers name the generator and the route (values.tsv line 6) |
 | D7.2 | yes | recheck 1: the gate step "fixtures match tests/fixtures/MANIFEST" passes |
 | D7.3 | yes | recheck 1: see D2.23; the f32 file k is 16 for values_f32.tsv |
 | D7.4 | yes | recheck 1: the largest k of values.tsv is 16777216 = 2^24 (not above); region 3 has its own band near the critical temperature (header) |
 | D7.5 | yes | `grep -rn '#\[ignore' tests src capi wasm` shows a reason on each |
 | D7.6 | yes | `grep -rn 'allow(' src tests capi wasm`: only strings inside tests/lint_standard.rs |
-| D7.7 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D7.8 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D7.9 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D7.10 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D7.11 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D7.7 | yes | FIX-R2-6: `grep -n 'route:\|test:' spec/*.yaml`: each of the 18 specs has routes O, T and P, and each `test:` file exists (`ls tests/*.rs`: b23, conductivity, region1 to region5, region3_pt, region5_coefficients, region5_inverse, saturation_region3, saturation_slope, select, state_ph, surface, thermal_coefficients, viscosity, wet_steam). spec/select.yaml line 25 and spec/state_ph.yaml line 22 state why route T has no printed value |
+| D7.8 | yes | FIX-R2-6: `cargo test --offline --test sverif d7_8`: `d7_8_a_one_percent_change_fails_the_replay - should panic ... ok` (the result is moved by 1 percent instead of a copy of the fixture: the same difference, and no fixture file is written). tests/replay_guard.rs also rejects a change of 1e-12 (f64) and 1e-5 (f32) |
+| D7.9 | no | FIX-R2-6: line 6 of tests/fixtures/values.tsv and values_f32.tsv says "t = the verification value of the release as printed", but every spec says the values are "as recalled by the seed author; release not read" (`grep -n 'source:' spec/*.yaml`); the fixture and the tests do not mark them as recalled (F12). The 573.15 K surface row (values.tsv line 5507) has `-` in the t column: the dropped value is not used |
+| D7.10 | no | FIX-R2-6: `ls docs/mutants/`: 1-select-region3.md and 2-region3-select.md only; neither states a bar, and the other modules of D1.1 (region1, region2, region4, region5, b23, surface, viscosity, conductivity) have no mutants result (F13) |
+| D7.11 | yes | FIX-R2-6: `edge_loops_cover_the_30_public_functions` and `nan_is_invalid_input_in_both_types` of tests/sverif.rs call each of the 30 functions in f32 and f64 and check an error row; `cargo test --offline --test sverif` passes them |
 | D7.12 | yes | see the gate line at the end of this report |
 
 Gate (recheck 1): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
