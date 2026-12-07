@@ -50,7 +50,7 @@ for status in (1, 2, 3, 4, 5, 6, 7, 0x102, 0x301, 0x7f05):
 #[test]
 fn each_status_maps_to_the_same_class() {
     python(&format!(
-        r#"{COMMON}
+        r"{COMMON}
 seen = set()
 for status, field, reason, b in n._samples():
     assert type(b) is n.KINDS.get(status & 255, n.UnknownError), status
@@ -58,6 +58,6 @@ for status, field, reason, b in n._samples():
     seen.add(status)
 assert {{1, 2, 3}} <= {{s & 255 for s in seen}}, seen
 assert any(s >= 256 for s in seen) and any(s < 256 for s in seen), seen
-"#
+"
     ));
 }
