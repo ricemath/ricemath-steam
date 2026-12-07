@@ -27,9 +27,7 @@ def _panicking_entry(single: bool) -> object:
     )
 
     def entry(_p: float, _t: float, _out: object, detail: object) -> int:
-        found = detail.contents  # type: ignore[attr-defined]
-        found.code = RM_STEAM_PANIC
-        found.reason = PANIC_REASON
+        detail.contents.reason = PANIC_REASON  # type: ignore[attr-defined]
         return RM_STEAM_PANIC
 
     return prototype(entry)
