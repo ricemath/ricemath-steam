@@ -8,7 +8,13 @@
 //!
 //! ```text
 //! pub fn region3<T: Float>(rho: T, t: T) -> Result<State<T>, Error>
+//! pub fn region3_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+//! pub fn saturated_liquid_region3<T: Float>(t: T) -> Result<State<T>, Error>
+//! pub fn saturated_vapor_region3<T: Float>(t: T) -> Result<State<T>, Error>
 //! ```
+//!
+//! The extra functions have their own specs: `region3_pt` in `spec/region3_pt.yaml`, and the
+//! two saturated states in `spec/saturation_region3.yaml`.
 //!
 //! The result holds the pressure `p` that the equation gives; `rho` and `t` are the arguments.
 //!
@@ -175,6 +181,11 @@ const TABLE: [Term; 39] = [
 /// [`crate::region_of`] identifies region 3 from pressure and temperature;
 /// [`crate::state_pt`] evaluates the other regions; [`crate::b23_pressure`] gives its
 /// boundary with region 2.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn region3<T: Float>(rho: T, t: T) -> Result<State<T>, Error> {
     let rho = check("rho", rho, 0.0, f64::INFINITY, false, "rho > 0 kg/m^3")?;
     let t = check("t", t, 623.15, 863.15, false, "623.15 K <= t <= 863.15 K")?;
@@ -254,6 +265,11 @@ pub(crate) fn eval<T: Float>(rho: f64, t: f64) -> Result<State<T>, Error> {
 /// [`region3()`] evaluates a known density and temperature;
 /// [`crate::region_of`] identifies the region from pressure and temperature;
 /// [`crate::state_pt`] evaluates pressure/temperature states outside region 3.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn region3_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let p = check("p", p, 0.0, 100.0, false, "0 < p <= 100 MPa")?;
     let t = check("t", t, 647.096, 863.15, false, "647.096 K <= t <= 863.15 K")?;
@@ -335,6 +351,11 @@ fn density_bracket(p: f64, t: f64) -> Result<(f64, f64), Error> {
 ///
 /// [`saturated_vapor_region3`] gives the vapor; [`crate::saturated_liquid`] covers
 /// temperatures up to 623.15 K.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn saturated_liquid_region3<T: Float>(t: T) -> Result<State<T>, Error> {
     let t = check("t", t, 623.15, 647.0, false, "623.15 K <= t <= 647.0 K")?;
     let ps = crate::region4::pressure(t);
@@ -382,6 +403,11 @@ pub fn saturated_liquid_region3<T: Float>(t: T) -> Result<State<T>, Error> {
 ///
 /// [`saturated_liquid_region3`] gives the liquid; [`crate::saturated_vapor`] covers
 /// temperatures up to 623.15 K.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn saturated_vapor_region3<T: Float>(t: T) -> Result<State<T>, Error> {
     let t = check("t", t, 623.15, 647.0, false, "623.15 K <= t <= 647.0 K")?;
     let ps = crate::region4::pressure(t);

@@ -117,6 +117,11 @@ const RESIDUAL: [Term; 6] = [
 ///
 /// [`crate::region2()`] covers cooler vapor; [`crate::state_pt`] selects a region;
 /// [`crate::region_of`] returns only the region classification.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn region5<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let p = check("p", p, 0.0, 50.0, false, "p <= 50 MPa")?;
     let t = check(
@@ -180,6 +185,11 @@ fn gibbs(p: f64, t: f64) -> (f64, f64, Gibbs) {
 /// # See also
 ///
 /// [`region5`] gives the state; [`crate::select::thermal_coefficients_pt`] covers regions 1 and 2.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn region5_thermal_coefficients<T: Float>(p: T, t: T) -> Result<[T; 3], Error> {
     let p = check("p", p, 0.0, 50.0, false, "p <= 50 MPa")?;
     let t = check(
@@ -225,6 +235,11 @@ pub fn region5_thermal_coefficients<T: Float>(p: T, t: T) -> Result<[T; 3], Erro
 /// # See also
 ///
 /// [`region5_ps`] uses entropy; [`region5`] uses temperature.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn region5_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
     inverse(p, h, "h")
 }
@@ -255,6 +270,11 @@ pub fn region5_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
 /// # See also
 ///
 /// [`region5_ph`] uses enthalpy; [`region5`] uses temperature.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn region5_ps<T: Float>(p: T, s: T) -> Result<State<T>, Error> {
     inverse(p, s, "s")
 }

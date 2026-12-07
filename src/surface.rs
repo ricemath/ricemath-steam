@@ -72,6 +72,11 @@ const COEFFICIENTS: [f64; 3] = [0.2358, 1.256, 0.625];
 /// [`crate::saturation_pressure`] gives equilibrium pressure;
 /// [`crate::viscosity()`] gives dynamic viscosity; [`crate::thermal_conductivity_background`]
 /// gives heat transport without critical enhancement.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn surface_tension<T: Float>(t: T) -> Result<T, Error> {
     let t = crate::error::check(
         "t",

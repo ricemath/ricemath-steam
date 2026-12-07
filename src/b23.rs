@@ -74,6 +74,11 @@ const N: [f64; 5] = [
 ///
 /// [`b23_temperature`] inverts this boundary; [`crate::saturation_pressure`] gives
 /// liquid/vapor equilibrium pressure; [`crate::region_of`] classifies a point.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn b23_pressure<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 623.15, 863.15, false, "623.15 <= t <= 863.15 K")?;
     value(pressure(t))
@@ -117,6 +122,11 @@ pub(crate) fn pressure(t: f64) -> f64 {
 ///
 /// [`b23_pressure`] inverts this boundary; [`crate::saturation_temperature`] gives
 /// liquid/vapor equilibrium temperature; [`crate::region_of`] classifies a point.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn b23_temperature<T: Float>(p: T) -> Result<T, Error> {
     let p = check(
         "p",

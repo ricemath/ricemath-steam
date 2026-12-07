@@ -134,6 +134,11 @@ fn region_at(p: f64, t: f64) -> Region {
 ///
 /// [`state_pt`] returns properties; [`crate::region3()`] uses density for region 3;
 /// [`saturated_vapor`] selects vapor at saturation.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the bounds are rounded to `T` once, the arguments go
+/// to `f64` exactly, and the region is chosen in `f64` (the result is not a number).
 pub fn region_of<T: Float>(p: T, t: T) -> Result<Region, Error> {
     let (p, t) = checked_pt(p, t)?;
     Ok(region_at(p, t))
@@ -178,6 +183,11 @@ pub fn region_of<T: Float>(p: T, t: T) -> Result<Region, Error> {
 ///
 /// [`region_of`] returns only the region; [`crate::region3()`] evaluates from density;
 /// [`saturated_liquid`] and [`saturated_vapor`] select equilibrium phases explicitly.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let (p, t) = checked_pt(p, t)?;
     match region_at(p, t) {
@@ -228,6 +238,11 @@ pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
 ///
 /// [`saturated_vapor`] gives the other phase; [`crate::saturation_pressure`] gives
 /// only pressure; [`state_pt`] evaluates states from pressure and temperature.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn saturated_liquid<T: Float>(t: T) -> Result<State<T>, Error> {
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
     crate::region1::eval(crate::region4::pressure(t), t)
@@ -270,6 +285,11 @@ pub fn saturated_liquid<T: Float>(t: T) -> Result<State<T>, Error> {
 ///
 /// [`saturated_liquid`] gives the other phase; [`crate::saturation_pressure`] gives
 /// only pressure; [`state_pt`] evaluates states from pressure and temperature.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn saturated_vapor<T: Float>(t: T) -> Result<State<T>, Error> {
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
     crate::region2::eval(crate::region4::pressure(t), t)
@@ -302,6 +322,11 @@ pub fn saturated_vapor<T: Float>(t: T) -> Result<State<T>, Error> {
 /// # See also
 ///
 /// [`state_ps`] starts from entropy; [`state_pt`] starts from temperature.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn state_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
     inverse_state(p, h, "h")
 }
@@ -330,6 +355,11 @@ pub fn state_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
 /// # See also
 ///
 /// [`state_ph`] starts from enthalpy; [`state_pt`] starts from temperature.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn state_ps<T: Float>(p: T, s: T) -> Result<State<T>, Error> {
     inverse_state(p, s, "s")
 }
@@ -423,6 +453,11 @@ fn inverse_state<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, E
 /// # See also
 ///
 /// [`state_pt`] returns the state; [`region_of`] identifies the IF97 region.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn thermal_coefficients_pt<T: Float>(p: T, t: T) -> Result<[T; 3], Error> {
     let (p, t) = checked_pt(p, t)?;
     let (pi, tau, g) = match region_at(p, t) {
@@ -531,6 +566,11 @@ fn wet_quality<T: Float>(p: T, y: T, entropy: bool) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`quality_ps`], [`wet_properties_px`], [`state_ph`].
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn quality_ph<T: Float>(p: T, h: T) -> Result<T, Error> {
     wet_quality(p, h, false)
 }
@@ -551,6 +591,11 @@ pub fn quality_ph<T: Float>(p: T, h: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`quality_ph`], [`wet_properties_px`], [`state_ps`].
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn quality_ps<T: Float>(p: T, s: T) -> Result<T, Error> {
     wet_quality(p, s, true)
 }
@@ -571,6 +616,11 @@ pub fn quality_ps<T: Float>(p: T, s: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`quality_ph`], [`quality_ps`], [`saturated_liquid`], [`saturated_vapor`].
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn wet_properties_px<T: Float>(p: T, x: T) -> Result<[T; 4], Error> {
     let p = wet_pressure(p)?;
     let x = wet_argument("x", x)?;
