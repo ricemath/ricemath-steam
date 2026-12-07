@@ -110,16 +110,20 @@ pub(crate) fn pressure(t: f64) -> f64 {
 /// [`saturation_pressure`] gives the pressure.
 pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
-    let [n1, n2, n3, n4, n5, n6, n7, _, n9, n10] = N;
+    let [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10] = N;
     let th = t + n9 / (t - n10);
     let thp = 1.0 - n9 / ((t - n10) * (t - n10));
     let a = (th + n1) * th + n2;
     let b = (n3 * th + n4) * th + n5;
-    let ap = (2.0 * th + n1) * thp;
-    let bp = (2.0 * n3 * th + n4) * thp;
-    let cp = (2.0 * n6 * th + n7) * thp;
-    let beta = libm::sqrt(libm::sqrt(pressure(t)));
-    let betap = -(ap * beta * beta + bp * beta + cp) / (2.0 * a * beta + b);
+    let c = (n6 * th + n7) * th + n8;
+    // beta is the root of the quadratic itself (no fourth root of the rounded pressure), and
+    // 2 A beta + B equals -sqrt(B^2 - 4 A C) for this root, so the divisor has no cancellation.
+    let root = libm::sqrt(b * b - 4.0 * a * c);
+    let beta = 2.0 * c / (-b + root);
+    let ap = 2.0 * th + n1;
+    let bp = 2.0 * n3 * th + n4;
+    let cp = 2.0 * n6 * th + n7;
+    let betap = (ap * beta * beta + bp * beta + cp) * thp / root;
     value(4.0 * beta * beta * beta * betap)
 }
 
