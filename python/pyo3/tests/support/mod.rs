@@ -15,9 +15,18 @@ pub(crate) fn root() -> PathBuf {
 
 /// Runs a command in the repository root and returns its stdout; the test fails if it fails.
 pub(crate) fn sh(program: &str, args: &[&str]) -> String {
-    let out = Command::new(program).current_dir(root()).args(args).env_remove("CARGO_TARGET_DIR").output();
+    let out = Command::new(program)
+        .current_dir(root())
+        .args(args)
+        .env_remove("CARGO_TARGET_DIR")
+        .output();
     let out = out.expect("command starts");
-    assert!(out.status.success(), "{program} failed:\n{}\n{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{program} failed:\n{}\n{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
@@ -31,8 +40,23 @@ fn site() -> &'static Path {
     static SITE: OnceLock<PathBuf> = OnceLock::new();
     SITE.get_or_init(|| {
         let common = ["build", "--offline", "--locked", "-j", "2"];
-        sh(&cargo(), &[&common[..], &["--manifest-path", "python/pyo3/Cargo.toml", "--target-dir", "target/pyo3-dev"]].concat());
-        sh(&cargo(), &[&common[..], &["--release", "-p", "ricemath-steam-capi"]].concat());
+        sh(
+            &cargo(),
+            &[
+                &common[..],
+                &[
+                    "--manifest-path",
+                    "python/pyo3/Cargo.toml",
+                    "--target-dir",
+                    "target/pyo3-dev",
+                ],
+            ]
+            .concat(),
+        );
+        sh(
+            &cargo(),
+            &[&common[..], &["--release", "-p", "ricemath-steam-capi"]].concat(),
+        );
         let dev = root().join("target/pyo3-dev");
         let package = dev.join("site/pyrmsteam");
         fs::create_dir_all(&package).expect("site folder");
@@ -42,8 +66,16 @@ fn site() -> &'static Path {
                 fs::copy(&path, package.join(path.file_name().expect("name"))).expect("copy");
             }
         }
-        let name = if cfg!(windows) { "_native_pyo3.pyd" } else { "_native_pyo3.abi3.so" };
-        fs::copy(dev.join(format!("debug/{DLL_PREFIX}_native_pyo3{DLL_SUFFIX}")), package.join(name)).expect("copy module");
+        let name = if cfg!(windows) {
+            "_native_pyo3.pyd"
+        } else {
+            "_native_pyo3.abi3.so"
+        };
+        fs::copy(
+            dev.join(format!("debug/{DLL_PREFIX}_native_pyo3{DLL_SUFFIX}")),
+            package.join(name),
+        )
+        .expect("copy module");
         dev.join("site")
     })
 }
@@ -51,9 +83,22 @@ fn site() -> &'static Path {
 /// Runs `python3 -c code` with the development build on `PYTHONPATH` and the release C library
 /// in `RICEMATH_STEAM_LIB`; the test fails unless python3 succeeds and prints `ok`.
 pub(crate) fn python(code: &str) {
-    let lib = root().join(format!("target/release/{DLL_PREFIX}ricemath_steam_capi{DLL_SUFFIX}"));
-    let out = Command::new("python3").arg("-c").arg(code).env("PYTHONPATH", site()).env("RICEMATH_STEAM_LIB", lib).env("PYTHONDONTWRITEBYTECODE", "1").output();
+    let lib = root().join(format!(
+        "target/release/{DLL_PREFIX}ricemath_steam_capi{DLL_SUFFIX}"
+    ));
+    let out = Command::new("python3")
+        .current_dir(root())
+        .arg("-c")
+        .arg(code)
+        .env("PYTHONPATH", site())
+        .env("RICEMATH_STEAM_LIB", lib)
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output();
     let out = out.expect("python3 starts");
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success() && text.trim() == "ok", "python3 failed:\n{text}\n{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success() && text.trim() == "ok",
+        "python3 failed:\n{text}\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }

@@ -17,7 +17,11 @@ const MODULE: &str = "pyrmsteam._native_pyo3";
 
 /// Reads a C text field up to its first 0 byte, as UTF-8 with replacement (as ctypes does).
 fn text_of(field: &[core::ffi::c_char]) -> String {
-    let bytes: Vec<u8> = field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
+    let bytes: Vec<u8> = field
+        .iter()
+        .map(|c| c.to_ne_bytes()[0])
+        .take_while(|b| *b != 0)
+        .collect();
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
@@ -28,9 +32,23 @@ fn text_of(field: &[core::ffi::c_char]) -> String {
 /// A Python error if the module has no error classes.
 pub fn status_error(py: Python<'_>, d: &RmSteamErrorDetail) -> PyResult<PyErr> {
     let module = PyModule::import(py, MODULE)?;
-    let class = module.getattr("KINDS")?.call_method1("get", (d.code & 255, module.getattr("UnknownError")?))?;
-    let values = (d.set, d.expected, d.found, d.index, d.expected_value, d.found_value);
-    Ok(PyErr::from_value(class.call1((d.code, text_of(&d.field), text_of(&d.reason), values))?))
+    let class = module
+        .getattr("KINDS")?
+        .call_method1("get", (d.code & 255, module.getattr("UnknownError")?))?;
+    let values = (
+        d.set,
+        d.expected,
+        d.found,
+        d.index,
+        d.expected_value,
+        d.found_value,
+    );
+    Ok(PyErr::from_value(class.call1((
+        d.code,
+        text_of(&d.field),
+        text_of(&d.reason),
+        values,
+    ))?))
 }
 
 /// Maps a core error to the Python exception of the same C status: `inputs` are the argument
@@ -46,10 +64,21 @@ pub fn core_error(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
 #[pyfunction(name = "_samples")]
 fn samples(py: Python<'_>) -> Vec<(i32, String, String, Py<PyAny>)> {
     let samples = [
-        Error::InvalidInput { name: "p", reason: "must be finite and greater than 0" },
-        Error::OutOfRange { name: "t", reason: "273.15 K <= t <= 623.15 K" },
-        Error::NoValue { reason: "no finite value" },
-        Error::InvalidInput { name: "x", reason: "not an input of the function" },
+        Error::InvalidInput {
+            name: "p",
+            reason: "must be finite and greater than 0",
+        },
+        Error::OutOfRange {
+            name: "t",
+            reason: "273.15 K <= t <= 623.15 K",
+        },
+        Error::NoValue {
+            reason: "no finite value",
+        },
+        Error::InvalidInput {
+            name: "x",
+            reason: "not an input of the function",
+        },
     ];
     let inputs = ["p", "t"];
     samples
