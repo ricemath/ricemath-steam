@@ -15,3 +15,4 @@ Plan: fix F5 (vaporization_enthalpy f32 = f64 rounded once) in src/region4.rs, f
 - 2026-12-07T09:59:12Z launcher: no commit for 60 s; 621 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-44e44609d35f48dda8ad3baa84f48f4d.md, src/region4.rs, tests/sverif.rs.
 - 2026-12-07T10:00:13Z launcher: no commit for 60 s; 683 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-44e44609d35f48dda8ad3baa84f48f4d.md, src/region4.rs, tests/sverif.rs.
 - gate failed: python/tests/test_part1.py pins old slope bits at 300/373 K (out of scope); dd path now only above 595 K
+- 2026-12-07T10:02:15Z launcher: no commit for 61 s; 805 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-44e44609d35f48dda8ad3baa84f48f4d.md, src/region4.rs, tests/sverif.rs.
