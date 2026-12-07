@@ -589,7 +589,7 @@ mod tests {
     use super::wet_phases;
     use crate::Error;
 
-    /// `wet_phases` at exactly 0.000611213 MPa: the temperature is the saturation temperature.
+    /// `wet_phases` at exactly 0.000611213 `MPa`: the temperature is the saturation temperature.
     #[test]
     fn wet_phases_at_the_gap_limit_take_the_inverse_temperature() -> Result<(), Error> {
         let p = 0.000_611_213;
