@@ -101,11 +101,11 @@ fn _sample_detail(index: usize) -> PyResult<(i32, String, String)> {
 
 /// Returns the exception that [`core_error`] makes for sample `index` with the inputs `("p", "t")`.
 #[pyfunction]
-fn _sample_error(py: Python<'_>, index: usize) -> PyResult<PyObject> {
+fn _sample_error(py: Python<'_>, index: usize) -> PyResult<Py<PyAny>> {
     let e = SAMPLES
         .get(index)
         .ok_or_else(|| PyRuntimeError::new_err("no such sample"))?;
-    Ok(core_error(py, e, &["p", "t"]).into_value(py).into_any().unbind())
+    Ok(core_error(py, e, &["p", "t"]).into_value(py).into_any())
 }
 
 /// The number of sample core errors.
