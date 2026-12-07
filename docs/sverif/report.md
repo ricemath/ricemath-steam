@@ -47,10 +47,10 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D1.1 | yes | `grep -n 'pub fn' src/*.rs` lists all 30 functions in the spec modules; `tests/sverif.rs` calls 26 of them in f32 and f64 |
 | D1.2 | yes | `grep -n 'pub fn' src/*.rs` lists all 30 functions in the spec modules; `tests/sverif.rs` calls 26 of them in f32 and f64 |
 | D1.3 | yes | `grep -n 'pub fn' src/*.rs` lists all 30 functions in the spec modules; `tests/sverif.rs` calls 26 of them in f32 and f64 |
-| D1.4 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D1.5 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D1.6 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D1.7 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D1.4 | yes | recheck 1: src/state.rs line 15 `#[non_exhaustive]` on `pub struct State<T>`; fields p, t, rho, v, u, h, s, cp, cv, w |
+| D1.5 | yes | recheck 1: `grep -n non_exhaustive src/*.rs`: src/error.rs line 14 (`pub enum Error`), src/select.rs line 49 (`pub enum Region`) |
+| D1.6 | yes | recheck 1: src/float.rs lines 11-19, `Float: ... + private::Sealed`, Sealed only for f32 and f64; `tests/sverif.rs` calls each function in f32 and f64. A third type was not compiled |
+| D1.7 | yes | recheck 1: `grep -c 'pub use\|pub mod' src/lib.rs` gives 23; `pub const VERSION` at src/lib.rs line 81; tests/sverif.rs imports the D1.2 functions by module path |
 | D1.8 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` is empty |
 | D1.9 | yes | `grep -h '^status:' spec/*.yaml | sort | uniq -c` gives 18 implemented |
 | D1.10 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
@@ -73,14 +73,14 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D2.13 | yes | 5 fresh points (`fresh_points_f64/f32`); the statement asks 10 to 20 |
 | D2.14 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D2.15 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D2.16 | no | F2: saturated_liquid at t = 623.114990234375 K exceeds the bound of u, h, cv, w |
+| D2.16 | yes | F2 closed: `f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound` passes without `#[ignore]` (recheck 1) |
 | D2.17 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D2.18 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D2.19 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D2.20 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D2.21 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D2.22 | yes | `f32_result_is_the_f64_result_rounded_once_bit_for_bit`: 5 inputs of each of the 30 functions, every output, bit for bit; vaporization_enthalpy fails (F5, ignored test `f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once`) |
-| D2.23 | SKIPPED | not checked: the k of the fixture header was used, not compared with the spec |
+| D2.21 | no | F6: saturation_pressure_slope in f64 at 603 K and 622 K is above the k of its data file; the other fresh points of this group pass |
+| D2.22 | no | `f32_result_is_the_f64_result_rounded_once_bit_for_bit` passes for 29 functions; vaporization_enthalpy fails (F5, ignored test `f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once`) |
+| D2.23 | yes | recheck 1: a read of the k column of tests/fixtures/values*.tsv and tests/data/*.tsv: every k is a power of two >= 16; values_f32.tsv k = 16; the data files state their own k rule in the header |
 | D2.24 | SKIPPED | not checked: the k of the fixture header was used, not compared with the spec |
 | D3.1 | yes | `nan_is_invalid_input_in_both_types`, `infinities_are_invalid_input_in_both_types`: 30 of 30 functions (`edge_loops_cover_the_30_public_functions`) |
 | D3.2 | yes | `nan_is_invalid_input_in_both_types`, `infinities_are_invalid_input_in_both_types`: 30 of 30 functions (`edge_loops_cover_the_30_public_functions`) |
@@ -97,30 +97,30 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D3.13 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D3.14 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D3.15 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D3.16 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D3.16 | yes | recheck 1: `d3_16_ideal_gas_limit_at_1e_6_mpa`: p v = R t within 1e-6 for region2 and region5 |
 | D3.17 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D3.18 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D3.19 | yes | `each_error_variant_is_reachable_from_a_public_call`: InvalidInput (NaN), OutOfRange (p = 101), NoValue (region5_thermal_coefficients at the smallest subnormal p) |
 | D3.20 | yes | `nan_is_invalid_input_in_both_types` checks the name for (bad, ok), (ok, bad), (bad, bad) |
 | D3.21 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D3.22 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D3.23 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D3.23 | yes | recheck 1: `d3_23_and_d4_16_wet_properties_mix_the_saturated_states`: x = 0 and 1 give the saturated states, x = -0.1 and 1.1 give OutOfRange x |
 | D4.1 | yes | `identities_h_rho_cp_cv_on_fresh_points` (regions 1, 2, 5, state_pt, saturated_*; region 3 not included) |
 | D4.2 | yes | `identities_h_rho_cp_cv_on_fresh_points` (regions 1, 2, 5, state_pt, saturated_*; region 3 not included) |
 | D4.3 | yes | `identities_h_rho_cp_cv_on_fresh_points` (regions 1, 2, 5, state_pt, saturated_*; region 3 not included) |
 | D4.4 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D4.5 | no | F1: saturation_temperature(saturation_pressure(273.15)) is OutOfRange p; the rest of the line round-trips (`saturation_is_monotone_and_round_trips`) |
-| D4.6 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D4.5 | yes | F1 closed: `f1_round_trip_at_the_lower_end_of_the_saturation_line` passes without `#[ignore]` (recheck 1) |
+| D4.6 | yes | recheck 1: `d4_6_surface_tension_falls_and_is_zero_at_the_critical_point` (41 points, 0 at 647.096 K) |
 | D4.7 | yes | `clapeyron_relation_at_10_temperatures`: 280 K to 613 K, relative bound 1e-3 (the spec names no number; regions 1, 2 and 4 are separate fits) |
 | D4.8 | yes | `clapeyron_relation_at_10_temperatures`: the product of the two slopes is 1 within 1e-9 at 10 pressures |
-| D4.9 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D4.10 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D4.11 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D4.9 | yes | recheck 1: `d4_9_vaporization_enthalpy_falls_and_is_positive` (273.15 K to 623.15 K by 10 K) |
+| D4.10 | yes | recheck 1: `d4_10_saturated_states_share_p_and_t_and_order_the_densities` |
+| D4.11 | yes | recheck 1: `d4_11_region3_saturation_meets_the_low_side_at_623_15_k`: rho, h, s within 1e-3 relative (the spec names no number) |
 | D4.12 | yes | `inverse_functions_round_trip_at_100_points`: 100 points each for state_ph and state_ps, region5_ph and region5_ps, region3_pt to region3; relative 1e-9 |
-| D4.13 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D4.13 | yes | recheck 1: `d4_13_thermal_coefficients_are_positive_and_ideal_at_low_p`: alpha t and kappa p within 1e-3 of 1 at 1e-4 MPa; mu not checked |
 | D4.14 | yes | `cp_minus_cv_equals_the_thermal_identity`: 5 points in regions 1 and 2, 3 points in region 5, within 1e-9 of cp |
 | D4.15 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D4.16 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D4.16 | yes | recheck 1: `d3_23_and_d4_16_wet_properties_mix_the_saturated_states` (x = 0.5 gives the mean, within 1e-9 relative) |
 | D4.17 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D4.18 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D4.19 | yes | `determinism_two_calls_are_bit_identical` |
@@ -146,20 +146,20 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D5.19 | SKIPPED | the replay tests of capi, go, go/cgo and python name all 15 extra functions (grep by name); error variants and bit-for-bit equality were not read or run |
 | D5.20 | SKIPPED | the replay tests of capi, go, go/cgo and python name all 15 extra functions (grep by name); error variants and bit-for-bit equality were not read or run |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: function docs: ok, 30 public functions (units, range and citation text not read one by one) |
-| D6.2 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D6.2 | yes | recheck 1: `cargo test --offline --doc`: `test result: ok. 31 passed`; one example per function not counted by name |
 | D6.3 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D6.4 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D6.5 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D6.6 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D6.7 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D6.7 | yes | recheck 1: `grep -h 'locator\|read:' spec/*.yaml | sort | uniq -c`: 18 `read: none`, 18 locators `missing` |
 | D6.8 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D6.9 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D6.10 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D6.11 | no | `docs/sverif/dod.md` line 156 holds a home-folder grep pattern (the statement itself); no other tracked file names a machine path. Doc finding, grade B |
+| D6.10 | no | F7: PROVENANCE.md names mpmath 1.4.1 and numpy 2.5.5, but the header of tests/fixtures/values.tsv names mpmath 1.3.0 and numpy 2.3.5; the imports of tools/oracle/*.py are the standard library, mpmath, numpy and local modules |
+| D6.11 | yes | F4 closed by SVERIF-FIX-3: docs/sverif/dod.md describes the pattern, no machine path |
 | D7.1 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D7.2 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D7.3 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D7.4 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D7.2 | yes | recheck 1: the gate step "fixtures match tests/fixtures/MANIFEST" passes |
+| D7.3 | yes | recheck 1: see D2.23; the f32 file k is 16 for values_f32.tsv |
+| D7.4 | yes | recheck 1: the largest k of values.tsv is 16777216 = 2^24 (not above); region 3 has its own band near the critical temperature (header) |
 | D7.5 | yes | `grep -rn '#\[ignore' tests src capi wasm` shows a reason on each |
 | D7.6 | yes | `grep -rn 'allow(' src tests capi wasm`: only strings inside tests/lint_standard.rs |
 | D7.7 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
