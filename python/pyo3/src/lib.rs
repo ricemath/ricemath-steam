@@ -16,7 +16,8 @@ use ricemath_steam_capi::{RmSteamErrorDetail, fault_of};
 const CLASSES: &core::ffi::CStr = c_str_classes();
 
 const fn c_str_classes() -> &'static core::ffi::CStr {
-    match core::ffi::CStr::from_bytes_with_nul(concat!(include_str!("classes.py"), "\0").as_bytes()) {
+    match core::ffi::CStr::from_bytes_with_nul(concat!(include_str!("classes.py"), "\0").as_bytes())
+    {
         Ok(text) => text,
         Err(_) => c"raise ImportError('classes.py has a 0 byte')",
     }
@@ -90,8 +91,8 @@ const SAMPLES: [Error; 4] = [
 ];
 
 /// Returns the C status, field and reason of sample `index` with the inputs `("p", "t")`.
-#[pyfunction]
-fn _sample_detail(index: usize) -> PyResult<(i32, String, String)> {
+#[pyfunction(name = "_sample_detail")]
+fn sample_detail(index: usize) -> PyResult<(i32, String, String)> {
     let e = SAMPLES
         .get(index)
         .ok_or_else(|| PyRuntimeError::new_err("no such sample"))?;
@@ -100,8 +101,8 @@ fn _sample_detail(index: usize) -> PyResult<(i32, String, String)> {
 }
 
 /// Returns the exception that [`core_error`] makes for sample `index` with the inputs `("p", "t")`.
-#[pyfunction]
-fn _sample_error(py: Python<'_>, index: usize) -> PyResult<Py<PyAny>> {
+#[pyfunction(name = "_sample_error")]
+fn sample_error(py: Python<'_>, index: usize) -> PyResult<Py<PyAny>> {
     let e = SAMPLES
         .get(index)
         .ok_or_else(|| PyRuntimeError::new_err("no such sample"))?;
@@ -109,20 +110,20 @@ fn _sample_error(py: Python<'_>, index: usize) -> PyResult<Py<PyAny>> {
 }
 
 /// The number of sample core errors.
-#[pyfunction]
-fn _sample_count() -> usize {
+#[pyfunction(name = "_sample_count")]
+fn sample_count() -> usize {
     SAMPLES.len()
 }
 
 /// The module `pyrmsteam._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let globals: Bound<'_, PyDict> = m.dict();
     globals.set_item("__name__", MODULE)?;
     py.run(CLASSES, Some(&globals), None)?;
-    m.add_function(wrap_pyfunction!(_sample_detail, m)?)?;
-    m.add_function(wrap_pyfunction!(_sample_error, m)?)?;
-    m.add_function(wrap_pyfunction!(_sample_count, m)?)?;
+    m.add_function(wrap_pyfunction!(sample_detail, m)?)?;
+    m.add_function(wrap_pyfunction!(sample_error, m)?)?;
+    m.add_function(wrap_pyfunction!(sample_count, m)?)?;
     Ok(())
 }
