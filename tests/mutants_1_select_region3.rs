@@ -69,15 +69,9 @@ fn wet_phases_at_the_gap_limit_use_the_saturation_temperature() -> Result<(), Er
 fn inverse_state_at_the_lowest_saturation_pressure() -> Result<(), Error> {
     let p = saturation_pressure(T_MIN)?;
     let [_, _, h, s] = wet_properties_px(p, 1.0)?;
-    // The saturation temperature of this pressure is out of range, so the state is an error.
-    assert!(matches!(
-        state_ph(p, h + 1.0),
-        Err(Error::OutOfRange { name: "p", .. })
-    ));
-    assert!(matches!(
-        state_ps(p, s + 0.001),
-        Err(Error::OutOfRange { name: "p", .. })
-    ));
+    // SVERIF F1: the saturation temperature of this pressure is in range, so the state is found.
+    assert!(state_ph(p, h + 1.0).is_ok());
+    assert!(state_ps(p, s + 0.001).is_ok());
     Ok(())
 }
 

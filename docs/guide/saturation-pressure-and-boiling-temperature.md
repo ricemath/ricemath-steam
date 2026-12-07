@@ -32,7 +32,7 @@ Ok::<(), Error>(())
 | Input and function | Unit | Valid range | Outside it |
 |---|---|---|---|
 | `t`, `saturation_pressure` | K | 273.15 ≤ t ≤ 647.096 | `InvalidInput` if nonpositive/nonfinite; otherwise `OutOfRange` |
-| `p`, `saturation_temperature` | MPa | 0.000611213 ≤ p ≤ 22.064 | `InvalidInput` if nonpositive/nonfinite; otherwise `OutOfRange` |
+| `p`, `saturation_temperature` | MPa | 0.000611212 ≤ p ≤ 22.064 | `InvalidInput` if nonpositive/nonfinite; otherwise `OutOfRange` |
 | `t`, `saturated_liquid`, `saturated_vapor` | K | 273.15 ≤ t ≤ 623.15 | `InvalidInput` if nonpositive/nonfinite; otherwise `OutOfRange` |
 
 The state helpers return the [State fields and units](water-steam-state-from-pressure-temperature.md), including enthalpy and density for the chosen phase.
