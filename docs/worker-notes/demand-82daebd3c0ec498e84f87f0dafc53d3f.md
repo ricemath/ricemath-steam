@@ -5,3 +5,6 @@ record command and output per statement in the report as yes/no with evidence; a
 statement has none. Tests and report only. Keep tools/gate.sh GATE GREEN.
 
 - start: notes written, reading report.
+- read tests: C (replay.rs, smoke.c), Go (steam_test, replay_test), cgo (TestAgreement, TestConcurrentCalls) cover kinds;
+  gaps: Python had no test for codes 3-7 / NULL out; wasm had none for error kind names, bad calls, version.
+- added python/tests/test_part2.py cases (codes 3-7, NULL out) and a wasm/tests/replay.mjs block. Gate running.
