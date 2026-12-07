@@ -12,3 +12,4 @@ statement has none. Tests and report only. Keep tools/gate.sh GATE GREEN.
   D5.1-D5.20 written: 18 yes, D5.5 no (panic path untested), D5.14 no (cgo/Go bits not asserted). Rerunning gate.
 - gate 2 failed on cargo fmt (assert! line in capi/tests/replay.rs); reformatted, gate 3 running.
 - 2026-12-07T10:06:53Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-82daebd3c0ec498e84f87f0dafc53d3f.md, python/tests/test_part2.py, wasm/tests/replay.mjs.
+- 2026-12-07T10:09:24Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-82daebd3c0ec498e84f87f0dafc53d3f.md, python/tests/test_part2.py, wasm/tests/replay.mjs.
