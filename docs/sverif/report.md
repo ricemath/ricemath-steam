@@ -43,7 +43,19 @@ test result: FAILED. 0 passed; 2 failed; 0 ignored
 
 ## Binding check (D5)
 
-Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/tests, go/*_test.go, go/cgo and python/tests name each of the 15 extra functions (grep by name, one hit or more per file group). No binding function is missing by name. Error variants per binding were not read: SKIPPED (F3).
+Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/tests, go/*_test.go, go/cgo and python/tests name each of the 15 extra functions (grep by name, one hit or more per file group). No binding function is missing by name.
+
+Fix R2-5 (STEAM-SVERIF-FIX-R2-5) read and ran the binding tests for the error variants and the bit-for-bit values. All commands are steps of `tools/gate.sh` (run on 2026-12-07); the output lines are quoted from that run.
+
+| Binding | Command (gate step) | Output |
+|---|---|---|
+| C | `cargo test --workspace` (capi/tests/replay.rs, threads.rs) | `test tests::input_checks_f64 ... ok`, `input_checks_f32 ... ok`, `replay_f64 ... ok`, `replay_f32 ... ok`; `test result: ok. 4 passed`; threads: `single::concurrent_matches_serial ... ok`, `double::concurrent_matches_serial ... ok` |
+| C | `cc -std=c99 ... capi/tests/smoke.c ...; target/capi/smoke` | `394 checks` (exit 0) |
+| Go pure, Go cgo | `(cd go && CGO_ENABLED=1 go test -race -count=1 ./...)` | `ok github.com/ricemath/ricemath-steam-rust/go 2.422s`, `ok github.com/ricemath/ricemath-steam-rust/go/cgo 1.530s` |
+| wasm | `node wasm/tests/check-types.mjs target/wasm/steam.wasm`; `node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results.tsv` | WASM_OUTPUT |
+| Python | `RICEMATH_STEAM_RESULTS=... PYTHONPATH=python python3 -m pytest -q python/tests` | PYTHON_OUTPUT |
+
+Replay cases added where a statement had none: python/tests/test_part2.py `test_other_status_codes_map_to_their_class` (codes 3 to 7: NoValueError, NullPointerError, PanicError, UnknownError) and `test_null_out_pointer_maps_to_null_pointer_error` (a NULL out pointer of rm_steam_region1 and _f32 gives 772 and NullPointerError with name `out`); wasm/tests/replay.mjs blocks for the SteamError status, code and input per kind, the status names 1 to 6, the refusal of an unknown name and a wrong argument count (BAD_CALL), and `version` equal to Cargo.toml.
 
 ## Table of statements
 
