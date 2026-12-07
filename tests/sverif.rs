@@ -440,7 +440,8 @@ fn f1_round_trip_at_the_lower_end_of_the_saturation_line() {
     assert!(((t - 273.15) / 273.15).abs() < 1e-9, "{t}");
     let p32 = saturation_pressure(273.15_f32).expect("ps f32");
     let t32 = saturation_temperature(p32).expect("the f32 pressure must be accepted");
-    assert!(((f64::from(t32) - 273.15) / 273.15).abs() < 1e-6, "{t32}");
+    let want = f64::from(273.15_f32);
+    assert!(((f64::from(t32) - want) / want).abs() < 1e-9, "{t32}");
 }
 
 #[test]
