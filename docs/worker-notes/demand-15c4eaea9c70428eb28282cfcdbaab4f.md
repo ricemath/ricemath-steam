@@ -4,3 +4,4 @@ Task: F2 saturated_liquid near 623.15 K. Plan: read report F2, select.rs saturat
 - cause: region1::eval f64 rounding near pi=1, t=623 K, not p_s (mpmath check). Fix needs tools/oracle k or region1 change: wrote NEEDS_OWNER.json, added the diagnosis to report F2.
 - rm was denied: tests/zz_exp.rs and target/exp/ps.py (experiments) are not committed; launcher please drop them.
 - last: stopping with an owner question.
+- 2026-12-07T07:00:55Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-15c4eaea9c70428eb28282cfcdbaab4f.md, tests/zz_exp.rs.
