@@ -2,6 +2,12 @@
 //!
 //! Status: implemented (seed). Spec: `spec/region1.yaml`. Design points G4 and G5 of `PLAN.md`.
 //!
+//! Signature (the `signatures` key of `spec/region1.yaml`):
+//!
+//! ```text
+//! pub fn region1<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+//! ```
+//!
 //! The dimensionless Gibbs function of region 1, with `pi = p / 16.53 MPa` and
 //! `tau = 1386 K / T`:
 //!

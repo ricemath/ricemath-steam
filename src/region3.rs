@@ -8,7 +8,13 @@
 //!
 //! ```text
 //! pub fn region3<T: Float>(rho: T, t: T) -> Result<State<T>, Error>
+//! pub fn region3_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+//! pub fn saturated_liquid_region3<T: Float>(t: T) -> Result<State<T>, Error>
+//! pub fn saturated_vapor_region3<T: Float>(t: T) -> Result<State<T>, Error>
 //! ```
+//!
+//! The extra functions have their own specs: `region3_pt` in `spec/region3_pt.yaml`, and the
+//! two saturated states in `spec/saturation_region3.yaml`.
 //!
 //! The result holds the pressure `p` that the equation gives; `rho` and `t` are the arguments.
 //!

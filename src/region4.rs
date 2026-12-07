@@ -2,6 +2,17 @@
 //!
 //! Status: implemented (seed). Spec: `spec/region4.yaml`. Design point G6 of `PLAN.md`.
 //!
+//! Signatures (the `signatures` keys of `spec/region4.yaml` and, for the extra functions,
+//! `spec/saturation_slope.yaml`):
+//!
+//! ```text
+//! pub fn saturation_pressure<T: Float>(t: T) -> Result<T, Error>
+//! pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error>
+//! pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error>
+//! pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error>
+//! pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error>
+//! ```
+//!
 //! The saturation equation of IF97 is a quadratic in both `beta = (p / 1 MPa)^(1/4)` and
 //! `theta = T / 1 K + n9 / (T / 1 K - n10)`:
 //!
