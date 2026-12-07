@@ -110,8 +110,26 @@ pub(crate) fn pressure(t: f64) -> f64 {
 /// [`saturation_pressure`] gives the pressure.
 pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
-    value(pressure_slope(t))
+    if t > DD_SLOPE_ABOVE {
+        return value(pressure_slope(t));
+    }
+    let [n1, n2, n3, n4, n5, n6, n7, _, n9, n10] = N;
+    let th = t + n9 / (t - n10);
+    let thp = 1.0 - n9 / ((t - n10) * (t - n10));
+    let a = (th + n1) * th + n2;
+    let b = (n3 * th + n4) * th + n5;
+    let ap = (2.0 * th + n1) * thp;
+    let bp = (2.0 * n3 * th + n4) * thp;
+    let cp = (2.0 * n6 * th + n7) * thp;
+    let beta = libm::sqrt(libm::sqrt(pressure(t)));
+    let betap = -(ap * beta * beta + bp * beta + cp) / (2.0 * a * beta + b);
+    value(4.0 * beta * beta * beta * betap)
 }
+
+/// Above this temperature (K) the slope uses [`pressure_slope`]: there the plain `f64` form
+/// loses about 40 eps (SVERIF F6). Below it the plain form meets the bound, and its bits are
+/// the ones that the package tests pin.
+const DD_SLOPE_ABOVE: f64 = 595.0;
 
 /// The pressure slope in double-double arithmetic (crate-internal, no input check).
 ///
