@@ -8,3 +8,4 @@ statement has none. Tests and report only. Keep tools/gate.sh GATE GREEN.
 - read tests: C (replay.rs, smoke.c), Go (steam_test, replay_test), cgo (TestAgreement, TestConcurrentCalls) cover kinds;
   gaps: Python had no test for codes 3-7 / NULL out; wasm had none for error kind names, bad calls, version.
 - added python/tests/test_part2.py cases (codes 3-7, NULL out) and a wasm/tests/replay.mjs block. Gate running.
+- 2026-12-07T10:06:53Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-82daebd3c0ec498e84f87f0dafc53d3f.md, python/tests/test_part2.py, wasm/tests/replay.mjs.
