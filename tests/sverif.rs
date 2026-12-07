@@ -433,12 +433,15 @@ fn fixture_replay_still_runs() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: saturation_temperature rejects saturation_pressure(273.15), the lower end of the line"]
 fn f1_round_trip_at_the_lower_end_of_the_saturation_line() {
     let p = saturation_pressure(273.15_f64).expect("ps");
     let t =
         saturation_temperature(p).expect("a pressure given by the crate itself must be accepted");
     assert!(((t - 273.15) / 273.15).abs() < 1e-9, "{t}");
+    let p32 = saturation_pressure(273.15_f32).expect("ps f32");
+    let t32 = saturation_temperature(p32).expect("the f32 pressure must be accepted");
+    let want = f64::from(273.15_f32);
+    assert!(((f64::from(t32) - want) / want).abs() < 1e-9, "{t32}");
 }
 
 #[test]

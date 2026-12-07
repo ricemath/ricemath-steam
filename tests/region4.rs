@@ -58,3 +58,28 @@ fn input_checks() {
         Err(Error::OutOfRange { name: "p", .. })
     ));
 }
+
+/// SVERIF F1: the saturation pressure at 273.15 K is accepted in f64 and f32, and gives 273.15 K.
+#[test]
+fn lower_end_round_trip() {
+    let p = saturation_pressure(273.15_f64).expect("ps f64");
+    let t = saturation_temperature(p).expect("the line value at 273.15 K is in range");
+    assert!(((t - 273.15) / 273.15).abs() < 1e-9, "{t}");
+    let p32 = saturation_pressure(273.15_f32).expect("ps f32");
+    let t32 = saturation_temperature(p32).expect("the f32 line value at 273.15 K is in range");
+    let want = f64::from(273.15_f32);
+    assert!(((f64::from(t32) - want) / want).abs() < 1e-9, "{t32}");
+}
+
+/// SVERIF F1: a pressure below the line value at 273.15 K is still out of range.
+#[test]
+fn below_lower_end_is_out_of_range() {
+    assert!(matches!(
+        saturation_temperature(0.0006_f64),
+        Err(Error::OutOfRange { name: "p", .. })
+    ));
+    assert!(matches!(
+        saturation_temperature(0.0006_f32),
+        Err(Error::OutOfRange { name: "p", .. })
+    ));
+}
