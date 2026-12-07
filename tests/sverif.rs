@@ -911,7 +911,8 @@ fn d3_9_region_of_switches_branch_1e_4_from_each_boundary() {
 
 #[test]
 fn d3_12_region_of_at_the_corners_and_exact_boundaries() {
-    assert!(b23_pressure(863.15_f64).expect("b23") > 100.0);
+    let pb = b23_pressure(863.15_f64).expect("b23");
+    assert!(pb > 100.0 && pb < 100.0 + 1e-3, "{pb}");
     // (p, t, class in f64); 0 is an error. Each case is also run in f32.
     let cases: [(f64, f64, u8); 12] = [
         (100.0, 273.15, 1),
@@ -920,7 +921,7 @@ fn d3_12_region_of_at_the_corners_and_exact_boundaries() {
         (1e-4, 623.15, 2),
         // B23 meets 100 MPa at 863.15 K; in f64 b23_pressure(863.15) is just above 100: region 2.
         (100.0, 863.15, 2),
-        (99.9, 863.15, 3),
+        (99.9, 863.15 - 0.1, 3),
         (100.0, 1073.15, 5),
         (50.0, 1073.15, 5),
         (50.0, 2273.15, 5),
