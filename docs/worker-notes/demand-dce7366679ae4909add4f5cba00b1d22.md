@@ -7,3 +7,4 @@ Plan: read AGENTS.md, the mutated functions in region3/select/region5/series; wr
 - min8: 469 killed by select::tests; 465 checked by hand: equivalent (same t bits at 0.000611213). Doc written; running gate next
 - 2026-12-07T06:38:50Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/mutants/2-region3-select.md, docs/worker-notes/demand-dce7366679ae4909add4f5cba00b1d22.md, src/select.rs.
 - 2026-12-07T06:39:50Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/mutants/2-region3-select.md, docs/worker-notes/demand-dce7366679ae4909add4f5cba00b1d22.md, src/select.rs.
+- 2026-12-07T06:40:51Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/mutants/2-region3-select.md, docs/worker-notes/demand-dce7366679ae4909add4f5cba00b1d22.md, src/select.rs.
