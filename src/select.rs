@@ -490,6 +490,9 @@ fn wet_argument<T: Float>(name: &'static str, y: T) -> Result<f64, Error> {
     Ok(y)
 }
 
+/// Tolerance, in `f64` ulp of the larger bound, at the two ends of the wet range.
+const WET_END_ULPS: f64 = 64.0;
+
 fn wet_quality<T: Float>(p: T, y: T, entropy: bool) -> Result<T, Error> {
     let p = wet_pressure(p)?;
     let name = if entropy { "s" } else { "h" };
@@ -500,7 +503,10 @@ fn wet_quality<T: Float>(p: T, y: T, entropy: bool) -> Result<T, Error> {
     } else {
         (liquid.h, vapor.h)
     };
-    if y < T::from_f64(lo).to_f64() || y > T::from_f64(hi).to_f64() {
+    // A saturated state from a temperature recomputes `p`, so its value can lie some ulp
+    // outside the bounds at this `p`; accept that tolerance and clamp the quality below.
+    let tol = WET_END_ULPS * f64::EPSILON * lo.abs().max(hi.abs());
+    if y < T::from_f64(lo).to_f64() - tol || y > T::from_f64(hi).to_f64() + tol {
         return Err(Error::OutOfRange {
             name,
             reason: "between saturated liquid and vapor",
