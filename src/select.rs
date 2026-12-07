@@ -583,3 +583,39 @@ pub fn wet_properties_px<T: Float>(p: T, x: T) -> Result<[T; 4], Error> {
         mix(a.s, b.s)?,
     ])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::wet_phases;
+    use crate::Error;
+
+    /// `wet_phases` at exactly 0.000611213 MPa: the temperature is the saturation temperature.
+    #[test]
+    fn wet_phases_at_the_gap_limit_take_the_inverse_temperature() -> Result<(), Error> {
+        let p = 0.000_611_213;
+        let ts: f64 = crate::region4::saturation_temperature(p)?;
+        let (liquid, vapor) = wet_phases(p)?;
+        assert_eq!(liquid.t.to_bits(), ts.to_bits());
+        assert_eq!(vapor.t.to_bits(), ts.to_bits());
+        Ok(())
+    }
+
+    /// `wet_phases` in the gap, `p` exactly the pressure of a temperature `m`: the result is not above `m`.
+    #[test]
+    fn wet_phases_gap_temperature_not_above_an_exact_pressure_point() -> Result<(), Error> {
+        let mut m: f64 = 273.15;
+        let mut count = 0;
+        for _ in 0..4000 {
+            m = f64::from_bits(m.to_bits() - 1);
+            let p: f64 = crate::region4::pressure(m);
+            if p >= 0.000_611_213 {
+                continue;
+            }
+            count += 1;
+            let (liquid, _) = wet_phases(p)?;
+            assert!(liquid.t <= m, "m = {m:e}, t = {:e}", liquid.t);
+        }
+        assert!(count > 0);
+        Ok(())
+    }
+}
