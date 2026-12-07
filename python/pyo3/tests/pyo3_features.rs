@@ -199,7 +199,8 @@ def outcome(fn, *args, **kwargs):
     except Exception as e:
         return ("error", type(e).__name__, getattr(e, "status", None), str(e), type(e).__mro__[1].__name__)
 
-VALUES = (math.nan, math.inf, -1.0, 0.0, 0.5, 3.0, 22.064, 300.0, 500.0, 650.0, 1500.0, 2500.0, 1e6)
+VALUES = (math.nan, math.inf, -1.0, 0.0, 0.5, 3.0, 22.064, 300.0, 500.0, 650.0, 1500.0, 2500.0, 1e6,
+          0.1, 300.1, 1e-310, 1e300, 3)
 "#;
 
 /// Scenario 'every public name has the same signature'.
@@ -295,7 +296,7 @@ sys.setswitchinterval(0.005)
 stop.set()
 worker.join()
 assert progress > 0, progress
-"#
+"
     ));
 }
 
@@ -351,7 +352,7 @@ else:
 #[test]
 fn stubs_match_the_module() {
     python(&format!(
-        r#"{STUBS}
+        r"{STUBS}
 import pyrmsteam._native_pyo3 as n
 from pyrmsteam._types import NAMES
 defs = {{d.name: d for d in stub.body if isinstance(d, ast.FunctionDef)}}
@@ -361,6 +362,6 @@ for name, d in defs.items():
     assert [a.arg for a in d.args.args] == [p.name for p in params], name
     assert not d.args.defaults and all(p.default is p.empty for p in params), name
     assert all(p.kind is p.POSITIONAL_OR_KEYWORD for p in params), name
-"#
+"
     ));
 }
