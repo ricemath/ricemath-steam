@@ -2,9 +2,13 @@
 
 ## Status
 
-`python/pyrmsteam` is the Python package over the Rust C library. Its PyPI name is `pyrmsteam`:
-a platform wheel (`py3-none-<platform>`) holds the C library in `pyrmsteam/_lib/`. The package
-uses only the Python standard library at runtime. Tests use pytest.
+`python/pyrmsteam` is the Python package over the Rust library. Its PyPI name is `pyrmsteam`.
+The wheel uses the compiled pyo3 module `pyrmsteam._native_pyo3`: maturin builds it as an abi3
+wheel (`cp311-abi3-<platform>`, one wheel for CPython 3.11 and later). The wheel also holds the
+ctypes layer and the C library in `pyrmsteam/_lib/`; `import pyrmsteam` uses the compiled module,
+and falls back to the ctypes layer only when the compiled module is missing (for example a source
+checkout on `PYTHONPATH`). Both give the same names, signatures, results and error classes. The
+package uses only the Python standard library at runtime. Tests use pytest.
 
 ## Install
 
@@ -16,10 +20,26 @@ pip install pyrmsteam
 import pyrmsteam
 ```
 
-`.github/workflows/wheels.yml` builds the wheels for Linux x86_64 and aarch64 (manylinux and
-musllinux), macOS x86_64 and arm64 and Windows AMD64 and runs the replay test against each one.
-To build a wheel for this machine: `python3 -m pip wheel --no-deps --no-build-isolation -w
-target/wheels ./python` (needs `cargo`, `setuptools` and `wheel`).
+`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux x86_64 and aarch64
+(manylinux and musllinux), macOS x86_64 and arm64 and Windows AMD64, and runs the replay and the
+parity tests against each installed wheel. It publishes nothing. To build a wheel for this machine
+(needs `cargo` and `maturin`), copy the release C library into `python/pyrmsteam/_lib/` and run
+`maturin build --release --out ../target/wheels` in `python/`; the wheel step of `tools/gate.sh`
+does this and installs the wheel in a fresh virtual environment.
+
+## ctypes and pyo3 call overhead
+
+Time of one call, best of 5 runs of 200000 calls with `timeit`, CPython 3.14.4 on x86_64 Linux,
+release builds, from the installed wheel (`pyrmsteam._functions` is the ctypes layer):
+
+| Layer | `saturation_pressure(373.15)` (ns) | `region1(3.0, 300.0)` (ns) |
+|---|---|---|
+| ctypes | 6944 | 19258 |
+| pyo3 | 269 | 6497 |
+
+The ctypes layer converts each argument and builds the output and detail structs in Python on
+every call; the pyo3 module does this in Rust. The calculation itself is the same Rust code. The
+numbers depend on the machine; they show the size of the per-call overhead, not a promise.
 
 ## Why ctypes
 
