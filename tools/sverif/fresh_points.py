@@ -357,7 +357,8 @@ def wet_k() -> dict[str, tuple[float, float]]:
             for case in f[1].split(";"):
                 c = case.split(",")
                 if ":" not in case and len(c) > 4 and c[4] not in {"-", ""}:
-                    out.setdefault(f[0], [0.0, 0.0])[i] = max(out[f[0]][i], float(c[4]))
+                    worst = out.setdefault(f[0], [0.0, 0.0])
+                    worst[i] = max(worst[i], float(c[4]))
     return {k: (v[0], v[1]) for k, v in out.items()}
 
 
