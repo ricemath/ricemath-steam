@@ -8,17 +8,12 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
-/// Runs a command in the repository root; the test fails unless it succeeds and prints `ok`
-/// (`ok` is not needed if `quiet`).
-fn run(cmd: &mut Command, quiet: bool) {
+/// Runs a command in the repository root; the test fails unless it succeeds.
+fn run(cmd: &mut Command) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let out = cmd.current_dir(root).output().expect("command starts");
-    let text = String::from_utf8_lossy(&out.stdout);
-    let err = String::from_utf8_lossy(&out.stderr);
-    assert!(
-        out.status.success() && (quiet || text.trim() == "ok"),
-        "{text}\n{err}"
-    );
+    let text = String::from_utf8_lossy(&out.stdout) + String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success(), "{text}");
 }
 
 /// Builds the module in development mode once, and returns the `site` folder for `PYTHONPATH`.
@@ -31,7 +26,7 @@ fn site() -> &'static Path {
             let mut cmd = Command::new(&cargo);
             cmd.args("build --offline --locked -j 2".split(' '))
                 .args(extra.split(' '));
-            run(cmd.env_remove("CARGO_TARGET_DIR"), true);
+            run(cmd.env_remove("CARGO_TARGET_DIR"));
         }
         let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/pyo3-dev");
         let package = dev.join("site/pyrmsteam");
@@ -50,12 +45,12 @@ fn site() -> &'static Path {
 }
 
 /// Runs `python3 -c code` in the repository root with the development build on `PYTHONPATH`
-/// and the release C library in `RICEMATH_STEAM_LIB`; the code prints `ok` when it passes.
+/// and the release C library in `RICEMATH_STEAM_LIB`.
 pub(crate) fn python(code: &str) {
     let lib = site().join(format!("../../release/{PRE}ricemath_steam_capi{SUF}"));
     let mut cmd = Command::new("python3");
     cmd.args(["-c", code])
         .env("PYTHONPATH", site())
         .env("RICEMATH_STEAM_LIB", lib);
-    run(cmd.env("PYTHONDONTWRITEBYTECODE", "1"), false);
+    run(cmd.env("PYTHONDONTWRITEBYTECODE", "1"));
 }

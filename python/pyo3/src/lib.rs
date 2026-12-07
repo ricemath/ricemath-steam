@@ -27,10 +27,7 @@ fn text_of(field: &[core::ffi::c_char]) -> String {
 
 /// Makes the Python exception of a C status and its detail: the class that the ctypes layer
 /// raises for the status (`KINDS`, else `UnknownError`), with the same fields and message.
-///
-/// # Errors
-/// A Python error if the module has no error classes.
-pub fn status_error(py: Python<'_>, d: &RmSteamErrorDetail) -> PyResult<PyErr> {
+fn status_error(py: Python<'_>, d: &RmSteamErrorDetail) -> PyResult<PyErr> {
     let module = PyModule::import(py, MODULE)?;
     let class = module
         .getattr("KINDS")?

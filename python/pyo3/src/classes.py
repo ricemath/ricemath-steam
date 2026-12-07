@@ -6,15 +6,8 @@ The Rust module runs this source when it is imported; it reads `KINDS` and `Unkn
 
 __all__ = ["KINDS", "SteamError", "UnknownError"]
 _FIELDS = ("expected", "found", "index", "expected_value", "found_value")
-_KIND_NAMES = [
-    "ok",
-    "invalid_input",
-    "out_of_range",
-    "no_value",
-    "null_pointer",
-    "panic",
-    "unknown_error",
-]
+_KIND_NAMES = ("ok", "invalid_input", "out_of_range", "no_value")
+_KIND_NAMES += ("null_pointer", "panic", "unknown_error")
 
 
 class SteamError(Exception):

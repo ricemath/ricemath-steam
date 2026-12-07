@@ -41,7 +41,6 @@ for status in (1, 2, 3, 4, 5, 6, 7, 0x102, 0x301, 0x7f05):
     cls = n.KINDS.get(status & 255, n.UnknownError)
     same(ctypes_error(status, "p", "why", (31, 3, 4, 5, 1.5, -2.5)), cls(status, "p", "why", (31, 3, 4, 5, 1.5, -2.5)))
     same(ctypes_error(status, "", "r"), cls(status, "", "r"))
-print("ok")
 "#
     ));
 }
@@ -59,7 +58,6 @@ for status, field, reason, b in n._samples():
     seen.add(status)
 assert {{1, 2, 3}} <= {{s & 255 for s in seen}}, seen
 assert any(s >= 256 for s in seen) and any(s < 256 for s in seen), seen
-print("ok")
 "#
     ));
 }

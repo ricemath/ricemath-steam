@@ -16,7 +16,6 @@ meta = subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
 assert "ricemath-steam-capi" in meta and "pyrmsteam-native-pyo3" not in meta
 table = open("Cargo.toml").read().split("\n[workspace]\n")[1].split("\n[")[0]
 assert 'exclude = ["python/pyo3"]' in table.splitlines(), table
-print("ok")
 "#,
     );
 }
@@ -34,7 +33,6 @@ assert dep["version"].startswith("=") and dep["version"].count(".") == 2, dep
 assert sorted(dep["features"]) == ["abi3-py311", "extension-module"], dep
 assert pkg["lints"] == {"workspace": True} and pkg["workspace"]["lints"] == top["workspace"]["lints"]
 assert not any("numpy" in n for n in [*pkg["dependencies"], *pkg.get("dev-dependencies", {})])
-print("ok")
 "#,
     );
 }
@@ -48,7 +46,6 @@ import importlib.machinery as m
 import pyrmsteam._native_pyo3 as n
 assert isinstance(n.__loader__, m.ExtensionFileLoader), n.__loader__
 assert n.__file__.endswith(tuple(m.EXTENSION_SUFFIXES)) and n.__name__ == "pyrmsteam._native_pyo3"
-print("ok")
 "#,
     );
 }
@@ -66,7 +63,6 @@ kept = ("src/", "capi/", "wasm/", "tests/fixtures/", "tools/oracle/")
 assert not [p for p in changed if p.startswith(kept)], changed
 sources = [*pathlib.Path("python/pyo3/src").glob("*.rs"), *pathlib.Path("python/pyo3/src").glob("*.py")]
 assert sources and not [p for p in sources if re.search(r"\bunsafe\b(?!_)", p.read_text())]
-print("ok")
 "#,
     );
 }
