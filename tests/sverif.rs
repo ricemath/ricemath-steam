@@ -513,8 +513,20 @@ fn outputs<T: Float>(name: &str, a: &[T]) -> Result<Vec<f64>, Error> {
 }
 
 /// Five points of regions 1 and 2, and five of region 5, as (p, t).
-const LOW: [(f64, f64); 5] = [(10.0, 400.0), (1.0, 500.0), (0.1, 350.0), (5.0, 700.0), (20.0, 600.0)];
-const HIGH: [(f64, f64); 5] = [(1.0, 1500.0), (10.0, 1200.0), (30.0, 2000.0), (0.5, 1100.0), (50.0, 1800.0)];
+const LOW: [(f64, f64); 5] = [
+    (10.0, 400.0),
+    (1.0, 500.0),
+    (0.1, 350.0),
+    (5.0, 700.0),
+    (20.0, 600.0),
+];
+const HIGH: [(f64, f64); 5] = [
+    (1.0, 1500.0),
+    (10.0, 1200.0),
+    (30.0, 2000.0),
+    (0.5, 1100.0),
+    (50.0, 1800.0),
+];
 
 /// Five valid inputs of every public function: the fresh points, and forward values for the inverses.
 fn five_inputs() -> Vec<(String, Vec<f64>)> {
