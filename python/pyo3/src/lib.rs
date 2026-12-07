@@ -144,12 +144,19 @@ impl Output for Region {
     }
 }
 
+/// Converts an argument as the ctypes layer does: Python `float(x)`. The caller extracts `f64`
+/// or `f32`; the `f32` extraction of pyo3 is the C cast that `ctypes.c_float` makes.
+fn number<'py>(x: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+    x.py().get_type::<PyFloat>().call1((x,))
+}
+
 /// One public function: the core call without the GIL, its error through [`core_error`].
 macro_rules! wrap {
     ($n:ident, $T:ty, $core:path, $($a:ident),+) => {
         #[doc = concat!("`", stringify!($core), "` in `", stringify!($T), "`; the GIL is released.")]
         #[pyfunction]
-        fn $n(py: Python<'_>, $($a: $T),+) -> PyResult<Bound<'_, PyAny>> {
+        fn $n<'py>(py: Python<'py>, $($a: &Bound<'py, PyAny>),+) -> PyResult<Bound<'py, PyAny>> {
+            $(let $a: $T = number($a)?.extract()?;)+
             match py.detach(|| $core($($a),+)) {
                 Ok(v) => v.output(py),
                 Err(e) => Err(core_error(py, &e, &[$(stringify!($a)),+])),

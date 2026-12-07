@@ -206,12 +206,12 @@ VALUES = (math.nan, math.inf, -1.0, 0.0, 0.5, 3.0, 22.064, 300.0, 500.0, 650.0, 
 #[test]
 fn every_public_name_has_the_same_signature() {
     python(&format!(
-        r#"{PARITY}
+        r"{PARITY}
 assert sorted(f.FUNCTIONS) == sorted(ty.NAMES) and len(ty.NAMES) == 60
 key = lambda s: [(p.name, p.kind, p.default) for p in s.parameters.values()]
 for name, a in f.FUNCTIONS.items():
     assert key(inspect.signature(a)) == key(inspect.signature(getattr(n, name))), name
-"#
+"
     ));
 }
 
@@ -262,7 +262,9 @@ for name, a in f.FUNCTIONS.items():
     for buf in buffers:
         args = (buf, *(300.0,) * (count - 1))
         x, y = outcome(a, *args), outcome(b, *args)
-        assert x[:2] == y[:2] == ("error", "TypeError"), (name, buf, x, y)
+        assert x == y and x[0] == "error" and x[1] in ("TypeError", "ValueError"), (name, buf, x, y)
+    text = ("3.0", *(300.0,) * (count - 1))
+    assert outcome(a, *text) == outcome(b, *text), name
 "#
     ));
 }
@@ -272,7 +274,7 @@ for name, a in f.FUNCTIONS.items():
 #[test]
 fn gil_is_released_around_pure_math() {
     python(&format!(
-        r#"{PARITY}
+        r"{PARITY}
 import sys, threading, time
 count, stop = [0], threading.Event()
 def spin():
