@@ -1087,12 +1087,12 @@ fn d3_21_inverse_functions_accept_the_ends_and_reject_beyond() {
 fn d3_22_state_ph_rejects_two_phase_and_quality_has_its_ends() {
     for p in [0.01_f64, 1.0, 10.0] {
         let (l, g) = wet_ends(p);
-        let r = state_ph(p, 0.5 * (l.h + g.h));
+        let r = state_ph(p, f64::midpoint(l.h, g.h));
         assert!(
             matches!(r, Err(Error::OutOfRange { name: "h", .. })),
             "{r:?}"
         );
-        let r = state_ps(p, 0.5 * (l.s + g.s));
+        let r = state_ps(p, f64::midpoint(l.s, g.s));
         assert!(
             matches!(r, Err(Error::OutOfRange { name: "s", .. })),
             "{r:?}"
@@ -1114,7 +1114,7 @@ fn d3_22_state_ph_rejects_two_phase_and_quality_has_its_ends() {
     let p = 20.0_f64;
     let h1 = region1(p, 623.15).expect("r1").h;
     let h2 = region2(p, b23_temperature(p).expect("b23")).expect("r2").h;
-    let r = state_ph(p, 0.5 * (h1 + h2));
+    let r = state_ph(p, f64::midpoint(h1, h2));
     assert!(
         matches!(r, Err(Error::OutOfRange { name: "h", .. })),
         "{r:?}"
