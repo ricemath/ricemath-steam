@@ -1,0 +1,6 @@
+STEAM-SVERIF-FIX-R2-3: fresh points for coefficients, inverses, wet steam and critical anchors
+
+10 new route O points each for the coefficient, inverse and wet steam functions, a
+mpmath.diff check of the pressure slope and the D2.24 critical anchors; tests in tests/sverif.rs.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
