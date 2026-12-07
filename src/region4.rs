@@ -125,7 +125,7 @@ pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
 
 /// The saturation temperature slope (`K/MPa`) at pressure `p` (`MPa`).
 ///
-/// Range: `0.000611213 <= p <= 22.064` `MPa`.
+/// Range: `0.000611212 <= p <= 22.064` `MPa`.
 ///
 /// # Usage
 ///
@@ -151,10 +151,10 @@ pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
     let p = check(
         "p",
         p,
-        0.000_611_213,
+        0.000_611_212,
         22.064,
         false,
-        "0.000611213 MPa <= p <= 22.064 MPa",
+        "0.000611212 MPa <= p <= 22.064 MPa",
     )?;
     let t = saturation_temperature(p)?;
     value(1.0 / saturation_pressure_slope(t)?)
@@ -193,13 +193,13 @@ pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
 
 /// The saturation temperature (K) of water at the pressure `p` (`MPa`).
 ///
-/// Range: `0.000611213 <= p <= 22.064` `MPa` (from the pressure at 273.15 K to the critical
+/// Range: `0.000611212 <= p <= 22.064` `MPa` (from the pressure at 273.15 K to the critical
 /// pressure).
 ///
 /// # Usage
 ///
 /// Use this for liquid/vapor equilibrium temperature from
-/// `0.000611213 <= p <= 22.064` `MPa`; the result is in K.
+/// `0.000611212 <= p <= 22.064` `MPa`; the result is in K.
 /// Use [`saturation_pressure`] when temperature is known. Do not pass Pa or expect Celsius.
 /// For full saturated states, pass the temperature to [`crate::saturated_liquid`] or
 /// [`crate::saturated_vapor`], whose upper limit is 623.15 K.
@@ -227,10 +227,10 @@ pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error> {
     let p = check(
         "p",
         p,
-        0.000_611_213,
+        0.000_611_212,
         22.064,
         false,
-        "0.000611213 MPa <= p <= 22.064 MPa",
+        "0.000611212 MPa <= p <= 22.064 MPa",
     )?;
     let [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10] = N;
     let beta = libm::sqrt(libm::sqrt(p));

@@ -21,9 +21,9 @@ All inputs and results are double precision. The table lists arguments in call o
 | `STEAM.REGION2` | `p`: Pressure in MPa, 0 < p <= 100; `t`: Temperature in K, 273.15 <= t <= 1073.15. | `rm_steam_region2` |
 | `STEAM.SATURATION_PRESSURE` | `t`: Temperature in K, 273.15 <= t <= 647.096. | `rm_steam_saturation_pressure` |
 | `STEAM.SATURATION_PRESSURE_SLOPE` | `t`: Temperature in K, 273.15 <= t <= 647.096. | `rm_steam_saturation_pressure_slope` |
-| `STEAM.SATURATION_TEMPERATURE_SLOPE` | `p`: Pressure in MPa, 0.000611213 <= p <= 22.064. | `rm_steam_saturation_temperature_slope` |
+| `STEAM.SATURATION_TEMPERATURE_SLOPE` | `p`: Pressure in MPa, 0.000611212 <= p <= 22.064. | `rm_steam_saturation_temperature_slope` |
 | `STEAM.VAPORIZATION_ENTHALPY` | `t`: Temperature in K, 273.15 <= t <= 623.15. | `rm_steam_vaporization_enthalpy` |
-| `STEAM.SATURATION_TEMPERATURE` | `p`: Pressure in MPa, 0.000611213 <= p <= 22.064. | `rm_steam_saturation_temperature` |
+| `STEAM.SATURATION_TEMPERATURE` | `p`: Pressure in MPa, 0.000611212 <= p <= 22.064. | `rm_steam_saturation_temperature` |
 | `STEAM.REGION3` | `rho`: Finite density in kg/m^3, rho > 0; `t`: Temperature in K, 623.15 <= t <= 863.15. | `rm_steam_region3` |
 | `STEAM.REGION3_PT` | `p`: Pressure in MPa, 0 < p <= 100 and p >= B23(t); `t`: Temperature in K, 647.096 <= t <= 863.15. | `rm_steam_region3_pt` |
 | `STEAM.SATURATED_LIQUID_REGION3` | `t`: Temperature in K, 623.15 <= t <= 647.0. | `rm_steam_saturated_liquid_region3` |
