@@ -983,7 +983,6 @@ fn d4_13_thermal_coefficients_are_positive_and_ideal_at_low_p() {
     }
 }
 
-<<<<<<< HEAD
 /// D7.8: a value 1 percent away from the oracle (the fixture is not changed; the result is
 /// moved instead, which is the same difference) makes the replay fail.
 #[test]
@@ -992,7 +991,8 @@ fn d7_8_a_one_percent_change_fails_the_replay() {
     common::replay::<f64, _, _>("saturation_pressure", |a| {
         saturation_pressure(a[0]).map(|v| v * 1.01)
     });
-=======
+}
+
 // SVERIF-FIX-R2-4: the hard cases, the edge rules and the open property statements.
 
 /// The class of `region_of` as its region number (1, 2, 3, 5), or 0 for an error.
@@ -1403,5 +1403,4 @@ fn d4_20_limits_at_low_p_and_273_15_k() {
         assert!((d0 / h[2]).abs() < 1e-4, "{t} {h:?}");
         assert!(d1.abs() <= 0.02 * d0.abs(), "{t} {h:?}");
     }
->>>>>>> origin/dev-001
 }
