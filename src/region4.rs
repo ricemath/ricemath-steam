@@ -370,3 +370,104 @@ pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error> {
     let small = n9 + n10 * d;
     value(2.0 * small / (big + libm::sqrt(big * big - 4.0 * small)))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{DD_SLOPE_ABOVE, Dd, pressure_slope, saturation_pressure_slope};
+    use crate::error::Error;
+
+    fn two_pow(k: i32) -> f64 {
+        libm::ldexp(1.0, k)
+    }
+
+    fn bits(x: Dd) -> (u64, u64) {
+        (x.0.to_bits(), x.1.to_bits())
+    }
+
+    /// `add` keeps a small addend and both low parts exactly.
+    #[test]
+    fn dd_add_keeps_low_parts() {
+        let one = Dd(1.0, 0.0);
+        let small = Dd(two_pow(-70), 0.0);
+        assert_eq!(bits(one.add(small)), (1.0_f64.to_bits(), two_pow(-70).to_bits()));
+        let a = Dd(1.0, two_pow(-60));
+        let want = two_pow(-60) + two_pow(-70);
+        assert_eq!(bits(a.add(small)), (1.0_f64.to_bits(), want.to_bits()));
+        let b = Dd(3.0, two_pow(-60));
+        let c = Dd(5.0, two_pow(-61));
+        let want = 3.0 * two_pow(-61);
+        assert_eq!(bits(b.add(c)), (8.0_f64.to_bits(), want.to_bits()));
+    }
+
+    /// `sub` subtracts the low part of its argument.
+    #[test]
+    fn dd_sub_negates_the_low_part() {
+        let r = Dd(1.0, 0.0).sub(Dd(0.5, two_pow(-60)));
+        assert_eq!(bits(r), (0.5_f64.to_bits(), (-two_pow(-60)).to_bits()));
+    }
+
+    /// `mul` gives the exact product when it fits in 106 bits.
+    #[test]
+    fn dd_mul_is_exact_for_short_products() {
+        // (1 + 2^-30)^2 = 1 + 2^-29 + 2^-60.
+        let a = Dd(1.0 + two_pow(-30), 0.0);
+        assert_eq!(bits(a.mul(a)), ((1.0 + two_pow(-29)).to_bits(), two_pow(-60).to_bits()));
+        // (3 + 2^-60)(5 + 2^-61) = 15 + 13 * 2^-61 + 2^-121; the last term is below half an ulp.
+        let b = Dd(3.0, two_pow(-60)).mul(Dd(5.0, two_pow(-61)));
+        assert_eq!(bits(b), (15.0_f64.to_bits(), (13.0 * two_pow(-61)).to_bits()));
+    }
+
+    /// `div` of 1 by 3: `3 q = 1 - 2^-54` for `q = fl(1/3)`, so `1/3 = q + q 2^-54` exactly
+    /// in two parts.
+    #[test]
+    fn dd_div_one_third() {
+        let q = 1.0_f64 / 3.0;
+        let r = Dd(1.0, 0.0).div(Dd(3.0, 0.0));
+        assert_eq!(bits(r), (q.to_bits(), (q * two_pow(-54)).to_bits()));
+    }
+
+    /// `div` then `mul` returns the dividend to double-double accuracy.
+    #[test]
+    fn dd_div_round_trip() {
+        for (n, d) in [(1.0, 7.0), (2.0, 3.0), (10.0, 9.0), (1.0, 10.0), (647.096, 22.064)] {
+            let q = Dd(n, 0.0).div(Dd(d, 0.0));
+            let back = q.mul(Dd(d, 0.0)).sub(Dd(n, 0.0));
+            assert!(back.0.abs() <= n * two_pow(-100), "{n}/{d}: {}", back.0);
+        }
+    }
+
+    /// `sqrt(2)` squared is 2 to double-double accuracy.
+    #[test]
+    fn dd_sqrt_squares_back() {
+        for x in [2.0, 3.0, 0.5, 647.096] {
+            let s = Dd(x, 0.0).sqrt();
+            let back = s.mul(s).sub(Dd(x, 0.0));
+            assert!(back.0.abs() <= x * two_pow(-100), "{x}: {}", back.0);
+        }
+    }
+
+    /// `decimal(N / 10^k)` times `10^k` is the integer `N` to double-double accuracy.
+    #[test]
+    fn dd_decimal_recovers_the_decimal() {
+        for (x, n, scale) in [
+            (9876.54321, 987_654_321.0, 1e5),
+            (647.096, 647_096.0, 1e3),
+            (0.1, 1.0, 10.0),
+            (22.064, 22_064.0, 1e3),
+            (-12345.6789, -123_456_789.0, 1e4),
+            (98765.4321, 987_654_321.0, 1e4),
+        ] {
+            let back = Dd::decimal(x).mul(Dd(scale, 0.0)).sub(Dd(n, 0.0));
+            assert!(back.0.abs() <= 1e-20, "{x}: {}", back.0);
+        }
+    }
+
+    /// At exactly 595 K the slope uses the `f64` path, not the double-double path.
+    #[test]
+    fn slope_at_the_path_limit() -> Result<(), Error> {
+        let below: f64 = saturation_pressure_slope(DD_SLOPE_ABOVE)?;
+        let dd = pressure_slope(DD_SLOPE_ABOVE);
+        assert_ne!(below.to_bits(), dd.to_bits());
+        Ok(())
+    }
+}
