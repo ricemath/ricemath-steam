@@ -6,7 +6,7 @@ mod support;
 use support::python;
 
 /// Python helpers of both scenarios: a ctypes detail and the fields of an exception.
-const COMMON: &str = r#"
+const COMMON: &str = r"
 import pyrmsteam._errors as c
 import pyrmsteam._native_pyo3 as n
 from pyrmsteam._native import Detail
@@ -25,7 +25,7 @@ def ctypes_error(code, field, reason, values=(0, 0, 0, 0, 0.0, 0.0)):
 
 def fields(e):
     return dict(vars(e))
-"#;
+";
 
 /// Scenario 'error classes match the ctypes layer'.
 #[test]
