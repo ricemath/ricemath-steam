@@ -3,8 +3,11 @@ mod common;
 
 use ricemath_steam::region1::region1;
 use ricemath_steam::region2::region2;
+use ricemath_steam::region4::saturation_temperature;
 use ricemath_steam::region5::region5;
-use ricemath_steam::select::{Region, region_of, saturated_liquid, saturated_vapor, state_pt};
+use ricemath_steam::select::{
+    Region, quality_ph, quality_ps, region_of, saturated_liquid, saturated_vapor, state_pt,
+};
 use ricemath_steam::{Error, Float, State};
 
 fn code(r: Region) -> f64 {
@@ -149,4 +152,59 @@ fn saturated_liquid_above_623_names_the_temperature() {
         saturated_liquid(630.0_f64),
         Err(Error::OutOfRange { name: "t", .. })
     ));
+}
+
+/// Given p in 0.01, 0.1, 1 and 10 `MPa` and the saturated liquid and vapor of
+/// `saturation_temperature(p)`, when `quality_ph` and `quality_ps` run on their h and s,
+/// then they give 0 and 1 within 1e-9 (SVERIF F8).
+#[test]
+fn quality_is_0_and_1_at_the_saturated_states_of_the_saturation_temperature() {
+    for p in [0.01_f64, 0.1, 1.0, 10.0] {
+        let t = saturation_temperature(p).unwrap();
+        let liquid = saturated_liquid(t).unwrap();
+        let vapor = saturated_vapor(t).unwrap();
+        let got = [
+            (quality_ph(p, liquid.h), 0.0),
+            (quality_ph(p, vapor.h), 1.0),
+            (quality_ps(p, liquid.s), 0.0),
+            (quality_ps(p, vapor.s), 1.0),
+        ];
+        for (r, want) in got {
+            let x = r.unwrap();
+            assert!((x - want).abs() < 1e-9, "{p} {want}: {x}");
+            assert!((0.0..=1.0).contains(&x), "{p} {want}: {x}");
+        }
+    }
+}
+
+/// Given an entropy 1e-6 relative above the saturated vapor entropy (or below the
+/// saturated liquid entropy), when `quality_ps` runs, then it gives `OutOfRange` naming `s`.
+#[test]
+fn quality_ps_rejects_entropy_1e_6_relative_outside_the_dome() {
+    for p in [0.01_f64, 0.1, 1.0, 10.0] {
+        let t = saturation_temperature(p).unwrap();
+        let liquid = saturated_liquid(t).unwrap();
+        let vapor = saturated_vapor(t).unwrap();
+        assert!(
+            matches!(
+                quality_ps(p, vapor.s * (1.0 + 1e-6)),
+                Err(Error::OutOfRange { name: "s", .. })
+            ),
+            "{p}"
+        );
+        assert!(
+            matches!(
+                quality_ps(p, liquid.s * (1.0 - 1e-6)),
+                Err(Error::OutOfRange { name: "s", .. })
+            ),
+            "{p}"
+        );
+        assert!(
+            matches!(
+                quality_ph(p, vapor.h * (1.0 + 1e-6)),
+                Err(Error::OutOfRange { name: "h", .. })
+            ),
+            "{p}"
+        );
+    }
 }
