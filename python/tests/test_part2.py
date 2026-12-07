@@ -141,10 +141,12 @@ def test_null_out_pointer_maps_to_null_pointer_error(suffix: str) -> None:
     """Given a NULL out pointer, when C runs region1, then code 4 maps to NullPointerError."""
     detail = _native.Detail()
     code = getattr(_native.LIB, f"rm_steam_region1{suffix}")(3.0, 300.0, None, ctypes.byref(detail))
-    assert code == 4
+    assert code == 4 + 3 * 256
     with pytest.raises(steam.NullPointerError) as caught:
         _errors.check(code, detail)
     assert caught.value.kind_name == "null_pointer"
+    assert caught.value.name == "out"
+    assert caught.value.position == 2
 
 
 def test_region_and_array_types() -> None:
