@@ -5,3 +5,4 @@ mjs tests, release.yml, checklist section; prove with cargo package + test in a 
 - test1 fails because cargo normalizes Cargo.toml (multi-line arrays) -> needs test change (forbidden); test2 needs linked docs/*.md + spec yaml; adding those, running --no-fail-fast
 - gate step, release.yml, mjs tests written; running node tests
 - 2026-12-07T18:31:44Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, .gitignore, Cargo.toml, docs/worker-notes/demand-f81a49b5aede4c429abcfca1fd15c84a.md, tools/gate.sh.
+- 2026-12-07T18:32:44Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, .gitignore, Cargo.toml, docs/worker-notes/demand-f81a49b5aede4c429abcfca1fd15c84a.md, tools/gate.sh.
