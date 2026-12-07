@@ -35,20 +35,10 @@ pub fn status_error(py: Python<'_>, d: &RmSteamErrorDetail) -> PyResult<PyErr> {
     let class = module
         .getattr("KINDS")?
         .call_method1("get", (d.code & 255, module.getattr("UnknownError")?))?;
-    let values = (
-        d.set,
-        d.expected,
-        d.found,
-        d.index,
-        d.expected_value,
-        d.found_value,
-    );
-    Ok(PyErr::from_value(class.call1((
-        d.code,
-        text_of(&d.field),
-        text_of(&d.reason),
-        values,
-    ))?))
+    let (set, ev, fv) = (d.set, d.expected_value, d.found_value);
+    let values = (set, d.expected, d.found, d.index, ev, fv);
+    let args = (d.code, text_of(&d.field), text_of(&d.reason), values);
+    Ok(PyErr::from_value(class.call1(args)?))
 }
 
 /// Maps a core error to the Python exception of the same C status: `inputs` are the argument
@@ -74,10 +64,6 @@ fn samples(py: Python<'_>) -> Vec<(i32, String, String, Py<PyAny>)> {
         },
         Error::NoValue {
             reason: "no finite value",
-        },
-        Error::InvalidInput {
-            name: "x",
-            reason: "not an input of the function",
         },
     ];
     let inputs = ["p", "t"];
