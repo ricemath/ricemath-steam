@@ -11,6 +11,7 @@ import os
 import re
 import sys
 import tomllib
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -43,10 +44,13 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     """Scenario 'installed wheel uses the compiled module'."""
     steam = importlib.import_module("pyrmsteam")
     native = importlib.import_module("pyrmsteam._native_pyo3")
+    assert steam.__file__ is not None
+    assert native.__file__ is not None
     package = Path(steam.__file__).resolve().parent
+    native_file = Path(native.__file__)
     assert not package.is_relative_to(ROOT / "python"), package
-    assert Path(native.__file__).resolve().parent == package
-    assert Path(native.__file__).suffix in {".so", ".pyd"}, native.__file__
+    assert native_file.resolve().parent == package
+    assert native_file.suffix in {".so", ".pyd"}, native_file
     assert vars(steam)["_impl"] is native
     for name in steam.NAMES:
         assert getattr(steam, name) is getattr(native, name), name
@@ -77,7 +81,7 @@ def test_installed_wheel_keeps_parity() -> None:
     names = importlib.import_module("pyrmsteam._types").NAMES
     assert sorted(functions.FUNCTIONS) == sorted(names)
 
-    def key(function: object) -> list[tuple[str, object, object]]:
+    def key(function: Callable[..., object]) -> list[tuple[str, object, object]]:
         parameters = inspect.signature(function).parameters.values()
         return [(p.name, p.kind, p.default) for p in parameters]
 
