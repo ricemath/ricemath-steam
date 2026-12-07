@@ -52,10 +52,13 @@ Fix R2-5 (STEAM-SVERIF-FIX-R2-5) read and ran the binding tests for the error va
 | C | `cargo test --workspace` (capi/tests/replay.rs, threads.rs) | `test tests::input_checks_f64 ... ok`, `input_checks_f32 ... ok`, `replay_f64 ... ok`, `replay_f32 ... ok`; `test result: ok. 4 passed`; threads: `single::concurrent_matches_serial ... ok`, `double::concurrent_matches_serial ... ok` |
 | C | `cc -std=c99 ... capi/tests/smoke.c ...; target/capi/smoke` | `394 checks` (exit 0) |
 | Go pure, Go cgo | `(cd go && CGO_ENABLED=1 go test -race -count=1 ./...)` | `ok github.com/ricemath/ricemath-steam-rust/go 2.422s`, `ok github.com/ricemath/ricemath-steam-rust/go/cgo 1.530s` |
-| wasm | `node wasm/tests/check-types.mjs target/wasm/steam.wasm`; `node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results.tsv` | WASM_OUTPUT |
-| Python | `RICEMATH_STEAM_RESULTS=... PYTHONPATH=python python3 -m pytest -q python/tests` | PYTHON_OUTPUT |
+| wasm | `node wasm/tests/check-types.mjs target/wasm/steam.wasm`; `node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results.tsv` | `types check: 3 value exports, 31 functions, package.json private`; `wasm replay: 14673 fixture rows with equal bits` (exit 0) |
+| Python | `RICEMATH_STEAM_RESULTS=... PYTHONPATH=python python3 -m pytest -q python/tests` | `160 passed in 3.04s` |
+| C version | `cargo test -p ricemath-steam-capi --test replay` | `test tests::version_is_the_crate_version ... ok`; `test result: ok. 5 passed` |
 
-Replay cases added where a statement had none: python/tests/test_part2.py `test_other_status_codes_map_to_their_class` (codes 3 to 7: NoValueError, NullPointerError, PanicError, UnknownError) and `test_null_out_pointer_maps_to_null_pointer_error` (a NULL out pointer of rm_steam_region1 and _f32 gives 772 and NullPointerError with name `out`); wasm/tests/replay.mjs blocks for the SteamError status, code and input per kind, the status names 1 to 6, the refusal of an unknown name and a wrong argument count (BAD_CALL), and `version` equal to Cargo.toml.
+The last line of the gate run is `GATE GREEN`.
+
+Replay cases added where a statement had none: capi/tests/replay.rs `version_is_the_crate_version` (rm_steam_version equals `VERSION` and the version of Cargo.toml); python/tests/test_part2.py `test_other_status_codes_map_to_their_class` (codes 3 to 7: NoValueError, NullPointerError, PanicError, UnknownError) and `test_null_out_pointer_maps_to_null_pointer_error` (a NULL out pointer of rm_steam_region1 and _f32 gives 772 and NullPointerError with name `out`); wasm/tests/replay.mjs blocks for the SteamError status, code and input per kind, the status names 1 to 6, the refusal of an unknown name and a wrong argument count (BAD_CALL), and `version` equal to Cargo.toml.
 
 ## Table of statements
 

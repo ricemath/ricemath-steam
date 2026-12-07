@@ -328,6 +328,17 @@ mod tests {
         };
     }
 
+    // Given Cargo.toml, when C reports its version, then it equals VERSION and the crate version.
+    #[test]
+    fn version_is_the_crate_version() {
+        // SAFETY: rm_steam_version returns a pointer to a static NUL-terminated string.
+        let text = unsafe { core::ffi::CStr::from_ptr(c::rm_steam_version()) };
+        let version = text.to_str().unwrap();
+        assert_eq!(version, ricemath_steam::VERSION);
+        let cargo = include_str!("../../Cargo.toml");
+        assert!(cargo.contains(&format!("\nversion = \"{version}\"\n")), "{version}");
+    }
+
     input_test!(input_checks_f64, f64);
     input_test!(input_checks_f32, f32);
 
