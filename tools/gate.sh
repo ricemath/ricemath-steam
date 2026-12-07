@@ -139,6 +139,15 @@ PY
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "fixture headers name oracle versions that PROVENANCE.md states (SVERIF F7)"
+for fixture in tests/fixtures/values.tsv tests/fixtures/values_f32.tsv; do
+  header=$(head -n 1 "$fixture")
+  [[ "$header" =~ mpmath\ ([0-9.]+)\;\ numpy\ ([0-9.]+) ]] || fail "$fixture: header names no mpmath and numpy version"
+  grep -q "with mpmath ${BASH_REMATCH[1]}" PROVENANCE.md || fail "$fixture: PROVENANCE.md does not state mpmath ${BASH_REMATCH[1]}"
+  grep -q "and numpy ${BASH_REMATCH[2]}" PROVENANCE.md || fail "$fixture: PROVENANCE.md does not state numpy ${BASH_REMATCH[2]}"
+  grep -q "${fixture##*/}" PROVENANCE.md || fail "$fixture: PROVENANCE.md does not name this file"
+done
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 

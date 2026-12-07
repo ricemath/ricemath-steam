@@ -39,7 +39,7 @@ test result: FAILED. 0 passed; 2 failed; 0 ignored
 - F5, grade B, D2.22. vaporization_enthalpy in f32 is not the f64 result rounded once: it rounds the vapor and the liquid enthalpy to f32 and then takes the difference (3 of 5 points differ by some f32 steps). Ignored test `f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once`; the fix is in src/region4.rs (another row).
 - F6, grade B, D2.21. saturation_pressure_slope in f64 at 603 K and 622 K exceeds k = 16 of tests/data/saturation_slope.tsv (about 40 eps relative). Ignored test `f6_pressure_slope_near_the_critical_point_meets_the_data_bound`; the fix is in src/region4.rs or a new k from the generator (another row).
 - F5 and F6 (recheck 1): still open, grade B. The ignored tests fail with the output above.
-- F7, grade B, D6.10 (new in recheck 1). The header of tests/fixtures/values.tsv says `mpmath 1.3.0; numpy 2.3.5`; PROVENANCE.md and the headers of tests/data/*.tsv say mpmath 1.4.1 and numpy 2.5.5. Proof: `head -1 tests/fixtures/values.tsv` and `grep -h '^# generator' tests/data/*.tsv`. The fix is a regeneration of the fixtures in the oracle environment or a corrected PROVENANCE.md (another row).
+- F7, grade B, D6.10 (new in recheck 1). The header of tests/fixtures/values.tsv says `mpmath 1.3.0; numpy 2.3.5`; PROVENANCE.md and the headers of tests/data/*.tsv say mpmath 1.4.1 and numpy 2.5.5. Proof: `head -1 tests/fixtures/values.tsv` and `grep -h '^# generator' tests/data/*.tsv`. The fix is a regeneration of the fixtures in the oracle environment or a corrected PROVENANCE.md (another row). Closed by STEAM-SVERIF-FIX-R2-2: the owner keeps the fixture values; PROVENANCE.md now states mpmath 1.3.0 and numpy 2.3.5 for tests/fixtures/values.tsv and values_f32.tsv, and mpmath 1.4.1 and numpy 2.5.5 for tests/data/*.tsv. A gate step checks that the header versions of both fixture files are stated in PROVENANCE.md.
 
 ## Binding check (D5)
 
@@ -159,7 +159,7 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D6.7 | yes | recheck 1: `grep -h 'locator\|read:' spec/*.yaml | sort | uniq -c`: 18 `read: none`, 18 locators `missing` |
 | D6.8 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D6.9 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D6.10 | no | F7: PROVENANCE.md names mpmath 1.4.1 and numpy 2.5.5, but the header of tests/fixtures/values.tsv names mpmath 1.3.0 and numpy 2.3.5; the imports of tools/oracle/*.py are the standard library, mpmath, numpy and local modules |
+| D6.10 | yes | F7 closed by STEAM-SVERIF-FIX-R2-2: PROVENANCE.md states mpmath 1.3.0 and numpy 2.3.5 for tests/fixtures/*.tsv (the header versions) and mpmath 1.4.1 and numpy 2.5.5 for tests/data/*.tsv; tools/gate.sh checks the fixture headers against PROVENANCE.md; the imports of tools/oracle/*.py are the standard library, mpmath, numpy and local modules |
 | D6.11 | yes | F4 closed by SVERIF-FIX-3: docs/sverif/dod.md describes the pattern, no machine path |
 | D7.1 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D7.2 | yes | recheck 1: the gate step "fixtures match tests/fixtures/MANIFEST" passes |
