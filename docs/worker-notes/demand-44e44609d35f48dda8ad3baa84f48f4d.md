@@ -11,3 +11,4 @@ Plan: fix F5 (vaporization_enthalpy f32 = f64 rounded once) in src/region4.rs, f
 - 2026-12-07T09:54:59Z launcher: no commit for 64 s; 368 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-44e44609d35f48dda8ad3baa84f48f4d.md, src/region4.rs, tests/sverif.rs.
 - 2026-12-07T09:56:06Z launcher: no commit for 63 s; 436 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-44e44609d35f48dda8ad3baa84f48f4d.md, src/region4.rs, tests/sverif.rs.
 - 2026-12-07T09:57:07Z launcher: no commit for 60 s; 497 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-44e44609d35f48dda8ad3baa84f48f4d.md, src/region4.rs, tests/sverif.rs.
+- 2026-12-07T09:58:09Z launcher: no commit for 60 s; 558 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-44e44609d35f48dda8ad3baa84f48f4d.md, src/region4.rs, tests/sverif.rs.
