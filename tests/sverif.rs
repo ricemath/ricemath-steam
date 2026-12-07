@@ -102,6 +102,9 @@ fn replay_fresh<T: Float>() {
     let mut bad = Vec::new();
     let rows = fresh();
     for (key, args, o, scale, k64, k32) in &rows {
+        if key.starts_with("critical:") {
+            continue; // the spec anchors of D2.24, see `d2_24_critical_anchors`
+        }
         let (name, field) = key.split_once('.').unwrap_or((key, ""));
         let a: Vec<T> = args.iter().map(|&v| T::from_f64(v)).collect();
         let k = if T::MANTISSA_DIGITS == 53 { k64 } else { k32 };
