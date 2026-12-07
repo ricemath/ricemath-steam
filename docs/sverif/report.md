@@ -222,6 +222,6 @@ Gate (recheck 1): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`
 
 Gate (recheck 2): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 
-SVERIF: B 2026-12-07 b3b80ce
+Grade line before recheck 2: `SVERIF: B 2026-12-07 b3b80ce`.
 
 SVERIF: B 2026-12-07 e630db8
