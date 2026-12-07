@@ -15,3 +15,4 @@ Plan: read AGENTS.md, the mutated functions in region3/select/region5/series; wr
 - 2026-12-07T06:45:53Z launcher: no commit for 60 s; 604 s elapsed. Files changed so far: docs/mutants/2-region3-select.md, docs/worker-notes/demand-dce7366679ae4909add4f5cba00b1d22.md, src/select.rs.
 - 2026-12-07T06:46:53Z launcher: no commit for 60 s; 664 s elapsed. Files changed so far: docs/mutants/2-region3-select.md, docs/worker-notes/demand-dce7366679ae4909add4f5cba00b1d22.md, src/select.rs.
 - 2026-12-07T06:47:53Z launcher: no commit for 60 s; 724 s elapsed. Files changed so far: docs/mutants/2-region3-select.md, docs/worker-notes/demand-dce7366679ae4909add4f5cba00b1d22.md, src/select.rs.
+- min12: gate GREEN after doc-markdown fix; final: 1 killed (select 469), 7 equivalent, 3 timeouts documented (no iteration limit); cargo mutants rerun not possible in this session (approval denied)
