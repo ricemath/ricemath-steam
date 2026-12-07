@@ -336,7 +336,10 @@ mod tests {
         let version = text.to_str().unwrap();
         assert_eq!(version, ricemath_steam::VERSION);
         let cargo = include_str!("../../Cargo.toml");
-        assert!(cargo.contains(&format!("\nversion = \"{version}\"\n")), "{version}");
+        assert!(
+            cargo.contains(&format!("\nversion = \"{version}\"\n")),
+            "{version}"
+        );
     }
 
     input_test!(input_checks_f64, f64);
