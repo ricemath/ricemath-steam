@@ -102,6 +102,9 @@ fn replay_fresh<T: Float>() {
     let mut bad = Vec::new();
     let rows = fresh();
     for (key, args, o, scale, k64, k32) in &rows {
+        if key.starts_with("critical:") {
+            continue; // the spec anchors of D2.24, see `d2_24_critical_anchors`
+        }
         let (name, field) = key.split_once('.').unwrap_or((key, ""));
         let a: Vec<T> = args.iter().map(|&v| T::from_f64(v)).collect();
         let k = if T::MANTISSA_DIGITS == 53 { k64 } else { k32 };
@@ -146,6 +149,9 @@ fn fresh_points_are_new() {
         })
         .collect();
     for (key, args, ..) in fresh() {
+        if key.starts_with("critical:") {
+            continue; // spec constants, not drawn inputs
+        }
         let name = key.split('.').next().unwrap_or("");
         let a1 = args.get(1).map_or("-".to_string(), |v| format!("{v:?}"));
         assert!(
@@ -153,6 +159,119 @@ fn fresh_points_are_new() {
             "{key} {args:?} is a fixture input"
         );
     }
+}
+
+/// The fresh rows of one key.
+fn fresh_of(key: &str) -> Vec<(Vec<f64>, f64, f64, f64, f64)> {
+    fresh()
+        .into_iter()
+        .filter(|r| r.0 == key)
+        .map(|(_, a, o, scale, k64, k32)| (a, o, scale, k64, k32))
+        .collect()
+}
+
+#[test]
+fn d2_14_to_d2_21_each_extra_function_has_10_fresh_points() {
+    let keys = "region3_pt.rho saturated_liquid_region3.rho saturated_vapor_region3.rho \
+        saturation_pressure_slope saturation_temperature_slope vaporization_enthalpy \
+        region5_thermal_coefficients thermal_coefficients_pt region5_ph.t region5_ps.t \
+        state_ph.t state_ps.t quality_ph quality_ps wet_properties_px";
+    for key in keys.split_whitespace() {
+        assert!(
+            fresh_of(key).len() >= 10,
+            "{key}: fewer than 10 fresh points"
+        );
+    }
+}
+
+/// D2.20 in one type: the forward value at the result t meets the target within one t step
+/// (the forward change over one step) plus the forward rounding (k of the data file).
+fn inverse_forward_meets_the_target<T: Float>() {
+    let eps = T::EPSILON.to_f64();
+    let r = 0.461_526;
+    for name in ["region5_ph", "region5_ps", "state_ph", "state_ps"] {
+        let rows = fresh_of(&format!("{name}.t"));
+        assert_eq!(rows.len(), 10, "{name}");
+        for (a, _, _, k64, k32) in rows {
+            let k = if T::MANTISSA_DIGITS == 53 { k64 } else { k32 };
+            let (p, x) = (T::from_f64(a[0]), T::from_f64(a[1]));
+            let st = match name {
+                "region5_ph" => region5_ph(p, x),
+                "region5_ps" => region5_ps(p, x),
+                "state_ph" => state_ph(p, x),
+                _ => state_ps(p, x),
+            }
+            .expect(name);
+            let t = st.t.to_f64();
+            let fwd = if name.starts_with("region5") {
+                region5(p, st.t)
+            } else {
+                state_pt(p, st.t)
+            }
+            .expect("forward");
+            let fld = if name.ends_with('h') { "h" } else { "s" };
+            let target = x.to_f64();
+            let got = fwd.field(fld);
+            let cp = fwd.cp.to_f64();
+            let (slope, floor) = if fld == "h" { (cp, r * t) } else { (cp / t, r) };
+            let step = slope * t * eps;
+            let bound = step + k * eps * target.abs().max(floor);
+            assert!(
+                (got - target).abs() <= bound,
+                "{name}({a:?}): t {t}, forward {got}, target {target}, bound {bound:e}"
+            );
+        }
+    }
+}
+
+#[test]
+fn d2_20_inverse_forward_value_meets_the_target_within_one_step_f64() {
+    inverse_forward_meets_the_target::<f64>();
+}
+
+#[test]
+fn d2_20_inverse_forward_value_meets_the_target_within_one_step_f32() {
+    inverse_forward_meets_the_target::<f32>();
+}
+
+/// D2.24 in one type: `saturation_pressure(647.096)` and `region3(322, 647.096).p` give 22.064 `MPa`.
+fn critical_anchors<T: Float>() {
+    let eps = T::EPSILON.to_f64();
+    let tc = T::from_f64(647.096);
+    for (key, got) in [
+        (
+            "critical:saturation_pressure",
+            saturation_pressure(tc).map(Float::to_f64),
+        ),
+        (
+            "critical:region3.p",
+            region3(T::from_f64(322.0), tc).map(|s| s.p.to_f64()),
+        ),
+    ] {
+        let rows = fresh_of(key);
+        assert_eq!(rows.len(), 1, "{key}");
+        let (_, o, scale, k64, k32) = rows[0].clone();
+        let k = if T::MANTISSA_DIGITS == 53 { k64 } else { k32 };
+        assert!(
+            (o - 22.064).abs() <= 1e-6 * 22.064,
+            "{key}: oracle {o} is not 22.064"
+        );
+        let y = got.expect(key);
+        assert!(
+            (y - o).abs() <= k * eps * scale,
+            "{key}: oracle {o}, got {y}, k {k}"
+        );
+    }
+}
+
+#[test]
+fn d2_24_critical_anchors_f64() {
+    critical_anchors::<f64>();
+}
+
+#[test]
+fn d2_24_critical_anchors_f32() {
+    critical_anchors::<f32>();
 }
 
 /// Function, valid first argument, name of the first and of the second argument.
