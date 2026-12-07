@@ -37,6 +37,15 @@ ROOT = HERE.parent.parent
 FIX = ROOT / "tests" / "fixtures"
 COLUMNS = ("function", "a1", "a2", "error", "o", "scale", "k", "t", "tp", "mono", "group")
 K_FLOOR = 16
+# Owner decision STEAM-SVERIF-FIX-2 (2026-12-07): the f64 evaluation of region1 at pi near 1
+# and t near 623.15 K gives u 68, h 68, cv 13870, w 7220 eps*scale (docs/sverif/report.md F2),
+# above the k the grid gives; these keys take the next power of two, as the region1 keys do.
+K_MIN_F64 = {
+    "saturated_liquid.u": 128,
+    "saturated_liquid.h": 128,
+    "saturated_liquid.cv": 16384,
+    "saturated_liquid.w": 8192,
+}
 S_TOL = {"b23_pressure": mpf("1e-10"), "b23_temperature": mpf("1e-10")}
 S_DEFAULT = mpf("1e-45")
 NAN, INF = math.nan, math.inf
@@ -491,6 +500,8 @@ def build(typ: type, log: Callable[[str], None]) -> Table:
                 k = K_FLOOR
                 while k < 4 * worst:
                     k *= 2
+                if typ is np.float64 and not cls:
+                    k = max(k, K_MIN_F64.get(key, k))
                 if part:
                     table.ks[key + (" near critical" if cls else "")] = k
                 for r in part:
@@ -555,7 +566,8 @@ def header(table: Table, date: str) -> list[str]:
         (
             "# k: the smallest power of two at least 4 times the largest error of a float mirror "
             "of the stated method (tools/oracle/mirror.py) in this type over the rows of the key, "
-            "at least 16; region3 rows within 15 K of the critical temperature have their own k"
+            "at least 16; region3 rows within 15 K of the critical temperature have their own k; "
+            "f64 saturated_liquid u, h, cv, w at least 128, 128, 16384, 8192 (SVERIF F2)"
         ),
         (
             "# route T: t = the verification value of the release as printed, tp = half a unit "
