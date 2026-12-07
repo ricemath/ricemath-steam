@@ -1,15 +1,15 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmsteam"
 version = "0.1.0"
-description = "IAPWS-IF97 steam properties from the ricemath-steam Rust C library, through ctypes."
+description = "IAPWS-IF97 steam properties from the ricemath-steam Rust C library, through a compiled pyo3 module, with a ctypes fallback."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -27,8 +27,15 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-steam-rust"
 
-[tool.setuptools]
-packages = ["pyrmsteam"]
-
-[tool.setuptools.package-data]
-pyrmsteam = ["_lib/*", "py.typed", "*.pyi"]
+# The wheel holds the compiled pyo3 module `pyrmsteam._native_pyo3` (abi3, CPython 3.11 and
+# later), the Python files of the ctypes layer and the C library in `pyrmsteam/_lib/`. The build
+# step (tools/gate.sh, .github/workflows/wheels.yml) copies the release C library to `_lib/` first.
+[tool.maturin]
+manifest-path = "pyo3/Cargo.toml"
+bindings = "pyo3"
+module-name = "pyrmsteam._native_pyo3"
+python-source = "."
+python-packages = ["pyrmsteam"]
+features = ["pyo3/abi3-py311"]
+include = [{ path = "pyrmsteam/_lib/*", format = "wheel" }]
+locked = true
