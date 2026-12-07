@@ -11,12 +11,12 @@ use std::process::{Command, Output};
 use std::sync::OnceLock;
 
 /// The repository root.
-pub fn root() -> PathBuf {
+pub(crate) fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 /// Runs a command and returns its output; the test fails if it cannot start.
-pub fn run(cmd: &mut Command) -> Output {
+pub(crate) fn run(cmd: &mut Command) -> Output {
     cmd.output().expect("command starts")
 }
 
@@ -37,7 +37,7 @@ fn build_ok(cmd: &mut Command) {
 
 /// Builds the module in development mode once, and returns the `site` folder to put on
 /// `PYTHONPATH`.
-pub fn site() -> &'static Path {
+pub(crate) fn site() -> &'static Path {
     static SITE: OnceLock<PathBuf> = OnceLock::new();
     SITE.get_or_init(|| {
         let root = root();
@@ -88,7 +88,7 @@ pub fn site() -> &'static Path {
 
 /// Runs `python3 -c code` with the development build on `PYTHONPATH` and the release C library
 /// in `RICEMATH_STEAM_LIB`; returns stdout, and fails the test if python3 fails.
-pub fn python(code: &str) -> String {
+pub(crate) fn python(code: &str) -> String {
     let lib = root().join(format!(
         "target/release/{DLL_PREFIX}ricemath_steam_capi{DLL_SUFFIX}"
     ));
