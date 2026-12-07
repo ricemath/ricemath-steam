@@ -465,7 +465,7 @@ fn f1_round_trip_at_the_lower_end_of_the_saturation_line() {
 }
 
 /// SVERIF F2: the f64 saturated liquid and vapor above 623 K meet the k64 of the fixture header
-/// (saturated_liquid u, h, cv, w widened by owner decision, docs/sverif/report.md F2).
+/// (`saturated_liquid` u, h, cv, w widened by owner decision, `docs/sverif/report.md` F2).
 #[test]
 fn f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound() {
     let eps = f64::EPSILON;
@@ -489,7 +489,10 @@ fn f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound() {
             ));
         }
     }
-    assert!(seen[0] >= 4 && seen[1] >= 4, "too few rows above 623 K: {seen:?}");
+    assert!(
+        seen[0] >= 4 && seen[1] >= 4,
+        "too few rows above 623 K: {seen:?}"
+    );
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
