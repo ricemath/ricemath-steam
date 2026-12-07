@@ -5,8 +5,8 @@ import ctypes
 import inspect
 
 import pytest
-import ricemath_steam as steam
-from ricemath_steam import _errors, _native
+import pyrmsteam as steam
+from pyrmsteam import _errors, _native
 from test_part1 import _bits
 
 # Bit patterns from one run of the Rust core through the C exports, not oracle fixtures.

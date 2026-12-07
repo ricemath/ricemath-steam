@@ -5,8 +5,8 @@ import ctypes
 import types
 
 import pytest
-import ricemath_steam as steam
-from ricemath_steam import _functions, _native
+import pyrmsteam as steam
+from pyrmsteam import _functions, _native
 
 # The C library writes this reason when its catch_unwind wrapper catches a panic (capi/src/lib.rs).
 PANIC_REASON = b"the library had an internal error"
