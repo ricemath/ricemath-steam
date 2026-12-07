@@ -1,4 +1,5 @@
-[
+{
+"entries": [
   {"key":"region1.v","type":"f64","rows":153,"error_rows":13,"t_rows":3,"worst":3.754e1},
   {"key":"region1.v","type":"f32","rows":153,"error_rows":13,"t_rows":3,"worst":4.755e-1},
   {"key":"region1.rho","type":"f64","rows":153,"error_rows":13,"t_rows":0,"worst":3.751e1},
@@ -127,4 +128,7 @@
   {"key":"thermal_conductivity_background","type":"f32","rows":92,"error_rows":11,"t_rows":0,"worst":4.517e-1},
   {"key":"region_of","type":"f64","rows":264,"error_rows":19,"t_rows":0,"worst":0.000e0},
   {"key":"region_of","type":"f32","rows":264,"error_rows":22,"t_rows":0,"worst":0.000e0}
-]
+],
+"not_measured": ["region3_pt","saturated_liquid_region3","saturated_vapor_region3","saturation_pressure_slope","saturation_temperature_slope","vaporization_enthalpy","region5_thermal_coefficients","region5_ph","region5_ps","state_ph","state_ps","thermal_coefficients_pt","quality_ph","quality_ps","wet_properties_px"],
+"not_measured_reason": "extra functions without a fixture key; checked by tests/sverif.rs, not by this report; the accuracy between fixture points and the speed are not measured either"
+}
