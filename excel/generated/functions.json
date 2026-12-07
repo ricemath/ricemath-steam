@@ -144,7 +144,7 @@
       "parameters": [
         {
           "name": "p",
-          "description": "Pressure in MPa, 0.000611213 <= p <= 22.064.",
+          "description": "Pressure in MPa, 0.000611212 <= p <= 22.064.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -178,7 +178,7 @@
       "parameters": [
         {
           "name": "p",
-          "description": "Pressure in MPa, 0.000611213 <= p <= 22.064.",
+          "description": "Pressure in MPa, 0.000611212 <= p <= 22.064.",
           "type": "number",
           "dimensionality": "scalar"
         }

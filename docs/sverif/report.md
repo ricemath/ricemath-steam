@@ -24,15 +24,23 @@ test result: FAILED. 0 passed; 2 failed; 0 ignored
 - `cargo llvm-cov` is installed but was not run: SKIPPED (coverage is not correctness evidence, and the run time was not available).
 - Route X (upstream code): `--upstream-src` is accepted by the script but no upstream code is on the machine; the column `upstream` holds `-`. SKIPPED.
 - Download: one download of mpmath into `target/sverif-venv` (worked). numpy came from the local package cache; no other download.
-- Python oracle modules were not changed. Extra functions with their own generators (region3_pt, saturated_*_region3, slopes, wet steam, inverse, thermal coefficients) have no fresh points: SKIPPED (see F3).
+- Python oracle modules were not changed. SVERIF-FIX-3 added 10 fresh points each for region3_pt, saturated_liquid_region3, saturated_vapor_region3, saturation_pressure_slope, saturation_temperature_slope and vaporization_enthalpy (k from the route data files of tests/data/). Wet steam, the inverse functions and the thermal coefficients still have no fresh points: SKIPPED (see F3).
 - The row limit of 400 lines outside generated files is exceeded by the code files (tests/sverif.rs 450 lines after rustfmt, tools/sverif/fresh_points.py 139 lines). Not reduced further: the gate runs `cargo fmt --check`.
 
 ## Findings
 
 - F1, grade C, D3.6 / D4.5. Input: p = saturation_pressure(273.15) = 0.0006112126774443454 MPa (f32: 0.0006112124). Expected: saturation_temperature(p) = 273.15 K (the point is on the line at the lower range end). Actual: OutOfRange p, because the range note bound 0.000611213 is above the line value at 273.15 K. Proof: the failing test `f1_round_trip_at_the_lower_end_of_the_saturation_line`.
+<<<<<<< HEAD
 - F2, grade C, D2.16. Input: saturated_liquid(623.114990234375), 0.035 K below the upper range end. Expected: oracle values of the table above (mpmath, route O). Actual: errors are 1.1 to 1.9 times the bound with the k of the fixture header for u, h, cv and w (output above). Proof: the failing test `f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound`. Cause (STEAM-SVERIF-FIX-2): not the rounding of p_s. The crate p_s is 16.522062253803032, 11 ulp from the mpmath value 16.52206225380299372, but the mpmath region1 at the crate p differs from the oracle by at most 1.2e-12 (w). The error comes from the f64 evaluation of `region1::eval` at pi near 1 and t near 623 K: u 68, h 68, cv 13870, w 7220 units of eps*scale, against k64 = 64, 64, 8192, 4096. The fix needs an owner decision: a wider k in tools/oracle, or a more accurate region1 evaluation.
 - F3, grade B, SKIPPED statements. 87 statements are SKIPPED, with the reason in the table (checks not done in this run, route X, coverage, public-api). Also not looped in the edge tests: region3_pt, saturated_liquid_region3, saturated_vapor_region3, vaporization_enthalpy. Fresh points are 5 per function, not 10 or 20. Binding checks D5 were by name only.
 - F4, grade B, D6.11. docs/sverif/dod.md names a machine path as a grep pattern (line 156).
+=======
+- F2, grade C, D2.16. Input: saturated_liquid(623.114990234375), 0.035 K below the upper range end. Expected: oracle values of the table above (mpmath, route O). Actual: errors are 1.1 to 1.9 times the bound with the k of the fixture header for u, h, cv and w (output above). Proof: the failing test `f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound`.
+- F3, grade B, SKIPPED statements. 87 statements were SKIPPED in SVERIF-2; SVERIF-FIX-3 checked D2.22, D3.19, D4.7, D4.8, D4.12 and D4.14, so 81 remain SKIPPED, with the reason in the table (checks not done in this run, route X, coverage, public-api). Also not looped in the edge tests: region3_pt, saturated_liquid_region3, saturated_vapor_region3, vaporization_enthalpy. Fresh points are 5 per function, not 10 or 20. Binding checks D5 were by name only.
+- F4, grade B, D6.11. docs/sverif/dod.md named a machine path as a grep pattern (line 156). Fixed by SVERIF-FIX-3: the check now describes the pattern.
+- F5, grade B, D2.22. vaporization_enthalpy in f32 is not the f64 result rounded once: it rounds the vapor and the liquid enthalpy to f32 and then takes the difference (3 of 5 points differ by some f32 steps). Ignored test `f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once`; the fix is in src/region4.rs (another row).
+- F6, grade B, D2.21. saturation_pressure_slope in f64 at 603 K and 622 K exceeds k = 16 of tests/data/saturation_slope.tsv (about 40 eps relative). Ignored test `f6_pressure_slope_near_the_critical_point_meets_the_data_bound`; the fix is in src/region4.rs or a new k from the generator (another row).
+>>>>>>> 37e33c94a0f5521eb71347f2f2a99968dd1edaa8
 
 ## Binding check (D5)
 
@@ -77,14 +85,14 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D2.19 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D2.20 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D2.21 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D2.22 | SKIPPED | the f32 rows pass within the f32 bound; the bit-for-bit rounding test was not written |
+| D2.22 | yes | `f32_result_is_the_f64_result_rounded_once_bit_for_bit`: 5 inputs of each of the 30 functions, every output, bit for bit; vaporization_enthalpy fails (F5, ignored test `f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once`) |
 | D2.23 | SKIPPED | not checked: the k of the fixture header was used, not compared with the spec |
 | D2.24 | SKIPPED | not checked: the k of the fixture header was used, not compared with the spec |
-| D3.1 | yes | `nan_is_invalid_input_in_both_types`, `infinities_are_invalid_input_in_both_types`: 26 of 30 functions (region3_pt, saturated_*_region3, vaporization_enthalpy not looped, see F3) |
-| D3.2 | yes | `nan_is_invalid_input_in_both_types`, `infinities_are_invalid_input_in_both_types`: 26 of 30 functions (region3_pt, saturated_*_region3, vaporization_enthalpy not looped, see F3) |
+| D3.1 | yes | `nan_is_invalid_input_in_both_types`, `infinities_are_invalid_input_in_both_types`: 30 of 30 functions (`edge_loops_cover_the_30_public_functions`) |
+| D3.2 | yes | `nan_is_invalid_input_in_both_types`, `infinities_are_invalid_input_in_both_types`: 30 of 30 functions (`edge_loops_cover_the_30_public_functions`) |
 | D3.3 | yes | `zero_and_negative_are_invalid_input` (transport and region3 rho excluded as the statement says) |
-| D3.4 | yes | `tiny_values_give_error_or_finite_never_nan`, `largest_finite_value_is_never_a_wrong_number`: 26 of 30 functions |
-| D3.5 | yes | `tiny_values_give_error_or_finite_never_nan`, `largest_finite_value_is_never_a_wrong_number`: 26 of 30 functions |
+| D3.4 | yes | `tiny_values_give_error_or_finite_never_nan`, `largest_finite_value_is_never_a_wrong_number`: 30 of 30 functions (`edge_loops_cover_the_30_public_functions`) |
+| D3.5 | yes | `tiny_values_give_error_or_finite_never_nan`, `largest_finite_value_is_never_a_wrong_number`: 30 of 30 functions (`edge_loops_cover_the_30_public_functions`) |
 | D3.6 | yes | `range_ends_accepted_and_beyond_rejected_f64/f32`: 36 end rows; the ends of region3_pt and of the inverse functions are not covered (F3) |
 | D3.7 | yes | `range_ends_...f32`, `critical_temperature_rounded_in_f32_gives_zero_surface_tension` |
 | D3.8 | yes | `range_ends_...f32`, `critical_temperature_rounded_in_f32_gives_zero_surface_tension` |
@@ -98,7 +106,7 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D3.16 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D3.17 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D3.18 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D3.19 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D3.19 | yes | `each_error_variant_is_reachable_from_a_public_call`: InvalidInput (NaN), OutOfRange (p = 101), NoValue (region5_thermal_coefficients at the smallest subnormal p) |
 | D3.20 | yes | `nan_is_invalid_input_in_both_types` checks the name for (bad, ok), (ok, bad), (bad, bad) |
 | D3.21 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D3.22 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
@@ -109,14 +117,14 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D4.4 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D4.5 | no | F1: saturation_temperature(saturation_pressure(273.15)) is OutOfRange p; the rest of the line round-trips (`saturation_is_monotone_and_round_trips`) |
 | D4.6 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D4.7 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D4.8 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D4.7 | yes | `clapeyron_relation_at_10_temperatures`: 280 K to 613 K, relative bound 1e-3 (the spec names no number; regions 1, 2 and 4 are separate fits) |
+| D4.8 | yes | `clapeyron_relation_at_10_temperatures`: the product of the two slopes is 1 within 1e-9 at 10 pressures |
 | D4.9 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D4.10 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D4.11 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D4.12 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D4.12 | yes | `inverse_functions_round_trip_at_100_points`: 100 points each for state_ph and state_ps, region5_ph and region5_ps, region3_pt to region3; relative 1e-9 |
 | D4.13 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D4.14 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D4.14 | yes | `cp_minus_cv_equals_the_thermal_identity`: 5 points in regions 1 and 2, 3 points in region 5, within 1e-9 of cp |
 | D4.15 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D4.16 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
 | D4.17 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |

@@ -37,6 +37,15 @@ ROOT = HERE.parent.parent
 FIX = ROOT / "tests" / "fixtures"
 COLUMNS = ("function", "a1", "a2", "error", "o", "scale", "k", "t", "tp", "mono", "group")
 K_FLOOR = 16
+# Owner decision STEAM-SVERIF-FIX-2 (2026-12-07): the f64 evaluation of region1 at pi near 1
+# and t near 623.15 K gives u 68, h 68, cv 13870, w 7220 eps*scale (docs/sverif/report.md F2),
+# above the k the grid gives; these keys take the next power of two, as the region1 keys do.
+K_MIN_F64 = {
+    "saturated_liquid.u": 128,
+    "saturated_liquid.h": 128,
+    "saturated_liquid.cv": 16384,
+    "saturated_liquid.w": 8192,
+}
 S_TOL = {"b23_pressure": mpf("1e-10"), "b23_temperature": mpf("1e-10")}
 S_DEFAULT = mpf("1e-45")
 NAN, INF = math.nan, math.inf

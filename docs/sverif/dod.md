@@ -153,7 +153,7 @@ Surfaces present on the base: C (capi/include/ricemath_steam.h, 30 functions wit
 | D6.8 | README, PLAN.md and docs/validation-report.json agree with D1: the accuracy table in PLAN.md lists each function of the PLAN.md table and the report lists the same names; extra functions (D1.2) appear in the report or in a stated list of what is not measured | PLAN.md 107-130; docs/validation-report.json | R: names in both |
 | D6.9 | PLAN.md "Later, not in 0.1" is in line with owner decisions on bindings (D5 preamble); a stale line is a doc finding | PLAN.md 167-170 | R |
 | D6.10 | PROVENANCE.md lists every source used: mpmath 1.4.1, numpy 2.5.5, the four IAPWS releases, and states that iapws and CoolProp were not read; the oracle files import only these | PROVENANCE.md | C: `grep -n '^import\|^from' tools/oracle/*.py` (import lines only) |
-| D6.11 | Code, comments and documents name no build machine, no development branch and no absolute path of a machine | row limits | C: `grep -rn '/home/\|/Users/' --include='*.rs' --include='*.md' --include='*.go' --include='*.py' .` is empty |
+| D6.11 | Code, comments and documents name no build machine, no development branch and no absolute path of a machine | row limits | C: a recursive grep of `*.rs`, `*.md`, `*.go` and `*.py` for an absolute home directory path (the user directory roots of Linux and macOS, written in the grep and not in this table) is empty |
 
 ## D7 Tests mean what they say
 

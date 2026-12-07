@@ -10,7 +10,7 @@ signatures: |
 summary: "the saturation pressure and temperature of water (region 4 of IAPWS-IF97)"
 fixture: values.tsv saturation_pressure
 formula: "the quadratic saturation equation in beta = p^(1/4) and theta = T + n9 / (T - n10); T(p) by the root form without cancellation"
-range_note: "273.15 <= t <= 647.096 K; 0.000611213 <= p <= 22.064 MPa; route S: an mpmath root of the implicit equation"
+range_note: "273.15 <= t <= 647.096 K; 0.000611212 <= p <= 22.064 MPa; route S: an mpmath root of the implicit equation"
 citations:
   - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read"
     locator: "missing"

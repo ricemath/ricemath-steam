@@ -58,7 +58,7 @@ Every table entry returning `State` includes all these fields and units.
 | `region3` | Dense water `State` (units above) | `rho` (kg/m³), `t` (K) | IF97 Helmholtz equation; rho > 0; 623.15 ≤ t ≤ 863.15; region boundaries unchecked. |
 | `region5` | High-temperature `State` (units above) | `p` (MPa), `t` (K) | IF97 region 5; 0 < p ≤ 50; 1073.15 ≤ t ≤ 2273.15. |
 | `saturation_pressure` | Saturation pressure (MPa) | `t` (K) | IF97 region 4; 273.15 ≤ t ≤ 647.096. |
-| `saturation_temperature` | Boiling / saturation temperature (K) | `p` (MPa) | IF97 region 4; 0.000611213 ≤ p ≤ 22.064. |
+| `saturation_temperature` | Boiling / saturation temperature (K) | `p` (MPa) | IF97 region 4; 0.000611212 ≤ p ≤ 22.064. |
 | `b23_pressure` | Boundary pressure (MPa) | `t` (K) | IF97 regions 2–3 boundary; 623.15 ≤ t ≤ 863.15. |
 | `b23_temperature` | Boundary temperature (K) | `p` (MPa) | IF97 regions 2–3 boundary; 16.5291643 ≤ p ≤ 100. |
 | `region_of` | `Region` (dimensionless) | `p` (MPa), `t` (K) | 0 < p ≤ 100; 273.15 ≤ t ≤ 2273.15; p ≤ 50 above 1073.15 K. |
