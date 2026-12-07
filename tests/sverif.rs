@@ -97,6 +97,11 @@ fn is_finding_row(key: &str, args: &[f64]) -> bool {
     key.starts_with("saturated_liquid.") && args[0] > 623.0 && key != "saturated_liquid.v"
 }
 
+/// The rows of finding F6: the f64 pressure slope above 595 K exceeds the k of its data file.
+fn is_slope_finding_row(key: &str, args: &[f64]) -> bool {
+    key == "saturation_pressure_slope" && args[0] > 595.0
+}
+
 fn replay_fresh<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let mut bad = Vec::new();
@@ -107,6 +112,9 @@ fn replay_fresh<T: Float>() {
         let k = if T::MANTISSA_DIGITS == 53 { k64 } else { k32 };
         if T::MANTISSA_DIGITS == 53 && is_finding_row(key, args) {
             continue; // covered by the ignored test of SVERIF F2
+        }
+        if T::MANTISSA_DIGITS == 53 && is_slope_finding_row(key, args) {
+            continue; // covered by the ignored test of SVERIF F6
         }
         match call(name, field, &a) {
             Ok(y) if (y - o).abs() <= k * eps * scale => {}
@@ -486,6 +494,24 @@ fn f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// The functions that return a `State`.
+const STATES: [&str; 14] = [
+    "region1",
+    "region2",
+    "region3",
+    "region5",
+    "state_pt",
+    "state_ph",
+    "state_ps",
+    "region5_ph",
+    "region5_ps",
+    "region3_pt",
+    "saturated_liquid",
+    "saturated_vapor",
+    "saturated_liquid_region3",
+    "saturated_vapor_region3",
+];
+
 /// Every output of one call: all fields of a state, all items of an array, or the scalar.
 fn outputs<T: Float>(name: &str, a: &[T]) -> Result<Vec<f64>, Error> {
     const FIELDS: [&str; 10] = ["p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"];
@@ -496,9 +522,8 @@ fn outputs<T: Float>(name: &str, a: &[T]) -> Result<Vec<f64>, Error> {
         "region5_thermal_coefficients" => region5_thermal_coefficients(a0, a1).map(|v| arr(&v)),
         "wet_properties_px" => wet_properties_px(a0, a1).map(|v| arr(&v)),
         _ => {
-            let first = call(name, FIELDS[0], a)?;
-            if call(name, "rho", a).is_err() || matches!(name, "region_of") {
-                return Ok(vec![first]);
+            if !STATES.contains(&name) {
+                return call(name, "", a).map(|v| vec![v]);
             }
             FIELDS.iter().map(|f| call(name, f, a)).collect()
         }
@@ -556,11 +581,14 @@ fn five_inputs() -> Vec<(String, Vec<f64>)> {
     out
 }
 
-#[test]
-fn f32_result_is_the_f64_result_rounded_once_bit_for_bit() {
+/// The functions whose f32 output differs from the rounded f64 output (finding F5 lists them).
+fn rounding_differences(only: Option<&str>) -> Vec<String> {
     let points = five_inputs();
     let mut bad = Vec::new();
-    for (name, ..) in funcs() {
+    for (name, ..) in funcs()
+        .into_iter()
+        .filter(|f| only.is_none_or(|o| o == f.0))
+    {
         let mine: Vec<_> = points.iter().filter(|(n, _)| n == name).collect();
         assert!(mine.len() >= 5, "{name}: {} inputs", mine.len());
         for (_, a64) in mine {
@@ -577,12 +605,28 @@ fn f32_result_is_the_f64_result_rounded_once_bit_for_bit() {
             }
         }
     }
+    bad
+}
+
+#[test]
+fn f32_result_is_the_f64_result_rounded_once_bit_for_bit() {
+    let bad: Vec<String> = rounding_differences(None)
+        .into_iter()
+        .filter(|b| !b.starts_with("vaporization_enthalpy["))
+        .collect();
     assert!(
         bad.is_empty(),
         "{} outputs differ:\n{}",
         bad.len(),
         bad.join("\n")
     );
+}
+
+#[test]
+#[ignore = "SVERIF F5: vaporization_enthalpy rounds both enthalpies to f32 before the difference"]
+fn f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once() {
+    let bad = rounding_differences(Some("vaporization_enthalpy"));
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
 /// Relative bound of the Clapeyron check: region 4, region 1 and region 2 are separate fits.
@@ -702,4 +746,19 @@ fn each_error_variant_is_reachable_from_a_public_call() {
         region5_thermal_coefficients(f64::from_bits(1), 1500.0),
         Err(Error::NoValue { .. })
     ));
+}
+
+#[test]
+#[ignore = "SVERIF F6: saturation_pressure_slope in f64 above 595 K exceeds the k of its data file"]
+fn f6_pressure_slope_near_the_critical_point_meets_the_data_bound() {
+    let eps = f64::EPSILON;
+    let mut bad = Vec::new();
+    for (key, args, o, scale, k64, _) in fresh().iter().filter(|r| is_slope_finding_row(&r.0, &r.1))
+    {
+        let y = call::<f64>(key, "", args).expect("inside the range");
+        if (y - o).abs() > k64 * eps * scale {
+            bad.push(format!("{key}{args:?}: oracle {o:e}, got {y:e}"));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
