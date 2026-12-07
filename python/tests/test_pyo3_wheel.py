@@ -122,7 +122,8 @@ def test_wheels_workflow_does_not_publish() -> None:
     pairs = re.findall(r"- os: (\S+)\n\s+archs?: (\S+)", text)
     assert tuple(pairs) == PLATFORMS, pairs
     assert "secrets." not in text
-    assert not re.search(r"publish|upload\b|twine|pypi", text.lower().replace("upload-artifact", ""))
+    code = "\n".join(line for line in text.lower().splitlines() if not line.lstrip().startswith("#"))
+    assert not re.search(r"publish|upload\b|twine|pypi", code.replace("upload-artifact", ""))
 
 
 def test_docs_describe_the_compiled_module() -> None:

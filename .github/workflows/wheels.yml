@@ -1,5 +1,7 @@
-# Builds the platform wheels of the Python package pyrmsteam (python/). This workflow publishes
-# nothing and uses no secret: the wheels are a build artifact only. The owner uploads by hand.
+# Builds the platform wheels of the Python package pyrmsteam (python/) with maturin: each wheel
+# holds the compiled pyo3 module pyrmsteam._native_pyo3 (abi3, CPython 3.11 and later), the ctypes
+# layer and the C library in pyrmsteam/_lib/. This workflow publishes nothing and uses no secret:
+# the wheels are a build artifact only. The owner uploads by hand.
 name: wheels
 on:
   push:
@@ -26,42 +28,63 @@ jobs:
           - os: windows-2022
             archs: AMD64
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
-        if: runner.os != 'Linux'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          toolchain: 1.100.1
-      - name: Fixture results for the replay test
+          python-version: "3.12"
+      - name: C library into pyrmsteam/_lib (macOS and Windows)
         if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-steam-capi
+          mkdir -p python/pyrmsteam/_lib
+          for lib in libricemath_steam_capi.dylib ricemath_steam_capi.dll; do
+            if [ -f "target/release/$lib" ]; then cp "target/release/$lib" python/pyrmsteam/_lib/; fi
+          done
+      - name: manylinux wheel
+        if: runner.os == 'Linux'
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          manylinux: auto
+          args: --release --locked --out ../wheelhouse
+          before-script-linux: >-
+            cargo build --release --locked -p ricemath-steam-capi &&
+            mkdir -p pyrmsteam/_lib &&
+            cp ../target/release/libricemath_steam_capi.so pyrmsteam/_lib/
+      - name: musllinux wheel
+        if: runner.os == 'Linux'
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          manylinux: musllinux_1_2
+          args: --release --locked --out ../wheelhouse
+          before-script-linux: >-
+            cargo build --release --locked -p ricemath-steam-capi --target-dir ../target/musl &&
+            mkdir -p pyrmsteam/_lib &&
+            cp ../target/musl/release/libricemath_steam_capi.so pyrmsteam/_lib/
+      - name: macOS and Windows wheel
+        if: runner.os != 'Linux'
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        with:
+          working-directory: python
+          args: --release --locked --out ../wheelhouse
+      - name: Replay and parity against the installed wheel
         shell: bash
         run: |
           mkdir -p target/python
           cargo run --locked --quiet -p ricemath-steam-wasm --example fixture_results > target/python/fixture_results.tsv
-      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
-        with:
-          package-dir: python
-          output-dir: wheelhouse
-        env:
-          CIBW_ARCHS: ${{ matrix.archs }}
-          # One py3-none wheel serves every Python 3 version: build it once.
-          CIBW_BUILD: "cp312-*"
-          CIBW_SKIP: "*-win32 *_i686"
-          # manylinux and musllinux containers: Rust and the fixture results in before-all.
-          CIBW_BEFORE_ALL_LINUX: >-
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.100.1 &&
-            . "$HOME/.cargo/env" &&
-            mkdir -p target/python &&
-            cargo run --locked --quiet -p ricemath-steam-wasm --example fixture_results > target/python/fixture_results.tsv
-          CIBW_ENVIRONMENT_LINUX: >-
-            PATH="$HOME/.cargo/bin:$PATH"
-            RICEMATH_STEAM_RESULTS=/project/target/python/fixture_results.tsv
-          CIBW_ENVIRONMENT_MACOS: RICEMATH_STEAM_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv"
-          CIBW_ENVIRONMENT_WINDOWS: RICEMATH_STEAM_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv"
-          MACOSX_DEPLOYMENT_TARGET: "11.0"
-          CIBW_TEST_REQUIRES: pytest
-          # The replay test, run from cibuildwheel's own folder outside python/, against the installed wheel.
-          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          python -m venv target/wheel-venv
+          if [ -x target/wheel-venv/Scripts/python.exe ]; then py=target/wheel-venv/Scripts/python.exe; else py=target/wheel-venv/bin/python; fi
+          "$py" -m pip install pytest
+          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmsteam
+          mkdir -p target/wheel-run
+          cd target/wheel-run
+          PYRMSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \
+            "../../$py" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.archs }}
           path: wheelhouse/*.whl
