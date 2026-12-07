@@ -15,6 +15,10 @@ import struct
 import sys
 from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from random import Random
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -63,7 +67,7 @@ def fixture_inputs(path: Path) -> set[tuple[str, tuple[float, ...]]]:
     return seen
 
 
-def draw_arg(name: str, arg: str, dom: dict, rng: Rng) -> float:
+def draw_arg(name: str, arg: str, dom: dict, rng: Random) -> float:
     """Draw one input: main range, or near an end of the range note."""
     lo, hi = dom[arg]
     if hi == float("inf"):
@@ -78,7 +82,7 @@ def draw_arg(name: str, arg: str, dom: dict, rng: Rng) -> float:
     return f32(v)
 
 
-def candidates(name: str, rng: Rng) -> list[tuple[float, ...]]:
+def candidates(name: str, rng: Random) -> list[tuple[float, ...]]:
     """Draw inputs: main range, near each end, and each side of a regime change."""
     dom = G.DOMAIN[name]
     out: list[tuple[float, ...]] = []
@@ -161,12 +165,12 @@ def extra_row(key: str, args: list[float], o: object, scale: float, ks: tuple) -
     return "\t".join([key, *a, sig17(o), repr(scale), repr(ks[0]), repr(ks[1]), "-"])
 
 
-def extra_rows(rng: Rng) -> list[str]:
+def extra_rows(rng: Random) -> list[str]:
     """Fresh points of the extra functions with their own generators (route O)."""
     return [*region3_pt_rows(rng), *saturation_region3_rows(rng), *slope_rows(rng)]
 
 
-def region3_pt_rows(rng: Rng) -> list[str]:
+def region3_pt_rows(rng: Random) -> list[str]:
     """Fresh points of region3_pt: a density root of the analytic region 3."""
     r3 = importlib.import_module("gen_region3_pt")
     f = G.F
@@ -194,7 +198,7 @@ def region3_pt_rows(rng: Rng) -> list[str]:
     return rows
 
 
-def saturation_region3_rows(rng: Rng) -> list[str]:
+def saturation_region3_rows(rng: Random) -> list[str]:
     """Fresh points of the region 3 saturated states."""
     sr3 = importlib.import_module("gen_saturation_region3")
     f = G.F
@@ -216,7 +220,7 @@ def saturation_region3_rows(rng: Rng) -> list[str]:
     return rows
 
 
-def slope_rows(rng: Rng) -> list[str]:
+def slope_rows(rng: Random) -> list[str]:
     """Fresh points of the two slopes and of the vaporization enthalpy."""
     sl = importlib.import_module("gen_saturation_slope")
     f = G.F
