@@ -6,7 +6,7 @@ import inspect
 
 import pytest
 import ricemath_steam as steam
-from ricemath_steam import _native
+from ricemath_steam import _errors, _native
 from test_part1 import _bits
 
 # Bit patterns from one run of the Rust core through the C exports, not oracle fixtures.
@@ -111,6 +111,40 @@ def test_error_details(
     with pytest.raises(steam.InvalidInputError):
         steam.region5(-1.0, 1500.0)
     assert caught.value.reason == detail.reason.decode()
+
+
+@pytest.mark.parametrize(
+    ("status", "error", "kind_name"),
+    [
+        (3, steam.NoValueError, "no_value"),
+        (4, steam.NullPointerError, "null_pointer"),
+        (5, steam.PanicError, "panic"),
+        (6, steam.UnknownError, "unknown_error"),
+        (7, steam.UnknownError, "unknown"),
+    ],
+)
+def test_other_status_codes_map_to_their_class(
+    status: int, error: type[steam.SteamError], kind_name: str
+) -> None:
+    """Given a status code 3 to 7, when it is checked, then its class and C kind name are raised."""
+    with pytest.raises(error) as caught:
+        _errors.check(status, _native.Detail())
+    assert isinstance(caught.value, steam.SteamError)
+    assert caught.value.status == status
+    assert caught.value.kind_name == kind_name
+    assert isinstance(caught.value, ArithmeticError) == (status == 3)
+    assert not isinstance(caught.value, ValueError)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_null_out_pointer_maps_to_null_pointer_error(suffix: str) -> None:
+    """Given a NULL out pointer, when C runs region1, then code 4 maps to NullPointerError."""
+    detail = _native.Detail()
+    code = getattr(_native.LIB, f"rm_steam_region1{suffix}")(3.0, 300.0, None, ctypes.byref(detail))
+    assert code == 4
+    with pytest.raises(steam.NullPointerError) as caught:
+        _errors.check(code, detail)
+    assert caught.value.kind_name == "null_pointer"
 
 
 def test_region_and_array_types() -> None:
