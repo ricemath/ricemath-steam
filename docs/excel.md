@@ -31,9 +31,9 @@ Quality is dimensionless; region numbers are 1, 2, 3 or 5.
 | `STEAM.REGION2` | `p`: Pressure in MPa, 0 < p <= 100; `t`: Temperature in K, 273.15 <= t <= 1073.15. | `region2` |
 | `STEAM.SATURATION_PRESSURE` | `t`: Temperature in K, 273.15 <= t <= 647.096. | `saturation_pressure` |
 | `STEAM.SATURATION_PRESSURE_SLOPE` | `t`: Temperature in K, 273.15 <= t <= 647.096. | `saturation_pressure_slope` |
-| `STEAM.SATURATION_TEMPERATURE_SLOPE` | `p`: Pressure in MPa, 0.000611213 <= p <= 22.064. | `saturation_temperature_slope` |
+| `STEAM.SATURATION_TEMPERATURE_SLOPE` | `p`: Pressure in MPa, 0.000611212 <= p <= 22.064. | `saturation_temperature_slope` |
 | `STEAM.VAPORIZATION_ENTHALPY` | `t`: Temperature in K, 273.15 <= t <= 623.15. | `vaporization_enthalpy` |
-| `STEAM.SATURATION_TEMPERATURE` | `p`: Pressure in MPa, 0.000611213 <= p <= 22.064. | `saturation_temperature` |
+| `STEAM.SATURATION_TEMPERATURE` | `p`: Pressure in MPa, 0.000611212 <= p <= 22.064. | `saturation_temperature` |
 | `STEAM.REGION3` | `rho`: Finite density in kg/m^3, rho > 0; `t`: Temperature in K, 623.15 <= t <= 863.15. | `region3` |
 | `STEAM.REGION3_PT` | `p`: Pressure in MPa, 0 < p <= 100 and p >= B23(t); `t`: Temperature in K, 647.096 <= t <= 863.15. | `region3_pt` |
 | `STEAM.SATURATED_LIQUID_REGION3` | `t`: Temperature in K, 623.15 <= t <= 647.0. | `saturated_liquid_region3` |

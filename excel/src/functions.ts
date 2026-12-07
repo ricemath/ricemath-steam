@@ -79,7 +79,7 @@ export function saturation_pressure_slope(t: number): number {
 
 /** Temperature derivative along the saturation line.
  * @customfunction SATURATION_TEMPERATURE_SLOPE
- * @param p Pressure in MPa, 0.000611213 <= p <= 22.064.
+ * @param p Pressure in MPa, 0.000611212 <= p <= 22.064.
  * @returns Temperature slope in K/MPa. */
 export function saturation_temperature_slope(p: number): number {
   return call(() => engine().f64.saturationTemperatureSlope(p));
@@ -95,7 +95,7 @@ export function vaporization_enthalpy(t: number): number {
 
 /** Temperature on the saturation line.
  * @customfunction SATURATION_TEMPERATURE
- * @param p Pressure in MPa, 0.000611213 <= p <= 22.064.
+ * @param p Pressure in MPa, 0.000611212 <= p <= 22.064.
  * @returns Temperature in K. */
 export function saturation_temperature(p: number): number {
   return call(() => engine().f64.saturationTemperature(p));

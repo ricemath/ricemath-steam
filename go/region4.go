@@ -19,12 +19,12 @@ func satPressure64(t float64) float64 {
 	return float64(x*x) * float64(x*x)
 }
 
-// satCheck applies the checks of t (273.15..647.096 K) or p (0.000611213..22.064 MPa).
+// satCheck applies the checks of t (273.15..647.096 K) or p (0.000611212..22.064 MPa).
 func satCheck[T Float](name string, x T) (float64, error) {
 	if name == "t" {
 		return check("t", x, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")
 	}
-	return check("p", x, 0.000611213, 22.064, false, "0.000611213 MPa <= p <= 22.064 MPa")
+	return check("p", x, 0.000611212, 22.064, false, "0.000611212 MPa <= p <= 22.064 MPa")
 }
 
 // satEval checks the input and applies f in float64, rounding to T.
@@ -66,7 +66,7 @@ func satSlope64(t float64) float64 {
 
 // SaturationTemperatureSlope returns dT/dp in K/MPa at p in MPa as 1/(dp/dT)
 // at the saturation temperature of p, in float64.
-// Errors: InvalidInputError, OutOfRangeError (p outside 0.000611213..22.064 MPa), NoValueError.
+// Errors: InvalidInputError, OutOfRangeError (p outside 0.000611212..22.064 MPa), NoValueError.
 func SaturationTemperatureSlope[T Float](p T) (T, error) {
 	x, err := satCheck("p", p)
 	if err != nil {
@@ -106,7 +106,7 @@ func VaporizationEnthalpy[T Float](t T) (T, error) {
 // SaturationTemperature returns the saturation temperature in K at p in MPa,
 // T=2c/(b+sqrt(b^2-4c)) with b=n10+D, c=n9+n10*D, D from the inverse quadratic
 // in beta=p^(1/4). Errors: InvalidInputError, OutOfRangeError (p outside
-// 0.000611213..22.064 MPa), NoValueError.
+// 0.000611212..22.064 MPa), NoValueError.
 func SaturationTemperature[T Float](p T) (T, error) {
 	return satEval("p", p, satTemp64)
 }

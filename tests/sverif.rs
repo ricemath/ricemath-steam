@@ -6,7 +6,10 @@
 
 mod common;
 
-use ricemath_steam::region4::{saturation_pressure_slope, saturation_temperature_slope};
+use ricemath_steam::region3::{region3_pt, saturated_liquid_region3, saturated_vapor_region3};
+use ricemath_steam::region4::{
+    saturation_pressure_slope, saturation_temperature_slope, vaporization_enthalpy,
+};
 use ricemath_steam::region5::{region5_ph, region5_ps, region5_thermal_coefficients};
 use ricemath_steam::select::{
     quality_ph, quality_ps, state_ph, state_ps, thermal_coefficients_pt, wet_properties_px,
@@ -36,6 +39,10 @@ fn call<T: Float>(name: &str, field: &str, a: &[T]) -> Result<f64, Error> {
         "state_ps" => st(state_ps(a0, a1)),
         "region5_ph" => st(region5_ph(a0, a1)),
         "region5_ps" => st(region5_ps(a0, a1)),
+        "region3_pt" => st(region3_pt(a0, a1)),
+        "saturated_liquid_region3" => st(saturated_liquid_region3(a0)),
+        "saturated_vapor_region3" => st(saturated_vapor_region3(a0)),
+        "vaporization_enthalpy" => sc(vaporization_enthalpy(a0)),
         "saturated_liquid" => st(saturated_liquid(a0)),
         "saturated_vapor" => st(saturated_vapor(a0)),
         "saturation_pressure" => sc(saturation_pressure(a0)),
@@ -90,6 +97,11 @@ fn is_finding_row(key: &str, args: &[f64]) -> bool {
     key.starts_with("saturated_liquid.") && args[0] > 623.0 && key != "saturated_liquid.v"
 }
 
+/// The rows of finding F6: the f64 pressure slope above 595 K exceeds the k of its data file.
+fn is_slope_finding_row(key: &str, args: &[f64]) -> bool {
+    key == "saturation_pressure_slope" && args[0] > 595.0
+}
+
 fn replay_fresh<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let mut bad = Vec::new();
@@ -100,6 +112,9 @@ fn replay_fresh<T: Float>() {
         let k = if T::MANTISSA_DIGITS == 53 { k64 } else { k32 };
         if T::MANTISSA_DIGITS == 53 && is_finding_row(key, args) {
             continue; // covered by the ignored test of SVERIF F2
+        }
+        if T::MANTISSA_DIGITS == 53 && is_slope_finding_row(key, args) {
+            continue; // covered by the ignored test of SVERIF F6
         }
         match call(name, field, &a) {
             Ok(y) if (y - o).abs() <= k * eps * scale => {}
@@ -155,7 +170,8 @@ thermal_conductivity_background 100 rho t;region_of 1 p t;thermal_coefficients_p
 region5_thermal_coefficients 1 p t;quality_ph 1 p h;quality_ps 1 p s;wet_properties_px 1 p x;\
 saturated_liquid 500 t t;saturated_vapor 500 t t;saturation_pressure 500 t t;\
 saturation_temperature 1 p p;saturation_pressure_slope 500 t t;saturation_temperature_slope 1 p p;\
-b23_pressure 700 t t;b23_temperature 50 p p;surface_tension 400 t t";
+b23_pressure 700 t t;b23_temperature 50 p p;surface_tension 400 t t;region3_pt 50 p t;\
+saturated_liquid_region3 640 t t;saturated_vapor_region3 640 t t;vaporization_enthalpy 500 t t";
 
 fn funcs() -> Vec<(&'static str, f64, &'static str, &'static str)> {
     FUNCS_TEXT
@@ -179,6 +195,9 @@ fn is_two(name: &str) -> bool {
             | "b23_pressure"
             | "b23_temperature"
             | "surface_tension"
+            | "saturated_liquid_region3"
+            | "saturated_vapor_region3"
+            | "vaporization_enthalpy"
     )
 }
 
@@ -207,6 +226,15 @@ fn bad_input<T: Float>(bad: T) {
                 "{name}(bad, bad): {r:?}"
             );
         }
+    }
+}
+
+#[test]
+fn edge_loops_cover_the_30_public_functions() {
+    assert_eq!(funcs().len(), 30, "D3.1 to D3.5 loop over 30 functions");
+    let added = "region3_pt saturated_liquid_region3 saturated_vapor_region3 vaporization_enthalpy";
+    for name in added.split_whitespace() {
+        assert!(funcs().iter().any(|f| f.0 == name), "{name} not looped");
     }
 }
 
@@ -433,12 +461,15 @@ fn fixture_replay_still_runs() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: saturation_temperature rejects saturation_pressure(273.15), the lower end of the line"]
 fn f1_round_trip_at_the_lower_end_of_the_saturation_line() {
     let p = saturation_pressure(273.15_f64).expect("ps");
     let t =
         saturation_temperature(p).expect("a pressure given by the crate itself must be accepted");
     assert!(((t - 273.15) / 273.15).abs() < 1e-9, "{t}");
+    let p32 = saturation_pressure(273.15_f32).expect("ps f32");
+    let t32 = saturation_temperature(p32).expect("the f32 pressure must be accepted");
+    let want = f64::from(273.15_f32);
+    assert!(((f64::from(t32) - want) / want).abs() < 1e-9, "{t32}");
 }
 
 #[test]
@@ -454,6 +485,241 @@ fn f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound() {
                 "{key}{args:?}: oracle {o:e}, got {y:e}, bound {:e}",
                 k64 * eps * scale
             ));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// The functions that return a `State`.
+const STATES: &str = "region1 region2 region3 region5 state_pt state_ph state_ps region5_ph \
+region5_ps region3_pt saturated_liquid saturated_vapor saturated_liquid_region3 saturated_vapor_region3";
+
+/// Every output of one call: all fields of a state, all items of an array, or the scalar.
+fn outputs<T: Float>(name: &str, a: &[T]) -> Result<Vec<f64>, Error> {
+    const FIELDS: [&str; 10] = ["p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"];
+    let (a0, a1) = (a[0], a.get(1).copied().unwrap_or(a[0]));
+    let arr = |v: &[T]| v.iter().map(|x| x.to_f64()).collect::<Vec<f64>>();
+    match name {
+        "thermal_coefficients_pt" => thermal_coefficients_pt(a0, a1).map(|v| arr(&v)),
+        "region5_thermal_coefficients" => region5_thermal_coefficients(a0, a1).map(|v| arr(&v)),
+        "wet_properties_px" => wet_properties_px(a0, a1).map(|v| arr(&v)),
+        _ => {
+            if !STATES.split_whitespace().any(|n| n == name) {
+                return call(name, "", a).map(|v| vec![v]);
+            }
+            FIELDS.iter().map(|f| call(name, f, a)).collect()
+        }
+    }
+}
+
+/// Five points of regions 1 and 2, and five of region 5, as (p, t).
+const LOW: [(f64, f64); 5] = [
+    (10.0, 400.0),
+    (1.0, 500.0),
+    (0.1, 350.0),
+    (5.0, 700.0),
+    (20.0, 600.0),
+];
+const HIGH: [(f64, f64); 5] = [
+    (1.0, 1500.0),
+    (10.0, 1200.0),
+    (30.0, 2000.0),
+    (0.5, 1100.0),
+    (50.0, 1800.0),
+];
+
+/// Five valid inputs of every public function: the fresh points, and forward values for the inverses.
+fn five_inputs() -> Vec<(String, Vec<f64>)> {
+    let mut out: Vec<(String, Vec<f64>)> = Vec::new();
+    for (key, args, ..) in fresh() {
+        let name = key.split('.').next().unwrap_or("").to_string();
+        if !out.iter().any(|(n, a)| *n == name && *a == args)
+            && out.iter().filter(|(n, _)| *n == name).count() < 5
+        {
+            out.push((name, args));
+        }
+    }
+    for (p, t) in LOW {
+        let st = state_pt(p, t).expect("state");
+        out.push(("state_ph".into(), vec![p, st.h]));
+        out.push(("state_ps".into(), vec![p, st.s]));
+        out.push(("thermal_coefficients_pt".into(), vec![p, t]));
+        out.push(("region_of".into(), vec![p, t]));
+    }
+    for (p, t) in HIGH {
+        let st = region5(p, t).expect("state");
+        out.push(("region5_ph".into(), vec![p, st.h]));
+        out.push(("region5_ps".into(), vec![p, st.s]));
+        out.push(("region5_thermal_coefficients".into(), vec![p, t]));
+    }
+    for (p, x) in [(1.0, 0.3), (0.1, 0.5), (5.0, 0.9), (10.0, 0.1), (0.01, 0.7)] {
+        let ts = saturation_temperature(p).expect("ts");
+        let (l, g) = (
+            saturated_liquid(ts).expect("l"),
+            saturated_vapor(ts).expect("g"),
+        );
+        out.push(("quality_ph".into(), vec![p, x * g.h + (1.0 - x) * l.h]));
+        out.push(("quality_ps".into(), vec![p, x * g.s + (1.0 - x) * l.s]));
+        out.push(("wet_properties_px".into(), vec![p, x]));
+    }
+    out
+}
+
+/// The functions whose f32 output differs from the rounded f64 output (finding F5 lists them).
+fn rounding_differences(only: Option<&str>) -> Vec<String> {
+    let points = five_inputs();
+    let mut bad = Vec::new();
+    for (name, ..) in funcs()
+        .into_iter()
+        .filter(|f| only.is_none_or(|o| o == f.0))
+    {
+        let mine: Vec<_> = points.iter().filter(|(n, _)| n == name).collect();
+        assert!(mine.len() >= 5, "{name}: {} inputs", mine.len());
+        for (_, a64) in mine {
+            // The f32 call reads the f32 input; the f64 call reads the same value widened.
+            let a32: Vec<f32> = a64.iter().map(|&v| <f32 as Float>::from_f64(v)).collect();
+            let a64: Vec<f64> = a32.iter().map(|&v| f64::from(v)).collect();
+            let y64 = outputs::<f64>(name, &a64).expect("f64 accepted");
+            let y32 = outputs::<f32>(name, &a32).expect("f32 accepted");
+            for (i, (w, g)) in y64.iter().zip(&y32).enumerate() {
+                let want = <f32 as Float>::from_f64(*w).to_bits();
+                if want != <f32 as Float>::from_f64(*g).to_bits() {
+                    bad.push(format!("{name}{a64:?}[{i}]: f64 {w:e}, f32 {g:e}"));
+                }
+            }
+        }
+    }
+    bad
+}
+
+#[test]
+fn f32_result_is_the_f64_result_rounded_once_bit_for_bit() {
+    let bad: Vec<String> = rounding_differences(None)
+        .into_iter()
+        .filter(|b| !b.starts_with("vaporization_enthalpy["))
+        .collect();
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+#[ignore = "SVERIF F5: vaporization_enthalpy rounds both enthalpies to f32 before the difference"]
+fn f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once() {
+    let bad = rounding_differences(Some("vaporization_enthalpy"));
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Relative bound of the Clapeyron check: region 4, region 1 and region 2 are separate fits.
+const CLAPEYRON_REL: f64 = 1e-3;
+
+#[test]
+fn clapeyron_relation_at_10_temperatures() {
+    for i in 0..10 {
+        let t = 280.0 + f64::from(i) * 37.0;
+        let p = saturation_pressure(t).expect("ps");
+        let dv = saturated_vapor(t).expect("g").v - saturated_liquid(t).expect("l").v;
+        // MPa m^3/kg is 1000 kJ/kg.
+        let rhs = 1000.0 * t * saturation_pressure_slope(t).expect("slope") * dv;
+        let h = vaporization_enthalpy(t).expect("latent");
+        assert!(((h - rhs) / h).abs() < CLAPEYRON_REL, "{t} K: {h} vs {rhs}");
+        let inv = saturation_temperature_slope(p).expect("inverse slope");
+        let back = saturation_pressure_slope(saturation_temperature(p).expect("ts"));
+        assert!(
+            (inv * back.expect("slope") - 1.0).abs() < 1e-9,
+            "D4.8 at {p} MPa"
+        );
+    }
+}
+
+#[test]
+fn cp_minus_cv_equals_the_thermal_identity() {
+    for (p, t) in LOW {
+        let st = state_pt(p, t).expect("state");
+        let [alpha, kappa, _] = thermal_coefficients_pt(p, t).expect("coefficients");
+        let rhs = 1000.0 * t * st.v * alpha * alpha / kappa;
+        assert!(((st.cp - st.cv) - rhs).abs() <= 1e-9 * st.cp, "{p} {t}");
+    }
+    for (p, t) in HIGH {
+        let st = region5(p, t).expect("state");
+        let [alpha, kappa, _] = region5_thermal_coefficients(p, t).expect("coefficients");
+        let rhs = 1000.0 * t * st.v * alpha * alpha / kappa;
+        assert!(((st.cp - st.cv) - rhs).abs() <= 1e-9 * st.cp, "{p} {t}");
+    }
+}
+
+/// A repeatable stream in [0, 1) for the round trips; no secrecy is needed.
+fn stream(seed: u64) -> impl FnMut() -> f64 {
+    let mut x = seed;
+    move || {
+        x = x
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        f64::from(u32::try_from(x >> 40).expect("24 bits")) / f64::from(1_u32 << 24)
+    }
+}
+
+/// Asserts that a round trip gives back its start within 1e-9 relative.
+fn close(what: &str, got: f64, want: f64) {
+    let ok = ((got - want) / want).abs() < 1e-9;
+    assert!(ok, "{what}: {got} vs {want}");
+}
+
+#[test]
+fn inverse_functions_round_trip_at_100_points() {
+    let mut r = stream(20_261_207);
+    let mut n = [0; 3];
+    while n[0] < 100 {
+        let (p, t) = (0.001 * 1e5_f64.powf(r()), 280.0 + 790.0 * r());
+        if let Ok(st) = state_pt(p, t)
+            && region_of(p, t).is_ok_and(|g| g as u8 != 5)
+        {
+            close("state_ph", state_ph(p, st.h).expect("ph").t, t);
+            close("state_ps", state_ps(p, st.s).expect("ps").t, t);
+            n[0] += 1;
+        }
+    }
+    while n[1] < 100 {
+        let (p, t) = (0.001 * 5e4_f64.powf(r()), 1073.15 + 1200.0 * r());
+        let st = region5(p, t).expect("region5");
+        close("region5_ph", region5_ph(p, st.h).expect("ph").t, t);
+        close("region5_ps", region5_ps(p, st.s).expect("ps").t, t);
+        n[1] += 1;
+    }
+    while n[2] < 100 {
+        let t = 647.1 + 216.0 * r();
+        let p = b23_pressure(t).expect("b23") * 1.0001 + 40.0 * r();
+        if let Ok(st) = region3_pt(p, t) {
+            close("region3_pt", region3(st.rho, t).expect("region3").p, p);
+            n[2] += 1;
+        }
+    }
+}
+
+#[test]
+fn each_error_variant_is_reachable_from_a_public_call() {
+    assert!(matches!(
+        region1(f64::NAN, 300.0),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    assert!(matches!(
+        region1(101.0_f64, 300.0),
+        Err(Error::OutOfRange { name: "p", .. })
+    ));
+    assert!(matches!(
+        region5_thermal_coefficients(f64::from_bits(1), 1500.0),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+#[test]
+#[ignore = "SVERIF F6: saturation_pressure_slope in f64 above 595 K exceeds the k of its data file"]
+fn f6_pressure_slope_near_the_critical_point_meets_the_data_bound() {
+    let eps = f64::EPSILON;
+    let mut bad = Vec::new();
+    for (key, args, o, scale, k64, _) in fresh().iter().filter(|r| is_slope_finding_row(&r.0, &r.1))
+    {
+        let y = call::<f64>(key, "", args).expect("inside the range");
+        if (y - o).abs() > k64 * eps * scale {
+            bad.push(format!("{key}{args:?}: oracle {o:e}, got {y:e}"));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
