@@ -53,12 +53,38 @@ const members = [
 ];
 const stateFields = ['p', 't', 'rho', 'v', 'u', 'h', 's', 'cp', 'cv', 'w'];
 
+/** File name of the module that the npm package holds next to this file. */
+const packagedModule = 'steam.wasm';
+
 /**
- * Instantiate bytes or a compiled module without imports or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: with node:fs for a file: URL (Node), else with fetch (browser).
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(packagedModule, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Variable specifiers keep the module free of static imports, so browsers can load it.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    /** @type {{readFile(path: string): Promise<Uint8Array>}} */
+    const fs = await import(fsName);
+    /** @type {{fileURLToPath(url: URL): string}} */
+    const nodeUrl = await import(urlName);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiate bytes or a compiled module without imports. With no argument, load the packaged
+ * steam.wasm next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<import('./steam.d.ts').Steam>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const module = source instanceof WebAssembly.Module ? source :
     await WebAssembly.compile(/** @type {BufferSource} */ (source instanceof ArrayBuffer ? source :
       new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
