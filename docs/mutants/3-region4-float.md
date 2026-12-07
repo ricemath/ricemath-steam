@@ -1,4 +1,4 @@
-Mutants not caught before this row: 35; killed by this row: 24; listed as equivalent: 11.
+Mutants not caught before this row: 35; killed by this row: 24; listed as equivalent: 11 (cargo-mutants 27.1.0 generates 1063 mutants for these files, too many for one session; each listed mutant was made by hand in the code, tested with the new tests and undone).
 
 Line numbers are those of the list in the task (commit c6a123b189); find each place by its function and operator.
 

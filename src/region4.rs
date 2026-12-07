@@ -471,9 +471,11 @@ mod tests {
             (22.064, 22_064.0, 1e3),
             (-12345.6789, -123_456_789.0, 1e4),
             (98765.4321, 987_654_321.0, 1e4),
+            // Exact in `f64`, but `x * 1e13` is not, so a scale past 14 digits leaves a residual.
+            (123_456_789_012.5, 1_234_567_890_125.0, 10.0),
         ] {
             let back = Dd::decimal(x).mul(Dd(scale, 0.0)).sub(Dd(n, 0.0));
-            assert!(back.0.abs() <= 1e-20, "{x}: {}", back.0);
+            assert!(back.0.abs() <= n.abs() * 1e-24, "{x}: {}", back.0);
         }
     }
 
