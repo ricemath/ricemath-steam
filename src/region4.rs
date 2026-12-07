@@ -2,6 +2,17 @@
 //!
 //! Status: implemented (seed). Spec: `spec/region4.yaml`. Design point G6 of `PLAN.md`.
 //!
+//! Signatures (the `signatures` keys of `spec/region4.yaml` and, for the extra functions,
+//! `spec/saturation_slope.yaml`):
+//!
+//! ```text
+//! pub fn saturation_pressure<T: Float>(t: T) -> Result<T, Error>
+//! pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error>
+//! pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error>
+//! pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error>
+//! pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error>
+//! ```
+//!
 //! The saturation equation of IF97 is a quadratic in both `beta = (p / 1 MPa)^(1/4)` and
 //! `theta = T / 1 K + n9 / (T / 1 K - n10)`:
 //!
@@ -66,6 +77,11 @@ const N: [f64; 10] = [
 ///
 /// [`saturation_temperature`] inverts the saturation line;
 /// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn saturation_pressure<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
     value(pressure(t))
@@ -108,6 +124,11 @@ pub(crate) fn pressure(t: f64) -> f64 {
 ///
 /// [`saturation_temperature_slope`] gives the reciprocal slope from pressure;
 /// [`saturation_pressure`] gives the pressure.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
     if t > DD_SLOPE_ABOVE {
@@ -238,6 +259,11 @@ impl Dd {
 ///
 /// [`saturation_pressure_slope`] gives the reciprocal slope from temperature;
 /// [`saturation_temperature`] gives the temperature.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
     let p = check(
         "p",
@@ -274,6 +300,11 @@ pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 623.15, false, "273.15 K <= t <= 623.15 K")?;
     let p = pressure(t);
@@ -315,6 +346,11 @@ pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
 ///
 /// [`saturation_pressure`] inverts the saturation line;
 /// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
+///
+/// # f32 rule
+///
+/// Computes in `f64` and rounds once: the arguments go to `f64` exactly, the method runs in
+/// `f64`, and each result is rounded to `T` once at the end (design point G2 of `PLAN.md`).
 pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error> {
     let p = check(
         "p",
