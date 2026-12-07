@@ -352,11 +352,11 @@ def wet_k() -> dict[str, tuple[float, float]]:
     for i, suffix in enumerate(("", "_f32")):
         for line in (DATA / f"wet_steam{suffix}.tsv").read_text().splitlines():
             f = line.split("\t")
-            if line.startswith("#") or len(f) < 2 or ":" in f[1]:
+            if line.startswith("#") or len(f) < 2:
                 continue
             for case in f[1].split(";"):
                 c = case.split(",")
-                if len(c) > 4 and c[4] not in {"-", ""}:
+                if ":" not in case and len(c) > 4 and c[4] not in {"-", ""}:
                     out.setdefault(f[0], [0.0, 0.0])[i] = max(out[f[0]][i], float(c[4]))
     return {k: (v[0], v[1]) for k, v in out.items()}
 
