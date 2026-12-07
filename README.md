@@ -69,6 +69,27 @@ Every table entry returning `State` includes all these fields and units.
 | `viscosity` | Dynamic viscosity (Pa s) | `rho` (kg/m³), `t` (K) | IAPWS 2008 industrial form, mu2 = 1; rho ≥ 0; 273.15 ≤ t ≤ 1173.15. |
 | `thermal_conductivity_background` | Background conductivity (W/(m K)) | `rho` (kg/m³), `t` (K) | IAPWS 2011 without critical enhancement; rho ≥ 0; 273.15 ≤ t ≤ 1173.15. |
 
+### Extra functions
+
+The crate has 15 extra functions (30 public functions in all), called by module path
+(for example `ricemath_steam::select::state_ph`):
+
+| Module | Extra function | Returns (units) | Inputs (units) |
+|---|---|---|---|
+| `region3` | `region3_pt` | `State` | `p` (MPa), `t` (K) |
+| `region3` | `saturated_liquid_region3`, `saturated_vapor_region3` | Saturated `State` above 623.15 K | `t` (K) |
+| `region4` | `saturation_pressure_slope` | dp/dT (MPa/K) | `t` (K) |
+| `region4` | `saturation_temperature_slope` | dT/dp (K/MPa) | `p` (MPa) |
+| `region4` | `vaporization_enthalpy` | kJ/kg | `t` (K) |
+| `region5` | `region5_thermal_coefficients` | expansion (1/K), compressibility (1/MPa), Joule–Thomson (K/MPa) | `p` (MPa), `t` (K) |
+| `region5` | `region5_ph`, `region5_ps` | `State` | `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)) |
+| `select` | `state_ph`, `state_ps` | `State` | `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)) |
+| `select` | `thermal_coefficients_pt` | expansion (1/K), compressibility (1/MPa), Joule–Thomson (K/MPa) | `p` (MPa), `t` (K) |
+| `select` | `quality_ph`, `quality_ps` | vapor quality (unitless, 0 to 1) | `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)) |
+| `select` | `wet_properties_px` | `v` (m³/kg), `u`, `h` (kJ/kg), `s` (kJ/(kg K)) | `p` (MPa), `x` (unitless) |
+
+`state_ph`, `state_ps`, `region5_ph` and `region5_ps` solve the forward equations by bisection; they are not the IF97 backward equations.
+
 ## Handle errors and choose a float type
 
 [`Error`](src/error.rs) is non-exhaustive. Functions check arguments in signature order:
@@ -84,7 +105,7 @@ so an `f32` equal to the `f32` representation of a bound is accepted.
 The direct region equations check their numeric envelopes, not every physical region boundary.
 Transport functions leave the physical validity of the density–temperature pair to the caller.
 Viscosity uses the industrial form; background conductivity omits the critical enhancement,
-so true conductivity is larger near the critical point. Saturated state helpers stop at 623.15 K.
+so true conductivity is larger near the critical point. `saturated_liquid` and `saturated_vapor` stop at 623.15 K; `saturated_liquid_region3` and `saturated_vapor_region3` cover 623.15 K to the critical temperature.
 
 For `no_std`, set `default-features = false` on the dependency. The core allocates nothing,
 forbids unsafe code and uses only `libm`. See [the design and scope](PLAN.md) for limits.
@@ -96,6 +117,11 @@ Route O compares results with an mpmath oracle at 60 digits; route S checks it a
 Route T checks printed IAPWS verification values: 97 checks for `f64` and 65 for `f32`; route P checks monotonicity, thermodynamic identities and round trips in Rust tests.
 The report's `worst` is |result − oracle| / (epsilon × scale), not relative error; fixture bounds use `k × epsilon × scale`, with the scale and `k` rules in the plan.
 These measurements cover fixture points, not all inputs; region 3 near the critical point is ill-conditioned. Fixtures and generator hashes are checked by the gate.
+
+Not measured by the report:
+
+- The 15 extra functions (`region3_pt`, `saturated_liquid_region3`, `saturated_vapor_region3`, `saturation_pressure_slope`, `saturation_temperature_slope`, `vaporization_enthalpy`, `region5_thermal_coefficients`, `region5_ph`, `region5_ps`, `state_ph`, `state_ps`, `thermal_coefficients_pt`, `quality_ph`, `quality_ps`, `wet_properties_px`) have no fixture key and no route O value in the report; fresh points, round trips and identities in `tests/sverif.rs` check them.
+- Inputs between the fixture points, and speed.
 
 ## C library
 
