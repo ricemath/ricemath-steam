@@ -1,0 +1,113 @@
+//go:build cgo
+
+package steamcgo
+
+import (
+	"fmt"
+	"math"
+	"math/rand/v2"
+	"reflect"
+	"testing"
+
+	steam "github.com/ricemath/ricemath-steam-rust/go"
+)
+
+// freshPoints is the count of new inputs per function and precision (finding F15, D5.14).
+const freshPoints = 20
+
+// bitsOf flattens a result into its exact bit patterns: floats, integers and struct fields.
+func bitsOf(t *testing.T, v reflect.Value) []uint64 {
+	t.Helper()
+	switch v.Kind() {
+	case reflect.Float64:
+		return []uint64{math.Float64bits(v.Float())}
+	case reflect.Float32:
+		return []uint64{uint64(math.Float32bits(float32(v.Float())))}
+	case reflect.Int, reflect.Int32, reflect.Int64:
+		return []uint64{uint64(v.Int())}
+	case reflect.Struct:
+		var all []uint64
+		for i := range v.NumField() {
+			all = append(all, bitsOf(t, v.Field(i))...)
+		}
+		return all
+	default:
+		t.Fatalf("unexpected result kind %v", v.Kind())
+		return nil
+	}
+}
+
+// call runs one function on fresh inputs and returns its result bits and error text.
+func call(t *testing.T, f any, inputs []float64) ([]uint64, string) {
+	t.Helper()
+	fn := reflect.ValueOf(f)
+	args := make([]reflect.Value, fn.Type().NumIn())
+	for i := range args {
+		args[i] = reflect.ValueOf(inputs[i]).Convert(fn.Type().In(i))
+	}
+	out := fn.Call(args)
+	if !out[1].IsNil() {
+		return nil, fmt.Sprint(out[1].Interface())
+	}
+	return bitsOf(t, out[0]), ""
+}
+
+// freshEntry holds the four backends of one function and its input ranges.
+type freshEntry struct {
+	functions [4]any
+	// Input ranges: low and high of the first input, then of the second input.
+	ranges [4]float64
+}
+
+func freshTable() map[string]freshEntry {
+	return map[string]freshEntry{
+		"region1":                         {[4]any{steam.Region1[float64], Region1, steam.Region1[float32], Region1F32}, [4]float64{20, 100, 280, 600}},
+		"region2":                         {[4]any{steam.Region2[float64], Region2, steam.Region2[float32], Region2F32}, [4]float64{0.01, 10, 650, 1050}},
+		"region3":                         {[4]any{steam.Region3[float64], Region3, steam.Region3[float32], Region3F32}, [4]float64{250, 700, 650, 860}},
+		"region5":                         {[4]any{steam.Region5[float64], Region5, steam.Region5[float32], Region5F32}, [4]float64{0.5, 45, 1100, 2250}},
+		"state_pt":                        {[4]any{steam.StatePt[float64], StatePt, steam.StatePt[float32], StatePtF32}, [4]float64{0.05, 95, 280, 2200}},
+		"saturated_liquid":                {[4]any{steam.SaturatedLiquid[float64], SaturatedLiquid, steam.SaturatedLiquid[float32], SaturatedLiquidF32}, [4]float64{280, 640, 0, 0}},
+		"saturated_vapor":                 {[4]any{steam.SaturatedVapor[float64], SaturatedVapor, steam.SaturatedVapor[float32], SaturatedVaporF32}, [4]float64{280, 640, 0, 0}},
+		"saturation_pressure":             {[4]any{steam.SaturationPressure[float64], SaturationPressure, steam.SaturationPressure[float32], SaturationPressureF32}, [4]float64{280, 640, 0, 0}},
+		"saturation_temperature":          {[4]any{steam.SaturationTemperature[float64], SaturationTemperature, steam.SaturationTemperature[float32], SaturationTemperatureF32}, [4]float64{0.001, 22, 0, 0}},
+		"b23_pressure":                    {[4]any{steam.B23Pressure[float64], B23Pressure, steam.B23Pressure[float32], B23PressureF32}, [4]float64{623.15, 863.15, 0, 0}},
+		"b23_temperature":                 {[4]any{steam.B23Temperature[float64], B23Temperature, steam.B23Temperature[float32], B23TemperatureF32}, [4]float64{16.6, 100, 0, 0}},
+		"surface_tension":                 {[4]any{steam.SurfaceTension[float64], SurfaceTension, steam.SurfaceTension[float32], SurfaceTensionF32}, [4]float64{280, 640, 0, 0}},
+		"viscosity":                       {[4]any{steam.Viscosity[float64], Viscosity, steam.Viscosity[float32], ViscosityF32}, [4]float64{1, 1000, 280, 1100}},
+		"thermal_conductivity_background": {[4]any{steam.ThermalConductivityBackground[float64], ThermalConductivityBackground, steam.ThermalConductivityBackground[float32], ThermalConductivityBackgroundF32}, [4]float64{1, 1000, 280, 1100}},
+		"region_of":                       {[4]any{steam.RegionOf[float64], RegionOf, steam.RegionOf[float32], RegionOfF32}, [4]float64{0.05, 95, 280, 2200}},
+	}
+}
+
+// Given 20 fresh points per function, when Go pure and Go cgo run them, then the bits are equal.
+func TestFreshPointsBitEqual(t *testing.T) {
+	for name, e := range freshTable() {
+		for precision, label := range []string{"f64", "f32"} {
+			t.Run(name+"/"+label, func(t *testing.T) {
+				// A fixed seed keeps a failure repeatable; the points are new inputs, not fixture rows.
+				random := rand.New(rand.NewPCG(uint64(len(name))*7919+uint64(precision), 0x5eed))
+				successes := 0
+				for range freshPoints {
+					inputs := []float64{
+						e.ranges[0] + random.Float64()*(e.ranges[1]-e.ranges[0]),
+						e.ranges[2] + random.Float64()*(e.ranges[3]-e.ranges[2]),
+					}
+					want, we := call(t, e.functions[2*precision], inputs)
+					got, ge := call(t, e.functions[2*precision+1], inputs)
+					if we != ge {
+						t.Fatalf("%v: Go error %q, cgo error %q", inputs, we, ge)
+					}
+					if !reflect.DeepEqual(want, got) {
+						t.Fatalf("%v: Go bits %x, cgo bits %x", inputs, want, got)
+					}
+					if we == "" {
+						successes++
+					}
+				}
+				if successes != freshPoints {
+					t.Fatalf("only %d of %d fresh points gave a value", successes, freshPoints)
+				}
+			})
+		}
+	}
+}
