@@ -165,8 +165,9 @@ test('SKIPPED lines name only a repository file that is not there yet', () => {
     'SKIPPED: no JavaScript files',
     'SKIPPED: excel/tools/addin.mjs is not present',
     'SKIPPED: excel/manifest.xml is not present',
+    'SKIPPED: setuptools or wheel is not installed',
   ];
-  assert.equal(lines.length, 5);
+  assert.equal(lines.length, 6);
   for (const line of lines) {
     assert.ok(allowed.some((item) => line.includes(item)), line);
   }

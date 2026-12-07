@@ -2,8 +2,24 @@
 
 ## Status
 
-`python/ricemath_steam` is a local Python package over the Rust C library. It is not published;
-there is no wheel. The package uses only the Python standard library at runtime. Tests use pytest.
+`python/pyrmsteam` is the Python package over the Rust C library. Its PyPI name is `pyrmsteam`:
+a platform wheel (`py3-none-<platform>`) holds the C library in `pyrmsteam/_lib/`. The package
+uses only the Python standard library at runtime. Tests use pytest.
+
+## Install
+
+```sh
+pip install pyrmsteam
+```
+
+```python
+import pyrmsteam
+```
+
+`.github/workflows/wheels.yml` builds the wheels for Linux x86_64 and aarch64 (manylinux and
+musllinux), macOS x86_64 and arm64 and Windows AMD64 and runs the replay test against each one.
+To build a wheel for this machine: `python3 -m pip wheel --no-deps --no-build-isolation -w
+target/wheels ./python` (needs `cargo`, `setuptools` and `wheel`).
 
 ## Why ctypes
 
@@ -20,16 +36,18 @@ cargo build --offline --locked --release -j 2 -p ricemath-steam-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The loader searches `target/release/libricemath_steam_capi.so` on Linux,
+The loader searches `RICEMATH_STEAM_LIB` first, then `_lib/` next to `_native.py` (the
+installed wheel), then `target/release/libricemath_steam_capi.so` on Linux,
 `target/release/libricemath_steam_capi.dylib` on macOS, or
 `target/release/ricemath_steam_capi.dll` on Windows. To use another build, set
 `RICEMATH_STEAM_LIB` to the shared library's path. An explicit path takes precedence over the
-default; a missing file raises `LibraryNotFoundError`. Keep `python/` on `PYTHONPATH` for imports.
+other places; a missing file raises `LibraryNotFoundError`. From a checkout, keep `python/` on
+`PYTHONPATH` for imports.
 The environment variable selects the native library, not the Python package location.
 
 ## API
 
-Import with `import ricemath_steam as steam`. Functions accept positional or keyword arguments
+Import with `import pyrmsteam as steam`. Functions accept positional or keyword arguments
 in the listed order. Unsuffixed names use C `double`; `_f32` names use C `float` for inputs and
 outputs. Both return Python floats, immutable `State` objects, `Region` values or tuples.
 Input ranges and units match the corresponding Rust and [C functions](c-api.md).

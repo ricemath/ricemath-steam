@@ -5,7 +5,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from itertools import chain, repeat
 
-import ricemath_steam as steam
+import pyrmsteam as steam
 from test_replay import FUNCTIONS, ReplayRow, load_results, result_bits
 
 

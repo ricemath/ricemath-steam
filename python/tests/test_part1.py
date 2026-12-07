@@ -11,11 +11,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmsteam
 import pytest
-import ricemath_steam
 
 ROOT = Path(__file__).resolve().parents[2]
-STUB = ROOT / "python" / "ricemath_steam" / "__init__.pyi"
+STUB = ROOT / "python" / "pyrmsteam" / "__init__.pyi"
 
 # Two valid inputs per function. The expected values are the bit patterns of one run of the Rust
 # functions (through the C library), written as hex: a line with the name and the inputs, then a
@@ -138,19 +138,19 @@ saturated_vapor_region3_f32 645.0
 
 # (name, inputs, error class, status, field name, position, reason): one case per module.
 ERRORS = (
-    ("b23_pressure", (100.0,), ricemath_steam.OutOfRangeError, 258, "t", 0),
+    ("b23_pressure", (100.0,), pyrmsteam.OutOfRangeError, 258, "t", 0),
     (
         "thermal_conductivity_background",
         (-1.0, 300.0),
-        ricemath_steam.InvalidInputError,
+        pyrmsteam.InvalidInputError,
         257,
         "rho",
         0,
     ),
-    ("region1", (-1.0, 300.0), ricemath_steam.InvalidInputError, 257, "p", 0),
-    ("region2", (3.0, float("nan")), ricemath_steam.InvalidInputError, 513, "t", 1),
-    ("saturation_pressure", (100.0,), ricemath_steam.OutOfRangeError, 258, "t", 0),
-    ("region3", (500.0, 100.0), ricemath_steam.OutOfRangeError, 514, "t", 1),
+    ("region1", (-1.0, 300.0), pyrmsteam.InvalidInputError, 257, "p", 0),
+    ("region2", (3.0, float("nan")), pyrmsteam.InvalidInputError, 513, "t", 1),
+    ("saturation_pressure", (100.0,), pyrmsteam.OutOfRangeError, 258, "t", 0),
+    ("region3", (500.0, 100.0), pyrmsteam.OutOfRangeError, 514, "t", 1),
 )
 
 
@@ -165,7 +165,7 @@ def _rows() -> list[tuple[str, tuple[float, ...], str]]:
 
 def _bits(value: object, *, single: bool) -> str:
     """Return the fields of a result as hex of their bits, like `BITS`."""
-    if isinstance(value, ricemath_steam.State):
+    if isinstance(value, pyrmsteam.State):
         values = [getattr(value, f.name) for f in dataclasses.fields(value)]
     else:
         values = [value]
@@ -181,7 +181,7 @@ def _bits(value: object, *, single: bool) -> str:
 @pytest.mark.parametrize(("name", "args", "bits"), _rows())
 def test_bits_of_rust_core(name: str, args: tuple[float, ...], bits: str) -> None:
     """Given the C library, when a function runs, then it returns the bits of the Rust core."""
-    result = getattr(ricemath_steam, name)(*args)
+    result = getattr(pyrmsteam, name)(*args)
     assert _bits(result, single=name.endswith("_f32")) == bits
 
 
@@ -195,13 +195,13 @@ def test_bits_of_rust_core(name: str, args: tuple[float, ...], bits: str) -> Non
 def test_error_classes(
     name: str,
     args: tuple[float, ...],
-    expected: tuple[type[ricemath_steam.SteamError], int, str, int],
+    expected: tuple[type[pyrmsteam.SteamError], int, str, int],
 ) -> None:
     """Given an error input, when a function runs, then it raises the class of the C code."""
     error, status, field, position = expected
     for suffix in ("", "_f32"):
         with pytest.raises(error) as caught:
-            getattr(ricemath_steam, name + suffix)(*args)
+            getattr(pyrmsteam, name + suffix)(*args)
         assert isinstance(caught.value, ValueError)
         assert caught.value.status == status
         assert caught.value.kind == status & 255
@@ -212,9 +212,9 @@ def test_error_classes(
 
 def test_keyword_arguments_and_signature() -> None:
     """Given the signature of a function, when called by name, then the parameters match."""
-    assert tuple(inspect.signature(ricemath_steam.region3).parameters) == ("rho", "t")
-    assert ricemath_steam.region3(t=650.0, rho=500.0) == ricemath_steam.region3(500.0, 650.0)
-    assert ricemath_steam.region3.__name__ == "region3"
+    assert tuple(inspect.signature(pyrmsteam.region3).parameters) == ("rho", "t")
+    assert pyrmsteam.region3(t=650.0, rho=500.0) == pyrmsteam.region3(500.0, 650.0)
+    assert pyrmsteam.region3.__name__ == "region3"
 
 
 def test_stub_matches_signatures() -> None:
@@ -228,9 +228,9 @@ def test_stub_matches_signatures() -> None:
             stub[node.name] = None
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             stub[node.target.id] = None
-    for name in ricemath_steam.__all__:
+    for name in pyrmsteam.__all__:
         assert name in stub, name
-        obj = getattr(ricemath_steam, name)
+        obj = getattr(pyrmsteam, name)
         if stub[name] is not None:
             assert list(inspect.signature(obj).parameters) == stub[name], name
 
@@ -240,7 +240,7 @@ def test_version_is_cargo_version() -> None:
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     match = re.search(r'^version = "([^"]+)"', text, re.MULTILINE)
     assert match
-    assert ricemath_steam.__version__ == match[1]
+    assert pyrmsteam.__version__ == match[1]
 
 
 def test_missing_library_fails_import() -> None:
@@ -248,7 +248,7 @@ def test_missing_library_fails_import() -> None:
     env = os.environ | {"RICEMATH_STEAM_LIB": str(ROOT / "target" / "no-such-library.so")}
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(
-        [sys.executable, "-c", "import ricemath_steam"],
+        [sys.executable, "-c", "import pyrmsteam"],
         env=env,
         capture_output=True,
         text=True,

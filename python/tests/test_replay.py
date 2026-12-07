@@ -7,8 +7,8 @@ import struct
 from collections.abc import Callable
 from pathlib import Path
 
+import pyrmsteam as steam
 import pytest
-import ricemath_steam as steam
 
 # In wasm FUNCTION_NAMES order: package function and zero-based integer argument positions.
 # All current inputs are floats; region_of returns an integer, widened to f64 by the writer.
