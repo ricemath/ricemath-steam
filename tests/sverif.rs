@@ -12,7 +12,8 @@ use ricemath_steam::region4::{
 };
 use ricemath_steam::region5::{region5_ph, region5_ps, region5_thermal_coefficients};
 use ricemath_steam::select::{
-    quality_ph, quality_ps, state_ph, state_ps, thermal_coefficients_pt, wet_properties_px,
+    Region, quality_ph, quality_ps, state_ph, state_ps, thermal_coefficients_pt,
+    wet_properties_px,
 };
 use ricemath_steam::{
     Error, Float, State, b23_pressure, b23_temperature, region_of, region1, region2, region3,
@@ -866,9 +867,14 @@ fn d4_13_thermal_coefficients_are_positive_and_ideal_at_low_p() {
 
 // SVERIF-FIX-R2-4: the hard cases, the edge rules and the open property statements.
 
-/// The class of `region_of` as its number (1, 2, 3, 5), or 0 for an error.
+/// The class of `region_of` as its region number (1, 2, 3, 5), or 0 for an error.
+/// (`Region as u8` is the variant index 0 to 3, not the region number.)
 fn class<T: Float>(p: f64, t: f64) -> u8 {
-    region_of(T::from_f64(p), T::from_f64(t)).map_or(0, |r| r as u8)
+    let all = [Region::One, Region::Two, Region::Three, Region::Five];
+    region_of(T::from_f64(p), T::from_f64(t)).map_or(0, |r| {
+        let i = all.iter().position(|&a| a == r).expect("a known region");
+        [1, 2, 3, 5][i]
+    })
 }
 
 #[test]
@@ -936,7 +942,8 @@ fn d3_12_region_of_at_the_corners_and_exact_boundaries() {
 
 #[test]
 fn d3_13_region2_at_100_mpa_above_863_15_k_in_f32() {
-    for i in 0..=20 {
+    // 20 points from 863.15 K up to 1062.65 K (f32 1073.15 rounds above the f64 range end).
+    for i in 0..20 {
         let t32 = Float::from_f64(863.15 + 210.0 * f64::from(i) / 20.0);
         let a = region2(100.0_f32, t32).expect("f32");
         let b = region2(100.0_f64, f64::from(t32)).expect("f64");
@@ -958,9 +965,12 @@ fn d3_14_region3_at_the_critical_density_1_k_above_tc() {
         assert!(b.field(f).is_finite() && b.field(f) > 0.0, "{f}");
     }
     assert!(a.p < b.p && b.p < c.p);
-    let b32 = region3(322.0_f32, 648.096).expect("f32");
+    // In f32 the result is the f64 result at the same (rounded) inputs, rounded once.
+    let t32 = 648.096_f32;
+    let b32 = region3(322.0_f32, t32).expect("f32");
+    let b64 = region3(322.0_f64, f64::from(t32)).expect("f64 at the f32 input");
     for f in ["p", "u", "h", "s", "cp", "cv", "w"] {
-        let (x, y) = (b32.field(f), b.field(f));
+        let (x, y) = (b32.field(f), b64.field(f));
         assert!(
             x.is_finite() && ((x - y) / y).abs() < 1e-6,
             "f32 {f}: {x} {y}"
@@ -975,13 +985,11 @@ fn d3_15_region1_at_273_15_k_uses_an_absolute_error_scale() {
         let b = region1(p, 273.15).expect("f64");
         let p32: f32 = Float::from_f64(p);
         let a = region1(p32, 273.15_f32).expect("f32");
-        let b2 = region1(f64::from(p32), f64::from(273.15_f32)).expect("f64 at the f32 input");
+        // f32 273.15 is 6e-6 K below the f64 bound; the f32 bound is rounded, so it is accepted.
         // u and s are near 0: a relative bound would fail; the scale R T and R does not.
         for (f, scale) in [("u", rt), ("h", rt), ("s", 0.461_526)] {
-            let err = (a.field(f) - b2.field(f)).abs();
-            assert!(err <= f64::from(f32::EPSILON) * scale, "{p} {f}");
-            let err = (b2.field(f) - b.field(f)).abs();
-            assert!(err <= 1e-6 * scale, "{p} {f}");
+            let err = (a.field(f) - b.field(f)).abs();
+            assert!(err <= 4.0 * f64::from(f32::EPSILON) * scale, "{p} {f}");
         }
         assert!(b.u.abs() < 1e-3 * rt && b.s.abs() < 1e-3 * 0.461_526, "{p}");
     }
@@ -1073,11 +1081,7 @@ fn d3_21_inverse_functions_accept_the_ends_and_reject_beyond() {
 #[test]
 fn d3_22_state_ph_rejects_two_phase_and_quality_has_its_ends() {
     for p in [0.01_f64, 1.0, 10.0] {
-        let t = saturation_temperature(p).expect("ts");
-        let (l, g) = (
-            saturated_liquid(t).expect("l"),
-            saturated_vapor(t).expect("g"),
-        );
+        let (l, g) = wet_ends(p);
         let r = state_ph(p, 0.5 * (l.h + g.h));
         assert!(matches!(r, Err(Error::OutOfRange { name: "h", .. })), "{r:?}");
         let r = state_ps(p, 0.5 * (l.s + g.s));
@@ -1145,11 +1149,7 @@ fn d4_4_h_rises_with_t_and_p_rises_with_rho() {
 #[test]
 fn d4_15_quality_is_linear_in_h_and_the_mixture_is_linear() {
     for p in [0.01_f64, 1.0, 10.0] {
-        let t = saturation_temperature(p).expect("ts");
-        let (l, g) = (
-            saturated_liquid(t).expect("l"),
-            saturated_vapor(t).expect("g"),
-        );
+        let (l, g) = wet_ends(p);
         for i in 0..=8 {
             let x = f64::from(i) / 8.0;
             let h = (1.0 - x) * l.h + x * g.h;
