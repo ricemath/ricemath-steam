@@ -45,7 +45,14 @@ pub fn site() -> &'static Path {
         build_ok(
             cargo()
                 .current_dir(&root)
-                .args(["build", "--offline", "--locked", "-j", "2", "--manifest-path"])
+                .args([
+                    "build",
+                    "--offline",
+                    "--locked",
+                    "-j",
+                    "2",
+                    "--manifest-path",
+                ])
                 .arg(root.join("python/pyo3/Cargo.toml"))
                 .arg("--target-dir")
                 .arg(&dev),
@@ -82,7 +89,9 @@ pub fn site() -> &'static Path {
 /// Runs `python3 -c code` with the development build on `PYTHONPATH` and the release C library
 /// in `RICEMATH_STEAM_LIB`; returns stdout, and fails the test if python3 fails.
 pub fn python(code: &str) -> String {
-    let lib = root().join(format!("target/release/{DLL_PREFIX}ricemath_steam_capi{DLL_SUFFIX}"));
+    let lib = root().join(format!(
+        "target/release/{DLL_PREFIX}ricemath_steam_capi{DLL_SUFFIX}"
+    ));
     let out = run(Command::new("python3")
         .arg("-c")
         .arg(code)
