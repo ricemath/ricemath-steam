@@ -83,6 +83,55 @@ for (const [member, name, args] of members) {
   }
 }
 
+// Given bad inputs per error kind, the SteamError has the C status, kind name and input name.
+const errorCases = [
+  ['region1', [-1, 300], 257, 'invalid_input', 'p'],
+  ['region1', [3, Number.NaN], 513, 'invalid_input', 't'],
+  ['region1', [3, 700], 514, 'out_of_range', 't'],
+  ['surfaceTension', [700], 258, 'out_of_range', 't'],
+];
+for (const [member, args, status, code, input] of errorCases) {
+  for (const side of [m.f64, m.f32]) {
+    try {
+      side[member](...args);
+      note(`error case ${member}(${args}): no SteamError`);
+    } catch (e) {
+      if (!(e instanceof steam.SteamError) || e.status !== status || e.code !== code || e.input !== input) {
+        note(`error case ${member}(${args}): got ${e.status} ${e.code} ${e.input}, want ${status} ${code} ${input}`);
+      }
+    }
+  }
+}
+// The status names of the other kinds are the C kind names.
+const kindNames = ['ok', 'invalid_input', 'out_of_range', 'no_value', 'null_pointer', 'panic', 'unknown_error'];
+for (let k = 1; k < kindNames.length; k++) {
+  const got = m.exports.rm_steam_wasm_status_name(k);
+  const bytes = new Uint8Array(m.exports.memory.buffer);
+  let end = got;
+  while (end < bytes.length && bytes[end] !== 0) end++;
+  const name = new TextDecoder().decode(bytes.subarray(got, end));
+  if (name !== kindNames[k]) note(`status name ${k}: ${name}, want ${kindNames[k]}`);
+}
+// An unknown name and a wrong argument count are refused with BAD_CALL.
+const badCalls = [
+  () => m.f64.call('no_such_function', [1]),
+  () => m.f32.call('no_such_function', [1]),
+  () => m.f64.region1(3),
+  () => m.f32.surfaceTension(300, 1),
+];
+for (const [i, bad] of badCalls.entries()) {
+  try {
+    bad();
+    note(`bad call ${i}: no SteamError`);
+  } catch (e) {
+    if (!(e instanceof steam.SteamError) || e.status !== steam.STATUS.BAD_CALL) note(`bad call ${i}: ${e}`);
+  }
+}
+// The module version equals the crate version of Cargo.toml.
+const cargo = readFileSync(path.resolve(import.meta.dirname, '../../Cargo.toml'), 'utf8');
+const crateVersion = /^version = "([^"]+)"/m.exec(cargo)?.[1];
+if (m.version !== crateVersion) note(`version ${m.version}, Cargo.toml ${crateVersion}`);
+
 if (failures.length > 0) {
   for (const text of failures.slice(0, 20)) console.error(text);
   console.error(`wasm replay: ${failures.length} differences`);
