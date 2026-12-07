@@ -4,8 +4,8 @@
 import ctypes
 import inspect
 
-import pytest
 import pyrmsteam as steam
+import pytest
 from pyrmsteam import _errors, _native
 from test_part1 import _bits
 
