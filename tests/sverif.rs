@@ -234,7 +234,7 @@ fn d2_20_inverse_forward_value_meets_the_target_within_one_step_f32() {
     inverse_forward_meets_the_target::<f32>();
 }
 
-/// D2.24 in one type: saturation_pressure(647.096) and region3(322, 647.096).p give 22.064 MPa.
+/// D2.24 in one type: `saturation_pressure(647.096)` and `region3(322, 647.096).p` give 22.064 `MPa`.
 fn critical_anchors<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let tc = T::from_f64(647.096);
