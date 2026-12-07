@@ -110,21 +110,90 @@ pub(crate) fn pressure(t: f64) -> f64 {
 /// [`saturation_pressure`] gives the pressure.
 pub fn saturation_pressure_slope<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, 273.15, 647.096, false, "273.15 K <= t <= 647.096 K")?;
-    let [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10] = N;
-    let th = t + n9 / (t - n10);
-    let thp = 1.0 - n9 / ((t - n10) * (t - n10));
-    let a = (th + n1) * th + n2;
-    let b = (n3 * th + n4) * th + n5;
-    let c = (n6 * th + n7) * th + n8;
-    // beta is the root of the quadratic itself (no fourth root of the rounded pressure), and
-    // 2 A beta + B equals -sqrt(B^2 - 4 A C) for this root, so the divisor has no cancellation.
-    let root = libm::sqrt(b * b - 4.0 * a * c);
-    let beta = 2.0 * c / (-b + root);
-    let ap = 2.0 * th + n1;
-    let bp = 2.0 * n3 * th + n4;
-    let cp = 2.0 * n6 * th + n7;
-    let betap = (ap * beta * beta + bp * beta + cp) * thp / root;
-    value(4.0 * beta * beta * beta * betap)
+    value(pressure_slope(t))
+}
+
+/// The pressure slope in double-double arithmetic (crate-internal, no input check).
+///
+/// Near the critical point the discriminant `B^2 - 4 A C` and the numerator
+/// `A' beta^2 + B' beta + C'` cancel; in plain `f64` the rounding of the decimal
+/// coefficients and of the arithmetic then gives about 40 eps. Here each coefficient is the
+/// decimal value to about 106 bits (see [`Dd::decimal`]), `beta` is the root of the quadratic
+/// itself, and `2 A beta + B = -sqrt(B^2 - 4 A C)` is the divisor.
+fn pressure_slope(t: f64) -> f64 {
+    let [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10] = N.map(Dd::decimal);
+    let one = Dd(1.0, 0.0);
+    let two = Dd(2.0, 0.0);
+    let t = Dd(t, 0.0);
+    let d = t.sub(n10);
+    let th = t.add(n9.div(d));
+    let thp = one.sub(n9.div(d.mul(d)));
+    let a = th.add(n1).mul(th).add(n2);
+    let b = n3.mul(th).add(n4).mul(th).add(n5);
+    let c = n6.mul(th).add(n7).mul(th).add(n8);
+    let root = b.mul(b).sub(Dd(4.0, 0.0).mul(a).mul(c)).sqrt();
+    let beta = two.mul(c).div(root.sub(b));
+    let ap = two.mul(th).add(n1);
+    let bp = two.mul(n3).mul(th).add(n4);
+    let cp = two.mul(n6).mul(th).add(n7);
+    let num = ap.mul(beta).add(bp).mul(beta).add(cp);
+    let beta3 = beta.mul(beta).mul(beta);
+    Dd(4.0, 0.0).mul(beta3).mul(num).mul(thp).div(root).0
+}
+
+/// A double-double number `hi + lo` with `|lo| <= ulp(hi) / 2`.
+#[derive(Clone, Copy)]
+struct Dd(f64, f64);
+
+impl Dd {
+    /// The 14-digit decimal coefficient that `x` rounds: `M / 10^k` with the integer `M`
+    /// (exact in `f64`) recovered from `x`, and the residual of `x` taken exactly by `fma`.
+    fn decimal(x: f64) -> Self {
+        let mut scale = 1.0;
+        while libm::fabs(x) * scale < 1e13 {
+            scale *= 10.0;
+        }
+        let m = libm::round(x * scale);
+        let rest = libm::fma(-x, scale, m);
+        Self::fast(x, rest / scale)
+    }
+
+    /// `a + b` for `|a| >= |b|`, normalized.
+    fn fast(a: f64, b: f64) -> Self {
+        let s = a + b;
+        Self(s, b - (s - a))
+    }
+
+    fn add(self, y: Self) -> Self {
+        let s = self.0 + y.0;
+        let v = s - self.0;
+        let e = (self.0 - (s - v)) + (y.0 - v);
+        Self::fast(s, e + self.1 + y.1)
+    }
+
+    fn sub(self, y: Self) -> Self {
+        self.add(Self(-y.0, -y.1))
+    }
+
+    fn mul(self, y: Self) -> Self {
+        let p = self.0 * y.0;
+        let e = libm::fma(self.0, y.0, -p);
+        Self::fast(p, e + (self.0 * y.1 + self.1 * y.0))
+    }
+
+    fn div(self, y: Self) -> Self {
+        let q1 = self.0 / y.0;
+        let r = self.sub(y.mul(Self(q1, 0.0)));
+        let q2 = r.0 / y.0;
+        let r = r.sub(y.mul(Self(q2, 0.0)));
+        Self::fast(q1, q2).add(Self(r.0 / y.0, 0.0))
+    }
+
+    fn sqrt(self) -> Self {
+        let s = libm::sqrt(self.0);
+        let r = self.sub(Self(s, 0.0).mul(Self(s, 0.0)));
+        Self::fast(s, r.0 / (2.0 * s))
+    }
 }
 
 /// The saturation temperature slope (`K/MPa`) at pressure `p` (`MPa`).
