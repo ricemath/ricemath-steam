@@ -48,9 +48,28 @@ s, cp and cv in kJ/(kg K), w in m/s; viscosity in Pa s, conductivity in W/(m K),
 3. The critical enhancement lambda2 of the thermal conductivity is left out; the function name says
    `background`. Near the critical point the true conductivity is larger.
 4. The viscosity is the industrial form (mu2 = 1).
-5. The metastable-vapor equation of region 2 and the saturated states above 623.15 K (they need region 3
-   saturation) are later.
+5. The metastable-vapor equation of region 2 is not in 0.1.
 6. Units are those of IF97 (MPa, kJ), not pure SI (Pa, J).
+7. The melting and sublimation pressures (IAPWS R14) are out of scope of 0.1 and later.
+8. Separate Gibbs-derivative helper functions (for example the isobaric cubic expansion coefficient, the
+   isothermal compressibility or the relative pressure coefficient as their own functions) are out of scope
+   of 0.1 and later. The extra functions `region5_thermal_coefficients` and `thermal_coefficients_pt` give
+   the isobaric expansion, the isothermal compressibility and the Joule-Thomson coefficient as one array.
+
+## Extra functions (beyond the 15 functions of the table above)
+
+The crate also has 15 extra functions (30 public functions in all). Each is called in the bindings (C,
+WebAssembly, Go, Python) and tested in `tests/sverif.rs` and the module test files:
+
+- `region3`: `region3_pt`, `saturated_liquid_region3`, `saturated_vapor_region3` (the saturated states
+  from 623.15 K to the critical temperature, by region 3 saturation).
+- `region4`: `saturation_pressure_slope`, `saturation_temperature_slope`, `vaporization_enthalpy`.
+- `region5`: `region5_thermal_coefficients`, `region5_ph`, `region5_ps`.
+- `select`: `state_ph`, `state_ps`, `thermal_coefficients_pt`, `quality_ph`, `quality_ps`,
+  `wet_properties_px`.
+
+`state_ph`, `state_ps`, `region5_ph` and `region5_ps` solve the forward equations by bisection; they are not
+the IF97 backward equations.
 
 ## Design points
 
@@ -159,6 +178,7 @@ Key prefix `STEAM-`.
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 15 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | STEAM-WASM-1 to -4 | WebAssembly module `wasm/`, JavaScript wrapper `wasm/js/`, gate steps (types check, fixture replay, example), docs/wasm.md | C-LIBRARY-1 to -7 |
 | PYTHON-1 to -4 | Python ctypes package `python/ricemath_steam`, fixture replay, thread checks, example and docs/python.md (not published, no wheel) | C-LIBRARY-1 to -7 |
+| EXTRA-FUNCTIONS | The 15 extra functions (see "Extra functions"): `region3_pt`, `saturated_liquid_region3`, `saturated_vapor_region3`, `saturation_pressure_slope`, `saturation_temperature_slope`, `vaporization_enthalpy`, `region5_thermal_coefficients`, `region5_ph`, `region5_ps`, `state_ph`, `state_ps`, `thermal_coefficients_pt`, `quality_ph`, `quality_ps`, `wet_properties_px`; fresh points and checks in `tests/sverif.rs` | region 3, region 4, region 5, select rows |
 
 The seven rows without a dependency edit disjoint files (their own module, test and spec file) and run in
 parallel. Only the seed and the report row edit `src/lib.rs` and `tools/gate.sh`; only the seed and the
@@ -167,8 +187,20 @@ release row edit `Cargo.toml`, `README.md` and `CHANGELOG.md`.
 ## Later, not in 0.1
 
 IAPWS-95; the IF97 backward equations and region 3 v(p,T); the conductivity critical enhancement; the
-metastable vapor; saturated states above 623.15 K; dielectric constant and refractive index; IAPWS-08
-seawater (THERMO-6 `ricemath-teos10`); WebAssembly, Go and Python bindings; calculator pages; units.
+metastable vapor; the melting and sublimation pressures (IAPWS R14); separate Gibbs-derivative helper
+functions; dielectric constant and refractive index; IAPWS-08 seawater (THERMO-6 `ricemath-teos10`);
+calculator pages; units.
+
+## Not measured
+
+- The validation report (`docs/validation-report.json`) and the accuracy table measure only the 15
+  functions of the table in "Scope of release 0.1". The 15 extra functions have no fixture key and no route O
+  measurement in the report: `region3_pt`, `saturated_liquid_region3`, `saturated_vapor_region3`,
+  `saturation_pressure_slope`, `saturation_temperature_slope`, `vaporization_enthalpy`,
+  `region5_thermal_coefficients`, `region5_ph`, `region5_ps`, `state_ph`, `state_ps`,
+  `thermal_coefficients_pt`, `quality_ph`, `quality_ps`, `wet_properties_px`. They are checked by the fresh
+  points, round trips and identities of `tests/sverif.rs`, not by the report.
+- The accuracy of any input between the fixture points; speed.
 
 ## Not measured or not done in the seed
 

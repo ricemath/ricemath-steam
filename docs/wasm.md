@@ -125,6 +125,39 @@ the list of the task row, because the C library has fewer exports. Arguments are
 | 28 | `surface_tension` | t | 1 value |
 | 29 | `viscosity` | rho, t | 1 value |
 
+## Units
+
+The module uses the units of IF97 (MPa and kJ, not Pa and J), the same as the Rust crate and the C library.
+
+Arguments:
+
+| Argument | Unit |
+| --- | --- |
+| `p` | pressure in MPa |
+| `t` | temperature in K |
+| `rho` | density in kg/m^3 |
+| `h` | specific enthalpy in kJ/kg |
+| `s` | specific entropy in kJ/(kg K) |
+| `x` | vapor quality, unitless mass fraction from 0 to 1 |
+
+Results:
+
+| Result | Unit |
+| --- | --- |
+| state (10) | `p` MPa, `t` K, `rho` kg/m^3, `v` m^3/kg, `u` kJ/kg, `h` kJ/kg, `s` kJ/(kg K), `cp` kJ/(kg K), `cv` kJ/(kg K), `w` m/s |
+| `b23_pressure`, `saturation_pressure` | MPa |
+| `b23_temperature`, `saturation_temperature` | K |
+| `saturation_pressure_slope` | MPa/K |
+| `saturation_temperature_slope` | K/MPa |
+| `vaporization_enthalpy` | kJ/kg |
+| `region5_thermal_coefficients`, `thermal_coefficients_pt` (3 values) | isobaric expansion 1/K, isothermal compressibility 1/MPa, Joule-Thomson coefficient K/MPa |
+| `quality_ph`, `quality_ps` | unitless vapor mass fraction from 0 to 1 |
+| `wet_properties_px` (4 values) | `v` m^3/kg, `u` kJ/kg, `h` kJ/kg, `s` kJ/(kg K) |
+| `region_of` | region code, unitless |
+| `surface_tension` | N/m |
+| `viscosity` | Pa s |
+| `thermal_conductivity_background` | W/(m K) |
+
 ## JavaScript wrapper
 
 `wasm/js/steam.js` is an ES module for Node 22 and browsers. It exports frozen `STATUS`

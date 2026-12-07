@@ -1394,3 +1394,164 @@ fn d4_20_limits_at_low_p_and_273_15_k() {
         assert!(d1.abs() <= 0.02 * d0.abs(), "{t} {h:?}");
     }
 }
+
+const EXTRA_FUNCTIONS: [&str; 15] = [
+    "region3_pt",
+    "saturated_liquid_region3",
+    "saturated_vapor_region3",
+    "saturation_pressure_slope",
+    "saturation_temperature_slope",
+    "vaporization_enthalpy",
+    "region5_thermal_coefficients",
+    "region5_ph",
+    "region5_ps",
+    "state_ph",
+    "state_ps",
+    "thermal_coefficients_pt",
+    "quality_ph",
+    "quality_ps",
+    "wet_properties_px",
+];
+
+fn repo_text(name: &str) -> String {
+    fs::read_to_string(format!("{}/{name}", env!("CARGO_MANIFEST_DIR"))).expect(name)
+}
+
+// The text of a `## ` section of a Markdown file, without its heading line.
+fn section(text: &str, heading: &str) -> String {
+    let start = text
+        .find(&format!("\n## {heading}\n"))
+        .unwrap_or_else(|| panic!("section {heading}"));
+    let body = &text[start + heading.len() + 5..];
+    body.find("\n## ")
+        .map_or(body, |end| &body[..end])
+        .to_owned()
+}
+
+#[test]
+fn f9_plan_puts_melting_sublimation_and_gibbs_helpers_out_of_scope() {
+    let plan = repo_text("PLAN.md");
+    for heading in [
+        "Scope cuts (decisions the owner can change)",
+        "Later, not in 0.1",
+    ] {
+        let part = section(&plan, heading).replace('\n', " ");
+        for name in ["melting", "sublimation", "Gibbs-derivative helper"] {
+            assert!(part.contains(name), "{heading} lacks {name}");
+        }
+    }
+}
+
+#[test]
+fn f10_plan_has_no_stale_later_line_and_a_row_for_the_extra_functions() {
+    let plan = repo_text("PLAN.md");
+    for line in plan.lines() {
+        let lower = line.to_lowercase();
+        assert!(
+            !(lower.contains("623.15") && lower.contains("later")),
+            "stale line: {line}"
+        );
+    }
+    let later = section(&plan, "Later, not in 0.1");
+    for stale in ["above 623.15", "WebAssembly", "Go and Python", "bindings"] {
+        assert!(!later.contains(stale), "Later still names {stale}");
+    }
+    let rows = section(&plan, "Rows");
+    let row = rows
+        .lines()
+        .find(|line| line.starts_with("| EXTRA-FUNCTIONS |"))
+        .expect("row for the extra functions");
+    for name in EXTRA_FUNCTIONS {
+        assert!(row.contains(&format!("`{name}`")), "row lacks {name}");
+    }
+}
+
+#[test]
+fn f12_wasm_doc_states_the_unit_of_each_input_and_output() {
+    let wasm = repo_text("docs/wasm.md");
+    let units = section(&wasm, "Units");
+    for argument in [
+        "| `p` | pressure in MPa |",
+        "| `t` | temperature in K |",
+        "| `rho` | density in kg/m^3 |",
+        "| `h` | specific enthalpy in kJ/kg |",
+        "| `s` | specific entropy in kJ/(kg K) |",
+        "| `x` | vapor quality",
+    ] {
+        assert!(units.contains(argument), "wasm.md lacks {argument}");
+    }
+    // Each function of the function-number table has a result unit row.
+    let numbers = section(&wasm, "Module ABI");
+    let mut count = 0;
+    for line in numbers.lines() {
+        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
+        let [_, number, name, _, result, _] = cells.as_slice() else {
+            continue;
+        };
+        if number.parse::<u32>().is_err() {
+            continue;
+        }
+        count += 1;
+        assert!(
+            result.starts_with("state") || units.contains(name),
+            "no unit for {name}"
+        );
+    }
+    assert_eq!(count, 30);
+    for unit in [
+        "MPa",
+        "kJ/kg",
+        "kJ/(kg K)",
+        "m^3/kg",
+        "m/s",
+        "N/m",
+        "Pa s",
+        "W/(m K)",
+    ] {
+        assert!(units.contains(unit), "wasm.md lacks {unit}");
+    }
+}
+
+#[test]
+fn f12_plan_and_readme_name_the_extra_functions_and_what_is_not_measured() {
+    let plan = repo_text("PLAN.md");
+    let readme = repo_text("README.md");
+    let plan_not = section(&plan, "Not measured");
+    let readme_not = &readme[readme
+        .find("Not measured by the report:")
+        .expect("README list")..];
+    for name in EXTRA_FUNCTIONS {
+        let quoted = format!("`{name}`");
+        assert!(
+            section(
+                &plan,
+                "Extra functions (beyond the 15 functions of the table above)"
+            )
+            .contains(&quoted),
+            "PLAN {name}"
+        );
+        assert!(plan_not.contains(&quoted), "PLAN Not measured {name}");
+        assert!(
+            readme.contains(&format!("| `{name}`")) || readme.contains(&format!(", `{name}` |")),
+            "README table {name}"
+        );
+        assert!(readme_not.contains(&quoted), "README not measured {name}");
+    }
+}
+
+#[test]
+fn f12_validation_report_names_the_extra_functions_as_not_measured() {
+    let report = repo_text("docs/validation-report.json");
+    let line = report
+        .lines()
+        .find(|line| line.starts_with("\"not_measured\": ["))
+        .expect("not_measured list");
+    for name in EXTRA_FUNCTIONS {
+        assert!(line.contains(&format!("\"{name}\"")), "report lacks {name}");
+        assert!(
+            !report.contains(&format!("\"key\":\"{name}\"")),
+            "{name} has a key"
+        );
+    }
+    assert!(report.contains("\"not_measured_reason\": \""));
+}
