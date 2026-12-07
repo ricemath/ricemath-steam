@@ -83,3 +83,22 @@ fn below_lower_end_is_out_of_range() {
         Err(Error::OutOfRange { name: "p", .. })
     ));
 }
+
+/// SVERIF F6 fix: the slope has no step where it changes to double-double above 595 K,
+/// and it still rises across that point.
+#[test]
+fn pressure_slope_is_smooth_across_595_k() {
+    use ricemath_steam::region4::saturation_pressure_slope;
+    let below = saturation_pressure_slope(595.0_f64).expect("595 K");
+    let above = saturation_pressure_slope(595.0_f64 + 1e-9).expect("just above 595 K");
+    assert!(above >= below, "{below} then {above}");
+    assert!((above - below) / below < 1e-10, "{below} then {above}");
+    for i in 0..20 {
+        let t = 590.0 + f64::from(i);
+        let (a, b) = (
+            saturation_pressure_slope(t).expect("t"),
+            saturation_pressure_slope(t + 1.0).expect("t + 1"),
+        );
+        assert!(b > a, "{t} K: {a} then {b}");
+    }
+}
