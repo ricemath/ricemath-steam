@@ -9,6 +9,15 @@ readme = "README.md"
 keywords = ["steam", "water", "iapws", "if97", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-steam-rust"
+# Files of the crates.io package. Each path after `/Cargo.toml` is read by a test (see
+# docs/release-checklist-0.1.md, section crates.io package).
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/PLAN.md", "/docs/guide/**", "/docs/metadata.toml", "/docs/validation-report.json",
+    "/docs/wasm.md", "/tools/gate.sh", "/tools/lint/**",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
