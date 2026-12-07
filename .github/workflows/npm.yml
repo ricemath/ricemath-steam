@@ -23,7 +23,7 @@ jobs:
       - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
         run: npm install -g npm@11
       - name: Build the package files
-        run: wasm/build-npm.sh --locked
+        run: bash wasm/build-npm.sh --locked
       - name: Fixture results of the native build
         run: |
           mkdir -p target/wasm
