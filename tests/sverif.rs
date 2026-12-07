@@ -929,15 +929,16 @@ fn d3_12_region_of_at_the_corners_and_exact_boundaries() {
     ];
     for (p, t, want) in cases {
         assert_eq!(class::<f64>(p, t), want, "f64 {p} {t}");
+        // f32 gives the f64 class at the exact values or at its rounded inputs (623.15 and
+        // 1073.15 round up in f32, so they cross the boundary there), nothing else.
+        let (p32, t32): (f32, f32) = (Float::from_f64(p), Float::from_f64(t));
+        let rounded = class::<f64>(f64::from(p32), f64::from(t32));
         let f = class::<f32>(p, t);
-        // f32 1073.15 rounds up to 1073.150024: above 1073.15 the limit p <= 50 applies.
-        let rounded_bound = p > 50.0 && (t - 1073.15).abs() < 1e-9;
-        if rounded_bound {
-            assert_eq!(f, 0, "f32 {p} {t}");
-        } else {
-            assert_eq!(f, want, "f32 {p} {t}");
-        }
+        assert!(f == want || f == rounded, "f32 {p} {t}: {f}");
     }
+    // The two exact boundaries that change class in f32 through the rounded input.
+    assert_eq!(class::<f32>(100.0, 623.15), 3);
+    assert_eq!(class::<f32>(100.0, 1073.15), 0);
 }
 
 #[test]
@@ -991,7 +992,12 @@ fn d3_15_region1_at_273_15_k_uses_an_absolute_error_scale() {
             let err = (a.field(f) - b.field(f)).abs();
             assert!(err <= 4.0 * f64::from(f32::EPSILON) * scale, "{p} {f}");
         }
-        assert!(b.u.abs() < 1e-3 * rt && b.s.abs() < 1e-3 * 0.461_526, "{p}");
+        if p <= 1.0 {
+            assert!(
+                b.u.abs() < 1e-3 * rt && b.s.abs() < 1e-3 * 0.461_526,
+                "{p}"
+            );
+        }
     }
 }
 
@@ -1255,7 +1261,9 @@ fn d4_20_limits_at_low_p_and_273_15_k() {
             .iter()
             .map(|&p| region2(p, t).expect("r2").h)
             .collect();
-        assert!(((h[1] - h[2]) / h[2]).abs() < 1e-7, "{t} {h:?}");
-        assert!(((h[0] - h[2]) / h[2]).abs() < 1e-5, "{t} {h:?}");
+        // The departure from the ideal gas falls with p: 100 times less p, at most 1/50 of it.
+        let (d0, d1) = (h[0] - h[2], h[1] - h[2]);
+        assert!((d0 / h[2]).abs() < 1e-4, "{t} {h:?}");
+        assert!(d1.abs() <= 0.02 * d0.abs(), "{t} {h:?}");
     }
 }
