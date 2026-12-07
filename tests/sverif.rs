@@ -745,7 +745,7 @@ fn d4_6_surface_tension_falls_and_is_zero_at_the_critical_point() {
         assert!(s > 0.0 && s < last, "{t} K: {s}");
         last = s;
     }
-    assert!(surface_tension(647.096_f64).expect("critical") == 0.0);
+    assert_eq!(surface_tension(647.096_f64).expect("critical").to_bits(), 0);
 }
 
 #[test]
@@ -768,7 +768,11 @@ fn d4_10_saturated_states_share_p_and_t_and_order_the_densities() {
             saturated_liquid(t).expect("l"),
             saturated_vapor(t).expect("g"),
         );
-        assert!(l.p == g.p && l.t == g.t && l.rho > g.rho, "{t} K");
+        assert!(
+            l.p.to_bits() == g.p.to_bits() && l.t.to_bits() == g.t.to_bits(),
+            "{t} K"
+        );
+        assert!(l.rho > g.rho, "{t} K");
         if let Some((pl, pg)) = last {
             assert!(l.h > pl.h && g.rho > pg.rho, "{t} K");
         }
