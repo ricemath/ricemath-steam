@@ -121,7 +121,7 @@ the owner decides whether the published package should retain them.
 
 Output line of the gate step `crates.io package: file list and size`:
 
-    crates.io package: 108 files, archive 373784 bytes
+    crates.io package: 70 files, archive 296829 bytes
 
 Extra paths of the `include` list in `Cargo.toml` (`EXTRA` of the gate step): none.
 
