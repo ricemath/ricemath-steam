@@ -1107,6 +1107,39 @@ fn d3_22_state_ph_rejects_two_phase_and_quality_has_its_ends() {
     assert!(matches!(r, Err(Error::OutOfRange { name: "h", .. })), "{r:?}");
 }
 
+/// The saturated liquid and vapor at `p` as the ends x = 0 and x = 1 of `wet_properties_px`.
+fn wet_ends(p: f64) -> (State<f64>, State<f64>) {
+    let end = |x: f64| {
+        let [v, u, h, s] = wet_properties_px(p, x).expect("wet end");
+        let mut st = saturated_liquid(saturation_temperature(p).expect("ts")).expect("l");
+        (st.v, st.u, st.h, st.s) = (v, u, h, s);
+        st
+    };
+    (end(0.0), end(1.0))
+}
+
+#[test]
+#[ignore = "SVERIF F8: quality_ps rejects the entropy of saturated_vapor(saturation_temperature(p))"]
+fn f8_quality_is_1_at_saturated_vapor_of_the_saturation_temperature() {
+    for p in [0.01_f64, 0.1, 1.0, 10.0] {
+        let t = saturation_temperature(p).expect("ts");
+        let (l, g) = (
+            saturated_liquid(t).expect("l"),
+            saturated_vapor(t).expect("g"),
+        );
+        let x = [
+            quality_ph(p, l.h),
+            quality_ph(p, g.h),
+            quality_ps(p, l.s),
+            quality_ps(p, g.s),
+        ];
+        let want = [0.0, 1.0, 0.0, 1.0];
+        for (r, w) in x.into_iter().zip(want) {
+            assert!(r.is_ok_and(|x| (x - w).abs() < 1e-9), "{p} {w}: {r:?}");
+        }
+    }
+}
+
 /// Checks that `g` rises strictly over the points `xs`.
 fn rising(what: &str, xs: impl Iterator<Item = f64>, g: impl Fn(f64) -> f64) {
     let mut last = f64::NEG_INFINITY;
@@ -1222,7 +1255,7 @@ fn d4_20_limits_at_low_p_and_273_15_k() {
             .iter()
             .map(|&p| region2(p, t).expect("r2").h)
             .collect();
-        assert!(((h[1] - h[2]) / h[2]).abs() < 1e-7, "{t}");
-        assert!(((h[0] - h[2]) / h[2]).abs() < 1e-5, "{t}");
+        assert!(((h[1] - h[2]) / h[2]).abs() < 1e-7, "{t} {h:?}");
+        assert!(((h[0] - h[2]) / h[2]).abs() < 1e-5, "{t} {h:?}");
     }
 }
