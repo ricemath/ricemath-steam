@@ -12,8 +12,7 @@ use ricemath_steam::region4::{
 };
 use ricemath_steam::region5::{region5_ph, region5_ps, region5_thermal_coefficients};
 use ricemath_steam::select::{
-    Region, quality_ph, quality_ps, state_ph, state_ps, thermal_coefficients_pt,
-    wet_properties_px,
+    Region, quality_ph, quality_ps, state_ph, state_ps, thermal_coefficients_pt, wet_properties_px,
 };
 use ricemath_steam::{
     Error, Float, State, b23_pressure, b23_temperature, region_of, region1, region2, region3,
@@ -912,14 +911,16 @@ fn d3_9_region_of_switches_branch_1e_4_from_each_boundary() {
 
 #[test]
 fn d3_12_region_of_at_the_corners_and_exact_boundaries() {
+    assert!(b23_pressure(863.15_f64).expect("b23") > 100.0);
     // (p, t, class in f64); 0 is an error. Each case is also run in f32.
     let cases: [(f64, f64, u8); 12] = [
         (100.0, 273.15, 1),
         (1e-4, 273.15, 2),
         (100.0, 623.15, 1),
         (1e-4, 623.15, 2),
-        (100.0, 863.15, 3),
-        (1e-4, 863.15, 2),
+        // B23 meets 100 MPa at 863.15 K; in f64 b23_pressure(863.15) is just above 100: region 2.
+        (100.0, 863.15, 2),
+        (99.9, 863.15, 3),
         (100.0, 1073.15, 5),
         (50.0, 1073.15, 5),
         (50.0, 2273.15, 5),
@@ -993,10 +994,7 @@ fn d3_15_region1_at_273_15_k_uses_an_absolute_error_scale() {
             assert!(err <= 4.0 * f64::from(f32::EPSILON) * scale, "{p} {f}");
         }
         if p <= 1.0 {
-            assert!(
-                b.u.abs() < 1e-3 * rt && b.s.abs() < 1e-3 * 0.461_526,
-                "{p}"
-            );
+            assert!(b.u.abs() < 1e-3 * rt && b.s.abs() < 1e-3 * 0.461_526, "{p}");
         }
     }
 }
@@ -1089,9 +1087,15 @@ fn d3_22_state_ph_rejects_two_phase_and_quality_has_its_ends() {
     for p in [0.01_f64, 1.0, 10.0] {
         let (l, g) = wet_ends(p);
         let r = state_ph(p, 0.5 * (l.h + g.h));
-        assert!(matches!(r, Err(Error::OutOfRange { name: "h", .. })), "{r:?}");
+        assert!(
+            matches!(r, Err(Error::OutOfRange { name: "h", .. })),
+            "{r:?}"
+        );
         let r = state_ps(p, 0.5 * (l.s + g.s));
-        assert!(matches!(r, Err(Error::OutOfRange { name: "s", .. })), "{r:?}");
+        assert!(
+            matches!(r, Err(Error::OutOfRange { name: "s", .. })),
+            "{r:?}"
+        );
         assert!(quality_ph(p, l.h).expect("x0").abs() < 1e-12, "{p}");
         assert!((quality_ph(p, g.h).expect("x1") - 1.0).abs() < 1e-12, "{p}");
         assert!(quality_ps(p, l.s).expect("x0").abs() < 1e-12, "{p}");
@@ -1110,7 +1114,10 @@ fn d3_22_state_ph_rejects_two_phase_and_quality_has_its_ends() {
     let h1 = region1(p, 623.15).expect("r1").h;
     let h2 = region2(p, b23_temperature(p).expect("b23")).expect("r2").h;
     let r = state_ph(p, 0.5 * (h1 + h2));
-    assert!(matches!(r, Err(Error::OutOfRange { name: "h", .. })), "{r:?}");
+    assert!(
+        matches!(r, Err(Error::OutOfRange { name: "h", .. })),
+        "{r:?}"
+    );
 }
 
 /// The saturated liquid and vapor at `p` as the ends x = 0 and x = 1 of `wet_properties_px`.
