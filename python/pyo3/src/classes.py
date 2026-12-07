@@ -27,19 +27,17 @@ _KIND_NAMES = {
 class SteamError(Exception):
     """Base class: a call gave a status other than 0."""
 
-    def __init__(self, status: int, name: str, reason: str, values: tuple = (0, 0, 0, 0, 0)) -> None:
-        """Keep the status and the fields of the error detail (`values` with the bits `set`)."""
+    def __init__(self, status: int, name: str, reason: str, values: tuple = (0,)) -> None:
+        """Keep the status and the fields of the detail: `values` is `(set, expected, ...)`."""
         self.status = status
         self.kind = status & 255
         self.kind_name = _KIND_NAMES.get(self.kind, "unknown")
         self.name = name
         self.reason = reason
         self.position = (status >> 8) - 1 if status >= _FIRST_POSITION_CODE else None
-        set_bits = values[0]
-        for (bit, field), value in zip(_SET_FIELDS, values[1:], strict=False):
-            setattr(self, field, value if set_bits & bit else None)
-        for bit, field in _SET_FIELDS[len(values) - 1 :]:
-            setattr(self, field, None if bit else None)
+        numbers = (*values[1:], *(0,) * len(_SET_FIELDS))
+        for (bit, field), value in zip(_SET_FIELDS, numbers, strict=False):
+            setattr(self, field, value if values[0] & bit else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
