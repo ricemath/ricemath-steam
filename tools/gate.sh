@@ -149,14 +149,8 @@ FIXED = (
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
 FOLDERS = ("src/", "tests/", "examples/")
-# Paths outside FOLDERS that a test reads; a name that ends in "/" is a folder.
-EXTRA = (
-    "PLAN.md", "docs/guide/", "docs/metadata.toml", "docs/validation-report.json",
-    "docs/wasm.md", "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md",
-    "docs/matlab.md", "docs/perl.md", "docs/python.md", "spec/b23.yaml",
-    "spec/conductivity.yaml", "spec/region3.yaml", "spec/region4.yaml", "spec/select.yaml",
-    "spec/surface.yaml", "spec/viscosity.yaml", "tools/gate.sh", "tools/lint/",
-)
+# Paths outside FOLDERS that a test reads; a name that ends in "/" is a folder. None so far.
+EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 

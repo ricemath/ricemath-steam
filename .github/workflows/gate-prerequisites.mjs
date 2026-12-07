@@ -329,11 +329,10 @@ test('the package list of this repository passes the crates.io step', () => {
   assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes\n$/);
 });
 
-// tools/gate.sh is read by tests/fn_docs.rs, so it is an allowed extra path; another tools file is not.
 test('an extra path fails the crates.io step and is named', () => {
-  const result = withPackageStub([...repositoryList(), 'tools/check_fixtures.py']);
+  const result = withPackageStub([...repositoryList(), 'tools/gate.sh']);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stderr, /path not allowed in the package: tools\/check_fixtures\.py/);
+  assert.match(result.stderr, /path not allowed in the package: tools\/gate\.sh/);
 });
 
 test('a list without LICENSE-MIT fails the crates.io step', () => {
