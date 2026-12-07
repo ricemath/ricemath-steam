@@ -122,7 +122,8 @@ def test_wheels_workflow_does_not_publish() -> None:
     pairs = re.findall(r"- os: (\S+)\n\s+archs?: (\S+)", text)
     assert tuple(pairs) == PLATFORMS, pairs
     assert "secrets." not in text
-    code = "\n".join(line for line in text.lower().splitlines() if not line.lstrip().startswith("#"))
+    lines = text.lower().splitlines()
+    code = "\n".join(line for line in lines if not line.lstrip().startswith("#"))
     assert not re.search(r"publish|upload\b|twine|pypi", code.replace("upload-artifact", ""))
 
 
@@ -131,4 +132,5 @@ def test_docs_describe_the_compiled_module() -> None:
     text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     assert "the wheel uses the compiled pyo3 module" in text.lower()
     assert "## ctypes and pyo3 call overhead" in text.lower()
-    assert re.search(r"\| ctypes \| [0-9.]+ ", text) and re.search(r"\| pyo3 \| [0-9.]+ ", text)
+    assert re.search(r"\| ctypes \| [0-9.]+ ", text)
+    assert re.search(r"\| pyo3 \| [0-9.]+ ", text)

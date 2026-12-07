@@ -41,7 +41,7 @@ The ctypes layer converts each argument and builds the output and detail structs
 every call; the pyo3 module does this in Rust. The calculation itself is the same Rust code. The
 numbers depend on the machine; they show the size of the per-call overhead, not a promise.
 
-## Why a ctypes layer too
+## Why ctypes
 
 The standard-library `ctypes` module calls the existing C ABI directly. The ctypes layer contains
 no thermodynamic equations and needs no compiled Python extension, so it is the fallback. It uses the same Rust core as C,
