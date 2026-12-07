@@ -1,8 +1,8 @@
-# generator: tools/oracle/gen_fixtures.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5
+# generator: tools/oracle/gen_fixtures.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.3.0; numpy 2.3.5
 # type: float32; a1, a2 in the order of the signature, as exact values of the type; units p MPa, t K, rho kg/m^3; function.field names a field of the State result; region_of gives the region number
 # route O: o = mpmath at 60 digits of the analytic derivatives (term sums), rounded to f64; route S: mpmath.diff at 100 digits (or an inverse root solve) agrees within 1e-45 * scale (b23_pressure and b23_temperature: 1e-10, the coefficients of their two forms are rounded)
 # bound: |y - o| <= k * eps * scale; scale = |o|, for u and h at least R T, for s at least R (R = 0.461526); a row with scale 0 must give exactly o; eps = 2^-52 (f64) or 2^-23 (f32)
-# k: the smallest power of two at least 4 times the largest error of a float mirror of the stated method (tools/oracle/mirror.py) in this type over the rows of the key, at least 16; region3 rows within 15 K of the critical temperature have their own k
+# k: the smallest power of two at least 4 times the largest error of a float mirror of the stated method (tools/oracle/mirror.py) in this type over the rows of the key, at least 16; region3 rows within 15 K of the critical temperature have their own k; f64 saturated_liquid u, h, cv, w at least 128, 128, 16384, 8192 (SVERIF F2)
 # route T: t = the verification value of the release as printed, tp = half a unit of its last digit; check |y - t| <= k * eps * scale + tp
 # route P: mono up/down over the rows of one group in file order: no step against the direction larger than 2 * k * eps * scale
 # error: InvalidInput:<argument> (NaN, infinite, or not > 0) or OutOfRange:<argument>

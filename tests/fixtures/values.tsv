@@ -1,12 +1,12 @@
-# generator: tools/oracle/gen_fixtures.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5
+# generator: tools/oracle/gen_fixtures.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.3.0; numpy 2.3.5
 # type: float64; a1, a2 in the order of the signature, as exact values of the type; units p MPa, t K, rho kg/m^3; function.field names a field of the State result; region_of gives the region number
 # route O: o = mpmath at 60 digits of the analytic derivatives (term sums), rounded to f64; route S: mpmath.diff at 100 digits (or an inverse root solve) agrees within 1e-45 * scale (b23_pressure and b23_temperature: 1e-10, the coefficients of their two forms are rounded)
 # bound: |y - o| <= k * eps * scale; scale = |o|, for u and h at least R T, for s at least R (R = 0.461526); a row with scale 0 must give exactly o; eps = 2^-52 (f64) or 2^-23 (f32)
-# k: the smallest power of two at least 4 times the largest error of a float mirror of the stated method (tools/oracle/mirror.py) in this type over the rows of the key, at least 16; region3 rows within 15 K of the critical temperature have their own k
+# k: the smallest power of two at least 4 times the largest error of a float mirror of the stated method (tools/oracle/mirror.py) in this type over the rows of the key, at least 16; region3 rows within 15 K of the critical temperature have their own k; f64 saturated_liquid u, h, cv, w at least 128, 128, 16384, 8192 (SVERIF F2)
 # route T: t = the verification value of the release as printed, tp = half a unit of its last digit; check |y - t| <= k * eps * scale + tp
 # route P: mono up/down over the rows of one group in file order: no step against the direction larger than 2 * k * eps * scale
 # error: InvalidInput:<argument> (NaN, infinite, or not > 0) or OutOfRange:<argument>
-# k by key: region1.v 256, region1.rho 256, region1.u 128, region1.h 128, region1.s 128, region1.cp 256, region1.cv 4096, region1.w 4096, region2.v 16, region2.rho 16, region2.u 16, region2.h 16, region2.s 16, region2.cp 32, region2.cv 128, region2.w 64, region3.p 16384, region3.p near critical 4096, region3.v 16, region3.v near critical 16, region3.u 1024, region3.u near critical 512, region3.h 1024, region3.h near critical 512, region3.s 1024, region3.s near critical 512, region3.cp 32768, region3.cp near critical 16777216, region3.cv 32768, region3.cv near critical 16384, region3.w 16384, region3.w near critical 4096, region5.v 16, region5.rho 16, region5.u 16, region5.h 16, region5.s 16, region5.cp 16, region5.cv 16, region5.w 16, state_pt.v 256, state_pt.rho 256, state_pt.u 64, state_pt.h 64, state_pt.s 64, state_pt.cp 256, state_pt.cv 4096, state_pt.w 4096, saturated_liquid.v 256, saturated_liquid.rho 256, saturated_liquid.u 64, saturated_liquid.h 64, saturated_liquid.s 128, saturated_liquid.cp 1024, saturated_liquid.cv 8192, saturated_liquid.w 4096, saturated_vapor.v 512, saturated_vapor.rho 512, saturated_vapor.u 128, saturated_vapor.h 128, saturated_vapor.s 128, saturated_vapor.cp 2048, saturated_vapor.cv 512, saturated_vapor.w 256, saturation_pressure 128, saturation_temperature 2048, b23_pressure 64, b23_temperature 16, surface_tension 1024, viscosity 256, thermal_conductivity_background 1024, region_of 16
+# k by key: region1.v 256, region1.rho 256, region1.u 128, region1.h 128, region1.s 128, region1.cp 256, region1.cv 4096, region1.w 4096, region2.v 16, region2.rho 16, region2.u 16, region2.h 16, region2.s 16, region2.cp 32, region2.cv 128, region2.w 64, region3.p 16384, region3.p near critical 4096, region3.v 16, region3.v near critical 16, region3.u 1024, region3.u near critical 512, region3.h 1024, region3.h near critical 512, region3.s 1024, region3.s near critical 512, region3.cp 32768, region3.cp near critical 16777216, region3.cv 32768, region3.cv near critical 16384, region3.w 16384, region3.w near critical 4096, region5.v 16, region5.rho 16, region5.u 16, region5.h 16, region5.s 16, region5.cp 16, region5.cv 16, region5.w 16, state_pt.v 256, state_pt.rho 256, state_pt.u 64, state_pt.h 64, state_pt.s 64, state_pt.cp 256, state_pt.cv 4096, state_pt.w 4096, saturated_liquid.v 256, saturated_liquid.rho 256, saturated_liquid.u 128, saturated_liquid.h 128, saturated_liquid.s 128, saturated_liquid.cp 1024, saturated_liquid.cv 16384, saturated_liquid.w 8192, saturated_vapor.v 512, saturated_vapor.rho 512, saturated_vapor.u 128, saturated_vapor.h 128, saturated_vapor.s 128, saturated_vapor.cp 2048, saturated_vapor.cv 512, saturated_vapor.w 256, saturation_pressure 128, saturation_temperature 2048, b23_pressure 64, b23_temperature 16, surface_tension 1024, viscosity 256, thermal_conductivity_background 1024, region_of 16
 function	a1	a2	error	o	scale	k	t	tp	mono	group
 region1.v	0.001	273.15	-	0.0010002067794103188	0.0010002067794103188	256	-	-	-	-
 region1.v	0.001	275.0	-	0.0010001114638360296	0.0010001114638360296	256	-	-	-	-
@@ -5158,18 +5158,18 @@ saturated_liquid.rho	0.0	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.rho	272.87685	-	OutOfRange:t	-	-	-	-	-	-	-
 saturated_liquid.rho	623.7731499999999	-	OutOfRange:t	-	-	-	-	-	-	-
 saturated_liquid.rho	inf	-	InvalidInput:t	-	-	-	-	-	-	-
-saturated_liquid.u	273.15	-	-	-0.042199165172628506	126.06582689999999	64	-	-	-	-
-saturated_liquid.u	273.16	-	-	-1.3391856021058779e-10	126.07044216000001	64	-	-	-	-
-saturated_liquid.u	280.0	-	-	28.794639563706543	129.22728	64	-	-	-	-
-saturated_liquid.u	300.0	-	-	112.57144185225262	138.4578	64	-	-	-	-
-saturated_liquid.u	350.0	-	-	321.6891291193074	321.6891291193074	64	-	-	-	-
-saturated_liquid.u	373.15	-	-	418.99332985524273	418.99332985524273	64	-	-	-	-
-saturated_liquid.u	400.0	-	-	532.6844290680168	532.6844290680168	64	-	-	-	-
-saturated_liquid.u	450.0	-	-	748.2465104235813	748.2465104235813	64	-	-	-	-
-saturated_liquid.u	500.0	-	-	972.2904414398307	972.2904414398307	64	-	-	-	-
-saturated_liquid.u	550.0	-	-	1212.1758575811311	1212.1758575811311	64	-	-	-	-
-saturated_liquid.u	600.0	-	-	1486.2081681058544	1486.2081681058544	64	-	-	-	-
-saturated_liquid.u	623.15	-	-	1642.0963063113322	1642.0963063113322	64	-	-	-	-
+saturated_liquid.u	273.15	-	-	-0.042199165172628506	126.06582689999999	128	-	-	-	-
+saturated_liquid.u	273.16	-	-	-1.3391856021058779e-10	126.07044216000001	128	-	-	-	-
+saturated_liquid.u	280.0	-	-	28.794639563706543	129.22728	128	-	-	-	-
+saturated_liquid.u	300.0	-	-	112.57144185225262	138.4578	128	-	-	-	-
+saturated_liquid.u	350.0	-	-	321.6891291193074	321.6891291193074	128	-	-	-	-
+saturated_liquid.u	373.15	-	-	418.99332985524273	418.99332985524273	128	-	-	-	-
+saturated_liquid.u	400.0	-	-	532.6844290680168	532.6844290680168	128	-	-	-	-
+saturated_liquid.u	450.0	-	-	748.2465104235813	748.2465104235813	128	-	-	-	-
+saturated_liquid.u	500.0	-	-	972.2904414398307	972.2904414398307	128	-	-	-	-
+saturated_liquid.u	550.0	-	-	1212.1758575811311	1212.1758575811311	128	-	-	-	-
+saturated_liquid.u	600.0	-	-	1486.2081681058544	1486.2081681058544	128	-	-	-	-
+saturated_liquid.u	623.15	-	-	1642.0963063113322	1642.0963063113322	128	-	-	-	-
 saturated_liquid.u	nan	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.u	-inf	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.u	-1.0	-	InvalidInput:t	-	-	-	-	-	-	-
@@ -5177,18 +5177,18 @@ saturated_liquid.u	0.0	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.u	272.87685	-	OutOfRange:t	-	-	-	-	-	-	-
 saturated_liquid.u	623.7731499999999	-	OutOfRange:t	-	-	-	-	-	-	-
 saturated_liquid.u	inf	-	InvalidInput:t	-	-	-	-	-	-	-
-saturated_liquid.h	273.15	-	-	-0.04158782598801953	126.06582689999999	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	273.16	-	-	0.0006117830491842147	126.07044216000001	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	280.0	-	-	28.795631516925866	129.22728	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	300.0	-	-	112.5749908124076	138.4578	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	350.0	-	-	321.73193608875044	321.73193608875044	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	373.15	-	-	419.0991549977031	419.0991549977031	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	400.0	-	-	532.9465702723816	532.9465702723816	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	450.0	-	-	749.293339680003	749.293339680003	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	500.0	-	-	975.4647957611245	975.4647957611245	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	550.0	-	-	1220.2692784197998	1220.2692784197998	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	600.0	-	-	1505.2166553985896	1505.2166553985896	64	-	-	up	saturated_liquid.h.0
-saturated_liquid.h	623.15	-	-	1670.8582182746043	1670.8582182746043	64	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	273.15	-	-	-0.04158782598801953	126.06582689999999	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	273.16	-	-	0.0006117830491842147	126.07044216000001	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	280.0	-	-	28.795631516925866	129.22728	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	300.0	-	-	112.5749908124076	138.4578	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	350.0	-	-	321.73193608875044	321.73193608875044	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	373.15	-	-	419.0991549977031	419.0991549977031	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	400.0	-	-	532.9465702723816	532.9465702723816	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	450.0	-	-	749.293339680003	749.293339680003	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	500.0	-	-	975.4647957611245	975.4647957611245	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	550.0	-	-	1220.2692784197998	1220.2692784197998	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	600.0	-	-	1505.2166553985896	1505.2166553985896	128	-	-	up	saturated_liquid.h.0
+saturated_liquid.h	623.15	-	-	1670.8582182746043	1670.8582182746043	128	-	-	up	saturated_liquid.h.0
 saturated_liquid.h	nan	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.h	-inf	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.h	-1.0	-	InvalidInput:t	-	-	-	-	-	-	-
@@ -5234,18 +5234,18 @@ saturated_liquid.cp	0.0	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.cp	272.87685	-	OutOfRange:t	-	-	-	-	-	-	-
 saturated_liquid.cp	623.7731499999999	-	OutOfRange:t	-	-	-	-	-	-	-
 saturated_liquid.cp	inf	-	InvalidInput:t	-	-	-	-	-	-	-
-saturated_liquid.cv	273.15	-	-	4.217446063578163	4.217446063578163	8192	-	-	-	-
-saturated_liquid.cv	273.16	-	-	4.217423281101551	4.217423281101551	8192	-	-	-	-
-saturated_liquid.cv	280.0	-	-	4.200274049242312	4.200274049242312	8192	-	-	-	-
-saturated_liquid.cv	300.0	-	-	4.131007789011586	4.131007789011586	8192	-	-	-	-
-saturated_liquid.cv	350.0	-	-	3.886749502045927	3.886749502045927	8192	-	-	-	-
-saturated_liquid.cv	373.15	-	-	3.7677002201427494	3.7677002201427494	8192	-	-	-	-
-saturated_liquid.cv	400.0	-	-	3.6348004366535167	3.6348004366535167	8192	-	-	-	-
-saturated_liquid.cv	450.0	-	-	3.4093408587046317	3.4093408587046317	8192	-	-	-	-
-saturated_liquid.cv	500.0	-	-	3.2216774673911877	3.2216774673911877	8192	-	-	-	-
-saturated_liquid.cv	550.0	-	-	3.086908905155052	3.086908905155052	8192	-	-	-	-
-saturated_liquid.cv	600.0	-	-	3.0453401613955187	3.0453401613955187	8192	-	-	-	-
-saturated_liquid.cv	623.15	-	-	3.151309465400146	3.151309465400146	8192	-	-	-	-
+saturated_liquid.cv	273.15	-	-	4.217446063578163	4.217446063578163	16384	-	-	-	-
+saturated_liquid.cv	273.16	-	-	4.217423281101551	4.217423281101551	16384	-	-	-	-
+saturated_liquid.cv	280.0	-	-	4.200274049242312	4.200274049242312	16384	-	-	-	-
+saturated_liquid.cv	300.0	-	-	4.131007789011586	4.131007789011586	16384	-	-	-	-
+saturated_liquid.cv	350.0	-	-	3.886749502045927	3.886749502045927	16384	-	-	-	-
+saturated_liquid.cv	373.15	-	-	3.7677002201427494	3.7677002201427494	16384	-	-	-	-
+saturated_liquid.cv	400.0	-	-	3.6348004366535167	3.6348004366535167	16384	-	-	-	-
+saturated_liquid.cv	450.0	-	-	3.4093408587046317	3.4093408587046317	16384	-	-	-	-
+saturated_liquid.cv	500.0	-	-	3.2216774673911877	3.2216774673911877	16384	-	-	-	-
+saturated_liquid.cv	550.0	-	-	3.086908905155052	3.086908905155052	16384	-	-	-	-
+saturated_liquid.cv	600.0	-	-	3.0453401613955187	3.0453401613955187	16384	-	-	-	-
+saturated_liquid.cv	623.15	-	-	3.151309465400146	3.151309465400146	16384	-	-	-	-
 saturated_liquid.cv	nan	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.cv	-inf	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.cv	-1.0	-	InvalidInput:t	-	-	-	-	-	-	-
@@ -5253,18 +5253,18 @@ saturated_liquid.cv	0.0	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.cv	272.87685	-	OutOfRange:t	-	-	-	-	-	-	-
 saturated_liquid.cv	623.7731499999999	-	OutOfRange:t	-	-	-	-	-	-	-
 saturated_liquid.cv	inf	-	InvalidInput:t	-	-	-	-	-	-	-
-saturated_liquid.w	273.15	-	-	1402.2823202539162	1402.2823202539162	4096	-	-	-	-
-saturated_liquid.w	273.16	-	-	1402.332225367733	1402.332225367733	4096	-	-	-	-
-saturated_liquid.w	280.0	-	-	1434.2162657062267	1434.2162657062267	4096	-	-	-	-
-saturated_liquid.w	300.0	-	-	1502.974871378972	1502.974871378972	4096	-	-	-	-
-saturated_liquid.w	350.0	-	-	1557.5477991467174	1557.5477991467174	4096	-	-	-	-
-saturated_liquid.w	373.15	-	-	1545.0922491938702	1545.0922491938702	4096	-	-	-	-
-saturated_liquid.w	400.0	-	-	1510.315125840628	1510.315125840628	4096	-	-	-	-
-saturated_liquid.w	450.0	-	-	1400.0236281684643	1400.0236281684643	4096	-	-	-	-
-saturated_liquid.w	500.0	-	-	1239.0697170625942	1239.0697170625942	4096	-	-	-	-
-saturated_liquid.w	550.0	-	-	1028.7677966894216	1028.7677966894216	4096	-	-	-	-
-saturated_liquid.w	600.0	-	-	751.6480886905287	751.6480886905287	4096	-	-	-	-
-saturated_liquid.w	623.15	-	-	576.9149310379258	576.9149310379258	4096	-	-	-	-
+saturated_liquid.w	273.15	-	-	1402.2823202539162	1402.2823202539162	8192	-	-	-	-
+saturated_liquid.w	273.16	-	-	1402.332225367733	1402.332225367733	8192	-	-	-	-
+saturated_liquid.w	280.0	-	-	1434.2162657062267	1434.2162657062267	8192	-	-	-	-
+saturated_liquid.w	300.0	-	-	1502.974871378972	1502.974871378972	8192	-	-	-	-
+saturated_liquid.w	350.0	-	-	1557.5477991467174	1557.5477991467174	8192	-	-	-	-
+saturated_liquid.w	373.15	-	-	1545.0922491938702	1545.0922491938702	8192	-	-	-	-
+saturated_liquid.w	400.0	-	-	1510.315125840628	1510.315125840628	8192	-	-	-	-
+saturated_liquid.w	450.0	-	-	1400.0236281684643	1400.0236281684643	8192	-	-	-	-
+saturated_liquid.w	500.0	-	-	1239.0697170625942	1239.0697170625942	8192	-	-	-	-
+saturated_liquid.w	550.0	-	-	1028.7677966894216	1028.7677966894216	8192	-	-	-	-
+saturated_liquid.w	600.0	-	-	751.6480886905287	751.6480886905287	8192	-	-	-	-
+saturated_liquid.w	623.15	-	-	576.9149310379258	576.9149310379258	8192	-	-	-	-
 saturated_liquid.w	nan	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.w	-inf	-	InvalidInput:t	-	-	-	-	-	-	-
 saturated_liquid.w	-1.0	-	InvalidInput:t	-	-	-	-	-	-	-

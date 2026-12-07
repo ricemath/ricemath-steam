@@ -92,11 +92,6 @@ fn fresh() -> Vec<(String, Vec<f64>, f64, f64, f64, f64)> {
         .collect()
 }
 
-/// The rows of finding F2: the saturated liquid within 0.04 K of the upper end of its range.
-fn is_finding_row(key: &str, args: &[f64]) -> bool {
-    key.starts_with("saturated_liquid.") && args[0] > 623.0 && key != "saturated_liquid.v"
-}
-
 /// The rows of finding F6: the f64 pressure slope above 595 K exceeds the k of its data file.
 fn is_slope_finding_row(key: &str, args: &[f64]) -> bool {
     key == "saturation_pressure_slope" && args[0] > 595.0
@@ -110,9 +105,6 @@ fn replay_fresh<T: Float>() {
         let (name, field) = key.split_once('.').unwrap_or((key, ""));
         let a: Vec<T> = args.iter().map(|&v| T::from_f64(v)).collect();
         let k = if T::MANTISSA_DIGITS == 53 { k64 } else { k32 };
-        if T::MANTISSA_DIGITS == 53 && is_finding_row(key, args) {
-            continue; // covered by the ignored test of SVERIF F2
-        }
         if T::MANTISSA_DIGITS == 53 && is_slope_finding_row(key, args) {
             continue; // covered by the ignored test of SVERIF F6
         }
@@ -472,14 +464,24 @@ fn f1_round_trip_at_the_lower_end_of_the_saturation_line() {
     assert!(((f64::from(t32) - want) / want).abs() < 1e-9, "{t32}");
 }
 
+/// SVERIF F2: the f64 saturated liquid and vapor above 623 K meet the k64 of the fixture header
+/// (`saturated_liquid` u, h, cv, w widened by owner decision, `docs/sverif/report.md` F2).
 #[test]
-#[ignore = "SVERIF F2: saturated_liquid near 623.15 K exceeds the fixture bound of cv, w and h"]
 fn f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound() {
     let eps = f64::EPSILON;
     let mut bad = Vec::new();
-    for (key, args, o, scale, k64, _) in fresh().iter().filter(|r| is_finding_row(&r.0, &r.1)) {
-        let field = key.split_once('.').map_or("", |x| x.1);
-        let y = call::<f64>("saturated_liquid", field, args).expect("inside the range");
+    let mut seen = [0_usize; 2];
+    for (key, args, o, scale, k64, _) in fresh().iter().filter(|r| r.1[0] > 623.0) {
+        let Some((name, field)) = key.split_once('.') else {
+            continue;
+        };
+        let slot = match name {
+            "saturated_liquid" => 0,
+            "saturated_vapor" => 1,
+            _ => continue,
+        };
+        seen[slot] += 1;
+        let y = call::<f64>(name, field, args).expect("inside the range");
         if (y - o).abs() > k64 * eps * scale {
             bad.push(format!(
                 "{key}{args:?}: oracle {o:e}, got {y:e}, bound {:e}",
@@ -487,6 +489,10 @@ fn f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound() {
             ));
         }
     }
+    assert!(
+        seen[0] >= 4 && seen[1] >= 4,
+        "too few rows above 623 K: {seen:?}"
+    );
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
