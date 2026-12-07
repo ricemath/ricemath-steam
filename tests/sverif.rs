@@ -1538,3 +1538,20 @@ fn f12_plan_and_readme_name_the_extra_functions_and_what_is_not_measured() {
         assert!(readme_not.contains(&quoted), "README not measured {name}");
     }
 }
+
+#[test]
+fn f12_validation_report_names_the_extra_functions_as_not_measured() {
+    let report = repo_text("docs/validation-report.json");
+    let line = report
+        .lines()
+        .find(|line| line.starts_with("\"not_measured\": ["))
+        .expect("not_measured list");
+    for name in EXTRA_FUNCTIONS {
+        assert!(line.contains(&format!("\"{name}\"")), "report lacks {name}");
+        assert!(
+            !report.contains(&format!("\"key\":\"{name}\"")),
+            "{name} has a key"
+        );
+    }
+    assert!(report.contains("\"not_measured_reason\": \""));
+}
