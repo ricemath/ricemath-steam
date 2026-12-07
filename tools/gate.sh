@@ -335,6 +335,28 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_STEAM_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  cmp LICENSE-MIT python/LICENSE-MIT
+  cmp LICENSE-APACHE python/LICENSE-APACHE
+  mkdir -p target/wheels
+  find target/wheels -maxdepth 1 -name 'pyrmsteam-*.whl' -delete
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmsteam-0.1.0-py3-none-*.whl')
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmsteam-0.1.0-py3-none-*.whl, found: $wheels"
+  case "$wheels" in *-any.whl) fail "wheel is pure (-any): $wheels" ;; esac
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmsteam/_lib/' || fail "wheel has no pyrmsteam/_lib/: $wheels"
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinstall "$wheels"
+  mkdir -p target/wheel-run
+  (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH RICEMATH_STEAM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py")
+  (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH ../wheel-venv/bin/python -c \
+    'import pathlib, pyrmsteam._native as n; p = pathlib.Path(n.find()); assert p == n.wheel_path(), p; print("loaded", p)')
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 step "Perl: perl -c and podchecker (perl/)"
 for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort); do
   perl -Iperl/lib -c "$f"
