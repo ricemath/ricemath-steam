@@ -1,4 +1,8 @@
-//! The pyo3 extension module `pyrmsteam._native_pyo3` (part a: the package and the error classes).
+//! The pyo3 extension module `pyrmsteam._native_pyo3`: the error classes and the public functions.
+//!
+//! Each public function of the ctypes layer exists here with the same name and parameters, as an
+//! `f64` form and an `f32` form (suffix `_f32`). The core call runs without the GIL. The results
+//! use the `State` and `Region` classes of `pyrmsteam._types`, as the ctypes layer does.
 //!
 //! The error classes are those of `python/pyrmsteam/_errors.py`; their source is `classes.py`,
 //! which the module runs when it is imported. A core [`Error`] maps to the class that the ctypes
@@ -8,9 +12,10 @@
 use std::ffi::CString;
 
 use pyo3::prelude::*;
-use pyo3::types::PyModule;
-use ricemath_steam::Error;
-use ricemath_steam_capi::{RmSteamErrorDetail, fault_of};
+use pyo3::types::{PyDict, PyFloat, PyModule, PyTuple};
+use ricemath_steam::select::Region;
+use ricemath_steam::{Error, State};
+use ricemath_steam_capi::{RM_STEAM_UNKNOWN_ERROR, RmSteamErrorDetail, fault_of, region_code};
 
 /// The name of the module.
 const MODULE: &str = "pyrmsteam._native_pyo3";
@@ -81,5 +86,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     globals.set_item("__name__", MODULE)?;
     let source = CString::new(include_str!("classes.py"))?;
     m.py().run(&source, Some(&globals), None)?;
+    m.add("__version__", ricemath_steam::VERSION)?;
+    add_functions(m)?;
     m.add_function(wrap_pyfunction!(samples, m)?)
 }
