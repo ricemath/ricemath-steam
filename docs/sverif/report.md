@@ -76,17 +76,17 @@ Present on the base: C, wasm, Go pure, Go cgo, Python. The replay tests of capi/
 | D2.11 | yes | 5 fresh points (`fresh_points_f64/f32`); the statement asks 10 to 20 |
 | D2.12 | yes | 5 fresh points (`fresh_points_f64/f32`); the statement asks 10 to 20 |
 | D2.13 | yes | 5 fresh points (`fresh_points_f64/f32`); the statement asks 10 to 20 |
-| D2.14 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D2.15 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
+| D2.14 | yes | FIX-R2-3: 10 fresh region3_pt points (route O, 60-digit root), f64 and f32 within the k of tests/data/region3_pt*.tsv: `fresh_points_f64`, `fresh_points_f32`, count in `d2_14_to_d2_21_each_extra_function_has_10_fresh_points` |
+| D2.15 | yes | FIX-R2-3: 10 fresh t each for saturated_liquid_region3 and saturated_vapor_region3 in 623.5 to 646.9 K: `fresh_points_f64`, `fresh_points_f32`, `d2_14_to_d2_21_each_extra_function_has_10_fresh_points` |
 | D2.16 | yes | F2 closed: `f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound` passes without `#[ignore]` (recheck 1) |
-| D2.17 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D2.18 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D2.19 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D2.20 | SKIPPED | not checked in this run (time and turn budget of the row; the check needs a driver or a read that was not done) |
-| D2.21 | no | F6: saturation_pressure_slope in f64 at 603 K and 622 K is above the k of its data file; the other fresh points of this group pass |
+| D2.17 | no | FIX-R2-3: tools/sverif/fresh_points.py checks each implicit pressure slope against `mpmath.diff` of the saturation pressure (relative 1e-40, generator stops otherwise) and 10 fresh points each pass in f32 and, for saturation_temperature_slope, in f64 (`fresh_points_f64`, `fresh_points_f32`); saturation_pressure_slope in f64 above 595 K stays outside the k of its data file (F6, ignored test `f6_pressure_slope_near_the_critical_point_meets_the_data_bound`) |
+| D2.18 | yes | FIX-R2-3: 10 fresh vaporization_enthalpy points up to 623.1 K pass in f64 and f32 (`fresh_points_f64`, `fresh_points_f32`) |
+| D2.19 | yes | FIX-R2-3: 10 fresh points each for thermal_coefficients_pt (regions 1 and 2) and region5_thermal_coefficients, alpha (the first output) from the 60-digit Gibbs formulas of tools/oracle/gen_thermal_coefficients.py and gen_region5_coefficients.py, within the k of the data file in f64 and f32: `fresh_points_f64`, `fresh_points_f32`. kappa and mu are not replayed (the test driver reads the first output only) |
+| D2.20 | yes | FIX-R2-3: 10 new targets each for region5_ph, region5_ps, state_ph, state_ps (h or s from a fresh forward state, rounded to f32); the result t is within the k of tests/data/state_ph*.tsv or region5_inverse*.tsv of the 60-digit root (`fresh_points_f64`, `fresh_points_f32`) and the forward value at t meets the target within one t step plus the forward rounding (`d2_20_inverse_forward_value_meets_the_target_within_one_step_f64`, `_f32`) |
+| D2.21 | no | F6: saturation_pressure_slope in f64 at 603 K and 622 K is above the k of its data file; the other fresh points of this group pass. FIX-R2-3: 10 fresh points each for quality_ph, quality_ps and v of wet_properties_px pass in f64 and f32 (`fresh_points_f64`, `fresh_points_f32`) |
 | D2.22 | no | `f32_result_is_the_f64_result_rounded_once_bit_for_bit` passes for 29 functions; vaporization_enthalpy fails (F5, ignored test `f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once`) |
 | D2.23 | yes | recheck 1: a read of the k column of tests/fixtures/values*.tsv and tests/data/*.tsv: every k is a power of two >= 16; values_f32.tsv k = 16; the data files state their own k rule in the header |
-| D2.24 | SKIPPED | not checked: the k of the fixture header was used, not compared with the spec |
+| D2.24 | yes | FIX-R2-3: saturation_pressure(647.096) and region3(322, 647.096).p: the 60-digit oracle is 22.064 MPa within 1e-6 relative and the crate result is within k eps scale of it in f64 and f32 (k of the fixture header): `d2_24_critical_anchors_f64`, `d2_24_critical_anchors_f32` |
 | D3.1 | yes | `nan_is_invalid_input_in_both_types`, `infinities_are_invalid_input_in_both_types`: 30 of 30 functions (`edge_loops_cover_the_30_public_functions`) |
 | D3.2 | yes | `nan_is_invalid_input_in_both_types`, `infinities_are_invalid_input_in_both_types`: 30 of 30 functions (`edge_loops_cover_the_30_public_functions`) |
 | D3.3 | yes | `zero_and_negative_are_invalid_input` (transport and region3 rho excluded as the statement says) |

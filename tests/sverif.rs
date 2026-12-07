@@ -177,7 +177,10 @@ fn d2_14_to_d2_21_each_extra_function_has_10_fresh_points() {
         region5_thermal_coefficients thermal_coefficients_pt region5_ph.t region5_ps.t \
         state_ph.t state_ps.t quality_ph quality_ps wet_properties_px";
     for key in keys.split_whitespace() {
-        assert!(fresh_of(key).len() >= 10, "{key}: fewer than 10 fresh points");
+        assert!(
+            fresh_of(key).len() >= 10,
+            "{key}: fewer than 10 fresh points"
+        );
     }
 }
 
@@ -200,8 +203,12 @@ fn inverse_forward_meets_the_target<T: Float>() {
             }
             .expect(name);
             let t = st.t.to_f64();
-            let fwd = if name.starts_with("region5") { region5(p, st.t) } else { state_pt(p, st.t) }
-                .expect("forward");
+            let fwd = if name.starts_with("region5") {
+                region5(p, st.t)
+            } else {
+                state_pt(p, st.t)
+            }
+            .expect("forward");
             let fld = if name.ends_with('h') { "h" } else { "s" };
             let target = x.to_f64();
             let got = fwd.field(fld);
@@ -232,16 +239,28 @@ fn critical_anchors<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let tc = T::from_f64(647.096);
     for (key, got) in [
-        ("critical:saturation_pressure", saturation_pressure(tc).map(Float::to_f64)),
-        ("critical:region3.p", region3(T::from_f64(322.0), tc).map(|s| s.p.to_f64())),
+        (
+            "critical:saturation_pressure",
+            saturation_pressure(tc).map(Float::to_f64),
+        ),
+        (
+            "critical:region3.p",
+            region3(T::from_f64(322.0), tc).map(|s| s.p.to_f64()),
+        ),
     ] {
         let rows = fresh_of(key);
         assert_eq!(rows.len(), 1, "{key}");
         let (_, o, scale, k64, k32) = rows[0].clone();
         let k = if T::MANTISSA_DIGITS == 53 { k64 } else { k32 };
-        assert!((o - 22.064).abs() <= 1e-6 * 22.064, "{key}: oracle {o} is not 22.064");
+        assert!(
+            (o - 22.064).abs() <= 1e-6 * 22.064,
+            "{key}: oracle {o} is not 22.064"
+        );
         let y = got.expect(key);
-        assert!((y - o).abs() <= k * eps * scale, "{key}: oracle {o}, got {y}, k {k}");
+        assert!(
+            (y - o).abs() <= k * eps * scale,
+            "{key}: oracle {o}, got {y}, k {k}"
+        );
     }
 }
 
