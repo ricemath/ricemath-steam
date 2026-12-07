@@ -10,3 +10,4 @@ Update last line SVERIF grade/date/commit. Run tools/gate.sh.
 - added test d7_8_a_one_percent_change_fails_the_replay in tests/sverif.rs; it passes.
 - report: 7 yes, 9 no (findings F8-F13, grade B), D2.2/4/6/8 SKIPPED (no release). Last line updated. Next: gate.
 - 2026-12-07T10:22:20Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-7ce9c083814b4be9b35ece0a54fea3ba.md, tests/sverif.rs.
+- 2026-12-07T10:23:21Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-7ce9c083814b4be9b35ece0a54fea3ba.md, tests/sverif.rs.
