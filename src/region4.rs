@@ -215,7 +215,7 @@ impl Dd {
     }
 
     fn mul(self, y: Self) -> Self {
-        let p = self.0 + y.0;
+        let p = self.0 * y.0;
         let e = libm::fma(self.0, y.0, -p);
         Self::fast(p, e + (self.0 * y.1 + self.1 * y.0))
     }
