@@ -118,6 +118,9 @@ fn file_set_is_kept() {
     }
     for entry in fs::read_dir(root().join("python/pyo3/src")).expect("src") {
         let path = entry.expect("entry").path();
+        if !path.is_file() {
+            continue;
+        }
         let text = fs::read_to_string(&path).expect("source");
         let bad = text.match_indices("unsafe").any(|(i, _)| {
             !text
