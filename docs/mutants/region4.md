@@ -10,7 +10,9 @@ Bar: detected / (detected + missed) >= 90%, where detected = caught + timeout. U
 
 ## Missed mutants
 
-- `src/region4.rs:192:37: replace < with <= in Dd::decimal`
+No new test: each missed mutant below is equivalent (no input tells it apart from the code), with the reason on its line.
+
+- `src/region4.rs:192:37: replace < with <= in Dd::decimal`: equivalent: at equality `x * scale` rounds to `1e13`, so the next scale gives `m` ten times larger and an exact residual ten times larger, and `rest / scale` rounds the same real number (docs/mutants/3-region4-float.md, line 192 `<` to `<=`).
 
 ## Timeouts
 

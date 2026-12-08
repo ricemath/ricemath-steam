@@ -10,7 +10,9 @@ Bar: detected / (detected + missed) >= 90%, where detected = caught + timeout. U
 
 ## Missed mutants
 
-- `src/region5.rs:146:16: replace / with * in gibbs`
+No new test: each missed mutant below is equivalent (no input tells it apart from the code), with the reason on its line.
+
+- `src/region5.rs:146:16: replace / with * in gibbs`: equivalent: IEEE division by 1.0 and multiplication by 1.0 both return `p` exactly (docs/mutants/3-region4-float.md, line 146).
 
 ## Timeouts
 
