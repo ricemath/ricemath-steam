@@ -189,7 +189,7 @@ impl Dd {
     /// (exact in `f64`) recovered from `x`, and the residual of `x` taken exactly by `fma`.
     fn decimal(x: f64) -> Self {
         let mut scale = 1.0;
-        while libm::fabs(x) * scale < 1e13 {
+        while libm::fabs(x) * scale <= 1e13 {
             scale *= 10.0;
         }
         let m = libm::round(x * scale);
