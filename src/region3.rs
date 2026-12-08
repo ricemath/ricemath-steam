@@ -362,7 +362,7 @@ pub fn saturated_liquid_region3<T: Float>(t: T) -> Result<State<T>, Error> {
     let mut hi = 765.0;
     loop {
         let lo = hi - 2.0;
-        if lo < 322.0 {
+        if lo <= 322.0 {
             return Err(NO_ROOT);
         }
         if eval::<f64>(lo, t)?.p - ps < 0.0 {

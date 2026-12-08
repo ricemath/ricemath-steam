@@ -69,7 +69,7 @@ impl Float for f32 {
             // Carry propagates into the exponent, including overflow to infinity.
             exponent_bits + retained + u64::from(round_up)
         };
-        let [_, _, _, _, a, b, c, d] = (sign ^ magnitude).to_be_bytes();
+        let [_, _, _, _, a, b, c, d] = (sign | magnitude).to_be_bytes();
         Self::from_bits(u32::from_be_bytes([a, b, c, d]))
     }
     #[inline]
