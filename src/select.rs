@@ -674,4 +674,32 @@ mod tests {
         assert!(count > 0);
         Ok(())
     }
+
+    /// `state_ph` at exactly the pressure of 273.15 K accepts the liquid at 273.15 K.
+    #[test]
+    fn state_ph_at_the_lowest_saturation_pressure() -> Result<(), Error> {
+        let p: f64 = crate::region4::pressure(273.15);
+        let ts: f64 = crate::region4::saturation_temperature(p)?;
+        assert!(ts >= 273.15);
+        let h = crate::region1::eval::<f64>(p, 273.15)?.h;
+        let st = super::state_ph(p, h)?;
+        assert!((st.t - 273.15).abs() < 1e-9);
+        Ok(())
+    }
+
+    /// `quality_ph` and `quality_ps` accept `y` exactly at each end of the tolerance band.
+    #[test]
+    fn wet_quality_accepts_the_exact_tolerance_limits() -> Result<(), Error> {
+        for p in [0.01_f64, 1.0, 10.0] {
+            let (liquid, vapor) = wet_phases(p)?;
+            for (lo, hi, entropy) in [(liquid.h, vapor.h, false), (liquid.s, vapor.s, true)] {
+                let tol = super::WET_END_ULPS * f64::EPSILON * lo.abs().max(hi.abs());
+                let low = super::wet_quality(p, lo - tol, entropy)?;
+                assert_eq!(low.to_bits(), 0.0_f64.to_bits());
+                let high = super::wet_quality(p, hi + tol, entropy)?;
+                assert_eq!(high.to_bits(), 1.0_f64.to_bits());
+            }
+        }
+        Ok(())
+    }
 }
