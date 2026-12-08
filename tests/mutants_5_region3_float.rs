@@ -1,3 +1,5 @@
+//! Search for an exact zero (temporary).
+
 use ricemath_steam::{region3::region3, saturation_pressure};
 
 #[test]
