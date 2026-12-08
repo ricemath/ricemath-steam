@@ -9,3 +9,4 @@
 - 2026-12-08T03:47:28Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/mutants/region3.md, docs/mutants/region4.md, docs/mutants/region5.md, docs/mutants/select.md, docs/worker-notes/demand-cd9b2b97246b4ca3993fa2e2bf3829bf.md, tests/mutants_results.rs.
 - 2026-12-08T03:48:28Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/mutants/region3.md, docs/mutants/region4.md, docs/mutants/region5.md, docs/mutants/select.md, docs/worker-notes/demand-cd9b2b97246b4ca3993fa2e2bf3829bf.md, tests/mutants_results.rs.
 - 2026-12-08T03:49:28Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/mutants/region3.md, docs/mutants/region4.md, docs/mutants/region5.md, docs/mutants/select.md, docs/worker-notes/demand-cd9b2b97246b4ca3993fa2e2bf3829bf.md, tests/mutants_results.rs.
+- tools/gate.sh: GATE GREEN. D7.10 in docs/sverif/report.md not edited: outside allowed scope (docs/mutants/*.md, tests/*.rs). Done.
