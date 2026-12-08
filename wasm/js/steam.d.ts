@@ -77,4 +77,5 @@ export interface Steam {
   readonly f64: Functions;
   readonly f32: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Steam>;
+/** With no argument, loads the packaged steam.wasm next to steam.js (Node: file read, browser: fetch). */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Steam>;

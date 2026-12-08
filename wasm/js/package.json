@@ -1,9 +1,14 @@
 {
   "name": "@ricemath/steam",
-  "private": true,
+  "version": "0.1.0",
+  "description": "IAPWS-IF97 steam properties from the ricemath-steam WebAssembly module, with no dependency.",
   "type": "module",
   "main": "./steam.js",
   "types": "./steam.d.ts",
   "exports": {".": {"types": "./steam.d.ts", "import": "./steam.js"}},
+  "files": ["steam.js", "steam.d.ts", "steam.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": {"access": "public"},
+  "repository": {"type": "git", "url": "git+https://github.com/ricemath/ricemath-steam-rust.git", "directory": "wasm/js"},
+  "engines": {"node": ">=22"},
   "license": "MIT OR Apache-2.0"
 }

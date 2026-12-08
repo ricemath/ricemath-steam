@@ -36,7 +36,10 @@ Read the `.wasm` file, pass the bytes to `load` from `wasm/js/steam.js`, and cal
 - `m.f32` rounds each argument to f32 and the result to f32; `m.f64` does not.
 - An argument list of more than 16777216 values is refused with status 100 (`bad_call`).
 - A panic in the module is a `WebAssembly.RuntimeError`, not a `SteamError`.
-- The package `@ricemath/steam` is private and is not published.
+- The npm package `@ricemath/steam` (`npm install @ricemath/steam`) holds `steam.wasm`; `load()` with no
+  argument reads it. `wasm/build-npm.sh` builds the module and copies it and the licence files into
+  `wasm/js/` (git-ignored). `.github/workflows/npm.yml` publishes on a tag `npm-v*` with npm trusted
+  publishing (OIDC, no token secret). `node --test wasm/tests/package.mjs` packs, installs and checks it.
 
 ## Example
 
@@ -162,12 +165,14 @@ Results:
 
 `wasm/js/steam.js` is an ES module for Node 22 and browsers. It exports frozen `STATUS`
 (the C status kinds and `BAD_CALL: 100`), `SteamError`, and async `load(source)`.
-There are no runtime imports, dependencies or network requests. The private package is
+There are no static imports and no dependencies; only `load()` with no argument reads the packaged
+`steam.wasm` (Node: `node:fs/promises`, browser: `fetch`). The npm package is
 `@ricemath/steam`; `steam.d.ts` supplies hand-written declarations and type-only exports
 `State`, `ThermalCoefficients`, `WetProperties`, `Result`, `Functions`, `SteamExports`, `Steam`.
 
 `source` is an `ArrayBuffer`, a typed-array view (its offset and length are respected),
-a `DataView`, or a compiled `WebAssembly.Module`. The caller supplies the bytes.
+a `DataView`, or a compiled `WebAssembly.Module`; with no `source`, `load` reads the packaged
+`steam.wasm` next to `steam.js`.
 The returned object has exactly `version`, `exports` (raw module exports), `functionNames`,
 `f64` and `f32`. Each precision has `call(name, args)` using the module's snake_case name,
 and the members below. Function numbers are looked up in `functionNames`, read from the module.
@@ -266,7 +271,7 @@ when `node` or the target `wasm32-unknown-unknown` is missing. Otherwise it:
 1. builds the module and copies it to `target/wasm/steam.wasm`;
 2. runs `wasm/tests/check-types.mjs`: the value exports of `steam.js` equal the names that the module
    exports at run time (no `export {` and no `export default`), each has a declaration in `steam.d.ts`
-   and back, `Functions` equals `Object.keys(m.f64)`, and `package.json` is private with no dependency.
+   and back, `Functions` equals `Object.keys(m.f64)`, and `package.json` has no `private` key, `publishConfig.access` `public`, and no dependency.
    It prints a line that starts with `types check:`;
 3. writes `target/wasm/fixture_results.tsv` with the native example `wasm/examples/fixture_results.rs`.
    The example calls `call` for every row of the fixture files of `tests/fixtures/` and `tests/data/`
