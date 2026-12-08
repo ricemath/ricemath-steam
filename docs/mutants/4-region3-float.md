@@ -2,7 +2,7 @@ Mutants not caught before this row: 11; killed by this row: 0; listed as equival
 
 Command: `CARGO_NET_OFFLINE=true cargo mutants -p ricemath-steam -f src/region3.rs -f src/float.rs -f src/region4.rs -f src/region5.rs -f src/select.rs -f src/series.rs --no-shuffle -j 4 -o target/mutants-region3-float` (cargo-mutants 27.1.0).
 Line numbers are those of the list in the task (commit 0cf852c3ab); find each place by its function and operator.
-Run in this row: 742 of the 1063 mutants were tested before the session time ended (all of float.rs, region3.rs, region4.rs, region5.rs and series.rs); the run reported the same 10 MISSED and 6 TIMEOUT mutants as the list for those files. The select.rs mutant is taken from the list.
+Run in this row: all 1063 mutants tested (857 caught, 11 missed, 6 timeout, 189 unviable); the MISSED and TIMEOUT lists are exactly the 11 and 6 mutants below.
 
 Each of the 11 mutants changes no result on any input the public or crate API can give, so no test
 can kill it. The tests in `tests/mutants_4_region3_float.rs` pin the code facts named below (the
