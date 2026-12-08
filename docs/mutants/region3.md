@@ -10,10 +10,12 @@ Bar: detected / (detected + missed) >= 90%, where detected = caught + timeout. U
 
 ## Missed mutants
 
-- `src/region3.rs:365:15: replace < with == in saturated_liquid_region3`
-- `src/region3.rs:365:15: replace < with <= in saturated_liquid_region3`
-- `src/region3.rs:368:39: replace < with <= in saturated_liquid_region3`
-- `src/region3.rs:415:14: replace < with <= in saturated_vapor_region3`
+No new test: each missed mutant below is equivalent (no input tells it apart from the code), with the reason on its line.
+
+- `src/region3.rs:365:15: replace < with == in saturated_liquid_region3`: equivalent: the guard acts only on the no-root path, and for every `t` in 623.15..=647.0 K the scan finds `p - ps < 0` at an odd density above 322 first, so the guard never returns (docs/mutants/3-region4-float.md, line 365 `<` to `==`).
+- `src/region3.rs:365:15: replace < with <= in saturated_liquid_region3`: equivalent: `lo` starts at 763 and steps down by 2, so it is always odd and never equals 322 (docs/mutants/3-region4-float.md, line 365 `<` to `<=`).
+- `src/region3.rs:368:39: replace < with <= in saturated_liquid_region3`: equivalent: the result differs only if the pressure at an odd integer density equals `ps` bit for bit; a test cannot set `ps`, and no input is known that does it (docs/mutants/3-region4-float.md, line 368).
+- `src/region3.rs:415:14: replace < with <= in saturated_vapor_region3`: equivalent: the extra pass at `lo = 322` is reached only when no sign change exists below 322, and for every `t` in range the vapor root is below 322 (docs/mutants/3-region4-float.md, line 415).
 
 ## Timeouts
 
