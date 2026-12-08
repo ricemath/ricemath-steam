@@ -242,4 +242,6 @@ Grade line before recheck 3: `SVERIF: B 2026-12-07 e630db8`.
 
 Gate (recheck 3): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. Open findings: F3, F15 and F16, all grade B.
 
-SVERIF: B 2026-12-07 fc954d2
+Recheck 3, second run (base d2a4907; `git diff --stat fc954d2 d2a4907` changes only docs/sverif/report.md and docs/sverif/followups.md, so no code changed since the first run). `cargo test --offline --test sverif` gives `test result: ok. 60 passed; 0 failed; 0 ignored`. F15: no test of capi/ makes an exported `rm_steam_*` function panic (only the unit tests `panic_detail` and `value_panic_detail` of the wrappers). F16: `ulpBound` of go/cgo/fresh_test.go (line 66) still names surface_tension, viscosity and thermal_conductivity_background. F3: `grep -n 'read:' spec/region1.yaml spec/region2.yaml spec/region3.yaml spec/region5.yaml` gives `read: none` four times; `python3 -I -c 'import mpmath'` gives 1.3.0 (route O only). F3, F15 and F16 stay open, grade B; docs/sverif/followups.md keeps rows SVERIF-FIX-R4-1 to R4-3.
+
+SVERIF: B 2026-12-07 d2a4907
