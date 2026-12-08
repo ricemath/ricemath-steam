@@ -1,11 +1,11 @@
 # Builds the platform wheels of the Python package pyrmathsteam (python/) with maturin: each wheel
 # holds the compiled pyo3 module pyrmathsteam._native_pyo3 (abi3, CPython 3.11 and later), the ctypes
-# layer and the C library in pyrmathsteam/_lib/. This workflow publishes nothing and uses no secret:
-# the wheels are a build artifact only. The owner uploads by hand.
+# layer and the C library in pyrmathsteam/_lib/. It builds the wheels and publishes them on a py-v* tag
+# (the publish job, PyPI trusted publishing: no token and no secret). A workflow_dispatch run only builds.
 name: wheels
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -88,3 +88,47 @@ jobs:
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.archs }}
           path: wheelhouse/*.whl
+  publish:
+    name: publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathsteam
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: the pyproject version equals the tag
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          want="${tag#py-v}"
+          have=$(python3 -c 'import tomllib,sys; print(tomllib.load(open("python/pyproject.toml","rb"))["project"]["version"])')
+          if [ "$have" != "$want" ]; then
+            echo "python/pyproject.toml version $have does not equal the tag version $want" >&2
+            exit 1
+          fi
+      - name: every file is a pyrmathsteam wheel
+        shell: bash
+        run: |
+          count=0
+          for f in dist/*; do
+            count=$((count + 1))
+            case "$(basename "$f")" in
+              pyrmathsteam-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
+            esac
+          done
+          [ "$count" -gt 0 ] || { echo "dist is empty" >&2; exit 1; }
+      - name: publish with PyPI trusted publishing
+        uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist
