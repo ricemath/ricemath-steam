@@ -375,6 +375,7 @@ pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error> {
 mod tests {
     use super::{DD_SLOPE_ABOVE, Dd, pressure_slope, saturation_pressure_slope};
     use crate::error::Error;
+    use core::num::TryFromIntError;
 
     fn two_pow(k: i32) -> f64 {
         libm::ldexp(1.0, k)
@@ -477,6 +478,22 @@ mod tests {
             let back = Dd::decimal(x).mul(Dd(scale, 0.0)).sub(Dd(n, 0.0));
             assert!(back.0.abs() <= n.abs() * 1e-24, "{x}: {}", back.0);
         }
+    }
+
+    /// The scale search of `decimal` stops when `|x| * scale` reaches `1e13` exactly. For
+    /// `1e-9` it does so at `10^22`, the last exact power of ten, and the low part is then the
+    /// correctly rounded `10^-9 - x`. One more step uses an inexact scale and loses it.
+    #[test]
+    fn dd_decimal_stops_when_the_scaled_value_equals_the_limit() -> Result<(), TryFromIntError> {
+        let x: f64 = 1e-9;
+        assert_eq!((x * 1e22).to_bits(), 1e13_f64.to_bits());
+        // `x` is `m * 2^-82`, so `(10^-9 - x) * 10^9 * 2^82` is an exact integer.
+        assert_eq!(x.to_bits() >> 52, 1023 - 30);
+        let m = (x.to_bits() & ((1 << 52) - 1)) | (1 << 52);
+        let diff = (1_i128 << 82) - i128::from(m) * 1_000_000_000;
+        let low = f64::from(i32::try_from(diff)?) / 1e9 * two_pow(-82);
+        assert_eq!(bits(Dd::decimal(x)), (x.to_bits(), low.to_bits()));
+        Ok(())
     }
 
     /// At exactly 595 K the slope uses the `f64` path, not the double-double path.
