@@ -42,8 +42,8 @@ installed = pytest.mark.skipif(
 @installed
 def test_installed_wheel_uses_the_compiled_module() -> None:
     """Scenario 'installed wheel uses the compiled module'."""
-    steam = importlib.import_module("pyrmsteam")
-    native = importlib.import_module("pyrmsteam._native_pyo3")
+    steam = importlib.import_module("pyrmathsteam")
+    native = importlib.import_module("pyrmathsteam._native_pyo3")
     assert steam.__file__ is not None
     assert native.__file__ is not None
     package = Path(steam.__file__).resolve().parent
@@ -62,7 +62,7 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
     """Scenario 'replay through pyo3 has equal bits': every R line, f64 and f32."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     replay = importlib.import_module("test_replay")
-    native = importlib.import_module("pyrmsteam._native_pyo3")
+    native = importlib.import_module("pyrmathsteam._native_pyo3")
     rows, end = replay.load_results()
     assert len(rows) == end
     assert {row.precision for row in rows} == {"f64", "f32"}
@@ -75,10 +75,10 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
 @installed
 def test_installed_wheel_keeps_parity() -> None:
     """Scenario 'installed wheel keeps parity': names, signatures and error classes."""
-    native = importlib.import_module("pyrmsteam._native_pyo3")
-    functions = importlib.import_module("pyrmsteam._functions")
-    errors = importlib.import_module("pyrmsteam._errors")
-    names = importlib.import_module("pyrmsteam._types").NAMES
+    native = importlib.import_module("pyrmathsteam._native_pyo3")
+    functions = importlib.import_module("pyrmathsteam._functions")
+    errors = importlib.import_module("pyrmathsteam._errors")
+    names = importlib.import_module("pyrmathsteam._types").NAMES
     assert sorted(functions.FUNCTIONS) == sorted(names)
 
     def key(function: Callable[..., object]) -> list[tuple[str, object, object]]:
@@ -107,13 +107,13 @@ def test_pyproject_builds_with_maturin() -> None:
     assert data["build-system"]["build-backend"] == "maturin"
     maturin = data["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
-    assert maturin["module-name"] == "pyrmsteam._native_pyo3"
+    assert maturin["module-name"] == "pyrmathsteam._native_pyo3"
     assert "pyo3/abi3-py311" in maturin["features"]
-    assert maturin["python-packages"] == ["pyrmsteam"]
-    assert {"path": "pyrmsteam/_lib/*", "format": "wheel"} in maturin["include"]
+    assert maturin["python-packages"] == ["pyrmathsteam"]
+    assert {"path": "pyrmathsteam/_lib/*", "format": "wheel"} in maturin["include"]
     assert (ROOT / "python" / maturin["manifest-path"]).is_file()
     for layer in ("_functions.py", "_native.py", "_errors.py", "_types.py"):
-        assert (ROOT / "python/pyrmsteam" / layer).is_file(), layer
+        assert (ROOT / "python/pyrmathsteam" / layer).is_file(), layer
     cargo = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
     assert "abi3-py311" in cargo["dependencies"]["pyo3"]["features"]
     assert not (ROOT / "python/setup.py").exists()
