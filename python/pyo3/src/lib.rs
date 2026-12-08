@@ -1,10 +1,10 @@
-//! The pyo3 extension module `pyrmsteam._native_pyo3`: the error classes and the public functions.
+//! The pyo3 extension module `pyrmathsteam._native_pyo3`: the error classes and the public functions.
 //!
 //! Each public function of the ctypes layer exists here with the same name and parameters, as an
 //! `f64` form and an `f32` form (suffix `_f32`). The core call runs without the GIL. The results
-//! use the `State` and `Region` classes of `pyrmsteam._types`, as the ctypes layer does.
+//! use the `State` and `Region` classes of `pyrmathsteam._types`, as the ctypes layer does.
 //!
-//! The error classes are those of `python/pyrmsteam/_errors.py`; their source is `classes.py`,
+//! The error classes are those of `python/pyrmathsteam/_errors.py`; their source is `classes.py`,
 //! which the module runs when it is imported. A core [`Error`] maps to the class that the ctypes
 //! layer raises for the same C status, from [`fault_of`], the function of the C library.
 #![forbid(unsafe_code)]
@@ -18,7 +18,7 @@ use ricemath_steam::{Error, State};
 use ricemath_steam_capi::{RM_STEAM_UNKNOWN_ERROR, RmSteamErrorDetail, fault_of, region_code};
 
 /// The name of the module.
-const MODULE: &str = "pyrmsteam._native_pyo3";
+const MODULE: &str = "pyrmathsteam._native_pyo3";
 
 /// Reads a C text field up to its first 0 byte, as UTF-8 with replacement (as ctypes does).
 fn text_of(field: &[core::ffi::c_char]) -> String {
@@ -80,7 +80,7 @@ fn samples(py: Python<'_>) -> Vec<(i32, String, String, Py<PyAny>)> {
 }
 
 /// The pure-Python module of the result classes `State` and `Region`.
-const TYPES: &str = "pyrmsteam._types";
+const TYPES: &str = "pyrmathsteam._types";
 
 /// A core result that becomes the Python value that the ctypes layer returns.
 trait Output {
@@ -225,7 +225,7 @@ functions! {
     viscosity viscosity_f32 ricemath_steam::viscosity::viscosity, rho, t;
 }
 
-/// The module `pyrmsteam._native_pyo3`.
+/// The module `pyrmathsteam._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let globals = m.dict();

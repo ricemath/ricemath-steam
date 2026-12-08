@@ -245,6 +245,13 @@ JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -345,24 +352,24 @@ if command -v maturin >/dev/null 2>&1; then
   cmp LICENSE-MIT python/LICENSE-MIT
   cmp LICENSE-APACHE python/LICENSE-APACHE
   cargo build --offline --locked $J --release -p ricemath-steam-capi
-  mkdir -p python/pyrmsteam/_lib target/wheels
-  cp target/release/libricemath_steam_capi.so python/pyrmsteam/_lib/
-  find target/wheels -maxdepth 1 -name 'pyrmsteam-*.whl' -delete
+  mkdir -p python/pyrmathsteam/_lib target/wheels
+  cp target/release/libricemath_steam_capi.so python/pyrmathsteam/_lib/
+  find target/wheels -maxdepth 1 -name 'pyrmathsteam-*.whl' -delete
   (cd python && maturin build --release --offline $J --target-dir ../target/pyo3-wheel --out ../target/wheels -i python3)
-  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmsteam-0.1.0-cp311-abi3-*.whl')
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmsteam-0.1.0-cp311-abi3-*.whl, found: $wheels"
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsteam-0.1.0-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathsteam-0.1.0-cp311-abi3-*.whl, found: $wheels"
   case "$wheels" in *-any.whl) fail "wheel is pure (-any): $wheels" ;; esac
   listing=$(python3 -m zipfile -l "$wheels")
-  for member in pyrmsteam/_lib/ pyrmsteam/_native_pyo3.abi3.so pyrmsteam/_functions.py pyrmsteam/_native.py; do
+  for member in pyrmathsteam/_lib/ pyrmathsteam/_native_pyo3.abi3.so pyrmathsteam/_functions.py pyrmathsteam/_native.py; do
     grep -qF "$member" <<< "$listing" || fail "wheel has no $member: $wheels"
   done
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinstall "$wheels"
   mkdir -p target/wheel-run
-  (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH PYRMSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+  (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH PYRMATHSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
   (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH ../wheel-venv/bin/python -c \
-    'import pathlib, pyrmsteam, pyrmsteam._native as n, pyrmsteam._native_pyo3 as m; p = pathlib.Path(n.find()); assert p == n.wheel_path(), p; assert pyrmsteam.region1 is m.region1; print("loaded", m.__file__, p)')
+    'import pathlib, pyrmathsteam, pyrmathsteam._native as n, pyrmathsteam._native_pyo3 as m; p = pathlib.Path(n.find()); assert p == n.wheel_path(), p; assert pyrmathsteam.region1 is m.region1; print("loaded", m.__file__, p)')
 else
   echo "SKIPPED: maturin is not installed"
 fi

@@ -99,7 +99,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "pyrmsteam-native-pyo3"
+name = "pyrmathsteam-native-pyo3"
 version = "0.1.0"
 dependencies = [
  "pyo3",
@@ -118,7 +118,7 @@ dependencies = [
 
 [[package]]
 name = "ricemath-steam"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
 ]
