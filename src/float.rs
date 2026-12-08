@@ -44,7 +44,7 @@ impl Float for f32 {
         let magnitude = if exponent == 0x7ff {
             // Preserve the retained payload bits and quiet signaling NaNs.
             0x7f80_0000
-                | if fraction == 0 {
+                ^ if fraction == 0 {
                     0
                 } else {
                     (fraction >> 29) | 0x0040_0000
