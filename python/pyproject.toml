@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathsteam"
 version = "0.1.0"
-description = "IAPWS-IF97 steam properties from the ricemath-steam Rust C library, through a compiled pyo3 module, with a ctypes fallback."
+description = "Calculate water and steam properties with the IAPWS-IF97 standard."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -25,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-steam-rust"
+Homepage = "https://github.com/ricemath/ricemath-steam"
+Documentation = "https://github.com/ricemath/ricemath-steam/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-steam"
+Issues = "https://github.com/ricemath/ricemath-steam/issues"
 
 # The wheel holds the compiled pyo3 module `pyrmathsteam._native_pyo3` (abi3, CPython 3.11 and
 # later), the Python files of the ctypes layer and the C library in `pyrmathsteam/_lib/`. The build

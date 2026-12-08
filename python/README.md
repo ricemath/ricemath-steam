@@ -43,7 +43,11 @@ except steam.OutOfRangeError as error:
 The example prints this output:
 
 ```text
-OUTPUT
+density: 997.853 kg/m^3
+enthalpy: 115.331 kJ/kg
+region: LIQUID
+boiling temperature at 1 MPa: 453.036 K
+out of range: p
 ```
 
 ## What you can calculate

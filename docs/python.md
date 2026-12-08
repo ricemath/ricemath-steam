@@ -20,12 +20,33 @@ pip install pyrmathsteam
 import pyrmathsteam
 ```
 
-`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux x86_64 and aarch64
-(manylinux and musllinux), macOS x86_64 and arm64 and Windows AMD64, and runs the replay and the
-parity tests against each installed wheel. It publishes nothing. To build a wheel for this machine
-(needs `cargo` and `maturin`), copy the release C library into `python/pyrmathsteam/_lib/` and run
-`maturin build --release --out ../target/wheels` in `python/`; the wheel step of `tools/gate.sh`
-does this and installs the wheel in a fresh virtual environment.
+The package needs Python 3.11 or later.
+The wheel has no runtime dependency.
+The wheels are for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux and musllinux)
+- macOS x86_64 and arm64
+- Windows AMD64
+
+`.github/workflows/wheels.yml` builds the wheels with maturin-action.
+It runs the replay and the parity tests against each installed wheel.
+
+### Build from source
+
+You need `cargo` and `maturin`. These commands are for Linux.
+Start in the repository root.
+
+```sh
+cargo build --release --locked -p ricemath-steam-capi
+mkdir -p python/pyrmathsteam/_lib
+cp target/release/libricemath_steam_capi.so python/pyrmathsteam/_lib/
+cd python
+maturin build --release --out ../target/wheels
+```
+
+On macOS, the library file is `libricemath_steam_capi.dylib`.
+On Windows, the library file is `ricemath_steam_capi.dll`.
+The wheel step of `tools/gate.sh` builds a wheel and installs it in a new virtual environment.
 
 ## ctypes and pyo3 call overhead
 
