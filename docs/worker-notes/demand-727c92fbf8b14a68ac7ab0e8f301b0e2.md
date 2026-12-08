@@ -67,3 +67,4 @@ index f127594..81115c2 100644
  
  #[test]
 ```
+- Last: committed head has 12 passing and 1 failing test in doc_examples (readme_sections_and_root_function_index), readme_for_users 4/4. NEEDS_OWNER.json written; stopping.
