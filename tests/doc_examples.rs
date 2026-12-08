@@ -20,11 +20,13 @@ fn readme_sections_and_root_function_index() {
     let readme = include_str!("../README.md");
     let headings = [
         "# ricemath-steam",
-        "## What you can compute",
-        "## Install and compute a water or steam state",
-        "## Find a function and its units",
-        "## Handle errors and choose a float type",
-        "## Understand accuracy and validation",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
+        "## Functions and units",
+        "## Errors and number types",
+        "## Accuracy and validation",
+        "## Other languages",
         "## Citations and licence",
     ];
     let mut rest = readme;
@@ -51,7 +53,6 @@ fn readme_sections_and_root_function_index() {
             }
         }
     }
-    assert!(!readme.contains("## Other languages"));
 }
 
 #[test]
