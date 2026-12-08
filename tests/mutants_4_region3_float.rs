@@ -64,8 +64,14 @@ fn from_f64_rounding_carry_reaches_infinity_without_the_sign_bit() {
     assert_eq!(<f32 as Float>::from_f64(-tie).to_bits(), 0xff80_0000);
     // Just below the tie: f32::MAX itself.
     let below = f64::from_bits(max_bits + (1_u64 << 28) - 1);
-    assert_eq!(<f32 as Float>::from_f64(below).to_bits(), f32::MAX.to_bits());
-    assert_eq!(<f32 as Float>::from_f64(-below).to_bits(), (-f32::MAX).to_bits());
+    assert_eq!(
+        <f32 as Float>::from_f64(below).to_bits(),
+        f32::MAX.to_bits()
+    );
+    assert_eq!(
+        <f32 as Float>::from_f64(-below).to_bits(),
+        (-f32::MAX).to_bits()
+    );
 }
 
 /// A NaN with every fraction bit set keeps 23 bits and no bit above the fraction field.
