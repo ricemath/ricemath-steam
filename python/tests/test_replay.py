@@ -7,7 +7,7 @@ import struct
 from collections.abc import Callable
 from pathlib import Path
 
-import pyrmsteam as steam
+import pyrmathsteam as steam
 import pytest
 
 # In wasm FUNCTION_NAMES order: package function and zero-based integer argument positions.

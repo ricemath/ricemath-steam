@@ -2,7 +2,7 @@
 """The maturin wheel: the compiled pyo3 module, parity with ctypes, build files and docs.
 
 The tests marked `installed` need the wheel installed in a fresh virtual environment, and run
-when `PYRMSTEAM_WHEEL=1` (the wheel step of `tools/gate.sh` sets it). The file tests run always.
+when `PYRMATHSTEAM_WHEEL=1` (the wheel step of `tools/gate.sh` sets it). The file tests run always.
 """
 
 import importlib
@@ -34,8 +34,8 @@ PLATFORMS = (
     ("windows-2022", "AMD64"),
 )
 installed = pytest.mark.skipif(
-    os.environ.get("PYRMSTEAM_WHEEL") != "1",
-    reason="needs the installed wheel (PYRMSTEAM_WHEEL=1)",
+    os.environ.get("PYRMATHSTEAM_WHEEL") != "1",
+    reason="needs the installed wheel (PYRMATHSTEAM_WHEEL=1)",
 )
 
 

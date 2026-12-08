@@ -245,6 +245,13 @@ JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -359,7 +366,7 @@ if command -v maturin >/dev/null 2>&1; then
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinstall "$wheels"
   mkdir -p target/wheel-run
-  (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH PYRMSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+  (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH PYRMATHSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
   (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH ../wheel-venv/bin/python -c \
     'import pathlib, pyrmathsteam, pyrmathsteam._native as n, pyrmathsteam._native_pyo3 as m; p = pathlib.Path(n.find()); assert p == n.wheel_path(), p; assert pyrmathsteam.region1 is m.region1; print("loaded", m.__file__, p)')

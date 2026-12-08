@@ -82,7 +82,7 @@ jobs:
           "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathsteam
           mkdir -p target/wheel-run
           cd target/wheel-run
-          PYRMSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \
+          PYRMATHSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \
             "../../$py" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
