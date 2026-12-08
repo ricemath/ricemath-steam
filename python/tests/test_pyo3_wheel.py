@@ -119,16 +119,24 @@ def test_pyproject_builds_with_maturin() -> None:
     assert not (ROOT / "python/setup.py").exists()
 
 
-def test_wheels_workflow_does_not_publish() -> None:
-    """Scenario 'wheels workflow does not publish'."""
+def test_wheels_workflow_publishes_only_on_py_tag() -> None:
+    """Scenario 'wheels workflow publishes only on a py-v tag'.
+
+    The owner order of 2026-12-08 adds a publish job gated to py-v* tags with PyPI trusted
+    publishing. The build jobs keep their platforms; no secret or token is used.
+    """
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     pairs = re.findall(r"- os: (\S+)\n\s+archs?: (\S+)", text)
     assert tuple(pairs) == PLATFORMS, pairs
     assert "secrets." not in text
-    lines = text.lower().splitlines()
-    code = "\n".join(line for line in lines if not line.lstrip().startswith("#"))
-    assert not re.search(r"publish|upload\b|twine|pypi", code.replace("upload-artifact", ""))
+    assert 'tags: ["py-v*"]' in text
+    assert "refs/tags/py-v" in text
+    assert "url: https://pypi.org/p/pyrmathsteam" in text
+    assert text.count("id-token: write") == 1
+    publish = text[text.index("\n  publish:") :]
+    assert "id-token: write" in publish
+    assert "pypa/gh-action-pypi-publish@" in publish
 
 
 def test_docs_describe_the_compiled_module() -> None:
