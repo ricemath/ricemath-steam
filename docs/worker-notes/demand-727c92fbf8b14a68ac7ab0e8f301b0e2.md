@@ -32,3 +32,38 @@ That conflicts with the task. Next: check other README readers and the language 
 - 2026-12-08T16:31:12Z launcher: no commit for 60 s; 1640 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-727c92fbf8b14a68ac7ab0e8f301b0e2.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T16:32:12Z launcher: no commit for 60 s; 1701 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-727c92fbf8b14a68ac7ab0e8f301b0e2.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T16:33:13Z launcher: no commit for 60 s; 1761 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-727c92fbf8b14a68ac7ab0e8f301b0e2.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- Trial gate with the patch below: all steps before 'XLL: capi static library' passed; XLL steps hit the time limit (not run to the end).
+- Reverted tests/doc_examples.rs to the base. The gate is RED on this head until the owner allows this diff:
+```diff
+diff --git a/tests/doc_examples.rs b/tests/doc_examples.rs
+index f127594..81115c2 100644
+--- a/tests/doc_examples.rs
++++ b/tests/doc_examples.rs
+@@ -20,11 +20,13 @@ fn readme_sections_and_root_function_index() {
+     let readme = include_str!("../README.md");
+     let headings = [
+         "# ricemath-steam",
+-        "## What you can compute",
+-        "## Install and compute a water or steam state",
+-        "## Find a function and its units",
+-        "## Handle errors and choose a float type",
+-        "## Understand accuracy and validation",
++        "## Install",
++        "## Example",
++        "## What you can calculate",
++        "## Functions and units",
++        "## Errors and number types",
++        "## Accuracy and validation",
++        "## Other languages",
+         "## Citations and licence",
+     ];
+     let mut rest = readme;
+@@ -51,7 +53,6 @@ fn readme_sections_and_root_function_index() {
+             }
+         }
+     }
+-    assert!(!readme.contains("## Other languages"));
+ }
+ 
+ #[test]
+```
