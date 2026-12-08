@@ -13,7 +13,11 @@ fn starts_with_the_name_and_a_description() {
     assert_eq!(lines.next(), Some("# ricemath-steam"));
     assert_eq!(lines.next(), Some(""));
     let paragraph: Vec<_> = lines.take_while(|line| !line.is_empty()).collect();
-    assert!(paragraph.join(" ").contains("properties of water and steam"));
+    assert!(
+        paragraph
+            .join(" ")
+            .contains("properties of water and steam")
+    );
 }
 
 #[test]
