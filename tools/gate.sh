@@ -53,6 +53,83 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "wheels publish job: trigger, environment, id-token, version check"
+python3 -I - <<'GATEPY'
+import re
+import sys
+from pathlib import Path
+
+
+def fail(message):
+    sys.stderr.write(f"gate: ERROR: {message}\n")
+    raise SystemExit(1)
+
+
+def main():
+    lines = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8").splitlines()
+    if "on:" not in lines:
+        fail("wheels.yml has no on: trigger")
+    on_index = lines.index("on:")
+    trigger = []
+    for line in lines[on_index + 1:]:
+        if line and not line.startswith(" "):
+            break
+        trigger.append(line)
+    trigger_text = "\n".join(trigger)
+    if 'tags: ["py-v*"]' not in trigger_text:
+        fail("wheels.yml must trigger on tags py-v*")
+    if re.search(r'"v\*"', trigger_text):
+        fail("wheels.yml still has a v* tag trigger")
+    if "workflow_dispatch" not in trigger_text:
+        fail("wheels.yml must keep workflow_dispatch")
+    jobs = {}
+    current = None
+    in_jobs = False
+    for line in lines:
+        if line == "jobs:":
+            in_jobs = True
+            continue
+        if not in_jobs:
+            continue
+        match = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
+        if match:
+            current = match.group(1)
+            jobs[current] = []
+        elif current is not None:
+            jobs[current].append(line)
+    if "publish" not in jobs:
+        fail("wheels.yml has no publish job")
+    build_jobs = [name for name in jobs if name != "publish"]
+    if not build_jobs:
+        fail("wheels.yml has no build job")
+    publish = "\n".join(jobs["publish"])
+    needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
+    if not needs or not all(name in needs.group(1) for name in build_jobs):
+        fail("publish job does not need the build jobs")
+    if "startsWith(github.ref, 'refs/tags/py-v')" not in publish:
+        fail("publish job is not limited to refs/tags/py-v")
+    if "runs-on: ubuntu-24.04" not in publish:
+        fail("publish job does not run on ubuntu-24.04")
+    if not re.search(r"^      name: pypi\s*$", publish, re.M):
+        fail("publish job environment is not pypi")
+    if "url: https://pypi.org/p/pyrmathsteam" not in publish:
+        fail("publish job environment url does not name pyrmathsteam")
+    if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+        fail("publish job does not publish with pypa/gh-action-pypi-publish from dist")
+    if "python/pyproject.toml" not in publish or 'tag#py-v' not in publish:
+        fail("publish job has no version check against the tag")
+    if "pyrmathsteam-" not in publish:
+        fail("publish job does not check the dist file names")
+    if "id-token: write" not in publish:
+        fail("publish job lacks id-token: write")
+    for name, body in jobs.items():
+        if name != "publish" and "id-token" in "\n".join(body):
+            fail(f"job {name} has id-token; only publish may")
+
+
+main()
+GATEPY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
