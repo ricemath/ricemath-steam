@@ -196,8 +196,6 @@ Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
 The repository of this crate also contains a complete port for Excel, as an Office add-in.
 Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
 
-- [Excel add-in](docs/excel.md)
-
 ### Excel (XLL add-in)
 
 The repository of this crate also contains a binding over the C library for Excel, as an XLL add-in.
@@ -221,9 +219,6 @@ Nobody read the source documents.
 | IAPWS R12-08, Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance | Industrial dynamic viscosity | `none` | `missing` |
 | IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance | Background thermal conductivity | `none` | `missing` |
 | IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance | Water–vapor surface tension | `none` | `missing` |
-
-The [NOTICE](NOTICE) also records mpmath and numpy (BSD-3-Clause), used by the fixture generator,
-and `libm` (MIT OR Apache-2.0), the Rust dependency.
 
 The [NOTICE](NOTICE) also records mpmath and numpy (BSD-3-Clause), which the fixture generator uses.
 It records `libm` (MIT OR Apache-2.0), the Rust dependency.
