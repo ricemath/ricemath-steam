@@ -1,6 +1,6 @@
-# Builds the platform wheels of the Python package pyrmsteam (python/) with maturin: each wheel
-# holds the compiled pyo3 module pyrmsteam._native_pyo3 (abi3, CPython 3.11 and later), the ctypes
-# layer and the C library in pyrmsteam/_lib/. This workflow publishes nothing and uses no secret:
+# Builds the platform wheels of the Python package pyrmathsteam (python/) with maturin: each wheel
+# holds the compiled pyo3 module pyrmathsteam._native_pyo3 (abi3, CPython 3.11 and later), the ctypes
+# layer and the C library in pyrmathsteam/_lib/. This workflow publishes nothing and uses no secret:
 # the wheels are a build artifact only. The owner uploads by hand.
 name: wheels
 on:
@@ -32,14 +32,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: C library into pyrmsteam/_lib (macOS and Windows)
+      - name: C library into pyrmathsteam/_lib (macOS and Windows)
         if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-steam-capi
-          mkdir -p python/pyrmsteam/_lib
+          mkdir -p python/pyrmathsteam/_lib
           for lib in libricemath_steam_capi.dylib ricemath_steam_capi.dll; do
-            if [ -f "target/release/$lib" ]; then cp "target/release/$lib" python/pyrmsteam/_lib/; fi
+            if [ -f "target/release/$lib" ]; then cp "target/release/$lib" python/pyrmathsteam/_lib/; fi
           done
       - name: manylinux wheel
         if: runner.os == 'Linux'
@@ -50,8 +50,8 @@ jobs:
           args: --release --locked --out ../wheelhouse
           before-script-linux: >-
             cargo build --release --locked -p ricemath-steam-capi &&
-            mkdir -p pyrmsteam/_lib &&
-            cp ../target/release/libricemath_steam_capi.so pyrmsteam/_lib/
+            mkdir -p pyrmathsteam/_lib &&
+            cp ../target/release/libricemath_steam_capi.so pyrmathsteam/_lib/
       - name: musllinux wheel
         if: runner.os == 'Linux'
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -61,8 +61,8 @@ jobs:
           args: --release --locked --out ../wheelhouse
           before-script-linux: >-
             cargo build --release --locked -p ricemath-steam-capi --target-dir ../target/musl &&
-            mkdir -p pyrmsteam/_lib &&
-            cp ../target/musl/release/libricemath_steam_capi.so pyrmsteam/_lib/
+            mkdir -p pyrmathsteam/_lib &&
+            cp ../target/musl/release/libricemath_steam_capi.so pyrmathsteam/_lib/
       - name: macOS and Windows wheel
         if: runner.os != 'Linux'
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -79,7 +79,7 @@ jobs:
           python -m venv target/wheel-venv
           if [ -x target/wheel-venv/Scripts/python.exe ]; then py=target/wheel-venv/Scripts/python.exe; else py=target/wheel-venv/bin/python; fi
           "$py" -m pip install pytest
-          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmsteam
+          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathsteam
           mkdir -p target/wheel-run
           cd target/wheel-run
           PYRMSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \

@@ -2,10 +2,10 @@
 
 ## Status
 
-`python/pyrmsteam` is the Python package over the Rust library. Its PyPI name is `pyrmsteam`.
-The wheel uses the compiled pyo3 module `pyrmsteam._native_pyo3`: maturin builds it as an abi3
+`python/pyrmathsteam` is the Python package over the Rust library. Its PyPI name is `pyrmathsteam`.
+The wheel uses the compiled pyo3 module `pyrmathsteam._native_pyo3`: maturin builds it as an abi3
 wheel (`cp311-abi3-<platform>`, one wheel for CPython 3.11 and later). The wheel also holds the
-ctypes layer and the C library in `pyrmsteam/_lib/`; `import pyrmsteam` uses the compiled module,
+ctypes layer and the C library in `pyrmathsteam/_lib/`; `import pyrmathsteam` uses the compiled module,
 and falls back to the ctypes layer only when the compiled module is missing (for example a source
 checkout on `PYTHONPATH`). Both give the same names, signatures, results and error classes. The
 package uses only the Python standard library at runtime. Tests use pytest.
@@ -13,24 +13,24 @@ package uses only the Python standard library at runtime. Tests use pytest.
 ## Install
 
 ```sh
-pip install pyrmsteam
+pip install pyrmathsteam
 ```
 
 ```python
-import pyrmsteam
+import pyrmathsteam
 ```
 
 `.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux x86_64 and aarch64
 (manylinux and musllinux), macOS x86_64 and arm64 and Windows AMD64, and runs the replay and the
 parity tests against each installed wheel. It publishes nothing. To build a wheel for this machine
-(needs `cargo` and `maturin`), copy the release C library into `python/pyrmsteam/_lib/` and run
+(needs `cargo` and `maturin`), copy the release C library into `python/pyrmathsteam/_lib/` and run
 `maturin build --release --out ../target/wheels` in `python/`; the wheel step of `tools/gate.sh`
 does this and installs the wheel in a fresh virtual environment.
 
 ## ctypes and pyo3 call overhead
 
 Time of one call, best of 5 runs of 200000 calls with `timeit`, CPython 3.14.4 on x86_64 Linux,
-release builds, from the installed wheel (`pyrmsteam._functions` is the ctypes layer):
+release builds, from the installed wheel (`pyrmathsteam._functions` is the ctypes layer):
 
 | Layer | `saturation_pressure(373.15)` (ns) | `region1(3.0, 300.0)` (ns) |
 |---|---|---|
@@ -67,7 +67,7 @@ The environment variable selects the native library, not the Python package loca
 
 ## API
 
-Import with `import pyrmsteam as steam`. Functions accept positional or keyword arguments
+Import with `import pyrmathsteam as steam`. Functions accept positional or keyword arguments
 in the listed order. Unsuffixed names use C `double`; `_f32` names use C `float` for inputs and
 outputs. Both return Python floats, immutable `State` objects, `Region` values or tuples.
 Input ranges and units match the corresponding Rust and [C functions](c-api.md).
