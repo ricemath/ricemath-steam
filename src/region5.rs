@@ -143,7 +143,7 @@ pub(crate) fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>, Error> {
 
 /// Reduced variables and Gibbs derivatives, preserving the state evaluation order.
 fn gibbs(p: f64, t: f64) -> (f64, f64, Gibbs) {
-    let pi = p * 1.0;
+    let pi = p / 1.0;
     let tau = 1000.0 / t;
     let d = series(&RESIDUAL, pi, tau);
     let (i0, i1, i2) = sums(&IDEAL, tau);

@@ -497,7 +497,7 @@ fn wet_pressure<T: Float>(p: T) -> Result<f64, Error> {
 
 fn wet_phases(p: f64) -> Result<(State<f64>, State<f64>), Error> {
     // The public inverse rounds its minimum pressure upward; invert the small gap here.
-    let t = if p < 0.000_611_213 {
+    let t = if p <= 0.000_611_213 {
         let (mut lo, mut hi) = (273.0, 274.0);
         for _ in 0..50 {
             let mid = lo + (hi - lo) * 0.5;
