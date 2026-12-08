@@ -141,8 +141,8 @@ The Perl binding `Math::RiceMath::Steam` uses FFI::Platypus and the C library; s
 
 ## Python
 
-The `python/pyrmsteam` package uses standard-library ctypes to call the C library in f64 and f32.
-Its PyPI package is `pyrmsteam` (`pip install pyrmsteam`), a platform wheel. See [docs/python.md](docs/python.md).
+The `python/pyrmathsteam` package uses standard-library ctypes to call the C library in f64 and f32.
+Its PyPI package is `pyrmathsteam` (`pip install pyrmathsteam`), a platform wheel. See [docs/python.md](docs/python.md).
 
 ## Citations and licence
 
