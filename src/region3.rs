@@ -365,7 +365,7 @@ pub fn saturated_liquid_region3<T: Float>(t: T) -> Result<State<T>, Error> {
         if lo < 322.0 {
             return Err(NO_ROOT);
         }
-        if eval::<f64>(lo, t)?.p - ps <= 0.0 {
+        if eval::<f64>(lo, t)?.p - ps < 0.0 {
             return saturation_root(lo, hi, t, ps);
         }
         hi = lo;
@@ -412,7 +412,7 @@ pub fn saturated_vapor_region3<T: Float>(t: T) -> Result<State<T>, Error> {
     let t = check("t", t, 623.15, 647.0, false, "623.15 K <= t <= 647.0 K")?;
     let ps = crate::region4::pressure(t);
     let mut lo = 40.0;
-    while lo < 322.0 {
+    while lo <= 322.0 {
         let hi = lo + 1.0;
         if eval::<f64>(hi, t)?.p - ps >= 0.0 {
             return saturation_root(lo, hi, t, ps);
