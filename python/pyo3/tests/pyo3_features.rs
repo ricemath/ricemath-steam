@@ -102,6 +102,8 @@ assert n.__file__.endswith(tuple(m.EXTENSION_SUFFIXES)) and n.__name__ == "pyrms
 }
 
 /// Scenario 'file set is kept': the base is the parent of the commit that added the package.
+/// Only the non-merge commits that touch the pyo3 package count, so that the work of other
+/// tasks, merged in from the base branch, is not taken for a change of the pyo3 work.
 #[test]
 fn file_set_is_kept() {
     python(
@@ -109,7 +111,9 @@ fn file_set_is_kept() {
 import pathlib, re, subprocess
 git = lambda *a: subprocess.run(["git", *a], check=True, capture_output=True, text=True).stdout
 added = git("log", "--diff-filter=A", "--format=%H", "--", "python/pyo3/Cargo.toml").split()
-changed = git("diff", "--name-only", added[-1] + "^").split() if added else []
+span = [added[-1] + "^..HEAD"] if added else []
+own = git("log", "--no-merges", "--format=%H", *span, "--", "python/pyo3").split() if span else []
+changed = [p for c in own for p in git("show", "--name-only", "--format=", c).split()]
 kept = ("src/", "capi/", "wasm/", "tests/fixtures/", "tools/oracle/")
 assert not [p for p in changed if p.startswith(kept)], changed
 sources = [*pathlib.Path("python/pyo3/src").glob("*.rs"), *pathlib.Path("python/pyo3/src").glob("*.py")]
