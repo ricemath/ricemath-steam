@@ -1,9 +1,10 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Checks of the package page: python/README.md and the metadata that points to it."""
 
+import contextlib
+import io
 import re
-import subprocess
-import sys
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -12,16 +13,18 @@ README = (PYTHON / "README.md").read_text(encoding="utf-8")
 BASE = "https://github.com/ricemath/ricemath-steam"
 
 
-def test_readme_example_prints_its_output_block() -> None:
+def test_readme_example_prints_its_output_block(tmp_path: Path) -> None:
     """The first python block runs and prints the text block that follows it."""
     match = re.search(r"```python\n(.*?)```.*?```text\n(.*?)```", README, re.DOTALL)
     assert match is not None
     assert match.start() == README.index("```python")
     code, expected = match.groups()
-    run = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, check=True, timeout=30
-    )
-    assert run.stdout == expected
+    script = tmp_path / "readme_example.py"
+    script.write_text(code, encoding="utf-8")
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        runpy.run_path(str(script), run_name="__main__")
+    assert output.getvalue() == expected
 
 
 def test_readme_sections_are_in_order() -> None:
