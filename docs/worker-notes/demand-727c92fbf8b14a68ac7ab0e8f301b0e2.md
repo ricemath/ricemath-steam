@@ -3,3 +3,4 @@ Plan: rewrite README.md for crates.io users and add tests/readme_for_users.rs.
 Why: crates.io shows README.md; the current text has factory and publish-state lines.
 Found: tests/doc_examples.rs::readme_sections_and_root_function_index asserts old headings and no "## Other languages".
 That conflicts with the task. Next: check other README readers and the language status sections.
+- 2026-12-08T16:05:51Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-727c92fbf8b14a68ac7ab0e8f301b0e2.md.
