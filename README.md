@@ -196,6 +196,8 @@ Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
 The repository of this crate also contains a complete port for Excel, as an Office add-in.
 Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
 
+- [Excel add-in](docs/excel.md)
+
 ### Excel (XLL add-in)
 
 The repository of this crate also contains a binding over the C library for Excel, as an XLL add-in.
