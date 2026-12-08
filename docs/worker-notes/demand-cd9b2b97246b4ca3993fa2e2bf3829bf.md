@@ -3,3 +3,4 @@
 - Plan: check each module note has command, counts, date, bar, verdict; add tests for new misses (region4, select.rs:500) or equivalence reasons.
 - Do not run cargo-mutants.
 - 2026-12-08T03:43:25Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/mutants/region3.md, docs/mutants/region4.md, docs/mutants/region5.md, docs/mutants/select.md, docs/worker-notes/demand-cd9b2b97246b4ca3993fa2e2bf3829bf.md, tests/mutants_results.rs.
+- 2026-12-08T03:44:25Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/mutants/region3.md, docs/mutants/region4.md, docs/mutants/region5.md, docs/mutants/select.md, docs/worker-notes/demand-cd9b2b97246b4ca3993fa2e2bf3829bf.md, tests/mutants_results.rs.
