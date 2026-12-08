@@ -1,0 +1,9 @@
+STEAM-PYTHON-PYO3-PYRMSTEAM-3: file_set_is_kept counts only pyo3 commits
+
+The test diffed the work tree against the parent of the commit that added
+python/pyo3/Cargo.toml. That commit is on dev-001, so the src/ and wasm/
+changes of other tasks, merged in from dev-001, failed the test. The test
+now takes the files of the non-merge commits since that base that touch
+python/pyo3. tools/gate.sh: GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
