@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Error classes of `pyrmsteam._native_pyo3`: the same as `pyrmsteam._errors` of the ctypes layer.
+"""Error classes of `pyrmathsteam._native_pyo3`, the same as the ctypes layer.
 
 The Rust module runs this source when it is imported; it reads `KINDS` and `UnknownError`.
 """

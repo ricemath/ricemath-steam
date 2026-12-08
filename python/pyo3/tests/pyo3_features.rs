@@ -1,6 +1,6 @@
 //! The pyo3 package and its error classes, by the scenarios of the work packet.
 //! Features `pyo3_package` and `pyo3_errors`.
-//! The build puts `pyrmsteam/` (the ctypes package and the compiled `_native_pyo3`) in
+//! The build puts `pyrmathsteam/` (the ctypes package and the compiled `_native_pyo3`) in
 //! `target/pyo3-dev/site/`, and builds the release C library that the ctypes layer loads.
 
 use std::env::consts::{DLL_PREFIX as PRE, DLL_SUFFIX as SUF};
@@ -30,9 +30,9 @@ fn site() -> &'static Path {
             run(cmd.env_remove("CARGO_TARGET_DIR"));
         }
         let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/pyo3-dev");
-        let package = dev.join("site/pyrmsteam");
+        let package = dev.join("site/pyrmathsteam");
         fs::create_dir_all(&package).expect("site folder");
-        for entry in fs::read_dir(dev.join("../../python/pyrmsteam")).expect("package folder") {
+        for entry in fs::read_dir(dev.join("../../python/pyrmathsteam")).expect("package folder") {
             let path = entry.expect("entry").path();
             if path.is_file() {
                 fs::copy(&path, package.join(path.file_name().expect("name"))).expect("copy");
@@ -64,7 +64,7 @@ fn pyo3_package_is_excluded_from_the_root_workspace() {
 import os, re, subprocess
 cmd = [os.environ.get("CARGO", "cargo"), "metadata", "--no-deps", "--offline", "--format-version", "1"]
 meta = subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
-assert "ricemath-steam-capi" in meta and "pyrmsteam-native-pyo3" not in meta
+assert "ricemath-steam-capi" in meta and "pyrmathsteam-native-pyo3" not in meta
 table = open("Cargo.toml").read().split("\n[workspace]\n")[1].split("\n[")[0]
 assert 'exclude = ["python/pyo3"]' in table.splitlines(), table
 "#,
@@ -94,9 +94,9 @@ fn compiled_module_imports() {
     python(
         r#"
 import importlib.machinery as m
-import pyrmsteam._native_pyo3 as n
+import pyrmathsteam._native_pyo3 as n
 assert isinstance(n.__loader__, m.ExtensionFileLoader), n.__loader__
-assert n.__file__.endswith(tuple(m.EXTENSION_SUFFIXES)) and n.__name__ == "pyrmsteam._native_pyo3"
+assert n.__file__.endswith(tuple(m.EXTENSION_SUFFIXES)) and n.__name__ == "pyrmathsteam._native_pyo3"
 "#,
     );
 }
@@ -124,9 +124,9 @@ assert sources and not [p for p in sources if re.search(r"\bunsafe\b(?!_)", p.re
 
 /// Python helper of both scenarios: the error that the ctypes layer raises for a C status.
 const COMMON: &str = r"
-import pyrmsteam._errors as c
-import pyrmsteam._native_pyo3 as n
-from pyrmsteam._native import Detail
+import pyrmathsteam._errors as c
+import pyrmathsteam._native_pyo3 as n
+from pyrmathsteam._native import Detail
 
 def ctypes_error(code, field, reason, values=(0, 0, 0, 0, 0.0, 0.0)):
     s, e, f, i, ev, fv = values
@@ -183,9 +183,9 @@ assert any(s >= 256 for s in seen) and any(s < 256 for s in seen), seen
 /// the outcome of a call as bits, and a set of inputs that gives results and errors of each kind.
 const PARITY: &str = r#"
 import dataclasses, inspect, itertools, math, struct
-import pyrmsteam._functions as f
-import pyrmsteam._native_pyo3 as n
-import pyrmsteam._types as ty
+import pyrmathsteam._functions as f
+import pyrmathsteam._native_pyo3 as n
+import pyrmathsteam._types as ty
 
 def bits(r):
     if isinstance(r, ty.State):
@@ -307,10 +307,10 @@ assert progress > 0, progress
 /// Python helper of the import scenarios: the stub and the public names of the package.
 const STUBS: &str = r#"
 import ast, inspect
-import pyrmsteam
-stub = ast.parse(open("python/pyrmsteam/__init__.pyi").read())
+import pyrmathsteam
+stub = ast.parse(open("python/pyrmathsteam/__init__.pyi").read())
 stub_all = next(ast.literal_eval(s.value) for s in stub.body if isinstance(s, ast.Assign))
-assert sorted(pyrmsteam.__all__) == sorted(stub_all), set(pyrmsteam.__all__) ^ set(stub_all)
+assert sorted(pyrmathsteam.__all__) == sorted(stub_all), set(pyrmathsteam.__all__) ^ set(stub_all)
 "#;
 
 /// Scenario 'fallback to ctypes'.
@@ -319,12 +319,12 @@ fn fallback_to_ctypes() {
     python(&format!(
         r#"
 import sys
-sys.modules["pyrmsteam._native_pyo3"] = None
+sys.modules["pyrmathsteam._native_pyo3"] = None
 {STUBS}
-import pyrmsteam._errors as c, pyrmsteam._functions as f
-assert all(getattr(pyrmsteam, k) is v for k, v in f.FUNCTIONS.items())
-assert pyrmsteam.SteamError is c.SteamError and pyrmsteam.region1(3.0, 300.0).p == 3.0
-assert sys.modules["pyrmsteam._native_pyo3"] is None
+import pyrmathsteam._errors as c, pyrmathsteam._functions as f
+assert all(getattr(pyrmathsteam, k) is v for k, v in f.FUNCTIONS.items())
+assert pyrmathsteam.SteamError is c.SteamError and pyrmathsteam.region1(3.0, 300.0).p == 3.0
+assert sys.modules["pyrmathsteam._native_pyo3"] is None
 "#
     ));
 }
@@ -335,16 +335,16 @@ fn pyo3_module_is_preferred() {
     python(&format!(
         r#"{STUBS}
 import sys
-import pyrmsteam._native_pyo3 as n
-from pyrmsteam._types import NAMES
-assert all(getattr(pyrmsteam, k) is getattr(n, k) for k in NAMES)
-assert pyrmsteam.SteamError is n.SteamError and pyrmsteam.__version__ == n.__version__
-assert "pyrmsteam._native" not in sys.modules
-assert isinstance(pyrmsteam.region1(3.0, 300.0), pyrmsteam.State)
-assert pyrmsteam.region_of(3.0, 300.0) is pyrmsteam.Region.LIQUID
+import pyrmathsteam._native_pyo3 as n
+from pyrmathsteam._types import NAMES
+assert all(getattr(pyrmathsteam, k) is getattr(n, k) for k in NAMES)
+assert pyrmathsteam.SteamError is n.SteamError and pyrmathsteam.__version__ == n.__version__
+assert "pyrmathsteam._native" not in sys.modules
+assert isinstance(pyrmathsteam.region1(3.0, 300.0), pyrmathsteam.State)
+assert pyrmathsteam.region_of(3.0, 300.0) is pyrmathsteam.Region.LIQUID
 try:
-    pyrmsteam.region1(float("nan"), 300.0)
-except pyrmsteam.InvalidInputError as e:
+    pyrmathsteam.region1(float("nan"), 300.0)
+except pyrmathsteam.InvalidInputError as e:
     assert e.status & 255 == 1, e.status
 else:
     raise AssertionError("no error")
@@ -357,8 +357,8 @@ else:
 fn stubs_match_the_module() {
     python(&format!(
         r"{STUBS}
-import pyrmsteam._native_pyo3 as n
-from pyrmsteam._types import NAMES
+import pyrmathsteam._native_pyo3 as n
+from pyrmathsteam._types import NAMES
 defs = {{d.name: d for d in stub.body if isinstance(d, ast.FunctionDef)}}
 assert sorted(defs) == sorted(NAMES), set(defs) ^ set(NAMES)
 for name, d in defs.items():

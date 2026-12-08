@@ -168,7 +168,9 @@ The C library gives the bits of the Rust result and uses `unsafe` only at the C 
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python, the `pyrmsteam` package in `f64` and `f32`.
+The repository of this crate also contains a binding over the C library for Python, the `python/pyrmathsteam` package in `f64` and `f32`.
+The package uses standard-library ctypes to call the C library.
+Its PyPI name is `pyrmathsteam` (`pip install pyrmathsteam`), a platform wheel.
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C

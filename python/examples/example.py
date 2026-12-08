@@ -3,7 +3,7 @@
 
 import sys
 
-import pyrmsteam as steam
+import pyrmathsteam as steam
 
 state = steam.state_pt(3, 300)
 sys.stdout.write(
