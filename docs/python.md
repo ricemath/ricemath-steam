@@ -2,13 +2,49 @@
 
 ## Status
 
-`python/ricemath_steam` is a local Python package over the Rust C library. It is not published;
-there is no wheel. The package uses only the Python standard library at runtime. Tests use pytest.
+`python/pyrmsteam` is the Python package over the Rust library. Its PyPI name is `pyrmsteam`.
+The wheel uses the compiled pyo3 module `pyrmsteam._native_pyo3`: maturin builds it as an abi3
+wheel (`cp311-abi3-<platform>`, one wheel for CPython 3.11 and later). The wheel also holds the
+ctypes layer and the C library in `pyrmsteam/_lib/`; `import pyrmsteam` uses the compiled module,
+and falls back to the ctypes layer only when the compiled module is missing (for example a source
+checkout on `PYTHONPATH`). Both give the same names, signatures, results and error classes. The
+package uses only the Python standard library at runtime. Tests use pytest.
+
+## Install
+
+```sh
+pip install pyrmsteam
+```
+
+```python
+import pyrmsteam
+```
+
+`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux x86_64 and aarch64
+(manylinux and musllinux), macOS x86_64 and arm64 and Windows AMD64, and runs the replay and the
+parity tests against each installed wheel. It publishes nothing. To build a wheel for this machine
+(needs `cargo` and `maturin`), copy the release C library into `python/pyrmsteam/_lib/` and run
+`maturin build --release --out ../target/wheels` in `python/`; the wheel step of `tools/gate.sh`
+does this and installs the wheel in a fresh virtual environment.
+
+## ctypes and pyo3 call overhead
+
+Time of one call, best of 5 runs of 200000 calls with `timeit`, CPython 3.14.4 on x86_64 Linux,
+release builds, from the installed wheel (`pyrmsteam._functions` is the ctypes layer):
+
+| Layer | `saturation_pressure(373.15)` (ns) | `region1(3.0, 300.0)` (ns) |
+|---|---|---|
+| ctypes | 6944 | 19258 |
+| pyo3 | 269 | 6497 |
+
+The ctypes layer converts each argument and builds the output and detail structs in Python on
+every call; the pyo3 module does this in Rust. The calculation itself is the same Rust code. The
+numbers depend on the machine; they show the size of the per-call overhead, not a promise.
 
 ## Why ctypes
 
-The standard-library `ctypes` module calls the existing C ABI directly. The package contains no
-thermodynamic equations and needs no compiled Python extension. It uses the same Rust core as C,
+The standard-library `ctypes` module calls the existing C ABI directly. The ctypes layer contains
+no thermodynamic equations and needs no compiled Python extension, so it is the fallback. It uses the same Rust core as C,
 with explicit C prototypes and caller-owned output and error detail structs.
 
 ## Setup
@@ -20,16 +56,18 @@ cargo build --offline --locked --release -j 2 -p ricemath-steam-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The loader searches `target/release/libricemath_steam_capi.so` on Linux,
+The loader searches `RICEMATH_STEAM_LIB` first, then `_lib/` next to `_native.py` (the
+installed wheel), then `target/release/libricemath_steam_capi.so` on Linux,
 `target/release/libricemath_steam_capi.dylib` on macOS, or
 `target/release/ricemath_steam_capi.dll` on Windows. To use another build, set
 `RICEMATH_STEAM_LIB` to the shared library's path. An explicit path takes precedence over the
-default; a missing file raises `LibraryNotFoundError`. Keep `python/` on `PYTHONPATH` for imports.
+other places; a missing file raises `LibraryNotFoundError`. From a checkout, keep `python/` on
+`PYTHONPATH` for imports.
 The environment variable selects the native library, not the Python package location.
 
 ## API
 
-Import with `import ricemath_steam as steam`. Functions accept positional or keyword arguments
+Import with `import pyrmsteam as steam`. Functions accept positional or keyword arguments
 in the listed order. Unsuffixed names use C `double`; `_f32` names use C `float` for inputs and
 outputs. Both return Python floats, immutable `State` objects, `Region` values or tuples.
 Input ranges and units match the corresponding Rust and [C functions](c-api.md).

@@ -136,6 +136,70 @@ if __name__ == "__main__":
     main()
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+FIXED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Paths outside FOLDERS that a test reads; a name that ends in "/" is a folder. None so far.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    sys.stderr.write(f"gate: ERROR: crates.io package: {message}\n")
+    raise SystemExit(1)
+
+
+def allowed(path):
+    if path in FIXED or path.startswith(FOLDERS):
+        return True
+    return any(path == e or (e.endswith("/") and path.startswith(e)) for e in EXTRA)
+
+
+def main():
+    command = ["cargo", "package", "--list", "--allow-dirty", "--offline"]
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, check=False)
+    except OSError as exc:
+        fail(f"cargo package --list did not run: {exc}")
+    if done.returncode != 0:
+        fail(f"cargo package --list failed (exit {done.returncode}): {done.stderr.strip()}")
+    paths = [line.strip() for line in done.stdout.splitlines() if line.strip()]
+    for path in paths:
+        if not allowed(path):
+            fail(f"path not allowed in the package: {path}")
+    for path in REQUIRED:
+        if path not in paths:
+            fail(f"required path missing from the package: {path}")
+    handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+    os.close(handle)
+    try:
+        with tarfile.open(archive, "w:gz") as tar:
+            for path in paths:
+                if os.path.isfile(path):
+                    tar.add(path)
+        size = os.path.getsize(archive)
+    finally:
+        os.remove(archive)
+    if size > LIMIT:
+        fail(f"archive is {size} bytes, more than {LIMIT}")
+    print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+
+
+if __name__ == "__main__":
+    main()
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -270,6 +334,38 @@ step "Python: ctypes package tests against the release C library"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_STEAM_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests
+
+step "Python: pyo3 module tests (python/pyo3)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-dev --all-targets -- -D warnings
+cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-dev
+
+step "Python: maturin wheel build, install in a fresh venv, compiled module and replay"
+if command -v maturin >/dev/null 2>&1; then
+  cmp LICENSE-MIT python/LICENSE-MIT
+  cmp LICENSE-APACHE python/LICENSE-APACHE
+  cargo build --offline --locked $J --release -p ricemath-steam-capi
+  mkdir -p python/pyrmsteam/_lib target/wheels
+  cp target/release/libricemath_steam_capi.so python/pyrmsteam/_lib/
+  find target/wheels -maxdepth 1 -name 'pyrmsteam-*.whl' -delete
+  (cd python && maturin build --release --offline $J --target-dir ../target/pyo3-wheel --out ../target/wheels -i python3)
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmsteam-0.1.0-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmsteam-0.1.0-cp311-abi3-*.whl, found: $wheels"
+  case "$wheels" in *-any.whl) fail "wheel is pure (-any): $wheels" ;; esac
+  listing=$(python3 -m zipfile -l "$wheels")
+  for member in pyrmsteam/_lib/ pyrmsteam/_native_pyo3.abi3.so pyrmsteam/_functions.py pyrmsteam/_native.py; do
+    grep -qF "$member" <<< "$listing" || fail "wheel has no $member: $wheels"
+  done
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinstall "$wheels"
+  mkdir -p target/wheel-run
+  (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH PYRMSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
+  (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH ../wheel-venv/bin/python -c \
+    'import pathlib, pyrmsteam, pyrmsteam._native as n, pyrmsteam._native_pyo3 as m; p = pathlib.Path(n.find()); assert p == n.wheel_path(), p; assert pyrmsteam.region1 is m.region1; print("loaded", m.__file__, p)')
+else
+  echo "SKIPPED: maturin is not installed"
+fi
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort); do

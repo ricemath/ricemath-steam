@@ -116,3 +116,39 @@ the owner decides whether the published package should retain them.
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
 - `tools/oracle/mirror.py`
+
+## crates.io package
+
+Output line of the gate step `crates.io package: file list and size`:
+
+    crates.io package: 70 files, archive 296829 bytes
+
+Extra paths of the `include` list in `Cargo.toml` (`EXTRA` of the gate step): none.
+
+Left out of the package (owner answer 2026-12-07: the package holds the crate and the tests of its
+functions, not the tests of the repository). Each is a `"!/tests/<file>.rs"` entry of `include`:
+
+- `tests/doc_examples.rs`: reads `docs/metadata.toml`, `docs/guide/` and the link targets of
+  `README.md`, and the `Cargo.toml` that `cargo package` rewrites.
+- `tests/float.rs`: reads `tools/lint/baseline.txt`.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py` and reads `tools/gate.sh`.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py` on the repository workspace lint
+  tables and `.cargo/config.toml`.
+- `tests/sverif.rs`: reads `PLAN.md`, `docs/wasm.md` and `docs/validation-report.json`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-steam`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-steam-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required reviewers.
+3. Later versions: push a tag `v<version>`; `.github/workflows/release.yml` checks and publishes.
+
+Proof (run once, 2026-12-07; the packed folder was copied to a temporary folder outside the
+repository, and the temporary folder was removed after the run):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s`` (pass).
+- `cargo test --offline` in the copy, last line:
+  `all doctests ran in 0.40s; merged doctests compilation took 0.37s` (pass; the line before it is
+  `test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s`,
+  and no test failed).

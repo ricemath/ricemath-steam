@@ -6,13 +6,11 @@ import os
 import sys
 from pathlib import Path
 
+from ._types import LibraryNotFoundError
+
 ENV = "RICEMATH_STEAM_LIB"
 ROOT = Path(__file__).resolve().parents[2]
 STATE_FIELDS = ("p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w")
-
-
-class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places that `load` searches."""
 
 
 class Detail(ctypes.Structure):
@@ -91,20 +89,43 @@ def _tables() -> tuple[dict[str, tuple[type, ...]], dict[str, type]]:
 PROTOTYPES, OUTPUTS = _tables()
 
 
-def default_path() -> Path:
-    """Return the path of the release build under the repository root."""
+def library_name() -> str:
+    """Return the file name of the shared C library on this platform."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
     prefix = "" if sys.platform == "win32" else "lib"
-    return ROOT / "target" / "release" / f"{prefix}ricemath_steam_capi{suffix}"
+    return f"{prefix}ricemath_steam_capi{suffix}"
+
+
+def wheel_path() -> Path:
+    """Return the path of the library in `_lib/` next to this file (an installed wheel)."""
+    return Path(__file__).resolve().parent / "_lib" / library_name()
+
+
+def default_path() -> Path:
+    """Return the path of the release build under the repository root."""
+    return ROOT / "target" / "release" / library_name()
+
+
+def find() -> Path:
+    """Find the C library: `RICEMATH_STEAM_LIB`, else `_lib/` of the wheel, else the release build.
+
+    An explicit `RICEMATH_STEAM_LIB` takes precedence: a missing file there is an error.
+    """
+    given = os.environ.get(ENV)
+    candidates = [Path(given)] if given else [wheel_path(), default_path()]
+    for path in candidates:
+        if path.is_file():
+            return path
+    msg = (
+        f"C library not found: {ENV}={given!r}; wheel place {wheel_path()}; "
+        f"default place {default_path()}"
+    )
+    raise LibraryNotFoundError(msg)
 
 
 def load() -> ctypes.CDLL:
-    """Load the C library: from `RICEMATH_STEAM_LIB`, else from the release build."""
-    given = os.environ.get(ENV)
-    path = Path(given) if given else default_path()
-    if not path.is_file():
-        msg = f"C library not found: {ENV}={given!r}; default place {default_path()}"
-        raise LibraryNotFoundError(msg)
+    """Load the C library from the path that `find` returns."""
+    path = find()
     lib = ctypes.CDLL(str(path))
     for name, args in PROTOTYPES.items():
         function = getattr(lib, name)
