@@ -25,3 +25,4 @@ That conflicts with the task. Next: check other README readers and the language 
 - First test run killed at the 10 min background limit (loaded machine, cold build). Restarted with a longer limit.
 - doc_examples.rs is patched only for this trial run; it will be reverted (the task allows only the example block).
 - Correction: the killed run was a stray 'cat' waiting on stdin, not a build. README and test were not written then; writing them now.
+- 2026-12-08T16:27:06Z launcher: no commit for 60 s; 1394 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-727c92fbf8b14a68ac7ab0e8f301b0e2.md, tests/doc_examples.rs, tests/readme_for_users.rs.
