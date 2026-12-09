@@ -135,6 +135,24 @@ def main():
 main()
 GATEPY
 
+step "Python package version equals the crate version"
+python3 -I - <<'VERSIONPY'
+import sys
+import tomllib
+from pathlib import Path
+
+
+def main():
+    crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+    python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    if python != crate:
+        sys.stderr.write(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}\n")
+        raise SystemExit(1)
+
+
+main()
+VERSIONPY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -438,8 +456,8 @@ if command -v maturin >/dev/null 2>&1; then
   cp target/release/libricemath_steam_capi.so python/pyrmathsteam/_lib/
   find target/wheels -maxdepth 1 -name 'pyrmathsteam-*.whl' -delete
   (cd python && maturin build --release --offline $J --target-dir ../target/pyo3-wheel --out ../target/wheels -i python3)
-  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsteam-0.1.0-cp311-abi3-*.whl')
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathsteam-0.1.0-cp311-abi3-*.whl, found: $wheels"
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsteam-0.1.1-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathsteam-0.1.1-cp311-abi3-*.whl, found: $wheels"
   case "$wheels" in *-any.whl) fail "wheel is pure (-any): $wheels" ;; esac
   listing=$(python3 -m zipfile -l "$wheels")
   for member in pyrmathsteam/_lib/ pyrmathsteam/_native_pyo3.abi3.so pyrmathsteam/_functions.py pyrmathsteam/_native.py; do
