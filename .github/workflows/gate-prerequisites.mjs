@@ -1,7 +1,7 @@
 // Proves the gate fails closed before a build, and that workflow actions are pinned.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,6 +48,9 @@ function run(opts) {
     }
     let script = gatePath;
     if (opts.prefixOnly) {
+      // The retired-runner step calls grep; PATH holds only the stubs, so link the real grep in.
+      const realGrep = (process.env.PATH ?? '').split(':').map((folder) => join(folder, 'grep')).find(existsSync);
+      if (realGrep) symlinkSync(realGrep, join(bin, 'grep'));
       mkdirSync(join(dir, 'tools'));
       script = join(dir, 'tools/gate.sh');
       writeFileSync(script, prefix);
@@ -155,6 +158,21 @@ test('a hash without a tag comment fails the pin step', () => {
 
 test('no workflow file passes the pin step', () => {
   const result = run({ prefixOnly: true });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+const retiredMessage = 'workflow names a retired macOS runner';
+
+test('a workflow that names macos-13 fails the retired runner step', () => {
+  assertFailure(run({ prefixOnly: true, workflow: '    runs-on: macos-13\n' }), retiredMessage);
+});
+
+test('a workflow that names macos-14 fails the retired runner step', () => {
+  assertFailure(run({ prefixOnly: true, workflow: '    runs-on: macos-14\n' }), retiredMessage);
+});
+
+test('workflows that name macos-15-intel and macos-15 pass the retired runner step', () => {
+  const result = run({ prefixOnly: true, workflow: '    - os: macos-15-intel\n    - os: macos-15\n' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
