@@ -1672,3 +1672,13 @@ warning: called from
     run_tests at line 11 column 10
 
 test_pkg: 1 of 1 passed
+MATLAB replay: 7338 f64 + 7335 f32 = 14673 rows, 0 differences, 45.328 s
+test_replay: 2 of 2 passed
+MATLAB steps: 85 s
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
