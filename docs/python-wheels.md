@@ -47,7 +47,7 @@ The musllinux wheels are an exception: the test runs on a glibc system and insta
 ## Source distribution
 
 The workflow builds no source distribution.
-To build the package yourself, obey the [install guide](python-install.md#build-from-source).
+Refer to [build from source](python-install.md#build-from-source).
 
 ## Releases
 

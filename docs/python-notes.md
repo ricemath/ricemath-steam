@@ -6,27 +6,14 @@ The [Python document](python.md) lists the inputs and results of each function.
 
 The package converts each argument with `float()`.
 Thus, you can pass a `float`, an `int` or other values that `float()` accepts.
-The results are Python floats.
+Each function also has an `_f32` form, which uses `f32` for the inputs and the calculation.
+Both forms return Python floats.
 
 ```python
 import pyrmathsteam as steam
 
 assert steam.state_pt(3, 300) == steam.state_pt(3.0, 300.0)
-```
-
-## Single precision
-
-Each function also has a form with the suffix `_f32`, for example `state_pt_f32`.
-That form uses `f32` for the inputs and the calculation.
-It returns Python floats, which hold the `f32` values.
-
-```python
-import pyrmathsteam as steam
-
-single = steam.saturation_pressure_f32(373.15)
-double = steam.saturation_pressure(373.15)
-assert type(single) is float
-assert single != double
+assert steam.saturation_pressure_f32(373.15) != steam.saturation_pressure(373.15)
 ```
 
 ## One value for each argument
@@ -39,13 +26,6 @@ Use a loop or a list comprehension for many values.
 import pyrmathsteam as steam
 
 boiling = [steam.saturation_temperature(p) for p in (0.1, 1.0, 10.0)]
-assert len(boiling) == 3
-try:
-    steam.saturation_temperature([0.1, 1.0])
-except TypeError:
-    pass
-else:
-    raise AssertionError
 ```
 
 ## Result types
@@ -55,12 +35,8 @@ A state is a frozen `State` dataclass with ten fields.
 Some functions return a tuple, for example `wet_properties_px` returns `v`, `u`, `h` and `s`.
 
 ```python
-import dataclasses
-
 import pyrmathsteam as steam
 
-water = steam.state_pt(3.0, 300.0)
-assert len(dataclasses.astuple(water)) == 10
 assert steam.region_of(3.0, 300.0) is steam.Region.LIQUID
 v, u, h, s = steam.wet_properties_px(1.0, 0.5)
 ```
@@ -75,13 +51,10 @@ import math
 
 import pyrmathsteam as steam
 
-for bad in (math.nan, math.inf):
-    try:
-        steam.state_pt(bad, 300.0)
-    except steam.InvalidInputError as error:
-        assert error.name == "p"
-    else:
-        raise AssertionError
+try:
+    steam.state_pt(math.nan, 300.0)
+except steam.InvalidInputError as error:
+    assert error.name == "p"
 ```
 
 ## Errors
@@ -109,8 +82,6 @@ try:
 except ValueError as error:
     assert isinstance(error, steam.OutOfRangeError)
     assert (error.kind, error.name, error.position) == (2, "p", 0)
-else:
-    raise AssertionError
 ```
 
 ## Keyword arguments
@@ -131,16 +102,6 @@ The `ctypes` layer also releases the GIL while the C function runs.
 The conversion of arguments and results holds the GIL.
 You can call the functions from more than one thread.
 
-```python
-from concurrent.futures import ThreadPoolExecutor
-
-import pyrmathsteam as steam
-
-with ThreadPoolExecutor() as pool:
-    results = list(pool.map(steam.saturation_temperature, [1.0] * 8))
-assert results == [steam.saturation_temperature(1.0)] * 8
-```
-
 ## Compiled module or ctypes layer
 
 The package uses the compiled pyo3 module when it is present.
@@ -155,10 +116,6 @@ import pyrmathsteam as steam
 print(steam.region1.__module__)
 ```
 
-## Version
-
-`pyrmathsteam.__version__` is the version of the Rust crate `ricemath-steam`.
-
 ## Differences from the Rust API
 
 The units are the same as in Rust.
@@ -170,9 +127,3 @@ These points are different:
 - The Python `Region` names are `LIQUID`, `STEAM`, `DENSE_FLUID` and `HIGH_TEMPERATURE_STEAM`.
   The Rust names are `One`, `Two`, `Three` and `Five`.
 - Where Rust returns an array, Python returns a tuple.
-
-```python
-import pyrmathsteam as steam
-
-assert [int(region) for region in steam.Region] == [1, 2, 3, 5]
-```

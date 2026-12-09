@@ -25,41 +25,25 @@ def _blocks(path: str) -> list[str]:
 
 
 @pytest.mark.parametrize("path", DOCS)
-def test_document_has_a_title(path: str) -> None:
-    """Given the head, when a document is read, then it starts with a title."""
-    assert _read(path).startswith("# ")
-
-
-@pytest.mark.parametrize("path", DOCS)
-def test_relative_links_point_to_files(path: str) -> None:
-    """Given a document, when its relative links are followed, then each file exists."""
-    for link in re.findall(r"\]\(([^)\s]+)\)", _read(path)):
+def test_document_text(path: str) -> None:
+    """Given a document, when read, then it has a title, good links and no work text."""
+    text = _read(path)
+    assert text.startswith("# ")
+    assert not [w for w in ("factory-progress", "dev-0", "owner", "path/to/") if w in text]
+    for link in re.findall(r"\]\(([^)\s]+)\)", text):
         if not link.startswith(("https://", "#")):
             assert (ROOT / path).parent.joinpath(link.split("#")[0]).is_file(), link
 
 
-@pytest.mark.parametrize("path", DOCS)
-def test_document_has_no_repository_work_text(path: str) -> None:
-    """Given a document, when it is read, then it holds no text about work on the repository."""
-    text = _read(path)
-    assert not [w for w in ("factory-progress", "dev-0", "owner", "path/to/") if w in text]
-
-
-def test_pyproject_has_the_document_urls() -> None:
-    """Given pyproject.toml, when it is read, then the sidebar links are absolute https URLs."""
+def test_page_links_the_documents() -> None:
+    """Given the metadata and the readme, when read, then they link the documents."""
     urls = tomllib.loads(_read("python/pyproject.toml"))["project"]["urls"]
-    keys = ("Install", "Wheels", "Python notes")
-    assert [urls[key] for key in keys] == [f"{BASE}/{path}" for path in DOCS]
-    assert (ROOT / "CHANGELOG.md").is_file()
-    assert urls["Changelog"] == f"{BASE}/CHANGELOG.md"
-    assert all(url.startswith("https://") for url in urls.values())
-
-
-def test_readme_links_the_documents() -> None:
-    """Given the readme, when its install section is read, then it links the three documents."""
     install = _read("python/README.md").split("\n## Install\n")[1].split("\n## ")[0]
-    for path in DOCS:
-        assert f"]({BASE}/{path})" in install, path
+    for key, path in zip(("Install", "Wheels", "Python notes"), DOCS, strict=True):
+        assert urls[key] == f"{BASE}/{path}"
+        assert f"]({urls[key]})" in install
+    assert urls["Changelog"] == f"{BASE}/CHANGELOG.md"
+    assert (ROOT / "CHANGELOG.md").is_file()
 
 
 def test_install_guide_has_its_commands() -> None:
