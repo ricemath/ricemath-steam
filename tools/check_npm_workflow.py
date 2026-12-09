@@ -95,8 +95,8 @@ def check(lines):
             if name is None:
                 failures.append((number, "npm publish outside a job"))
                 continue
-            publish_jobs.add(name)
             if "--dry-run" not in line:
+                publish_jobs.add(name)
                 job_if = job_key_line(lines, jobs, name, "if")
                 condition = lines[job_if] if job_if is not None else ""
                 if "github.ref_type == 'tag'" not in condition:
