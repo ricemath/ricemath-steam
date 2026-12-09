@@ -82,7 +82,7 @@ func StatePh[T Float](p, h T) (State[T], error) { return inverseState(p, h, "h")
 // StatePs inverts s(p,t) by bisection: p in MPa, s in kJ/(kg K); State gives units. Errors: InvalidInputError checks p then s; OutOfRangeError rejects p>100, two-phase/region 3 s or t outside 273.15..1073.15 K; NoValueError on nonfinite results.
 func StatePs[T Float](p, s T) (State[T], error) { return inverseState(p, s, "s") }
 
-func inverseLimits(p float64) (low, high float64, err error) {
+func inverseLimits(p float64) (low, high float64, limitErr error) {
 	if p > satPressure64(623.15) {
 		t, err := B23Temperature(p)
 		return 623.15, t, err
