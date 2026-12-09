@@ -55,7 +55,7 @@ def test_readme_has_no_repository_work_text() -> None:
 
 
 def test_pyproject_points_to_the_readme_and_urls() -> None:
-    """The metadata names the readme file and the four project links."""
+    """The metadata names the readme file and the project links."""
     text = (PYTHON / "pyproject.toml").read_text(encoding="utf-8")
     project = tomllib.loads(text)["project"]
     assert project["readme"] == "README.md"
@@ -65,4 +65,8 @@ def test_pyproject_points_to_the_readme_and_urls() -> None:
         "Documentation": f"{BASE}/blob/main/docs/python.md",
         "Repository": BASE,
         "Issues": f"{BASE}/issues",
+        "Install": f"{BASE}/blob/main/docs/python-install.md",
+        "Wheels": f"{BASE}/blob/main/docs/python-wheels.md",
+        "Python notes": f"{BASE}/blob/main/docs/python-notes.md",
+        "Changelog": f"{BASE}/blob/main/CHANGELOG.md",
     }
