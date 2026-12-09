@@ -11,7 +11,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "https://github.com/ricemath/ricemath-steam/blob/main"
 DOCS = ("docs/python-install.md", "docs/python-wheels.md", "docs/python-notes.md")
-RUNNABLE = ("docs/python-install.md", "docs/python-notes.md")
 
 
 def _read(path: str) -> str:
@@ -90,7 +89,7 @@ def test_wheel_table_lists_each_workflow_platform() -> None:
     "code",
     [
         pytest.param(code, id=f"{path}-{i}")
-        for path in RUNNABLE
+        for path in DOCS
         for i, code in enumerate(_blocks(path))
     ],
 )

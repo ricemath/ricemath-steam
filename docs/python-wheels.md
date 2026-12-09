@@ -38,12 +38,6 @@ Each wheel holds these parts:
 The package has no runtime dependency.
 It uses only the Python standard library.
 
-## Tests of the wheels
-
-The workflow installs each wheel in a new virtual environment.
-Then it runs the replay tests and the parity tests against the installed wheel.
-The musllinux wheels are an exception: the test runs on a glibc system and installs the manylinux wheel.
-
 ## Source distribution
 
 The workflow builds no source distribution.

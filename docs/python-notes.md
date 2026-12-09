@@ -1,7 +1,5 @@
 # pyrmathsteam: notes for Python users
 
-The [Python document](python.md) lists the inputs and results of each function.
-
 ## Number types
 
 The package converts each argument with `float()`.
