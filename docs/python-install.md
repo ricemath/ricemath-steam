@@ -56,7 +56,7 @@ It does not build a source distribution.
 You need these tools:
 
 - Git
-- Rust from the `stable` channel, as `rust-toolchain.toml` sets it (version 1.85 or later)
+- Rust from the `stable` channel, which `rust-toolchain.toml` sets (the crates need 1.85 or later)
 - maturin 1.9 or later, but earlier than 2
 - Python 3.11 or later
 
