@@ -27,7 +27,7 @@ const region5TemperatureRange = "1073.15 K <= t <= 2273.15 K"
 // Inputs p (MPa) then t (K) require positive finite values (InvalidInputError),
 // p<=50 and 1073.15<=t<=2273.15 (OutOfRangeError; bounds rounded to T).
 // State documents output units; nonfinite outputs give NoValueError. Calculations use float64.
-func Region5[T Float](p T, t T) (State[T], error) {
+func Region5[T Float](p, t T) (State[T], error) {
 	pressure, temp, err := region5Inputs(p, t)
 	if err != nil {
 		return State[T]{}, err
@@ -35,7 +35,7 @@ func Region5[T Float](p T, t T) (State[T], error) {
 	return region5Eval[T](pressure, temp)
 }
 
-func region5Inputs[T Float](p, t T) (float64, float64, error) {
+func region5Inputs[T Float](p, t T) (pf, tf float64, err error) {
 	pressure, err := check("p", p, 0, 50, false, "p <= 50 MPa")
 	if err != nil {
 		return 0, 0, err
@@ -49,7 +49,7 @@ func region5Eval[T Float](p, t float64) (State[T], error) {
 	return fromGibbs[T](p, t, pi, tau, g)
 }
 
-func region5Gibbs(p, t float64) (float64, float64, gibbs) {
+func region5Gibbs(p, t float64) (piOut, tauOut float64, gOut gibbs) {
 	pi, tau := p/1.0, 1000.0/t
 	d := series(region5Residual, pi, tau)
 	i0, i1, i2 := sums(region5Ideal, tau)
@@ -60,7 +60,7 @@ func region5Gibbs(p, t float64) (float64, float64, gibbs) {
 // (1/K), compressibility kappa=-pi*g_pipi/(p*g_pi) (1/MPa), and
 // Joule-Thomson mu=1000*v*(t*alpha-1)/cp (K/MPa), in that order.
 // Inputs p (MPa), t (K) follow Region5's bounds, rounding, check order and errors.
-func Region5ThermalCoefficients[T Float](p T, t T) ([3]T, error) {
+func Region5ThermalCoefficients[T Float](p, t T) ([3]T, error) {
 	pressure, temp, err := region5Inputs(p, t)
 	if err != nil {
 		return [3]T{}, err
@@ -86,13 +86,13 @@ func Region5ThermalCoefficients[T Float](p T, t T) ([3]T, error) {
 // Checks p then h: InvalidInputError for invalid p or nonfinite h; OutOfRangeError
 // for p>50 or h outside unrounded endpoint values at 1073.15 and 2273.15 K.
 // NoValueError denotes nonfinite results or nonconvergence; only final results round to T.
-func Region5Ph[T Float](p T, h T) (State[T], error) {
+func Region5Ph[T Float](p, h T) (State[T], error) {
 	return region5Inverse(p, h, "h")
 }
 
 // Region5Ps solves s(p,t)=s for entropy s (kJ/(kg K)) and p (MPa).
 // It follows Region5Ph's bisection, units, rounding and errors, with input name "s".
-func Region5Ps[T Float](p T, s T) (State[T], error) {
+func Region5Ps[T Float](p, s T) (State[T], error) {
 	return region5Inverse(p, s, "s")
 }
 

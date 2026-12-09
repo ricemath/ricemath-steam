@@ -42,7 +42,7 @@ var region1Table = []term{
 // InvalidInputError names nonfinite/nonpositive inputs, checked p then t;
 // OutOfRangeError names p above 100 or t outside 273.15..623.15 K.
 // NoValueError denotes a nonfinite rounded field. Bounds and results round to T.
-func Region1[T Float](p T, t T) (State[T], error) {
+func Region1[T Float](p, t T) (State[T], error) {
 	pressure, err := check("p", p, 0, 100, false, "p <= 100 MPa")
 	if err != nil {
 		return State[T]{}, err
@@ -59,7 +59,7 @@ func region1Eval[T Float](p, t float64) (State[T], error) {
 	return fromGibbs[T](p, t, pi, tau, g)
 }
 
-func region1Gibbs(p, t float64) (float64, float64, gibbs) {
+func region1Gibbs(p, t float64) (piOut, tauOut float64, gOut gibbs) {
 	pi, tau := p/16.53, 1386./t
 	d := series(region1Table, 7.1-pi, tau-1.222)
 	return pi, tau, gibbs{d.f, -d.fx, d.fxx, d.fy, d.fyy, -d.fxy}

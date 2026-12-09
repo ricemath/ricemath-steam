@@ -28,8 +28,8 @@ func surfaceProperties[T Float](t *testing.T) {
 	expect(t, err == nil, err)
 	for i := 1; i <= 374; i++ {
 		temp := 273.15 + (647.0-273.15)*float64(i)/374.0
-		sigma, err := SurfaceTension(T(temp))
-		expect(t, err == nil && sigma > 0 && sigma < previous, temp, sigma, err)
+		sigma, stepErr := SurfaceTension(T(temp))
+		expect(t, stepErr == nil && sigma > 0 && sigma < previous, temp, sigma, stepErr)
 		previous = sigma
 	}
 	boiling, err := SurfaceTension(T(373.15))
