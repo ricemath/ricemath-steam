@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathsteam"
-version = "0.1.0"
+version = "0.1.1"
 description = "Calculate water and steam properties with the IAPWS-IF97 standard."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

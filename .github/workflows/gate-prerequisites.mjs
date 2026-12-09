@@ -295,6 +295,38 @@ test('gate setup installs the prerequisite tools and fetches locked crates', () 
   assert.ok(setup.includes('--manifest-path'));
 });
 
+function runVersionCheck(pythonVersion) {
+  const marker = "python3 -I - <<'VERSIONPY'\n";
+  const from = gate.indexOf(marker);
+  const end = gate.indexOf('\nVERSIONPY\n', from);
+  assert.ok(from >= 0 && end >= 0, 'version step is missing');
+  const dir = mkdtempSync(join(tmpdir(), 'steam-version-'));
+  try {
+    const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+    let pyproject = readFileSync(new URL('../../python/pyproject.toml', import.meta.url), 'utf8');
+    if (pythonVersion) pyproject = pyproject.replace(/^version = ".*"$/m, `version = "${pythonVersion}"`);
+    mkdirSync(join(dir, 'python'));
+    writeFileSync(join(dir, 'Cargo.toml'), cargo);
+    writeFileSync(join(dir, 'python/pyproject.toml'), pyproject);
+    const script = join(dir, 'check_version.py');
+    writeFileSync(script, gate.slice(from + marker.length, end + 1));
+    return spawnSync('python3', ['-I', script], { cwd: dir, encoding: 'utf8', timeout: 5000 });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('equal crate and Python versions pass the version step', () => {
+  const result = runVersionCheck();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('a Python version that differs from the crate version fails the version step', () => {
+  const result = runVersionCheck('9.9.9');
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /python\/pyproject\.toml version 9\.9\.9 differs from Cargo\.toml version/);
+});
+
 function packageCheckSource() {
   const marker = "python3 -I - <<'PY'\n";
   const start = gate.indexOf('step "crates.io package: file list and size"');

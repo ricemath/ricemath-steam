@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::Steam` version 0.1.0 is available from this checkout. It is not on CPAN.
+`Math::RiceMath::Steam` version 0.1.1 is available from this checkout. It is not on CPAN.
 The distribution is under `perl/`; its licence is MIT OR Apache-2.0.
 
 ## Why this route

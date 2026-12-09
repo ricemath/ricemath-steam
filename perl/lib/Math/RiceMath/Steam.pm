@@ -7,7 +7,7 @@ use Exporter 'import';
 use Carp qw(croak);
 use Math::RiceMath::Steam::FFI;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = ();
 
 my @functions = (
