@@ -87,11 +87,7 @@ def test_wheel_table_lists_each_workflow_platform() -> None:
 
 @pytest.mark.parametrize(
     "code",
-    [
-        pytest.param(code, id=f"{path}-{i}")
-        for path in DOCS
-        for i, code in enumerate(_blocks(path))
-    ],
+    [pytest.param(code, id=f"{path}-{i}") for path in DOCS for i, code in enumerate(_blocks(path))],
 )
 def test_python_block_runs(code: str, tmp_path: Path) -> None:
     """Given a python block of a document, when it runs, then it raises no error."""
