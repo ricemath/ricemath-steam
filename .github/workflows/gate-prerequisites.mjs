@@ -158,6 +158,21 @@ test('no workflow file passes the pin step', () => {
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
+const retiredMessage = 'workflow names a retired macOS runner';
+
+test('a workflow that names macos-13 fails the retired runner step', () => {
+  assertFailure(run({ prefixOnly: true, workflow: '    runs-on: macos-13\n' }), retiredMessage);
+});
+
+test('a workflow that names macos-14 fails the retired runner step', () => {
+  assertFailure(run({ prefixOnly: true, workflow: '    runs-on: macos-14\n' }), retiredMessage);
+});
+
+test('workflows that name macos-15-intel and macos-15 pass the retired runner step', () => {
+  const result = run({ prefixOnly: true, workflow: '    - os: macos-15-intel\n    - os: macos-15\n' });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
 test('SKIPPED lines name only a repository file that is not there yet', () => {
   const lines = gate.split('\n').filter((line) => line.includes('SKIPPED'));
   const allowed = [
