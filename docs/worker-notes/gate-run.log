@@ -1825,3 +1825,15 @@ Excel steps: 23 s
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/excel-xll/src/xll.c.
 77884 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/excel-xll/tests/harness.c.
+158768 warnings generated.
+
+== XLL: UDF harness under wine
+STEAM.SATURATION_PRESSURE(373.15) = 0.101417977921
+STEAM.SURFACE_TENSION(300) = 0.0716859625272
+STEAM.VISCOSITY(1000, 300) = 0.00085313145248
+STEAM.SATURATION_PRESSURE(-1) = #NUM!
+XLL replay: 7338 f64 rows, 0 unregistered, 0 differences (14673 total lines)
+XLL harness: 0 failures, 30 UDFs checked
+XLL steps: 43 s
+
+GATE GREEN
