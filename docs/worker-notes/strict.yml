@@ -1,0 +1,12 @@
+version: "2"
+linters:
+  default: none
+  enable: [govet, gocritic]
+  settings:
+    gocritic:
+      enabled-tags: [diagnostic, style, performance, experimental, opinionated]
+    govet:
+      enable-all: true
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
