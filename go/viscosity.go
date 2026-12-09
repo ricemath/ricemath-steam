@@ -23,7 +23,7 @@ var (
 // OutOfRangeError names t outside 273.15..1173.15 K. Checks run rho, then t.
 // NoValueError denotes a nonfinite rounded result. Bounds round to T;
 // computation uses float64 and rounds the final result to T.
-func Viscosity[T Float](rho T, t T) (T, error) {
+func Viscosity[T Float](rho, t T) (T, error) {
 	r, err := check("rho", rho, 0, math.Inf(1), true, "rho >= 0 kg/m^3")
 	if err != nil {
 		return 0, err

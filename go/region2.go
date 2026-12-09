@@ -56,7 +56,7 @@ var region2Residual = []term{
 // inputs, checked p then t; OutOfRangeError names p above 100 or t outside
 // 273.15..1073.15 K. NoValueError denotes a nonfinite rounded field.
 // Bounds and results round to T; computation uses float64.
-func Region2[T Float](p T, t T) (State[T], error) {
+func Region2[T Float](p, t T) (State[T], error) {
 	pressure, err := check("p", p, 0, 100, false, "p <= 100 MPa")
 	if err != nil {
 		return State[T]{}, err
@@ -73,7 +73,7 @@ func region2Eval[T Float](p, t float64) (State[T], error) {
 	return fromGibbs[T](p, t, pi, tau, g)
 }
 
-func region2Gibbs(p, t float64) (float64, float64, gibbs) {
+func region2Gibbs(p, t float64) (piOut, tauOut float64, gOut gibbs) {
 	pi, tau := p, 540./t
 	d := series(region2Residual, pi, tau-0.5)
 	i0, i1, i2 := sums(region2Ideal, tau)

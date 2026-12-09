@@ -22,7 +22,7 @@ func (r Region) String() string {
 }
 
 // RegionOf uses saturation and B23 boundaries: p in MPa, t in K. InvalidInputError checks p then t; OutOfRangeError rejects p>100, t outside 273.15..2273.15 K, or p>50 when t>1073.15 K.
-func RegionOf[T Float](p T, t T) (Region, error) {
+func RegionOf[T Float](p, t T) (Region, error) {
 	pressure, err := check("p", p, 0, 100, false, "p <= 100 MPa")
 	if err != nil {
 		return 0, err
@@ -50,7 +50,7 @@ func RegionOf[T Float](p T, t T) (Region, error) {
 }
 
 // StatePt evaluates the selected IF97 Gibbs equation at p (MPa), t (K). State gives output units. Errors match RegionOf, with OutOfRangeError on p for region 3 (density required), and NoValueError for nonfinite rounded results.
-func StatePt[T Float](p T, t T) (State[T], error) {
+func StatePt[T Float](p, t T) (State[T], error) {
 	region, err := RegionOf(p, t)
 	if err != nil {
 		return State[T]{}, err
@@ -77,12 +77,12 @@ func saturated[T Float](t T, one bool) (State[T], error) {
 }
 
 // StatePh inverts h(p,t) by bisection: p in MPa, h in kJ/kg; State gives units. Errors: InvalidInputError checks p then h; OutOfRangeError rejects p>100, two-phase/region 3 h or t outside 273.15..1073.15 K; NoValueError on nonfinite results.
-func StatePh[T Float](p T, h T) (State[T], error) { return inverseState(p, h, "h") }
+func StatePh[T Float](p, h T) (State[T], error) { return inverseState(p, h, "h") }
 
 // StatePs inverts s(p,t) by bisection: p in MPa, s in kJ/(kg K); State gives units. Errors: InvalidInputError checks p then s; OutOfRangeError rejects p>100, two-phase/region 3 s or t outside 273.15..1073.15 K; NoValueError on nonfinite results.
-func StatePs[T Float](p T, s T) (State[T], error) { return inverseState(p, s, "s") }
+func StatePs[T Float](p, s T) (State[T], error) { return inverseState(p, s, "s") }
 
-func inverseLimits(p float64) (float64, float64, error) {
+func inverseLimits(p float64) (low, high float64, err error) {
 	if p > satPressure64(623.15) {
 		t, err := B23Temperature(p)
 		return 623.15, t, err
@@ -103,7 +103,7 @@ func region2OrOne[T Float](p, t float64, one bool) (State[T], error) {
 	return map[bool]func(float64, float64) (State[T], error){true: region1Eval[T], false: region2Eval[T]}[one](p, t)
 }
 
-func inverseBracket(p, x float64, name string) (float64, float64, bool, error) {
+func inverseBracket(p, x float64, name string) (low, high float64, ok bool, err error) {
 	liquidEnd, vaporStart, err := inverseLimits(p)
 	if err != nil {
 		return 0, 0, false, err
@@ -168,7 +168,7 @@ func inverseState[T Float](p, y T, name string) (State[T], error) {
 }
 
 // ThermalCoefficientsPt returns alpha=(1-tau*g_pitau/g_pi)/t (1/K), kappa=-(pi*g_pipi/g_pi)/p (1/MPa), mu=1000*v*(t*alpha-1)/cp (K/MPa). Inputs p (MPa), t (K) have RegionOf errors, checked in that order. OutOfRangeError names p for region 3, t for region 5; NoValueError denotes nonfinite results.
-func ThermalCoefficientsPt[T Float](p T, t T) ([3]T, error) {
+func ThermalCoefficientsPt[T Float](p, t T) ([3]T, error) {
 	region, err := RegionOf(p, t)
 	if err != nil {
 		return [3]T{}, err
@@ -206,7 +206,7 @@ func selectValues[T Float, A interface{ [3]T | [4]T }](raw []float64) (A, error)
 	return out, nil
 }
 
-func wetPhases(p float64) (State[float64], State[float64], error) {
+func wetPhases(p float64) (liquid, vapour State[float64], err error) {
 	// Callers already checked saturation bounds; retain bisection below the public inverse's minimum.
 	t := satTemp64(p)
 	if p < 0.000611213 {
@@ -252,13 +252,13 @@ func wetQuality[T Float](p, y T, entropy bool) (T, error) {
 }
 
 // QualityPh returns clamp((h-h_liquid)/(h_vapor-h_liquid),0,1), unitless. p: MPa, h: kJ/kg. InvalidInputError checks p then h; OutOfRangeError names p outside saturation at 273.15..623.15 K or h outside the dome (bounds round to T).
-func QualityPh[T Float](p T, h T) (T, error) { return wetQuality(p, h, false) }
+func QualityPh[T Float](p, h T) (T, error) { return wetQuality(p, h, false) }
 
 // QualityPs returns clamp((s-s_liquid)/(s_vapor-s_liquid),0,1), unitless. p: MPa, s: kJ/(kg K). InvalidInputError checks p then s; OutOfRangeError names p outside saturation at 273.15..623.15 K or s outside the dome (bounds round to T).
-func QualityPs[T Float](p T, s T) (T, error) { return wetQuality(p, s, true) }
+func QualityPs[T Float](p, s T) (T, error) { return wetQuality(p, s, true) }
 
 // WetPropertiesPx returns [v,u,h,s]=liquid+x*(vapor-liquid), with x=1 exact. p: MPa, x: mass fraction; outputs: m³/kg, kJ/kg, kJ/kg, kJ/(kg K). InvalidInputError checks p then x; OutOfRangeError rejects p outside saturation at 273.15..623.15 K or x outside [0,1]; NoValueError denotes nonfinite results.
-func WetPropertiesPx[T Float](p T, x T) ([4]T, error) {
+func WetPropertiesPx[T Float](p, x T) ([4]T, error) {
 	pressure, err := check("p", p, satPressure64(273.15), satPressure64(623.15), false, "saturation pressure at 273.15 K <= p <= saturation pressure at 623.15 K")
 	if err != nil {
 		return [4]T{}, err
