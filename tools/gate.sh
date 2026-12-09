@@ -53,6 +53,11 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "no retired macOS runners in workflows (macos-13, macos-14)"
+if grep -n -E 'macos-1[34]([^0-9]|$)' .github/workflows/*.yml; then
+  fail "workflow names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
+fi
+
 step "wheels publish job: trigger, environment, id-token, version check"
 python3 -I - <<'GATEPY'
 import re
