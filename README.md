@@ -182,6 +182,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a complete port for WebAssembly and JavaScript, with a plain C ABI, for Node and browsers.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+JavaScript install: `npm install @ricemath/steam` (Node 22 or later).
 
 ### Go
 

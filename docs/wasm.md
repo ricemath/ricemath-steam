@@ -14,6 +14,15 @@ one numbered export, and reads a result list of f64. The f32 form rounds each ar
 | 3 | Gate step with the types check and the fixture replay | done |
 | 4 | Document and example | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/steam
+```
+
+The package needs Node 22 or later.
+The npm page is https://www.npmjs.com/package/@ricemath/steam
+
 ## Build
 
 The target is an owner step: `rustup target add wasm32-unknown-unknown`. Then, from the repository root:
