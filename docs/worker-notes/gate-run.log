@@ -1548,4 +1548,84 @@ All checks passed!
 == Python: ctypes package tests against the release C library
 ........................................................................ [ 38%]
 ........................................................................ [ 77%]
-...............sss........................
+...............sss.........................                              [100%]
+184 passed, 3 skipped in 9.57s
+
+== Python: pyo3 module tests (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (target/pyo3-dev/debug/build/pyrmathsteam-native-pyo3/c91e397d060f6367/out/_native_pyo3-c91e397d060f6367)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pyo3_features.rs (target/pyo3-dev/debug/build/pyrmathsteam-native-pyo3/327166100d224f7d/out/pyo3_features-327166100d224f7d)
+
+running 13 tests
+test every_public_name_has_the_same_signature ... ok
+test fallback_to_ctypes ... ok
+test compiled_module_imports ... ok
+test error_classes_match_the_ctypes_layer ... ok
+test buffer_inputs_are_handled_the_same_way ... ok
+test each_status_maps_to_the_same_class ... ok
+test pyo3_manifest_is_pinned_and_linted ... ok
+test gil_is_released_around_pure_math ... ok
+test pyo3_module_is_preferred ... ok
+test pyo3_package_is_excluded_from_the_root_workspace ... ok
+test stubs_match_the_module ... ok
+test file_set_is_kept ... ok
+test same_input_raises_the_same_error_class ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+
+
+== Python: maturin wheel build, install in a fresh venv, compiled module and replay
+    Finished `release` profile [optimized] target(s) in 0.03s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, locked, bindings from pyproject.toml
+    Finished `release` profile [optimized] target(s) in 0.03s
+📦 Including files matching "pyrmathsteam/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathsteam-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+Processing ./target/wheels/pyrmathsteam-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: pyrmathsteam
+Successfully installed pyrmathsteam-0.1.0
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/target/wheel-run/../wheel-venv
+.........                                                                [100%]
+9 passed in 1.80s
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/target/wheel-run/../wheel-venv
+loaded /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathsteam/_native_pyo3.abi3.so /home/kevin/.cache/skybuild-keeper-runs/run-116397-783446c254cd497f9ce9709a5a4e6730/demand-59e297777bfa4e0881ad07c90e3dbe1a-20261208-202513/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathsteam/_lib/libricemath_steam_capi.so
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Steam/Error.pm syntax OK
+perl/lib/Math/RiceMath/Steam/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Steam.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Steam/Error.pm source OK
+perl/lib/Math/RiceMath/Steam/FFI.pm source OK
+perl/lib/Math/RiceMath/Steam.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
