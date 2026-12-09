@@ -18,6 +18,7 @@ The wheels are for these platforms:
 - macOS x86_64 and arm64
 - Windows AMD64
 
+Read the [install guide](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-notes.md).
 Each wheel holds a compiled module and the C library in `pyrmathsteam/_lib/`.
 If the compiled module is missing, the package uses the standard-library `ctypes` module to call the C library.
 
