@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/steam",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "IAPWS-IF97 steam properties from the ricemath-steam WebAssembly module, with no dependency.",
   "type": "module",
   "main": "./steam.js",

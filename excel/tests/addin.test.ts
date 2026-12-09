@@ -60,7 +60,7 @@ await test("Given manifest, when checked, then bad namespace, resource, version 
   for (const changed of [
     xml.replace('DefaultValue="STEAM"', 'DefaultValue="OTHER"'),
     xml.replace("generated/functions.json", "missing.json"),
-    xml.replace("0.1.0.0", "0.2.0.0"),
+    xml.replace("0.1.1.0", "0.2.0.0"),
     xml.replace("</Hosts>", "</Broken>"),
     xml.replace("f0d8c173-288d-45b7-9693-c8b9f3e12006", "invalid"),
   ]) {

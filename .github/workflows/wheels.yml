@@ -21,9 +21,9 @@ jobs:
             archs: x86_64
           - os: ubuntu-24.04-arm
             archs: aarch64
-          - os: macos-13
+          - os: macos-15-intel
             archs: x86_64
-          - os: macos-14
+          - os: macos-15
             archs: arm64
           - os: windows-2022
             archs: AMD64
@@ -129,6 +129,6 @@ jobs:
           done
           [ "$count" -gt 0 ] || { echo "dist is empty" >&2; exit 1; }
       - name: publish with PyPI trusted publishing
-        uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
