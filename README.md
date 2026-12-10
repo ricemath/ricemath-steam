@@ -187,7 +187,9 @@ JavaScript install: `npm install @ricemath/steam` (Node 22 or later).
 ### Go
 
 The repository of this crate also contains a complete port for Go, in `float32` and `float64`, with the standard library only.
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Status: complete, not yet published.
+Install: `go get ricemath.com/steam@latest`. Documentation: https://pkg.go.dev/ricemath.com/steam.
+See [docs/go.md](docs/go.md).
 
 ### Perl
 
