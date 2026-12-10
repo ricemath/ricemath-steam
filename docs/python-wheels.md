@@ -22,6 +22,10 @@ An `abi3` wheel serves CPython 3.11 and later.
 - The macOS wheels are built for macOS 11.0 or later.
 - The workflow sets no glibc version. It uses the `auto` setting of maturin for manylinux.
   The file name of each wheel shows its glibc version.
+- Each Linux wheel kind (manylinux, musllinux) is built in its own job from a clean checkout, so the
+  two build containers never write the same file. The manylinux wheels are installed and tested in
+  their job. A musllinux wheel cannot be installed on the glibc runner: its job checks the file
+  name and uploads the wheel.
 
 ## Contents
 
