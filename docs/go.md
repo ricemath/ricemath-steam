@@ -18,15 +18,14 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `ricemath.com/steam`; its package name is `steam`. Nothing is published.
-Use a clone and a local replacement in your application's `go.mod`:
+Use Go 1.24 or newer. The module path is `ricemath.com/steam`; its package name is `steam`.
+Install it from the module proxy:
 
-```go
-module example.com/water
-go 1.24
-require ricemath.com/steam v0.0.0
-replace ricemath.com/steam => /path/to/ricemath-steam-rust/go
+```sh
+go get ricemath.com/steam@latest
 ```
+
+See [go/README.md](../go/README.md) for the install steps and an example.
 
 Import `"ricemath.com/steam"`. Calls return a value and an `error`; check the error before using the value.
 
