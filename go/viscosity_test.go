@@ -3,7 +3,6 @@ package steam
 import (
 	"io/fs"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -112,7 +111,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)\b`)
 	seen := make(map[string]bool, len(ports))
 	for _, module := range []string{"b23", "conductivity", "region1", "region2", "region3", "region4", "region5", "select", "surface", "viscosity"} {
-		source, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		source, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		expect(t, err == nil, module, err)
 		production, _, _ := strings.Cut(string(source), "#[cfg(test)]")
 		functions := declaration.FindAllStringSubmatch(production, -1)

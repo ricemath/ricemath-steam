@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-steam-rust/go/internal/fixture"
+	"ricemath.com/steam/internal/fixture"
 )
 
 type replayReport struct {
@@ -23,7 +23,7 @@ func fileOf[T Float]() string {
 }
 
 func rows[T Float](t testing.TB) [][]string {
-	table, err := fixture.Read("../tests/fixtures/" + fileOf[T]())
+	table, err := fixture.Read("testdata/fixtures/" + fileOf[T]())
 	if err != nil {
 		t.Fatalf("fixture: %v", err)
 		return nil

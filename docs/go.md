@@ -18,17 +18,17 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-steam-rust/go`; its package name is `steam`. Nothing is published.
+Use Go 1.24 or newer. The module path is `ricemath.com/steam`; its package name is `steam`. Nothing is published.
 Use a clone and a local replacement in your application's `go.mod`:
 
 ```go
 module example.com/water
 go 1.24
-require github.com/ricemath/ricemath-steam-rust/go v0.0.0
-replace github.com/ricemath/ricemath-steam-rust/go => /path/to/ricemath-steam-rust/go
+require ricemath.com/steam v0.0.0
+replace ricemath.com/steam => /path/to/ricemath-steam-rust/go
 ```
 
-Import `"github.com/ricemath/ricemath-steam-rust/go"`. Calls return a value and an `error`; check the error before using the value.
+Import `"ricemath.com/steam"`. Calls return a value and an `error`; check the error before using the value.
 
 ## API
 
@@ -159,7 +159,7 @@ Run the full project check from the repository root with `nice -n 10 tools/gate.
 
 ## Example
 
-Import `errors`, `fmt`, `math` and `"github.com/ricemath/ricemath-steam-rust/go"` (package `steam`). `go/example_test.go` checks five
+Import `errors`, `fmt`, `math` and `"ricemath.com/steam"` (package `steam`). `go/example_test.go` checks five
 examples with fixed output and 10 significant digits. These inputs are the first good B23 row and first saturation error row in
 `values.tsv`. `TestDocsGoHoldsTheExample` checks the shown code and output; `TestDocsGoNamesEveryFunction` checks all 30 mapped names.
 
@@ -191,7 +191,7 @@ Error: invalid input t: must be finite and greater than 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-steam-rust/go/cgo` (package `steamcgo`) for Rust results through the C library. First run `cargo build --release -p ricemath-steam-capi` from the repository root. Enable cgo and provide a C compiler; the package links `target/release/libricemath_steam_capi.a` with `dl`, `pthread` and `m`. Its 15 numeric functions return scalars, `steam.State`, or `steam.Region`, and the same concrete steam errors. Float64 calls use the API table names; float32 calls add `F32`. Each concurrent call owns its output and error detail. Package documentation lists functions without C entry points. With `CGO_ENABLED=0`, only documentation is built. One 100 ms benchmark run on Intel(R) Xeon(R) CPU @ 2.80GHz used each function's first good `values.tsv` row: Reproduce from `go/`: `go test -run '^$' -bench . -benchtime 100ms ./cgo/`. Times include wrapper costs and vary. Choose pure Go by default for its complete API and simple cross builds; choose cgo when exposed functions must return Rust results. Agreement replay found equal bits for 5,181/5,204 successful float64 rows and 5,161/5,161 float32 rows; all met both bounds.
+Import `ricemath.com/steam/cgo` (package `steamcgo`) for Rust results through the C library. First run `cargo build --release -p ricemath-steam-capi` from the repository root. Enable cgo and provide a C compiler; the package links `target/release/libricemath_steam_capi.a` with `dl`, `pthread` and `m`. Its 15 numeric functions return scalars, `steam.State`, or `steam.Region`, and the same concrete steam errors. Float64 calls use the API table names; float32 calls add `F32`. Each concurrent call owns its output and error detail. Package documentation lists functions without C entry points. With `CGO_ENABLED=0`, only documentation is built. One 100 ms benchmark run on Intel(R) Xeon(R) CPU @ 2.80GHz used each function's first good `values.tsv` row: Reproduce from `go/`: `go test -run '^$' -bench . -benchtime 100ms ./cgo/`. Times include wrapper costs and vary. Choose pure Go by default for its complete API and simple cross builds; choose cgo when exposed functions must return Rust results. Agreement replay found equal bits for 5,181/5,204 successful float64 rows and 5,161/5,161 float32 rows; all met both bounds.
 
 | Benchmark | ns/op |
 |---|---:|

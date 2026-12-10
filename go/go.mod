@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-steam-rust/go
+module ricemath.com/steam
 
 go 1.24
