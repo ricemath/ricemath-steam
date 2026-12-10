@@ -21,10 +21,7 @@ func selectReplay[T Float](t *testing.T) {
 	t.Logf("saturated_vapor: %+v", replay1(t, "saturated_vapor", SaturatedVapor[T]))
 	for _, key := range []string{"state_ph", "thermal_coefficients", "wet_steam"} {
 		suffix := strings.TrimPrefix(fileOf[T](), "values")
-		data, err := os.ReadFile(filepath.Clean("../tests/data/" + key + suffix))
-		if err != nil {
-			t.Fatal(err)
-		}
+		data := repoFile(t, "tests/data/"+key+suffix)
 		last := make(map[string][2]float64)
 		var report replayReport
 		for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {

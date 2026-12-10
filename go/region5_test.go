@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-steam-rust/go/internal/fixture"
+	"ricemath.com/steam/internal/fixture"
 )
 
 func TestRegion5Replay(t *testing.T) {
@@ -88,7 +88,7 @@ func region5CoefficientsReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		name += "_f32"
 	}
-	table, err := fixture.Read("../tests/data/" + name + ".tsv")
+	table, err := fixture.Read(repoPath(t, "tests/data/"+name+".tsv"))
 	expect(t, err == nil, err)
 	// This table has no header: the reader's Columns are the first data row.
 	all := append([][]string{table.Columns}, table.Rows...)

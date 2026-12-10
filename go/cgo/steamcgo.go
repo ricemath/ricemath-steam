@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package steamcgo
 
@@ -48,7 +48,7 @@ import "C"
 import (
 	"fmt"
 
-	steam "github.com/ricemath/ricemath-steam-rust/go"
+	steam "ricemath.com/steam"
 )
 
 func native[T steam.Float](function int, a, b T, names ...string) (C.result, error) {

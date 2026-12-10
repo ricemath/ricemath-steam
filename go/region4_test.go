@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-steam-rust/go/internal/fixture"
+	"ricemath.com/steam/internal/fixture"
 )
 
 // dataRows reads the rows of a table of tests/data for the type (name_f32 for float32).
@@ -13,7 +13,7 @@ func dataRows[T Float](t *testing.T, name string) [][]string {
 	if is32[T]() {
 		name += "_f32"
 	}
-	table, err := fixture.Read("../tests/data/" + name + ".tsv")
+	table, err := fixture.Read(repoPath(t, "tests/data/"+name+".tsv"))
 	expect(t, err == nil, "fixture", name, err)
 	return table.Rows
 }
