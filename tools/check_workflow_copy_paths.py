@@ -62,7 +62,9 @@ def check(name, text):
     for job, step, path, number in destinations(text.splitlines()):
         key = (job, path)
         if key in seen and seen[key][0] != step:
-            errors.append(f"{name}:{number}: job {job} copies to {path} in two steps (first at line {seen[key][1]})")
+            errors.append(
+                f"{name}:{number}: job {job} copies to {path} in two steps (first at line {seen[key][1]})"
+            )
         seen.setdefault(key, (step, number))
     return errors
 
@@ -76,13 +78,18 @@ GOOD = """jobs:
           before-script-linux: >-
             cp ../x/lib.so pyrmathsteam/_lib/
 """
-BAD = GOOD + """      - name: two
+BAD = (
+    GOOD
+    + """      - name: two
         with:
           working-directory: python
           before-script-linux: >-
             cp ../y/lib.so pyrmathsteam/_lib/
 """
-OTHER_JOB = GOOD + """  b:
+)
+OTHER_JOB = (
+    GOOD
+    + """  b:
     steps:
       - name: two
         with:
@@ -90,6 +97,7 @@ OTHER_JOB = GOOD + """  b:
           before-script-linux: >-
             cp ../y/lib.so pyrmathsteam/_lib/
 """
+)
 
 
 def self_test():
