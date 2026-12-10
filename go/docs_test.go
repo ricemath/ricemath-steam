@@ -6,6 +6,8 @@ import (
 	"go/doc"
 	"go/parser"
 	"go/token"
+	"os"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -115,5 +117,123 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 	if count != 30 {
 		t.Fatalf("want 30 mapped Go functions, got %d", count)
+	}
+}
+
+func readLocal(t *testing.T, name string) string {
+	t.Helper()
+	data, err := os.ReadFile(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func checkReadme(readme, source string) error {
+	headings := []string{
+		"# steam", "## Install", "## Example", "## Functions", "## Errors",
+		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+	}
+	pos := 0
+	for _, heading := range headings {
+		i := strings.Index(readme[pos:], heading+"\n")
+		if i < 0 || (i > 0 && readme[pos+i-1] != '\n') {
+			return fmt.Errorf("section %q missing or out of order", heading)
+		}
+		pos += i + len(heading)
+	}
+	_, part, ok := strings.Cut(source, "// docs:start\n")
+	if !ok {
+		return fmt.Errorf("no marked example")
+	}
+	code, _, _ := strings.Cut(part, "// docs:end")
+	_, goTail, ok := strings.Cut(readme, "```go\n")
+	if !ok {
+		return fmt.Errorf("missing Go block")
+	}
+	goBlock, _, _ := strings.Cut(goTail, "```")
+	for _, line := range strings.Split(code, "\n") {
+		line = strings.TrimPrefix(line, "\t")
+		if line != "" && !strings.Contains(goBlock, line+"\n") {
+			return fmt.Errorf("example line %q missing", line)
+		}
+	}
+	file, err := parser.ParseFile(token.NewFileSet(), "example_test.go", source, parser.ParseComments)
+	if err != nil {
+		return err
+	}
+	var output string
+	for _, example := range doc.Examples(file) {
+		if example.Name == "B23Pressure" {
+			output = example.Output
+		}
+	}
+	_, tail, ok := strings.Cut(readme, "```text\n")
+	if !ok {
+		return fmt.Errorf("missing output block")
+	}
+	got, _, _ := strings.Cut(tail, "```")
+	gotLines := strings.Split(got, "\n")
+	for i, line := range strings.Split(output, "\n") {
+		if i >= len(gotLines) || gotLines[i] != line {
+			return fmt.Errorf("output line %d: want %q", i+1, line)
+		}
+	}
+	return nil
+}
+
+func TestReadmeSectionsAndExample(t *testing.T) {
+	readme, source := readLocal(t, "README.md"), readLocal(t, "example_test.go")
+	if err := checkReadme(readme, source); err != nil {
+		t.Fatal(err)
+	}
+	bad := strings.Replace(readme, "```text\nB23 pressure", "```text\nwrong pressure", 1)
+	if err := checkReadme(bad, source); err == nil || !strings.Contains(err.Error(), "line 1") {
+		t.Fatalf("changed output must fail at line 1, got %v", err)
+	}
+}
+
+func TestPackageDocLinks(t *testing.T) {
+	re := regexp.MustCompile(`\]\(([^)]+)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, m := range re.FindAllStringSubmatch(readLocal(t, name), -1) {
+			link := m[1]
+			if strings.HasPrefix(link, "https://") {
+				continue
+			}
+			if _, err := os.Stat(link); err != nil {
+				t.Errorf("%s: link %q: %v", name, link, err)
+			}
+		}
+	}
+}
+
+func TestChangelogTopVersion(t *testing.T) {
+	text := readLocal(t, "CHANGELOG.md")
+	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
+	if m == nil || m[1] != Version {
+		t.Fatalf("top version %v, want %s", m, Version)
+	}
+	if !strings.Contains(text, "go/v"+Version) {
+		t.Fatal("tag form missing")
+	}
+}
+
+func TestNoReplaceLines(t *testing.T) {
+	bad := []string{"github.com/ricemath/ricemath-steam-rust/go", "replace ricemath.com/steam"}
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if e.IsDir() || e.Name() == "docs_test.go" {
+			continue
+		}
+		text := readLocal(t, e.Name())
+		for _, b := range bad {
+			if strings.Contains(text, b) {
+				t.Errorf("%s names %q", e.Name(), b)
+			}
+		}
 	}
 }
