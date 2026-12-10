@@ -2,8 +2,6 @@ package steam
 
 import (
 	"math"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )

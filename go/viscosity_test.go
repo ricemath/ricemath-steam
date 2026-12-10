@@ -3,7 +3,6 @@ package steam
 import (
 	"io/fs"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
