@@ -1,14 +1,14 @@
 name: npm
 # Publishes wasm/js/ as @ricemath/steam with npm trusted publishing (OIDC). No token secret.
+# A tag run publishes. A manual run (workflow_dispatch) is a dry run only: it never publishes.
 on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -21,7 +21,7 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
-        run: npm install -g npm@11
+        run: npm install -g npm@11.5.1
       - name: Build the package files
         run: bash wasm/build-npm.sh --locked
       - name: Fixture results of the native build
@@ -33,6 +33,55 @@ jobs:
           node wasm/tests/check-types.mjs wasm/js/steam.wasm
           node wasm/tests/replay.mjs wasm/js/steam.wasm target/wasm/fixture_results.tsv
           node --test wasm/tests/package.mjs
+      - name: Check the tag matches the package version
+        if: github.ref_type == 'tag'
+        working-directory: wasm/js
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "npm-v${version}" ]; then
+            echo "::error::tag $TAG does not match npm-v${version} (version in wasm/js/package.json)"
+            exit 1
+          fi
+      - name: Dry run (manual run never publishes)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: wasm/js
+        run: npm publish --dry-run --access public
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@ricemath/steam
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: 1.100.1
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11.5.1
+      - name: Build the package files
+        run: bash wasm/build-npm.sh --locked
+      - name: Check the tag matches the package version
+        working-directory: wasm/js
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "npm-v${version}" ]; then
+            echo "::error::tag $TAG does not match npm-v${version} (version in wasm/js/package.json)"
+            exit 1
+          fi
       - name: Publish
         working-directory: wasm/js
-        run: npm publish --access public
+        run: npm publish --provenance --access public

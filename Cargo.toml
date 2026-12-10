@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["steam", "water", "iapws", "if97", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-steam-rust"
+repository = "https://github.com/ricemath/ricemath-steam"
 # Files of the crates.io package. A "!" entry leaves out a test that checks the repository, not the
 # crate (see docs/release-checklist-0.1.md, section crates.io package).
 include = [

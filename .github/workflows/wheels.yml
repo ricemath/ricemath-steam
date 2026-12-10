@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   wheels:
-    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
+    name: wheels ${{ matrix.os }} ${{ matrix.archs }} ${{ matrix.kind }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -19,14 +19,32 @@ jobs:
         include:
           - os: ubuntu-24.04
             archs: x86_64
+            kind: manylinux
+            manylinux: auto
+            test: true
           - os: ubuntu-24.04-arm
             archs: aarch64
+            kind: manylinux
+            manylinux: auto
+            test: true
           - os: macos-15-intel
             archs: x86_64
+            kind: macos
+            manylinux: ""
+            test: true
           - os: macos-15
             archs: arm64
+            kind: macos
+            manylinux: ""
+            test: true
           - os: windows-2022
             archs: AMD64
+            kind: windows
+            manylinux: ""
+            test: true
+          # The two musllinux entries: built and name-checked, not installed on the glibc runner.
+          - {os: ubuntu-24.04, archs: x86_64, kind: musllinux, manylinux: musllinux_1_2, test: false}
+          - {os: ubuntu-24.04-arm, archs: aarch64, kind: musllinux, manylinux: musllinux_1_2, test: false}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -41,28 +59,30 @@ jobs:
           for lib in libricemath_steam_capi.dylib ricemath_steam_capi.dll; do
             if [ -f "target/release/$lib" ]; then cp "target/release/$lib" python/pyrmathsteam/_lib/; fi
           done
-      - name: manylinux wheel
+      - name: Linux wheel (${{ matrix.manylinux }})
         if: runner.os == 'Linux'
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
-          manylinux: auto
+          manylinux: ${{ matrix.manylinux }}
           args: --release --locked --out ../wheelhouse
           before-script-linux: >-
-            cargo build --release --locked -p ricemath-steam-capi &&
+            cargo build --release --locked -p ricemath-steam-capi --target-dir ../target/${{ matrix.kind }} &&
             mkdir -p pyrmathsteam/_lib &&
-            cp ../target/release/libricemath_steam_capi.so pyrmathsteam/_lib/
-      - name: musllinux wheel
-        if: runner.os == 'Linux'
-        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
-        with:
-          working-directory: python
-          manylinux: musllinux_1_2
-          args: --release --locked --out ../wheelhouse
-          before-script-linux: >-
-            cargo build --release --locked -p ricemath-steam-capi --target-dir ../target/musl &&
-            mkdir -p pyrmathsteam/_lib &&
-            cp ../target/musl/release/libricemath_steam_capi.so pyrmathsteam/_lib/
+            cp ../target/${{ matrix.kind }}/release/libricemath_steam_capi.so pyrmathsteam/_lib/
+      - name: Check the musllinux wheel file name (it is not installed on the glibc runner)
+        if: matrix.kind == 'musllinux'
+        shell: bash
+        run: |
+          count=0
+          for f in wheelhouse/*.whl; do
+            count=$((count + 1))
+            case "$(basename "$f")" in
+              pyrmathsteam-*-cp311-abi3-musllinux_1_2_${{ matrix.archs }}.whl) ;;
+              *) echo "unexpected wheel name: $f" >&2; exit 1 ;;
+            esac
+          done
+          [ "$count" -eq 1 ] || { echo "expected one wheel, found $count" >&2; exit 1; }
       - name: macOS and Windows wheel
         if: runner.os != 'Linux'
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -72,6 +92,7 @@ jobs:
           working-directory: python
           args: --release --locked --out ../wheelhouse
       - name: Replay and parity against the installed wheel
+        if: matrix.test
         shell: bash
         run: |
           mkdir -p target/python
@@ -86,7 +107,7 @@ jobs:
             "../../$py" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
+          name: wheels-${{ matrix.os }}-${{ matrix.archs }}-${{ matrix.kind }}
           path: wheelhouse/*.whl
   publish:
     name: publish to PyPI

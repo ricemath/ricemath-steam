@@ -46,7 +46,7 @@ func freshInput(k int, step, low, high float64) float64 {
 }
 
 // call runs one function on fresh inputs and returns its result bits and error text.
-func call(t *testing.T, f any, inputs []float64) ([]uint64, string) {
+func call(t *testing.T, f any, inputs []float64) (bits []uint64, text string) {
 	t.Helper()
 	fn := reflect.ValueOf(f)
 	args := make([]reflect.Value, fn.Type().NumIn())

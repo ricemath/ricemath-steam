@@ -50,7 +50,7 @@ var region3Table = []term{
 // phi=n1 ln(delta)+sum n delta^I tau^J, delta=rho/322, tau=647.096/t. Range:
 // rho>0, 623.15..863.15 K. Errors: InvalidInputError (rho, t), OutOfRangeError
 // (t), NoValueError.
-func Region3[T Float](rho T, t T) (State[T], error) {
+func Region3[T Float](rho, t T) (State[T], error) {
 	d, err := check("rho", rho, 0, math.Inf(1), false, "rho > 0 kg/m^3")
 	if err != nil {
 		return State[T]{}, err
@@ -92,7 +92,7 @@ func region3Eval[T Float](rho, t float64) (State[T], error) {
 // bracketed from 322 kg/m³ by factors of 1.25 (40 steps), then bisected (200
 // steps). Range: 0<p<=100 MPa, 647.096..863.15 K, p>=B23(t). Errors:
 // InvalidInputError, OutOfRangeError (p or t), NoValueError.
-func Region3Pt[T Float](p T, t T) (State[T], error) {
+func Region3Pt[T Float](p, t T) (State[T], error) {
 	pr, err := check("p", p, 0, 100, false, "0 < p <= 100 MPa")
 	if err != nil {
 		return State[T]{}, err
@@ -112,7 +112,7 @@ func Region3Pt[T Float](p T, t T) (State[T], error) {
 }
 
 // densityBracket finds densities with pressure below and at least p.
-func densityBracket(p, t float64) (float64, float64, error) {
+func densityBracket(p, t float64) (low, high float64, err error) {
 	x := 322.
 	s, err := region3Eval[float64](x, t)
 	if err != nil {

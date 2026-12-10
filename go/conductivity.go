@@ -26,7 +26,7 @@ func horner(coeffs []float64, x float64) float64 {
 // InvalidInputError names nonfinite or negative rho, or nonfinite/nonpositive t;
 // OutOfRangeError names t outside 273.15..1173.15 K. Checks run rho, then t.
 // NoValueError denotes a nonfinite rounded result. Bounds and results round to T.
-func ThermalConductivityBackground[T Float](rho T, t T) (T, error) {
+func ThermalConductivityBackground[T Float](rho, t T) (T, error) {
 	r, err := check("rho", rho, 0, math.Inf(1), true, "rho >= 0")
 	if err != nil {
 		return 0, err

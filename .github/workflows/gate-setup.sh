@@ -6,7 +6,7 @@ cd -- "${BASH_SOURCE[0]%/*}/../.."
 
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update
-sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64
+sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64
 
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 

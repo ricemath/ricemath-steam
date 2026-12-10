@@ -135,6 +135,10 @@ def main():
 main()
 GATEPY
 
+step "no job copies two files to one path under python/ from before-script-linux"
+python3 -I tools/check_workflow_copy_paths.py --self-test
+python3 -I tools/check_workflow_copy_paths.py
+
 step "Python package version equals the crate version"
 python3 -I - <<'VERSIONPY'
 import sys
@@ -319,6 +323,10 @@ step "workflow action pins name existing commits (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "npm workflow publishes only from a tag in environment npm (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "each public function has its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -431,6 +439,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm target/wasm/st
 node wasm/tests/check-types.mjs target/wasm/steam.wasm
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/steam.wasm > target/wasm/example.out
