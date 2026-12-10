@@ -10,14 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-steam-rust/go/internal/fixture"
+	"ricemath.com/steam/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
 		t.Fatal("version differs from Cargo.toml")
 	}
@@ -67,7 +64,7 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
 		t.Run(name, func(t *testing.T) {
-			table, err := fixture.Read("../tests/fixtures/" + name)
+			table, err := fixture.Read("testdata/fixtures/" + name)
 			if err != nil {
 				t.Fatal(err)
 			}

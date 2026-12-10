@@ -8,4 +8,9 @@
 // Region3Pt, SaturatedLiquidRegion3, SaturatedVaporRegion3, Region5Ph, Region5Ps, Region5ThermalCoefficients,
 // SaturationPressureSlope, SaturationTemperatureSlope, VaporizationEnthalpy, StatePh, StatePs,
 // ThermalCoefficientsPt, QualityPh, QualityPs, and WetPropertiesPx.
+//
+// This package is for tests in a clone of the repository. Its files have the build tag ricemath_capi.
+// First build the C library: run cargo build --release of the capi crate, as tools/gate.sh does.
+// Then run go test -tags ricemath_capi ./cgo/... in the folder go/.
+// It does not work from the module cache.
 package steamcgo

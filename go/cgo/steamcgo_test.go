@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package steamcgo
 
@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	steam "github.com/ricemath/ricemath-steam-rust/go"
-	"github.com/ricemath/ricemath-steam-rust/go/internal/fixture"
+	steam "ricemath.com/steam"
+	"ricemath.com/steam/internal/fixture"
 )
 
 // invokeTest adapts the scalar and state signatures in the agreement table.
@@ -72,7 +72,7 @@ func errorKind(err error) string {
 func TestAgreement(t *testing.T) {
 	for i, file := range []string{"values.tsv", "values_f32.tsv"} {
 		eps := []float64{math.Nextafter(1, 2) - 1, float64(math.Nextafter32(1, 2) - 1)}[i]
-		table, err := fixture.Read("../../tests/fixtures/" + file)
+		table, err := fixture.Read("../testdata/fixtures/" + file)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -156,7 +156,7 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmark(b *testing.B, key string, f func(float64) (float64, error)) {
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}

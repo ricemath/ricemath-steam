@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package steamcgo
 
@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	steam "github.com/ricemath/ricemath-steam-rust/go"
+	steam "ricemath.com/steam"
 )
 
 // freshPoints is the count of new inputs per function and precision (finding F15, D5.14).
