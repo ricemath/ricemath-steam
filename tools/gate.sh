@@ -135,6 +135,10 @@ def main():
 main()
 GATEPY
 
+step "no job copies two files to one path under python/ from before-script-linux"
+python3 -I tools/check_workflow_copy_paths.py --self-test
+python3 -I tools/check_workflow_copy_paths.py
+
 step "Python package version equals the crate version"
 python3 -I - <<'VERSIONPY'
 import sys
