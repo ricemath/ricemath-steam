@@ -19,7 +19,7 @@ WORKDIR_RE = re.compile(r"^\s+working-directory:\s*(\S+)")
 CP_RE = re.compile(r"\bcp\s+(?:-\S+\s+)*\S+\s+(\S+)")
 
 
-def destinations(lines):
+def destinations(lines: list[str]) -> list[tuple[str, int, str, int]]:
     """Return [(job, step_index, path, line_no)] of cp destinations under python/."""
     found = []
     job = None
@@ -55,7 +55,7 @@ def destinations(lines):
     return found
 
 
-def check(name, text):
+def check(name: str, text: str) -> list[str]:
     """Return a list of error strings for one workflow text."""
     seen = {}
     errors = []
@@ -63,7 +63,8 @@ def check(name, text):
         key = (job, path)
         if key in seen and seen[key][0] != step:
             errors.append(
-                f"{name}:{number}: job {job} copies to {path} in two steps (first at line {seen[key][1]})"
+                f"{name}:{number}: job {job} copies to {path} in two steps "
+                f"(first at line {seen[key][1]})"
             )
         seen.setdefault(key, (step, number))
     return errors
@@ -100,14 +101,16 @@ OTHER_JOB = (
 )
 
 
-def self_test():
+def self_test() -> None:
+    """Check the good and bad workflow samples."""
     assert not check("good", GOOD)
     assert check("bad", BAD)
     assert not check("other", OTHER_JOB)
     print("self-test ok")
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check on the given files, or on every workflow file."""
     if argv == ["--self-test"]:
         self_test()
         return 0
