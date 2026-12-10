@@ -89,9 +89,7 @@ def test_installed_wheel_keeps_parity() -> None:
         assert key(function) == key(getattr(native, name)), name
     for name in ERRORS:
         ours, theirs = getattr(native, name), getattr(errors, name)
-        assert [c.__name__ for c in ours.__mro__] == [
-            c.__name__ for c in theirs.__mro__
-        ], name
+        assert [c.__name__ for c in ours.__mro__] == [c.__name__ for c in theirs.__mro__], name
     for args in ((-1.0, 300.0), (3.0, -1.0), (float("nan"), 300.0), (1e9, 300.0)):
         outcomes = []
         for function in (functions.FUNCTIONS["region1"], native.region1):
@@ -146,8 +144,7 @@ def test_musllinux_wheels_are_built_for_the_musl_target() -> None:
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     assert "          target: ${{ matrix.archs }}\n" in text
     assert (
-        "--target ${{ matrix.archs }}-unknown-linux-musl --target-dir ../target/musllinux"
-        in text
+        "--target ${{ matrix.archs }}-unknown-linux-musl --target-dir ../target/musllinux" in text
     )
     assert 'RUSTFLAGS="-C target-feature=-crt-static" cargo build' in text
     assert (
@@ -168,9 +165,7 @@ def test_musllinux_wheels_are_built_for_the_musl_target() -> None:
     assert "| while" not in check
     assert "Check the musllinux wheel file name" in text
     mac = text[
-        text.index("- name: macOS and Windows wheel") : text.index(
-            "- name: Replay and parity"
-        )
+        text.index("- name: macOS and Windows wheel") : text.index("- name: Replay and parity")
     ]
     assert "target:" not in mac
 
