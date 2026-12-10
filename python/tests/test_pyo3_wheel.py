@@ -139,6 +139,23 @@ def test_wheels_workflow_publishes_only_on_py_tag() -> None:
     assert "pypa/gh-action-pypi-publish@" in publish
 
 
+def test_musllinux_wheels_are_built_for_the_musl_target() -> None:
+    """The Linux step names its target, builds the C library for musl and checks the NEEDED lines."""
+    text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
+    assert "          target: ${{ matrix.archs }}\n" in text
+    assert "--target ${{ matrix.archs }}-unknown-linux-musl --target-dir ../target/musllinux" in text
+    assert 'RUSTFLAGS="-C target-feature=-crt-static" cargo build' in text
+    assert "target/musllinux/${{ matrix.archs }}-unknown-linux-musl/release/libricemath_steam_capi.so" in text
+    assert "cargo build --release --locked -p ricemath-steam-capi --target-dir ../target/${{ matrix.kind }}" in text
+    check = text[text.index("- name: Check that the musllinux wheel objects"):text.index("- name: macOS and Windows wheel")]
+    assert "matrix.kind == 'musllinux'" in check
+    assert "readelf -d" in check and "libc" in check and "ld-linux" in check
+    assert "| while" not in check
+    assert "Check the musllinux wheel file name" in text
+    mac = text[text.index("- name: macOS and Windows wheel"):text.index("- name: Replay and parity")]
+    assert "target:" not in mac
+
+
 def test_docs_describe_the_compiled_module() -> None:
     """Scenario 'docs describe the compiled module'."""
     text = (ROOT / "docs/python.md").read_text(encoding="utf-8")

@@ -25,7 +25,8 @@ An `abi3` wheel serves CPython 3.11 and later.
 - Each Linux wheel kind (manylinux, musllinux) is built in its own job from a clean checkout, so the
   two build containers never write the same file. The manylinux wheels are installed and tested in
   their job. A musllinux wheel cannot be installed on the glibc runner: its job checks the file
-  name and uploads the wheel.
+  name, builds the objects for the musl target (`<arch>-unknown-linux-musl`) and runs
+  `readelf -d` on each shared object: the job fails when one needs `libc.so.6` or `ld-linux`. It then uploads the wheel.
 
 ## Contents
 
