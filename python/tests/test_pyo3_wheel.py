@@ -154,17 +154,17 @@ def test_musllinux_wheels_are_built_for_the_musl_target() -> None:
         "target/musllinux/${{ matrix.archs }}-unknown-linux-musl/release/libricemath_steam_capi.so"
         in text
     )
-    assert (
-        "cargo build --release --locked -p ricemath-steam-capi --target-dir ../target/${{ matrix.kind }}"
-        in text
-    )
+    glibc_build = "cargo build --release --locked -p ricemath-steam-capi"
+    assert glibc_build + " --target-dir ../target/${{ matrix.kind }}" in text
     check = text[
         text.index("- name: Check that the musllinux wheel objects") : text.index(
             "- name: macOS and Windows wheel"
         )
     ]
     assert "matrix.kind == 'musllinux'" in check
-    assert "readelf -d" in check and "libc" in check and "ld-linux" in check
+    assert "readelf -d" in check
+    assert "libc" in check
+    assert "ld-linux" in check
     assert "| while" not in check
     assert "Check the musllinux wheel file name" in text
     mac = text[
