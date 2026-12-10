@@ -65,11 +65,18 @@ jobs:
         with:
           working-directory: python
           manylinux: ${{ matrix.manylinux }}
+          target: ${{ matrix.archs }}
           args: --release --locked --out ../wheelhouse
-          before-script-linux: >-
-            cargo build --release --locked -p ricemath-steam-capi --target-dir ../target/${{ matrix.kind }} &&
-            mkdir -p pyrmathsteam/_lib &&
-            cp ../target/${{ matrix.kind }}/release/libricemath_steam_capi.so pyrmathsteam/_lib/
+          before-script-linux: |
+            set -e
+            mkdir -p pyrmathsteam/_lib
+            if [ "${{ matrix.kind }}" = "musllinux" ]; then
+              RUSTFLAGS="-C target-feature=-crt-static" cargo build --release --locked -p ricemath-steam-capi --target ${{ matrix.archs }}-unknown-linux-musl --target-dir ../target/musllinux
+              cp ../target/musllinux/${{ matrix.archs }}-unknown-linux-musl/release/libricemath_steam_capi.so pyrmathsteam/_lib/
+            else
+              cargo build --release --locked -p ricemath-steam-capi --target-dir ../target/${{ matrix.kind }}
+              cp ../target/${{ matrix.kind }}/release/libricemath_steam_capi.so pyrmathsteam/_lib/
+            fi
       - name: Check the musllinux wheel file name (it is not installed on the glibc runner)
         if: matrix.kind == 'musllinux'
         shell: bash
@@ -83,6 +90,28 @@ jobs:
             esac
           done
           [ "$count" -eq 1 ] || { echo "expected one wheel, found $count" >&2; exit 1; }
+      - name: Check that the musllinux wheel objects need no glibc
+        if: matrix.kind == 'musllinux'
+        shell: bash
+        run: |
+          scratch=target/musl-wheel-check
+          rm -rf "$scratch"
+          mkdir -p "$scratch"
+          bad=0
+          for w in wheelhouse/*.whl; do
+            dir="$scratch/$(basename "$w" .whl)"
+            mkdir -p "$dir"
+            unzip -q "$w" -d "$dir"
+            while IFS= read -r so; do
+              needed=$(readelf -d "$so" | grep NEEDED || true)
+              if printf '%s\n' "$needed" | grep -Eq 'libc\.so\.6|\[ld-linux'; then
+                echo "glibc NEEDED entry in $so" >&2
+                printf '%s\n' "$needed" >&2
+                bad=1
+              fi
+            done < <(find "$dir" -type f -name '*.so*')
+          done
+          [ "$bad" -eq 0 ] || exit 1
       - name: macOS and Windows wheel
         if: runner.os != 'Linux'
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
