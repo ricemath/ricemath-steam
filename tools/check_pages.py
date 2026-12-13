@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages: function sections, plain words, Languages line, footer, banned text."""
 import glob
 import os
@@ -20,7 +19,7 @@ LANGS = [
     ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
     ("Visual Basic (under construction)", UC + "vb"),
 ]
-LANGUAGES_LINE = "**Languages:** " + " | ".join("[%s](%s)" % x for x in LANGS)
+LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANGS)
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
@@ -35,13 +34,18 @@ NO_FUNCTIONS = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
 
 
+def read(path):
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
+
+
 def norm(name):
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
 def root_functions(lib_text):
     names = []
-    for m in re.finditer(r"^pub use [\w:]*?(?:\{([^}]*)\}|(\w+));", lib_text, re.M):
+    for m in re.finditer(r"^pub use [\w:]*?(?:\{([^}]*)\}|(\w+));", lib_text, re.MULTILINE):
         for item in (m.group(1) or m.group(2)).split(","):
             item = item.strip()
             if item and item[0].islower():
@@ -52,9 +56,9 @@ def root_functions(lib_text):
 def sections(text):
     """Map normalized header name -> section text, for each ### header."""
     out = {}
-    parts = re.split(r"^### (.*)$", text, flags=re.M)
+    parts = re.split(r"^### (.*)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts), 2):
-        body = re.split(r"^#{1,2} ", parts[i + 1], flags=re.M)[0]
+        body = re.split(r"^#{1,2} ", parts[i + 1], flags=re.MULTILINE)[0]
         out[norm(parts[i].replace("()", ""))] = body
     return out
 
@@ -96,28 +100,27 @@ def check_user_page(text, fname, names, paras):
             faults.append("banned text: " + b)
     if fname == "under-construction.md":
         return faults
-    secs = sections(text)
-    excused = set()
-    for m in re.finditer(r"^Not in this language: (.*)$", text, re.M):
+    return faults + check_functions_present(text, names, paras, fname)
+
+
+def check_functions_present(text, names, paras, fname):
+    faults, secs, excused = [], sections(text), set()
+    for m in re.finditer(r"^Not in this language: (.*)$", text, re.MULTILINE):
         excused.update(norm(x.strip().strip("`.")) for x in m.group(1).split(","))
     for n in names:
         key = norm(n)
-        sec = secs.get(key)
-        if sec is None:
-            sec = secs.get("new" + key)  # Go constructors
+        sec = secs.get(key, secs.get("new" + key))  # Go constructors
         if sec is None:
             if key not in excused and fname != "functions.md":
-                faults.append("function %s has no section and is not excused" % n)
-            continue
-        if paras.get(n) and paras[n] not in text:
-            faults.append("plain words of %s differ from functions.md" % n)
+                faults.append(f"function {n} has no section and is not excused")
+        elif paras.get(n) and paras[n] not in text:
+            faults.append(f"plain words of {n} differ from functions.md")
     return faults
 
 
 def main(root):
-    names = root_functions(open(os.path.join(root, "src/lib.rs")).read())
-    fpath = os.path.join(root, "docs/pages/functions.md")
-    faults, paras = check_functions_page(open(fpath).read(), names)
+    names = root_functions(read(os.path.join(root, "src/lib.rs")))
+    faults, paras = check_functions_page(read(os.path.join(root, "docs/pages/functions.md")), names)
     bad = [("docs/pages/functions.md", f) for f in faults]
     files = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
     files += sorted(glob.glob(os.path.join(root, "docs/*.md")) + glob.glob(os.path.join(root, "docs/pages/*.md")))
@@ -125,13 +128,13 @@ def main(root):
         p = f if os.path.isabs(f) else os.path.join(root, f)
         if not os.path.isfile(p):
             continue
-        text = open(p).read()
+        text = read(p)
         if "<!-- user-page -->" not in text.split("\n"):
             continue
         rel = os.path.relpath(p, root)
         bad += [(rel, x) for x in check_user_page(text, os.path.basename(p), names, paras)]
     for page, fault in bad:
-        print("check_pages: %s: %s" % (page, fault))
+        print(f"check_pages: {page}: {fault}")
     return 1 if bad else 0
 
 
