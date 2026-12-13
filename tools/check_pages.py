@@ -75,18 +75,17 @@ def check_functions_page(text, names):
     faults, secs, paras = [], sections(text), {}
     for n in names:
         body = secs.get(norm(n))
+        para = None if body is None else plain_paragraph(body)
         if body is None:
             faults.append("no ### header for function " + n)
-            continue
-        para = plain_paragraph(body)
-        if para is None:
+        elif para is None:
             faults.append("no In plain words paragraph for " + n)
         else:
             paras[n] = para
     return faults, paras
 
 
-def check_user_page(text, fname, names, paras):
+def page_faults(text, fname):
     faults = []
     if LANGUAGES_LINE not in text.split("\n"):
         faults.append("Languages line missing or changed")
@@ -95,9 +94,11 @@ def check_user_page(text, fname, names, paras):
     if fname not in NO_FUNCTIONS and "\n## Release notes" not in "\n" + text:
         faults.append("## Release notes missing")
     body = text.split("\n## Technical notes")[0]
-    for b in BANNED:
-        if b in body:
-            faults.append("banned text: " + b)
+    return faults + ["banned text: " + b for b in BANNED if b in body]
+
+
+def check_user_page(text, fname, names, paras):
+    faults = page_faults(text, fname)
     if fname == "under-construction.md":
         return faults
     return faults + check_functions_present(text, names, paras, fname)
@@ -110,10 +111,9 @@ def check_functions_present(text, names, paras, fname):
     for n in names:
         key = norm(n)
         sec = secs.get(key, secs.get("new" + key))  # Go constructors
-        if sec is None:
-            if key not in excused and fname != "functions.md":
-                faults.append(f"function {n} has no section and is not excused")
-        elif paras.get(n) and paras[n] not in text:
+        if sec is None and key not in excused and fname != "functions.md":
+            faults.append(f"function {n} has no section and is not excused")
+        elif sec is not None and paras.get(n) and paras[n] not in text:
             faults.append(f"plain words of {n} differ from functions.md")
     return faults
 
