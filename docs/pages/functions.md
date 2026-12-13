@@ -1,0 +1,244 @@
+# ricemath-steam
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+
+## In plain words
+
+This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K. The library says the water is liquid and gives its density and its energy. The library uses the standard equations of IAPWS (the International Association for the Properties of Water and Steam).
+
+## Words to know
+
+- **Pressure:** the force of the water on each unit of area. This library uses megapascals (MPa). One MPa is about ten times the air pressure around you.
+- **Temperature:** how hot the water is. This library uses kelvin (K). Add 273.15 to a Celsius value to get kelvin.
+- **Density:** how much mass is in one cubic metre. The unit is kg/m³.
+- **Enthalpy:** the heat energy in one kilogram of water, plus the work to push it into place. The unit is kJ/kg.
+- **Entropy:** a measure of how spread out the energy is. The unit is kJ/(kg K).
+- **Heat capacity:** how much heat one kilogram needs to rise by one kelvin. The library gives `cp` (at fixed pressure) and `cv` (at fixed volume).
+- **Speed of sound:** how fast a sound wave moves in the water, in m/s.
+- **Saturation:** the point where liquid water and steam can exist together. At each pressure, there is one saturation temperature (the boiling point).
+- **Region:** one of the zones of the IF97 standard. Each zone has its own equation. This library covers regions 1, 2, 3, 4 and 5.
+- **IF97:** the IAPWS Industrial Formulation 1997. It is the standard set of equations for water and steam.
+- **B23 boundary:** the line between region 2 (steam) and region 3 (dense water near the critical point).
+- **Viscosity:** how much the water resists flowing. Honey has a high viscosity. The unit is Pa s.
+- **Thermal conductivity:** how well the water carries heat. The unit is W/(m K).
+- **Surface tension:** the pull at the surface of the water that makes drops round. The unit is N/m.
+- **`State`:** the result of the state functions. It holds pressure `p`, temperature `t`, density `rho`, volume `v`, energy `u`, enthalpy `h`, entropy `s`, `cp`, `cv` and speed of sound `w`.
+- **`Error`:** the reason a call fails. It is `InvalidInput` (not a usable number), `OutOfRange` (a number outside the limits) or `NoValue` (the result is not a finite number).
+
+All functions accept `f32` and `f64` numbers. Pass pressure in MPa and temperature in kelvin, not in Pa or Celsius.
+
+## Water and steam states
+
+### region1
+
+**In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
+
+**Inputs:**
+- `p`: pressure in MPa, more than 0 and at most 100
+- `t`: temperature in K, from 273.15 to 623.15
+
+**Result:** A `State` with density, energy, enthalpy, entropy, heat capacities and speed of sound.
+
+**It fails when:** an input is NaN, infinite or not more than 0 (`InvalidInput`), an input is outside its range (`OutOfRange`), or the result is not a finite number (`NoValue`). The function does not check that the water is really liquid.
+
+**Method:** Evaluates the IF97 region 1 equation and its derivatives.
+
+### region2
+
+**In plain words:** Tells you the full state of steam, when you know its pressure and temperature. You need it when you know that the water is steam.
+
+**Inputs:**
+- `p`: pressure in MPa, more than 0 and at most 100
+- `t`: temperature in K, from 273.15 to 1073.15
+
+**Result:** A `State` with density, energy, enthalpy, entropy, heat capacities and speed of sound.
+
+**It fails when:** an input is NaN, infinite or not more than 0 (`InvalidInput`), an input is outside its range (`OutOfRange`), or the result is not a finite number (`NoValue`). The function does not check that the water is really steam.
+
+**Method:** Evaluates the IF97 region 2 equation and its derivatives.
+
+### region3
+
+**In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
+
+**Inputs:**
+- `rho`: density in kg/m³, more than 0
+- `t`: temperature in K, from 623.15 to 863.15
+
+**Result:** A `State`. Its pressure `p` is the pressure that the equation gives.
+
+**It fails when:** an input is NaN, infinite or not more than 0 (`InvalidInput`), an input is outside its range (`OutOfRange`), or the result is not a finite number (`NoValue`). The function does not check the zone boundaries.
+
+**Method:** Evaluates the IF97 region 3 equation and its derivatives.
+
+### region5
+
+**In plain words:** Tells you the full state of very hot steam, when you know its pressure and temperature. You need it for gas above 1073.15 K.
+
+**Inputs:**
+- `p`: pressure in MPa, more than 0 and at most 50
+- `t`: temperature in K, from 1073.15 to 2273.15
+
+**Result:** A `State` with density, energy, enthalpy, entropy, heat capacities and speed of sound.
+
+**It fails when:** an input is NaN, infinite or not more than 0 (`InvalidInput`), an input is outside its range (`OutOfRange`), or the result is not a finite number (`NoValue`).
+
+**Method:** Evaluates the IF97 region 5 equation and its derivatives.
+
+### region_of
+
+**In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
+
+**Inputs:**
+- `p`: pressure in MPa, more than 0 and at most 100 (at most 50 when `t` is above 1073.15)
+- `t`: temperature in K, from 273.15 to 2273.15
+
+**Result:** A `Region`: `One`, `Two`, `Three` or `Five`.
+
+**It fails when:** an input is NaN, infinite or not more than 0, or an input is outside its range.
+
+**Method:** Compares the point with the saturation line, the B23 boundary and the temperature limits.
+
+### state_pt
+
+**In plain words:** Tells you the state of water when you know only pressure and temperature. You do not need to know the zone first.
+
+**Inputs:**
+- `p`: pressure in MPa, more than 0 and at most 100 (at most 50 when `t` is above 1073.15)
+- `t`: temperature in K, from 273.15 to 2273.15
+
+**Result:** A `State`.
+
+**It fails when:** an input is NaN, infinite or not more than 0, an input is outside its range, or the point is in region 3. Region 3 needs the density, so use `region3` for it.
+
+**Method:** Finds the zone with `region_of`, then calls the function of that zone.
+
+### saturated_liquid
+
+**In plain words:** Tells you the state of liquid water at its boiling point, when you know the temperature. You need it for the liquid side of a boiling or condensing process.
+
+**Inputs:**
+- `t`: temperature in K, from 273.15 to 623.15
+
+**Result:** A `State` of the liquid on the saturation line.
+
+**It fails when:** `t` is NaN, infinite or not more than 0, or `t` is outside its range.
+
+**Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
+
+### saturated_vapor
+
+**In plain words:** Tells you the state of steam at its boiling point, when you know the temperature. You need it for the steam side of a boiling or condensing process.
+
+**Inputs:**
+- `t`: temperature in K, from 273.15 to 623.15
+
+**Result:** A `State` of the steam on the saturation line.
+
+**It fails when:** `t` is NaN, infinite or not more than 0, or `t` is outside its range.
+
+**Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
+
+## Saturation line and region boundary
+
+### saturation_pressure
+
+**In plain words:** Tells you at which pressure water boils, when you know the temperature. You need it to know if water at a given temperature is liquid or steam.
+
+**Inputs:**
+- `t`: temperature in K, from 273.15 to 647.096
+
+**Result:** The pressure in MPa.
+
+**It fails when:** `t` is NaN, infinite or not more than 0, or `t` is outside its range.
+
+**Method:** Evaluates the IF97 saturation equation.
+
+### saturation_temperature
+
+**In plain words:** Tells you at which temperature water boils, when you know the pressure. You need it to set a boiler or to find the steam temperature.
+
+**Inputs:**
+- `p`: pressure in MPa, from 0.000611212 to 22.064
+
+**Result:** The temperature in K.
+
+**It fails when:** `p` is NaN, infinite or not more than 0, or `p` is outside its range.
+
+**Method:** Solves the IF97 saturation equation for the temperature.
+
+### b23_pressure
+
+**In plain words:** Tells you the pressure on the line between steam and dense water, when you know the temperature. You need it to see which side of the line a point is on.
+
+**Inputs:**
+- `t`: temperature in K, from 623.15 to 863.15
+
+**Result:** The pressure in MPa.
+
+**It fails when:** `t` is NaN, infinite or not more than 0, `t` is outside its range, or the result is not finite.
+
+**Method:** Evaluates the IF97 B23 equation.
+
+### b23_temperature
+
+**In plain words:** Tells you the temperature on the line between steam and dense water, when you know the pressure. You need it to see which side of the line a point is on.
+
+**Inputs:**
+- `p`: pressure in MPa, from 16.5291643 to 100
+
+**Result:** The temperature in K.
+
+**It fails when:** `p` is NaN, infinite or not more than 0, `p` is outside its range, or the result is not finite.
+
+**Method:** Evaluates the inverse of the IF97 B23 equation.
+
+## Viscosity, heat conduction and surface tension
+
+### viscosity
+
+**In plain words:** Tells you how thick the water or steam is, when you know its density and temperature. You need it to calculate how fast water flows in a pipe.
+
+**Inputs:**
+- `rho`: density in kg/m³, 0 or more
+- `t`: temperature in K, from 273.15 to 1173.15
+
+**Result:** The viscosity in Pa s (the industrial form of the IAPWS release).
+
+**It fails when:** `rho` is NaN, infinite or negative, `t` is NaN, infinite or not more than 0, `t` is outside its range, or the result is not finite.
+
+**Method:** Evaluates the IAPWS 2008 viscosity equation.
+
+### thermal_conductivity_background
+
+**In plain words:** Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
+
+**Inputs:**
+- `rho`: density in kg/m³, 0 or more
+- `t`: temperature in K, from 273.15 to 1173.15
+
+**Result:** The thermal conductivity in W/(m K).
+
+**It fails when:** `rho` is NaN, infinite or negative, `t` is NaN, infinite or not more than 0, `t` is outside its range, or the result is not finite.
+
+**Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
+
+### surface_tension
+
+**In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.
+
+**Inputs:**
+- `t`: temperature in K, from 273.15 to 647.096
+
+**Result:** The surface tension in N/m. It is zero at 647.096 K.
+
+**It fails when:** `t` is NaN, infinite or not more than 0, or `t` is outside its range.
+
+**Method:** Evaluates the IAPWS surface tension equation.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
