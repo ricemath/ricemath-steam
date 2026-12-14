@@ -60,7 +60,8 @@ if ( defined $cargo_version ) {
 }
 ok( Math::RiceMath::Steam->can('import'), 'the module loads' );
 
-# The CPAN workflow lives at the repository root. This block runs only in a checkout.
+# The CPAN workflow lives at the repository root. This check runs only in a checkout.
+sub check_cpan_workflow {
 SKIP: {
     my $wf = -f '.github/workflows/cpan.yml' ? '.github/workflows/cpan.yml'
            : -f '../.github/workflows/cpan.yml' ? '../.github/workflows/cpan.yml'
@@ -79,6 +80,10 @@ SKIP: {
     like( $yml, qr{github\.event_name\s*==\s*'push'}xms, 'cpan-upload gate requires a push event' );
     like( $yml, qr{RICEMATH_STEAM_LIB}xms, 'tarball test uses RICEMATH_STEAM_LIB' );
 }
+    return;
+}
+
+check_cpan_workflow();
 
 done_testing;
 
