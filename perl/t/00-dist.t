@@ -60,6 +60,26 @@ if ( defined $cargo_version ) {
 }
 ok( Math::RiceMath::Steam->can('import'), 'the module loads' );
 
+# The CPAN workflow lives at the repository root. This block runs only in a checkout.
+SKIP: {
+    my $wf = -f '.github/workflows/cpan.yml' ? '.github/workflows/cpan.yml'
+           : -f '../.github/workflows/cpan.yml' ? '../.github/workflows/cpan.yml'
+           : undef;
+    skip 'no repository checkout around the dist', 9 if !defined $wf;
+    open my $wh, '<', $wf or croak "cpan.yml: $!";
+    my $yml = do { local $/ = undef; <$wh> };
+    close $wh or croak "cpan.yml: $!";
+    ok( 1, 'cpan.yml exists' );
+    like( $yml, qr{tags:\s*\[\s*"v\*",\s*"perl-v\*"\s*\]}xms, 'cpan.yml triggers on v* and perl-v* tags' );
+    like( $yml, qr{workflow_dispatch}xms, 'cpan.yml has a workflow_dispatch trigger' );
+    like( $yml, qr{environment:\s*cpan}xms, 'publish job uses environment cpan' );
+    like( $yml, qr{fastapi\.metacpan\.org/v1/release/}xms, 'publish job checks MetaCPAN for duplicates' );
+    like( $yml, qr{cpan-upload}xms, 'cpan.yml runs cpan-upload' );
+    like( $yml, qr{startsWith\(github\.ref, 'refs/tags/v'\)}xms, 'cpan-upload gate requires a v tag push' );
+    like( $yml, qr{github\.event_name == 'push'}xms, 'cpan-upload gate requires a push event' );
+    like( $yml, qr{RICEMATH_STEAM_LIB}xms, 'tarball test uses RICEMATH_STEAM_LIB' );
+}
+
 done_testing;
 
 1;

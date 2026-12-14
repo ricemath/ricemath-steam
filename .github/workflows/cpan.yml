@@ -1,0 +1,87 @@
+# Builds the Perl distribution Math::RiceMath::Steam (perl/) and tests the unpacked CPAN tarball
+# against the C library built from this repository. The publish job uploads to CPAN only for a
+# v* or perl-v* tag push in the GitHub environment cpan, after MetaCPAN shows no such release.
+# A workflow_dispatch run only tests. It never uploads.
+name: cpan
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: test tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-steam-capi
+      - name: Install Perl dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+          cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the tarball
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Test the unpacked tarball
+        env:
+          RICEMATH_STEAM_LIB: ${{ github.workspace }}/target/release/libricemath_steam_capi.so
+        run: |
+          work="$(mktemp -d)"
+          tar -xzf perl/Math-RiceMath-Steam-*.tar.gz -C "$work"
+          cd "$work"/Math-RiceMath-Steam-*/
+          perl Makefile.PL
+          make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-Steam-*.tar.gz
+          if-no-files-found: error
+  publish:
+    name: publish to CPAN
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Verify the tag version and check MetaCPAN
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          ver="${TAG#perl-}"
+          ver="${ver#v}"
+          tarball="$(ls dist/Math-RiceMath-Steam-*.tar.gz)"
+          file_ver="$(basename "$tarball" .tar.gz)"
+          file_ver="${file_ver#Math-RiceMath-Steam-}"
+          if [ "$ver" != "$file_ver" ]; then
+            echo "tag version $ver does not match tarball version $file_ver" >&2
+            exit 1
+          fi
+          code="$(curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Steam-$ver")"
+          if [ "$code" = "200" ]; then
+            echo "Math-RiceMath-Steam-$ver is already on CPAN. Nothing to upload."
+            echo "SKIP_UPLOAD=1" >> "$GITHUB_ENV"
+          fi
+      - name: Install CPAN::Uploader
+        if: env.SKIP_UPLOAD != '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+          cpanm --notest CPAN::Uploader
+      - name: Upload to CPAN
+        if: env.SKIP_UPLOAD != '1'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Steam-*.tar.gz
