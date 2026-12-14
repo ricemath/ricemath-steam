@@ -2053,3 +2053,9 @@ Excel steps: 28 s
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126911-182d286822df4588b085cbf528f7bd00/demand-499d19abfa24419b98b020857c629070-20261214-155415/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126911-182d286822df4588b085cbf528f7bd00/demand-499d19abfa24419b98b020857c629070-20261214-155415/work/excel-xll/tests/harness.c.
+158768 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-126911-182d286822df4588b085cbf528f7bd00/demand-499d19abfa24419b98b020857c629070-20261214-155415/work/target/xll/wine'
