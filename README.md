@@ -893,7 +893,7 @@ Pass equally sized input and output slices. Empty slices are valid. Each output 
 
 ### `batch_kernel`
 
-**In plain words:** Tells which batch kernel is active.
+**In plain words:** Tells which batch kernel is active. It returns `"scalar"` and takes no inputs.
 
 **Call:** `batch_kernel() -> &'static str` **Inputs:** No inputs. **Result:** `"scalar"`. **Errors:** None. **Method:** Returns the kernel name.
 

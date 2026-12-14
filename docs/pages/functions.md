@@ -258,9 +258,7 @@ Pass equally sized input and output slices. Empty slices are valid. Each output 
 
 ### batch_kernel
 
-**In plain words:** Tells which batch kernel is active.
-
-Returns the string `"scalar"`. It takes no inputs.
+**In plain words:** Tells which batch kernel is active. It returns `"scalar"` and takes no inputs.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
