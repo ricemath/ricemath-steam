@@ -239,6 +239,7 @@ All functions accept `f32` and `f64` numbers. Pass pressure in MPa and temperatu
 
 ## Rust batch functions
 
+Pass equally sized input and output slices. Empty slices are valid. Each output has the scalar bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Both `f32` and `f64` use scalar arithmetic.
 ### b23_pressure_batch
 
 **In plain words:** Gives boundary pressures for a list of temperatures.

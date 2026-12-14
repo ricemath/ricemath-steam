@@ -845,95 +845,65 @@ Nobody read the release documents while writing the crate. The authors recalled 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-steam/blob/main/PROVENANCE.md) has the details and the table of citations.
 The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 
-
 ## Rust batch functions
 
-[b23_pressure_batch](#b23_pressure_batch) | [b23_temperature_batch](#b23_temperature_batch) | [saturation_pressure_batch](#saturation_pressure_batch) | [saturation_temperature_batch](#saturation_temperature_batch) | [batch_kernel](#batch_kernel)
+### `b23_pressure_batch`
+
+Pass equally sized input and output slices. Empty slices are valid. Each output has the scalar bits or error. A length error leaves all outputs unchanged. Both float types use `f64` arithmetic, with at most 64 stack lanes and no allocation.
 
 ### `b23_pressure_batch`
 
 **In plain words:** Gives boundary pressures for a list of temperatures.
 
-**Call:** `b23_pressure_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+**Call:** `b23_pressure_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>` **Inputs:** Temperatures from 623.15 to 863.15 K; output pressures in MPa.
 
-**Inputs:** Temperatures from 623.15 to 863.15 K; output pressures in MPa. Pass an input slice and output storage of equal length. Both `f32` and `f64` are supported.
-
-**Result:** Each lane holds the scalar `Result` with the same bits or error. Empty slices are valid.
-
-**Errors:** `BatchError::LengthMismatch { input, output }` gives both lengths and leaves all outputs unchanged. A scalar error affects only its lane.
+**Result:** One scalar `Result` per lane. **Errors:** `BatchError::LengthMismatch { input, output }`. **Method:** Calls the scalar function under the slice rules above.
 
 **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_steam::b23_pressure_batch(&[700.0], &mut out)?;`
-
-**Method:** Calls the scalar function in chunks of at most 64 lanes on the stack. It computes in `f64` and rounds once to the result type. It allocates nothing.
 
 ### `b23_temperature_batch`
 
 **In plain words:** Gives boundary temperatures for a list of pressures.
 
-**Call:** `b23_temperature_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+**Call:** `b23_temperature_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>` **Inputs:** Pressures from 16.5291643 to 100 MPa; output temperatures in K.
 
-**Inputs:** Pressures from 16.5291643 to 100 MPa; output temperatures in K. Pass an input slice and output storage of equal length. Both `f32` and `f64` are supported.
-
-**Result:** Each lane holds the scalar `Result` with the same bits or error. Empty slices are valid.
-
-**Errors:** `BatchError::LengthMismatch { input, output }` gives both lengths and leaves all outputs unchanged. A scalar error affects only its lane.
+**Result:** One scalar `Result` per lane. **Errors:** `BatchError::LengthMismatch { input, output }`. **Method:** Calls the scalar function under the slice rules above.
 
 **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_steam::b23_temperature_batch(&[30.0], &mut out)?;`
-
-**Method:** Calls the scalar function in chunks of at most 64 lanes on the stack. It computes in `f64` and rounds once to the result type. It allocates nothing.
 
 ### `saturation_pressure_batch`
 
 **In plain words:** Gives saturation pressures for a list of temperatures.
 
-**Call:** `saturation_pressure_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+**Call:** `saturation_pressure_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>` **Inputs:** Temperatures from 273.15 to 647.096 K; output pressures in MPa.
 
-**Inputs:** Temperatures from 273.15 to 647.096 K; output pressures in MPa. Pass an input slice and output storage of equal length. Both `f32` and `f64` are supported.
-
-**Result:** Each lane holds the scalar `Result` with the same bits or error. Empty slices are valid.
-
-**Errors:** `BatchError::LengthMismatch { input, output }` gives both lengths and leaves all outputs unchanged. A scalar error affects only its lane.
+**Result:** One scalar `Result` per lane. **Errors:** `BatchError::LengthMismatch { input, output }`. **Method:** Calls the scalar function under the slice rules above.
 
 **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_steam::saturation_pressure_batch(&[300.0], &mut out)?;`
-
-**Method:** Calls the scalar function in chunks of at most 64 lanes on the stack. It computes in `f64` and rounds once to the result type. It allocates nothing.
 
 ### `saturation_temperature_batch`
 
 **In plain words:** Gives saturation temperatures for a list of pressures.
 
-**Call:** `saturation_temperature_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+**Call:** `saturation_temperature_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>` **Inputs:** Pressures from 0.000611212 to 22.064 MPa; output temperatures in K.
 
-**Inputs:** Pressures from 0.000611212 to 22.064 MPa; output temperatures in K. Pass an input slice and output storage of equal length. Both `f32` and `f64` are supported.
-
-**Result:** Each lane holds the scalar `Result` with the same bits or error. Empty slices are valid.
-
-**Errors:** `BatchError::LengthMismatch { input, output }` gives both lengths and leaves all outputs unchanged. A scalar error affects only its lane.
+**Result:** One scalar `Result` per lane. **Errors:** `BatchError::LengthMismatch { input, output }`. **Method:** Calls the scalar function under the slice rules above.
 
 **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_steam::saturation_temperature_batch(&[1.0], &mut out)?;`
-
-**Method:** Calls the scalar function in chunks of at most 64 lanes on the stack. It computes in `f64` and rounds once to the result type. It allocates nothing.
 
 ### `batch_kernel`
 
 **In plain words:** Tells which batch kernel is active.
 
-**Call:** `batch_kernel() -> &'static str`
+**Call:** `batch_kernel() -> &'static str` **Inputs:** No inputs.
 
-**Inputs:** No inputs.
-
-**Result:** The string `"scalar"`.
-
-**Errors:** None.
+**Result:** `"scalar"`. **Errors:** None. **Method:** Returns the kernel name.
 
 **Example:** `assert_eq!(ricemath_steam::batch_kernel(), "scalar");`
 
-**Method:** Returns the active kernel name.
-
 ### Batch storage
 
-Use one output entry per input. The caller owns both slices. The Rust documentation has runnable examples for each batch function.
-
+The caller owns both slices. See the Rust documentation for runnable examples.
 
 ## Release notes
 
