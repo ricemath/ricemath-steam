@@ -17,3 +17,4 @@ All focused batch and documentation tests pass after the README expansion. Full 
 The full core Rust suite, including all 60 verification tests and the new batch tests, passes. C API unit and release-workflow tests also pass; the gate is still running its existing binding checks.
 The gate passed Rust tests in both modes, all doctests, the regenerated-report comparison, documentation build, embedded builds and C smoke tests. The validation-report generator's four tests passed separately. Continuing the unchanged binding checks.
 Gate reached Go static analysis, then staticcheck could not write its default cache outside the writable checkout. Rerunning with XDG_CACHE_HOME under target; no code or gate changes are needed for this sandbox constraint.
+Continuing the full gate with system utilities and a checkout-local cache; the batch code and all documentation remain unchanged after their passing checks.
