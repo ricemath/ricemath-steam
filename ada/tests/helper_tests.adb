@@ -1,0 +1,98 @@
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions;
+with Fixture_Support;
+with Ricemath_Steam.Generic_Float;
+
+package body Helper_Tests is
+   use AUnit.Assertions;
+   use Fixture_Support;
+   package Single is new Ricemath_Steam.Generic_Float (Float);
+   package Double is new Ricemath_Steam.Generic_Float (Long_Float);
+
+   procedure Tables (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Conversions (T : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Tables (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Check (Path : String) is
+         Data : constant Table := Read (Path);
+      begin
+         Assert (Natural (Data.Rows.Length) = 5960, "Go reader row count");
+         Assert (Natural (Data.Columns.Length) = 11, "column count");
+         Assert (Column (Data, "function") = 1, "function column");
+         Assert (Column (Data, "group") = 11, "group column");
+         Assert (Column (Data, "absent") = 0, "absent column");
+      end Check;
+   begin
+      Check ("tests/fixtures/values.tsv");
+      Check ("tests/fixtures/values_f32.tsv");
+   end Tables;
+
+   procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Tab : constant Character := ASCII.HT;
+      Data : Table;
+   begin
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File,
+                          "ada/obj/reader-edge.tsv");
+      Ada.Text_IO.Put_Line (File, "# comment" & ASCII.CR);
+      Ada.Text_IO.Put_Line (File, "a" & Tab & "b" & ASCII.CR);
+      Ada.Text_IO.Put_Line (File, "1" & Tab & ASCII.CR);
+      Ada.Text_IO.Close (File);
+      Data := Read ("ada/obj/reader-edge.tsv");
+      Assert (Data.Rows.First_Element.Element (2) = "", "empty field");
+      Assert (not Number ("-").Present, "absent number");
+      Assert (Number ("1.25").Value = 1.25, "decimal number");
+      Assert (not Double.Is_Finite (Number ("nan").Value), "NaN");
+      Assert (not Double.Is_Finite (Number ("inf").Value), "infinity");
+      Assert (Number ("-inf").Value < 0.0, "negative infinity");
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File,
+                          "ada/obj/reader-edge.tsv");
+      Ada.Text_IO.Put_Line (File, "# comment");
+      Ada.Text_IO.Put_Line (File, "a" & Tab & "b");
+      Ada.Text_IO.Put_Line (File, "1");
+      Ada.Text_IO.Close (File);
+      begin
+         Data := Read ("ada/obj/reader-edge.tsv");
+         Assert (False, "bad width accepted");
+      exception
+         when E : Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
+              "bad row names its physical line");
+      end;
+   end Edges;
+
+   procedure Conversions (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Single.Mantissa_Digits = 24, "binary32 significand");
+      Assert (Double.Mantissa_Digits = 53, "binary64 significand");
+      Assert (Single.Epsilon = 2.0 ** (-23), "binary32 epsilon");
+      Assert (Double.Epsilon = 2.0 ** (-52), "binary64 epsilon");
+      Assert (Single.From_F64 (1.0 + 2.0 ** (-24)) = 1.0,
+              "halfway rounds to even");
+      Assert (Single.From_F64 (1.0 + 3.0 * 2.0 ** (-24)) =
+              1.0 + 2.0 ** (-22), "odd halfway rounds up");
+      Assert (Single.To_F64 (0.5) = 0.5, "exact widening");
+      Assert (Double.From_F64 (0.1) = 0.1, "identity conversion");
+   end Conversions;
+
+   overriding procedure Register_Tests (T : in out Test_Case) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Tables'Access, "fixture row counts equal Go");
+      Register_Routine (T, Edges'Access, "reader edges and line errors");
+      Register_Routine (T, Conversions'Access, "Float conversions");
+   end Register_Tests;
+
+   overriding function Name (T : Test_Case) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Fixture and float helpers");
+   end Name;
+end Helper_Tests;
