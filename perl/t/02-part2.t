@@ -6,8 +6,7 @@ use Test2::V0;
 use Carp                  qw(croak);
 use Math::RiceMath::Steam ();
 
-plan( skip_all => 'Rust fixture results are not available outside the repository' )
-    if !defined $ENV{RICEMATH_STEAM_RESULTS} && !-f 'target/perl/fixture_results.tsv';
+my $results = $ENV{RICEMATH_STEAM_RESULTS} // 'target/perl/fixture_results.tsv'; plan( skip_all => 'Rust fixture results are not available outside the repository' ) if !-f $results;
 
 my @names = qw(b23_pressure b23_temperature thermal_conductivity_background region1 region2
     saturation_pressure saturation_pressure_slope saturation_temperature_slope vaporization_enthalpy
@@ -37,7 +36,6 @@ is( [ sort @Math::RiceMath::Steam::EXPORT_OK ],
 
 # Given Rust fixture_results from one run of cargo run -p ricemath-steam-wasm
 # --example fixture_results, when Perl calls each function, then every result bit agrees.
-my $results = $ENV{RICEMATH_STEAM_RESULTS} // 'target/perl/fixture_results.tsv';
 ## no critic (InputOutput::RequireBriefOpen) -- Stream the Rust replay without buffering.
 open my $fh, '<', $results or croak "Rust results $results: $!";
 my %seen;
