@@ -1106,7 +1106,7 @@ Each function returns an `int32_t`. 0 is success. Any other value is `kind + 256
 
 ## Accuracy
 
-The C library has no formula of its own. It calls the Rust crate, and each result has the same bits as the Rust result. A test replays every fixture row (f64 and f32) through the C functions and compares the bits: the largest difference is zero.
+The C library has no formula of its own. It calls the Rust crate, and each result has the same bits as the Rust result. A test replays every row of the validation set (f64 and f32) through the C functions and compares the bits: the largest difference is zero.
 The error of the formulas against high-precision reference values is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json). The report gives the largest error of each function.
 
 ## Release notes
@@ -1252,6 +1252,13 @@ viscosity(1000, 300): code 0 0.000853131452479611 Pa s
 region1_f32(3, 300): code 0 h 115.331 kJ/kg
 state_pt(50, 700): code 258 kind out_of_range argument 0 field p
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
