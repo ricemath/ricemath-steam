@@ -271,6 +271,7 @@ test('ci workflow runs the gate on push and pull request with pinned actions', (
   assert.ok(ci.includes('node --test .github/workflows/gate-prerequisites.mjs'));
   assert.ok(ci.includes('nice -n 10 tools/gate.sh'));
   const uses = ci.split('\n').filter((line) => line.includes('uses:'));
+  assert.match(ci, /fetch-depth: 0/);
   assert.equal(uses.length, 4);
   for (const line of uses) {
     assert.match(line, /^      - uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
@@ -284,6 +285,9 @@ test('gate setup installs the prerequisite tools and fetches locked crates', () 
   assert.ok(setup.includes('sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64'));
   assert.ok(setup.includes('rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu'));
   assert.ok(setup.includes('sudo npm install --global typescript@5.9.3'));
+  for (const pkg of ['eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7']) {
+    assert.ok(setup.includes(pkg), `setup does not install ${pkg}`);
+  }
   assert.ok(setup.includes('ruff==0.17.6'));
   assert.ok(setup.includes('pytest==9.2.0'));
   assert.ok(setup.includes('miss_hit==0.9.44'));
