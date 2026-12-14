@@ -2,3 +2,4 @@ I will reduce the Ada helper change to the 400-line review budget.
 I will preserve fixture parsing, replay comparisons, and float helper behavior.
 I will use existing tests to check the refactor and run tools/gate.sh.
 Refactored test TSV setup and replay nesting; strict GNAT style requires keeping body specifications. Continuing reductions with compiler checks.
+Replaced replay history scans with an ordered map; compiler found two line-width issues to fix before AUnit rerun.
