@@ -52,7 +52,7 @@ func main() {
 ```
 
 ```text
-PENDING
+B23 pressure: 16.52916425 MPa
 ```
 
 This program shows an error and how to test it:
@@ -80,7 +80,9 @@ func main() {
 ```
 
 ```text
-PENDING
+Invalid input: true
+Argument: t; reason: must be finite and greater than 0
+Error: invalid input t: must be finite and greater than 0
 ```
 
 ## Functions
@@ -128,7 +130,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  p = 30.477197 MPa
   ```
 
 - **Method:** Evaluates the IF97 B23 equation.
@@ -156,7 +158,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  t = 676.810486 K
   ```
 
 - **Method:** Evaluates the inverse of the IF97 B23 equation.
@@ -185,7 +187,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  h = 115.331273 kJ/kg, rho = 997.852940 kg/m3
   ```
 
 - **Method:** Evaluates the IF97 region 1 equation and its derivatives.
@@ -214,7 +216,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  h = 2891.276565 kJ/kg, rho = 4.532542 kg/m3
   ```
 
 - **Method:** Evaluates the IF97 region 2 equation and its derivatives.
@@ -243,7 +245,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  p = 25.583702 MPa, h = 1863.430190 kJ/kg
   ```
 
 - **Method:** Evaluates the IF97 region 3 equation and its derivatives.
@@ -272,7 +274,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  rho = 488.875052 kg/m3, h = 1876.359123 kJ/kg
   ```
 
 - **Method:** Searches the density with bisection (halving an interval), then evaluates the region 3 equation.
@@ -301,7 +303,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  h = 5218.862893 kJ/kg, rho = 1.444539 kg/m3
   ```
 
 - **Method:** Evaluates the IF97 region 5 equation and its derivatives.
@@ -330,7 +332,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  t = 1415.636198 K
   ```
 
 - **Method:** Solves the region 5 enthalpy equation for the temperature by bisection.
@@ -359,7 +361,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  t = 1597.450039 K
   ```
 
 - **Method:** Solves the region 5 entropy equation for the temperature by bisection.
@@ -388,7 +390,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  alpha = 0.000668411 1/K, kappa = 1.00004 1/MPa, mu = 0.691736 K/MPa
   ```
 
 - **Method:** Takes the derivatives of the IF97 region 5 equation.
@@ -416,7 +418,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  p = 17.969098 MPa, rho = 544.328377 kg/m3
   ```
 
 - **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree.
@@ -444,7 +446,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  p = 17.969098 MPa, rho = 132.894478 kg/m3
   ```
 
 - **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree, on the steam side.
@@ -472,7 +474,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  p = 0.101418 MPa
   ```
 
 - **Method:** Evaluates the IF97 saturation equation.
@@ -500,7 +502,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  t = 453.035632 K
   ```
 
 - **Method:** Solves the IF97 saturation equation for the temperature.
@@ -528,7 +530,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  dp/dt = 0.003619 MPa/K
   ```
 
 - **Method:** Takes the derivative of the IF97 saturation equation.
@@ -556,7 +558,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  dt/dp = 43.455390 K/MPa
   ```
 
 - **Method:** Inverts the slope of the saturation line at the saturation temperature.
@@ -584,7 +586,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  h_fg = 2256.472874 kJ/kg
   ```
 
 - **Method:** Uses the Clapeyron relation: temperature times the slope of the saturation line times the volume change.
@@ -613,7 +615,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  region = 1
   ```
 
 - **Method:** Compares the point with the saturation line, the B23 boundary and the temperature limits.
@@ -634,7 +636,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  s, err := steam.StatePt(3, 300)
+  s, err := steam.StatePt(3.0, 300.0)
   if err != nil {
   	panic(err)
   }
@@ -642,7 +644,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  h = 115.331273 kJ/kg
   ```
 
 - **Method:** Finds the zone with `RegionOf`, then calls the function of that zone.
@@ -663,7 +665,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  s, err := steam.StatePh(3, 500)
+  s, err := steam.StatePh(3.0, 500.0)
   if err != nil {
   	panic(err)
   }
@@ -671,7 +673,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  t = 391.791991 K
   ```
 
 - **Method:** Inverts the enthalpy equation of the zone by bisection.
@@ -700,7 +702,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  t = 390.811580 K
   ```
 
 - **Method:** Inverts the entropy equation of the zone by bisection.
@@ -728,7 +730,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  p = 0.101418 MPa, h = 419.099155 kJ/kg
   ```
 
 - **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
@@ -756,7 +758,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  p = 0.101418 MPa, h = 2675.572029 kJ/kg
   ```
 
 - **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
@@ -777,7 +779,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  c, err := steam.ThermalCoefficientsPt(3, 300)
+  c, err := steam.ThermalCoefficientsPt(3.0, 300.0)
   if err != nil {
   	panic(err)
   }
@@ -785,7 +787,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  alpha = 0.000277355 1/K, kappa = 0.000446382 1/MPa, mu = -0.220169 K/MPa
   ```
 
 - **Method:** Takes the derivatives of the Gibbs equation of the zone.
@@ -806,7 +808,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  x, err := steam.QualityPh(1, 1500)
+  x, err := steam.QualityPh(1.0, 1500.0)
   if err != nil {
   	panic(err)
   }
@@ -814,7 +816,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  x = 0.366017
   ```
 
 - **Method:** Computes (h − h_liquid) / (h_vapor − h_liquid) from the saturated states at `p`.
@@ -835,7 +837,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  x, err := steam.QualityPs(1, 4)
+  x, err := steam.QualityPs(1.0, 4.0)
   if err != nil {
   	panic(err)
   }
@@ -843,7 +845,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  x = 0.418655
   ```
 
 - **Method:** Computes (s − s_liquid) / (s_vapor − s_liquid) from the saturated states at `p`.
@@ -872,7 +874,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  v = 0.0977381 m3/kg, h = 1769.901191 kJ/kg
   ```
 
 - **Method:** Mixes the saturated liquid and vapor values: liquid + x × (vapor − liquid).
@@ -892,7 +894,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  sigma, err := steam.SurfaceTension(300)
+  sigma, err := steam.SurfaceTension(300.0)
   if err != nil {
   	panic(err)
   }
@@ -900,7 +902,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  sigma = 0.071686 N/m
   ```
 
 - **Method:** Evaluates the IAPWS surface tension equation.
@@ -921,7 +923,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  mu, err := steam.Viscosity(1000, 300)
+  mu, err := steam.Viscosity(1000.0, 300.0)
   if err != nil {
   	panic(err)
   }
@@ -929,7 +931,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  mu = 0.000853131 Pa s
   ```
 
 - **Method:** Evaluates the IAPWS 2008 viscosity equation.
@@ -950,7 +952,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  k, err := steam.ThermalConductivityBackground(1000, 300)
+  k, err := steam.ThermalConductivityBackground(1000.0, 300.0)
   if err != nil {
   	panic(err)
   }
@@ -958,7 +960,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   ```
 
   ```text
-  PENDING
+  k = 0.613785 W/(m K)
   ```
 
 - **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
@@ -975,7 +977,7 @@ Each function returns a value and an `error`. The error is `nil` when the call w
 
 ## Number types
 
-- Each function accepts `float32`, `float64` and named types with these underlying types (the constraint `Float`). All arguments of one call have one type. An untyped constant such as `300` selects `float64`.
+- Each function accepts `float32`, `float64` and named types with these underlying types (the constraint `Float`). All arguments of one call have one type. An untyped float constant such as `300.0` selects `float64`. An integer constant such as `300` does not compile: write `300.0`.
 - For `float32` input, the function returns `float32`. The package calculates in `float64` and rounds the result. Example: `steam.Region1(float32(3), float32(300))` returns `State[float32]`.
 - `State[T]` has these fields: `P` pressure (MPa), `T` temperature (K), `Rho` density (kg/m³), `V` volume (m³/kg), `U` energy (kJ/kg), `H` enthalpy (kJ/kg), `S` entropy (kJ/(kg K)), `Cp` and `Cv` heat capacities (kJ/(kg K)), `W` speed of sound (m/s).
 - `Region` is `RegionOne`, `RegionTwo`, `RegionThree` or `RegionFive`.

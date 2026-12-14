@@ -216,7 +216,11 @@ func regenerate(t *testing.T, lines []string, examples []docExample, results []s
 		}
 		return "", false
 	})
-	perl := strings.Split(readLocal(t, "../docs/perl.md"), "\n")
+	perlText, err := os.ReadFile("../docs/perl.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	perl := strings.Split(string(perlText), "\n")
 	blocks := pageExamples(perl, "perl")
 	fill("../docs/perl.md", perl, blocks, func(e docExample) (string, bool) {
 		text, ok := byName[e.name]
