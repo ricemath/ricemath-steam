@@ -3,3 +3,5 @@ Reduce the counted implementation and test changes to the 400-line budget.
 Preserve scalar bit identity and length-error coverage, then run the gate.
 Batch parity tests pass; the documentation check found a duplicate heading introduced during shortening. Fixing it while removing repeated contracts and report dispatch.
 Removed the duplicate batch dispatcher from the scalar validation-report generator; tests/batch.rs still replays O/T/P fixtures and verifies lane parity. Shared documentation and test setup reduce duplication.
+Focused batch and documentation tests pass. The full gate is running; the unchanged scalar validation report is restored and the counted diff is being checked against 400 lines.
+The task diff is below 400 added lines. The gate stopped in prerequisite regression tests before compiling; investigating the command environment, then rerunning.

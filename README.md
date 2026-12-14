@@ -901,10 +901,6 @@ Pass equally sized input and output slices. Empty slices are valid. Each output 
 
 **Example:** `assert_eq!(ricemath_steam::batch_kernel(), "scalar");`
 
-### Batch storage
-
-The caller owns both slices. See the Rust documentation for runnable examples.
-
 ## Release notes
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md) has every change for all languages.

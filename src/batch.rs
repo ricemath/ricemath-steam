@@ -34,7 +34,7 @@ impl core::error::Error for BatchError {}
 
 /// Returns the active lane kernel name, `"scalar"`.
 /// # Usage
-/// Call to identify the implementation used by the batch functions.
+/// Identify the implementation used by the batch functions.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_steam::batch_kernel(), "scalar");
@@ -50,7 +50,7 @@ pub const fn batch_kernel() -> &'static str {
 /// # Usage
 /// Pass temperatures from 623.15 to 863.15 K and equally sized output storage.
 /// # Errors
-/// Unequal lengths return [`BatchError::LengthMismatch`] without writes.
+/// Returns [`BatchError::LengthMismatch`] without writes for unequal lengths.
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0_f64); 2];
@@ -69,7 +69,7 @@ pub fn b23_pressure_batch<T: Float>(
 /// # Usage
 /// Pass pressures from 16.5291643 to 100 `MPa` and equally sized output storage.
 /// # Errors
-/// Unequal lengths return [`BatchError::LengthMismatch`] without writes.
+/// Returns [`BatchError::LengthMismatch`] without writes for unequal lengths.
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0_f32); 1];
@@ -88,7 +88,7 @@ pub fn b23_temperature_batch<T: Float>(
 /// # Usage
 /// Pass temperatures from 273.15 to 647.096 K and equally sized output storage.
 /// # Errors
-/// Unequal lengths return [`BatchError::LengthMismatch`] without writes.
+/// Returns [`BatchError::LengthMismatch`] without writes for unequal lengths.
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0_f64); 1];
@@ -107,7 +107,7 @@ pub fn saturation_pressure_batch<T: Float>(
 /// # Usage
 /// Pass pressures from 0.000611212 to 22.064 `MPa` and equally sized output storage.
 /// # Errors
-/// Unequal lengths return [`BatchError::LengthMismatch`] without writes.
+/// Returns [`BatchError::LengthMismatch`] without writes for unequal lengths.
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0_f32); 1];

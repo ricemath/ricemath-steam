@@ -14,9 +14,7 @@ pub(super) fn unary<T: Float>(
             output: output.len(),
         });
     }
-    let mut lanes = [Err(Error::NoValue {
-        reason: "unused lane",
-    }); 64];
+    let mut lanes = [Ok(T::from_f64(0.0)); 64];
     for (src, dst) in input.chunks(64).zip(output.chunks_mut(64)) {
         for (slot, &value) in lanes.iter_mut().zip(src) {
             *slot = scalar(value);
