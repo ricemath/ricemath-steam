@@ -11,18 +11,28 @@ type Batch<T> = fn(&[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
 fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>, batch: Batch<T>) {
     // Given every fixture row, when batched, then scalar bits/errors and routes O/T/P agree.
-    common::replay::<T, T>(name, |a| {
-        let mut out = [Err(Error::NoValue { reason: "unwritten" })];
+    common::replay::<T, T, _>(name, |a| {
+        let mut out = [Err(Error::NoValue {
+            reason: "unwritten",
+        })];
         assert_eq!(batch(a, &mut out), Ok(()));
         same(out[0], scalar(a[0]));
         out[0]
     });
     let rows = common::rows::<T>();
-    let inputs: Vec<T> = rows.iter().filter(|r| r.key == name)
-        .map(|r| T::from_f64(r.args[0])).collect();
+    let inputs: Vec<T> = rows
+        .iter()
+        .filter(|r| r.key == name)
+        .map(|r| T::from_f64(r.args[0]))
+        .collect();
     for count in [0, 1, 63, 64, 65, 200] {
         let lanes: Vec<T> = inputs.iter().copied().cycle().take(count).collect();
-        let mut out = vec![Err(Error::NoValue { reason: "unwritten" }); count];
+        let mut out = vec![
+            Err(Error::NoValue {
+                reason: "unwritten"
+            });
+            count
+        ];
         assert_eq!(batch(&lanes, &mut out), Ok(()));
         for (&input, result) in lanes.iter().zip(out) {
             same(result, scalar(input));
@@ -44,11 +54,17 @@ fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>
     // Given shorter or longer output, when called, then no lane is written.
     for (input_len, output_len) in [(0, 1), (1, 0), (64, 63), (64, 65), (200, 199)] {
         let lanes = vec![valid; input_len];
-        let sentinel = Err(Error::NoValue { reason: "unwritten" });
+        let sentinel = Err(Error::NoValue {
+            reason: "unwritten",
+        });
         let mut out = vec![sentinel; output_len];
-        assert_eq!(batch(&lanes, &mut out), Err(BatchError::LengthMismatch {
-            input: input_len, output: output_len,
-        }));
+        assert_eq!(
+            batch(&lanes, &mut out),
+            Err(BatchError::LengthMismatch {
+                input: input_len,
+                output: output_len,
+            })
+        );
         assert!(out.iter().all(|&v| v == sentinel));
     }
 }
