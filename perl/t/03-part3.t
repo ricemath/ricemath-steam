@@ -94,7 +94,7 @@ open my $pod, '<', 'perl/lib/Math/RiceMath/Steam.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD: $!";
 $text = ( split /__END__/xms, $text, 2 )[1];
-like( $text, qr/^=item[^\n]*\b\Q$_\E\(/xms, "$_ POD" )
+like( $text, qr/^=head2[ ]+\Q$_\E[ ]*$/xms, "$_ POD" )
     for @Math::RiceMath::Steam::EXPORT_OK, @exports;
 done_testing;
 
