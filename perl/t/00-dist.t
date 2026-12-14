@@ -66,7 +66,7 @@ SKIP: {
     my $wf = -f '.github/workflows/cpan.yml' ? '.github/workflows/cpan.yml'
            : -f '../.github/workflows/cpan.yml' ? '../.github/workflows/cpan.yml'
            : undef;
-    skip 'no repository checkout around the dist', 9 if !defined $wf;
+    skip 'no repository checkout around the dist', 10 if !defined $wf;
     open my $wh, '<', $wf or croak "cpan.yml: $!";
     my $yml = do { local $/ = undef; <$wh> };
     close $wh or croak "cpan.yml: $!";
@@ -76,9 +76,14 @@ SKIP: {
     like( $yml, qr{environment:\s*cpan}xms, 'publish job uses environment cpan' );
     like( $yml, qr{fastapi\.metacpan\.org/v1/release/}xms, 'publish job checks MetaCPAN for duplicates' );
     like( $yml, qr{cpan-upload}xms, 'cpan.yml runs cpan-upload' );
-    like( $yml, qr{startsWith\(github\.ref,\s*'refs/tags/v'\)}xms, 'cpan-upload gate requires a v tag push' );
-    like( $yml, qr{github\.event_name\s*==\s*'push'}xms, 'cpan-upload gate requires a push event' );
+    like(
+        $yml,
+        qr{if:\s*github\.event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github\.ref,\s*'refs/tags/v'\)\s*\|\|\s*startsWith\(github\.ref,\s*'refs/tags/perl-v'\)\)}xms,
+        'cpan-upload gate requires either supported tag push'
+    );
     like( $yml, qr{RICEMATH_STEAM_LIB}xms, 'tarball test uses RICEMATH_STEAM_LIB' );
+    like( $yml, qr{cargo build --locked --release -p ricemath-steam-capi}xms, 'workflow builds the C library' );
+    like( $yml, qr{tar -xzf perl/Math-RiceMath-Steam-\*\.tar\.gz}xms, 'workflow tests an unpacked distribution tarball' );
 }
     return;
 }
