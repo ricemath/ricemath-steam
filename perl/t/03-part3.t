@@ -6,6 +6,9 @@ use Test2::V0;
 use Carp                  qw(croak);
 use Math::RiceMath::Steam ();
 
+plan( skip_all => 'Rust fixture results are not available outside the repository' )
+    if !defined $ENV{RICEMATH_STEAM_RESULTS} && !-f 'target/perl/fixture_results.tsv';
+
 my @names = qw(region5 region5_thermal_coefficients region5_ph region5_ps region_of
     state_pt saturated_liquid saturated_vapor state_ph state_ps thermal_coefficients_pt
     quality_ph quality_ps wet_properties_px surface_tension viscosity);

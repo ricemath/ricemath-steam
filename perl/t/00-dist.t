@@ -38,8 +38,9 @@ File::Find::find(
     $perl_dir
 );
 
-ok( $found{$_},  "MANIFEST line exists: $_" ) for sort keys %listed;
-ok( $listed{$_}, "file is in MANIFEST: $_" )  for sort keys %found;
+ok( -f "$perl_dir/$_", "MANIFEST line exists: $_" ) for sort keys %listed;
+
+ok( $listed{$_}, "file is in MANIFEST: $_" ) for sort keys %found;
 
 my $cargo_version;
 if ( -f $cargo ) {
