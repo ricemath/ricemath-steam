@@ -26,3 +26,5 @@ WebAssembly replay passed all 14673 rows with equal bits, and its README checks 
 PyO3 lint/build and all 13 feature tests passed. Waiting for the wheel and remaining platform checks; the four batch APIs, tests, and specifications are complete on disk.
 The wheel built, installed, and passed all 10 wheel tests. Perl syntax, documentation, lint, and formatting checks passed; remaining gate steps are running.
 All 27220 Perl checks passed. MATLAB generated-file, style, lint, metric and C gateway checks pass; Octave tests are running. No code changes since the focused tests passed.
+Octave initial tests and package installation passed; waiting for the remaining MATLAB/platform checks in the full gate.
+MATLAB replay passed all 14673 rows with zero differences. Excel lint/type/manifest checks pass, but the system Node selected to avoid the grep shim lacks TypeScript support. Checking the original Node executable before the final gate rerun.
