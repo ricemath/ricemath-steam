@@ -16,3 +16,4 @@ Go lint, race tests and cross builds pass with writable caches. WebAssembly repl
 Python bindings, installed wheel tests and 27,220 Perl assertions pass. MATLAB and Excel checks are next; the code and test coverage remain within the line budget.
 MATLAB replay passed with zero differences. System Node lacks TypeScript; rerunning with the original Node and only system grep ahead of the shim.
 - 2026-12-14T21:24:28Z launcher: no commit for 60 s; 667 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/worker-notes/demand-496d4c8dfdba46e18e0ebf465d54953d.md, go/README.md, python/README.md, spec/b23.yaml, spec/region4.yaml.
+The original PATH also selects a tar shim that corrupts the Go isolation archive. Standard utilities plus /usr/local/bin/node avoid both shim and TypeScript failures. Result::map now replaces the repeated result match in the parity helper.

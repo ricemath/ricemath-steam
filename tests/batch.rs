@@ -66,17 +66,16 @@ fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>
 }
 
 fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
-    match (got, want) {
-        (Ok(got), Ok(want)) => {
-            // Successful outputs are finite; exact f32 widening preserves every bit distinction.
-            assert_eq!(got.to_f64().to_bits(), want.to_f64().to_bits());
-        }
-        (got, want) => assert_eq!(got, want),
-    }
+    // Successful outputs are finite; exact f32 widening preserves every bit distinction.
+    assert_eq!(
+        got.map(|x| x.to_f64().to_bits()),
+        want.map(|x| x.to_f64().to_bits()),
+    );
 }
 
 #[test]
 fn fixture_bits_errors_and_lengths() {
+    assert_eq!(batch_kernel(), "scalar");
     macro_rules! run {
         ($($scalar:ident => $batch:ident),+ $(,)?) => {$({
             check::<f64>(stringify!($scalar), $scalar, $batch);
@@ -86,9 +85,4 @@ fn fixture_bits_errors_and_lengths() {
     run!(b23_pressure => b23_pressure_batch, b23_temperature => b23_temperature_batch,
         saturation_pressure => saturation_pressure_batch,
         saturation_temperature => saturation_temperature_batch);
-}
-
-#[test]
-fn scalar_kernel_is_reported() {
-    assert_eq!(batch_kernel(), "scalar");
 }
