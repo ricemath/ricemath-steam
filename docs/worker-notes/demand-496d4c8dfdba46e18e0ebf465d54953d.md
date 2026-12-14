@@ -36,3 +36,4 @@ The final run passed repeated Rust/C/Go/WebAssembly/ctypes checks and continues 
 The final run passed the PyO3 and installed-wheel tests again. Continuing through Perl and the platform checks with the correct Node executable available for Excel.
 Perl passed all 27220 checks on the final run. MATLAB lint checks pass; waiting for its Octave replay before Excel and XLL.
 Final Octave initial tests and package installation passed. Its full replay is still running; the preceding run already passed all 14673 rows with zero differences.
+MATLAB replay passed all 14673 rows again; all 21 Excel tests and the add-in build passed with the intended Node. The final XLL checks are running.
