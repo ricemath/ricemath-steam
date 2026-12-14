@@ -1,18 +1,37 @@
-# steam
+# steam, for Go
 
 [![Go Reference](https://pkg.go.dev/badge/ricemath.com/steam.svg)](https://pkg.go.dev/ricemath.com/steam)
 
-This package calculates water and steam properties with the IAPWS-IF97 equations, and viscosity, thermal conductivity and surface tension. It is a port of the Rust crate of this repository to pure Go.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+
+This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K. The library says the water is liquid and gives its density and its energy. The library uses the standard equations of IAPWS (the International Association for the Properties of Water and Steam).
+
+This package is the Go version. It is pure Go. It needs no cgo and no other module.
 
 ## Install
 
+Go has no registry release yet, so `go get` does not work today. Build the package from a checkout of the repository:
+
 ```sh
-go get ricemath.com/steam@latest
+git clone https://github.com/ricemath/ricemath-steam.git
+cd ricemath-steam/go
+go build ./...
+go test ./...
 ```
 
-Use the Go version of the `go` line of go.mod (Go 1.24 or later). The package needs no cgo and no other module.
+To use the package in your own module, point your `go.mod` at the checkout:
 
-## Example
+```sh
+go mod edit -require=ricemath.com/steam@v0.0.0 -replace=ricemath.com/steam=/your/checkout/ricemath-steam/go
+```
+
+- Go version: 1.24 or later (the `go` line of `go.mod`).
+- Platforms: any platform that Go supports. The tests cross build for linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
+- Import line: `import steam "ricemath.com/steam"`
+
+## Quick start
+
+This program gets a result:
 
 ```go
 package main
@@ -33,45 +52,965 @@ func main() {
 ```
 
 ```text
-B23 pressure: 16.52916425 MPa
+PENDING
+```
+
+This program shows an error and how to test it:
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+	"math"
+
+	steam "ricemath.com/steam"
+)
+
+func main() {
+	_, err := steam.SaturationPressure(math.NaN())
+	fmt.Printf("Invalid input: %t\n", errors.Is(err, steam.ErrInvalidInput))
+	var detail *steam.InvalidInputError
+	if errors.As(err, &detail) {
+		fmt.Printf("Argument: %s; reason: %s\n", detail.Name, detail.Reason)
+	}
+	fmt.Printf("Error: %v\n", err)
+}
+```
+
+```text
+PENDING
 ```
 
 ## Functions
 
-| Function or type | Purpose |
+Each function returns a value and an `error`. Check the error before you use the value. In this list, a *state* is a `State` struct (see [Number types](#number-types)).
+
+| Function | What it does |
 |---|---|
-| `B23Pressure`, `B23Temperature` | Region 2 and 3 boundary |
-| `Region1`, `Region2`, `Region3`, `Region3Pt`, `Region5` | State in one region |
-| `Region5Ph`, `Region5Ps`, `Region5ThermalCoefficients` | Region 5 inverse states and coefficients |
-| `SaturatedLiquidRegion3`, `SaturatedVaporRegion3` | Saturated states in region 3 |
-| `SaturationPressure`, `SaturationTemperature` | Saturation line |
-| `SaturationPressureSlope`, `SaturationTemperatureSlope` | Slope of the saturation line |
-| `VaporizationEnthalpy` | Enthalpy of vaporization |
-| `RegionOf` | Region of a point |
-| `StatePt`, `StatePh`, `StatePs` | State from pressure and temperature, enthalpy or entropy |
-| `SaturatedLiquid`, `SaturatedVapor` | Saturated states from temperature |
-| `ThermalCoefficientsPt` | Expansion, compressibility and Joule-Thomson coefficients |
-| `QualityPh`, `QualityPs`, `WetPropertiesPx` | Wet steam |
-| `SurfaceTension`, `Viscosity`, `ThermalConductivityBackground` | Transport properties |
-| `State`, `Region`, `Float` | Types |
+| [`B23Pressure`](#b23pressure), [`B23Temperature`](#b23temperature) | Region 2 and 3 boundary |
+| [`Region1`](#region1), [`Region2`](#region2), [`Region3`](#region3), [`Region3Pt`](#region3pt), [`Region5`](#region5) | State in one region |
+| [`Region5Ph`](#region5ph), [`Region5Ps`](#region5ps), [`Region5ThermalCoefficients`](#region5thermalcoefficients) | Region 5 inverse states and coefficients |
+| [`SaturatedLiquidRegion3`](#saturatedliquidregion3), [`SaturatedVaporRegion3`](#saturatedvaporregion3) | Saturated states in region 3 |
+| [`SaturationPressure`](#saturationpressure), [`SaturationTemperature`](#saturationtemperature) | Saturation line |
+| [`SaturationPressureSlope`](#saturationpressureslope), [`SaturationTemperatureSlope`](#saturationtemperatureslope) | Slope of the saturation line |
+| [`VaporizationEnthalpy`](#vaporizationenthalpy) | Enthalpy of vaporization |
+| [`RegionOf`](#regionof) | Region of a point |
+| [`StatePt`](#statept), [`StatePh`](#stateph), [`StatePs`](#stateps) | State from pressure and temperature, enthalpy or entropy |
+| [`SaturatedLiquid`](#saturatedliquid), [`SaturatedVapor`](#saturatedvapor) | Saturated states from temperature |
+| [`ThermalCoefficientsPt`](#thermalcoefficientspt) | Expansion, compressibility and Joule-Thomson coefficients |
+| [`QualityPh`](#qualityph), [`QualityPs`](#qualityps), [`WetPropertiesPx`](#wetpropertiespx) | Wet steam |
+| [`SurfaceTension`](#surfacetension), [`Viscosity`](#viscosity), [`ThermalConductivityBackground`](#thermalconductivitybackground) | Transport properties |
+
+Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho` in kg/m³, enthalpy `h` in kJ/kg, entropy `s` in kJ/(kg K), vapor mass fraction `x` with no unit.
+
+### `B23Pressure`
+
+- **In plain words:** Tells you the pressure on the line between steam and dense water, when you know the temperature. You need it to see which side of the line a point is on.
+- **Call:** `func B23Pressure[T Float](t T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` (`float32` or `float64`) | K | Temperature | 623.15 to 863.15 |
+
+- **Result:** `T`, in MPa. It is the pressure on the B23 line.
+- **Errors:** `ErrInvalidInput` if `t` is NaN, infinite or not more than 0: pass a finite number above 0. `ErrOutOfRange` if `t` is outside 623.15 to 863.15: pass a value in range. `ErrNoValue` if the result is not finite.
+- **Example:**
+
+  ```go
+  p, err := steam.B23Pressure(700)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa\n", p)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 B23 equation.
+
+### `B23Temperature`
+
+- **In plain words:** Tells you the temperature on the line between steam and dense water, when you know the pressure. You need it to see which side of the line a point is on.
+- **Call:** `func B23Temperature[T Float](p T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | 16.5291643 to 100 |
+
+- **Result:** `T`, in K.
+- **Errors:** `ErrInvalidInput` if `p` is NaN, infinite or not more than 0: pass a finite number above 0. `ErrOutOfRange` if `p` is outside its limits: pass a value in range. `ErrNoValue` if the result is not finite.
+- **Example:**
+
+  ```go
+  t, err := steam.B23Temperature(25)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("t = %.6f K\n", t)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the inverse of the IF97 B23 equation.
+
+### `Region1`
+
+- **In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
+- **Call:** `func Region1[T Float](p, t T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 100 |
+  | `t` | `T` | K | Temperature | 273.15 to 623.15 |
+
+- **Result:** `State[T]` with density, energy, enthalpy, entropy, heat capacities and speed of sound (fields `P`, `T`, `Rho`, `V`, `U`, `H`, `S`, `Cp`, `Cv`, `W`; see [Number types](#number-types)).
+- **Errors:** `ErrInvalidInput` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `ErrOutOfRange` if an input is outside its limits: pass values in range. `ErrNoValue` if a result field is not finite. The function does not check that the water is really liquid.
+- **Example:**
+
+  ```go
+  s, err := steam.Region1(3, 300)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("h = %.6f kJ/kg, rho = %.6f kg/m3\n", s.H, s.Rho)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 region 1 equation and its derivatives.
+
+### `Region2`
+
+- **In plain words:** Tells you the full state of steam, when you know its pressure and temperature. You need it when you know that the water is steam.
+- **Call:** `func Region2[T Float](p, t T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 100 |
+  | `t` | `T` | K | Temperature | 273.15 to 1073.15 |
+
+- **Result:** `State[T]` with density, energy, enthalpy, entropy, heat capacities and speed of sound.
+- **Errors:** `ErrInvalidInput` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `ErrOutOfRange` if an input is outside its limits: pass values in range. `ErrNoValue` if a result field is not finite. The function does not check that the water is really steam.
+- **Example:**
+
+  ```go
+  s, err := steam.Region2(1, 500)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("h = %.6f kJ/kg, rho = %.6f kg/m3\n", s.H, s.Rho)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 region 2 equation and its derivatives.
+
+### `Region3`
+
+- **In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
+- **Call:** `func Region3[T Float](rho, t T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `T` | kg/m³ | Density | more than 0 |
+  | `t` | `T` | K | Temperature | 623.15 to 863.15 |
+
+- **Result:** `State[T]`. Its pressure `P` is the pressure that the equation gives.
+- **Errors:** `ErrInvalidInput` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `ErrOutOfRange` if an input is outside its limits: pass values in range. `ErrNoValue` if a result field is not finite. The function does not check the zone boundaries.
+- **Example:**
+
+  ```go
+  s, err := steam.Region3(500, 650)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa, h = %.6f kJ/kg\n", s.P, s.H)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 region 3 equation and its derivatives.
+
+### `Region3Pt`
+
+- **In plain words:** Tells you the full state of dense water near the critical point, when you know its pressure and temperature. The function finds the density for you.
+- **Call:** `func Region3Pt[T Float](p, t T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 100, and not below the B23 line at `t` |
+  | `t` | `T` | K | Temperature | 647.096 to 863.15 |
+
+- **Result:** `State[T]`.
+- **Errors:** `ErrInvalidInput` for NaN, infinite or not more than 0. `ErrOutOfRange` if `p` or `t` is outside its limits, or if `p` is on the steam side of the B23 line: pass a point in region 3. `ErrNoValue` if the density search fails or a field is not finite.
+- **Example:**
+
+  ```go
+  s, err := steam.Region3Pt(25, 650)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("rho = %.6f kg/m3, h = %.6f kJ/kg\n", s.Rho, s.H)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Searches the density with bisection (halving an interval), then evaluates the region 3 equation.
+
+### `Region5`
+
+- **In plain words:** Tells you the full state of very hot steam, when you know its pressure and temperature. You need it for gas above 1073.15 K.
+- **Call:** `func Region5[T Float](p, t T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 50 |
+  | `t` | `T` | K | Temperature | 1073.15 to 2273.15 |
+
+- **Result:** `State[T]` with density, energy, enthalpy, entropy, heat capacities and speed of sound.
+- **Errors:** `ErrInvalidInput` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `ErrOutOfRange` if an input is outside its limits: pass values in range. `ErrNoValue` if a result field is not finite.
+- **Example:**
+
+  ```go
+  s, err := steam.Region5(1, 1500)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("h = %.6f kJ/kg, rho = %.6f kg/m3\n", s.H, s.Rho)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 region 5 equation and its derivatives.
+
+### `Region5Ph`
+
+- **In plain words:** Tells you the state of very hot steam, when you know its pressure and enthalpy. The function finds the temperature for you.
+- **Call:** `func Region5Ph[T Float](p, h T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 50 |
+  | `h` | `T` | kJ/kg | Enthalpy | finite, and the temperature found must be 1073.15 to 2273.15 K |
+
+- **Result:** `State[T]`.
+- **Errors:** `ErrInvalidInput` if `p` is not finite and above 0, or `h` is not finite. `ErrOutOfRange` if `p` is above 50 or the enthalpy gives a temperature outside region 5: pass an enthalpy that fits. `ErrNoValue` if a field is not finite.
+- **Example:**
+
+  ```go
+  s, err := steam.Region5Ph(1, 5000)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("t = %.6f K\n", s.T)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Solves the region 5 enthalpy equation for the temperature by bisection.
+
+### `Region5Ps`
+
+- **In plain words:** Tells you the state of very hot steam, when you know its pressure and entropy. The function finds the temperature for you.
+- **Call:** `func Region5Ps[T Float](p, s T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 50 |
+  | `s` | `T` | kJ/(kg K) | Entropy | finite, and the temperature found must be 1073.15 to 2273.15 K |
+
+- **Result:** `State[T]`.
+- **Errors:** `ErrInvalidInput` if `p` is not finite and above 0, or `s` is not finite. `ErrOutOfRange` if `p` is above 50 or the entropy gives a temperature outside region 5: pass an entropy that fits. `ErrNoValue` if a field is not finite.
+- **Example:**
+
+  ```go
+  s, err := steam.Region5Ps(1, 9.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("t = %.6f K\n", s.T)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Solves the region 5 entropy equation for the temperature by bisection.
+
+### `Region5ThermalCoefficients`
+
+- **In plain words:** Tells you how very hot steam reacts to heat and pressure changes, when you know its pressure and temperature. It gives the expansion, the compressibility and the Joule-Thomson coefficient.
+- **Call:** `func Region5ThermalCoefficients[T Float](p, t T) ([3]T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 50 |
+  | `t` | `T` | K | Temperature | 1073.15 to 2273.15 |
+
+- **Result:** `[3]T` with `[alpha, kappa, mu]`: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
+- **Errors:** `ErrInvalidInput` for NaN, infinite or not more than 0. `ErrOutOfRange` if an input is outside its limits. `ErrNoValue` if a value is not finite.
+- **Example:**
+
+  ```go
+  c, err := steam.Region5ThermalCoefficients(1, 1500)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("alpha = %.6g 1/K, kappa = %.6g 1/MPa, mu = %.6g K/MPa\n", c[0], c[1], c[2])
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Takes the derivatives of the IF97 region 5 equation.
+
+### `SaturatedLiquidRegion3`
+
+- **In plain words:** Tells you the state of liquid water at its boiling point near the critical point, when you know the temperature.
+- **Call:** `func SaturatedLiquidRegion3[T Float](t T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 623.15 to 647.0 |
+
+- **Result:** `State[T]` of the liquid on the saturation line.
+- **Errors:** `ErrInvalidInput` for NaN, infinite or not more than 0. `ErrOutOfRange` if `t` is outside 623.15 to 647.0: pass a value in range. `ErrNoValue` if the search fails or a field is not finite.
+- **Example:**
+
+  ```go
+  s, err := steam.SaturatedLiquidRegion3(630)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa, rho = %.6f kg/m3\n", s.P, s.Rho)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree.
+
+### `SaturatedVaporRegion3`
+
+- **In plain words:** Tells you the state of steam at its boiling point near the critical point, when you know the temperature.
+- **Call:** `func SaturatedVaporRegion3[T Float](t T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 623.15 to 647.0 |
+
+- **Result:** `State[T]` of the steam on the saturation line.
+- **Errors:** `ErrInvalidInput` for NaN, infinite or not more than 0. `ErrOutOfRange` if `t` is outside 623.15 to 647.0: pass a value in range. `ErrNoValue` if the search fails or a field is not finite.
+- **Example:**
+
+  ```go
+  s, err := steam.SaturatedVaporRegion3(630)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa, rho = %.6f kg/m3\n", s.P, s.Rho)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree, on the steam side.
+
+### `SaturationPressure`
+
+- **In plain words:** Tells you at which pressure water boils, when you know the temperature. You need it to know if water at a given temperature is liquid or steam.
+- **Call:** `func SaturationPressure[T Float](t T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** `T`, the pressure in MPa.
+- **Errors:** `ErrInvalidInput` if `t` is NaN, infinite or not more than 0: pass a finite number above 0. `ErrOutOfRange` if `t` is outside 273.15 to 647.096: pass a value in range. `ErrNoValue` if the result is not finite.
+- **Example:**
+
+  ```go
+  p, err := steam.SaturationPressure(373.15)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa\n", p)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 saturation equation.
+
+### `SaturationTemperature`
+
+- **In plain words:** Tells you at which temperature water boils, when you know the pressure. You need it to set a boiler or to find the steam temperature.
+- **Call:** `func SaturationTemperature[T Float](p T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | 0.000611212 to 22.064 |
+
+- **Result:** `T`, the temperature in K.
+- **Errors:** `ErrInvalidInput` if `p` is NaN, infinite or not more than 0: pass a finite number above 0. `ErrOutOfRange` if `p` is outside its limits: pass a value in range. `ErrNoValue` if the result is not finite.
+- **Example:**
+
+  ```go
+  t, err := steam.SaturationTemperature(1)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("t = %.6f K\n", t)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Solves the IF97 saturation equation for the temperature.
+
+### `SaturationPressureSlope`
+
+- **In plain words:** Tells you how fast the boiling pressure rises with temperature, when you know the temperature.
+- **Call:** `func SaturationPressureSlope[T Float](t T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** `T`, the slope dp/dt in MPa/K.
+- **Errors:** `ErrInvalidInput` for NaN, infinite or not more than 0. `ErrOutOfRange` if `t` is outside its limits. `ErrNoValue` if the result is not finite.
+- **Example:**
+
+  ```go
+  d, err := steam.SaturationPressureSlope(373.15)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("dp/dt = %.6f MPa/K\n", d)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Takes the derivative of the IF97 saturation equation.
+
+### `SaturationTemperatureSlope`
+
+- **In plain words:** Tells you how fast the boiling temperature rises with pressure, when you know the pressure.
+- **Call:** `func SaturationTemperatureSlope[T Float](p T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | 0.000611212 to 22.064 |
+
+- **Result:** `T`, the slope dt/dp in K/MPa.
+- **Errors:** `ErrInvalidInput` for NaN, infinite or not more than 0. `ErrOutOfRange` if `p` is outside its limits. `ErrNoValue` if the result is not finite.
+- **Example:**
+
+  ```go
+  d, err := steam.SaturationTemperatureSlope(1)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("dt/dp = %.6f K/MPa\n", d)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Inverts the slope of the saturation line at the saturation temperature.
+
+### `VaporizationEnthalpy`
+
+- **In plain words:** Tells you how much heat turns one kilogram of boiling water into steam, when you know the temperature.
+- **Call:** `func VaporizationEnthalpy[T Float](t T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** `T`, the enthalpy difference between steam and liquid, in kJ/kg.
+- **Errors:** `ErrInvalidInput` for NaN, infinite or not more than 0. `ErrOutOfRange` if `t` is outside its limits. `ErrNoValue` if the result is not finite.
+- **Example:**
+
+  ```go
+  h, err := steam.VaporizationEnthalpy(373.15)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("h_fg = %.6f kJ/kg\n", h)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Uses the Clapeyron relation: temperature times the slope of the saturation line times the volume change.
+
+### `RegionOf`
+
+- **In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
+- **Call:** `func RegionOf[T Float](p, t T) (Region, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 100 (at most 50 when `t` is above 1073.15) |
+  | `t` | `T` | K | Temperature | 273.15 to 2273.15 |
+
+- **Result:** a `Region`: `RegionOne`, `RegionTwo`, `RegionThree` or `RegionFive`. Its `String` method gives the name.
+- **Errors:** `ErrInvalidInput` if an input is NaN, infinite or not more than 0. `ErrOutOfRange` if an input is outside its limits.
+- **Example:**
+
+  ```go
+  r, err := steam.RegionOf(3, 300)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("region = %v\n", r)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Compares the point with the saturation line, the B23 boundary and the temperature limits.
+
+### `StatePt`
+
+- **In plain words:** Tells you the state of water when you know only pressure and temperature. You do not need to know the zone first.
+- **Call:** `func StatePt[T Float](p, t T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 100 (at most 50 when `t` is above 1073.15) |
+  | `t` | `T` | K | Temperature | 273.15 to 2273.15 |
+
+- **Result:** `State[T]`.
+- **Errors:** `ErrInvalidInput` if an input is NaN, infinite or not more than 0. `ErrOutOfRange` if an input is outside its limits, or if the point is in region 3 (`p` is named): region 3 needs the density, so use `Region3` for it.
+- **Example:**
+
+  ```go
+  s, err := steam.StatePt(3, 300)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("h = %.6f kJ/kg\n", s.H)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Finds the zone with `RegionOf`, then calls the function of that zone.
+
+### `StatePh`
+
+- **In plain words:** Tells you the state of single-phase water, when you know its pressure and enthalpy. The function finds the temperature for you.
+- **Call:** `func StatePh[T Float](p, h T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 100 |
+  | `h` | `T` | kJ/kg | Enthalpy | finite; the point must be single-phase, outside region 3, with a temperature from 273.15 to 1073.15 K |
+
+- **Result:** `State[T]`.
+- **Errors:** `ErrInvalidInput` if `p` is not finite and above 0, or `h` is not finite. `ErrOutOfRange` if `p` is above 100, or the enthalpy is in the two-phase zone, in region 3 or outside the temperature limits: pass a single-phase enthalpy. `ErrNoValue` if a field is not finite.
+- **Example:**
+
+  ```go
+  s, err := steam.StatePh(3, 500)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("t = %.6f K\n", s.T)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Inverts the enthalpy equation of the zone by bisection.
+
+### `StatePs`
+
+- **In plain words:** Tells you the state of single-phase water, when you know its pressure and entropy. The function finds the temperature for you.
+- **Call:** `func StatePs[T Float](p, s T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | more than 0, at most 100 |
+  | `s` | `T` | kJ/(kg K) | Entropy | finite; the point must be single-phase, outside region 3, with a temperature from 273.15 to 1073.15 K |
+
+- **Result:** `State[T]`.
+- **Errors:** `ErrInvalidInput` if `p` is not finite and above 0, or `s` is not finite. `ErrOutOfRange` if `p` is above 100, or the entropy is in the two-phase zone, in region 3 or outside the temperature limits: pass a single-phase entropy. `ErrNoValue` if a field is not finite.
+- **Example:**
+
+  ```go
+  s, err := steam.StatePs(3, 1.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("t = %.6f K\n", s.T)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Inverts the entropy equation of the zone by bisection.
+
+### `SaturatedLiquid`
+
+- **In plain words:** Tells you the state of liquid water at its boiling point, when you know the temperature. You need it for the liquid side of a boiling or condensing process.
+- **Call:** `func SaturatedLiquid[T Float](t T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 623.15 |
+
+- **Result:** `State[T]` of the liquid on the saturation line.
+- **Errors:** `ErrInvalidInput` if `t` is NaN, infinite or not more than 0: pass a finite number above 0. `ErrOutOfRange` if `t` is outside 273.15 to 623.15: pass a value in range. `ErrNoValue` if a field is not finite.
+- **Example:**
+
+  ```go
+  s, err := steam.SaturatedLiquid(373.15)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa, h = %.6f kJ/kg\n", s.P, s.H)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
+
+### `SaturatedVapor`
+
+- **In plain words:** Tells you the state of steam at its boiling point, when you know the temperature. You need it for the steam side of a boiling or condensing process.
+- **Call:** `func SaturatedVapor[T Float](t T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 623.15 |
+
+- **Result:** `State[T]` of the steam on the saturation line.
+- **Errors:** `ErrInvalidInput` if `t` is NaN, infinite or not more than 0: pass a finite number above 0. `ErrOutOfRange` if `t` is outside 273.15 to 623.15: pass a value in range. `ErrNoValue` if a field is not finite.
+- **Example:**
+
+  ```go
+  s, err := steam.SaturatedVapor(373.15)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa, h = %.6f kJ/kg\n", s.P, s.H)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
+
+### `ThermalCoefficientsPt`
+
+- **In plain words:** Tells you how liquid water or steam reacts to heat and pressure changes, when you know its pressure and temperature. It gives the expansion, the compressibility and the Joule-Thomson coefficient.
+- **Call:** `func ThermalCoefficientsPt[T Float](p, t T) ([3]T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | as for `RegionOf` |
+  | `t` | `T` | K | Temperature | as for `RegionOf`; the point must be in region 1, 2 or 5 |
+
+- **Result:** `[3]T` with `[alpha, kappa, mu]`: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
+- **Errors:** `ErrInvalidInput` for NaN, infinite or not more than 0. `ErrOutOfRange` if an input is outside its limits, or if the point is in region 3 (`p` is named): the function does not work there. `ErrNoValue` if a value is not finite.
+- **Example:**
+
+  ```go
+  c, err := steam.ThermalCoefficientsPt(3, 300)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("alpha = %.6g 1/K, kappa = %.6g 1/MPa, mu = %.6g K/MPa\n", c[0], c[1], c[2])
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Takes the derivatives of the Gibbs equation of the zone.
+
+### `QualityPh`
+
+- **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and enthalpy. The answer is a mass fraction from 0 to 1.
+- **Call:** `func QualityPh[T Float](p, h T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `h` | `T` | kJ/kg | Enthalpy | finite; between the saturated liquid and the saturated vapor at `p` |
+
+- **Result:** `T`, the vapor mass fraction, with no unit.
+- **Errors:** `ErrInvalidInput` if `p` is not finite and above 0, or `h` is not finite. `ErrOutOfRange` if `p` is outside its limits, or `h` is not between the liquid and the vapor value: the water is not wet steam.
+- **Example:**
+
+  ```go
+  x, err := steam.QualityPh(1, 1500)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("x = %.6f\n", x)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Computes (h − h_liquid) / (h_vapor − h_liquid) from the saturated states at `p`.
+
+### `QualityPs`
+
+- **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and entropy. The answer is a mass fraction from 0 to 1.
+- **Call:** `func QualityPs[T Float](p, s T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `s` | `T` | kJ/(kg K) | Entropy | finite; between the saturated liquid and the saturated vapor at `p` |
+
+- **Result:** `T`, the vapor mass fraction, with no unit.
+- **Errors:** `ErrInvalidInput` if `p` is not finite and above 0, or `s` is not finite. `ErrOutOfRange` if `p` is outside its limits, or `s` is not between the liquid and the vapor value: the water is not wet steam.
+- **Example:**
+
+  ```go
+  x, err := steam.QualityPs(1, 4)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("x = %.6f\n", x)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Computes (s − s_liquid) / (s_vapor − s_liquid) from the saturated states at `p`.
+
+### `WetPropertiesPx`
+
+- **In plain words:** Tells you the volume, energy, enthalpy and entropy of wet steam, when you know its pressure and vapor fraction.
+- **Call:** `func WetPropertiesPx[T Float](p, x T) ([4]T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `x` | `T` | none | Vapor mass fraction | 0 to 1 |
+
+- **Result:** `[4]T` with `[v, u, h, s]`: volume (m³/kg), energy (kJ/kg), enthalpy (kJ/kg) and entropy (kJ/(kg K)).
+- **Errors:** `ErrInvalidInput` for NaN, infinite or not more than 0 in `p`, or a non-finite `x`. `ErrOutOfRange` if `p` is outside its limits or `x` is outside 0 to 1.
+- **Example:**
+
+  ```go
+  w, err := steam.WetPropertiesPx(1, 0.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("v = %.6g m3/kg, h = %.6f kJ/kg\n", w[0], w[2])
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Mixes the saturated liquid and vapor values: liquid + x × (vapor − liquid).
+
+### `SurfaceTension`
+
+- **In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.
+- **Call:** `func SurfaceTension[T Float](t T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** `T`, the surface tension in N/m. It is zero at 647.096 K.
+- **Errors:** `ErrInvalidInput` if `t` is NaN, infinite or not more than 0: pass a finite number above 0. `ErrOutOfRange` if `t` is outside its limits: pass a value in range.
+- **Example:**
+
+  ```go
+  sigma, err := steam.SurfaceTension(300)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("sigma = %.6f N/m\n", sigma)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IAPWS surface tension equation.
+
+### `Viscosity`
+
+- **In plain words:** Tells you how thick the water or steam is, when you know its density and temperature. You need it to calculate how fast water flows in a pipe.
+- **Call:** `func Viscosity[T Float](rho, t T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `T` | kg/m³ | Density | 0 or more |
+  | `t` | `T` | K | Temperature | 273.15 to 1173.15 |
+
+- **Result:** `T`, the viscosity in Pa s (the industrial form of the IAPWS release).
+- **Errors:** `ErrInvalidInput` if `rho` is NaN, infinite or negative, or `t` is NaN, infinite or not more than 0. `ErrOutOfRange` if `t` is outside its limits. `ErrNoValue` if the result is not finite.
+- **Example:**
+
+  ```go
+  mu, err := steam.Viscosity(1000, 300)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("mu = %.9f Pa s\n", mu)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IAPWS 2008 viscosity equation.
+
+### `ThermalConductivityBackground`
+
+- **In plain words:** Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
+- **Call:** `func ThermalConductivityBackground[T Float](rho, t T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `T` | kg/m³ | Density | 0 or more |
+  | `t` | `T` | K | Temperature | 273.15 to 1173.15 |
+
+- **Result:** `T`, the thermal conductivity in W/(m K).
+- **Errors:** `ErrInvalidInput` if `rho` is NaN, infinite or negative, or `t` is NaN, infinite or not more than 0. `ErrOutOfRange` if `t` is outside its limits. `ErrNoValue` if the result is not finite.
+- **Example:**
+
+  ```go
+  k, err := steam.ThermalConductivityBackground(1000, 300)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("k = %.6f W/(m K)\n", k)
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
 
 ## Errors
 
-Each function returns a value and an `error`. Use `errors.Is` with `ErrInvalidInput`, `ErrOutOfRange` or `ErrNoValue`. Use `errors.As` with `*InvalidInputError`, `*OutOfRangeError` or `*NoValueError` to read the name and the reason.
+Each function returns a value and an `error`. The error is `nil` when the call works.
+
+- Test the kind with `errors.Is` and one of `steam.ErrInvalidInput`, `steam.ErrOutOfRange` or `steam.ErrNoValue`. It works for wrapped errors too.
+- Read the details with `errors.As` and a pointer to `*steam.InvalidInputError`, `*steam.OutOfRangeError` or `*steam.NoValueError`.
+- `InvalidInputError` and `OutOfRangeError` have the fields `Name` (the argument) and `Reason` (the rule that failed). `NoValueError` has the field `Reason` only.
+- The text of the error is `invalid input {name}: {reason}`, `out of range {name}: {reason}` or `no value: {reason}`.
+- Invalid input means NaN, infinity or a pressure or temperature that is not more than 0. The transport functions accept a density of 0. A function checks its arguments in order.
+
+## Number types
+
+- Each function accepts `float32`, `float64` and named types with these underlying types (the constraint `Float`). All arguments of one call have one type. An untyped constant such as `300` selects `float64`.
+- For `float32` input, the function returns `float32`. The package calculates in `float64` and rounds the result. Example: `steam.Region1(float32(3), float32(300))` returns `State[float32]`.
+- `State[T]` has these fields: `P` pressure (MPa), `T` temperature (K), `Rho` density (kg/m³), `V` volume (m³/kg), `U` energy (kJ/kg), `H` enthalpy (kJ/kg), `S` entropy (kJ/(kg K)), `Cp` and `Cv` heat capacities (kJ/(kg K)), `W` speed of sound (m/s).
+- `Region` is `RegionOne`, `RegionTwo`, `RegionThree` or `RegionFive`.
+- `steam.Version` is the version of the Rust crate that the package follows.
 
 ## Accuracy
 
-Go results can differ from Rust results in the last bits. They are not bit-identical. The tests hold every replayed result within the tolerance of each fixture row. Fixture coverage is not a bound for every possible input.
+The Go results can differ from the Rust results in the last bits. They are not bit-identical, because Go does not use the same math routines. The tests compare every result with the Rust result for many test points, and each result stays within the tolerance of its test row. The test points do not cover every possible input, so the tests do not prove a bound for all inputs. The measured error of each function is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
-## Versions
+## Release notes
 
-Each release is a git tag of the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version 0 makes no stability promise. See [CHANGELOG.md](CHANGELOG.md).
+Newest first. The Go package uses the version of the Rust crate. Version 0 makes no stability promise.
 
-## Documentation
+- **Unreleased:** Plain-language pages with a description of every function.
+- **0.1.1 (2026-12-13):** The Go package is in this repository. It is not in a package registry. Build it from a checkout.
+- **0.1.0 (2026-12-08):** First release of the Rust crate. The Go package follows its functions.
 
-- https://pkg.go.dev/ricemath.com/steam
-- https://github.com/ricemath/ricemath-steam/blob/HEAD/docs/go.md
+The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
 
-## Licence
+## Help
 
-MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-steam/issues).
+
+## Technical notes
+
+- The package is a port of the Rust crate of this repository to pure Go. The Go functions follow the steps of the Rust code.
+- Each release is a git tag of the form `go/vX.Y.Z`.
+- Products that feed a sum are written with an explicit conversion, so that no processor fuses a multiply and an add.
+- More notes: [docs/go.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/go.md) and [pkg.go.dev](https://pkg.go.dev/ricemath.com/steam).
+- The package `ricemath.com/steam/cgo` calls the Rust library through the C library. It needs cgo.
+- Licence files: [LICENSE-MIT](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
