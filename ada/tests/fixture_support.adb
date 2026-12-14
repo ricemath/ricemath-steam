@@ -155,15 +155,17 @@ package body Fixture_Support is
    begin
       Stats := (others => 0);
       for Row of Data.Rows loop
-         if Row (1) = Key or else
-           (Row (1)'Length > Key'Length
-            and then Row (1) (1 .. Key'Length + 1) = Key & ".")
+         declare
+            Row_Key : constant String := Row (1);
+         begin
+         if Row_Key = Key or else
+           (Row_Key'Length > Key'Length
+            and then Row_Key (1 .. Key'Length + 1) = Key & ".")
          then
             declare
                Args : Argument_Array (1 .. 2);
                Count : Natural := 0;
-               Field : constant String := Row (1) (Key'Length + 2 ..
-                                                   Row (1)'Last);
+               Field : constant String := Row_Key (Key'Length + 2 .. Row_Key'Last);
             begin
                Stats.Rows := Stats.Rows + 1;
                for I in 2 .. 3 loop
@@ -189,6 +191,7 @@ package body Fixture_Support is
                end;
             end;
          end if;
+         end;
       end loop;
       Check (Stats.Rows > 0, "no rows");
    end Replay;
