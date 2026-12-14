@@ -23,11 +23,6 @@ package body Helper_Tests is
    procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Conversions (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay_Checks (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Equal (Got, Want : Long_Float);
-   procedure Equal (Got, Want : Long_Float) is
-   begin
-      Assert (Got = Want, "constant matches Rust");
-   end Equal;
    procedure Write (Path, Text : String);
    procedure Write (Path, Text : String) is
       File : Ada.Text_IO.File_Type;
@@ -93,10 +88,10 @@ package body Helper_Tests is
                  "binary32 result bits match Rust rounding");
       end Check_Bits;
    begin
-      Equal (Long_Float (Single.Mantissa_Digits), 24.0);
-      Equal (Long_Float (Double.Mantissa_Digits), 53.0);
-      Equal (Long_Float (Single.Epsilon), 2.0 ** (-23));
-      Equal (Double.Epsilon, 2.0 ** (-52));
+      Assert (Single.To_F64 (Float (Single.Mantissa_Digits)) = 24.0
+        and Double.To_F64 (Long_Float (Double.Mantissa_Digits)) = 53.0
+        and Single.To_F64 (Single.Epsilon) = 2.0 ** (-23)
+        and Double.To_F64 (Double.Epsilon) = 2.0 ** (-52), "Rust constants");
       Assert (Single.From_F64 (1.0 + 2.0 ** (-24)) = 1.0,
               "halfway rounds to even");
       Assert (Single.From_F64 (1.0 + 3.0 * 2.0 ** (-24)) =

@@ -79,16 +79,12 @@ package body Fixture_Support is
    function Number (Text : String) return Optional_Number is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      if Text = "-" then
-         return (Present => False);
-      elsif Lower = "nan" then
-         return (True, Wide (16#7FF8_0000_0000_0000#));
-      elsif Lower = "inf" or else Lower = "+inf" then
-         return (True, Wide (16#7FF0_0000_0000_0000#));
-      elsif Lower = "-inf" then
-         return (True, Wide (16#FFF0_0000_0000_0000#));
-      end if;
-      return (True, Long_Float'Value (Text));
+      return (if Text = "-" then (Present => False) else
+        (True, (if Lower = "nan" then Wide (16#7FF8_0000_0000_0000#)
+         elsif Lower = "inf" or else Lower = "+inf"
+           then Wide (16#7FF0_0000_0000_0000#)
+         elsif Lower = "-inf" then Wide (16#FFF0_0000_0000_0000#)
+         else Long_Float'Value (Text))));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number: " & Text;
@@ -153,24 +149,31 @@ package body Fixture_Support is
          and then Row.Element (1) (1 .. Key'Length + 1) = Key & ".")
       loop
          declare
-            Args : constant Argument_Array :=
-              [for I in 2 .. 3 when Number (Row (I)).Present =>
-                 Floats.To_F64 (Floats.From_F64 (Number (Row (I)).Value))];
+            Args : Argument_Array (1 .. 2);
+            Count : Natural := 0;
             Row_Key : constant String := Row (1);
-            Got : constant Evaluation := Evaluate
-              (Args, Row_Key (Key'Length + 2 .. Row_Key'Last));
+            Got : Evaluation;
          begin
             Stats.Rows := Stats.Rows + 1;
-               if Row (4) /= "-" then
-                  Stats.Error_Rows := Stats.Error_Rows + 1;
-                  Check (not Got.Ok and then
-                    Ada.Strings.Unbounded.To_String (Got.Error) = Row (4),
-                    Key, "error kind and argument");
-               else
-                  Check (Got.Ok, Key, "unexpected error");
-                  Compare (Row, Got.Value, Long_Float (Floats.Epsilon),
-                           Key, Last, Stats);
+            for I in 2 .. 3 loop
+               if Number (Row (I)).Present then
+                  Count := Count + 1;
+                  Args (Count) := Floats.To_F64
+                    (Floats.From_F64 (Number (Row (I)).Value));
                end if;
+            end loop;
+            Got := Evaluate (Args (1 .. Count),
+                             Row_Key (Key'Length + 2 .. Row_Key'Last));
+            if Row (4) /= "-" then
+               Stats.Error_Rows := Stats.Error_Rows + 1;
+               Check (not Got.Ok and then
+                 Ada.Strings.Unbounded.To_String (Got.Error) = Row (4),
+                 Key, "error kind and argument");
+            else
+               Check (Got.Ok, Key, "unexpected error");
+               Compare (Row, Got.Value, Long_Float (Floats.Epsilon),
+                        Key, Last, Stats);
+            end if;
          end;
       end loop;
       Check (Stats.Rows > 0, Key, "no rows");

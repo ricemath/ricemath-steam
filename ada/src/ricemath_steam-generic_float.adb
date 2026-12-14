@@ -13,7 +13,8 @@ package body Ricemath_Steam.Generic_Float is
       Exponent : constant Unsigned_64 := Shift_Right (B, 52) and 16#7FF#;
       Fraction : constant Unsigned_64 := B and 16#000F_FFFF_FFFF_FFFF#;
       Magnitude, Retained, Remainder, Halfway : Unsigned_64;
-      Discard : Natural;
+      Discard : constant Natural :=
+        (if Exponent >= 897 then 29 else Natural (926 - Exponent));
    begin
       if Mantissa_Digits = 53 then
          return Real (Value);
@@ -30,13 +31,8 @@ package body Ricemath_Steam.Generic_Float is
       elsif Exponent < 873 then
          Magnitude := 0;
       else
-         if Exponent >= 897 then
-            Discard := 29;
-            Magnitude := Shift_Left (Exponent - 897, 23);
-         else
-            Discard := Natural (926 - Exponent);
-            Magnitude := 0;
-         end if;
+         Magnitude := (if Exponent >= 897
+                       then Shift_Left (Exponent - 897, 23) else 0);
          Retained := Shift_Right (Shift_Left (1, 52) or Fraction, Discard);
          Remainder := (Shift_Left (1, 52) or Fraction)
            and (Shift_Left (1, Discard) - 1);
