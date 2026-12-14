@@ -126,6 +126,21 @@ package body Helper_Tests is
       procedure Run is new Replay (Long_Float, Identity);
       Data : Table;
       Stats : Report;
+      procedure Reject (Row, Col : Positive; Text : String);
+      procedure Reject (Row, Col : Positive; Text : String) is
+         Saved : constant Fields.Vector := Data.Rows (Row);
+         Bad : Fields.Vector := Saved;
+      begin
+         Bad.Replace_Element (Col, Text);
+         Data.Rows.Replace_Element (Row, Bad);
+         begin
+            Run (Data, "identity", Stats);
+            Assert (False, "wrong output accepted");
+         exception
+            when Fixture_Error => null;
+         end;
+         Data.Rows.Replace_Element (Row, Saved);
+      end Reject;
       File : Ada.Text_IO.File_Type;
       Tab : constant Character := ASCII.HT;
    begin
@@ -145,18 +160,11 @@ package body Helper_Tests is
       Data := Read ("ada/obj/replay-edge.tsv");
       Run (Data, "identity", Stats);
       Assert (Stats.Rows = 2 and Stats.T_Rows = 1, "replay counts");
-      declare
-         Bad : Fields.Vector := Data.Rows (1);
-      begin
-         Bad.Replace_Element (5, "3");
-         Data.Rows.Replace_Element (1, Bad);
-      end;
-      begin
-         Run (Data, "identity", Stats);
-         Assert (False, "wrong output accepted");
-      exception
-         when Fixture_Error => null;
-      end;
+      Reject (1, 5, "3");  --  Route O.
+      Reject (1, 8, "3");  --  Route T.
+      Reject (2, 10, "down");  --  Route P.
+      Reject (1, 4, "InvalidInput:p");
+      Reject (1, 2, "nan");
    end Replay_Checks;
 
    overriding procedure Register_Tests (T : in out Test_Case) is

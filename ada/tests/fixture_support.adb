@@ -161,6 +161,18 @@ package body Fixture_Support is
 
    begin
       Stats := (others => 0);
+      Check (Natural (Data.Columns.Length) = 11, Key, "column count");
+      Check (Column (Data, "function") = 1
+        and then Column (Data, "a1") = 2
+        and then Column (Data, "a2") = 3
+        and then Column (Data, "error") = 4
+        and then Column (Data, "o") = 5
+        and then Column (Data, "scale") = 6
+        and then Column (Data, "k") = 7
+        and then Column (Data, "t") = 8
+        and then Column (Data, "tp") = 9
+        and then Column (Data, "mono") = 10
+        and then Column (Data, "group") = 11, Key, "column names");
       for Row of Data.Rows loop
          declare
             Row_Key : constant String := Row (1);
