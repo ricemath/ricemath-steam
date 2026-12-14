@@ -139,7 +139,8 @@ package body Helper_Tests is
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Replay_Checks'Access, "replay rejects wrong values");
+      Register_Routine
+        (T, Replay_Checks'Access, "replay rejects wrong values");
       Register_Routine (T, Tables'Access, "fixture row counts equal Go");
       Register_Routine (T, Edges'Access, "reader edges and line errors");
       Register_Routine (T, Conversions'Access, "Float conversions");
