@@ -184,7 +184,8 @@ package body Fixture_Support is
                      if Row (4) /= "-" then
                         Stats.Error_Rows := Stats.Error_Rows + 1;
                         Check (not Got.Ok and then
-                          Ada.Strings.Unbounded.To_String (Got.Error) = Row (4),
+                          Ada.Strings.Unbounded.To_String (Got.Error)
+                            = Row (4),
                           "error kind and argument");
                      else
                         Check (Got.Ok, "unexpected error");
