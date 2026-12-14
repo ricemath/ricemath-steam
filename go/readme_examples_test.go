@@ -24,7 +24,7 @@ type docExample struct {
 // docsRegen rewrites the printed text of the pages from the real run. Use: go test -run Readme . -args -docs-regen
 var docsRegen = flag.Bool("docs-regen", false, "write the real printed text into README.md and docs/perl.md")
 
-var sectionName =regexp.MustCompile("^### `([^`]+)`")
+var sectionName = regexp.MustCompile("^### `([^`]+)`")
 
 func normName(s string) string {
 	return strings.ToLower(strings.NewReplacer("_", "", "`", "", "()", "").Replace(s))
@@ -63,8 +63,12 @@ func pageExamples(lines []string, language string) []docExample {
 			close++
 		}
 		found = append(found, docExample{
-			code: strings.Join(code, "\n") + "\n", output: strings.Join(stripIndent(lines[next+1:close], indent), "\n"),
-			name: section, outStart: next + 1, outEnd: close, indent: indent,
+			code:     strings.Join(code, "\n") + "\n",
+			output:   strings.Join(stripIndent(lines[next+1:close], indent), "\n"),
+			name:     section,
+			outStart: next + 1,
+			outEnd:   close,
+			indent:   indent,
 		})
 		i = close
 	}
