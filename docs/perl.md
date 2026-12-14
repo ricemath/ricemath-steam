@@ -1,148 +1,36 @@
-# Perl binding
+# Math::RiceMath::Steam, for Perl
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
 
-`Math::RiceMath::Steam` version 0.1.1 is available from this checkout. It is not on CPAN.
-The distribution is under `perl/`; its licence is MIT OR Apache-2.0.
+This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K. The library says the water is liquid and gives its density and its energy. The library uses the standard equations of IAPWS (the International Association for the Properties of Water and Steam).
 
-## Why this route
+`Math::RiceMath::Steam` is the Perl version. It calls the shared C library of this repository (through FFI::Platypus, a Perl module that calls C code). The C library runs the Rust code. There is no separate Perl copy of the equations.
 
-FFI::Platypus calls the shared [C library](c-api.md), which calls the Rust core.
-There is no separate Perl implementation of the equations. FFI::Platypus 2.00 or
-later is the only runtime dependency beyond Perl 5.20 and its standard modules.
-Perl results preserve the C result, including the rounding of `_f32` functions.
+## Install
 
-## Setup
+The module is not on CPAN. Use it from a checkout of the repository.
 
-Build the shared library from the repository root, with Cargo and a Rust toolchain:
+1. Install Perl 5.20 or later and FFI::Platypus 2.00 or later with your Perl package manager.
+2. Build the shared C library from the repository root. You need Cargo and a Rust toolchain:
 
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-steam-capi
-```
+   ```sh
+   cargo build --release -p ricemath-steam-capi
+   ```
 
-Install FFI::Platypus 2.00 or later through your Perl package manager. For development,
-also install Test2::V0, Perl::Critic and Perl::Tidy. No CPAN upload is needed.
-Run from the repository root:
+3. Run a program from the repository root:
 
-```sh
-perl -Iperl/lib perl/examples/example.pl
-```
+   ```sh
+   perl -Iperl/lib perl/examples/example.pl
+   ```
 
-By default, the module finds `target/release/libricemath_steam_capi.so` relative to
-the checkout (`libricemath_steam_capi.dylib` on macOS). To use an installed copy of
-the module or a different library location, set `RICEMATH_STEAM_LIB` to the absolute
-path of the matching shared library before calling a function:
+- Platforms: Linux (`libricemath_steam_capi.so`) and macOS (`libricemath_steam_capi.dylib`).
+- The module looks for `target/release/libricemath_steam_capi.so` in the checkout. To use another place, set `RICEMATH_STEAM_LIB` to the absolute path of the shared library before the first call.
+- To build the Perl distribution, run `perl Makefile.PL` and `make` in the `perl/` folder. This does not build the C library.
+- Import line: `use Math::RiceMath::Steam qw(state_pt);`. The module exports nothing by default.
 
-```sh
-export RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so"
-cd perl
-perl Makefile.PL
-make
-```
+## Quick start
 
-The full repository tests also need the Rust replay results generated by the gate;
-use the gate command below to prepare and run them. Installing the Perl distribution
-does not build or install the C library. Keep the library available at the configured path.
-
-## API
-
-Import functions explicitly with `use Math::RiceMath::Steam qw(state_pt);`, or call
-them with their fully qualified names. Nothing is exported by default. Each row lists
-both public names: the unsuffixed function takes and returns double precision values;
-the `_f32` twin rounds inputs and results to single precision. Both return ordinary
-Perl numbers, hash references or array references. Intermediate core arithmetic uses
-double precision for both types.
-
-Inputs: `p` is pressure in MPa, `t` is temperature in K, `rho` is density in kg/m³,
-`h` is enthalpy in kJ/kg, `s` is entropy in kJ/(kg K), and `x` is vapor mass fraction
-from 0 to 1. The numeric ranges are those of the corresponding Rust functions; see
-the [function guide](guide/index.md) for selection and domain limits.
-
-A state is a hash reference with ten keys: `p` (MPa), `t` (K), `rho` (kg/m³),
-`v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), and `w` (m/s).
-Coefficient arrays contain `[alpha, kappa, mu]`: thermal expansion (1/K),
-isothermal compressibility (1/MPa), and Joule–Thomson coefficient (K/MPa).
-Wet-property arrays contain `[v, u, h, s]` with the state units above.
-
-| Functions | Arguments | Result |
-|---|---|---|
-| `b23_pressure`, `b23_pressure_f32` | `t` | B23 boundary pressure (MPa) |
-| `b23_temperature`, `b23_temperature_f32` | `p` | B23 boundary temperature (K) |
-| `thermal_conductivity_background`, `thermal_conductivity_background_f32` | `rho, t` | Background conductivity (W/(m K)); no critical enhancement |
-| `region1`, `region1_f32` | `p, t` | Region 1 liquid state |
-| `region2`, `region2_f32` | `p, t` | Region 2 vapor state |
-| `saturation_pressure`, `saturation_pressure_f32` | `t` | Saturation pressure (MPa) |
-| `saturation_pressure_slope`, `saturation_pressure_slope_f32` | `t` | Saturation pressure slope (MPa/K) |
-| `saturation_temperature_slope`, `saturation_temperature_slope_f32` | `p` | Saturation temperature slope (K/MPa) |
-| `vaporization_enthalpy`, `vaporization_enthalpy_f32` | `t` | Vaporization enthalpy (kJ/kg) |
-| `saturation_temperature`, `saturation_temperature_f32` | `p` | Saturation temperature (K) |
-| `region3`, `region3_f32` | `rho, t` | Region 3 dense-fluid state |
-| `region3_pt`, `region3_pt_f32` | `p, t` | Region 3 state from pressure and temperature |
-| `saturated_liquid_region3`, `saturated_liquid_region3_f32` | `t` | Region 3 saturated liquid state |
-| `saturated_vapor_region3`, `saturated_vapor_region3_f32` | `t` | Region 3 saturated vapor state |
-| `region5`, `region5_f32` | `p, t` | High-temperature region 5 state |
-| `region5_thermal_coefficients`, `region5_thermal_coefficients_f32` | `p, t` | Region 5 coefficient array |
-| `region5_ph`, `region5_ph_f32` | `p, h` | Region 5 state from pressure and enthalpy |
-| `region5_ps`, `region5_ps_f32` | `p, s` | Region 5 state from pressure and entropy |
-| `region_of`, `region_of_f32` | `p, t` | Integer region number: 1, 2, 3 or 5 |
-| `state_pt`, `state_pt_f32` | `p, t` | Selected single-phase state |
-| `saturated_liquid`, `saturated_liquid_f32` | `t` | Saturated liquid state |
-| `saturated_vapor`, `saturated_vapor_f32` | `t` | Saturated vapor state |
-| `state_ph`, `state_ph_f32` | `p, h` | Single-phase state from pressure and enthalpy |
-| `state_ps`, `state_ps_f32` | `p, s` | Single-phase state from pressure and entropy |
-| `thermal_coefficients_pt`, `thermal_coefficients_pt_f32` | `p, t` | Selected single-phase coefficient array |
-| `quality_ph`, `quality_ph_f32` | `p, h` | Vapor mass fraction |
-| `quality_ps`, `quality_ps_f32` | `p, s` | Vapor mass fraction |
-| `wet_properties_px`, `wet_properties_px_f32` | `p, x` | Wet-property array |
-| `surface_tension`, `surface_tension_f32` | `t` | Surface tension (N/m) |
-| `viscosity`, `viscosity_f32` | `rho, t` | Industrial dynamic viscosity (Pa s) |
-
-## Errors
-
-Calls throw objects derived from `Math::RiceMath::Steam::Error` for C errors:
-`InvalidInput`, `OutOfRange`, `NoValue`, `NullPointer`, `Panic`, or `UnknownError`.
-Use `eval` and check `->isa` as in the example. Save `$@` immediately after `eval`.
-An incorrect argument count throws a Perl exception. A missing shared library throws
-`Math::RiceMath::Steam::Error::LibraryNotFound` and names the configured and default paths.
-The library is loaded lazily on the first calculation.
-
-Error accessors are `message`, `status`, `kind`, `kind_name`, `field`, `reason`,
-`position`, `expected`, `found`, `index`, `expected_value` and `found_value`.
-`position` is zero based, or `undef` for an unnamed argument. Numeric detail fields
-are `undef` when the C detail does not set them. Stringification gives `message`.
-`status` is the C code: `kind + 256 * (position + 1)` for a named argument.
-`LibraryNotFound` has a message rather than C detail fields. See the [C error
-contract](c-api.md) for kind codes and detail semantics.
-
-## Lint and tests
-
-From the repository root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate checks Perl syntax with `perl -Iperl/lib -c`, POD with `podchecker`,
-Perl::Critic severity 3 with `perl/.perlcriticrc`, and unchanged formatting from
-`perltidy --profile=perl/.perltidyrc -st`. A lint exception must use
-`## no critic (Policy::Name) -- reason`, naming the policy and explaining the reason.
-Missing optional tools print `SKIPPED` with a reason.
-
-The prove step builds the release C library, generates Rust replay results with
-`cargo run --offline --locked -j 2 --quiet -p ricemath-steam-wasm --example fixture_results`,
-and runs `prove -I perl/lib -r perl/t` with `RICEMATH_STEAM_LIB` and
-`RICEMATH_STEAM_RESULTS` pointing to those artifacts. Tests use Test2::V0. Replay tests
-check result bits and error details against the Rust results. `20-docs.t` checks
-every exported name, the script block and each output line below. `21-dist.t`
-copies `perl/` to a temporary directory outside the checkout, checks MANIFEST,
-then runs `perl Makefile.PL`, `make distcheck` and `make dist`. It skips with a reason
-if `make` is absent, and leaves no distribution artifacts in the checkout.
-The final line of a successful full gate is `GATE GREEN`.
-
-## Example
-
-This is the complete `perl/examples/example.pl`. Run it from the repository root
-with `perl -Iperl/lib perl/examples/example.pl` after building the shared library.
+This program gets results and shows an error. Run it from the repository root with `perl -Iperl/lib perl/examples/example.pl` after you build the shared library. This is the complete `perl/examples/example.pl`:
 
 ```perl
 package main;
@@ -179,3 +67,882 @@ Viscosity: 0.000853131 Pa s
 Surface tension: 0.071686 N/m
 Caught invalid_input on p
 ```
+
+## Functions
+
+Each function has a single precision twin with the suffix `_f32` (see [Number types](#number-types)). Units for all functions: `p` pressure in MPa, `t` temperature in K, `rho` density in kg/m³, `h` enthalpy in kJ/kg, `s` entropy in kJ/(kg K), `x` vapor mass fraction with no unit.
+
+| Functions | Arguments | Result |
+|---|---|---|
+| [`b23_pressure`](#b23_pressure), `b23_pressure_f32` | `t` | B23 boundary pressure (MPa) |
+| [`b23_temperature`](#b23_temperature), `b23_temperature_f32` | `p` | B23 boundary temperature (K) |
+| [`thermal_conductivity_background`](#thermal_conductivity_background), `thermal_conductivity_background_f32` | `rho, t` | Background conductivity (W/(m K)); no critical enhancement |
+| [`region1`](#region1), `region1_f32` | `p, t` | Region 1 liquid state |
+| [`region2`](#region2), `region2_f32` | `p, t` | Region 2 vapor state |
+| [`saturation_pressure`](#saturation_pressure), `saturation_pressure_f32` | `t` | Saturation pressure (MPa) |
+| [`saturation_pressure_slope`](#saturation_pressure_slope), `saturation_pressure_slope_f32` | `t` | Saturation pressure slope (MPa/K) |
+| [`saturation_temperature_slope`](#saturation_temperature_slope), `saturation_temperature_slope_f32` | `p` | Saturation temperature slope (K/MPa) |
+| [`vaporization_enthalpy`](#vaporization_enthalpy), `vaporization_enthalpy_f32` | `t` | Vaporization enthalpy (kJ/kg) |
+| [`saturation_temperature`](#saturation_temperature), `saturation_temperature_f32` | `p` | Saturation temperature (K) |
+| [`region3`](#region3), `region3_f32` | `rho, t` | Region 3 dense-fluid state |
+| [`region3_pt`](#region3_pt), `region3_pt_f32` | `p, t` | Region 3 state from pressure and temperature |
+| [`saturated_liquid_region3`](#saturated_liquid_region3), `saturated_liquid_region3_f32` | `t` | Region 3 saturated liquid state |
+| [`saturated_vapor_region3`](#saturated_vapor_region3), `saturated_vapor_region3_f32` | `t` | Region 3 saturated vapor state |
+| [`region5`](#region5), `region5_f32` | `p, t` | High-temperature region 5 state |
+| [`region5_thermal_coefficients`](#region5_thermal_coefficients), `region5_thermal_coefficients_f32` | `p, t` | Region 5 coefficient array |
+| [`region5_ph`](#region5_ph), `region5_ph_f32` | `p, h` | Region 5 state from pressure and enthalpy |
+| [`region5_ps`](#region5_ps), `region5_ps_f32` | `p, s` | Region 5 state from pressure and entropy |
+| [`region_of`](#region_of), `region_of_f32` | `p, t` | Integer region number: 1, 2, 3 or 5 |
+| [`state_pt`](#state_pt), `state_pt_f32` | `p, t` | Selected single-phase state |
+| [`saturated_liquid`](#saturated_liquid), `saturated_liquid_f32` | `t` | Saturated liquid state |
+| [`saturated_vapor`](#saturated_vapor), `saturated_vapor_f32` | `t` | Saturated vapor state |
+| [`state_ph`](#state_ph), `state_ph_f32` | `p, h` | Single-phase state from pressure and enthalpy |
+| [`state_ps`](#state_ps), `state_ps_f32` | `p, s` | Single-phase state from pressure and entropy |
+| [`thermal_coefficients_pt`](#thermal_coefficients_pt), `thermal_coefficients_pt_f32` | `p, t` | Selected single-phase coefficient array |
+| [`quality_ph`](#quality_ph), `quality_ph_f32` | `p, h` | Vapor mass fraction |
+| [`quality_ps`](#quality_ps), `quality_ps_f32` | `p, s` | Vapor mass fraction |
+| [`wet_properties_px`](#wet_properties_px), `wet_properties_px_f32` | `p, x` | Wet-property array |
+| [`surface_tension`](#surface_tension), `surface_tension_f32` | `t` | Surface tension (N/m) |
+| [`viscosity`](#viscosity), `viscosity_f32` | `rho, t` | Industrial dynamic viscosity (Pa s) |
+
+In the sections below, the error names `InvalidInput`, `OutOfRange` and `NoValue` are short for the classes `Math::RiceMath::Steam::Error::InvalidInput`, `Math::RiceMath::Steam::Error::OutOfRange` and `Math::RiceMath::Steam::Error::NoValue`.
+
+### `b23_pressure`
+
+- **In plain words:** Tells you the pressure on the line between steam and dense water, when you know the temperature. You need it to see which side of the line a point is on.
+- **Call:** `Math::RiceMath::Steam::b23_pressure($t)`. The twin `b23_pressure_f32($t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 623.15 to 863.15 |
+
+- **Result:** a number, in MPa. It is the pressure on the B23 line.
+- **Errors:** `InvalidInput` if `$t` is NaN, infinite or not more than 0: pass a finite number above 0. `OutOfRange` if `$t` is outside 623.15 to 863.15: pass a value in range. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(b23_pressure);
+  printf "p = %.6f MPa\n", b23_pressure(700);
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 B23 equation.
+
+### `b23_temperature`
+
+- **In plain words:** Tells you the temperature on the line between steam and dense water, when you know the pressure. You need it to see which side of the line a point is on.
+- **Call:** `Math::RiceMath::Steam::b23_temperature($p)`. The twin `b23_temperature_f32($p)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | 16.5291643 to 100 |
+
+- **Result:** a number, in K.
+- **Errors:** `InvalidInput` if `$p` is NaN, infinite or not more than 0: pass a finite number above 0. `OutOfRange` if `$p` is outside its limits: pass a value in range. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(b23_temperature);
+  printf "t = %.6f K\n", b23_temperature(25);
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the inverse of the IF97 B23 equation.
+
+### `region1`
+
+- **In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
+- **Call:** `Math::RiceMath::Steam::region1($p, $t)`. The twin `region1_f32($p, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 100 |
+  | `$t` | number | K | Temperature | 273.15 to 623.15 |
+
+- **Result:** a state hash reference with the keys `p`, `t`, `rho`, `v`, `u`, `h`, `s`, `cp`, `cv` and `w` (see [Number types](#number-types)).
+- **Errors:** `InvalidInput` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `OutOfRange` if an input is outside its limits: pass values in range. `NoValue` if a result field is not finite. The function does not check that the water is really liquid.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(region1);
+  my $s = region1( 3, 300 );
+  printf "h = %.6f kJ/kg, rho = %.6f kg/m3\n", $s->{h}, $s->{rho};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 region 1 equation and its derivatives.
+
+### `region2`
+
+- **In plain words:** Tells you the full state of steam, when you know its pressure and temperature. You need it when you know that the water is steam.
+- **Call:** `Math::RiceMath::Steam::region2($p, $t)`. The twin `region2_f32($p, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 100 |
+  | `$t` | number | K | Temperature | 273.15 to 1073.15 |
+
+- **Result:** a state hash reference (ten keys, see [Number types](#number-types)).
+- **Errors:** `InvalidInput` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `OutOfRange` if an input is outside its limits: pass values in range. `NoValue` if a result field is not finite. The function does not check that the water is really steam.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(region2);
+  my $s = region2( 1, 500 );
+  printf "h = %.6f kJ/kg, rho = %.6f kg/m3\n", $s->{h}, $s->{rho};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 region 2 equation and its derivatives.
+
+### `region3`
+
+- **In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
+- **Call:** `Math::RiceMath::Steam::region3($rho, $t)`. The twin `region3_f32($rho, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$rho` | number | kg/m³ | Density | more than 0 |
+  | `$t` | number | K | Temperature | 623.15 to 863.15 |
+
+- **Result:** a state hash reference. Its key `p` is the pressure that the equation gives.
+- **Errors:** `InvalidInput` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `OutOfRange` if an input is outside its limits: pass values in range. `NoValue` if a result field is not finite. The function does not check the zone boundaries.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(region3);
+  my $s = region3( 500, 650 );
+  printf "p = %.6f MPa, h = %.6f kJ/kg\n", $s->{p}, $s->{h};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 region 3 equation and its derivatives.
+
+### `region3_pt`
+
+- **In plain words:** Tells you the full state of dense water near the critical point, when you know its pressure and temperature. The function finds the density for you.
+- **Call:** `Math::RiceMath::Steam::region3_pt($p, $t)`. The twin `region3_pt_f32($p, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 100, and not below the B23 line at `$t` |
+  | `$t` | number | K | Temperature | 647.096 to 863.15 |
+
+- **Result:** a state hash reference.
+- **Errors:** `InvalidInput` for NaN, infinite or not more than 0. `OutOfRange` if `$p` or `$t` is outside its limits, or if `$p` is on the steam side of the B23 line: pass a point in region 3. `NoValue` if the density search fails or a field is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(region3_pt);
+  my $s = region3_pt( 25, 650 );
+  printf "rho = %.6f kg/m3, h = %.6f kJ/kg\n", $s->{rho}, $s->{h};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Searches the density with bisection (halving an interval), then evaluates the region 3 equation.
+
+### `region5`
+
+- **In plain words:** Tells you the full state of very hot steam, when you know its pressure and temperature. You need it for gas above 1073.15 K.
+- **Call:** `Math::RiceMath::Steam::region5($p, $t)`. The twin `region5_f32($p, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 50 |
+  | `$t` | number | K | Temperature | 1073.15 to 2273.15 |
+
+- **Result:** a state hash reference (ten keys, see [Number types](#number-types)).
+- **Errors:** `InvalidInput` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `OutOfRange` if an input is outside its limits: pass values in range. `NoValue` if a result field is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(region5);
+  my $s = region5( 1, 1500 );
+  printf "h = %.6f kJ/kg, rho = %.6f kg/m3\n", $s->{h}, $s->{rho};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 region 5 equation and its derivatives.
+
+### `region5_ph`
+
+- **In plain words:** Tells you the state of very hot steam, when you know its pressure and enthalpy. The function finds the temperature for you.
+- **Call:** `Math::RiceMath::Steam::region5_ph($p, $h)`. The twin `region5_ph_f32($p, $h)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 50 |
+  | `$h` | number | kJ/kg | Enthalpy | finite, and the temperature found must be 1073.15 to 2273.15 K |
+
+- **Result:** a state hash reference.
+- **Errors:** `InvalidInput` if `$p` is not finite and above 0, or `$h` is not finite. `OutOfRange` if `$p` is above 50 or the enthalpy gives a temperature outside region 5: pass an enthalpy that fits. `NoValue` if a field is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(region5_ph);
+  my $s = region5_ph( 1, 5000 );
+  printf "t = %.6f K\n", $s->{t};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Solves the region 5 enthalpy equation for the temperature by bisection.
+
+### `region5_ps`
+
+- **In plain words:** Tells you the state of very hot steam, when you know its pressure and entropy. The function finds the temperature for you.
+- **Call:** `Math::RiceMath::Steam::region5_ps($p, $s)`. The twin `region5_ps_f32($p, $s)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 50 |
+  | `$s` | number | kJ/(kg K) | Entropy | finite, and the temperature found must be 1073.15 to 2273.15 K |
+
+- **Result:** a state hash reference.
+- **Errors:** `InvalidInput` if `$p` is not finite and above 0, or `$s` is not finite. `OutOfRange` if `$p` is above 50 or the entropy gives a temperature outside region 5: pass an entropy that fits. `NoValue` if a field is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(region5_ps);
+  my $s = region5_ps( 1, 9.5 );
+  printf "t = %.6f K\n", $s->{t};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Solves the region 5 entropy equation for the temperature by bisection.
+
+### `region5_thermal_coefficients`
+
+- **In plain words:** Tells you how very hot steam reacts to heat and pressure changes, when you know its pressure and temperature. It gives the expansion, the compressibility and the Joule-Thomson coefficient.
+- **Call:** `Math::RiceMath::Steam::region5_thermal_coefficients($p, $t)`. The twin `region5_thermal_coefficients_f32($p, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 50 |
+  | `$t` | number | K | Temperature | 1073.15 to 2273.15 |
+
+- **Result:** an array reference `[alpha, kappa, mu]`: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
+- **Errors:** `InvalidInput` for NaN, infinite or not more than 0. `OutOfRange` if an input is outside its limits. `NoValue` if a value is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(region5_thermal_coefficients);
+  my $c = region5_thermal_coefficients( 1, 1500 );
+  printf "alpha = %.6g 1/K, kappa = %.6g 1/MPa, mu = %.6g K/MPa\n", $c->[0], $c->[1], $c->[2];
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Takes the derivatives of the IF97 region 5 equation.
+
+### `saturated_liquid_region3`
+
+- **In plain words:** Tells you the state of liquid water at its boiling point near the critical point, when you know the temperature.
+- **Call:** `Math::RiceMath::Steam::saturated_liquid_region3($t)`. The twin `saturated_liquid_region3_f32($t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 623.15 to 647.0 |
+
+- **Result:** a state hash reference of the liquid on the saturation line.
+- **Errors:** `InvalidInput` for NaN, infinite or not more than 0. `OutOfRange` if `$t` is outside 623.15 to 647.0: pass a value in range. `NoValue` if the search fails or a field is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(saturated_liquid_region3);
+  my $s = saturated_liquid_region3(630);
+  printf "p = %.6f MPa, rho = %.6f kg/m3\n", $s->{p}, $s->{rho};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree.
+
+### `saturated_vapor_region3`
+
+- **In plain words:** Tells you the state of steam at its boiling point near the critical point, when you know the temperature.
+- **Call:** `Math::RiceMath::Steam::saturated_vapor_region3($t)`. The twin `saturated_vapor_region3_f32($t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 623.15 to 647.0 |
+
+- **Result:** a state hash reference of the steam on the saturation line.
+- **Errors:** `InvalidInput` for NaN, infinite or not more than 0. `OutOfRange` if `$t` is outside 623.15 to 647.0: pass a value in range. `NoValue` if the search fails or a field is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(saturated_vapor_region3);
+  my $s = saturated_vapor_region3(630);
+  printf "p = %.6f MPa, rho = %.6f kg/m3\n", $s->{p}, $s->{rho};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree, on the steam side.
+
+### `saturation_pressure`
+
+- **In plain words:** Tells you at which pressure water boils, when you know the temperature. You need it to know if water at a given temperature is liquid or steam.
+- **Call:** `Math::RiceMath::Steam::saturation_pressure($t)`. The twin `saturation_pressure_f32($t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** a number, the pressure in MPa.
+- **Errors:** `InvalidInput` if `$t` is NaN, infinite or not more than 0: pass a finite number above 0. `OutOfRange` if `$t` is outside 273.15 to 647.096: pass a value in range. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(saturation_pressure);
+  printf "p = %.6f MPa\n", saturation_pressure(373.15);
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IF97 saturation equation.
+
+### `saturation_temperature`
+
+- **In plain words:** Tells you at which temperature water boils, when you know the pressure. You need it to set a boiler or to find the steam temperature.
+- **Call:** `Math::RiceMath::Steam::saturation_temperature($p)`. The twin `saturation_temperature_f32($p)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | 0.000611212 to 22.064 |
+
+- **Result:** a number, the temperature in K.
+- **Errors:** `InvalidInput` if `$p` is NaN, infinite or not more than 0: pass a finite number above 0. `OutOfRange` if `$p` is outside its limits: pass a value in range. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(saturation_temperature);
+  printf "t = %.6f K\n", saturation_temperature(1);
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Solves the IF97 saturation equation for the temperature.
+
+### `saturation_pressure_slope`
+
+- **In plain words:** Tells you how fast the boiling pressure rises with temperature, when you know the temperature.
+- **Call:** `Math::RiceMath::Steam::saturation_pressure_slope($t)`. The twin `saturation_pressure_slope_f32($t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** a number, the slope dp/dt in MPa/K.
+- **Errors:** `InvalidInput` for NaN, infinite or not more than 0. `OutOfRange` if `$t` is outside its limits. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(saturation_pressure_slope);
+  printf "dp/dt = %.6f MPa/K\n", saturation_pressure_slope(373.15);
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Takes the derivative of the IF97 saturation equation.
+
+### `saturation_temperature_slope`
+
+- **In plain words:** Tells you how fast the boiling temperature rises with pressure, when you know the pressure.
+- **Call:** `Math::RiceMath::Steam::saturation_temperature_slope($p)`. The twin `saturation_temperature_slope_f32($p)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | 0.000611212 to 22.064 |
+
+- **Result:** a number, the slope dt/dp in K/MPa.
+- **Errors:** `InvalidInput` for NaN, infinite or not more than 0. `OutOfRange` if `$p` is outside its limits. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(saturation_temperature_slope);
+  printf "dt/dp = %.6f K/MPa\n", saturation_temperature_slope(1);
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Inverts the slope of the saturation line at the saturation temperature.
+
+### `vaporization_enthalpy`
+
+- **In plain words:** Tells you how much heat turns one kilogram of boiling water into steam, when you know the temperature.
+- **Call:** `Math::RiceMath::Steam::vaporization_enthalpy($t)`. The twin `vaporization_enthalpy_f32($t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** a number, the enthalpy difference between steam and liquid, in kJ/kg.
+- **Errors:** `InvalidInput` for NaN, infinite or not more than 0. `OutOfRange` if `$t` is outside its limits. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(vaporization_enthalpy);
+  printf "h_fg = %.6f kJ/kg\n", vaporization_enthalpy(373.15);
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Uses the Clapeyron relation: temperature times the slope of the saturation line times the volume change.
+
+### `region_of`
+
+- **In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
+- **Call:** `Math::RiceMath::Steam::region_of($p, $t)`. The twin `region_of_f32($p, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 100 (at most 50 when `$t` is above 1073.15) |
+  | `$t` | number | K | Temperature | 273.15 to 2273.15 |
+
+- **Result:** an integer: 1, 2, 3 or 5.
+- **Errors:** `InvalidInput` if an input is NaN, infinite or not more than 0. `OutOfRange` if an input is outside its limits.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(region_of);
+  printf "region = %d\n", region_of( 3, 300 );
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Compares the point with the saturation line, the B23 boundary and the temperature limits.
+
+### `state_pt`
+
+- **In plain words:** Tells you the state of water when you know only pressure and temperature. You do not need to know the zone first.
+- **Call:** `Math::RiceMath::Steam::state_pt($p, $t)`. The twin `state_pt_f32($p, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 100 (at most 50 when `$t` is above 1073.15) |
+  | `$t` | number | K | Temperature | 273.15 to 2273.15 |
+
+- **Result:** a state hash reference.
+- **Errors:** `InvalidInput` if an input is NaN, infinite or not more than 0. `OutOfRange` if an input is outside its limits, or if the point is in region 3 (`p` is named): region 3 needs the density, so use `region3` for it.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(state_pt);
+  my $s = state_pt( 3, 300 );
+  printf "h = %.6f kJ/kg\n", $s->{h};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Finds the zone with `region_of`, then calls the function of that zone.
+
+### `state_ph`
+
+- **In plain words:** Tells you the state of single-phase water, when you know its pressure and enthalpy. The function finds the temperature for you.
+- **Call:** `Math::RiceMath::Steam::state_ph($p, $h)`. The twin `state_ph_f32($p, $h)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 100 |
+  | `$h` | number | kJ/kg | Enthalpy | finite; the point must be single-phase, outside region 3, with a temperature from 273.15 to 1073.15 K |
+
+- **Result:** a state hash reference.
+- **Errors:** `InvalidInput` if `$p` is not finite and above 0, or `$h` is not finite. `OutOfRange` if `$p` is above 100, or the enthalpy is in the two-phase zone, in region 3 or outside the temperature limits: pass a single-phase enthalpy. `NoValue` if a field is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(state_ph);
+  my $s = state_ph( 3, 500 );
+  printf "t = %.6f K\n", $s->{t};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Inverts the enthalpy equation of the zone by bisection.
+
+### `state_ps`
+
+- **In plain words:** Tells you the state of single-phase water, when you know its pressure and entropy. The function finds the temperature for you.
+- **Call:** `Math::RiceMath::Steam::state_ps($p, $s)`. The twin `state_ps_f32($p, $s)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | more than 0, at most 100 |
+  | `$s` | number | kJ/(kg K) | Entropy | finite; the point must be single-phase, outside region 3, with a temperature from 273.15 to 1073.15 K |
+
+- **Result:** a state hash reference.
+- **Errors:** `InvalidInput` if `$p` is not finite and above 0, or `$s` is not finite. `OutOfRange` if `$p` is above 100, or the entropy is in the two-phase zone, in region 3 or outside the temperature limits: pass a single-phase entropy. `NoValue` if a field is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(state_ps);
+  my $s = state_ps( 3, 1.5 );
+  printf "t = %.6f K\n", $s->{t};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Inverts the entropy equation of the zone by bisection.
+
+### `saturated_liquid`
+
+- **In plain words:** Tells you the state of liquid water at its boiling point, when you know the temperature. You need it for the liquid side of a boiling or condensing process.
+- **Call:** `Math::RiceMath::Steam::saturated_liquid($t)`. The twin `saturated_liquid_f32($t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 273.15 to 623.15 |
+
+- **Result:** a state hash reference of the liquid on the saturation line.
+- **Errors:** `InvalidInput` if `$t` is NaN, infinite or not more than 0: pass a finite number above 0. `OutOfRange` if `$t` is outside 273.15 to 623.15: pass a value in range. `NoValue` if a field is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(saturated_liquid);
+  my $s = saturated_liquid(373.15);
+  printf "p = %.6f MPa, h = %.6f kJ/kg\n", $s->{p}, $s->{h};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
+
+### `saturated_vapor`
+
+- **In plain words:** Tells you the state of steam at its boiling point, when you know the temperature. You need it for the steam side of a boiling or condensing process.
+- **Call:** `Math::RiceMath::Steam::saturated_vapor($t)`. The twin `saturated_vapor_f32($t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 273.15 to 623.15 |
+
+- **Result:** a state hash reference of the steam on the saturation line.
+- **Errors:** `InvalidInput` if `$t` is NaN, infinite or not more than 0: pass a finite number above 0. `OutOfRange` if `$t` is outside 273.15 to 623.15: pass a value in range. `NoValue` if a field is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(saturated_vapor);
+  my $s = saturated_vapor(373.15);
+  printf "p = %.6f MPa, h = %.6f kJ/kg\n", $s->{p}, $s->{h};
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
+
+### `thermal_coefficients_pt`
+
+- **In plain words:** Tells you how liquid water or steam reacts to heat and pressure changes, when you know its pressure and temperature. It gives the expansion, the compressibility and the Joule-Thomson coefficient.
+- **Call:** `Math::RiceMath::Steam::thermal_coefficients_pt($p, $t)`. The twin `thermal_coefficients_pt_f32($p, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | as for `region_of` |
+  | `$t` | number | K | Temperature | as for `region_of`; the point must be in region 1, 2 or 5 |
+
+- **Result:** an array reference `[alpha, kappa, mu]`: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
+- **Errors:** `InvalidInput` for NaN, infinite or not more than 0. `OutOfRange` if an input is outside its limits, or if the point is in region 3 (`p` is named): the function does not work there. `NoValue` if a value is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(thermal_coefficients_pt);
+  my $c = thermal_coefficients_pt( 3, 300 );
+  printf "alpha = %.6g 1/K, kappa = %.6g 1/MPa, mu = %.6g K/MPa\n", $c->[0], $c->[1], $c->[2];
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Takes the derivatives of the Gibbs equation of the zone.
+
+### `quality_ph`
+
+- **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and enthalpy. The answer is a mass fraction from 0 to 1.
+- **Call:** `Math::RiceMath::Steam::quality_ph($p, $h)`. The twin `quality_ph_f32($p, $h)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `$h` | number | kJ/kg | Enthalpy | finite; between the saturated liquid and the saturated vapor at `$p` |
+
+- **Result:** a number, the vapor mass fraction, with no unit.
+- **Errors:** `InvalidInput` if `$p` is not finite and above 0, or `$h` is not finite. `OutOfRange` if `$p` is outside its limits, or `$h` is not between the liquid and the vapor value: the water is not wet steam.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(quality_ph);
+  printf "x = %.6f\n", quality_ph( 1, 1500 );
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Computes (h − h_liquid) / (h_vapor − h_liquid) from the saturated states at `$p`.
+
+### `quality_ps`
+
+- **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and entropy. The answer is a mass fraction from 0 to 1.
+- **Call:** `Math::RiceMath::Steam::quality_ps($p, $s)`. The twin `quality_ps_f32($p, $s)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `$s` | number | kJ/(kg K) | Entropy | finite; between the saturated liquid and the saturated vapor at `$p` |
+
+- **Result:** a number, the vapor mass fraction, with no unit.
+- **Errors:** `InvalidInput` if `$p` is not finite and above 0, or `$s` is not finite. `OutOfRange` if `$p` is outside its limits, or `$s` is not between the liquid and the vapor value: the water is not wet steam.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(quality_ps);
+  printf "x = %.6f\n", quality_ps( 1, 4 );
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Computes (s − s_liquid) / (s_vapor − s_liquid) from the saturated states at `$p`.
+
+### `wet_properties_px`
+
+- **In plain words:** Tells you the volume, energy, enthalpy and entropy of wet steam, when you know its pressure and vapor fraction.
+- **Call:** `Math::RiceMath::Steam::wet_properties_px($p, $x)`. The twin `wet_properties_px_f32($p, $x)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `$x` | number | none | Vapor mass fraction | 0 to 1 |
+
+- **Result:** an array reference `[v, u, h, s]`: volume (m³/kg), energy (kJ/kg), enthalpy (kJ/kg) and entropy (kJ/(kg K)).
+- **Errors:** `InvalidInput` for NaN, infinite or not more than 0 in `$p`, or a non-finite `$x`. `OutOfRange` if `$p` is outside its limits or `$x` is outside 0 to 1.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(wet_properties_px);
+  my $w = wet_properties_px( 1, 0.5 );
+  printf "v = %.6g m3/kg, h = %.6f kJ/kg\n", $w->[0], $w->[2];
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Mixes the saturated liquid and vapor values: liquid + x × (vapor − liquid).
+
+### `surface_tension`
+
+- **In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.
+- **Call:** `Math::RiceMath::Steam::surface_tension($t)`. The twin `surface_tension_f32($t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** a number, the surface tension in N/m. It is zero at 647.096 K.
+- **Errors:** `InvalidInput` if `$t` is NaN, infinite or not more than 0: pass a finite number above 0. `OutOfRange` if `$t` is outside its limits: pass a value in range.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(surface_tension);
+  printf "sigma = %.6f N/m\n", surface_tension(300);
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IAPWS surface tension equation.
+
+### `viscosity`
+
+- **In plain words:** Tells you how thick the water or steam is, when you know its density and temperature. You need it to calculate how fast water flows in a pipe.
+- **Call:** `Math::RiceMath::Steam::viscosity($rho, $t)`. The twin `viscosity_f32($rho, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$rho` | number | kg/m³ | Density | 0 or more |
+  | `$t` | number | K | Temperature | 273.15 to 1173.15 |
+
+- **Result:** a number, the viscosity in Pa s (the industrial form of the IAPWS release).
+- **Errors:** `InvalidInput` if `$rho` is NaN, infinite or negative, or `$t` is NaN, infinite or not more than 0. `OutOfRange` if `$t` is outside its limits. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(viscosity);
+  printf "mu = %.9f Pa s\n", viscosity( 1000, 300 );
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IAPWS 2008 viscosity equation.
+
+### `thermal_conductivity_background`
+
+- **In plain words:** Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
+- **Call:** `Math::RiceMath::Steam::thermal_conductivity_background($rho, $t)`. The twin `thermal_conductivity_background_f32($rho, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$rho` | number | kg/m³ | Density | 0 or more |
+  | `$t` | number | K | Temperature | 273.15 to 1173.15 |
+
+- **Result:** a number, the thermal conductivity in W/(m K).
+- **Errors:** `InvalidInput` if `$rho` is NaN, infinite or negative, or `$t` is NaN, infinite or not more than 0. `OutOfRange` if `$t` is outside its limits. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(thermal_conductivity_background);
+  printf "k = %.6f W/(m K)\n", thermal_conductivity_background( 1000, 300 );
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
+
+## Errors
+
+A failed call throws an object. It is derived from `Math::RiceMath::Steam::Error`. The classes are `InvalidInput`, `OutOfRange`, `NoValue`, `NullPointer`, `Panic` and `UnknownError`.
+
+- Catch the error with `eval`. Save `$@` at once, then test it with `->isa`. The Quick start shows this.
+- A wrong number of arguments throws a Perl exception.
+- A missing shared library throws `Math::RiceMath::Steam::Error::LibraryNotFound`. Its message names the configured and the default path. The library loads on the first calculation.
+- Methods of the error object: `message`, `status`, `kind`, `kind_name`, `field`, `reason`, `position`, `expected`, `found`, `index`, `expected_value` and `found_value`.
+- `field` is the name of the argument that failed. `reason` is the rule that failed. `position` counts from zero, or is `undef` when no argument is named.
+- A number field is `undef` when the C library does not set it. Stringification of the object gives `message`.
+- `status` is the C code: `kind + 256 * (position + 1)` for a named argument. `LibraryNotFound` has a message and no C detail fields.
+- Invalid input means NaN, infinity or a pressure or temperature that is not more than 0. The transport functions accept a density of 0.
+
+## Number types
+
+- All numbers are ordinary Perl numbers. The unsuffixed functions use double precision.
+- A function with the suffix `_f32` rounds its inputs and its results to single precision. The calculation inside uses double precision for both types.
+- A state is a hash reference with ten keys: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), and `w` (m/s).
+- A coefficient array is `[alpha, kappa, mu]`: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
+- A wet-property array is `[v, u, h, s]`, in the units of a state.
+
+## Accuracy
+
+The Perl result is the result of the C library, which is the result of the Rust code. The `_f32` functions keep the rounding of the C library. The tests compare the Perl results, bit for bit, with the Rust results for many test points, and they compare the error details too. The test points do not cover every possible input. The measured error of each function is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
+
+## Release notes
+
+Newest first.
+
+- **Unreleased:** Plain-language pages with a description of every function.
+- **0.1.1 (2026-12-13):** `Math::RiceMath::Steam` 0.1.1 is in this repository. It is not on CPAN. Build it from a checkout.
+- **0.1.0 (2026-12-08):** First release of the Rust crate. The Perl module follows its functions.
+
+The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-steam/issues).
+
+## Technical notes
+
+- FFI::Platypus calls the shared [C library](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md). The C error contract (kind codes and detail fields) is in that document.
+- The distribution is under `perl/`. Its licence is MIT OR Apache-2.0. Runtime needs: Perl 5.20 and FFI::Platypus 2.00. Development needs Test2::V0, Perl::Critic and Perl::Tidy.
+- Run the whole check from the repository root with `nice -n 10 tools/gate.sh`. It checks Perl syntax (`perl -Iperl/lib -c`), POD (`podchecker`), Perl::Critic severity 3 (`perl/.perlcriticrc`) and formatting (`perltidy --profile=perl/.perltidyrc -st`). A lint exception must use `## no critic (Policy::Name) -- reason`. The last line of a good run is `GATE GREEN`.
+- The prove step builds the release C library, makes the Rust results with `cargo run --offline --locked -j 2 --quiet -p ricemath-steam-wasm --example fixture_results`, and runs `prove -I perl/lib -r perl/t` with `RICEMATH_STEAM_LIB` and `RICEMATH_STEAM_RESULTS` set.
+- `perl/t/20-docs.t` checks every exported name against the function table, runs the Quick start script and each example of this page, and compares the printed text with the page. `perl/t/21-dist.t` copies `perl/` to a temporary folder, checks MANIFEST, and runs `perl Makefile.PL`, `make distcheck` and `make dist`.
+- Licence files: [LICENSE-MIT](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

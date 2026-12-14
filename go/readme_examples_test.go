@@ -1,6 +1,7 @@
 package steam
 
 import (
+	"flag"
 	"fmt"
 	"os"
 	"os/exec"
@@ -20,7 +21,10 @@ type docExample struct {
 	indent   string
 }
 
-var sectionName = regexp.MustCompile("^### `([^`]+)`")
+// docsRegen rewrites the printed text of the pages from the real run. Use: go test -run Readme . -args -docs-regen
+var docsRegen = flag.Bool("docs-regen", false, "write the real printed text into README.md and docs/perl.md")
+
+var sectionName =regexp.MustCompile("^### `([^`]+)`")
 
 func normName(s string) string {
 	return strings.ToLower(strings.NewReplacer("_", "", "`", "", "()", "").Replace(s))
@@ -138,7 +142,7 @@ func TestReadmeExamplesRunAndMatch(t *testing.T) {
 		t.Fatalf("want an example for each function and two programs, got %d", len(examples))
 	}
 	results := runExamples(t, examples)
-	if os.Getenv("STEAM_DOCS_REGEN") == "1" {
+	if *docsRegen {
 		regenerate(t, lines, examples, results)
 		return
 	}
