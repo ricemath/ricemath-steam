@@ -61,6 +61,9 @@ Ok::<(), Error>(())
 It prints:
 
 ```text
+water h = 115.331 kJ/kg
+water rho = 997.853 kg/m³
+boiling point at 1 MPa: 453.036 K
 ```
 
 The second program shows an error:
@@ -78,6 +81,7 @@ Ok::<(), Error>(())
 It prints:
 
 ```text
+error: invalid input p: must be finite and greater than 0
 ```
 
 ## Functions
@@ -165,6 +169,8 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  h = 115.331 kJ/kg
+  rho = 997.853 kg/m³
   ```
 
 - **Method:** Evaluates the IF97 region 1 equation and its derivatives.
@@ -207,6 +213,8 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  h = 2891.277 kJ/kg
+  w = 535.667 m/s
   ```
 
 - **Method:** Evaluates the IF97 region 2 equation and its derivatives.
@@ -248,6 +256,7 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  p = 25.584 MPa
   ```
 
 - **Method:** Evaluates the IF97 region 3 equation and its derivatives.
@@ -289,6 +298,7 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  h = 5219.769 kJ/kg
   ```
 
 - **Method:** Evaluates the IF97 region 5 equation and its derivatives.
@@ -335,6 +345,7 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  One
   ```
 
 - **Method:** Compares the point with the saturation line, the B23 boundary and the temperature limits.
@@ -378,6 +389,8 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  rho = 4.5325 kg/m³
+  h = 2891.277 kJ/kg
   ```
 
 - **Method:** Finds the zone with `region_of`, then calls the function of that zone.
@@ -419,6 +432,8 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  p = 0.10142 MPa
+  h = 419.10 kJ/kg
   ```
 
 - **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
@@ -460,6 +475,8 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  p = 0.10142 MPa
+  h = 2675.57 kJ/kg
   ```
 
 - **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
@@ -498,6 +515,7 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  p = 0.10142 MPa
   ```
 
 - **Method:** Evaluates the IF97 saturation equation.
@@ -536,6 +554,7 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  t = 373.124 K
   ```
 
 - **Method:** Solves the IF97 saturation equation for the temperature.
@@ -574,6 +593,7 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  p = 20.0339 MPa
   ```
 
 - **Method:** Evaluates the IF97 B23 equation.
@@ -612,6 +632,7 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  t = 676.810 K
   ```
 
 - **Method:** Evaluates the inverse of the IF97 B23 equation.
@@ -651,6 +672,7 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  mu = 8.531315e-4 Pa s
   ```
 
 - **Method:** Evaluates the IAPWS 2008 viscosity equation.
@@ -690,6 +712,7 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  k = 0.61378 W/(m K)
   ```
 
 - **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
@@ -728,6 +751,7 @@ The guides explain how to pick a function:
   This prints:
 
   ```text
+  sigma = 0.071686 N/m
   ```
 
 - **Method:** Evaluates the IAPWS surface tension equation.

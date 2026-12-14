@@ -246,7 +246,13 @@ fn readme_examples_run_and_print_the_shown_result() {
             .split_once("\n}\n")
             .unwrap()
             .0;
-        let trim = |text: &str| text.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+        let trim = |text: &str| {
+            text.trim()
+                .lines()
+                .map(str::trim)
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
         assert_eq!(trim(code), trim(body), "example {}", index + 1);
         let shown = rest
             .split_once("```text\n")
