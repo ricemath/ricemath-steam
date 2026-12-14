@@ -48,6 +48,30 @@ for my $index ( 0 .. $#want ) {
 for my $name (@Math::RiceMath::Steam::EXPORT_OK) {
     like( $doc, qr/^\|[^\n]*`\Q$name\E`/xms, "$name appears in the API table" );
 }
+
+# Given a function section, when its example runs, then the printed text equals the text block after it.
+my %section_of;
+while ( $doc =~ / ^\#\#\#[ ]`(\w+)`\n (.*?) (?= ^\#\#\#?[ ] | \z ) /xmsg ) {
+    my ( $name, $body ) = ( $1, $2 );
+    $section_of{$name} = 1;
+    for my $label ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' ) {
+        like( $body, qr/^-[ ]\*\*\Q$label\E:\*\*/xms, "$name has $label" );
+    }
+    my ( $code, $want )
+        = $body =~ / ^[ ]+```perl\n (.*?) ^[ ]+```\n\n[ ]+```text\n (.*?) ^[ ]+``` /xms;
+    ok( defined $code && defined $want, "$name has an example and its output" ) or next;
+    $code =~ s/^[ ]{2}//xmsg;
+    $want =~ s/^[ ]{2}//xmsg;
+    open my $pipe, '-|', $^X, "-I$root/perl/lib", '-e', $code or croak "example $name: $!";
+    my $printed = do { local $/ = undef; <$pipe> };
+    ok( close($pipe), "$name example exits successfully" );
+    is( $printed, $want, "$name example output equals the page" );
+}
+for my $name (@Math::RiceMath::Steam::EXPORT_OK) {
+    next if $name =~ /_f32\z/xms;
+    ok( $section_of{$name}, "$name has its own section" );
+}
+
 done_testing;
 
 1;
