@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Steam.Generic_State;
@@ -57,12 +58,13 @@ package body Constant_Tests is
       use Ricemath_Steam;
       S : constant State_Types.State :=
         (others => Real (Cargo_Version'Length));
-      R : constant State_Types.State_Result := (Ok => True, Value => S);
    begin
       Assert (Version = Cargo_Version, "Version equals Cargo.toml");
       Assert (Cargo_Version'Length > 0, "Cargo.toml version found");
-      Assert (Batch_Kernel = "scalar", "batch kernel name");
-      Assert (R.Value.W = Real (Cargo_Version'Length), "state record holds ten fields");
+      Assert
+        (Batch_Kernel = Ada.Strings.Fixed.Trim ("scalar ", Ada.Strings.Both),
+         "batch kernel name");
+      Assert (S.W = Real (Cargo_Version'Length), "state field");
    end Check_Constants;
 
    procedure Check_Float is new Check_Constants (Float);

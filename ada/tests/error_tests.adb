@@ -1,5 +1,4 @@
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Steam.Errors;
 
 package body Error_Tests is
@@ -10,6 +9,11 @@ package body Error_Tests is
    P_Text : aliased constant String := "p";
    T_Text : aliased constant String := "t";
    R_Text : aliased constant String := "r";
+
+   procedure Invalid_Input_Text (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Out_Of_Range_Text (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure No_Value_Text (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Batch_Text (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  Same inputs and texts as the Rust test errors_display.
 
