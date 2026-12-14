@@ -1,7 +1,20 @@
 //! README examples and documentation acceptance checks through the public crate API.
 
-#[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_steam::Error> {
+use std::cell::RefCell;
+
+thread_local! {
+    static OUT: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+// The README examples call `println!`. This macro keeps their output so that a test can compare it.
+macro_rules! println {
+    ($($arg:tt)*) => {{
+        use std::fmt::Write as _;
+        OUT.with(|out| writeln!(out.borrow_mut(), $($arg)*).unwrap());
+    }};
+}
+
+fn readme_example_01() -> Result<(), ricemath_steam::Error> {
     use ricemath_steam::{Error, Region, region_of, saturation_temperature, state_pt};
     let water = state_pt(3.0_f64, 300.0)?; // MPa, K
     let steam = state_pt(1.0_f64, 500.0)?;
@@ -11,23 +24,168 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_steam::Error> {
     assert!(water.h > water.u); // kJ/kg
     assert!(steam.rho < water.rho); // kg/m³
     assert!(boiling < steam.t);
+    println!("water h = {:.3} kJ/kg", water.h);
+    println!("water rho = {:.3} kg/m³", water.rho);
+    println!("boiling point at 1 MPa: {:.3} K", boiling);
     Ok::<(), Error>(())
 }
 
+fn readme_example_02() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, state_pt};
+    // The pressure is negative, so the call fails.
+    match state_pt(-1.0_f64, 300.0) {
+        Ok(state) => println!("h = {:.3} kJ/kg", state.h),
+        Err(error) => println!("error: {error}"),
+    }
+    Ok::<(), Error>(())
+}
+
+fn readme_example_03() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, region1};
+    let water = region1(3.0_f64, 300.0)?; // MPa, K
+    println!("h = {:.3} kJ/kg", water.h);
+    println!("rho = {:.3} kg/m³", water.rho);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_04() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, region2};
+    let steam = region2(1.0_f64, 500.0)?; // MPa, K
+    println!("h = {:.3} kJ/kg", steam.h);
+    println!("w = {:.3} m/s", steam.w);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_05() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, region3};
+    let dense = region3(500.0_f64, 650.0)?; // kg/m³, K
+    println!("p = {:.3} MPa", dense.p);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_06() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, region5};
+    let hot = region5(0.5_f64, 1500.0)?; // MPa, K
+    println!("h = {:.3} kJ/kg", hot.h);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_07() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, region_of};
+    let zone = region_of(3.0_f64, 300.0)?; // MPa, K
+    println!("{zone:?}");
+    Ok::<(), Error>(())
+}
+
+fn readme_example_08() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, state_pt};
+    let steam = state_pt(1.0_f64, 500.0)?; // MPa, K
+    println!("rho = {:.4} kg/m³", steam.rho);
+    println!("h = {:.3} kJ/kg", steam.h);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_09() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, saturated_liquid};
+    let edge = saturated_liquid(373.15_f64)?; // K
+    println!("p = {:.5} MPa", edge.p);
+    println!("h = {:.2} kJ/kg", edge.h);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_10() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, saturated_vapor};
+    let edge = saturated_vapor(373.15_f64)?; // K
+    println!("p = {:.5} MPa", edge.p);
+    println!("h = {:.2} kJ/kg", edge.h);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_11() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, saturation_pressure};
+    let p = saturation_pressure(373.15_f64)?; // K
+    println!("p = {:.5} MPa", p);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_12() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, saturation_temperature};
+    let t = saturation_temperature(0.101325_f64)?; // MPa
+    println!("t = {:.3} K", t);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_13() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, b23_pressure};
+    let p = b23_pressure(650.0_f64)?; // K
+    println!("p = {:.4} MPa", p);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_14() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, b23_temperature};
+    let t = b23_temperature(25.0_f64)?; // MPa
+    println!("t = {:.3} K", t);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_15() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, viscosity};
+    let mu = viscosity(1000.0_f64, 300.0)?; // kg/m³, K
+    println!("mu = {:.6e} Pa s", mu);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_16() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, thermal_conductivity_background};
+    let k = thermal_conductivity_background(1000.0_f64, 300.0)?; // kg/m³, K
+    println!("k = {:.5} W/(m K)", k);
+    Ok::<(), Error>(())
+}
+
+fn readme_example_17() -> Result<(), ricemath_steam::Error> {
+    use ricemath_steam::{Error, surface_tension};
+    let sigma = surface_tension(300.0_f64)?; // K
+    println!("sigma = {:.6} N/m", sigma);
+    Ok::<(), Error>(())
+}
+
+const EXAMPLES: [fn() -> Result<(), ricemath_steam::Error>; 17] = [
+    readme_example_01,
+    readme_example_02,
+    readme_example_03,
+    readme_example_04,
+    readme_example_05,
+    readme_example_06,
+    readme_example_07,
+    readme_example_08,
+    readme_example_09,
+    readme_example_10,
+    readme_example_11,
+    readme_example_12,
+    readme_example_13,
+    readme_example_14,
+    readme_example_15,
+    readme_example_16,
+    readme_example_17,
+];
+
 #[test]
-fn readme_sections_and_root_function_index() {
-    // Given the root exports, when the README is read, then every function has a unit-bearing row.
+fn readme_sections_and_root_function_sections() {
+    // Given the root exports, when the README is read, then each function has its own full section.
     let readme = include_str!("../README.md");
     let headings = [
         "# ricemath-steam",
+        "**Languages:**",
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Functions and units",
-        "## Errors and number types",
-        "## Accuracy and validation",
-        "## Other languages",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ];
     let mut rest = readme;
     for heading in headings {
@@ -43,31 +201,74 @@ fn readme_sections_and_root_function_index() {
         );
         for name in names.split(',').map(str::trim) {
             if name.starts_with(char::is_lowercase) {
-                let prefix = format!("| `{name}` |");
-                let row = readme
-                    .lines()
-                    .find(|line| line.starts_with(&prefix))
-                    .unwrap();
-                assert_eq!(row.matches('|').count(), 5);
-                assert!(row.contains("MPa") || row.contains('K'));
+                let head = format!("\n### `{name}`\n");
+                let section = readme.split_once(&head).unwrap().1;
+                let section = section.split_once("\n### ").unwrap().0;
+                for label in [
+                    "**In plain words:**",
+                    "**Call:**",
+                    "**Inputs:**",
+                    "**Result:**",
+                    "**Errors:**",
+                    "**Example:**",
+                    "**Method:**",
+                ] {
+                    assert!(section.contains(label), "{name}: {label}");
+                }
+                assert!(
+                    readme.contains(&format!("](#{name})")),
+                    "{name}: index link"
+                );
             }
         }
     }
 }
 
 #[test]
-fn readme_rust_blocks_match_runnable_tests() {
-    // Given a README Rust block, when extracted, then its body equals its named runnable test.
+fn readme_examples_run_and_print_the_shown_result() {
+    // Given each README example, when its tested copy runs, then the copy is the same code and gives the shown output.
     let readme = include_str!("../README.md");
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    let block = blocks.first().unwrap().split_once("```").unwrap().0.trim();
-    assert_eq!(block.lines().count(), 10);
     let source = include_str!("doc_examples.rs");
-    let body = source.split_once("::Error> {\n").unwrap().1;
-    let body = body.split_once("\n}").unwrap().0;
-    let body = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
-    assert_eq!(block, body);
+    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
+    assert_eq!(blocks.len(), EXAMPLES.len());
+    let mut got = Vec::new();
+    let mut bad = false;
+    for (index, (block, example)) in blocks.iter().zip(EXAMPLES).enumerate() {
+        let (code, rest) = block.split_once("```").unwrap();
+        let head = format!(
+            "fn readme_example_{:02}() -> Result<(), ricemath_steam::Error> {{\n",
+            index + 1
+        );
+        let body = source
+            .split_once(&head)
+            .unwrap()
+            .1
+            .split_once("\n}\n")
+            .unwrap()
+            .0;
+        let trim = |text: &str| text.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+        assert_eq!(trim(code), trim(body), "example {}", index + 1);
+        let shown = rest
+            .split_once("```text\n")
+            .unwrap()
+            .1
+            .split_once("```")
+            .unwrap()
+            .0;
+        let shown: String = shown
+            .lines()
+            .map(|line| format!("{}\n", line.trim_start()))
+            .collect();
+        OUT.with(|out| out.borrow_mut().clear());
+        example().unwrap();
+        let printed = OUT.with(|out| out.borrow().clone());
+        bad |= printed != shown;
+        got.push(printed);
+    }
+    assert!(
+        !bad,
+        "the printed results differ from the README\ngot: {got:?}"
+    );
 }
 
 fn value<'a>(source: &'a str, key: &str) -> &'a str {
@@ -269,8 +470,19 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
         for link in text.split("](").skip(1) {
             let target = link.split_once(')').unwrap().0;
             let file = target.split('#').next().unwrap();
+            let is_readme = page == root.join("README.md");
+            let site = "https://github.com/ricemath/ricemath-steam/";
+            if is_readme
+                && (file.starts_with("https://justanyone.com") || file.ends_with("/issues"))
+            {
+                continue;
+            }
+            let (file, base) = match file.strip_prefix(&format!("{site}blob/main/")) {
+                Some(local) if is_readme => (local, root.to_path_buf()),
+                _ => (file, page.parent().unwrap().to_path_buf()),
+            };
             assert!(!file.contains("://"), "external link: {target}");
-            let resolved = page.parent().unwrap().join(file).canonicalize().unwrap();
+            let resolved = base.join(file).canonicalize().unwrap();
             assert!(
                 resolved.starts_with(root),
                 "link outside repository: {target}"

@@ -1,9 +1,8 @@
 # ricemath-steam
 
-This crate calculates the properties of water and steam in Rust.
-It is for engineers and scientists.
-It uses IAPWS-IF97 and the IAPWS releases for viscosity, thermal conductivity and surface tension.
-The inputs include pressure (MPa), temperature (K) and density (kg/m³).
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+
+This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K. The library says the water is liquid and gives its density and its energy. The library uses the standard equations of IAPWS (the International Association for the Properties of Water and Steam).
 
 - It supports `no_std`.
 - It allocates nothing.
@@ -13,6 +12,8 @@ The inputs include pressure (MPa), temperature (K) and density (kg/m³).
 - Its only dependency is `libm`.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-steam
@@ -25,11 +26,21 @@ ricemath-steam = "0.1"
 ```
 
 For `no_std`, set `default-features = false` on the dependency.
+The crate has two releases on crates.io: 0.1.0 and 0.1.1.
+It works on every platform that Rust supports, because it has no native code.
+Import the items from the crate root, for example `use ricemath_steam::{Error, state_pt};`.
 
-## Example
+This page is for Rust. The other languages are in the Languages line at the top:
 
-This example calculates a liquid water state and a steam state from pressure and temperature.
-Import all of these items from the crate root.
+- Python: `pip install pyrmathsteam` (PyPI, version 0.1.1).
+- JavaScript and TypeScript: `npm install @ricemath/steam` (npm, version 0.1.1, Node 22 or later).
+- Go: not released yet, so `go get` does not work. Build it from a checkout, as [the Go page](https://github.com/ricemath/ricemath-steam/blob/main/docs/go.md) shows.
+- C, Perl, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build them from a checkout.
+
+## Quick start
+
+Put each program in a function that returns `Result<(), Error>`.
+The first program gets a result:
 
 ```rust
 use ricemath_steam::{Error, Region, region_of, saturation_temperature, state_pt};
@@ -41,60 +52,691 @@ assert_eq!(region_of(steam.p, steam.t)?, Region::Two);
 assert!(water.h > water.u); // kJ/kg
 assert!(steam.rho < water.rho); // kg/m³
 assert!(boiling < steam.t);
+println!("water h = {:.3} kJ/kg", water.h);
+println!("water rho = {:.3} kg/m³", water.rho);
+println!("boiling point at 1 MPa: {:.3} K", boiling);
 Ok::<(), Error>(())
 ```
 
-Put this code in a function that returns `Result<(), Error>`.
-The test [`readme_quick_start_block_1`](tests/doc_examples.rs) runs the same code.
+It prints:
 
-## What you can calculate
+```text
+```
 
-Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to select a calculation.
+The second program shows an error:
 
-- [Water and steam states from pressure and temperature](docs/guide/water-steam-state-from-pressure-temperature.md): enthalpy, entropy, density, heat capacities and speed of sound.
-- [Saturation pressure, boiling temperature and saturated states](docs/guide/saturation-pressure-and-boiling-temperature.md): the liquid–vapor saturation line.
-- [Dense water states from density and temperature](docs/guide/water-state-from-density-temperature.md): IF97 region 3.
-- [An IF97 region and the B23 boundary](docs/guide/if97-region-and-b23-boundary.md): select an equation for a pressure and temperature.
-- [Water viscosity, thermal conductivity and surface tension](docs/guide/water-viscosity-conductivity-surface-tension.md): IAPWS transport and surface correlations.
+```rust
+use ricemath_steam::{Error, state_pt};
+// The pressure is negative, so the call fails.
+match state_pt(-1.0_f64, 300.0) {
+    Ok(state) => println!("h = {:.3} kJ/kg", state.h),
+    Err(error) => println!("error: {error}"),
+}
+Ok::<(), Error>(())
+```
 
-## Functions and units
+It prints:
 
-Each function at the [crate root](src/lib.rs) returns `Result<…, Error>`.
-Each function accepts `f32` and `f64` through `Float`.
+```text
+```
+
+## Functions
+
+Each function at the crate root returns `Result<…, Error>`.
+Each function accepts `f32` and `f64` through the trait `Float`.
 The units follow IF97: MPa and kJ, not Pa and J.
+This index links to the section of each function.
 
-A `State<T>` contains these fields:
+| Function | Returns | Inputs (units) |
+|---|---|---|
+| [`region1`](#region1) | `State` | `p` (MPa), `t` (K) |
+| [`region2`](#region2) | `State` | `p` (MPa), `t` (K) |
+| [`region3`](#region3) | `State` | `rho` (kg/m³), `t` (K) |
+| [`region5`](#region5) | `State` | `p` (MPa), `t` (K) |
+| [`region_of`](#region_of) | `Region` | `p` (MPa), `t` (K) |
+| [`state_pt`](#state_pt) | `State` | `p` (MPa), `t` (K) |
+| [`saturated_liquid`](#saturated_liquid) | `State` | `t` (K) |
+| [`saturated_vapor`](#saturated_vapor) | `State` | `t` (K) |
+| [`saturation_pressure`](#saturation_pressure) | The pressure in MPa | `t` (K) |
+| [`saturation_temperature`](#saturation_temperature) | The temperature in K | `p` (MPa) |
+| [`b23_pressure`](#b23_pressure) | The pressure in MPa | `t` (K) |
+| [`b23_temperature`](#b23_temperature) | The temperature in K | `p` (MPa) |
+| [`viscosity`](#viscosity) | The viscosity in Pa s | `rho` (kg/m³), `t` (K) |
+| [`thermal_conductivity_background`](#thermal_conductivity_background) | The thermal conductivity in W/(m K) | `rho` (kg/m³), `t` (K) |
+| [`surface_tension`](#surface_tension) | The surface tension in N/m | `t` (K) |
 
-- pressure `p` (MPa) and temperature `t` (K)
-- density `rho` (kg/m³) and specific volume `v` (m³/kg)
-- specific internal energy `u` and enthalpy `h` (kJ/kg)
-- specific entropy `s` and heat capacities `cp`, `cv` (kJ/(kg K))
-- speed of sound `w` (m/s)
+The guides explain how to pick a function:
 
-Each `State` in the tables has all of these fields and units.
+- [Guide index and “Which function do I need?” map](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/index.md)
+- [Water and steam states from pressure and temperature](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/water-steam-state-from-pressure-temperature.md)
+- [Saturation pressure, boiling temperature and saturated states](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/saturation-pressure-and-boiling-temperature.md)
+- [Dense water states from density and temperature](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/water-state-from-density-temperature.md)
+- [An IF97 region and the B23 boundary](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/if97-region-and-b23-boundary.md)
+- [Water viscosity, thermal conductivity and surface tension](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/water-viscosity-conductivity-surface-tension.md)
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| `region1` | Liquid `State` (units above) | `p` (MPa), `t` (K) | IF97 region 1; 0 < p ≤ 100; 273.15 ≤ t ≤ 623.15; saturation side unchecked. |
-| `region2` | Vapor `State` (units above) | `p` (MPa), `t` (K) | IF97 region 2; 0 < p ≤ 100; 273.15 ≤ t ≤ 1073.15; saturation side and B23 unchecked. |
-| `region3` | Dense water `State` (units above) | `rho` (kg/m³), `t` (K) | IF97 Helmholtz equation; rho > 0; 623.15 ≤ t ≤ 863.15; region boundaries unchecked. |
-| `region5` | High-temperature `State` (units above) | `p` (MPa), `t` (K) | IF97 region 5; 0 < p ≤ 50; 1073.15 ≤ t ≤ 2273.15. |
-| `saturation_pressure` | Saturation pressure (MPa) | `t` (K) | IF97 region 4; 273.15 ≤ t ≤ 647.096. |
-| `saturation_temperature` | Boiling / saturation temperature (K) | `p` (MPa) | IF97 region 4; 0.000611212 ≤ p ≤ 22.064. |
-| `b23_pressure` | Boundary pressure (MPa) | `t` (K) | IF97 regions 2–3 boundary; 623.15 ≤ t ≤ 863.15. |
-| `b23_temperature` | Boundary temperature (K) | `p` (MPa) | IF97 regions 2–3 boundary; 16.5291643 ≤ p ≤ 100. |
-| `region_of` | `Region` (dimensionless) | `p` (MPa), `t` (K) | 0 < p ≤ 100; 273.15 ≤ t ≤ 2273.15; p ≤ 50 above 1073.15 K. |
-| `state_pt` | Selected `State` (units above) | `p` (MPa), `t` (K) | Same input envelope as `region_of`; region 3 returns `OutOfRange` on `p`. |
-| `saturated_liquid` | Saturated liquid `State` (units above) | `t` (K) | 273.15 ≤ t ≤ 623.15; evaluates region 1 at saturation pressure. |
-| `saturated_vapor` | Saturated vapor `State` (units above) | `t` (K) | 273.15 ≤ t ≤ 623.15; evaluates region 2 at saturation pressure. |
-| `surface_tension` | Surface tension (N/m) | `t` (K) | IAPWS R1-76(2014); 273.15 ≤ t ≤ 647.096; zero at the critical temperature. |
-| `viscosity` | Dynamic viscosity (Pa s) | `rho` (kg/m³), `t` (K) | IAPWS 2008 industrial form, mu2 = 1; rho ≥ 0; 273.15 ≤ t ≤ 1173.15. |
-| `thermal_conductivity_background` | Background conductivity (W/(m K)) | `rho` (kg/m³), `t` (K) | IAPWS 2011 without critical enhancement; rho ≥ 0; 273.15 ≤ t ≤ 1173.15. |
+### `region1`
+
+- **In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
+- **Call:**
+
+  ```rust,ignore
+  pub fn region1<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | more than 0, at most 100 |
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 623.15 |
+
+- **Result:** A `State<T>`. 
+
+  Each field has type `T`:
+
+  | Field | Unit | Meaning |
+  |---|---|---|
+  | `p` | MPa | pressure |
+  | `t` | K | temperature |
+  | `rho` | kg/m³ | density |
+  | `v` | m³/kg | specific volume |
+  | `u` | kJ/kg | specific internal energy |
+  | `h` | kJ/kg | specific enthalpy |
+  | `s` | kJ/(kg K) | specific entropy |
+  | `cp` | kJ/(kg K) | heat capacity at fixed pressure |
+  | `cv` | kJ/(kg K) | heat capacity at fixed volume |
+  | `w` | m/s | speed of sound |
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `p` or `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `p` or `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, region1};
+  let water = region1(3.0_f64, 300.0)?; // MPa, K
+  println!("h = {:.3} kJ/kg", water.h);
+  println!("rho = {:.3} kg/m³", water.rho);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Evaluates the IF97 region 1 equation and its derivatives.
+
+### `region2`
+
+- **In plain words:** Tells you the full state of steam, when you know its pressure and temperature. You need it when you know that the water is steam.
+- **Call:**
+
+  ```rust,ignore
+  pub fn region2<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | more than 0, at most 100 |
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 1073.15 |
+
+- **Result:** A `State<T>`. 
+
+  The fields are the same as for `region1`.
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `p` or `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `p` or `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, region2};
+  let steam = region2(1.0_f64, 500.0)?; // MPa, K
+  println!("h = {:.3} kJ/kg", steam.h);
+  println!("w = {:.3} m/s", steam.w);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Evaluates the IF97 region 2 equation and its derivatives.
+
+### `region3`
+
+- **In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
+- **Call:**
+
+  ```rust,ignore
+  pub fn region3<T: Float>(rho: T, t: T) -> Result<State<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `T` (`f32` or `f64`) | kg/m³ | Density. | more than 0 |
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 623.15 to 863.15 |
+
+- **Result:** A `State<T>`. Its `p` is the pressure that the equation gives.
+
+  The fields are the same as for `region1`.
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `rho` or `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `rho` or `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, region3};
+  let dense = region3(500.0_f64, 650.0)?; // kg/m³, K
+  println!("p = {:.3} MPa", dense.p);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Evaluates the IF97 region 3 equation and its derivatives.
+
+### `region5`
+
+- **In plain words:** Tells you the full state of very hot steam, when you know its pressure and temperature. You need it for gas above 1073.15 K.
+- **Call:**
+
+  ```rust,ignore
+  pub fn region5<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | more than 0, at most 50 |
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 1073.15 to 2273.15 |
+
+- **Result:** A `State<T>`. 
+
+  The fields are the same as for `region1`.
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `p` or `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `p` or `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, region5};
+  let hot = region5(0.5_f64, 1500.0)?; // MPa, K
+  println!("h = {:.3} kJ/kg", hot.h);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Evaluates the IF97 region 5 equation and its derivatives.
+
+### `region_of`
+
+- **In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
+- **Call:**
+
+  ```rust,ignore
+  pub fn region_of<T: Float>(p: T, t: T) -> Result<Region, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | more than 0, at most 100 (at most 50 when `t` is above 1073.15) |
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 2273.15 |
+
+- **Result:** A `Region`, which has no unit.
+
+  The enum `Region` has four variants:
+
+  - `One`: liquid water (IF97 region 1).
+  - `Two`: steam (IF97 region 2).
+  - `Three`: dense water near the critical point (IF97 region 3).
+  - `Five`: very hot steam (IF97 region 5).
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `p` or `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `p` or `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, region_of};
+  let zone = region_of(3.0_f64, 300.0)?; // MPa, K
+  println!("{zone:?}");
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Compares the point with the saturation line, the B23 boundary and the temperature limits.
+
+### `state_pt`
+
+- **In plain words:** Tells you the state of water when you know only pressure and temperature. You do not need to know the zone first.
+- **Call:**
+
+  ```rust,ignore
+  pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | more than 0, at most 100 (at most 50 when `t` is above 1073.15) |
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 2273.15 |
+
+- **Result:** A `State<T>`. 
+
+  The fields are the same as for `region1`.
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `p` or `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `p` or `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - In region 3 the function gives `OutOfRange` on `p`. Call `region3` with density and temperature instead.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, state_pt};
+  let steam = state_pt(1.0_f64, 500.0)?; // MPa, K
+  println!("rho = {:.4} kg/m³", steam.rho);
+  println!("h = {:.3} kJ/kg", steam.h);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Finds the zone with `region_of`, then calls the function of that zone.
+
+### `saturated_liquid`
+
+- **In plain words:** Tells you the state of liquid water at its boiling point, when you know the temperature. You need it for the liquid side of a boiling or condensing process.
+- **Call:**
+
+  ```rust,ignore
+  pub fn saturated_liquid<T: Float>(t: T) -> Result<State<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 623.15 |
+
+- **Result:** A `State<T>`. It is on the saturation line.
+
+  The fields are the same as for `region1`.
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, saturated_liquid};
+  let edge = saturated_liquid(373.15_f64)?; // K
+  println!("p = {:.5} MPa", edge.p);
+  println!("h = {:.2} kJ/kg", edge.h);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
+
+### `saturated_vapor`
+
+- **In plain words:** Tells you the state of steam at its boiling point, when you know the temperature. You need it for the steam side of a boiling or condensing process.
+- **Call:**
+
+  ```rust,ignore
+  pub fn saturated_vapor<T: Float>(t: T) -> Result<State<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 623.15 |
+
+- **Result:** A `State<T>`. It is on the saturation line.
+
+  The fields are the same as for `region1`.
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, saturated_vapor};
+  let edge = saturated_vapor(373.15_f64)?; // K
+  println!("p = {:.5} MPa", edge.p);
+  println!("h = {:.2} kJ/kg", edge.h);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
+
+### `saturation_pressure`
+
+- **In plain words:** Tells you at which pressure water boils, when you know the temperature. You need it to know if water at a given temperature is liquid or steam.
+- **Call:**
+
+  ```rust,ignore
+  pub fn saturation_pressure<T: Float>(t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 647.096 |
+
+- **Result:** The pressure in MPa (type `T`).
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, saturation_pressure};
+  let p = saturation_pressure(373.15_f64)?; // K
+  println!("p = {:.5} MPa", p);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Evaluates the IF97 saturation equation.
+
+### `saturation_temperature`
+
+- **In plain words:** Tells you at which temperature water boils, when you know the pressure. You need it to set a boiler or to find the steam temperature.
+- **Call:**
+
+  ```rust,ignore
+  pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | 0.000611212 to 22.064 |
+
+- **Result:** The temperature in K (type `T`).
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `p` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `p` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, saturation_temperature};
+  let t = saturation_temperature(0.101325_f64)?; // MPa
+  println!("t = {:.3} K", t);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Solves the IF97 saturation equation for the temperature.
+
+### `b23_pressure`
+
+- **In plain words:** Tells you the pressure on the line between steam and dense water, when you know the temperature. You need it to see which side of the line a point is on.
+- **Call:**
+
+  ```rust,ignore
+  pub fn b23_pressure<T: Float>(t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 623.15 to 863.15 |
+
+- **Result:** The pressure in MPa (type `T`).
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, b23_pressure};
+  let p = b23_pressure(650.0_f64)?; // K
+  println!("p = {:.4} MPa", p);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Evaluates the IF97 B23 equation.
+
+### `b23_temperature`
+
+- **In plain words:** Tells you the temperature on the line between steam and dense water, when you know the pressure. You need it to see which side of the line a point is on.
+- **Call:**
+
+  ```rust,ignore
+  pub fn b23_temperature<T: Float>(p: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | 16.5291643 to 100 |
+
+- **Result:** The temperature in K (type `T`).
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `p` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `p` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, b23_temperature};
+  let t = b23_temperature(25.0_f64)?; // MPa
+  println!("t = {:.3} K", t);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Evaluates the inverse of the IF97 B23 equation.
+
+### `viscosity`
+
+- **In plain words:** Tells you how thick the water or steam is, when you know its density and temperature. You need it to calculate how fast water flows in a pipe.
+- **Call:**
+
+  ```rust,ignore
+  pub fn viscosity<T: Float>(rho: T, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `T` (`f32` or `f64`) | kg/m³ | Density. | 0 or more |
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 1173.15 |
+
+- **Result:** The viscosity in Pa s (type `T`). It is the industrial form of the IAPWS release.
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `rho` is NaN, infinite or negative, or `t` is NaN, infinite or not more than 0. Give finite numbers: `rho` of 0 or more and `t` more than 0.
+  - `OutOfRange { name, reason }`: `rho` or `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, viscosity};
+  let mu = viscosity(1000.0_f64, 300.0)?; // kg/m³, K
+  println!("mu = {:.6e} Pa s", mu);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Evaluates the IAPWS 2008 viscosity equation.
+
+### `thermal_conductivity_background`
+
+- **In plain words:** Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
+- **Call:**
+
+  ```rust,ignore
+  pub fn thermal_conductivity_background<T: Float>(rho: T, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `T` (`f32` or `f64`) | kg/m³ | Density. | 0 or more |
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 1173.15 |
+
+- **Result:** The thermal conductivity in W/(m K) (type `T`). It has no critical enhancement, so the true value is larger near the critical point.
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `rho` is NaN, infinite or negative, or `t` is NaN, infinite or not more than 0. Give finite numbers: `rho` of 0 or more and `t` more than 0.
+  - `OutOfRange { name, reason }`: `rho` or `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, thermal_conductivity_background};
+  let k = thermal_conductivity_background(1000.0_f64, 300.0)?; // kg/m³, K
+  println!("k = {:.5} W/(m K)", k);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
+
+### `surface_tension`
+
+- **In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.
+- **Call:**
+
+  ```rust,ignore
+  pub fn surface_tension<T: Float>(t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 647.096 |
+
+- **Result:** The surface tension in N/m (type `T`). It is zero at 647.096 K.
+- **Errors:**
+
+  - `InvalidInput { name, reason }`: `t` is NaN, infinite or not more than 0. Give a finite number above 0.
+  - `OutOfRange { name, reason }`: `t` is a valid number but outside the limits in the table. Give a value inside the limits.
+  - `NoValue { reason }`: the result is not a finite number in the output type. Try `f64`, or move the point away from the limit.
+
+- **Example:**
+
+  ```rust
+  use ricemath_steam::{Error, surface_tension};
+  let sigma = surface_tension(300.0_f64)?; // K
+  println!("sigma = {:.6} N/m", sigma);
+  Ok::<(), Error>(())
+  ```
+
+  This prints:
+
+  ```text
+  ```
+
+- **Method:** Evaluates the IAPWS surface tension equation.
 
 ### Extra functions
 
 The crate has 15 extra functions. It has 30 public functions in all.
 Call an extra function by its module path, for example `ricemath_steam::select::state_ph`.
+Each one takes and gives the same types as the functions above.
 
 | Module | Extra function | Returns (units) | Inputs (units) |
 |---|---|---|---|
@@ -112,20 +754,16 @@ Call an extra function by its module path, for example `ricemath_steam::select::
 
 `state_ph`, `state_ps`, `region5_ph` and `region5_ps` solve the forward equations by bisection.
 They are not the IF97 backward equations.
+`saturated_liquid` and `saturated_vapor` stop at 623.15 K.
+`saturated_liquid_region3` and `saturated_vapor_region3` cover 623.15 K to the critical temperature.
 
-## Errors and number types
+## Errors
 
-[`Error`](src/error.rs) is non-exhaustive. Functions check the arguments in signature order.
+[`Error`](https://github.com/ricemath/ricemath-steam/blob/main/src/error.rs) is non-exhaustive. Functions check the arguments in signature order.
 
-- `InvalidInput { name, reason }`: an input is NaN, infinity or not positive. Transport density can be zero. A negative density is invalid.
+- `InvalidInput { name, reason }`: an input is NaN, infinity or not positive. Transport density can be zero. A negative density is invalid. Give a finite number.
 - `OutOfRange { name, reason }`: a finite, valid argument is outside the bounds of the equation. `state_pt` also returns this on `p` in region 3. In that case, use `region3` with density and temperature.
 - `NoValue { reason }`: a result is not finite in the output type. An example is the speed of sound of an unstable state.
-
-Use `3.0_f64` or `3.0_f32` to select the type.
-All arguments of one call have that type.
-Both types calculate in `f64` and round the results at the end.
-Range bounds round to the input type.
-Thus the crate accepts an `f32` that equals the `f32` form of a bound.
 
 The direct region equations check their numeric limits.
 They do not check every physical region boundary.
@@ -133,102 +771,80 @@ For transport functions, you must make sure that the density and temperature pai
 Viscosity uses the industrial form.
 Background conductivity omits the critical enhancement.
 Thus the true conductivity is larger near the critical point.
-`saturated_liquid` and `saturated_vapor` stop at 623.15 K.
-`saturated_liquid_region3` and `saturated_vapor_region3` cover 623.15 K to the critical temperature.
 
-See [the design and scope](PLAN.md) for the limits.
+## Number types
 
-## Accuracy and validation
+Use `3.0_f64` or `3.0_f32` to select the type.
+All arguments of one call have that type.
+Both types calculate in `f64` and round the results at the end.
+Range bounds round to the input type.
+Thus the crate accepts an `f32` that equals the `f32` form of a bound.
 
-[The validation report](docs/validation-report.json) records 5,960 property rows for each type.
-These include 756 error rows for `f64` and 799 for `f32`.
+## Accuracy
+
+The authors compared the crate with a separate high-precision calculation.
+[The validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json) records 5,960 property results for each type.
+These include 756 error cases for `f64` and 799 for `f32`.
 The report counts each field separately, not each unique input point.
 
-- Route O compares results with an mpmath oracle at 60 digits.
-- Route S checks that oracle at 100 digits, with separate derivatives or root solves. See [the validation plan](PLAN.md).
-- Route T checks the printed IAPWS verification values: 97 checks for `f64` and 65 for `f32`.
-- Route P checks monotonicity, thermodynamic identities and round trips in Rust tests.
+- The first comparison uses a 60-digit calculation made with mpmath.
+- The second comparison checks that calculation again at 100 digits, with separate derivatives or root solves.
+- The third comparison checks the printed IAPWS verification values: 97 checks for `f64` and 65 for `f32`.
+- Rust tests also check monotonicity, thermodynamic identities and round trips.
 
-The `worst` value in the report is |result − oracle| / (epsilon × scale).
-It is not a relative error.
-Fixture bounds are `k × epsilon × scale`. The plan gives the rules for the scale and `k`.
-These measurements cover the fixture points, not all inputs.
+The `worst` value in the report is |result − reference| / (epsilon × scale).
+It is not a relative error. Epsilon is the rounding step of the type.
+The report gives the largest value for each function and each type.
+These measurements cover the test points, not all inputs.
 Region 3 near the critical point is ill-conditioned.
-Automatic checks examine the fixtures and the generator hashes.
 
 Not measured by the report:
 
-- The 15 extra functions have no fixture key and no route O value in the report. These are `region3_pt`, `saturated_liquid_region3`, `saturated_vapor_region3`, `saturation_pressure_slope`, `saturation_temperature_slope`, `vaporization_enthalpy`, `region5_thermal_coefficients`, `region5_ph`, `region5_ps`, `state_ph`, `state_ps`, `thermal_coefficients_pt`, `quality_ph`, `quality_ps` and `wet_properties_px`.
+- The 15 extra functions have no value in the report. These are `region3_pt`, `saturated_liquid_region3`, `saturated_vapor_region3`, `saturation_pressure_slope`, `saturation_temperature_slope`, `vaporization_enthalpy`, `region5_thermal_coefficients`, `region5_ph`, `region5_ps`, `state_ph`, `state_ps`, `thermal_coefficients_pt`, `quality_ph`, `quality_ps` and `wet_properties_px`.
 - Fresh points, round trips and identities in `tests/sverif.rs` check these functions.
-- The report does not measure inputs between the fixture points, or speed.
+- The report does not measure inputs between the test points, or speed.
 
-## Other languages
+## Sources
 
-The C library gives the bits of the Rust result and uses `unsafe` only at the C boundary.
+The crate uses these methods and sources:
 
-### Python
+- IAPWS-IF97 (release R7-97(2012)): the equations for regions 1, 2, 3, 4 and 5 and the B23 boundary.
+- IAPWS release R12-08: the industrial viscosity.
+- IAPWS release R15-11: the background thermal conductivity.
+- IAPWS release R1-76(2014): the surface tension.
 
-The repository of this crate also contains a binding over the C library for Python, the `python/pyrmathsteam` package in `f64` and `f32`.
-The package uses standard-library ctypes to call the C library.
-Its PyPI name is `pyrmathsteam` (`pip install pyrmathsteam`), a platform wheel.
-Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The authors wrote the Rust code new from these equations. They did not copy code of another steam library.
+Nobody read the release documents while writing the crate. The authors recalled the coefficients and checked them against each other and against the printed verification values.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-steam/blob/main/PROVENANCE.md) has the details and the table of citations.
+The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 
-### C
+## Release notes
 
-The repository of this crate also contains a binding over the C library for C, in `f64` and `f32`, also without `std`.
-Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md) has every change for all languages.
 
-### WebAssembly and JavaScript
+### 0.1.1 (2026-12-08)
 
-The repository of this crate also contains a complete port for WebAssembly and JavaScript, with a plain C ABI, for Node and browsers.
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
-JavaScript install: `npm install @ricemath/steam` (Node 22 or later).
+- Second release of the crate on crates.io. The changelog lists no other change that a Rust user can see.
 
-### Go
+### 0.1.0 (2026-12-08)
 
-The repository of this crate also contains a complete port for Go, in `float32` and `float64`, with the standard library only.
-Status: complete, not yet published.
-Install: `go get ricemath.com/steam@latest`. Documentation: https://pkg.go.dev/ricemath.com/steam.
-See [docs/go.md](docs/go.md).
+- First release of the Rust crate `ricemath-steam` on crates.io.
+- Water and steam states: `region1`, `region2`, `region3` (density and temperature), and `region5`.
+- Saturation line: `saturation_pressure` and `saturation_temperature`.
+- Region 2/3 boundary: `b23_pressure` and `b23_temperature`.
+- Region selection and states: `region_of`, `state_pt`, `saturated_liquid`, and `saturated_vapor`. `state_pt` rejects region 3. Saturated states stop at 623.15 K.
+- Transport and surface properties: `viscosity` (industrial form), `thermal_conductivity_background` (without critical enhancement), and `surface_tension`.
+- One `Float`, `Error` and `State` API for `f32` and `f64`. It works with `no_std`, allocates nothing and uses `libm` for the math.
+- [Validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json): the measured error of every function for both float types.
 
-### Perl
+## Help
 
-The repository of this crate also contains a binding over the C library for Perl, `Math::RiceMath::Steam`, which uses FFI::Platypus.
-Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+Ask a question or report a problem on [the issues page](https://github.com/ricemath/ricemath-steam/issues).
+The licence is MIT OR Apache-2.0, as [Cargo.toml](https://github.com/ricemath/ricemath-steam/blob/main/Cargo.toml) declares.
 
-### Excel (Office add-in)
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-The repository of this crate also contains a complete port for Excel, as an Office add-in.
-Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
-- [Excel add-in](docs/excel.md)
-
-### Excel (XLL add-in)
-
-The repository of this crate also contains a binding over the C library for Excel, as an XLL add-in.
-Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
-
-### MATLAB and Octave
-
-The repository of this crate also contains a binding over the C library for MATLAB and Octave, through a MEX gateway.
-Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-[The specs](spec/), [provenance](PROVENANCE.md) and [NOTICE](NOTICE) record these sources.
-All release citations have `read: none` and `locator: missing`.
-The coefficients and verification values came from memory, and were checked against each other.
-Nobody read the source documents.
-
-| Source | Quantity or method | Recorded read state | Locator |
-|---|---|---|---|
-| IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam | IAPWS-IF97 thermodynamic properties, saturation and B23 | `none` | `missing` |
-| IAPWS R12-08, Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance | Industrial dynamic viscosity | `none` | `missing` |
-| IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance | Background thermal conductivity | `none` | `missing` |
-| IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance | Water–vapor surface tension | `none` | `missing` |
-
-The [NOTICE](NOTICE) also records mpmath and numpy (BSD-3-Clause), which the fixture generator uses.
-It records `libm` (MIT OR Apache-2.0), the Rust dependency.
-
-Licence: MIT OR Apache-2.0, as [Cargo.toml](Cargo.toml) declares.
-See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+<!-- user-page -->
