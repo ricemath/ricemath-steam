@@ -26,6 +26,38 @@ For the shared library, use `-L target/release -lricemath_steam_capi -lm` and se
 - Include line: `#include "ricemath_steam.h"` (the header is `capi/include/ricemath_steam.h`).
 - The header also works in C++: it has the `extern "C"` guards.
 
+## Prebuilt archives
+
+Get the archives from <https://github.com/ricemath/ricemath-steam/releases>.
+The file name is `ricemath-steam-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-steam-capi-<version>-<target>.zip`.
+
+| Target | Platform |
+| --- | --- |
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |
+| `aarch64-unknown-linux-gnu` | Linux, Arm64, glibc |
+| `x86_64-apple-darwin` | macOS, Intel |
+| `aarch64-apple-darwin` | macOS, Apple silicon |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+
+Each archive has `include/ricemath_steam.h` and the libraries in `lib/`.
+It also has `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+Linux and macOS have shared and static libraries.
+Windows has a DLL, its `.dll.lib` import library, and a `.lib` static library.
+
+Download `SHA256SUMS.txt` and the archives to the same folder.
+Run this command before you extract the files:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+The command checks all five archives.
+If you download only one archive, missing files cause errors.
+Use `sha256sum --ignore-missing -c SHA256SUMS.txt` to check only downloaded files.
+A tag push for `v<version>` or `c-v<version>` uploads release assets.
+A manual workflow run builds artifacts only.
+
 ## Quick start
 
 This program gets a result. Each function returns a status code: 0 is success. The result goes to the `out` pointer.

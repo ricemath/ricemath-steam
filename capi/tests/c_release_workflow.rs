@@ -15,8 +15,10 @@ mod tests {
     ];
 
     fn workflow() -> String {
-        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"))
-            .expect("C release workflow exists")
+        fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
+        )
+        .expect("C release workflow exists")
     }
 
     fn pinned(text: &str) -> bool {
@@ -41,7 +43,10 @@ mod tests {
         let Some((build, release)) = text.split_once("\n  release:\n") else {
             return false;
         };
-        release.lines().filter(|line| line.starts_with("    if:")).eq([RELEASE_IF])
+        release
+            .lines()
+            .filter(|line| line.starts_with("    if:"))
+            .eq([RELEASE_IF])
             && release.contains("    needs: build\n")
             && !build.contains("gh release")
             && !build.contains("contents: write")
@@ -60,15 +65,31 @@ mod tests {
             assert!(text.contains(&format!("target: {target}\n")));
         }
         for required in [
-            "fail-fast: false", "cargo build --offline --locked --release",
-            "include/ricemath_steam.h", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE",
-            "libricemath_steam_capi.so", "libricemath_steam_capi.dylib",
-            "libricemath_steam_capi.a", "ricemath_steam_capi.dll.lib",
-            "ricemath_steam_capi.dll", "ricemath_steam_capi.lib",
-            "sha256sum", "> SHA256SUMS.txt", "sha256sum -c SHA256SUMS.txt",
-            "gh release view", "gh release create", "gh release upload",
-            "--clobber", "contents: write", "secrets.GITHUB_TOKEN",
-            "tag#c-", "tag#v", "Cargo.toml", "capi/Cargo.toml",
+            "fail-fast: false",
+            "cargo build --offline --locked --release",
+            "include/ricemath_steam.h",
+            "LICENSE-MIT",
+            "LICENSE-APACHE",
+            "NOTICE",
+            "libricemath_steam_capi.so",
+            "libricemath_steam_capi.dylib",
+            "libricemath_steam_capi.a",
+            "ricemath_steam_capi.dll.lib",
+            "ricemath_steam_capi.dll",
+            "ricemath_steam_capi.lib",
+            "sha256sum",
+            "> SHA256SUMS.txt",
+            "sha256sum -c SHA256SUMS.txt",
+            "gh release view",
+            "gh release create",
+            "gh release upload",
+            "--clobber",
+            "contents: write",
+            "secrets.GITHUB_TOKEN",
+            "tag#c-",
+            "tag#v",
+            "Cargo.toml",
+            "capi/Cargo.toml",
         ] {
             assert!(text.contains(required), "missing {required}");
         }
@@ -90,7 +111,12 @@ mod tests {
         }
         let sha = "3d3c42e5aac5ba805825da76410c181273ba90b1";
         assert!(text.contains(sha));
-        for replacement in ["v7", "1234567", "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz", ""] {
+        for replacement in [
+            "v7",
+            "1234567",
+            "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "",
+        ] {
             assert!(!pinned(&text.replace(sha, replacement)));
         }
     }
@@ -98,13 +124,20 @@ mod tests {
     #[test]
     fn prebuilt_documentation_names_archives_targets_and_verification() {
         // Given the C page, when read, then users can locate and verify each prebuilt archive.
-        let page = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))
-            .unwrap();
+        let page =
+            fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))
+                .unwrap();
         for required in [
-            "## Prebuilt archives", "https://github.com/ricemath/ricemath-steam/releases",
-            "ricemath-steam-capi-<version>-<target>", ".tar.gz", ".zip",
+            "## Prebuilt archives",
+            "https://github.com/ricemath/ricemath-steam/releases",
+            "ricemath-steam-capi-<version>-<target>",
+            ".tar.gz",
+            ".zip",
             "sha256sum -c SHA256SUMS.txt",
-        ].into_iter().chain(TARGETS) {
+        ]
+        .into_iter()
+        .chain(TARGETS)
+        {
             assert!(page.contains(required), "missing {required}");
         }
     }
