@@ -1593,3 +1593,85 @@ all doctests ran in 0.67s; merged doctests compilation took 0.63s
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/steam	6.743s
+ok  	ricemath.com/steam/cgo	2.485s
+?   	ricemath.com/steam/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/steam	0.022s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/steam/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkSurfaceTensionGo-88     	       1	      3896 ns/op
+BenchmarkSurfaceTensionCgo-88    	       1	     26384 ns/op
+BenchmarkB23PressureGo-88        	       1	      1551 ns/op
+BenchmarkB23PressureCgo-88       	       1	      7676 ns/op
+PASS
+ok  	ricemath.com/steam/cgo	0.062s
+?   	ricemath.com/steam/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/steam	2.323s
+?   	ricemath.com/steam/cgo	[no test files]
+?   	ricemath.com/steam/internal/fixture	[no test files]
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.16s
+types check: 3 value exports, 31 functions, package.json public with no dependency
+wasm replay: 14673 fixture rows with equal bits
+TAP version 13
+# Subtest: the sections are in order and every link is https
+ok 1 - the sections are in order and every link is https
+  ---
+  duration_ms: 6.946692
+  type: 'test'
+  ...
+# Subtest: a line that names ricemath-steam-rust fails and is named
+ok 2 - a line that names ricemath-steam-rust fails and is named
+  ---
+  duration_ms: 9.880686
+  type: 'test'
+  ...
+# Subtest: a link without https fails
+ok 3 - a link without https fails
+  ---
+  duration_ms: 3.373962
+  type: 'test'
+  ...
+# Subtest: each example prints the text block after it
+ok 4 - each example prints the text block after it
+  ---
+  duration_ms: 3479.175993
+  type: 'test'
+  ...
+# Subtest: each function of the declarations has its own section
+ok 5 - each function of the declarations has its own section
+  ---
+  duration_ms: 2.198025
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3652.519284
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package lint and formatting
+All checks passed!
+18 files already formatted
+
+== Python: ctypes package tests against the release C library
+........................................................................ [ 38%]
+........................................................................ [ 76%]
+...............sss..........................
