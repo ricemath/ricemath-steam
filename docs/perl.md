@@ -8,7 +8,22 @@ This library tells you the properties of water and steam. A property is a measur
 
 ## Install
 
-The module is not on CPAN. Use it from a checkout of the repository.
+Install the Perl module from CPAN with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::Steam
+```
+
+The CPAN page is at [https://metacpan.org/pod/Math::RiceMath::Steam](https://metacpan.org/pod/Math::RiceMath::Steam).
+
+The module loads the shared C library at run time. Use one of these ways to provide it:
+
+- Download a prebuilt C library from [https://github.com/ricemath/ricemath-steam/releases](https://github.com/ricemath/ricemath-steam/releases). Set `RICEMATH_STEAM_LIB` to the absolute path of `libricemath_steam_capi.so` (or `.dylib`) before the first call.
+- Install the shared library in a system library folder that your loader searches. Then `RICEMATH_STEAM_LIB` is not needed.
+
+## Build from source
+
+Use a checkout of the repository when you want to change the code or build the module yourself.
 
 1. Install Perl 5.20 or later and FFI::Platypus 2.00 or later with your Perl package manager.
 2. Build the shared C library from the repository root. You need Cargo and a Rust toolchain:

@@ -60,6 +60,46 @@ if ( defined $cargo_version ) {
 }
 ok( Math::RiceMath::Steam->can('import'), 'the module loads' );
 
+# The CPAN workflow lives at the repository root. This check runs only in a checkout.
+sub check_cpan_workflow {
+SKIP: {
+        my $wf
+            = -f '.github/workflows/cpan.yml'    ? '.github/workflows/cpan.yml'
+            : -f '../.github/workflows/cpan.yml' ? '../.github/workflows/cpan.yml'
+            :                                      undef;
+        skip 'no repository checkout around the dist', 12 if !defined $wf;
+        open my $wh, '<', $wf or croak "cpan.yml: $!";
+        my $yml = do { local $/ = undef; <$wh> };
+        close $wh or croak "cpan.yml: $!";
+        ok( 1, 'cpan.yml exists' );
+        like(
+            $yml,
+            qr{tags:\s*\[\s*"v\*",\s*"perl-v\*"\s*\]}xms,
+            'cpan.yml triggers on v* and perl-v* tags'
+        );
+        like( $yml, qr{workflow_dispatch}xms,   'cpan.yml has a workflow_dispatch trigger' );
+        like( $yml, qr{environment:\s*cpan}xms, 'publish job uses environment cpan' );
+        like(
+            $yml,
+            qr{fastapi\.metacpan\.org/v1/release/}xms,
+            'publish job checks MetaCPAN for duplicates'
+        );
+        like( $yml, qr{cpan-upload}xms,                      'cpan.yml runs cpan-upload' );
+        like( $yml, qr{github\.event_name\s*==\s*'push'}xms, 'publish requires a push event' );
+        like( $yml, qr{refs/tags/v}xms,                      'publish permits v tags' );
+        like( $yml, qr{refs/tags/perl-v}xms,                 'publish permits perl-v tags' );
+        like( $yml, qr{\|\|}xms,                             'publish permits either tag prefix' );
+        like( $yml, qr{RICEMATH_STEAM_LIB}xms, 'tarball test uses RICEMATH_STEAM_LIB' );
+        ok( index( $yml, 'cargo build --locked --release -p ricemath-steam-capi' ) >= 0,
+            'workflow builds the C library' );
+        ok( index( $yml, 'tar -xzf perl/Math-RiceMath-Steam-*.tar.gz' ) >= 0,
+            'workflow tests an unpacked distribution tarball' );
+    }
+    return;
+}
+
+check_cpan_workflow();
+
 done_testing;
 
 1;
