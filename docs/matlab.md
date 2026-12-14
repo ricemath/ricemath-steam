@@ -1,11 +1,20 @@
-# MATLAB and Octave functions
+# ricemath.steam, for MATLAB and Octave
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
 
-`ricemath.steam` calls the Rust C library through one MEX gateway. The functions and the
-Octave package are not published. No File Exchange upload has been made.
+This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K. The library says the water is liquid and gives its density and its energy. The library uses the standard equations of IAPWS (the International Association for the Properties of Water and Steam).
 
-## Build with Octave
+This page is for the MATLAB and Octave package `ricemath.steam`. It lists every function with its call, inputs, result, errors and an example.
+
+## Install
+
+The package is in this repository. It is not in a package registry, and it has no File Exchange upload. You build it from a checkout of the repository.
+
+- **Supported:** Octave 8 or later on Linux (the checks run there), or MATLAB on Linux with a C compiler. Other systems need their own compiler options.
+- **Needed:** Cargo (the Rust tool), a C compiler, Python 3 and, for Octave, `mkoctfile`.
+- **Import line:** none. Add the folders to the path with `addpath`, then call `ricemath.steam.<function>`.
+
+### Build with Octave
 
 Install Octave 8 or later, its development tools (`mkoctfile`), Cargo, Python 3 (for the
 package function index), and a C compiler. From the repository root on Linux, the gate uses:
@@ -42,7 +51,7 @@ The version must equal `Cargo.toml`. The archive is specific to the Octave ABI, 
 system and architecture used to build the MEX file. Rebuild it for a different target.
 `pkg uninstall -local ricemath-steam` removes the installed package.
 
-## Build with MATLAB
+### Build with MATLAB
 
 Build the release C library as above. On Linux, in MATLAB from the repository root:
 
@@ -54,11 +63,1386 @@ mex('-R2018a', 'CFLAGS=$CFLAGS -std=c99', '-Icapi/include', '-Imatlab/src', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
+
+## Quick start
+
+A complete program that gets a result. Pressure is in MPa and temperature is in K.
+
+```matlab
+water = ricemath.steam.state_pt(3, 300);
+fprintf('h %.12g kJ/kg\n', water.h);
+```
+
+Printed result:
+
+```text
+h 115.331273021 kJ/kg
+```
+
+A complete program that shows an error. Pressure `-1` is not valid, so the call throws an error. The error identifier tells you the cause.
+
+```matlab
+try
+    ricemath.steam.region1(-1, 300);
+catch err
+    fprintf('%s\n', err.identifier);
+end
+```
+
+Printed result:
+
+```text
+ricemath:steam:invalid_input
+```
+
+Run both programs after the `addpath` line of the install steps.
+
+## Functions
+
+Every function uses the namespace `ricemath.steam`. Click a name to go to its section.
+
+[`b23_pressure`](#b23_pressure) | [`b23_temperature`](#b23_temperature) | [`thermal_conductivity_background`](#thermal_conductivity_background) | [`region1`](#region1) | [`region2`](#region2) | [`saturation_pressure`](#saturation_pressure) | [`saturation_pressure_slope`](#saturation_pressure_slope) | [`saturation_temperature_slope`](#saturation_temperature_slope) | [`vaporization_enthalpy`](#vaporization_enthalpy) | [`saturation_temperature`](#saturation_temperature) | [`region3`](#region3) | [`region3_pt`](#region3_pt) | [`saturated_liquid_region3`](#saturated_liquid_region3) | [`saturated_vapor_region3`](#saturated_vapor_region3) | [`region5`](#region5) | [`region5_thermal_coefficients`](#region5_thermal_coefficients) | [`region5_ph`](#region5_ph) | [`region5_ps`](#region5_ps) | [`region_of`](#region_of) | [`state_pt`](#state_pt) | [`saturated_liquid`](#saturated_liquid) | [`saturated_vapor`](#saturated_vapor) | [`state_ph`](#state_ph) | [`state_ps`](#state_ps) | [`thermal_coefficients_pt`](#thermal_coefficients_pt) | [`quality_ph`](#quality_ph) | [`quality_ps`](#quality_ps) | [`wet_properties_px`](#wet_properties_px) | [`surface_tension`](#surface_tension) | [`viscosity`](#viscosity) | [`version`](#version)
+
+| C export | MATLAB call | Arguments | Result fields or units |
+|---|---|---|---|
+| `rm_steam_b23_pressure` | `ricemath.steam.b23_pressure(t)` | `t` | MPa |
+| `rm_steam_b23_temperature` | `ricemath.steam.b23_temperature(p)` | `p` | K |
+| `rm_steam_quality_ph` | `ricemath.steam.quality_ph(p, h)` | `p, h` | vapor mass fraction |
+| `rm_steam_quality_ps` | `ricemath.steam.quality_ps(p, s)` | `p, s` | vapor mass fraction |
+| `rm_steam_region1` | `ricemath.steam.region1(p, t)` | `p, t` | State |
+| `rm_steam_region2` | `ricemath.steam.region2(p, t)` | `p, t` | State |
+| `rm_steam_region3` | `ricemath.steam.region3(rho, t)` | `rho, t` | State |
+| `rm_steam_region3_pt` | `ricemath.steam.region3_pt(p, t)` | `p, t` | State |
+| `rm_steam_region5` | `ricemath.steam.region5(p, t)` | `p, t` | State |
+| `rm_steam_region5_ph` | `ricemath.steam.region5_ph(p, h)` | `p, h` | State |
+| `rm_steam_region5_ps` | `ricemath.steam.region5_ps(p, s)` | `p, s` | State |
+| `rm_steam_region5_thermal_coefficients` | `ricemath.steam.region5_thermal_coefficients(p, t)` | `p, t` | Coefficients |
+| `rm_steam_region_of` | `ricemath.steam.region_of(p, t)` | `p, t` | region code |
+| `rm_steam_saturated_liquid` | `ricemath.steam.saturated_liquid(t)` | `t` | State |
+| `rm_steam_saturated_liquid_region3` | `ricemath.steam.saturated_liquid_region3(t)` | `t` | State |
+| `rm_steam_saturated_vapor` | `ricemath.steam.saturated_vapor(t)` | `t` | State |
+| `rm_steam_saturated_vapor_region3` | `ricemath.steam.saturated_vapor_region3(t)` | `t` | State |
+| `rm_steam_saturation_pressure` | `ricemath.steam.saturation_pressure(t)` | `t` | MPa |
+| `rm_steam_saturation_pressure_slope` | `ricemath.steam.saturation_pressure_slope(t)` | `t` | MPa/K |
+| `rm_steam_saturation_temperature` | `ricemath.steam.saturation_temperature(p)` | `p` | K |
+| `rm_steam_saturation_temperature_slope` | `ricemath.steam.saturation_temperature_slope(p)` | `p` | K/MPa |
+| `rm_steam_state_ph` | `ricemath.steam.state_ph(p, h)` | `p, h` | State |
+| `rm_steam_state_ps` | `ricemath.steam.state_ps(p, s)` | `p, s` | State |
+| `rm_steam_state_pt` | `ricemath.steam.state_pt(p, t)` | `p, t` | State |
+| `rm_steam_surface_tension` | `ricemath.steam.surface_tension(t)` | `t` | N/m |
+| `rm_steam_thermal_coefficients_pt` | `ricemath.steam.thermal_coefficients_pt(p, t)` | `p, t` | Coefficients |
+| `rm_steam_thermal_conductivity_background` | `ricemath.steam.thermal_conductivity_background(rho, t)` | `rho, t` | W/(m K) |
+| `rm_steam_vaporization_enthalpy` | `ricemath.steam.vaporization_enthalpy(t)` | `t` | kJ/kg |
+| `rm_steam_version` | `ricemath.steam.version()` | none | version text |
+| `rm_steam_viscosity` | `ricemath.steam.viscosity(rho, t)` | `rho, t` | Pa s |
+| `rm_steam_wet_properties_px` | `ricemath.steam.wet_properties_px(p, x)` | `p, x` | Wet |
+
+### `b23_pressure`
+
+**In plain words:** Tells you the pressure on the line between steam and dense water, when you know the temperature. You need it to see which side of the line a point is on.
+
+- **Call:** `r = ricemath.steam.b23_pressure(t)` or `[r, err] = ricemath.steam.b23_pressure(t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 623.15 <= t <= 863.15 |
+
+**Result:** Number, in MPa. It has the shape of the inputs.
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.b23_pressure(623.15);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+16.5291642526
+```
+
+**Method:** Evaluates the IF97 equation of the region 2 and region 3 boundary (B23).
+
+### `b23_temperature`
+
+**In plain words:** Tells you the temperature on the line between steam and dense water, when you know the pressure. You need it to see which side of the line a point is on.
+
+- **Call:** `r = ricemath.steam.b23_temperature(p)` or `[r, err] = ricemath.steam.b23_temperature(p)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 16.5291643 <= p <= 100 |
+
+**Result:** Number, in K. It has the shape of the inputs.
+
+**Errors:**
+
+- `p` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.b23_temperature(20);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+649.784702501
+```
+
+**Method:** Evaluates the inverse of the IF97 B23 boundary equation.
+
+### `thermal_conductivity_background`
+
+**In plain words:** Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
+
+- **Call:** `r = ricemath.steam.thermal_conductivity_background(rho, t)` or `[r, err] = ricemath.steam.thermal_conductivity_background(rho, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rho` | real `double` or `single` array (scalars broadcast) | kg/m³ | Finite density in kg/m³ | rho >= 0 |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 1173.15 |
+
+**Result:** Number, in W/(m K). It has the shape of the inputs.
+
+**Errors:**
+
+- `rho` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `rho` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.thermal_conductivity_background(998, 300);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+0.611300069296
+```
+
+**Method:** Evaluates the IAPWS industrial thermal conductivity formula without the critical enhancement.
+
+### `region1`
+
+**In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
+
+- **Call:** `r = ricemath.steam.region1(p, t)` or `[r, err] = ricemath.steam.region1(p, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 100 |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 623.15 |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.region1(3, 300);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 115.331273021 kJ/kg, rho 997.852940098 kg/m^3, w 1507.73920967 m/s
+```
+
+**Method:** Evaluates the IF97 region 1 equation and its derivatives.
+
+### `region2`
+
+**In plain words:** Tells you the full state of steam, when you know its pressure and temperature. You need it when you know that the water is steam.
+
+- **Call:** `r = ricemath.steam.region2(p, t)` or `[r, err] = ricemath.steam.region2(p, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 100 |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 1073.15 |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.region2(3, 500);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 2776.2895908 kJ/kg, rho 15.4453355262 kg/m^3, w 493.929718951 m/s
+```
+
+**Method:** Evaluates the IF97 region 2 equation and its derivatives.
+
+### `saturation_pressure`
+
+**In plain words:** Tells you at which pressure water boils, when you know the temperature. You need it to know if water at a given temperature is liquid or steam.
+
+- **Call:** `r = ricemath.steam.saturation_pressure(t)` or `[r, err] = ricemath.steam.saturation_pressure(t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 647.096 |
+
+**Result:** Number, in MPa. It has the shape of the inputs.
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.saturation_pressure(300);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+0.00353658941301
+```
+
+**Method:** Evaluates the IF97 saturation equation.
+
+### `saturation_pressure_slope`
+
+**In plain words:** Tells you how fast the boiling pressure rises with temperature, when you know the temperature.
+
+- **Call:** `r = ricemath.steam.saturation_pressure_slope(t)` or `[r, err] = ricemath.steam.saturation_pressure_slope(t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 647.096 |
+
+**Result:** Number, in MPa/K. It has the shape of the inputs.
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.saturation_pressure_slope(300);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+0.000207883881342
+```
+
+**Method:** Differentiates the IF97 saturation pressure equation.
+
+### `saturation_temperature_slope`
+
+**In plain words:** Tells you how fast the boiling temperature rises with pressure, when you know the pressure.
+
+- **Call:** `r = ricemath.steam.saturation_temperature_slope(p)` or `[r, err] = ricemath.steam.saturation_temperature_slope(p)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0.000611212 <= p <= 22.064 |
+
+**Result:** Number, in K/MPa. It has the shape of the inputs.
+
+**Errors:**
+
+- `p` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.saturation_temperature_slope(1);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+43.4553897489
+```
+
+**Method:** Differentiates the IF97 saturation temperature equation.
+
+### `vaporization_enthalpy`
+
+**In plain words:** Tells you the heat that one kilogram of boiling water needs to become steam, when you know the temperature.
+
+- **Call:** `r = ricemath.steam.vaporization_enthalpy(t)` or `[r, err] = ricemath.steam.vaporization_enthalpy(t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 623.15 |
+
+**Result:** Number, in kJ/kg. It has the shape of the inputs.
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.vaporization_enthalpy(373.15);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+2256.47287422
+```
+
+**Method:** Takes the difference of the saturated vapor and saturated liquid enthalpies.
+
+### `saturation_temperature`
+
+**In plain words:** Tells you at which temperature water boils, when you know the pressure. You need it to set a boiler or to find the steam temperature.
+
+- **Call:** `r = ricemath.steam.saturation_temperature(p)` or `[r, err] = ricemath.steam.saturation_temperature(p)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0.000611212 <= p <= 22.064 |
+
+**Result:** Number, in K. It has the shape of the inputs.
+
+**Errors:**
+
+- `p` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.saturation_temperature(0.1);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+372.755918611
+```
+
+**Method:** Evaluates the IF97 inverse saturation equation.
+
+### `region3`
+
+**In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
+
+- **Call:** `r = ricemath.steam.region3(rho, t)` or `[r, err] = ricemath.steam.region3(rho, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rho` | real `double` or `single` array (scalars broadcast) | kg/m³ | Finite density in kg/m³ | rho > 0 |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 623.15 <= t <= 863.15 |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `rho` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `rho` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.region3(500, 650);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 1863.43018983 kJ/kg, rho 500 kg/m^3, w 502.005553758 m/s
+```
+
+**Method:** Evaluates the IF97 region 3 equation and its derivatives.
+
+### `region3_pt`
+
+**In plain words:** Tells you the full state of dense water above the critical point, when you know its pressure and temperature.
+
+- **Call:** `r = ricemath.steam.region3_pt(p, t)` or `[r, err] = ricemath.steam.region3_pt(p, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 100 and p >= B23(t) |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 647.096 <= t <= 863.15 |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.region3_pt(25, 650);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 1876.35912252 kJ/kg, rho 488.875052079 kg/m^3, w 478.980254655 m/s
+```
+
+**Method:** Finds the density in region 3 that matches the pressure, then evaluates the IF97 region 3 equation.
+
+### `saturated_liquid_region3`
+
+**In plain words:** Tells you the state of boiling liquid water close to the critical point, when you know the temperature.
+
+- **Call:** `r = ricemath.steam.saturated_liquid_region3(t)` or `[r, err] = ricemath.steam.saturated_liquid_region3(t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 623.15 <= t <= 647.0 |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.saturated_liquid_region3(640);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 1841.98403689 kJ/kg, rho 481.612172212 kg/m^3, w 409.348579991 m/s
+```
+
+**Method:** Solves the IF97 region 3 equation for the saturated liquid density.
+
+### `saturated_vapor_region3`
+
+**In plain words:** Tells you the state of dry steam close to the critical point, when you know the temperature.
+
+- **Call:** `r = ricemath.steam.saturated_vapor_region3(t)` or `[r, err] = ricemath.steam.saturated_vapor_region3(t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 623.15 <= t <= 647.0 |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.saturated_vapor_region3(640);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 2394.41643509 kJ/kg, rho 177.40124275 kg/m^3, w 380.127891343 m/s
+```
+
+**Method:** Solves the IF97 region 3 equation for the saturated vapor density.
+
+### `region5`
+
+**In plain words:** Tells you the full state of very hot steam, when you know its pressure and temperature. You need it for gas above 1073.15 K.
+
+- **Call:** `r = ricemath.steam.region5(p, t)` or `[r, err] = ricemath.steam.region5(p, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 50 |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 1073.15 <= t <= 2273.15 |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.region5(1, 1500);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 5218.86289277 kJ/kg, rho 1.44453918225 kg/m^3, w 917.234620796 m/s
+```
+
+**Method:** Evaluates the IF97 region 5 equation and its derivatives.
+
+### `region5_thermal_coefficients`
+
+**In plain words:** Tells you how the very hot steam changes with temperature and pressure, when you know its pressure and temperature.
+
+- **Call:** `r = ricemath.steam.region5_thermal_coefficients(p, t)` or `[r, err] = ricemath.steam.region5_thermal_coefficients(p, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 50 |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 1073.15 <= t <= 2273.15 |
+
+**Result:** Numbers `[alpha, kappa, mu]` in 1/K, 1/MPa and K/MPa. A call with scalar inputs gives a row vector of 3 numbers. With array inputs, the last dimension holds the 3 numbers.
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.region5_thermal_coefficients(1, 1500);
+fprintf('%.12g ', r);
+fprintf('\n');
+```
+
+Printed result:
+
+```text
+0.000668410655509 1.00003745695 0.691736126507 
+```
+
+**Method:** Evaluates the derivatives of the IF97 region 5 equation.
+
+### `region5_ph`
+
+**In plain words:** Tells you the full state of very hot steam, when you know its pressure and enthalpy.
+
+- **Call:** `r = ricemath.steam.region5_ph(p, h)` or `[r, err] = ricemath.steam.region5_ph(p, h)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 50 |
+| `h` | real `double` or `single` array (scalars broadcast) | kJ/kg | Finite enthalpy in kJ/kg | between region5(p, 1073.15) and region5(p, 2273.15) |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `h` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `h` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.region5_ph(1, 5500);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 5500 kJ/kg, rho 1.34878902399 kg/m^3, w 947.074138515 m/s
+```
+
+**Method:** Solves the IF97 region 5 equation for the temperature that matches the enthalpy.
+
+### `region5_ps`
+
+**In plain words:** Tells you the full state of very hot steam, when you know its pressure and entropy.
+
+- **Call:** `r = ricemath.steam.region5_ps(p, s)` or `[r, err] = ricemath.steam.region5_ps(p, s)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 50 |
+| `s` | real `double` or `single` array (scalars broadcast) | kJ/(kg K) | Finite entropy in kJ/(kg K) | between region5(p, 1073.15) and region5(p, 2273.15) |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `s` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `s` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.region5_ps(1, 9.8);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 5983.4090269 kJ/kg, rho 1.21406824283 kg/m^3, w 995.063336907 m/s
+```
+
+**Method:** Solves the IF97 region 5 equation for the temperature that matches the entropy.
+
+### `region_of`
+
+**In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
+
+- **Call:** `r = ricemath.steam.region_of(p, t)` or `[r, err] = ricemath.steam.region_of(p, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 100; p <= 50 when t > 1073.15 |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 2273.15 |
+
+**Result:** Number: the region code 1, 2, 3 or 5. It has the shape of the inputs. The unit is none.
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.region_of(3, 300);
+fprintf('%d\n', r);
+```
+
+Printed result:
+
+```text
+1
+```
+
+**Method:** Compares the pressure and temperature with the IF97 region boundaries.
+
+### `state_pt`
+
+**In plain words:** Tells you the state of water when you know only pressure and temperature. You do not need to know the zone first.
+
+- **Call:** `r = ricemath.steam.state_pt(p, t)` or `[r, err] = ricemath.steam.state_pt(p, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 100; p <= 50 when t > 1073.15 |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 2273.15 |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.state_pt(3, 300);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 115.331273021 kJ/kg, rho 997.852940098 kg/m^3, w 1507.73920967 m/s
+```
+
+**Method:** Picks the IF97 region of the point, then evaluates that region equation.
+
+### `saturated_liquid`
+
+**In plain words:** Tells you the state of liquid water at its boiling point, when you know the temperature. You need it for the liquid side of a boiling or condensing process.
+
+- **Call:** `r = ricemath.steam.saturated_liquid(t)` or `[r, err] = ricemath.steam.saturated_liquid(t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 623.15 |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.saturated_liquid(373.15);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 419.099154998 kJ/kg, rho 958.354277286 kg/m^3, w 1545.09224919 m/s
+```
+
+**Method:** Evaluates the IF97 saturation equation, then the region 1 equation at that point.
+
+### `saturated_vapor`
+
+**In plain words:** Tells you the state of steam at its boiling point, when you know the temperature. You need it for the steam side of a boiling or condensing process.
+
+- **Call:** `r = ricemath.steam.saturated_vapor(t)` or `[r, err] = ricemath.steam.saturated_vapor(t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 623.15 |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.saturated_vapor(373.15);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 2675.57202922 kJ/kg, rho 0.598135992526 kg/m^3, w 472.255949239 m/s
+```
+
+**Method:** Evaluates the IF97 saturation equation, then the region 2 equation at that point.
+
+### `state_ph`
+
+**In plain words:** Tells you the full state of liquid water or steam, when you know its pressure and enthalpy.
+
+- **Call:** `r = ricemath.steam.state_ph(p, h)` or `[r, err] = ricemath.steam.state_ph(p, h)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 100 |
+| `h` | real `double` or `single` array (scalars broadcast) | kJ/kg | Finite enthalpy in kJ/kg | within regions 1 or 2 at 273.15 <= t <= 1073.15 K |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `h` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `h` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.state_ph(3, 500);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 500 kJ/kg, rho 945.589039946 kg/m^3, w 1529.30483153 m/s
+```
+
+**Method:** Solves the IF97 region 1 or region 2 equation for the temperature that matches the enthalpy.
+
+### `state_ps`
+
+**In plain words:** Tells you the full state of liquid water or steam, when you know its pressure and entropy.
+
+- **Call:** `r = ricemath.steam.state_ps(p, s)` or `[r, err] = ricemath.steam.state_ps(p, s)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 100 |
+| `s` | real `double` or `single` array (scalars broadcast) | kJ/(kg K) | Finite entropy in kJ/(kg K) | within regions 1 or 2 at 273.15 <= t <= 1073.15 K |
+
+**Result:** A struct. Each field is a number or an array with the shape of the inputs:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `s` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `s` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.state_ps(3, 1.5);
+fprintf('h %.12g kJ/kg, rho %.12g kg/m^3, w %.12g m/s\n', r.h, r.rho, r.w);
+```
+
+Printed result:
+
+```text
+h 495.846792524 kJ/kg, rho 946.369499807 kg/m^3, w 1530.68310581 m/s
+```
+
+**Method:** Solves the IF97 region 1 or region 2 equation for the temperature that matches the entropy.
+
+### `thermal_coefficients_pt`
+
+**In plain words:** Tells you how liquid water or steam changes with temperature and pressure, when you know its pressure and temperature.
+
+- **Call:** `r = ricemath.steam.thermal_coefficients_pt(p, t)` or `[r, err] = ricemath.steam.thermal_coefficients_pt(p, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | 0 < p <= 100 |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 1073.15; regions 1 and 2 only |
+
+**Result:** Numbers `[alpha, kappa, mu]` in 1/K, 1/MPa and K/MPa. A call with scalar inputs gives a row vector of 3 numbers. With array inputs, the last dimension holds the 3 numbers.
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.thermal_coefficients_pt(3, 300);
+fprintf('%.12g ', r);
+fprintf('\n');
+```
+
+Printed result:
+
+```text
+0.000277354533427 0.000446382122802 -0.220168608597 
+```
+
+**Method:** Evaluates the derivatives of the IF97 region 1 or region 2 equation.
+
+### `quality_ph`
+
+**In plain words:** Tells you which part of a wet mixture is steam, when you know the pressure and the enthalpy.
+
+- **Call:** `r = ricemath.steam.quality_ph(p, h)` or `[r, err] = ricemath.steam.quality_ph(p, h)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | saturation at 273.15 K through 623.15 K |
+| `h` | real `double` or `single` array (scalars broadcast) | kJ/kg | Finite enthalpy in kJ/kg | between saturated liquid and vapor values |
+
+**Result:** Number, in dimensionless. It has the shape of the inputs.
+
+**Errors:**
+
+- `p` or `h` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `h` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.quality_ph(0.1, 1500);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+0.479538075682
+```
+
+**Method:** Interpolates the enthalpy between the saturated liquid and saturated vapor values.
+
+### `quality_ps`
+
+**In plain words:** Tells you which part of a wet mixture is steam, when you know the pressure and the entropy.
+
+- **Call:** `r = ricemath.steam.quality_ps(p, s)` or `[r, err] = ricemath.steam.quality_ps(p, s)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | saturation at 273.15 K through 623.15 K |
+| `s` | real `double` or `single` array (scalars broadcast) | kJ/(kg K) | Finite entropy in kJ/(kg K) | between saturated liquid and vapor values |
+
+**Result:** Number, in dimensionless. It has the shape of the inputs.
+
+**Errors:**
+
+- `p` or `s` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `s` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.quality_ps(0.1, 4);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+0.445397960732
+```
+
+**Method:** Interpolates the entropy between the saturated liquid and saturated vapor values.
+
+### `wet_properties_px`
+
+**In plain words:** Tells you the properties of a wet mixture of water and steam, when you know the pressure and the steam fraction.
+
+- **Call:** `r = ricemath.steam.wet_properties_px(p, x)` or `[r, err] = ricemath.steam.wet_properties_px(p, x)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | real `double` or `single` array (scalars broadcast) | MPa | Pressure in MPa | saturation at 273.15 K through 623.15 K |
+| `x` | real `double` or `single` array (scalars broadcast) | dimensionless | Dimensionless vapor mass fraction | 0 <= x <= 1 |
+
+**Result:** Numbers `[v, u, h, s]` in m³/kg, kJ/kg, kJ/kg and kJ/(kg K). A call with scalar inputs gives a row vector of 4 numbers. With array inputs, the last dimension holds the 4 numbers.
+
+**Errors:**
+
+- `p` or `x` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `p` or `x` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.wet_properties_px(0.1, 0.5);
+fprintf('%.12g ', r);
+fprintf('\n');
+```
+
+Printed result:
+
+```text
+0.847532835371 1461.43977979 1546.19306332 4.33068340742 
+```
+
+**Method:** Mixes the saturated liquid and saturated vapor values by the vapor mass fraction.
+
+### `surface_tension`
+
+**In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.
+
+- **Call:** `r = ricemath.steam.surface_tension(t)` or `[r, err] = ricemath.steam.surface_tension(t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 647.096 |
+
+**Result:** Number, in N/m. It has the shape of the inputs.
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.surface_tension(300);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+0.0716859625272
+```
+
+**Method:** Evaluates the IAPWS surface tension formula.
+
+### `viscosity`
+
+**In plain words:** Tells you how thick the water or steam is, when you know its density and temperature. You need it to calculate how fast water flows in a pipe.
+
+- **Call:** `r = ricemath.steam.viscosity(rho, t)` or `[r, err] = ricemath.steam.viscosity(rho, t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rho` | real `double` or `single` array (scalars broadcast) | kg/m³ | Finite density in kg/m³ | rho >= 0 |
+| `t` | real `double` or `single` array (scalars broadcast) | K | Temperature in K | 273.15 <= t <= 1173.15 |
+
+**Result:** Number, in Pa s. It has the shape of the inputs.
+
+**Errors:**
+
+- `rho` or `t` is NaN, infinite or has an invalid sign: `ricemath:steam:invalid_input`. Give a finite number that is inside the limits.
+- `rho` or `t` is outside its limits: `ricemath:steam:out_of_range`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `ricemath:steam:no_value`. Move the inputs away from the edge of the valid range.
+- An input is not a real `double` or `single` array, or the shapes differ: `ricemath:steam:invalid_input`. Pass real numeric arrays of one shape (or scalars).
+
+**Example:**
+
+```matlab
+r = ricemath.steam.viscosity(998, 300);
+fprintf('%.12g\n', r);
+```
+
+Printed result:
+
+```text
+0.000853465964633
+```
+
+**Method:** Evaluates the IAPWS industrial viscosity formula, without the critical enhancement.
+
+### `version`
+
+**In plain words:** Tells you the version of the library that the package uses.
+
+- **Call:** `v = ricemath.steam.version()`.
+
+**Inputs:** none.
+
+**Result:** Character vector, for example `0.1.1`. The unit is none.
+
+**Errors:** none in normal use.
+
+**Example:**
+
+```matlab
+fprintf('%s\n', ricemath.steam.version());
+```
+
+Printed result:
+
+```text
+0.1.1
+```
+
+**Method:** Returns the version text of the native C library.
+
+## Errors
+
+- A call with one output (`r = ...`) throws a MATLAB error when the library reports an error. Catch it with `try` and `catch err`. The field `err.identifier` holds the identifier.
+- A call with two outputs (`[r, err] = ...`) does not throw. On success `err` is `[]`. On failure `r` is `[]` for the whole call, also when only one array element fails. `err` is a struct with the fields `status`, `kind_name`, `code`, `set`, `field`, `reason` and `message`.
+- The identifiers are `ricemath:steam:invalid_input` (a number that cannot be used, or a wrong type, shape or complex input), `ricemath:steam:out_of_range` (a number outside the limits), `ricemath:steam:no_value` (the result is not a finite number), `ricemath:steam:null_pointer`, `ricemath:steam:panic` and `ricemath:steam:unknown_error`.
+- A wrong type, shape, count or complex input always throws `ricemath:steam:invalid_input`, also in the two-output form.
+- **MATLAB and Octave:** the calls and the identifiers are the same in both. They differ in the build step: Octave uses `mkoctfile` and can install a local package with `pkg`. MATLAB uses `mex` and `addpath`. The checks of this repository run in Octave. They do not run MATLAB.
+
+## Number types
+
+- Inputs must be real `double` or `single` arrays. Complex numbers, text and integers give `ricemath:steam:invalid_input`.
+- A scalar works with any shape. Arrays must all have the same shape. The result has that shape. An empty array gives an empty result.
+- If any input is `single`, the library rounds all inputs to single, and the result is `single`. Otherwise the result is `double`.
+- The calculation always runs in double precision. A single result is rounded once at the end.
+- Units: `p` in MPa, `t` in K, `rho` in kg/m³, `h` and `u` in kJ/kg, `s` in kJ/(kg K), `x` without unit.
+
+## Accuracy
+
+The library compares its results with an independent calculation at 60 digits. It also checks the printed IAPWS verification values. The Rust core does all the work. The MATLAB layer only passes numbers and gives the same bits as the core. The largest compared error is 2.22e+6 for double numbers and 0.485 for single numbers. These numbers count units of the rounding step of the number type. They are not a relative error. The comparison does not cover 15 functions. Other tests of the core check them. Region 3 near the critical point is hard to calculate. See the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
+
+## Release notes
+
+- **Unreleased:** plain-language pages for every function.
+- **0.1.1 (2026-12-13):** the MATLAB and Octave package is in this repository. It is not in a package registry. Build it from a checkout.
+- **0.1.0 (2026-12-08):** first release of the core. The functions of this page are the functions of the core: states of regions 1, 2, 3 and 5, saturation, the B23 boundary, region selection, viscosity, thermal conductivity and surface tension.
+
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-steam/issues).
+
+## Technical notes
+
 Create `target/matlab` first. Other platforms need their compiler's link options and library
 filenames. MATLAB is not run by the gate: no MATLAB licence is available. `checkcode` in
 MATLAB is an owner step (D54). Octave's package archive is for Octave; MATLAB uses `addpath`.
 
-## API
+### API
 
 Every function uses the namespace `ricemath.steam`. The table shows double C exports;
 each numeric export also has an `_f32` variant selected when **any** argument is `single`.
@@ -126,7 +1510,7 @@ Thrown C errors use `ricemath:steam:<kind_name>`: `invalid_input`, `out_of_range
 (wrong type, shape, count, complex input) always throw `ricemath:steam:invalid_input`,
 even in the two-output form. Messages contain the core argument and reason where available.
 
-## Bits
+### Bits
 
 The gateway contains no thermodynamic equations. The Rust core computes in f64 for both
 types and rounds once to f32 for single outputs. Matching input bits, precision and native
@@ -134,7 +1518,7 @@ library build give the same output bits as Rust and C. Single and double results
 not equal each other. `test_replay.m` compares every fixture result, code and detail field
 with Rust-generated result lines, including arrays and both precisions.
 
-## Lint and tests
+### Lint and tests
 
 `tools/gate.sh` checks generated wrappers with `python3 -I tools/matlab/gen_mex.py --check`;
 never edit `matlab/generated/` by hand. It runs `mh_style matlab`, `mh_lint matlab`, and
@@ -156,7 +1540,7 @@ the package in a temporary prefix with a temporary package list, then restores t
 and removes its folders with `onCleanup`. Tests run in under one minute. The gate skips
 Octave execution when Octave or `mkoctfile` is missing, and skips missing optional linters.
 
-## Example
+### Example
 
 Run `matlab/examples/example.m` after the direct-build `addpath` setup above. Numeric text
 uses `%.12g`, including one single-precision call and a two-output error.
@@ -185,3 +1569,11 @@ viscosity(1000, 300): 0.00085313145248 Pa s
 surface_tension(single(300)): 0.071685962379 N/m
 region1(-1, 300): status 257 kind invalid_input field p
 ```
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
