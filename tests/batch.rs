@@ -9,7 +9,25 @@ use ricemath_steam::{
 
 type Batch<T> = fn(&[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
-fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>, batch: Batch<T>) {
+trait Bits {
+    fn bits(self) -> u64;
+}
+impl Bits for f64 {
+    fn bits(self) -> u64 {
+        self.to_bits()
+    }
+}
+impl Bits for f32 {
+    fn bits(self) -> u64 {
+        u64::from(self.to_bits())
+    }
+}
+
+fn check<T: Float + common::Value + Bits>(
+    name: &str,
+    scalar: fn(T) -> Result<T, Error>,
+    batch: Batch<T>,
+) {
     // Given every fixture row, when batched, then scalar bits/errors and routes O/T/P agree.
     let report = common::replay::<T, T, _>(name, |a| {
         let mut out = [Err(Error::NoValue {
@@ -70,11 +88,10 @@ fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>
     }
 }
 
-fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
+fn same<T: Float + Bits>(got: Result<T, Error>, want: Result<T, Error>) {
     match (got, want) {
         (Ok(got), Ok(want)) => {
-            // Widening f32 is exact and preserves its sign bit, including signed zero.
-            assert_eq!(got.to_f64().to_bits(), want.to_f64().to_bits());
+            assert_eq!(got.bits(), want.bits());
         }
         (got, want) => assert_eq!(got, want),
     }
