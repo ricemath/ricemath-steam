@@ -28,3 +28,4 @@ The wheel built, installed, and passed all 10 wheel tests. Perl syntax, document
 All 27220 Perl checks passed. MATLAB generated-file, style, lint, metric and C gateway checks pass; Octave tests are running. No code changes since the focused tests passed.
 Octave initial tests and package installation passed; waiting for the remaining MATLAB/platform checks in the full gate.
 MATLAB replay passed all 14673 rows with zero differences. Excel lint/type/manifest checks pass, but the system Node selected to avoid the grep shim lacks TypeScript support. Checking the original Node executable before the final gate rerun.
+The original /usr/local/bin/node reports TypeScript stripping support; /usr/bin/node reports none. Final gate uses /usr/local/bin before system utilities, and the checkout-local XDG cache, preserving the intended Node and real grep.
