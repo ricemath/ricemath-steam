@@ -20,3 +20,4 @@ Gate reached Go static analysis, then staticcheck could not write its default ca
 Continuing the full gate with system utilities and a checkout-local cache; the batch code and all documentation remain unchanged after their passing checks.
 The repeated gate run continues to pass all completed Rust and C checks; waiting for the binding and platform checks to finish with writable caches.
 Go staticcheck and golangci-lint now pass with the writable XDG cache. The gate is running race tests and cross-platform checks; all completed batch-related checks pass.
+Go race tests passed. Waiting for the existing cross-platform and remaining binding steps; no further implementation changes are planned.
