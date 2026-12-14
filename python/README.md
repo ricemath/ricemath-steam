@@ -1,8 +1,11 @@
 # pyrmathsteam
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+
 `pyrmathsteam` calculates the properties of water and steam in Python.
 It is for engineers and scientists.
-It uses IAPWS-IF97 and the IAPWS releases for viscosity, thermal conductivity and surface tension.
+It uses the IAPWS-IF97 standard and the IAPWS releases for viscosity, thermal conductivity and surface tension.
+You do not need to know Rust to use it.
 
 ## Install
 
@@ -10,22 +13,19 @@ It uses IAPWS-IF97 and the IAPWS releases for viscosity, thermal conductivity an
 pip install pyrmathsteam
 ```
 
-The package needs Python 3.11 or later (`requires-python = ">=3.11"`).
-The wheel has no runtime dependency.
-The wheels are for these platforms:
+- The package needs Python 3.11 or later.
+- It has no other Python package to install.
+- It has wheels (ready-made packages) for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 
-- Linux x86_64 and aarch64 (manylinux and musllinux)
-- macOS x86_64 and arm64
-- Windows AMD64
+Import the package like this:
 
-Read the [install guide](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-notes.md).
-Each wheel holds a compiled module and the C library in `pyrmathsteam/_lib/`.
-If the compiled module is missing, the package uses the standard-library `ctypes` module to call the C library.
+```python
+import pyrmathsteam as steam
+```
 
-## Example
+## Quick start
 
-This example calculates a liquid water state and a boiling temperature.
-It also catches an input that is out of range.
+This program asks for the state of liquid water at 3 MPa and 300 K. It also finds a boiling temperature.
 
 ```python
 import pyrmathsteam as steam
@@ -35,77 +35,1064 @@ print(f"density: {water.rho:.3f} kg/m^3")
 print(f"enthalpy: {water.h:.3f} kJ/kg")
 print(f"region: {steam.region_of(3.0, 300.0).name}")
 print(f"boiling temperature at 1 MPa: {steam.saturation_temperature(1.0):.3f} K")
-try:
-    steam.state_pt(200.0, 300.0)
-except steam.OutOfRangeError as error:
-    print(f"out of range: {error.name}")
 ```
 
-The example prints this output:
+It prints this:
 
 ```text
 density: 997.853 kg/m^3
 enthalpy: 115.331 kJ/kg
 region: LIQUID
 boiling temperature at 1 MPa: 453.036 K
-out of range: p
 ```
 
-## What you can calculate
+This program gives a pressure that is too large. The library raises an error, and the program catches it.
 
-The units are: pressure `p` in MPa, temperature `t` in K, density `rho` in kg/m³.
-Enthalpy `h` and internal energy `u` are in kJ/kg.
-Entropy `s` is in kJ/(kg K).
-The quality `x` has no unit.
-A `State` has the fields `p`, `t`, `rho`, `v` (m³/kg), `u`, `h`, `s`, `cp`, `cv` (kJ/(kg K)) and `w` (m/s).
-Each function also has an `_f32` form, for example `state_pt_f32`.
+```python
+import pyrmathsteam as steam
 
-States from pressure and temperature:
+try:
+    steam.state_pt(200.0, 300.0)
+except steam.OutOfRangeError as error:
+    print(f"out of range: {error.name}")
+    print(f"found: {error.found_value}")
+```
 
-- `state_pt`: the state, with automatic region selection
-- `region_of`: the IF97 `Region`
-- `thermal_coefficients_pt`: expansion (1/K), compressibility (1/MPa), Joule–Thomson (K/MPa)
+It prints this:
 
-States from pressure and enthalpy or entropy:
+```text
+out of range: p
+found: None
+```
 
-- `state_ph`, `state_ps`: the state
-- `quality_ph`, `quality_ps`: the vapor mass fraction
-- `wet_properties_px`: `v`, `u`, `h`, `s` of wet steam
+## Functions
 
-Saturation:
+Each function also has an `_f32` form, for example `state_pt_f32`. It takes and gives single precision numbers. Its inputs, limits and errors are the same.
+The units are: pressure in MPa, temperature in K, density in kg/m³, enthalpy and internal energy in kJ/kg, entropy in kJ/(kg K).
 
-- `saturation_pressure`, `saturation_temperature`: the saturation line
-- `saturation_pressure_slope` (MPa/K), `saturation_temperature_slope` (K/MPa): the slopes
-- `vaporization_enthalpy`: the enthalpy of vaporization (kJ/kg)
-- `saturated_liquid`, `saturated_vapor`: saturated states up to 623.15 K
-- `saturated_liquid_region3`, `saturated_vapor_region3`: saturated states from 623.15 K to the critical temperature
+- **States from pressure and temperature:** [`state_pt`](#state_pt), [`region_of`](#region_of), [`region1`](#region1), [`region2`](#region2), [`region3`](#region3), [`region3_pt`](#region3_pt), [`region5`](#region5), [`thermal_coefficients_pt`](#thermal_coefficients_pt), [`region5_thermal_coefficients`](#region5_thermal_coefficients)
+- **States from pressure and enthalpy or entropy:** [`state_ph`](#state_ph), [`state_ps`](#state_ps), [`region5_ph`](#region5_ph), [`region5_ps`](#region5_ps), [`quality_ph`](#quality_ph), [`quality_ps`](#quality_ps), [`wet_properties_px`](#wet_properties_px)
+- **Saturation line and region boundary:** [`saturation_pressure`](#saturation_pressure), [`saturation_temperature`](#saturation_temperature), [`saturation_pressure_slope`](#saturation_pressure_slope), [`saturation_temperature_slope`](#saturation_temperature_slope), [`vaporization_enthalpy`](#vaporization_enthalpy), [`saturated_liquid`](#saturated_liquid), [`saturated_vapor`](#saturated_vapor), [`saturated_liquid_region3`](#saturated_liquid_region3), [`saturated_vapor_region3`](#saturated_vapor_region3), [`b23_pressure`](#b23_pressure), [`b23_temperature`](#b23_temperature)
+- **Viscosity, heat conduction and surface tension:** [`viscosity`](#viscosity), [`thermal_conductivity_background`](#thermal_conductivity_background), [`surface_tension`](#surface_tension)
 
-IF97 regions and boundaries:
+### `state_pt`
 
-- `region1`, `region2`: liquid and vapor states from `p` and `t`
-- `region3`: dense fluid state from `rho` and `t`
-- `region3_pt`: dense fluid state from `p` and `t`
-- `region5`: high-temperature steam state from `p` and `t`
-- `region5_ph`, `region5_ps`: region 5 states from `p` and `h`, or `p` and `s`
-- `region5_thermal_coefficients`: expansion, compressibility, Joule–Thomson
-- `b23_pressure`, `b23_temperature`: the boundary between regions 2 and 3
+- **In plain words:** Tells you the state of water when you know only pressure and temperature. You do not need to know the zone first.
+- **Call:** `steam.state_pt(p: float, t: float) -> State`. The single precision form is `steam.state_pt_f32`.
+- **Inputs:**
 
-Transport and surface properties:
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 100 |
+  | `t` | `float` | K | temperature | from 273.15 to 2273.15 (p at most 50 when t is above 1073.15) |
 
-- `viscosity`: dynamic viscosity (Pa s), industrial form
-- `thermal_conductivity_background`: conductivity (W/(m K)), without critical enhancement
-- `surface_tension`: surface tension (N/m)
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `OutOfRangeError`: the point is in region 3, which needs the density. Call `region3` or `region3_pt`.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
 
-The [Python document](https://github.com/ricemath/ricemath-steam/blob/main/docs/python.md) lists the inputs and results of each function.
+```python
+import pyrmathsteam as steam
 
-## Errors and number types
+s = steam.state_pt(3.0, 300.0)
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
 
-The package converts each argument with `float()`, so you can pass a `float` or an `int`.
-The functions without a suffix use double precision (`f64`).
-The `_f32` functions use single precision (`f32`) for inputs and outputs.
-Numeric results are Python floats.
+```text
+rho = 997.8529 kg/m^3
+h = 115.3313 kJ/kg
+s = 0.3923 kJ/(kg K)
+```
 
-All calculation errors are subclasses of `SteamError`:
+- **Method:** Finds the zone with `region_of`, then calls the function of that zone.
+
+A `State` is a frozen dataclass. It has these fields (all floats):
+
+| Field | Meaning | Unit |
+|---|---|---|
+| `p` | pressure | MPa |
+| `t` | temperature | K |
+| `rho` | density | kg/m³ |
+| `v` | specific volume | m³/kg |
+| `u` | internal energy | kJ/kg |
+| `h` | enthalpy | kJ/kg |
+| `s` | entropy | kJ/(kg K) |
+| `cp` | heat capacity at constant pressure | kJ/(kg K) |
+| `cv` | heat capacity at constant volume | kJ/(kg K) |
+| `w` | speed of sound | m/s |
+
+### `region_of`
+
+- **In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
+- **Call:** `steam.region_of(p: float, t: float) -> Region`. The single precision form is `steam.region_of_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 100 |
+  | `t` | `float` | K | temperature | from 273.15 to 2273.15 |
+
+- **Result:** A `Region`. It is an `IntEnum` with these members: `LIQUID` (1), `STEAM` (2), `DENSE_FLUID` (3) and `HIGH_TEMPERATURE_STEAM` (5).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+r = steam.region_of(3.0, 300.0)
+print(f"{r.name} ({int(r)})")
+```
+
+```text
+LIQUID (1)
+```
+
+- **Method:** Compares the point with the saturation line, the B23 boundary and the temperature limits.
+
+### `region1`
+
+- **In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
+- **Call:** `steam.region1(p: float, t: float) -> State`. The single precision form is `steam.region1_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 100 |
+  | `t` | `float` | K | temperature | from 273.15 to 623.15 |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.region1(3.0, 300.0)
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+rho = 997.8529 kg/m^3
+h = 115.3313 kJ/kg
+s = 0.3923 kJ/(kg K)
+```
+
+- **Method:** Evaluates the IF97 region 1 equation and its derivatives. The function does not check that the water is liquid.
+
+### `region2`
+
+- **In plain words:** Tells you the full state of steam, when you know its pressure and temperature. You need it when you know that the water is steam.
+- **Call:** `steam.region2(p: float, t: float) -> State`. The single precision form is `steam.region2_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 100 |
+  | `t` | `float` | K | temperature | from 273.15 to 1073.15 |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.region2(1.0, 600.0)
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+rho = 3.6872 kg/m^3
+h = 3108.9768 kJ/kg
+s = 7.2224 kJ/(kg K)
+```
+
+- **Method:** Evaluates the IF97 region 2 equation and its derivatives. The function does not check that the water is steam.
+
+### `region3`
+
+- **In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
+- **Call:** `steam.region3(rho: float, t: float) -> State`. The single precision form is `steam.region3_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `float` | kg/m³ | density | more than 0 |
+  | `t` | `float` | K | temperature | from 623.15 to 863.15 |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt). Its `p` is the pressure that the equation gives.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.region3(500.0, 650.0)
+print(f"p = {s.p:.4f} MPa")
+print(f"h = {s.h:.4f} kJ/kg")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+p = 25.5837 MPa
+h = 1863.4302 kJ/kg
+s = 4.0543 kJ/(kg K)
+```
+
+- **Method:** Evaluates the IF97 region 3 equation and its derivatives.
+
+### `region3_pt`
+
+- **In plain words:** Tells you the state of dense water above the critical temperature, when you know its pressure and temperature. You need it because `region3` asks for the density.
+- **Call:** `steam.region3_pt(p: float, t: float) -> State`. The single precision form is `steam.region3_pt_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 100 |
+  | `t` | `float` | K | temperature | from 647.096 to 863.15; p must be at least `b23_pressure(t)` |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.region3_pt(30.0, 650.0)
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+rho = 549.5806 kg/m^3
+h = 1808.4778 kJ/kg
+s = 3.9569 kJ/(kg K)
+```
+
+- **Method:** Finds the density that gives the pressure, by a search on the region 3 equation, then evaluates the state.
+
+### `region5`
+
+- **In plain words:** Tells you the full state of very hot steam, when you know its pressure and temperature. You need it for gas above 1073.15 K.
+- **Call:** `steam.region5(p: float, t: float) -> State`. The single precision form is `steam.region5_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 50 |
+  | `t` | `float` | K | temperature | from 1073.15 to 2273.15 |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.region5(0.5, 1500.0)
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+rho = 0.7223 kg/m^3
+h = 5219.7686 kJ/kg
+s = 9.6541 kJ/(kg K)
+```
+
+- **Method:** Evaluates the IF97 region 5 equation and its derivatives.
+
+### `thermal_coefficients_pt`
+
+- **In plain words:** Tells you how water reacts to a change of temperature or pressure, when you know its pressure and temperature. You need it to see how much the water expands when it heats.
+- **Call:** `steam.thermal_coefficients_pt(p: float, t: float) -> tuple[float, float, float]`. The single precision form is `steam.thermal_coefficients_pt_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 100 |
+  | `t` | `float` | K | temperature | from 273.15 to 1073.15; regions 1 and 2 only |
+
+- **Result:** A tuple of three floats: the expansion coefficient `alpha` (1/K), the compressibility `kappa` (1/MPa) and the Joule–Thomson coefficient `mu` (K/MPa).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+alpha, kappa, mu = steam.thermal_coefficients_pt(3.0, 300.0)
+print(f"alpha = {alpha:.6g} 1/K")
+print(f"kappa = {kappa:.6g} 1/MPa")
+print(f"mu = {mu:.6g} K/MPa")
+```
+
+```text
+alpha = 0.000277355 1/K
+kappa = 0.000446382 1/MPa
+mu = -0.220169 K/MPa
+```
+
+- **Method:** Calculates the three values from the derivatives of the Gibbs equation of the zone.
+
+### `region5_thermal_coefficients`
+
+- **In plain words:** Tells you how very hot steam reacts to a change of temperature or pressure, when you know its pressure and temperature.
+- **Call:** `steam.region5_thermal_coefficients(p: float, t: float) -> tuple[float, float, float]`. The single precision form is `steam.region5_thermal_coefficients_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 50 |
+  | `t` | `float` | K | temperature | from 1073.15 to 2273.15 |
+
+- **Result:** A tuple of three floats: `alpha` (1/K), `kappa` (1/MPa) and `mu` (K/MPa).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+alpha, kappa, mu = steam.region5_thermal_coefficients(0.5, 1500.0)
+print(f"alpha = {alpha:.6g} 1/K")
+print(f"kappa = {kappa:.6g} 1/MPa")
+print(f"mu = {mu:.6g} K/MPa")
+```
+
+```text
+alpha = 0.000667539 1/K
+kappa = 2.00004 1/MPa
+mu = 0.692515 K/MPa
+```
+
+- **Method:** Calculates the three values from the derivatives of the region 5 Gibbs equation.
+
+### `state_ph`
+
+- **In plain words:** Tells you the state of liquid water or steam, when you know its pressure and its enthalpy (heat content). You need it when you know the energy of the water, not its temperature.
+- **Call:** `steam.state_ph(p: float, h: float) -> State`. The single precision form is `steam.state_ph_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 100 |
+  | `h` | `float` | kJ/kg | enthalpy | finite; the point must be in region 1 or 2, not wet and not region 3 |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.state_ph(3.0, 500.0)
+print(f"t = {s.t:.4f} K")
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+t = 391.7920 K
+rho = 945.5890 kg/m^3
+s = 1.5106 kJ/(kg K)
+```
+
+- **Method:** Searches the temperature by bisection on the forward IF97 equations, then returns the state.
+
+### `state_ps`
+
+- **In plain words:** Tells you the state of liquid water or steam, when you know its pressure and its entropy. You need it for turbine and pump work, where entropy stays constant.
+- **Call:** `steam.state_ps(p: float, s: float) -> State`. The single precision form is `steam.state_ps_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 100 |
+  | `s` | `float` | kJ/(kg K) | entropy | finite; the point must be in region 1 or 2, not wet and not region 3 |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.state_ps(3.0, 1.0)
+print(f"t = {s.t:.4f} K")
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+```
+
+```text
+t = 347.0087 K
+rho = 976.8138 kg/m^3
+h = 311.5866 kJ/kg
+```
+
+- **Method:** Searches the temperature by bisection on the forward IF97 equations, then returns the state.
+
+### `region5_ph`
+
+- **In plain words:** Tells you the state of very hot steam, when you know its pressure and enthalpy.
+- **Call:** `steam.region5_ph(p: float, h: float) -> State`. The single precision form is `steam.region5_ph_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 50 |
+  | `h` | `float` | kJ/kg | enthalpy | finite; between the values at 1073.15 K and 2273.15 K |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.region5_ph(0.5, 5000.0)
+print(f"t = {s.t:.4f} K")
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+t = 1415.2159 K
+rho = 0.7656 kg/m^3
+s = 9.5033 kJ/(kg K)
+```
+
+- **Method:** Searches the temperature by bisection on the region 5 equation.
+
+### `region5_ps`
+
+- **In plain words:** Tells you the state of very hot steam, when you know its pressure and entropy.
+- **Call:** `steam.region5_ps(p: float, s: float) -> State`. The single precision form is `steam.region5_ps_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 50 |
+  | `s` | `float` | kJ/(kg K) | entropy | finite; between the values at 1073.15 K and 2273.15 K |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.region5_ps(0.5, 9.0)
+print(f"t = {s.t:.4f} K")
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+```
+
+```text
+t = 1155.6855 K
+rho = 0.9380 kg/m^3
+h = 4354.5325 kJ/kg
+```
+
+- **Method:** Searches the temperature by bisection on the region 5 equation.
+
+### `quality_ph`
+
+- **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and enthalpy. The answer is a fraction from 0 (all liquid) to 1 (all vapor).
+- **Call:** `steam.quality_ph(p: float, h: float) -> float`. The single precision form is `steam.quality_ph_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | from 0.000611212 to 22.064 |
+  | `h` | `float` | kJ/kg | enthalpy | finite; between the saturated liquid and vapor values at `p` |
+
+- **Result:** A float with no unit: the vapor mass fraction.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.quality_ph(1.0, 1500.0)
+print(f"x = {v:.6g} (fraction)")
+```
+
+```text
+x = 0.366017 (fraction)
+```
+
+- **Method:** Compares the enthalpy with the saturated liquid and vapor enthalpy at the pressure.
+
+### `quality_ps`
+
+- **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and entropy. The answer is a fraction from 0 (all liquid) to 1 (all vapor).
+- **Call:** `steam.quality_ps(p: float, s: float) -> float`. The single precision form is `steam.quality_ps_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | from 0.000611212 to 22.064 |
+  | `s` | `float` | kJ/(kg K) | entropy | finite; between the saturated liquid and vapor values at `p` |
+
+- **Result:** A float with no unit: the vapor mass fraction.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.quality_ps(1.0, 4.0)
+print(f"x = {v:.6g} (fraction)")
+```
+
+```text
+x = 0.418655 (fraction)
+```
+
+- **Method:** Compares the entropy with the saturated liquid and vapor entropy at the pressure.
+
+### `wet_properties_px`
+
+- **In plain words:** Tells you the volume, energy, enthalpy and entropy of wet steam, when you know its pressure and vapor fraction.
+- **Call:** `steam.wet_properties_px(p: float, x: float) -> tuple[float, float, float, float]`. The single precision form is `steam.wet_properties_px_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | from 0.000611212 to 16.529 (saturation up to 623.15 K) |
+  | `x` | `float` | (none) | vapor mass fraction | from 0 to 1 |
+
+- **Result:** A tuple of four floats: `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg) and `s` (kJ/(kg K)).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v, u, h, s = steam.wet_properties_px(1.0, 0.5)
+print(f"v = {v:.6g} m^3/kg")
+print(f"u = {u:.6g} kJ/kg")
+print(f"h = {h:.6g} kJ/kg")
+print(f"s = {s:.6g} kJ/(kg K)")
+```
+
+```text
+v = 0.0977381 m^3/kg
+u = 1672.16 kJ/kg
+h = 1769.9 kJ/kg
+s = 4.36171 kJ/(kg K)
+```
+
+- **Method:** Mixes the region 1 and region 2 states at the saturation temperature, in the ratio of the vapor fraction.
+
+### `saturation_pressure`
+
+- **In plain words:** Tells you at which pressure water boils, when you know the temperature. You need it to know if water at a given temperature is liquid or steam.
+- **Call:** `steam.saturation_pressure(t: float) -> float`. The single precision form is `steam.saturation_pressure_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | from 273.15 to 647.096 |
+
+- **Result:** A float: the saturation pressure in MPa.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.saturation_pressure(453.0)
+print(f"p = {v:.6g} MPa")
+```
+
+```text
+p = 0.99918 MPa
+```
+
+- **Method:** Evaluates the IF97 saturation equation.
+
+### `saturation_temperature`
+
+- **In plain words:** Tells you at which temperature water boils, when you know the pressure. You need it to set a boiler or to find the steam temperature.
+- **Call:** `steam.saturation_temperature(p: float) -> float`. The single precision form is `steam.saturation_temperature_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | from 0.000611212 to 22.064 |
+
+- **Result:** A float: the saturation temperature in K.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.saturation_temperature(1.0)
+print(f"t = {v:.6g} K")
+```
+
+```text
+t = 453.036 K
+```
+
+- **Method:** Solves the IF97 saturation equation for the temperature.
+
+### `saturation_pressure_slope`
+
+- **In plain words:** Tells you how fast the boiling pressure grows with temperature, when you know the temperature.
+- **Call:** `steam.saturation_pressure_slope(t: float) -> float`. The single precision form is `steam.saturation_pressure_slope_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | from 273.15 to 647.096 |
+
+- **Result:** A float: the slope in MPa/K.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.saturation_pressure_slope(453.0)
+print(f"dp/dt = {v:.6g} MPa/K")
+```
+
+```text
+dp/dt = 0.0229972 MPa/K
+```
+
+- **Method:** Takes the implicit derivative of the IF97 saturation equation.
+
+### `saturation_temperature_slope`
+
+- **In plain words:** Tells you how fast the boiling temperature grows with pressure, when you know the pressure.
+- **Call:** `steam.saturation_temperature_slope(p: float) -> float`. The single precision form is `steam.saturation_temperature_slope_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | from 0.000611212 to 22.064 |
+
+- **Result:** A float: the slope in K/MPa.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.saturation_temperature_slope(1.0)
+print(f"dt/dp = {v:.6g} K/MPa")
+```
+
+```text
+dt/dp = 43.4554 K/MPa
+```
+
+- **Method:** Takes the implicit derivative of the IF97 saturation equation.
+
+### `vaporization_enthalpy`
+
+- **In plain words:** Tells you how much heat turns one kilogram of boiling water into steam, when you know the temperature.
+- **Call:** `steam.vaporization_enthalpy(t: float) -> float`. The single precision form is `steam.vaporization_enthalpy_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | from 273.15 to 623.15 |
+
+- **Result:** A float: the enthalpy of vaporization in kJ/kg.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.vaporization_enthalpy(453.0)
+print(f"h_fg = {v:.6g} kJ/kg")
+```
+
+```text
+h_fg = 2014.56 kJ/kg
+```
+
+- **Method:** Subtracts the enthalpy of the saturated liquid from that of the saturated vapor.
+
+### `saturated_liquid`
+
+- **In plain words:** Tells you the state of liquid water at its boiling point, when you know the temperature. You need it for the liquid side of a boiling or condensing process.
+- **Call:** `steam.saturated_liquid(t: float) -> State`. The single precision form is `steam.saturated_liquid_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | from 273.15 to 623.15 |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.saturated_liquid(453.0)
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+rho = 887.1655 kg/m^3
+h = 762.5255 kJ/kg
+s = 2.1381 kJ/(kg K)
+```
+
+- **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
+
+### `saturated_vapor`
+
+- **In plain words:** Tells you the state of steam at its boiling point, when you know the temperature. You need it for the steam side of a boiling or condensing process.
+- **Call:** `steam.saturated_vapor(t: float) -> State`. The single precision form is `steam.saturated_vapor_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | from 273.15 to 623.15 |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.saturated_vapor(453.0)
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+rho = 5.1414 kg/m^3
+h = 2777.0884 kJ/kg
+s = 6.5853 kJ/(kg K)
+```
+
+- **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
+
+### `saturated_liquid_region3`
+
+- **In plain words:** Tells you the state of liquid water at its boiling point near the critical point, when you know the temperature. Use it above 623.15 K.
+- **Call:** `steam.saturated_liquid_region3(t: float) -> State`. The single precision form is `steam.saturated_liquid_region3_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | from 623.15 to 647.0 |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.saturated_liquid_region3(630.0)
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+rho = 544.3284 kg/m^3
+h = 1730.6910 kJ/kg
+s = 3.8697 kJ/(kg K)
+```
+
+- **Method:** Finds the density of the liquid root of the region 3 equation at the saturation pressure.
+
+### `saturated_vapor_region3`
+
+- **In plain words:** Tells you the state of steam at its boiling point near the critical point, when you know the temperature. Use it above 623.15 K.
+- **Call:** `steam.saturated_vapor_region3(t: float) -> State`. The single precision form is `steam.saturated_vapor_region3_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | from 623.15 to 647.0 |
+
+- **Result:** A `State`. Its fields are listed in the section of [`state_pt`](#state_pt).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.saturated_vapor_region3(630.0)
+print(f"rho = {s.rho:.4f} kg/m^3")
+print(f"h = {s.h:.4f} kJ/kg")
+print(f"s = {s.s:.4f} kJ/(kg K)")
+```
+
+```text
+rho = 132.8945 kg/m^3
+h = 2510.7816 kJ/kg
+s = 5.1079 kJ/(kg K)
+```
+
+- **Method:** Finds the density of the vapor root of the region 3 equation at the saturation pressure.
+
+### `b23_pressure`
+
+- **In plain words:** Tells you the pressure on the line between steam and dense water, when you know the temperature. You need it to see which side of the line a point is on.
+- **Call:** `steam.b23_pressure(t: float) -> float`. The single precision form is `steam.b23_pressure_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | from 623.15 to 863.15 |
+
+- **Result:** A float: the pressure in MPa.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.b23_pressure(700.0)
+print(f"p = {v:.6g} MPa")
+```
+
+```text
+p = 30.4772 MPa
+```
+
+- **Method:** Evaluates the IF97 B23 equation.
+
+### `b23_temperature`
+
+- **In plain words:** Tells you the temperature on the line between steam and dense water, when you know the pressure. You need it to see which side of the line a point is on.
+- **Call:** `steam.b23_temperature(p: float) -> float`. The single precision form is `steam.b23_temperature_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | from 16.5291643 to 100 |
+
+- **Result:** A float: the temperature in K.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.b23_temperature(30.0)
+print(f"t = {v:.6g} K")
+```
+
+```text
+t = 698.15 K
+```
+
+- **Method:** Evaluates the inverse of the IF97 B23 equation.
+
+### `viscosity`
+
+- **In plain words:** Tells you how thick the water or steam is, when you know its density and temperature. You need it to calculate how fast water flows in a pipe.
+- **Call:** `steam.viscosity(rho: float, t: float) -> float`. The single precision form is `steam.viscosity_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `float` | kg/m³ | density | 0 or more |
+  | `t` | `float` | K | temperature | from 273.15 to 1173.15 |
+
+- **Result:** A float: the dynamic viscosity in Pa s.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.viscosity(998.0, 300.0)
+print(f"mu = {v:.6g} Pa s")
+```
+
+```text
+mu = 0.000853466 Pa s
+```
+
+- **Method:** Evaluates the IAPWS 2008 viscosity equation (industrial form).
+
+### `thermal_conductivity_background`
+
+- **In plain words:** Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
+- **Call:** `steam.thermal_conductivity_background(rho: float, t: float) -> float`. The single precision form is `steam.thermal_conductivity_background_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `float` | kg/m³ | density | 0 or more |
+  | `t` | `float` | K | temperature | from 273.15 to 1173.15 |
+
+- **Result:** A float: the thermal conductivity in W/(m K), without the critical enhancement.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.thermal_conductivity_background(998.0, 300.0)
+print(f"k = {v:.6g} W/(m K)")
+```
+
+```text
+k = 0.6113 W/(m K)
+```
+
+- **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
+
+### `surface_tension`
+
+- **In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.
+- **Call:** `steam.surface_tension(t: float) -> float`. The single precision form is `steam.surface_tension_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | from 273.15 to 647.096 |
+
+- **Result:** A float: the surface tension in N/m.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. Pass a finite number above 0.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits. Pass a value inside the limits of the table.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.surface_tension(373.15)
+print(f"sigma = {v:.6g} N/m")
+```
+
+```text
+sigma = 0.0589119 N/m
+```
+
+- **Method:** Evaluates the IAPWS surface tension equation.
+
+## Errors
+
+All calculation errors are subclasses of `SteamError`. Catch it to catch them all:
+
+```python
+import pyrmathsteam as steam
+
+try:
+    steam.state_pt(3.0, float("nan"))
+except steam.InvalidInputError as error:
+    print(f"{error.kind_name}: argument {error.name}, position {error.position}")
+except steam.SteamError as error:
+    print(f"other error: {error.reason}")
+```
+
+It prints this:
+
+```text
+invalid_input: argument t, position 1
+```
 
 - `InvalidInputError` (also a `ValueError`): the input is not valid, for example NaN.
 - `OutOfRangeError` (also a `ValueError`): the input is outside the range of the function.
@@ -113,30 +1100,47 @@ All calculation errors are subclasses of `SteamError`:
 - `NullPointerError`: the C library got a null pointer.
 - `PanicError`: the library had an internal error.
 - `UnknownError`: the error kind is not known.
+- `LibraryNotFoundError` (an `OSError`): the package cannot find its C library when you import it.
 
-A `SteamError` has the fields `status`, `kind`, `kind_name`, `name`, `reason` and `position`.
-It also has the fields `expected`, `found`, `index`, `expected_value` and `found_value`, which can be `None`.
-The package raises `LibraryNotFoundError` (an `OSError`) at import when it cannot find the C library.
+A `SteamError` has these attributes: `status`, `kind`, `kind_name`, `name` (the name of the argument at fault), `reason` and `position`.
+It also has `expected`, `found`, `index`, `expected_value` and `found_value`. These can be `None`.
+
+## Number types
+
+- You can pass a `float` or an `int`. The package converts each argument with `float()`.
+- The functions without a suffix use double precision (64 bit).
+- The `_f32` functions use single precision (32 bit) for inputs and results.
+- Each number result is a Python `float`.
+
+How the package finds and calls its library is in the [Python document](https://github.com/ricemath/ricemath-steam/blob/main/docs/python.md).
 
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json) measures the Rust core, which does the calculations.
-It records 5,960 property rows for each of `f64` and `f32`.
-It compares results with an mpmath oracle at 60 digits and checks printed IAPWS verification values.
-Its `worst` value is |result − oracle| / (epsilon × scale), which is not a relative error.
-The report covers only its fixture points.
+It records 5,960 property rows for each of double and single precision.
+It compares the results with an independent calculation at 60 digits, and with the check values that IAPWS prints.
+Its `worst` value is |result − reference| / (epsilon × scale). This is a count of rounding steps, not a relative error.
+The report covers only its own test points.
 It does not measure these 15 functions: `region3_pt`, `saturated_liquid_region3`, `saturated_vapor_region3`,
 `saturation_pressure_slope`, `saturation_temperature_slope`, `vaporization_enthalpy`,
 `region5_thermal_coefficients`, `region5_ph`, `region5_ps`, `state_ph`, `state_ps`,
 `thermal_coefficients_pt`, `quality_ph`, `quality_ps` and `wet_properties_px`.
 Other tests of the Rust core check these functions.
-Region 3 near the critical point is ill-conditioned.
+Region 3 near the critical point is ill-conditioned: a small change of the input gives a large change of the result.
 
-## Rust core
+## Release notes
 
-The package calls the Rust crate [`ricemath-steam`](https://crates.io/crates/ricemath-steam).
+- **0.1.1** (2026-12-13): the first release of `pyrmathsteam` on PyPI. It wraps the C library of the project.
 
-## Licence
+The [full change log](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md) has the rest.
 
-`MIT OR Apache-2.0`.
-The package contains the files `LICENSE-MIT` and `LICENSE-APACHE`.
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-steam/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
