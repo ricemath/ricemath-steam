@@ -973,3 +973,623 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 2 tests
 test tests::each_function_of_the_header_has_its_own_section ... ok
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+test tests::each_c_example_prints_the_text_block_after_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.44s
+
+     Running tests/replay.rs (target/debug/build/ricemath-steam-capi/d606cb5bd486cf09/out/replay-d606cb5bd486cf09)
+
+running 5 tests
+test tests::version_is_the_crate_version ... ok
+test tests::input_checks_f32 ... ok
+test tests::input_checks_f64 ... ok
+test tests::replay_f32 ... ok
+test tests::replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/threads.rs (target/debug/build/ricemath-steam-capi/2cb38183e2e0f22e/out/threads-2cb38183e2e0f22e)
+
+running 2 tests
+test tests::single::concurrent_matches_serial ... ok
+test tests::double::concurrent_matches_serial ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-steam-wasm/f8f630d2cb90027b/out/ricemath_steam_wasm-f8f630d2cb90027b)
+
+running 4 tests
+test tests::a_wrong_call_gives_100_and_an_empty_list ... ok
+test tests::names_count_and_state_exports ... ok
+test tests::core_errors_give_the_c_code_and_detail ... ok
+test tests::every_function_gives_the_core_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_steam
+
+running 31 tests
+test src/region3.rs - region3::region3 (line 173) ... ok
+test src/region1.rs - region1::region1 (line 91) ... ok
+test src/b23.rs - b23::b23_temperature (line 114) ... ok
+test src/region4.rs - region4::saturation_pressure (line 70) ... ok
+test src/conductivity.rs - conductivity::thermal_conductivity_background (line 121) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/region3.rs - region3::region3_pt (line 257) ... ok
+test src/region3.rs - region3::saturated_liquid_region3 (line 344) ... ok
+test src/b23.rs - b23::b23_pressure (line 66) ... ok
+test src/region2.rs - region2::region2 (line 193) ... ok
+test src/region4.rs - region4::saturation_temperature_slope (line 253) ... ok
+test src/region5.rs - region5::region5_ph (line 229) ... ok
+test src/region5.rs - region5::region5 (line 108) ... ok
+test src/region4.rs - region4::saturation_pressure_slope (line 118) ... ok
+test src/region4.rs - region4::vaporization_enthalpy (line 295) ... ok
+test src/region4.rs - region4::saturation_temperature (line 339) ... ok
+test src/region3.rs - region3::saturated_vapor_region3 (line 396) ... ok
+test src/region5.rs - region5::region5_thermal_coefficients (line 178) ... ok
+test src/select.rs - select::quality_ph (line 562) ... ok
+test src/select.rs - select::saturated_liquid (line 231) ... ok
+test src/select.rs - select::state_pt (line 176) ... ok
+test src/select.rs - select::thermal_coefficients_pt (line 447) ... ok
+test src/select.rs - select::quality_ps (line 587) ... ok
+test src/select.rs - select::region_of (line 127) ... ok
+test src/select.rs - select::saturated_vapor (line 278) ... ok
+test src/region5.rs - region5::region5_ps (line 264) ... ok
+test src/select.rs - select::state_ph (line 316) ... ok
+test src/select.rs - select::wet_properties_px (line 613) ... ok
+test src/viscosity.rs - viscosity::viscosity (line 114) ... ok
+test src/select.rs - select::state_ps (line 349) ... ok
+test src/surface.rs - surface::surface_tension (line 63) ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 0.70s; merged doctests compilation took 0.64s
+   Doc-tests ricemath_steam_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_steam_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report matches committed output
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running unittests src/lib.rs (target/debug/build/ricemath-steam/d3997775eaccc163/out/ricemath_steam-d3997775eaccc163)
+
+running 21 tests
+test region3::tests::density_bracket_equal_pressure_at_the_first_probes ... ok
+test float::tests::conversions_and_constants ... ok
+test region4::tests::dd_add_keeps_low_parts ... ok
+test region4::tests::dd_decimal_stops_when_the_scaled_value_equals_the_limit ... ok
+test region4::tests::dd_decimal_recovers_the_decimal ... ok
+test region4::tests::dd_sqrt_squares_back ... ok
+test region4::tests::dd_mul_is_exact_for_short_products ... ok
+test region4::tests::slope_at_the_path_limit ... ok
+test region4::tests::dd_sub_negates_the_low_part ... ok
+test region4::tests::dd_div_one_third ... ok
+test error::tests::checks ... ok
+test select::tests::state_ph_at_the_lowest_saturation_pressure ... ok
+test select::tests::wet_phases_at_the_gap_limit_take_the_inverse_temperature ... ok
+test region4::tests::dd_div_round_trip ... ok
+test series::tests::integer_powers ... ok
+test series::tests::sums_and_derivatives_of_a_small_table ... ok
+test tests::version_is_set ... ok
+test select::tests::wet_quality_accepts_the_exact_tolerance_limits ... ok
+test region3::tests::saturation_root_equal_pressure_at_midpoint ... ok
+test region3::tests::region3_pt_equal_pressure_at_midpoint ... ok
+test select::tests::wet_phases_gap_temperature_not_above_an_exact_pressure_point ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/b23.rs (target/debug/build/ricemath-steam/384c4fff62efb04f/out/b23-384c4fff62efb04f)
+
+running 5 tests
+test both_rise ... ok
+test input_checks ... ok
+test round_trip ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/conductivity.rs (target/debug/build/ricemath-steam/7262a8bb8bb7ebae/out/conductivity-7262a8bb8bb7ebae)
+
+running 5 tests
+test dilute_gas_rises_with_temperature ... ok
+test input_checks ... ok
+test grid_is_positive_and_finite ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-steam/581b18904d4dfc95/out/doc_examples-581b18904d4dfc95)
+
+running 12 tests
+region = One; B23 p = 20.03394825283857 MPa
+B23 T = 650.000000000111 K
+test guide_input_limits_and_region3_errors ... ok
+test if97_region_and_b23_boundary_block_1 ... ok
+boiling T = 453.03563239146666 K; p = 0.9999999999999987 MPa
+liquid/vapor h = 762.6828443354111/2777.119537684662 kJ/kg
+test package_and_repository_metadata_meet_search_limits ... ok
+test saturation_pressure_and_boiling_temperature_block_1 ... ok
+p = 25.5837018185223 MPa; h = 1863.43018983341 kJ/kg
+test water_state_from_density_temperature_block_1 ... ok
+test transport_guide_limits_and_critical_surface_tension ... ok
+water h = 115.33127302143839 kJ/kg
+steam rho = 4.532542418073724 kg/m³
+test guide_sections_and_rust_blocks_match_runnable_tests ... ok
+test water_steam_state_from_pressure_temperature_block_1 ... ok
+mu = 0.0008534928095696721 Pa s; lambda = 0.611116897621588 W/(m K)
+sigma = 0.07168596252716257 N/m
+test water_viscosity_conductivity_surface_tension_block_1 ... ok
+test readme_examples_run_and_print_the_shown_result ... ok
+test readme_sections_and_root_function_sections ... ok
+test readme_and_guide_links_resolve_and_index_covers_tasks ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-steam/ec50101fe9366839/out/fixtures-ec50101fe9366839)
+
+running 4 tests
+test the_saturation_rows_replay ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test both_files_hold_the_plan ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/float.rs (target/debug/build/ricemath-steam/54c8e5de01eac464/out/float-54c8e5de01eac464)
+
+running 3 tests
+test special_values_and_overflow ... ok
+test narrowing_has_no_lint_exception ... ok
+test rounding_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-steam/432266c96be092a1/out/fn_docs-432266c96be092a1)
+
+running 8 tests
+test the_gate_runs_the_checker_and_the_documentation_build ... ok
+test a_tree_without_public_functions_fails ... ok
+test docs_of_an_earlier_item_do_not_count ... ok
+test a_complete_function_passes ... ok
+test a_heading_inside_a_code_fence_does_not_count ... ok
+test the_crate_passes ... ok
+test errors_is_needed_only_for_a_result ... ok
+test each_missing_section_fails_with_file_and_line ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-steam/9dd70aa8b5f494a5/out/lint_standard-9dd70aa8b5f494a5)
+
+running 5 tests
+test reason_text_is_not_a_lint_directive ... ok
+test comments_cannot_supply_an_exception_reason ... ok
+test comment_delimiters_in_strings_preserve_active_attributes ... ok
+test conditional_exceptions_need_reasons_and_count_each_lint ... ok
+test standard_and_mutation_checks_pass ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+
+     Running tests/mutants_1_select_region3.rs (target/debug/build/ricemath-steam/2a57fe27deb32a8f/out/mutants_1_select_region3-2a57fe27deb32a8f)
+
+running 4 tests
+test wet_phases_at_the_gap_limit_use_the_saturation_temperature ... ok
+test inverse_state_at_the_lowest_saturation_pressure ... ok
+test wet_phases_gap_pressures_use_the_bisected_temperature ... ok
+test inverse_state_at_the_upper_end_stays_below_the_end ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_3_region4_float.rs (target/debug/build/ricemath-steam/ed41182159b20208/out/mutants_3_region4_float-ed41182159b20208)
+
+running 3 tests
+test from_f64_default_nan_stays_nan ... ok
+test from_f64_nan_keeps_the_top_payload_bits ... ok
+test from_f64_signaling_nan_is_quieted ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_region3_float.rs (target/debug/build/ricemath-steam/eabb74122acd5153/out/mutants_4_region3_float-eabb74122acd5153)
+
+running 5 tests
+test from_f64_full_payload_nan_stays_in_the_fraction_field ... ok
+test from_f64_rounding_carry_reaches_infinity_without_the_sign_bit ... ok
+test region3_saturation_range_ends_are_exact ... ok
+test liquid_root_is_above_the_scan_guard_in_the_whole_range ... ok
+test vapor_root_is_below_the_scan_guard_in_the_whole_range ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/mutants_5_region3_float.rs (target/debug/build/ricemath-steam/549670ff310b63d8/out/mutants_5_region3_float-549670ff310b63d8)
+
+running 1 test
+test liquid_scan_passes_a_pressure_equal_to_saturation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_float_region3.rs (target/debug/build/ricemath-steam/176abb56d21ca477/out/mutants_6_float_region3-176abb56d21ca477)
+
+running 2 tests
+test from_f64_f32_keeps_sign_and_magnitude_apart_at_the_edges ... ok
+test saturation_roots_lie_on_the_right_side_of_the_scan_guards ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/mutants_7_float_region3.rs (target/debug/build/ricemath-steam/0900b113929a035a/out/mutants_7_float_region3-0900b113929a035a)
+
+running 2 tests
+test from_f64_f32_bits_at_exact_points ... ok
+test saturation_roots_stay_clear_of_the_scan_guards ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/mutants_results.rs (target/debug/build/ricemath-steam/81d72a7d0131aaa5/out/mutants_results-81d72a7d0131aaa5)
+
+running 4 tests
+test each_missed_mutant_is_listed_with_a_reason ... ok
+test each_module_has_a_result_with_command_counts_and_date ... ok
+test each_result_states_the_bar_and_whether_the_module_meets_it ... ok
+test the_summary_matches_each_module_note ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-steam/6de7b7c0fe023d19/out/readme_for_users-6de7b7c0fe023d19)
+
+running 6 tests
+test every_link_is_absolute_or_inside_the_page ... ok
+test starts_with_the_name_the_languages_and_a_description ... ok
+test sources_do_not_claim_a_read_source ... ok
+test has_release_notes_with_dates_and_the_footer ... ok
+test has_no_text_about_work_on_the_repository ... ok
+test sections_are_in_the_order_of_the_page ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/region1.rs (target/debug/build/ricemath-steam/1b6fb4ee97743b92/out/region1-1b6fb4ee97743b92)
+
+running 5 tests
+test f32_is_the_rounded_f64 ... ok
+test input_checks ... ok
+test thermodynamic_identities ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/region2.rs (target/debug/build/ricemath-steam/38de73ef32bdec9b/out/region2-38de73ef32bdec9b)
+
+running 7 tests
+test enthalpy_rises_with_temperature ... ok
+test f32_is_the_rounded_f64 ... ok
+test f32_range_bounds ... ok
+test input_checks ... ok
+test thermodynamic_identities ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/region3.rs (target/debug/build/ricemath-steam/cdf7a899c6b8503f/out/region3-cdf7a899c6b8503f)
+
+running 7 tests
+test f32_range_bounds ... ok
+test f32_is_the_rounded_f64 ... ok
+test input_checks ... ok
+test thermodynamic_identities ... ok
+test pressure_rises_with_density ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/region3_pt.rs (target/debug/build/ricemath-steam/0aaeeba2446eb839/out/region3_pt-0aaeeba2446eb839)
+
+running 4 tests
+test boundaries_and_pressure_field ... ok
+test release_round_trips ... ok
+test oracle_f64 ... ok
+test oracle_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/region4.rs (target/debug/build/ricemath-steam/6bd1ef3fab342fa2/out/region4-6bd1ef3fab342fa2)
+
+running 8 tests
+test below_lower_end_is_out_of_range ... ok
+test critical_point ... ok
+test lower_end_round_trip ... ok
+test input_checks ... ok
+test pressure_slope_is_smooth_across_595_k ... ok
+test round_trip ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/region5.rs (target/debug/build/ricemath-steam/d5067776980eef89/out/region5-d5067776980eef89)
+
+running 6 tests
+test f32_range_bounds ... ok
+test f32_is_the_rounded_f64 ... ok
+test input_checks ... ok
+test thermodynamic_identities ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/region5_coefficients.rs (target/debug/build/ricemath-steam/b80c89211d22c707/out/region5_coefficients-b80c89211d22c707)
+
+running 5 tests
+test dilute_steam ... ok
+test oracle_f32 ... ok
+test oracle_f64 ... ok
+test nonfinite_result ... ok
+test release_heat_capacity_identity ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/region5_inverse.rs (target/debug/build/ricemath-steam/d2cc8a5739a1f8bd/out/region5_inverse-d2cc8a5739a1f8bd)
+
+running 4 tests
+test endpoints_and_adjacent_roots ... ok
+test oracle_f64 ... ok
+test oracle_f32 ... ok
+test release_round_trips ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-steam/7295094767c4e2d6/out/replay_guard-7295094767c4e2d6)
+
+running 8 tests
+test replay_rejects_a_wrong_direction - should panic ... ok
+test replay_rejects_a_wrong_field - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_value_off_the_release_table - should panic ... ok
+test replay_rejects_a_wrong_error_kind - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test helper_accepts_the_f32_oracle ... ok
+test helper_accepts_the_f64_oracle ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.14s
+
+     Running tests/saturation_region3.rs (target/debug/build/ricemath-steam/cac7fc5f4eb46f6a/out/saturation_region3-cac7fc5f4eb46f6a)
+
+running 4 tests
+test route_t_agrees_with_region_1_and_2_at_623_15 ... ok
+test oracle_f32 ... ok
+test route_p_orders_and_monotony ... ok
+test oracle_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/saturation_slope.rs (target/debug/build/ricemath-steam/67ab23e1b14cb96b/out/saturation_slope-67ab23e1b14cb96b)
+
+running 2 tests
+test physical_relations_and_errors ... ok
+test replay_data ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/select.rs (target/debug/build/ricemath-steam/be202dc12146ee56/out/select-be202dc12146ee56)
+
+running 14 tests
+test region_limits_name_the_pressure ... ok
+test quality_ps_rejects_entropy_1e_6_relative_outside_the_dome ... ok
+test quality_is_0_and_1_at_the_saturated_states_of_the_saturation_temperature ... ok
+test replay_saturated_liquid_f64 ... ok
+test replay_region_of_f64 ... ok
+test saturated_liquid_above_623_names_the_temperature ... ok
+test saturated_liquid_and_vapor_share_pressure ... ok
+test state_pt_matches_the_region_function ... ok
+test replay_state_pt_f64 ... ok
+test replay_region_of_f32 ... ok
+test replay_saturated_vapor_f64 ... ok
+test replay_state_pt_f32 ... ok
+test replay_saturated_liquid_f32 ... ok
+test replay_saturated_vapor_f32 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/state_ph.rs (target/debug/build/ricemath-steam/5e8942d564de9f15/out/state_ph-5e8942d564de9f15)
+
+running 4 tests
+test boundaries_and_finite_negative_inputs ... ok
+test release_round_trips ... ok
+test oracle_f64 ... ok
+test oracle_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/surface.rs (target/debug/build/ricemath-steam/59319c418fc39f70/out/surface-59319c418fc39f70)
+
+running 6 tests
+test critical_temperature_is_positive_zero ... ok
+test decreasing_and_boiling_value_f64 ... ok
+test decreasing_and_boiling_value_f32 ... ok
+test input_checks_name_t ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-steam/0aab27e295c2e251/out/sverif-0aab27e295c2e251)
+
+running 60 tests
+test clapeyron_relation_at_10_temperatures ... ok
+test d3_12_region_of_at_the_corners_and_exact_boundaries ... ok
+test critical_temperature_rounded_in_f32_gives_zero_surface_tension ... ok
+test cp_minus_cv_equals_the_thermal_identity ... ok
+test d3_13_region2_at_100_mpa_above_863_15_k_in_f32 ... ok
+test d3_14_region3_at_the_critical_density_1_k_above_tc ... ok
+test d3_15_region1_at_273_15_k_uses_an_absolute_error_scale ... ok
+test d3_17_transport_at_rho_0_is_the_dilute_gas_value ... ok
+test d2_24_critical_anchors_f64 ... ok
+test d2_24_critical_anchors_f32 ... ok
+test d3_16_ideal_gas_limit_at_1e_6_mpa ... ok
+test d3_9_region_of_switches_branch_1e_4_from_each_boundary ... ok
+test d3_22_state_ph_rejects_two_phase_and_quality_has_its_ends ... ok
+test d3_23_and_d4_16_wet_properties_mix_the_saturated_states ... ok
+test d3_21_inverse_functions_accept_the_ends_and_reject_beyond ... ok
+test d4_13_thermal_coefficients_are_positive_and_ideal_at_low_p ... ok
+test d4_15_quality_is_linear_in_h_and_the_mixture_is_linear ... ok
+test d4_11_region3_saturation_meets_the_low_side_at_623_15_k ... ok
+test d4_20_limits_at_low_p_and_273_15_k ... ok
+test d4_17_transport_is_positive_and_rises_with_t_in_the_gas ... ok
+test d4_6_surface_tension_falls_and_is_zero_at_the_critical_point ... ok
+test d4_9_vaporization_enthalpy_falls_and_is_positive ... ok
+test d4_4_h_rises_with_t_and_p_rises_with_rho ... ok
+test determinism_two_calls_are_bit_identical ... ok
+test each_error_variant_is_reachable_from_a_public_call ... ok
+test edge_loops_cover_the_30_public_functions ... ok
+test f10_plan_has_no_stale_later_line_and_a_row_for_the_extra_functions ... ok
+test f12_plan_and_readme_name_the_extra_functions_and_what_is_not_measured ... ok
+test d4_18_region_of_agrees_in_f32_and_f64 ... ok
+test f12_validation_report_names_the_extra_functions_as_not_measured ... ok
+test f1_round_trip_at_the_lower_end_of_the_saturation_line ... ok
+test f12_wasm_doc_states_the_unit_of_each_input_and_output ... ok
+test f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound ... ok
+test d2_14_to_d2_21_each_extra_function_has_10_fresh_points ... ok
+test f6_pressure_slope_near_the_critical_point_meets_the_data_bound ... ok
+test f8_quality_is_1_at_saturated_vapor_of_the_saturation_temperature ... ok
+test f9_plan_puts_melting_sublimation_and_gibbs_helpers_out_of_scope ... ok
+test d3_18_f32_never_gives_infinity_where_f64_is_finite ... ok
+test d2_20_inverse_forward_value_meets_the_target_within_one_step_f64 ... ok
+test f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once ... ok
+test d7_8_a_one_percent_change_fails_the_replay - should panic ... ok
+test d4_10_saturated_states_share_p_and_t_and_order_the_densities ... ok
+test infinities_are_invalid_input_in_both_types ... ok
+test d2_20_inverse_forward_value_meets_the_target_within_one_step_f32 ... ok
+test largest_finite_value_is_never_a_wrong_number ... ok
+test nan_is_invalid_input_in_both_types ... ok
+test range_ends_accepted_and_beyond_rejected_f32 ... ok
+test range_ends_accepted_and_beyond_rejected_f64 ... ok
+test saturation_is_monotone_and_round_trips ... ok
+test state_pt_equals_the_region_function_bit_for_bit ... ok
+test state_pt_region3_is_out_of_range_for_p ... ok
+test tiny_values_give_error_or_finite_never_nan ... ok
+test zero_and_negative_are_invalid_input ... ok
+test fixture_replay_still_runs ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test fresh_points_are_new ... ok
+test inverse_functions_round_trip_at_100_points ... ok
+test identities_h_rho_cp_cv_on_fresh_points ... ok
+test f32_result_is_the_f64_result_rounded_once_bit_for_bit ... ok
+
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests/thermal_coefficients.rs (target/debug/build/ricemath-steam/13f3105afff59573/out/thermal_coefficients-13f3105afff59573)
+
+running 4 tests
+test oracle_f64 ... ok
+test physical_properties ... ok
+test oracle_f32 ... ok
+test release_heat_capacity_identity ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/viscosity.rs (target/debug/build/ricemath-steam/719971cce95a4daa/out/viscosity-719971cce95a4daa)
+
+running 5 tests
+test dilute_gas_increases_with_temperature ... ok
+test input_checks_and_rounded_bounds ... ok
+test grid_is_positive_and_finite ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/wet_steam.rs (target/debug/build/ricemath-steam/7121eda02dd67044/out/wet_steam-7121eda02dd67044)
+
+running 4 tests
+test error_names_and_boundaries ... ok
+test mixture_round_trips ... ok
+test oracle_tables ... ok
+test release_endpoints ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/zz_exp.rs (target/debug/build/ricemath-steam/8950f4416f32e24e/out/zz_exp-8950f4416f32e24e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_steam
+
+running 31 tests
+test src/region1.rs - region1::region1 (line 91) ... ok
+test src/b23.rs - b23::b23_pressure (line 66) ... ok
+test src/conductivity.rs - conductivity::thermal_conductivity_background (line 121) ... ok
+test src/b23.rs - b23::b23_temperature (line 114) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/region4.rs - region4::saturation_pressure_slope (line 118) ... ok
+test src/region4.rs - region4::saturation_pressure (line 70) ... ok
+test src/region3.rs - region3::saturated_vapor_region3 (line 396) ... ok
+test src/region3.rs - region3::saturated_liquid_region3 (line 344) ... ok
+test src/region4.rs - region4::vaporization_enthalpy (line 295) ... ok
+test src/region5.rs - region5::region5_ph (line 229) ... ok
+test src/region4.rs - region4::saturation_temperature_slope (line 253) ... ok
+test src/region3.rs - region3::region3 (line 173) ... ok
+test src/region5.rs - region5::region5 (line 108) ... ok
+test src/region2.rs - region2::region2 (line 193) ... ok
+test src/select.rs - select::quality_ph (line 562) ... ok
+test src/region5.rs - region5::region5_ps (line 264) ... ok
+test src/select.rs - select::quality_ps (line 587) ... ok
+test src/region5.rs - region5::region5_thermal_coefficients (line 178) ... ok
+test src/region4.rs - region4::saturation_temperature (line 339) ... ok
+test src/select.rs - select::state_ps (line 349) ... ok
+test src/select.rs - select::saturated_vapor (line 278) ... ok
+test src/region3.rs - region3::region3_pt (line 257) ... ok
+test src/select.rs - select::saturated_liquid (line 231) ... ok
+test src/select.rs - select::region_of (line 127) ... ok
+test src/select.rs - select::state_pt (line 176) ... ok
+test src/select.rs - select::wet_properties_px (line 613) ... ok
+test src/select.rs - select::thermal_coefficients_pt (line 447) ... ok
+test src/select.rs - select::state_ph (line 316) ... ok
+test src/viscosity.rs - viscosity::viscosity (line 114) ... ok
+test src/surface.rs - surface::surface_tension (line 63) ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 0.67s; merged doctests compilation took 0.63s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-126911-182d286822df4588b085cbf528f7bd00/demand-499d19abfa24419b98b020857c629070-20261214-155415/work/target/doc/ricemath_steam/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: C99 smoke test
+394 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.05s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
