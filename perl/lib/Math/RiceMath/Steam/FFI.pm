@@ -113,6 +113,7 @@ sub find_library {
     Math::RiceMath::Steam::Error::LibraryNotFound->throw( message => 'Library not found: set RICEMATH_STEAM_LIB to '
             . $names[0]
             . '; prebuilt archives: https://github.com/ricemath/ricemath-steam/releases' );
+    return;
 }
 
 sub load {

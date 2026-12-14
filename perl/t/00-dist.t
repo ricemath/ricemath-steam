@@ -27,7 +27,8 @@ File::Find::find(
     {   no_chdir => 1,
         wanted   => sub {
             return if -d $_;
-            return if $_ =~ m{/(?:META\.(?:yml|json)|MYMETA\.[^/]+|Makefile|Makefile\.old|pm_to_blib)\z}xms;
+            return if $_ =~ m{/(?:META[.](?:yml|json)|MYMETA[.][^/]+)\z}xms;
+            return if $_ =~ m{/(?:Makefile(?:[.]old)?|pm_to_blib)\z}xms;
             return if $_ =~ m{/blib/}xms;
             my $rel = File::Spec->abs2rel( $_, $perl_dir );
             $rel =~ s{\\}{/}gxms;
