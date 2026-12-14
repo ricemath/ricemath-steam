@@ -23,3 +23,4 @@ Go staticcheck and golangci-lint now pass with the writable XDG cache. The gate 
 Go race tests passed. Waiting for the existing cross-platform and remaining binding steps; no further implementation changes are planned.
 Go cross builds and standalone module tests passed. WebAssembly builds and type checks pass; the gate is checking binding replay and package examples.
 WebAssembly replay passed all 14673 rows with equal bits, and its README checks passed. Python ctypes passed 186 tests (3 existing skips). The gate is building and checking the pyo3 package.
+PyO3 lint/build and all 13 feature tests passed. Waiting for the wheel and remaining platform checks; the four batch APIs, tests, and specifications are complete on disk.
