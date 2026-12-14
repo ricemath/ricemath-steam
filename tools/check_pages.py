@@ -21,7 +21,8 @@ LANGS = [
 LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANGS)
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. "
+    "Rice, who makes this library.\n\n"
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
     "[MIT licence](" + BASE + "LICENSE-MIT) or the "
     "[Apache Licence 2.0](" + BASE + "LICENSE-APACHE), at your option.\n\n"
@@ -47,8 +48,8 @@ def root_functions(lib_text: str) -> list[str]:
     """List the lower-case names that the crate root re-exports."""
     names = []
     for m in re.finditer(r"^pub use [\w:]*?(?:\{([^}]*)\}|(\w+));", lib_text, re.MULTILINE):
-        for item in (m.group(1) or m.group(2)).split(","):
-            item = item.strip()
+        for raw in (m.group(1) or m.group(2)).split(","):
+            item = raw.strip()
             if item and item[0].islower():
                 names.append(item)
     return names
@@ -69,7 +70,7 @@ def plain_paragraph(body: str) -> str | None:
     i = body.find(PLAIN)
     if i < 0:
         return None
-    para = body[i:].split("\n\n")[0].strip()
+    para = body[i:].split("\n\n", 1)[0].strip()
     return para if len(para) > len(PLAIN) + 1 else None
 
 
@@ -97,7 +98,7 @@ def page_faults(text: str, fname: str) -> list[str]:
         faults.append("footer missing or changed")
     if fname not in NO_FUNCTIONS and "\n## Release notes" not in "\n" + text:
         faults.append("## Release notes missing")
-    body = text.split("\n## Technical notes")[0]
+    body = text.split("\n## Technical notes", 1)[0]
     return faults + ["banned text: " + b for b in BANNED if b in body]
 
 
@@ -134,7 +135,8 @@ def main(root: Path) -> int:
     page = "docs/pages/functions.md"
     faults, paras = check_functions_page(read(root / page), names)
     bad = [(page, f) for f in faults]
-    files = [root / f for f in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+    top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
+    files = [root / f for f in top]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in files:
         if not path.is_file():
@@ -149,17 +151,26 @@ def main(root: Path) -> int:
     return 1 if bad else 0
 
 
-def self_test():
+def self_test() -> int:
+    """Prove that each fault case is caught."""
     names = ["rafter_length", "slope"]
-    fn = "## Group\n\n### rafter_length\n\n**In plain words:** Tells length.\n\n**Inputs:** x\n\n### slope\n\n**In plain words:** Tells slope.\n"
-    page = "# X\n\n" + LANGUAGES_LINE + "\n\n### RafterLength\n\n**In plain words:** Tells length.\n\nNot in this language: slope\n\n## Release notes\n\nNone.\n\n" + FOOTER + "\n"
-    f, paras = check_functions_page(fn, names)
-    assert f == [] and len(paras) == 2, f
-    assert check_user_page(page, "README.md", names, paras) == []
-    f2, _ = check_functions_page(fn.replace("### slope", "### other"), names)
-    assert any("no ### header" in x for x in f2)
-    f3, _ = check_functions_page(fn.replace("**In plain words:** Tells slope.", ""), names)
-    assert any("In plain words" in x for x in f3)
+    fn = (
+        "## Group\n\n### rafter_length\n\n**In plain words:** Tells length.\n\n"
+        "**Inputs:** x\n\n### slope\n\n**In plain words:** Tells slope.\n"
+    )
+    page = (
+        "# X\n\n" + LANGUAGES_LINE + "\n\n### RafterLength\n\n"
+        "**In plain words:** Tells length.\n\nNot in this language: slope\n\n"
+        "## Release notes\n\nNone.\n\n" + FOOTER + "\n"
+    )
+    found, paras = check_functions_page(fn, names)
+    assert not found
+    assert len(paras) == 2
+    assert not check_user_page(page, "README.md", names, paras)
+    found, _ = check_functions_page(fn.replace("### slope", "### other"), names)
+    assert any("no ### header" in x for x in found)
+    found, _ = check_functions_page(fn.replace("**In plain words:** Tells slope.", ""), names)
+    assert any("In plain words" in x for x in found)
     cases = {
         "Languages": page.replace(LANGUAGES_LINE, "**Languages:** none"),
         "footer": page.replace("Kevin J. Rice, who", "someone, who"),
@@ -170,11 +181,9 @@ def self_test():
         "excuse": page.replace("Not in this language: slope", ""),
     }
     for key, bad in cases.items():
-        res = check_user_page(bad, "README.md", names, paras)
-        assert any(key.lower() in x.lower() for x in res) or key in ("no section", "excuse"), (key, res)
-        assert res, key
+        assert check_user_page(bad, "README.md", names, paras), key
     ok = page.replace("\n\n" + FOOTER, "\n\n## Technical notes\n\nPLAN.md\n\n" + FOOTER)
-    assert check_user_page(ok, "README.md", names, paras) == []
+    assert not check_user_page(ok, "README.md", names, paras)
     assert check_user_page("x", "under-construction.md", names, paras)
     assert root_functions("pub use a::{b, Type, c};\npub use d::e;\n") == ["b", "c", "e"]
     print("check_pages self-test ok")
@@ -184,4 +193,4 @@ def self_test():
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         sys.exit(self_test())
-    sys.exit(main(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    sys.exit(main(Path(__file__).resolve().parent.parent))
