@@ -66,7 +66,7 @@ SKIP: {
     my $wf = -f '.github/workflows/cpan.yml' ? '.github/workflows/cpan.yml'
            : -f '../.github/workflows/cpan.yml' ? '../.github/workflows/cpan.yml'
            : undef;
-    skip 'no repository checkout around the dist', 10 if !defined $wf;
+    skip 'no repository checkout around the dist', 12 if !defined $wf;
     open my $wh, '<', $wf or croak "cpan.yml: $!";
     my $yml = do { local $/ = undef; <$wh> };
     close $wh or croak "cpan.yml: $!";
@@ -81,7 +81,7 @@ SKIP: {
     like( $yml, qr{refs/tags/perl-v}xms, 'publish permits perl-v tags' );
     like( $yml, qr{\|\|}xms, 'publish permits either tag prefix' );
     like( $yml, qr{RICEMATH_STEAM_LIB}xms, 'tarball test uses RICEMATH_STEAM_LIB' );
-    like( $yml, qr{cargo build --locked --release -p ricemath-steam-capi}xms, 'workflow builds the C library' );
+    like( $yml, qr{Build the C library\s+run: cargo build --locked --release -p ricemath-steam-capi}xms, 'workflow builds the C library' );
     like( $yml, qr{tar -xzf perl/Math-RiceMath-Steam-\*\.tar\.gz}xms, 'workflow tests an unpacked distribution tarball' );
 }
     return;
