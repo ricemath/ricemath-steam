@@ -37,3 +37,4 @@ The final run passed the PyO3 and installed-wheel tests again. Continuing throug
 Perl passed all 27220 checks on the final run. MATLAB lint checks pass; waiting for its Octave replay before Excel and XLL.
 Final Octave initial tests and package installation passed. Its full replay is still running; the preceding run already passed all 14673 rows with zero differences.
 MATLAB replay passed all 14673 rows again; all 21 Excel tests and the add-in build passed with the intended Node. The final XLL checks are running.
+XLL lint passed; Wine cannot create its runtime socket under the sandbox's read-only /run/user/1000. Testing a short writable runtime path before the last full gate run.
