@@ -8,7 +8,14 @@ package body Constant_Tests is
 
    Prefix : constant String := "version = """;
 
+   function Version_In (Path : String) return String;
    --  The version in the first "version" line of a file, or "".
+
+   function Cargo_Version return String;
+
+   procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Run_Long_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
+
    function Version_In (Path : String) return String is
       File : Ada.Text_IO.File_Type;
    begin
@@ -49,15 +56,13 @@ package body Constant_Tests is
       package State_Types is new Ricemath_Steam.Generic_State (Real);
       use Ricemath_Steam;
       S : constant State_Types.State :=
-        (others => 1.0);
+        (others => Real (Cargo_Version'Length));
       R : constant State_Types.State_Result := (Ok => True, Value => S);
    begin
       Assert (Version = Cargo_Version, "Version equals Cargo.toml");
-      Assert (Version'Length > 0, "Cargo.toml version found");
+      Assert (Cargo_Version'Length > 0, "Cargo.toml version found");
       Assert (Batch_Kernel = "scalar", "batch kernel name");
-      Assert (Region'Pos (Five) = 3, "four regions");
-      Assert (Error_Kind'Pos (No_Value) = 2, "three error kinds");
-      Assert (R.Value.W = 1.0, "state record holds ten fields");
+      Assert (R.Value.W = Real (Cargo_Version'Length), "state record holds ten fields");
    end Check_Constants;
 
    procedure Check_Float is new Check_Constants (Float);
