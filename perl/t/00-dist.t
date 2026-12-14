@@ -81,8 +81,8 @@ SKIP: {
     like( $yml, qr{refs/tags/perl-v}xms, 'publish permits perl-v tags' );
     like( $yml, qr{\|\|}xms, 'publish permits either tag prefix' );
     like( $yml, qr{RICEMATH_STEAM_LIB}xms, 'tarball test uses RICEMATH_STEAM_LIB' );
-    like( $yml, qr{cargo build --locked --release -p ricemath-steam-capi}xms, 'workflow builds the C library' );
-    like( $yml, qr{tar -xzf perl/Math-RiceMath-Steam-\*\.tar\.gz}xms, 'workflow tests an unpacked distribution tarball' );
+    ok( index( $yml, 'cargo build --locked --release -p ricemath-steam-capi' ) >= 0, 'workflow builds the C library' );
+    ok( index( $yml, 'tar -xzf perl/Math-RiceMath-Steam-*.tar.gz' ) >= 0, 'workflow tests an unpacked distribution tarball' );
 }
     return;
 }
