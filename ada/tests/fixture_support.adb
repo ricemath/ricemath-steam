@@ -11,6 +11,7 @@ package body Fixture_Support is
    function Wide is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
 
+   function Split (Line : String) return Fields.Vector;
    function Split (Line : String) return Fields.Vector is
       Result : Fields.Vector;
       Start : Positive := Line'First;
@@ -158,39 +159,40 @@ package body Fixture_Support is
          declare
             Row_Key : constant String := Row (1);
          begin
-         if Row_Key = Key or else
-           (Row_Key'Length > Key'Length
-            and then Row_Key (1 .. Key'Length + 1) = Key & ".")
-         then
-            declare
-               Args : Argument_Array (1 .. 2);
-               Count : Natural := 0;
-               Field : constant String := Row_Key (Key'Length + 2 .. Row_Key'Last);
-            begin
-               Stats.Rows := Stats.Rows + 1;
-               for I in 2 .. 3 loop
-                  if Number (Row (I)).Present then
-                     Count := Count + 1;
-                     Args (Count) := Floats.To_F64
-                       (Floats.From_F64 (Number (Row (I)).Value));
-                  end if;
-               end loop;
+            if Row_Key = Key or else
+              (Row_Key'Length > Key'Length
+               and then Row_Key (1 .. Key'Length + 1) = Key & ".")
+            then
                declare
-                  Got : constant Evaluation := Evaluate (Args (1 .. Count),
-                                                         Field);
+                  Args : Argument_Array (1 .. 2);
+                  Count : Natural := 0;
+                  Field : constant String :=
+                    Row_Key (Key'Length + 2 .. Row_Key'Last);
                begin
-                  if Row (4) /= "-" then
-                     Stats.Error_Rows := Stats.Error_Rows + 1;
-                     Check (not Got.Ok and then
-                       Ada.Strings.Unbounded.To_String (Got.Error) = Row (4),
-                       "error kind and argument");
-                  else
-                     Check (Got.Ok, "unexpected error");
-                     Compare (Row, Got.Value);
-                  end if;
+                  Stats.Rows := Stats.Rows + 1;
+                  for I in 2 .. 3 loop
+                     if Number (Row (I)).Present then
+                        Count := Count + 1;
+                        Args (Count) := Floats.To_F64
+                          (Floats.From_F64 (Number (Row (I)).Value));
+                     end if;
+                  end loop;
+                  declare
+                     Got : constant Evaluation := Evaluate (Args (1 .. Count),
+                                                            Field);
+                  begin
+                     if Row (4) /= "-" then
+                        Stats.Error_Rows := Stats.Error_Rows + 1;
+                        Check (not Got.Ok and then
+                          Ada.Strings.Unbounded.To_String (Got.Error) = Row (4),
+                          "error kind and argument");
+                     else
+                        Check (Got.Ok, "unexpected error");
+                        Compare (Row, Got.Value);
+                     end if;
+                  end;
                end;
-            end;
-         end if;
+            end if;
          end;
       end loop;
       Check (Stats.Rows > 0, "no rows");
