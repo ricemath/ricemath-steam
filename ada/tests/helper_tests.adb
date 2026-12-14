@@ -38,7 +38,7 @@ package body Helper_Tests is
          Data := Read ("tests/fixtures/values" &
            (if Is_Single then "_f32" else "") & ".tsv");
          Assert (Natural (Data.Rows.Length) = 5960, "Go reader row count");
-         Assert (Column (Data, "absent") = 0, "absent column");
+         Assert (Data.Columns.Find_Index ("absent") = 0, "absent column");
       end loop;
       Write ("ada/obj/reader-edge.tsv", "# comment" & ASCII.CR & ASCII.LF
         & "a|b" & ASCII.CR & ASCII.LF & "1|" & ASCII.CR & ASCII.LF);
@@ -132,9 +132,4 @@ package body Helper_Tests is
       Register_Routine (T, Edges'Access, "reader edges and line errors");
       Register_Routine (T, Conversions'Access, "Float conversions");
    end Register_Tests;
-   overriding function Name (T : Test_Case) return AUnit.Message_String is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("Fixture and float helpers");
-   end Name;
 end Helper_Tests;

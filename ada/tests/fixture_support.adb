@@ -1,6 +1,5 @@
 with Ada.Characters.Handling;
 with Ada.Containers.Indefinite_Ordered_Maps;
-with Ada.Strings;
 with Ada.Strings.Fixed;
 with Ada.Strings.Maps;
 with Ada.Text_IO;
@@ -8,7 +7,6 @@ with Ada.Unchecked_Conversion;
 with Interfaces;
 with Ricemath_Steam.Generic_Float;
 package body Fixture_Support is
-   use type Ada.Containers.Count_Type;
    function Wide is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
    procedure Check (Pass : Boolean; Key, Route : String);
@@ -37,8 +35,7 @@ package body Fixture_Support is
       Result : Table;
       Line_Number : Natural := 0;
       function At_Line return String is
-        (Path & ": line " & Ada.Strings.Fixed.Trim
-           (Line_Number'Image, Ada.Strings.Both));
+        (Path & ": line" & Line_Number'Image);
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
@@ -55,7 +52,7 @@ package body Fixture_Support is
                Check (Line /= "", At_Line, "empty header");
                Result.Columns := Parts;
             else
-               Check (Parts.Length = Result.Columns.Length,
+               Check (Parts.Last_Index = Result.Columns.Last_Index,
                       At_Line, "bad row width");
                Result.Rows.Append (Parts);
             end if;
@@ -71,8 +68,6 @@ package body Fixture_Support is
          end if;
          raise;
    end Read;
-   function Column (Data : Table; Name : String) return Natural is
-     (Natural (Data.Columns.Find_Index (Name)));
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
@@ -95,9 +90,11 @@ package body Fixture_Support is
       Last : History.Map;
    begin
       Stats := (others => 0);
-      Check (Fields."=" (Data.Columns, Fields.Vector'
-        ["function", "a1", "a2", "error", "o", "scale", "k", "t", "tp",
-         "mono", "group"]), Key, "column names");
+      Check (Fields."=" (Data.Columns, Split
+        ("function" & ASCII.HT & "a1" & ASCII.HT & "a2" & ASCII.HT &
+         "error" & ASCII.HT & "o" & ASCII.HT & "scale" & ASCII.HT &
+         "k" & ASCII.HT & "t" & ASCII.HT & "tp" & ASCII.HT &
+         "mono" & ASCII.HT & "group")), Key, "column names");
       for Row of Data.Rows when Row (1) = Key or else
         (Row.Element (1)'Length > Key'Length
          and then Row.Element (1) (1 .. Key'Length + 1) = Key & ".")
@@ -126,7 +123,7 @@ package body Fixture_Support is
             else
                Check (Got.Ok, Key, "unexpected error");
                declare
-                  Y : Long_Float renames Got.Value;
+                  Y : constant Long_Float := Got.Value;
                   Bound : constant Long_Float := Number (Row (7))
                     * Long_Float (Floats.Epsilon) * Number (Row (6));
                   Group : constant String := Row (11);

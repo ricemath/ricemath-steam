@@ -13,7 +13,6 @@ is
    end record;
    Fixture_Error : exception;
    function Read (Path : String) return Table;
-   function Column (Data : Table; Name : String) return Natural;
    function Number (Text : String) return Long_Float;
    type Argument_Array is array (Positive range <>) of Long_Float;
    type Evaluation (Ok : Boolean := True) is record
