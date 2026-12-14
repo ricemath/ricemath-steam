@@ -153,22 +153,14 @@ package body Fixture_Support is
          and then Row.Element (1) (1 .. Key'Length + 1) = Key & ".")
       loop
          declare
-            Args : Argument_Array (1 .. 2);
-            Count : Natural := 0;
+            Args : constant Argument_Array :=
+              [for I in 2 .. 3 when Number (Row (I)).Present =>
+                 Floats.To_F64 (Floats.From_F64 (Number (Row (I)).Value))];
             Row_Key : constant String := Row (1);
-            Field : constant String := Row_Key (Key'Length + 2 .. Row_Key'Last);
+            Got : constant Evaluation := Evaluate
+              (Args, Row_Key (Key'Length + 2 .. Row_Key'Last));
          begin
             Stats.Rows := Stats.Rows + 1;
-            for I in 2 .. 3 loop
-               if Number (Row (I)).Present then
-                  Count := Count + 1;
-                  Args (Count) := Floats.To_F64
-                    (Floats.From_F64 (Number (Row (I)).Value));
-               end if;
-            end loop;
-            declare
-               Got : constant Evaluation := Evaluate (Args (1 .. Count), Field);
-            begin
                if Row (4) /= "-" then
                   Stats.Error_Rows := Stats.Error_Rows + 1;
                   Check (not Got.Ok and then
@@ -179,7 +171,6 @@ package body Fixture_Support is
                   Compare (Row, Got.Value, Long_Float (Floats.Epsilon),
                            Key, Last, Stats);
                end if;
-            end;
          end;
       end loop;
       Check (Stats.Rows > 0, Key, "no rows");
