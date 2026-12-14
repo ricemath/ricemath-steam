@@ -1141,6 +1141,9 @@ Each function returns an `int32_t`. 0 is success. Any other value is `kind + 256
 The C library has no formula of its own. It calls the Rust crate, and each result has the same bits as the Rust result. A test replays every row of the validation set (f64 and f32) through the C functions and compares the bits: the largest difference is zero.
 The error of the formulas against high-precision reference values is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json). The report gives the largest error of each function.
 
+The batch functions and `batch_kernel` are in the Rust library only.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
+
 ## Release notes
 
 - **0.1.1 (2026-12-13):** the C library is in this repository. It is not in a package registry. Build it from a checkout, as the Install section shows.

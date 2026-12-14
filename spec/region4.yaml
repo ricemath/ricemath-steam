@@ -26,3 +26,15 @@ validation:
     what: "both rise (mono column); the round trip t -> p -> t; the critical point"
     test: tests/region4.rs
 types: [f32, f64]
+batch:
+  status: implemented
+  module: batch
+  row: STEAM-SIMD-1-BATCH-API-SCALAR-KERNELS
+  functions: [saturation_pressure_batch, saturation_temperature_batch]
+  signatures: |
+    pub fn saturation_pressure_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+    pub fn saturation_temperature_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  formula: "Each lane calls its scalar function in order; at most 64 stack lanes; no allocation."
+  errors: "Unequal lengths give BatchError::LengthMismatch { input, output } before any write; equal lengths return Ok(()), including empty slices; each lane contains the scalar Result."
+  validation: {O: "Replay scalar oracle rows through batch", T: "Replay release values through batch", P: "Bit and error parity; chunk edges; isolated invalid lanes; unchanged output on length errors"}
+  proof: tests/batch.rs::fixture_bits_errors_and_lengths

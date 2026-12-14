@@ -236,6 +236,30 @@ All functions accept `f32` and `f64` numbers. Pass pressure in MPa and temperatu
 
 **Method:** Evaluates the IAPWS surface tension equation.
 
+## Rust batch functions
+
+Pass equally sized input and output slices. Empty slices are valid. Each output has the scalar bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Input rules and units match the scalar functions. Both `f32` and `f64` use scalar arithmetic.
+
+### b23_pressure_batch
+
+**In plain words:** Gives boundary pressures for a list of temperatures.
+
+### b23_temperature_batch
+
+**In plain words:** Gives boundary temperatures for a list of pressures.
+
+### saturation_pressure_batch
+
+**In plain words:** Gives saturation pressures for a list of temperatures.
+
+### saturation_temperature_batch
+
+**In plain words:** Gives saturation temperatures for a list of pressures.
+
+### batch_kernel
+
+**In plain words:** Tells which batch kernel is active. It returns `"scalar"` and takes no inputs.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

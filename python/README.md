@@ -1130,6 +1130,9 @@ It does not measure these 15 functions: `region3_pt`, `saturated_liquid_region3`
 Other tests of the Rust core check these functions.
 Region 3 near the critical point is ill-conditioned: a small change of the input gives a large change of the result.
 
+The batch functions and `batch_kernel` are in the Rust library only.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
+
 ## Release notes
 
 - **0.1.1** (2026-12-13): the first release of `pyrmathsteam` on PyPI. It wraps the C library of the project.

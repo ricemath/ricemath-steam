@@ -846,6 +846,60 @@ Nobody read the release documents while writing the crate. The authors recalled 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-steam/blob/main/PROVENANCE.md) has the details and the table of citations.
 The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 
+## Rust batch functions
+
+[b23_pressure_batch](#b23_pressure_batch) | [b23_temperature_batch](#b23_temperature_batch) | [saturation_pressure_batch](#saturation_pressure_batch) | [saturation_temperature_batch](#saturation_temperature_batch) | [batch_kernel](#batch_kernel)
+
+Pass equally sized input and output slices. Empty slices are valid. Each output has the scalar bits or error. A length error leaves all outputs unchanged. Both float types use `f64` arithmetic, with at most 64 stack lanes and no allocation.
+
+### `b23_pressure_batch`
+
+**In plain words:** Gives boundary pressures for a list of temperatures.
+
+**Call:** `b23_pressure_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>` **Inputs:** Temperatures from 623.15 to 863.15 K; output pressures in MPa.
+
+**Result:** One scalar `Result` per lane. **Errors:** `BatchError::LengthMismatch { input, output }`. **Method:** Calls the scalar function under the slice rules above.
+
+**Example:** `let mut out = [Ok(0.0_f64)]; ricemath_steam::b23_pressure_batch(&[700.0], &mut out)?;`
+
+### `b23_temperature_batch`
+
+**In plain words:** Gives boundary temperatures for a list of pressures.
+
+**Call:** `b23_temperature_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>` **Inputs:** Pressures from 16.5291643 to 100 MPa; output temperatures in K.
+
+**Result:** One scalar `Result` per lane. **Errors:** `BatchError::LengthMismatch { input, output }`. **Method:** Calls the scalar function under the slice rules above.
+
+**Example:** `let mut out = [Ok(0.0_f64)]; ricemath_steam::b23_temperature_batch(&[30.0], &mut out)?;`
+
+### `saturation_pressure_batch`
+
+**In plain words:** Gives saturation pressures for a list of temperatures.
+
+**Call:** `saturation_pressure_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>` **Inputs:** Temperatures from 273.15 to 647.096 K; output pressures in MPa.
+
+**Result:** One scalar `Result` per lane. **Errors:** `BatchError::LengthMismatch { input, output }`. **Method:** Calls the scalar function under the slice rules above.
+
+**Example:** `let mut out = [Ok(0.0_f64)]; ricemath_steam::saturation_pressure_batch(&[300.0], &mut out)?;`
+
+### `saturation_temperature_batch`
+
+**In plain words:** Gives saturation temperatures for a list of pressures.
+
+**Call:** `saturation_temperature_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>` **Inputs:** Pressures from 0.000611212 to 22.064 MPa; output temperatures in K.
+
+**Result:** One scalar `Result` per lane. **Errors:** `BatchError::LengthMismatch { input, output }`. **Method:** Calls the scalar function under the slice rules above.
+
+**Example:** `let mut out = [Ok(0.0_f64)]; ricemath_steam::saturation_temperature_batch(&[1.0], &mut out)?;`
+
+### `batch_kernel`
+
+**In plain words:** Tells which batch kernel is active. It returns `"scalar"` and takes no inputs.
+
+**Call:** `batch_kernel() -> &'static str` **Inputs:** No inputs. **Result:** `"scalar"`. **Errors:** None. **Method:** Returns the kernel name.
+
+**Example:** `assert_eq!(ricemath_steam::batch_kernel(), "scalar");`
+
 ## Release notes
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md) has every change for all languages.
