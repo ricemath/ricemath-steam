@@ -11,24 +11,25 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const jsDir = path.join(root, 'wasm/js');
-const SECTIONS = ['# @ricemath/steam', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/steam, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
-/** Returns the first js code block under "## Example (Node)" as {code, expected}. */
-function nodeExample(text) {
+/** Returns each js code block that a text block follows, as {code, expected}. */
+function examples(text) {
+  const blocks = [];
   const lines = text.split('\n');
-  const start = lines.findIndex((l) => l === '## Example (Node)');
-  assert.ok(start >= 0, 'section "## Example (Node)" exists');
-  const rest = lines.slice(start + 1);
-  const open = rest.findIndex((l) => l === '```js');
-  assert.ok(open >= 0, 'a js block follows "## Example (Node)"');
-  const close = rest.findIndex((l, i) => i > open && l === '```');
-  assert.ok(close > open, 'the js block is closed');
-  const body = rest.slice(open + 1, close);
-  const mark = body.findIndex((l) => l === '// Output:');
-  assert.ok(mark >= 0, 'the block has a line "// Output:"');
-  const expected = body.slice(mark + 1).map((l) => l.replace(/^\/\/ ?/, ''));
-  return {code: `${body.slice(0, mark).join('\n')}\n`, expected};
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].startsWith('```') || lines[i] === '```') continue;
+    const end = lines.findIndex((l, j) => j > i && l === '```');
+    blocks.push({lang: lines[i].slice(3), body: lines.slice(i + 1, end), start: i, end});
+    i = end;
+  }
+  const found = [];
+  blocks.forEach((b, k) => {
+    const next = blocks[k + 1];
+    if (b.lang === 'js' && next?.lang === 'text' && next.start === b.end + 2) found.push({code: `${b.body.join('\n')}\n`, expected: next.body});
+  });
+  return found;
 }
 
 /** Returns one message per problem of the links, the names and the sections of the text. */
@@ -39,7 +40,7 @@ function textProblems(text) {
     if (line.includes('ricemath-steam-rust')) problems.push(`line ${i + 1} names ricemath-steam-rust: ${line}`);
     for (const m of line.matchAll(/\]\(([^)]*)\)|(?:^|\s)((?:[a-z]+:\/\/)\S+)/g)) {
       const url = m[1] ?? m[2];
-      if (!url.startsWith('https://')) problems.push(`line ${i + 1} has a link that does not start with https://: ${url}`);
+      if (!url.startsWith('https://') && !url.startsWith('#')) problems.push(`line ${i + 1} has a link that does not start with https://: ${url}`);
     }
   });
   let at = -1;
@@ -66,20 +67,39 @@ test('a link without https fails', () => {
   assert.ok(textProblems(`${text}\n[x](docs/wasm.md)\n`).length > 0);
 });
 
-test('the first Node example prints the output of its comments', () => {
+test('each example prints the text block after it', () => {
   const wasm = [process.env.RICEMATH_STEAM_WASM, path.join(root, 'target/wasm/steam.wasm'), path.join(jsDir, 'steam.wasm')]
     .find((f) => f && existsSync(f));
   assert.ok(wasm, 'a built steam.wasm exists');
-  const {code, expected} = nodeExample(text);
-  assert.ok(expected.length > 0);
+  const all = examples(text);
+  // Two quick-start programs and one example for each of the 30 functions.
+  assert.ok(all.length >= 32, `found ${all.length} examples`);
   const tmp = mkdtempSync(path.join(tmpdir(), 'ricemath-steam-readme-'));
   try {
     copyFileSync(path.join(jsDir, 'steam.js'), path.join(tmp, 'steam.js'));
     copyFileSync(wasm, path.join(tmp, 'steam.wasm'));
-    writeFileSync(path.join(tmp, 'example.mjs'), code.replaceAll('\'@ricemath/steam\'', '\'./steam.js\''));
-    const out = execFileSync('node', [path.join(tmp, 'example.mjs')], {cwd: tmp, encoding: 'utf8'});
-    assert.deepEqual(out.trimEnd().split('\n'), expected);
+    const prelude = 'import {load, SteamError} from \'./steam.js\';\nconst steam = await load();\nvoid SteamError;\n';
+    all.forEach(({code, expected}, i) => {
+      const body = code.trimStart().startsWith('import') ? code : prelude + code;
+      writeFileSync(path.join(tmp, `example${i}.mjs`), body.replaceAll('\'@ricemath/steam\'', '\'./steam.js\''));
+      const out = execFileSync('node', [path.join(tmp, `example${i}.mjs`)], {cwd: tmp, encoding: 'utf8'});
+      assert.deepEqual(out.trimEnd().split('\n'), expected, `example ${i}`);
+    });
   } finally {
     rmSync(tmp, {recursive: true, force: true});
+  }
+});
+
+test('each function of the declarations has its own section', () => {
+  const declared = [...readFileSync(path.join(jsDir, 'steam.d.ts'), 'utf8').match(/export interface Functions \{([^}]+)\}/)[1]
+    .matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]).filter((n) => n !== 'call');
+  const headers = new Set([...text.matchAll(/^### `(\w+)`$/gm)].map((m) => m[1]));
+  assert.deepEqual([...headers].sort(), declared.sort());
+  for (const n of declared) {
+    const start = text.indexOf(`### \`${n}\``);
+    const body = text.slice(start, text.indexOf('\n### ', start + 4) < 0 ? undefined : text.indexOf('\n### ', start + 4));
+    for (const label of ['**In plain words:**', '**Call:**', '**Inputs:**', '**Result:**', '**Errors:**', '**Example:**', '**Method:**']) {
+      assert.ok(body.includes(label), `${n} has ${label}`);
+    }
   }
 });
