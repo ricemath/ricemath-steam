@@ -262,6 +262,7 @@ fn readme_examples_run_and_print_the_shown_result() {
             .unwrap()
             .0;
         let shown: String = shown
+            .trim_end()
             .lines()
             .map(|line| format!("{}\n", line.trim_start()))
             .collect();

@@ -7,10 +7,12 @@ fn line_of(heading: &str) -> Option<usize> {
 }
 
 #[test]
-fn starts_with_the_name_and_a_description() {
-    // Given the README, when read, then the crate name comes first and a description follows.
+fn starts_with_the_name_the_languages_and_a_description() {
+    // Given the README, when its start is read, then the name, the Languages line and the description come before Install.
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-steam"));
+    assert_eq!(lines.next(), Some(""));
+    assert!(lines.next().unwrap().starts_with("**Languages:** [Rust]("));
     assert_eq!(lines.next(), Some(""));
     let paragraph: Vec<_> = lines.take_while(|line| !line.is_empty()).collect();
     assert!(
@@ -18,20 +20,62 @@ fn starts_with_the_name_and_a_description() {
             .join(" ")
             .contains("properties of water and steam")
     );
+    let install = line_of("## Install").unwrap();
+    assert!(
+        README
+            .lines()
+            .take(install)
+            .any(|line| line.starts_with("This library tells you"))
+    );
 }
 
 #[test]
-fn install_example_and_citations_are_in_order() {
-    // Given the README, when read, then install comes before the example and citations come after.
-    let install = line_of("## Install").unwrap();
-    let example = line_of("## Example").unwrap();
-    let citations = line_of("## Citations and licence").unwrap();
-    assert!(install < example && example < citations);
+fn sections_are_in_the_order_of_the_page() {
+    // Given the README, when read, then the sections come in the planned order.
+    let headings = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let lines: Vec<_> = headings.iter().map(|h| line_of(h).unwrap()).collect();
+    assert!(lines.windows(2).all(|pair| pair[0] < pair[1]));
     let command = line_of("cargo add ricemath-steam").unwrap();
-    assert!(install < command && command < example);
-    if let Some(languages) = line_of("## Other languages") {
-        assert!(languages > example);
-    }
+    assert!(lines[0] < command && command < lines[1]);
+    assert!(line_of("## Other languages").is_none());
+}
+
+#[test]
+fn has_release_notes_with_dates_and_the_footer() {
+    // Given the README, when searched, then it has dated release notes, the footer and no progress table.
+    let notes = README.split_once("\n## Release notes\n").unwrap().1;
+    let notes = notes.split_once("\n## Help").unwrap().0;
+    let newest = notes.find("### 0.1.1 (2026-12-08)").unwrap();
+    let oldest = notes.find("### 0.1.0 (2026-12-08)").unwrap();
+    assert!(newest < oldest);
+    assert!(notes.contains("/blob/main/CHANGELOG.md"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.contains("MIT licence"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    assert!(!README.contains("Status:"));
+    assert!(!README.contains("| Status |"));
+}
+
+#[test]
+fn sources_do_not_claim_a_read_source() {
+    // Given the sources section, when read, then it says that nobody read the releases and links the details.
+    let sources = README.split_once("\n## Sources\n").unwrap().1;
+    let sources = sources.split_once("\n## ").unwrap().0;
+    assert!(sources.contains("Nobody read the release documents"));
+    assert!(sources.contains("/blob/main/PROVENANCE.md"));
+    let provenance = include_str!("../PROVENANCE.md");
+    assert!(provenance.contains("| Read |"));
 }
 
 #[test]
@@ -44,6 +88,7 @@ fn has_no_text_about_work_on_the_repository() {
         "Commits main..",
         "owner",
         "Nothing is published",
+        "not yet published",
         "publish = false",
         "path/to/",
         "ready for the",
@@ -53,30 +98,13 @@ fn has_no_text_about_work_on_the_repository() {
 }
 
 #[test]
-fn each_language_has_a_header_a_status_and_its_document() {
-    // Given the language list, when read, then each header has a status and a document link.
-    let (_, tail) = README.split_once("\n## Other languages\n").unwrap();
-    let (languages, _) = tail.split_once("\n## ").unwrap();
-    let expected = [
-        ("Python", "docs/python.md"),
-        ("C", "docs/c-api.md"),
-        ("WebAssembly and JavaScript", "docs/wasm.md"),
-        ("Go", "docs/go.md"),
-        ("Perl", "docs/perl.md"),
-        ("Excel (Office add-in)", "docs/excel.md"),
-        ("Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let sections: Vec<_> = languages.split("\n### ").skip(1).collect();
-    assert_eq!(sections.len(), expected.len());
-    for (section, (name, document)) in sections.iter().zip(expected) {
-        assert_eq!(section.lines().next(), Some(name));
+fn every_link_is_absolute_or_inside_the_page() {
+    // Given the README, when its links are read, then each is an https link or a # link.
+    for link in README.split("](").skip(1) {
+        let target = link.split_once(')').unwrap().0;
         assert!(
-            section.contains("Status: complete, not yet published.")
-                || section.contains("Status: partial."),
-            "{name}: status"
+            target.starts_with("https://") || target.starts_with('#'),
+            "relative link: {target}"
         );
-        let link = format!("See [{document}]({document}).");
-        assert!(section.contains(&link), "{name}: link");
     }
 }
