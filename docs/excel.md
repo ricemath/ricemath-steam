@@ -1,12 +1,88 @@
-# Excel add-in
+# STEAM, for Excel
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
 
-The private `excel/` Office.js add-in is not published. Nothing has been uploaded to AppSource
-or npm. The XLL chain follows this Office.js chain; there is no XLL in this add-in.
-The checks here run under Node without Excel. Sideloading and the Excel host remain owner checks.
+This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K. The library says the water is liquid and gives its density and its energy. The library uses the standard equations of IAPWS (the International Association for the Properties of Water and Steam).
+
+This page is for the Excel functions `STEAM.<NAME>`. You type them in a cell like any Excel formula. It lists every function with its formula, inputs, result, errors and an example.
+
+## Install
+
+There are two ways to add the functions to Excel. Neither is in a store or a package registry. You build both from a checkout of the repository.
+
+- **Office add-in (Office.js):** works in Excel on the web, on Mac and on Windows, where the host supports custom functions with a shared runtime. It runs the library as WebAssembly. Choose it for Excel on the web or on Mac, or when you want one add-in for all systems. The steps are below.
+- **XLL add-in:** a native add-in for 64-bit Excel for Windows only. It needs no web server. Choose it for Windows desktop Excel when you prefer a local file. The XLL is not signed. For its build and install steps, read the [XLL page](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel-xll.md).
+
+Both add-ins give the same function names, the same arguments and the same results. Do not load both at the same time.
+
+The supported build system is Linux with Node 22, Cargo and the Rust target `wasm32-unknown-unknown`. The import line is the namespace `STEAM`: type `=STEAM.SATURATION_PRESSURE(300)` in a cell.
+
+### Build and sideload the Office add-in
+
+
+These are **owner steps**, not sideload operations run by the gate. Run commands from the repository
+root. Node 22 with TypeScript stripping, Rust with the wasm target, and the host tools below are needed.
+The build compiles TypeScript and copies local assets; it does not start a server or install the add-in.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --offline --locked --release -j 2 --target wasm32-unknown-unknown -p ricemath-steam-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm target/wasm/steam.wasm
+node excel/tools/addin.mjs functions-json --check
+node excel/tools/addin.mjs check-manifest
+node excel/tools/addin.mjs build target/excel/dist
+```
+
+The wasm copy must exist before the add-in build; otherwise that build prints a wasm skip message.
+Serve `target/excel/dist` as the HTTPS document root on `localhost:3000` with a locally trusted
+certificate. The `https://localhost:3000` URLs in the manifest are sideload placeholders;
+retain the directory structure so `/excel/src/functions.html`, `/excel/src/register.js`,
+`/excel/generated/functions.json` and `/excel/src/steam.wasm` resolve. Office.js loads from its
+hosted Microsoft URL, so the Excel host needs access to that resource.
+
+In a compatible Excel host with CustomFunctionsRuntime and SharedRuntime support, use
+Insert > Add-ins > Upload My Add-in and select `target/excel/dist/excel/manifest.xml`.
+Enter `=STEAM.SATURATION_PRESSURE(300)` in a cell. The owner checks registration, spill rows
+and error hover messages in Excel. Host menus and sideload availability depend on the Excel host.
+
+The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an owner check,
+with that tool supplied by the owner. It is not run by the offline gate. Local manifest checks do not
+replace validation in the host. Nothing here publishes or uploads a package.
+
+
+## Quick start
+
+A complete program that gets a result: type this formula in a cell.
+
+```excel
+=STEAM.SATURATION_PRESSURE(300)
+```
+
+Cell values:
+
+```text
+0.00353658941301
+```
+
+A complete program that shows an error: a pressure of `-1` is not valid, so the cell shows an error. Hover over the cell to see the message.
+
+```excel
+=STEAM.B23_PRESSURE(-1)
+```
+
+Cell values:
+
+```text
+#NUM!: t: must be finite and greater than 0
+```
 
 ## Functions
+
+Every function uses the namespace `STEAM`. Click a name to go to its section.
+
+[`B23_PRESSURE`](#b23_pressure) | [`B23_TEMPERATURE`](#b23_temperature) | [`THERMAL_CONDUCTIVITY_BACKGROUND`](#thermal_conductivity_background) | [`REGION1`](#region1) | [`REGION2`](#region2) | [`SATURATION_PRESSURE`](#saturation_pressure) | [`SATURATION_PRESSURE_SLOPE`](#saturation_pressure_slope) | [`SATURATION_TEMPERATURE_SLOPE`](#saturation_temperature_slope) | [`VAPORIZATION_ENTHALPY`](#vaporization_enthalpy) | [`SATURATION_TEMPERATURE`](#saturation_temperature) | [`REGION3`](#region3) | [`REGION3_PT`](#region3_pt) | [`SATURATED_LIQUID_REGION3`](#saturated_liquid_region3) | [`SATURATED_VAPOR_REGION3`](#saturated_vapor_region3) | [`REGION5`](#region5) | [`REGION5_THERMAL_COEFFICIENTS`](#region5_thermal_coefficients) | [`REGION5_PH`](#region5_ph) | [`REGION5_PS`](#region5_ps) | [`REGION_OF`](#region_of) | [`STATE_PT`](#state_pt) | [`SATURATED_LIQUID`](#saturated_liquid) | [`SATURATED_VAPOR`](#saturated_vapor) | [`STATE_PH`](#state_ph) | [`STATE_PS`](#state_ps) | [`THERMAL_COEFFICIENTS_PT`](#thermal_coefficients_pt) | [`QUALITY_PH`](#quality_ph) | [`QUALITY_PS`](#quality_ps) | [`WET_PROPERTIES_PX`](#wet_properties_px) | [`SURFACE_TENSION`](#surface_tension) | [`VISCOSITY`](#viscosity)
+
 
 All functions use namespace `STEAM`, for example `=STEAM.SATURATION_PRESSURE(300)`.
 Only double precision (`f64`) is exposed. Inputs and outputs use IF97 units (MPa and kJ),
@@ -63,7 +139,1192 @@ inverse functions have separate names. Quality and wet properties use saturation
 `VISCOSITY` uses the industrial form, with no critical enhancement. The background conductivity
 also omits critical enhancement; the caller must choose a physically valid density and temperature.
 
+
+### `B23_PRESSURE`
+
+**In plain words:** Tells you the pressure on the line between steam and dense water, when you know the temperature. You need it to see which side of the line a point is on.
+
+- **Call:** `=STEAM.B23_PRESSURE(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | 623.15 <= t <= 863.15 |
+
+**Result:** One number, in MPa.
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.B23_PRESSURE(623.15)
+```
+
+Cell values:
+
+```text
+16.5291642526
+```
+
+**Method:** Evaluates the IF97 equation of the region 2 and region 3 boundary (B23).
+
+### `B23_TEMPERATURE`
+
+**In plain words:** Tells you the temperature on the line between steam and dense water, when you know the pressure. You need it to see which side of the line a point is on.
+
+- **Call:** `=STEAM.B23_TEMPERATURE(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 16.5291643 <= p <= 100 |
+
+**Result:** One number, in K.
+
+**Errors:**
+
+- `p` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.B23_TEMPERATURE(20)
+```
+
+Cell values:
+
+```text
+649.784702501
+```
+
+**Method:** Evaluates the inverse of the IF97 B23 boundary equation.
+
+### `THERMAL_CONDUCTIVITY_BACKGROUND`
+
+**In plain words:** Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
+
+- **Call:** `=STEAM.THERMAL_CONDUCTIVITY_BACKGROUND(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rho` | number (cell or typed value) | kg/m³ | Finite density in kg/m³ | rho >= 0 |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 1173.15 |
+
+**Result:** One number, in W/(m K).
+
+**Errors:**
+
+- `rho` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `rho` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.THERMAL_CONDUCTIVITY_BACKGROUND(998, 300)
+```
+
+Cell values:
+
+```text
+0.611300069296
+```
+
+**Method:** Evaluates the IAPWS industrial thermal conductivity formula without the critical enhancement.
+
+### `REGION1`
+
+**In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
+
+- **Call:** `=STEAM.REGION1(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 100 |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 623.15 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REGION1(3, 300)
+```
+
+Cell values:
+
+```text
+3, 300, 997.852940098, 0.00100215167969, 112.324817982, 115.331273021, 0.392294792403, 4.17301218407, 4.12120160359, 1507.73920967
+```
+
+**Method:** Evaluates the IF97 region 1 equation and its derivatives.
+
+### `REGION2`
+
+**In plain words:** Tells you the full state of steam, when you know its pressure and temperature. You need it when you know that the water is steam.
+
+- **Call:** `=STEAM.REGION2(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 100 |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 1073.15 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REGION2(3, 500)
+```
+
+Cell values:
+
+```text
+3, 500, 15.4453355262, 0.064744465946, 2582.05619296, 2776.2895908, 6.13220365977, 4.14102713801, 2.6162324842, 493.929718951
+```
+
+**Method:** Evaluates the IF97 region 2 equation and its derivatives.
+
+### `SATURATION_PRESSURE`
+
+**In plain words:** Tells you at which pressure water boils, when you know the temperature. You need it to know if water at a given temperature is liquid or steam.
+
+- **Call:** `=STEAM.SATURATION_PRESSURE(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 647.096 |
+
+**Result:** One number, in MPa.
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.SATURATION_PRESSURE(300)
+```
+
+Cell values:
+
+```text
+0.00353658941301
+```
+
+**Method:** Evaluates the IF97 saturation equation.
+
+### `SATURATION_PRESSURE_SLOPE`
+
+**In plain words:** Tells you how fast the boiling pressure rises with temperature, when you know the temperature.
+
+- **Call:** `=STEAM.SATURATION_PRESSURE_SLOPE(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 647.096 |
+
+**Result:** One number, in MPa/K.
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.SATURATION_PRESSURE_SLOPE(300)
+```
+
+Cell values:
+
+```text
+0.000207883881342
+```
+
+**Method:** Differentiates the IF97 saturation pressure equation.
+
+### `SATURATION_TEMPERATURE_SLOPE`
+
+**In plain words:** Tells you how fast the boiling temperature rises with pressure, when you know the pressure.
+
+- **Call:** `=STEAM.SATURATION_TEMPERATURE_SLOPE(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0.000611212 <= p <= 22.064 |
+
+**Result:** One number, in K/MPa.
+
+**Errors:**
+
+- `p` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.SATURATION_TEMPERATURE_SLOPE(1)
+```
+
+Cell values:
+
+```text
+43.4553897489
+```
+
+**Method:** Differentiates the IF97 saturation temperature equation.
+
+### `VAPORIZATION_ENTHALPY`
+
+**In plain words:** Tells you the heat that one kilogram of boiling water needs to become steam, when you know the temperature.
+
+- **Call:** `=STEAM.VAPORIZATION_ENTHALPY(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 623.15 |
+
+**Result:** One number, in kJ/kg.
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.VAPORIZATION_ENTHALPY(373.15)
+```
+
+Cell values:
+
+```text
+2256.47287422
+```
+
+**Method:** Takes the difference of the saturated vapor and saturated liquid enthalpies.
+
+### `SATURATION_TEMPERATURE`
+
+**In plain words:** Tells you at which temperature water boils, when you know the pressure. You need it to set a boiler or to find the steam temperature.
+
+- **Call:** `=STEAM.SATURATION_TEMPERATURE(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0.000611212 <= p <= 22.064 |
+
+**Result:** One number, in K.
+
+**Errors:**
+
+- `p` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.SATURATION_TEMPERATURE(0.1)
+```
+
+Cell values:
+
+```text
+372.755918611
+```
+
+**Method:** Evaluates the IF97 inverse saturation equation.
+
+### `REGION3`
+
+**In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
+
+- **Call:** `=STEAM.REGION3(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rho` | number (cell or typed value) | kg/m³ | Finite density in kg/m³ | rho > 0 |
+| `t` | number (cell or typed value) | K | Temperature in K | 623.15 <= t <= 863.15 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `rho` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `rho` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REGION3(500, 650)
+```
+
+Cell values:
+
+```text
+25.5837018185, 650, 500, 0.002, 1812.2627862, 1863.43018983, 4.05427273334, 13.8935717442, 3.19131787189, 502.005553758
+```
+
+**Method:** Evaluates the IF97 region 3 equation and its derivatives.
+
+### `REGION3_PT`
+
+**In plain words:** Tells you the full state of dense water above the critical point, when you know its pressure and temperature.
+
+- **Call:** `=STEAM.REGION3_PT(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 100 and p >= B23(t) |
+| `t` | number (cell or typed value) | K | Temperature in K | 647.096 <= t <= 863.15 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REGION3_PT(25, 650)
+```
+
+Cell values:
+
+```text
+25, 650, 488.875052079, 0.0020455124387, 1825.22131155, 1876.35912252, 4.07597900031, 15.7310241409, 3.24406665006, 478.980254655
+```
+
+**Method:** Finds the density in region 3 that matches the pressure, then evaluates the IF97 region 3 equation.
+
+### `SATURATED_LIQUID_REGION3`
+
+**In plain words:** Tells you the state of boiling liquid water close to the critical point, when you know the temperature.
+
+- **Call:** `=STEAM.SATURATED_LIQUID_REGION3(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | 623.15 <= t <= 647.0 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.SATURATED_LIQUID_REGION3(640)
+```
+
+Cell values:
+
+```text
+20.2659421673, 640, 481.612172212, 0.00207635948113, 1799.90465573, 1841.98403689, 4.03780122179, 26.4683971197, 3.48426237676, 409.348579991
+```
+
+**Method:** Solves the IF97 region 3 equation for the saturated liquid density.
+
+### `SATURATED_VAPOR_REGION3`
+
+**In plain words:** Tells you the state of dry steam close to the critical point, when you know the temperature.
+
+- **Call:** `=STEAM.SATURATED_VAPOR_REGION3(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | 623.15 <= t <= 647.0 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.SATURATED_VAPOR_REGION3(640)
+```
+
+Cell values:
+
+```text
+20.2659421673, 640, 177.40124275, 0.00563693909072, 2280.17855348, 2394.41643509, 4.90097405214, 52.5208184758, 4.27173373955, 380.127891343
+```
+
+**Method:** Solves the IF97 region 3 equation for the saturated vapor density.
+
+### `REGION5`
+
+**In plain words:** Tells you the full state of very hot steam, when you know its pressure and temperature. You need it for gas above 1073.15 K.
+
+- **Call:** `=STEAM.REGION5(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 50 |
+| `t` | number (cell or typed value) | K | Temperature in K | 1073.15 <= t <= 2273.15 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REGION5(1, 1500)
+```
+
+Cell values:
+
+```text
+1, 1500, 1.44453918225, 0.692262288408, 4526.60060436, 5218.86289277, 9.33358850423, 2.61797308466, 2.1540645153, 917.234620796
+```
+
+**Method:** Evaluates the IF97 region 5 equation and its derivatives.
+
+### `REGION5_THERMAL_COEFFICIENTS`
+
+**In plain words:** Tells you how the very hot steam changes with temperature and pressure, when you know its pressure and temperature.
+
+- **Call:** `=STEAM.REGION5_THERMAL_COEFFICIENTS(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 50 |
+| `t` | number (cell or typed value) | K | Temperature in K | 1073.15 <= t <= 2273.15 |
+
+**Result:** One row of 3 cells: `alpha` (1/K), `kappa` (1/MPa) and `mu` (K/MPa).
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REGION5_THERMAL_COEFFICIENTS(1, 1500)
+```
+
+Cell values:
+
+```text
+0.000668410655509, 1.00003745695, 0.691736126507
+```
+
+**Method:** Evaluates the derivatives of the IF97 region 5 equation.
+
+### `REGION5_PH`
+
+**In plain words:** Tells you the full state of very hot steam, when you know its pressure and enthalpy.
+
+- **Call:** `=STEAM.REGION5_PH(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 50 |
+| `h` | number (cell or typed value) | kJ/kg | Finite enthalpy in kJ/kg | between region5(p, 1073.15) and region5(p, 2273.15) |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `h` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `h` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REGION5_PH(1, 5500)
+```
+
+Cell values:
+
+```text
+1, 1606.23458386, 1.34878902399, 0.741405796022, 4758.59420398, 5500, 9.51465200453, 2.67397624769, 2.21053208509, 947.074138515
+```
+
+**Method:** Solves the IF97 region 5 equation for the temperature that matches the enthalpy.
+
+### `REGION5_PS`
+
+**In plain words:** Tells you the full state of very hot steam, when you know its pressure and entropy.
+
+- **Call:** `=STEAM.REGION5_PS(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 50 |
+| `s` | number (cell or typed value) | kJ/(kg K) | Finite entropy in kJ/(kg K) | between region5(p, 1073.15) and region5(p, 2273.15) |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `s` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `s` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REGION5_PS(1, 9.8)
+```
+
+Cell values:
+
+```text
+1, 1784.18044183, 1.21406824283, 0.823676927476, 5159.73209942, 5983.4090269, 9.8, 2.7570605713, 2.29416176977, 995.063336907
+```
+
+**Method:** Solves the IF97 region 5 equation for the temperature that matches the entropy.
+
+### `REGION_OF`
+
+**In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
+
+- **Call:** `=STEAM.REGION_OF(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 100; p <= 50 when t > 1073.15 |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 2273.15 |
+
+**Result:** One number: the region code 1, 2, 3 or 5. The unit is none.
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REGION_OF(3, 300)
+```
+
+Cell values:
+
+```text
+1
+```
+
+**Method:** Compares the pressure and temperature with the IF97 region boundaries.
+
+### `STATE_PT`
+
+**In plain words:** Tells you the state of water when you know only pressure and temperature. You do not need to know the zone first.
+
+- **Call:** `=STEAM.STATE_PT(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 100; p <= 50 when t > 1073.15 |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 2273.15 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.STATE_PT(3, 300)
+```
+
+Cell values:
+
+```text
+3, 300, 997.852940098, 0.00100215167969, 112.324817982, 115.331273021, 0.392294792403, 4.17301218407, 4.12120160359, 1507.73920967
+```
+
+**Method:** Picks the IF97 region of the point, then evaluates that region equation.
+
+### `SATURATED_LIQUID`
+
+**In plain words:** Tells you the state of liquid water at its boiling point, when you know the temperature. You need it for the liquid side of a boiling or condensing process.
+
+- **Call:** `=STEAM.SATURATED_LIQUID(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 623.15 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.SATURATED_LIQUID(373.15)
+```
+
+Cell values:
+
+```text
+0.101417977921, 373.15, 958.354277286, 0.00104345545661, 418.993329855, 419.099154998, 1.30701432784, 4.21664511892, 3.76770022014, 1545.09224919
+```
+
+**Method:** Evaluates the IF97 saturation equation, then the region 1 equation at that point.
+
+### `SATURATED_VAPOR`
+
+**In plain words:** Tells you the state of steam at its boiling point, when you know the temperature. You need it for the steam side of a boiling or condensing process.
+
+- **Call:** `=STEAM.SATURATED_VAPOR(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 623.15 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.SATURATED_VAPOR(373.15)
+```
+
+Cell values:
+
+```text
+0.101417977921, 373.15, 0.598135992526, 1.67186060109, 2506.01530769, 2675.57202922, 7.35407705096, 2.07749186848, 1.55369869603, 472.255949239
+```
+
+**Method:** Evaluates the IF97 saturation equation, then the region 2 equation at that point.
+
+### `STATE_PH`
+
+**In plain words:** Tells you the full state of liquid water or steam, when you know its pressure and enthalpy.
+
+- **Call:** `=STEAM.STATE_PH(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 100 |
+| `h` | number (cell or typed value) | kJ/kg | Finite enthalpy in kJ/kg | within regions 1 or 2 at 273.15 <= t <= 1073.15 K |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `h` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `h` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.STATE_PH(3, 500)
+```
+
+Cell values:
+
+```text
+3, 391.791991375, 945.589039946, 0.00105754186835, 496.827374395, 500, 1.51061382664, 4.23699702255, 3.67128238046, 1529.30483153
+```
+
+**Method:** Solves the IF97 region 1 or region 2 equation for the temperature that matches the enthalpy.
+
+### `STATE_PS`
+
+**In plain words:** Tells you the full state of liquid water or steam, when you know its pressure and entropy.
+
+- **Call:** `=STEAM.STATE_PS(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 100 |
+| `s` | number (cell or typed value) | kJ/(kg K) | Finite entropy in kJ/(kg K) | within regions 1 or 2 at 273.15 <= t <= 1073.15 K |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `s` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `s` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.STATE_PS(3, 1.5)
+```
+
+Cell values:
+
+```text
+3, 390.811579766, 946.369499807, 0.00105666972594, 492.676783346, 495.846792524, 1.5, 4.23538192858, 3.6760520579, 1530.68310581
+```
+
+**Method:** Solves the IF97 region 1 or region 2 equation for the temperature that matches the entropy.
+
+### `THERMAL_COEFFICIENTS_PT`
+
+**In plain words:** Tells you how liquid water or steam changes with temperature and pressure, when you know its pressure and temperature.
+
+- **Call:** `=STEAM.THERMAL_COEFFICIENTS_PT(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0 < p <= 100 |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 1073.15; regions 1 and 2 only |
+
+**Result:** One row of 3 cells: `alpha` (1/K), `kappa` (1/MPa) and `mu` (K/MPa).
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.THERMAL_COEFFICIENTS_PT(3, 300)
+```
+
+Cell values:
+
+```text
+0.000277354533427, 0.000446382122802, -0.220168608597
+```
+
+**Method:** Evaluates the derivatives of the IF97 region 1 or region 2 equation.
+
+### `QUALITY_PH`
+
+**In plain words:** Tells you which part of a wet mixture is steam, when you know the pressure and the enthalpy.
+
+- **Call:** `=STEAM.QUALITY_PH(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | saturation at 273.15 K through 623.15 K |
+| `h` | number (cell or typed value) | kJ/kg | Finite enthalpy in kJ/kg | between saturated liquid and vapor values |
+
+**Result:** One number, in dimensionless.
+
+**Errors:**
+
+- `p` or `h` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `h` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.QUALITY_PH(0.1, 1500)
+```
+
+Cell values:
+
+```text
+0.479538075682
+```
+
+**Method:** Interpolates the enthalpy between the saturated liquid and saturated vapor values.
+
+### `QUALITY_PS`
+
+**In plain words:** Tells you which part of a wet mixture is steam, when you know the pressure and the entropy.
+
+- **Call:** `=STEAM.QUALITY_PS(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | saturation at 273.15 K through 623.15 K |
+| `s` | number (cell or typed value) | kJ/(kg K) | Finite entropy in kJ/(kg K) | between saturated liquid and vapor values |
+
+**Result:** One number, in dimensionless.
+
+**Errors:**
+
+- `p` or `s` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `s` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.QUALITY_PS(0.1, 4)
+```
+
+Cell values:
+
+```text
+0.445397960732
+```
+
+**Method:** Interpolates the entropy between the saturated liquid and saturated vapor values.
+
+### `WET_PROPERTIES_PX`
+
+**In plain words:** Tells you the properties of a wet mixture of water and steam, when you know the pressure and the steam fraction.
+
+- **Call:** `=STEAM.WET_PROPERTIES_PX(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | saturation at 273.15 K through 623.15 K |
+| `x` | number (cell or typed value) | dimensionless | Dimensionless vapor mass fraction | 0 <= x <= 1 |
+
+**Result:** One row of 4 cells: `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg) and `s` (kJ/(kg K)).
+
+**Errors:**
+
+- `p` or `x` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `x` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.WET_PROPERTIES_PX(0.1, 0.5)
+```
+
+Cell values:
+
+```text
+0.847532835371, 1461.43977979, 1546.19306332, 4.33068340742
+```
+
+**Method:** Mixes the saturated liquid and saturated vapor values by the vapor mass fraction.
+
+### `SURFACE_TENSION`
+
+**In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.
+
+- **Call:** `=STEAM.SURFACE_TENSION(A1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 647.096 |
+
+**Result:** One number, in N/m.
+
+**Errors:**
+
+- `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.SURFACE_TENSION(300)
+```
+
+Cell values:
+
+```text
+0.0716859625272
+```
+
+**Method:** Evaluates the IAPWS surface tension formula.
+
+### `VISCOSITY`
+
+**In plain words:** Tells you how thick the water or steam is, when you know its density and temperature. You need it to calculate how fast water flows in a pipe.
+
+- **Call:** `=STEAM.VISCOSITY(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rho` | number (cell or typed value) | kg/m³ | Finite density in kg/m³ | rho >= 0 |
+| `t` | number (cell or typed value) | K | Temperature in K | 273.15 <= t <= 1173.15 |
+
+**Result:** One number, in Pa s.
+
+**Errors:**
+
+- `rho` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `rho` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.VISCOSITY(998, 300)
+```
+
+Cell values:
+
+```text
+0.000853465964633
+```
+
+**Method:** Evaluates the IAPWS industrial viscosity formula, without the critical enhancement.
+
 ## Errors
+
+An input that Excel cannot use gives a cell error. The cell shows the code. The hover message has the form `input: reason`.
+
+- `#NUM!`: an input is NaN, infinite or has an invalid sign (`InvalidInput`), or the result is not a finite number (`NoValue`). Correct the input value.
+- `#VALUE!`: an input is outside its limits (`OutOfRange`), or another error. Read the limits in the section of the function.
+
 
 | Core error | Excel cell |
 | --- | --- |
@@ -78,7 +1339,38 @@ adapter but is not emitted by the current core-error mapping. Non-`SteamError` e
 rethrown; a native WebAssembly trap is not converted into a core error cell.
 The Node example shows the cell code followed by its hover message on the same line.
 
-## How it works
+## Number types
+
+- The functions use double precision (`f64`) only. The single-precision type of the library is not in Excel.
+- Each input is one number: a typed value or a reference to one cell. To calculate a column, copy the formula down.
+- State functions fill one row of cells to the right. Keep those cells empty.
+- Units are the IF97 units: MPa, K, kg/m³, kJ/kg and kJ/(kg K), not Pa, J or Celsius. Add 273.15 to a Celsius value to get K.
+
+## Accuracy
+
+The library compares its results with an independent calculation at 60 digits. It also checks the printed IAPWS verification values. The Rust core does all the work. The Excel layer only passes numbers and gives the same bits as the core. The largest compared error is 2.22e+6 for double numbers. These numbers count units of the rounding step of the number type. They are not a relative error. The comparison does not cover 15 functions. Other tests of the core check them. Region 3 near the critical point is hard to calculate. See the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
+
+## Release notes
+
+- **Unreleased:** plain-language pages for every function.
+- **0.1.1 (2026-12-13):** the Excel add-in and XLL is in this repository. It is not in a package registry. Build it from a checkout.
+- **0.1.0 (2026-12-08):** first release of the core. The functions of this page are the functions of the core: states of regions 1, 2, 3 and 5, saturation, the B23 boundary, region selection, viscosity, thermal conductivity and surface tension.
+
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-steam/issues).
+
+## Technical notes
+
+### Status
+
+The private `excel/` Office.js add-in is not published. Nothing has been uploaded to AppSource
+or npm. The XLL chain follows this Office.js chain; there is no XLL in this add-in.
+The checks here run under Node without Excel. Sideloading and the Excel host remain owner checks.
+
+### How it works
 
 `excel/manifest.xml` declares namespace `STEAM` and a long-lived shared runtime page,
 `excel/src/functions.html`. That page loads Office.js and the compiled `register.js` module.
@@ -94,39 +1386,7 @@ uses the `capi/` boundary and the core equations; the JavaScript layer supplies 
 See [the WebAssembly document](wasm.md) for the ABI, buffer ownership and validation routes.
 One shared runtime uses one module instance and its mutable call buffer.
 
-## Build and sideload
-
-These are **owner steps**, not sideload operations run by the gate. Run commands from the repository
-root. Node 22 with TypeScript stripping, Rust with the wasm target, and the host tools below are needed.
-The build compiles TypeScript and copies local assets; it does not start a server or install the add-in.
-
-```sh
-rustup target add wasm32-unknown-unknown
-cargo build --offline --locked --release -j 2 --target wasm32-unknown-unknown -p ricemath-steam-wasm
-mkdir -p target/wasm
-cp target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm target/wasm/steam.wasm
-node excel/tools/addin.mjs functions-json --check
-node excel/tools/addin.mjs check-manifest
-node excel/tools/addin.mjs build target/excel/dist
-```
-
-The wasm copy must exist before the add-in build; otherwise that build prints a wasm skip message.
-Serve `target/excel/dist` as the HTTPS document root on `localhost:3000` with a locally trusted
-certificate. The `https://localhost:3000` URLs in the manifest are sideload placeholders;
-retain the directory structure so `/excel/src/functions.html`, `/excel/src/register.js`,
-`/excel/generated/functions.json` and `/excel/src/steam.wasm` resolve. Office.js loads from its
-hosted Microsoft URL, so the Excel host needs access to that resource.
-
-In a compatible Excel host with CustomFunctionsRuntime and SharedRuntime support, use
-Insert > Add-ins > Upload My Add-in and select `target/excel/dist/excel/manifest.xml`.
-Enter `=STEAM.SATURATION_PRESSURE(300)` in a cell. The owner checks registration, spill rows
-and error hover messages in Excel. Host menus and sideload availability depend on the Excel host.
-
-The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an owner check,
-with that tool supplied by the owner. It is not run by the offline gate. Local manifest checks do not
-replace validation in the host. Nothing here publishes or uploads a package.
-
-## Lint and tests
+### Lint and tests
 
 The host tool prefix is installed by the owner, outside the repository:
 
@@ -164,7 +1424,7 @@ For the document check alone after building the module:
 RICEMATH_STEAM_WASM="$PWD/target/wasm/steam.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-## Example
+### Example
 
 `excel/examples/example.ts` takes the wasm module path as its first argument, sets the engine and
 calls the same functions as Excel. Five scalar formulas cover different modules, followed by two
@@ -228,3 +1488,11 @@ for (const [formula, calculate] of cells) {
   console.log(`${formula} | ${value}`);
 }
 ```
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
