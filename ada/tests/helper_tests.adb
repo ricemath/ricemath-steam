@@ -35,13 +35,10 @@ package body Helper_Tests is
       Data : Table;
    begin
       for Is_Single in Boolean loop
-         declare
-            Data : constant Table := Read ("tests/fixtures/values" &
-              (if Is_Single then "_f32" else "") & ".tsv");
-         begin
-            Assert (Natural (Data.Rows.Length) = 5960, "Go reader row count");
-            Assert (Column (Data, "absent") = 0, "absent column");
-         end;
+         Data := Read ("tests/fixtures/values" &
+           (if Is_Single then "_f32" else "") & ".tsv");
+         Assert (Natural (Data.Rows.Length) = 5960, "Go reader row count");
+         Assert (Column (Data, "absent") = 0, "absent column");
       end loop;
       Write ("ada/obj/reader-edge.tsv", "# comment" & ASCII.CR & ASCII.LF
         & "a|b" & ASCII.CR & ASCII.LF & "1|" & ASCII.CR & ASCII.LF);
@@ -103,10 +100,8 @@ package body Helper_Tests is
       procedure Reject (Row, Col : Positive; Text : String);
       procedure Reject (Row, Col : Positive; Text : String) is
          Saved : constant Fields.Vector := Data.Rows (Row);
-         Bad : Fields.Vector := Saved;
       begin
-         Bad.Replace_Element (Col, Text);
-         Data.Rows.Replace_Element (Row, Bad);
+         Data.Rows (Row).Replace_Element (Col, Text);
          begin
             Run (Data, "identity", Stats);
             Assert (False, "wrong output accepted");

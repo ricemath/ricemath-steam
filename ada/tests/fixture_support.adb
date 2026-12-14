@@ -95,11 +95,9 @@ package body Fixture_Support is
       Last : History.Map;
    begin
       Stats := (others => 0);
-      Check (Fields."=" (Data.Columns, Split
-        ("function" & ASCII.HT & "a1" & ASCII.HT & "a2" & ASCII.HT &
-         "error" & ASCII.HT & "o" & ASCII.HT & "scale" & ASCII.HT &
-         "k" & ASCII.HT & "t" & ASCII.HT & "tp" & ASCII.HT &
-         "mono" & ASCII.HT & "group")), Key, "column names");
+      Check (Fields."=" (Data.Columns, Fields.Vector'
+        ["function", "a1", "a2", "error", "o", "scale", "k", "t", "tp",
+         "mono", "group"]), Key, "column names");
       for Row of Data.Rows when Row (1) = Key or else
         (Row.Element (1)'Length > Key'Length
          and then Row.Element (1) (1 .. Key'Length + 1) = Key & ".")
@@ -128,14 +126,15 @@ package body Fixture_Support is
             else
                Check (Got.Ok, Key, "unexpected error");
                declare
+                  Y : Long_Float renames Got.Value;
                   Bound : constant Long_Float := Number (Row (7))
                     * Long_Float (Floats.Epsilon) * Number (Row (6));
                   Group : constant String := Row (11);
                begin
-                  Check (abs (Got.Value - Number (Row (5))) <= Bound, Key, "route O");
+                  Check (abs (Y - Number (Row (5))) <= Bound, Key, "route O");
                   if Row (8) /= "-" and then Row (9) /= "-" then
                      Stats.T_Rows := Stats.T_Rows + 1;
-                     Check (abs (Got.Value - Number (Row (8)))
+                     Check (abs (Y - Number (Row (8)))
                             <= Bound + Number (Row (9)), Key, "route T");
                   end if;
                   if Row (10) /= "-" then
@@ -143,13 +142,15 @@ package body Fixture_Support is
                         declare
                            Prior : constant Previous := Last.Element (Group);
                            Step : constant Long_Float :=
-                             (if Row (10) = "up" then Got.Value - Prior.Value else Prior.Value - Got.Value);
+                             (if Row (10) = "up" then Y - Prior.Value
+                              else Prior.Value - Y);
                         begin
-                           Check (-Step <= 2.0 * Long_Float'Max (Bound, Prior.Bound),
+                           Check (-Step <= 2.0 *
+                             Long_Float'Max (Bound, Prior.Bound),
                                   Key, "route P");
                         end;
                      end if;
-                     Last.Include (Group, (Got.Value, Bound));
+                     Last.Include (Group, (Y, Bound));
                   end if;
                end;
             end if;
