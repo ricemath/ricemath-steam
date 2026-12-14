@@ -847,7 +847,7 @@ The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also r
 
 ## Rust batch functions
 
-### `b23_pressure_batch`
+[b23_pressure_batch](#b23_pressure_batch) | [b23_temperature_batch](#b23_temperature_batch) | [saturation_pressure_batch](#saturation_pressure_batch) | [saturation_temperature_batch](#saturation_temperature_batch) | [batch_kernel](#batch_kernel)
 
 Pass equally sized input and output slices. Empty slices are valid. Each output has the scalar bits or error. A length error leaves all outputs unchanged. Both float types use `f64` arithmetic, with at most 64 stack lanes and no allocation.
 

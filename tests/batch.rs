@@ -1,6 +1,10 @@
 //! Given scalar fixtures, batch lanes preserve bits and errors for both float types.
 mod common;
 
+const UNWRITTEN: Error = Error::NoValue {
+    reason: "unwritten",
+};
+
 use ricemath_steam::{
     BatchError, Error, Float, b23_pressure, b23_pressure_batch, b23_temperature,
     b23_temperature_batch, batch_kernel, saturation_pressure, saturation_pressure_batch,
@@ -9,30 +13,10 @@ use ricemath_steam::{
 
 type Batch<T> = fn(&[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
-trait Bits {
-    fn bits(self) -> u64;
-}
-impl Bits for f64 {
-    fn bits(self) -> u64 {
-        self.to_bits()
-    }
-}
-impl Bits for f32 {
-    fn bits(self) -> u64 {
-        u64::from(self.to_bits())
-    }
-}
-
-fn check<T: Float + common::Value + Bits>(
-    name: &str,
-    scalar: fn(T) -> Result<T, Error>,
-    batch: Batch<T>,
-) {
+fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>, batch: Batch<T>) {
     // Given every fixture row, when batched, then scalar bits/errors and routes O/T/P agree.
     let report = common::replay::<T, T, _>(name, |a| {
-        let mut out = [Err(Error::NoValue {
-            reason: "unwritten",
-        })];
+        let mut out = [Err(UNWRITTEN)];
         assert_eq!(batch(a, &mut out), Ok(()));
         same(out[0], scalar(a[0]));
         out[0]
@@ -46,12 +30,7 @@ fn check<T: Float + common::Value + Bits>(
         .collect();
     for count in [0, 1, 63, 64, 65, 200] {
         let lanes: Vec<T> = inputs.iter().copied().cycle().take(count).collect();
-        let mut out = vec![
-            Err(Error::NoValue {
-                reason: "unwritten"
-            });
-            count
-        ];
+        let mut out = vec![Err(UNWRITTEN); count];
         assert_eq!(batch(&lanes, &mut out), Ok(()));
         for (&input, result) in lanes.iter().zip(out) {
             same(result, scalar(input));
@@ -73,9 +52,7 @@ fn check<T: Float + common::Value + Bits>(
     // Given shorter or longer output, when called, then no lane is written.
     for (input_len, output_len) in [(0, 1), (1, 0), (64, 63), (64, 65), (200, 199)] {
         let lanes = vec![valid; input_len];
-        let sentinel = Err(Error::NoValue {
-            reason: "unwritten",
-        });
+        let sentinel = Err(UNWRITTEN);
         let mut out = vec![sentinel; output_len];
         assert_eq!(
             batch(&lanes, &mut out),
@@ -88,10 +65,10 @@ fn check<T: Float + common::Value + Bits>(
     }
 }
 
-fn same<T: Float + Bits>(got: Result<T, Error>, want: Result<T, Error>) {
+fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
     match (got, want) {
         (Ok(got), Ok(want)) => {
-            assert_eq!(got.bits(), want.bits());
+            assert_eq!(got.to_f64().to_bits(), want.to_f64().to_bits());
         }
         (got, want) => assert_eq!(got, want),
     }

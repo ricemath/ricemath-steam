@@ -25,11 +25,8 @@ pub enum BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::LengthMismatch { input, output } => {
-                write!(f, "batch length mismatch: {input} inputs, {output} outputs")
-            }
-        }
+        let Self::LengthMismatch { input, output } = self;
+        write!(f, "batch length mismatch: {input} inputs, {output} outputs")
     }
 }
 
@@ -54,12 +51,10 @@ pub const fn batch_kernel() -> &'static str {
 /// Pass temperatures from 623.15 to 863.15 K and equally sized output storage.
 /// # Errors
 /// Unequal lengths return [`BatchError::LengthMismatch`] without writes.
-/// Each lane holds its scalar value or [`Error`].
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0_f64); 2];
-/// ricemath_steam::b23_pressure_batch(&[650.0, 700.0], &mut out)?;
-/// # Ok::<(), ricemath_steam::BatchError>(())
+/// assert!(ricemath_steam::b23_pressure_batch(&[650.0, 700.0], &mut out).is_ok());
 /// ```
 /// # See also
 /// [`b23_temperature_batch`] gives the inverse boundary.
@@ -75,12 +70,10 @@ pub fn b23_pressure_batch<T: Float>(
 /// Pass pressures from 16.5291643 to 100 `MPa` and equally sized output storage.
 /// # Errors
 /// Unequal lengths return [`BatchError::LengthMismatch`] without writes.
-/// Each lane holds its scalar value or [`Error`].
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0_f32); 1];
-/// ricemath_steam::b23_temperature_batch(&[30.0], &mut out)?;
-/// # Ok::<(), ricemath_steam::BatchError>(())
+/// assert!(ricemath_steam::b23_temperature_batch(&[30.0], &mut out).is_ok());
 /// ```
 /// # See also
 /// [`b23_pressure_batch`] gives the inverse boundary.
@@ -96,12 +89,10 @@ pub fn b23_temperature_batch<T: Float>(
 /// Pass temperatures from 273.15 to 647.096 K and equally sized output storage.
 /// # Errors
 /// Unequal lengths return [`BatchError::LengthMismatch`] without writes.
-/// Each lane holds its scalar value or [`Error`].
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0_f64); 1];
-/// ricemath_steam::saturation_pressure_batch(&[300.0], &mut out)?;
-/// # Ok::<(), ricemath_steam::BatchError>(())
+/// assert!(ricemath_steam::saturation_pressure_batch(&[300.0], &mut out).is_ok());
 /// ```
 /// # See also
 /// [`saturation_temperature_batch`] gives the inverse saturation line.
@@ -117,12 +108,10 @@ pub fn saturation_pressure_batch<T: Float>(
 /// Pass pressures from 0.000611212 to 22.064 `MPa` and equally sized output storage.
 /// # Errors
 /// Unequal lengths return [`BatchError::LengthMismatch`] without writes.
-/// Each lane holds its scalar value or [`Error`].
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0_f32); 1];
-/// ricemath_steam::saturation_temperature_batch(&[1.0], &mut out)?;
-/// # Ok::<(), ricemath_steam::BatchError>(())
+/// assert!(ricemath_steam::saturation_temperature_batch(&[1.0], &mut out).is_ok());
 /// ```
 /// # See also
 /// [`saturation_pressure_batch`] gives the inverse saturation line.

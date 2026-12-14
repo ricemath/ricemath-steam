@@ -129,7 +129,6 @@
   {"key":"region_of","type":"f64","rows":264,"error_rows":19,"t_rows":0,"worst":0.000e0},
   {"key":"region_of","type":"f32","rows":264,"error_rows":22,"t_rows":0,"worst":0.000e0}
 ],
-"batch_parity": [{"function":"b23_pressure_batch","scalar":"b23_pressure","types":["f64","f32"],"bit_identical":true},{"function":"b23_temperature_batch","scalar":"b23_temperature","types":["f64","f32"],"bit_identical":true},{"function":"saturation_pressure_batch","scalar":"saturation_pressure","types":["f64","f32"],"bit_identical":true},{"function":"saturation_temperature_batch","scalar":"saturation_temperature","types":["f64","f32"],"bit_identical":true}],
 "not_measured": ["region3_pt","saturated_liquid_region3","saturated_vapor_region3","saturation_pressure_slope","saturation_temperature_slope","vaporization_enthalpy","region5_thermal_coefficients","region5_ph","region5_ps","state_ph","state_ps","thermal_coefficients_pt","quality_ph","quality_ps","wet_properties_px"],
 "not_measured_reason": "extra functions without a fixture key; checked by tests/sverif.rs, not by this report; the accuracy between fixture points and the speed are not measured either"
 }
