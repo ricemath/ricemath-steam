@@ -25,3 +25,4 @@ Go cross builds and standalone module tests passed. WebAssembly builds and type 
 WebAssembly replay passed all 14673 rows with equal bits, and its README checks passed. Python ctypes passed 186 tests (3 existing skips). The gate is building and checking the pyo3 package.
 PyO3 lint/build and all 13 feature tests passed. Waiting for the wheel and remaining platform checks; the four batch APIs, tests, and specifications are complete on disk.
 The wheel built, installed, and passed all 10 wheel tests. Perl syntax, documentation, lint, and formatting checks passed; remaining gate steps are running.
+All 27220 Perl checks passed. MATLAB generated-file, style, lint, metric and C gateway checks pass; Octave tests are running. No code changes since the focused tests passed.
