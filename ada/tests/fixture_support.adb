@@ -101,58 +101,64 @@ package body Fixture_Support is
       when Constraint_Error =>
          raise Fixture_Error with "bad number: " & Text;
    end Number;
+   type Previous is record
+      Group : Ada.Strings.Unbounded.Unbounded_String;
+      Value, Bound : Long_Float;
+   end record;
+   package History is new Ada.Containers.Indefinite_Vectors
+     (Positive, Previous);
+   procedure Check (Pass : Boolean; Key, Route : String);
+   procedure Check (Pass : Boolean; Key, Route : String) is
+   begin
+      if not Pass then
+         raise Fixture_Error with Key & ": failed rows: " & Route;
+      end if;
+   end Check;
+   procedure Compare
+     (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
+      Last : in out History.Vector; Stats : in out Report);
+   procedure Compare
+     (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
+      Last : in out History.Vector; Stats : in out Report) is
+      use Ada.Strings.Unbounded;
+      Bound : constant Long_Float := Number (Row (7)).Value
+        * Eps * Number (Row (6)).Value;
+      Group : constant Unbounded_String := To_Unbounded_String (Row (11));
+      Found : Boolean := False;
+   begin
+      Check (abs (Y - Number (Row (5)).Value) <= Bound, Key, "route O");
+      if Number (Row (8)).Present and then Number (Row (9)).Present then
+         Stats.T_Rows := Stats.T_Rows + 1;
+         Check (abs (Y - Number (Row (8)).Value)
+                <= Bound + Number (Row (9)).Value, Key, "route T");
+      end if;
+      if Row (10) = "-" then
+         return;
+      end if;
+      for I in Last.First_Index .. Last.Last_Index loop
+         if Last (I).Group = Group then
+            declare
+               Step : constant Long_Float :=
+                 (if Row (10) = "up" then Y - Last (I).Value
+                  else Last (I).Value - Y);
+            begin
+               Check (-Step <= 2.0 * Long_Float'Max
+                 (Bound, Last (I).Bound), Key, "route P");
+            end;
+            Last.Replace_Element (I, (Group, Y, Bound));
+            Found := True;
+            exit;
+         end if;
+      end loop;
+      if not Found then
+         Last.Append (Previous'(Group, Y, Bound));
+      end if;
+   end Compare;
+
    procedure Replay (Data : Table; Key : String; Stats : out Report) is
       package Floats is new Ricemath_Steam.Generic_Float (Real);
-      type Previous is record
-         Group : Ada.Strings.Unbounded.Unbounded_String;
-         Value, Bound : Long_Float;
-      end record;
-      package History is new Ada.Containers.Indefinite_Vectors
-        (Positive, Previous);
       Last : History.Vector;
-      procedure Check (Pass : Boolean; Route : String);
-      procedure Check (Pass : Boolean; Route : String) is
-      begin
-         if not Pass then
-            raise Fixture_Error with Key & ": failed rows: " & Route;
-         end if;
-      end Check;
-      procedure Compare (Row : Fields.Vector; Y : Long_Float);
-      procedure Compare (Row : Fields.Vector; Y : Long_Float) is
-         use Ada.Strings.Unbounded;
-         Bound : constant Long_Float := Number (Row (7)).Value
-           * Long_Float (Floats.Epsilon) * Number (Row (6)).Value;
-         Group : constant Unbounded_String := To_Unbounded_String (Row (11));
-         Found : Boolean := False;
-      begin
-         Check (abs (Y - Number (Row (5)).Value) <= Bound, "route O");
-         if Number (Row (8)).Present and then Number (Row (9)).Present then
-            Stats.T_Rows := Stats.T_Rows + 1;
-            Check (abs (Y - Number (Row (8)).Value)
-                   <= Bound + Number (Row (9)).Value, "route T");
-         end if;
-         if Row (10) = "-" then
-            return;
-         end if;
-         for I in Last.First_Index .. Last.Last_Index loop
-            if Last (I).Group = Group then
-               declare
-                  Step : constant Long_Float :=
-                    (if Row (10) = "up" then Y - Last (I).Value
-                     else Last (I).Value - Y);
-               begin
-                  Check (-Step <= 2.0 * Long_Float'Max
-                    (Bound, Last (I).Bound), "route P");
-               end;
-               Last.Replace_Element (I, (Group, Y, Bound));
-               Found := True;
-               exit;
-            end if;
-         end loop;
-         if not Found then
-            Last.Append (Previous'(Group, Y, Bound));
-         end if;
-      end Compare;
+
    begin
       Stats := (others => 0);
       for Row of Data.Rows loop
@@ -186,16 +192,17 @@ package body Fixture_Support is
                         Check (not Got.Ok and then
                           Ada.Strings.Unbounded.To_String (Got.Error)
                             = Row (4),
-                          "error kind and argument");
+                          Key, "error kind and argument");
                      else
-                        Check (Got.Ok, "unexpected error");
-                        Compare (Row, Got.Value);
+                        Check (Got.Ok, Key, "unexpected error");
+                        Compare (Row, Got.Value, Long_Float (Floats.Epsilon),
+                                 Key, Last, Stats);
                      end if;
                   end;
                end;
             end if;
          end;
       end loop;
-      Check (Stats.Rows > 0, "no rows");
+      Check (Stats.Rows > 0, Key, "no rows");
    end Replay;
 end Fixture_Support;
