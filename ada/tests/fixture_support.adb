@@ -11,6 +11,7 @@ package body Fixture_Support is
    function Wide is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
 
+   function Split (Line : String) return Fields.Vector;
    function Split (Line : String) return Fields.Vector is
       Result : Fields.Vector;
       Start : Positive := Line'First;
@@ -74,14 +75,7 @@ package body Fixture_Support is
    end Read;
 
    function Column (Data : Table; Name : String) return Natural is
-   begin
-      for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
-         if Data.Columns (I) = Name then
-            return I;
-         end if;
-      end loop;
-      return 0;
-   end Column;
+     (Natural (Data.Columns.Find_Index (Name)));
 
    function Number (Text : String) return Optional_Number is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
@@ -106,6 +100,7 @@ package body Fixture_Support is
    end record;
    package History is new Ada.Containers.Indefinite_Vectors
      (Positive, Previous);
+   procedure Check (Pass : Boolean; Key, Route : String);
    procedure Check (Pass : Boolean; Key, Route : String) is
    begin
       if not Pass then
@@ -114,12 +109,14 @@ package body Fixture_Support is
    end Check;
    procedure Compare
      (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
+      Last : in out History.Vector; Stats : in out Report);
+   procedure Compare
+     (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
       Last : in out History.Vector; Stats : in out Report) is
       use Ada.Strings.Unbounded;
       Bound : constant Long_Float := Number (Row (7)).Value
         * Eps * Number (Row (6)).Value;
       Group : constant Unbounded_String := To_Unbounded_String (Row (11));
-      Found : Boolean := False;
    begin
       Check (abs (Y - Number (Row (5)).Value) <= Bound, Key, "route O");
       if Number (Row (8)).Present and then Number (Row (9)).Present then
@@ -141,13 +138,10 @@ package body Fixture_Support is
                  (Bound, Last (I).Bound), Key, "route P");
             end;
             Last.Replace_Element (I, (Group, Y, Bound));
-            Found := True;
-            exit;
+            return;
          end if;
       end loop;
-      if not Found then
-         Last.Append (Previous'(Group, Y, Bound));
-      end if;
+      Last.Append (Previous'(Group, Y, Bound));
    end Compare;
 
    procedure Replay (Data : Table; Key : String; Stats : out Report) is
@@ -156,52 +150,43 @@ package body Fixture_Support is
 
    begin
       Stats := (others => 0);
-      Check (Natural (Data.Columns.Length) = 11, Key, "column count");
       Check (Fields."=" (Data.Columns, Split
         ("function" & ASCII.HT & "a1" & ASCII.HT & "a2" & ASCII.HT &
          "error" & ASCII.HT & "o" & ASCII.HT & "scale" & ASCII.HT &
          "k" & ASCII.HT & "t" & ASCII.HT & "tp" & ASCII.HT &
          "mono" & ASCII.HT & "group")), Key, "column names");
-      for Row of Data.Rows loop
+      for Row of Data.Rows when Row (1) = Key or else
+        (Row (1)'Length > Key'Length
+         and then Row (1) (1 .. Key'Length + 1) = Key & ".")
+      loop
          declare
+            Args : Argument_Array (1 .. 2);
+            Count : Natural := 0;
             Row_Key : constant String := Row (1);
+            Field : constant String := Row_Key (Key'Length + 2 .. Row_Key'Last);
          begin
-            if Row_Key = Key or else
-              (Row_Key'Length > Key'Length
-               and then Row_Key (1 .. Key'Length + 1) = Key & ".")
-            then
-               declare
-                  Args : Argument_Array (1 .. 2);
-                  Count : Natural := 0;
-                  Field : constant String :=
-                    Row_Key (Key'Length + 2 .. Row_Key'Last);
-               begin
-                  Stats.Rows := Stats.Rows + 1;
-                  for I in 2 .. 3 loop
-                     if Number (Row (I)).Present then
-                        Count := Count + 1;
-                        Args (Count) := Floats.To_F64
-                          (Floats.From_F64 (Number (Row (I)).Value));
-                     end if;
-                  end loop;
-                  declare
-                     Got : constant Evaluation := Evaluate (Args (1 .. Count),
-                                                            Field);
-                  begin
-                     if Row (4) /= "-" then
-                        Stats.Error_Rows := Stats.Error_Rows + 1;
-                        Check (not Got.Ok and then
-                          Ada.Strings.Unbounded.To_String (Got.Error)
-                            = Row (4),
-                          Key, "error kind and argument");
-                     else
-                        Check (Got.Ok, Key, "unexpected error");
-                        Compare (Row, Got.Value, Long_Float (Floats.Epsilon),
-                                 Key, Last, Stats);
-                     end if;
-                  end;
-               end;
-            end if;
+            Stats.Rows := Stats.Rows + 1;
+            for I in 2 .. 3 loop
+               if Number (Row (I)).Present then
+                  Count := Count + 1;
+                  Args (Count) := Floats.To_F64
+                    (Floats.From_F64 (Number (Row (I)).Value));
+               end if;
+            end loop;
+            declare
+               Got : constant Evaluation := Evaluate (Args (1 .. Count), Field);
+            begin
+               if Row (4) /= "-" then
+                  Stats.Error_Rows := Stats.Error_Rows + 1;
+                  Check (not Got.Ok and then
+                    Ada.Strings.Unbounded.To_String (Got.Error) = Row (4),
+                    Key, "error kind and argument");
+               else
+                  Check (Got.Ok, Key, "unexpected error");
+                  Compare (Row, Got.Value, Long_Float (Floats.Epsilon),
+                           Key, Last, Stats);
+               end if;
+            end;
          end;
       end loop;
       Check (Stats.Rows > 0, Key, "no rows");

@@ -18,6 +18,16 @@ package body Helper_Tests is
    package Single is new Ricemath_Steam.Generic_Float (Float);
    package Double is new Ricemath_Steam.Generic_Float (Long_Float);
 
+   procedure Tables (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Conversions (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Replay_Checks (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Equal (Got, Want : Long_Float);
+   procedure Equal (Got, Want : Long_Float) is
+   begin
+      Assert (Got = Want, "constant matches Rust");
+   end Equal;
+   procedure Write (Path, Text : String);
    procedure Write (Path, Text : String) is
       File : Ada.Text_IO.File_Type;
    begin
@@ -30,6 +40,7 @@ package body Helper_Tests is
 
    procedure Tables (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      procedure Check (Path : String);
       procedure Check (Path : String) is
          Data : constant Table := Read (Path);
       begin
@@ -73,15 +84,18 @@ package body Helper_Tests is
    procedure Conversions (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       procedure Check_Bits
+        (Input : Long_Float; Expected : Interfaces.Unsigned_32);
+      procedure Check_Bits
         (Input : Long_Float; Expected : Interfaces.Unsigned_32) is
       begin
          Assert (Bits (Single.From_F64 (Input)) = Expected,
                  "binary32 result bits match Rust rounding");
       end Check_Bits;
    begin
-      Assert (Single.Mantissa_Digits = 24 and Double.Mantissa_Digits = 53
-        and Long_Float (Single.Epsilon) = 2.0 ** (-23)
-        and Double.Epsilon = 2.0 ** (-52), "Rust float constants");
+      Equal (Long_Float (Single.Mantissa_Digits), 24.0);
+      Equal (Long_Float (Double.Mantissa_Digits), 53.0);
+      Equal (Long_Float (Single.Epsilon), 2.0 ** (-23));
+      Equal (Double.Epsilon, 2.0 ** (-52));
       Assert (Single.From_F64 (1.0 + 2.0 ** (-24)) = 1.0,
               "halfway rounds to even");
       Assert (Single.From_F64 (1.0 + 3.0 * 2.0 ** (-24)) =
@@ -102,13 +116,11 @@ package body Helper_Tests is
       pragma Unreferenced (T);
       function Identity
         (Args : Argument_Array; Field : String) return Evaluation is
-         pragma Unreferenced (Field);
-      begin
-         return (Ok => True, Value => Args (1));
-      end Identity;
+        (Ok => True, Value => Args (1));
       procedure Run is new Replay (Long_Float, Identity);
       Data : Table;
       Stats : Report;
+      procedure Reject (Row, Col : Positive; Text : String);
       procedure Reject (Row, Col : Positive; Text : String) is
          Saved : constant Fields.Vector := Data.Rows (Row);
          Bad : Fields.Vector := Saved;
