@@ -609,7 +609,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   if err != nil {
   	panic(err)
   }
-  fmt.Printf("region = %v\n", r)
+  fmt.Printf("region = %d\n", int(r))
   ```
 
   ```text
