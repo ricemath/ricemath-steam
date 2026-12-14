@@ -182,7 +182,7 @@ func TestReadmeHasASectionForEveryFunction(t *testing.T) {
 	}
 }
 
-// regenerate writes the real printed text into the page. It runs only when STEAM_DOCS_REGEN is 1.
+// regenerate writes the real printed text into the page. It runs only with the flag -docs-regen.
 // It also fills the Perl page from the Go result of the same call (same print format).
 func regenerate(t *testing.T, lines []string, examples []docExample, results []string) {
 	t.Helper()
