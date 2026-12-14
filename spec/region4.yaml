@@ -39,6 +39,6 @@ batch:
   formula: "Each lane calls its scalar function in order; at most 64 stack lanes; no allocation."
   errors: "Unequal lengths give BatchError::LengthMismatch { input, output } before any write; equal lengths return Ok(()), including empty slices; each lane contains the scalar Result."
   validation: {O: "Replay scalar oracle rows through batch", T: "Replay release values through batch", P: "Bit and error parity; chunk edges; isolated invalid lanes; unchanged output on length errors"}
-  test: tests/batch.rs
+  proof: tests/batch.rs
   scenario: fixture_bits_errors_and_lengths
   types: [f32, f64]

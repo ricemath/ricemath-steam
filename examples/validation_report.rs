@@ -242,6 +242,31 @@ fn entry<T: Float>(key: &str, rows: &[Row]) -> Result<String, Box<dyn core::erro
     ))
 }
 
+// Compare batch outputs to the already independently validated scalar fixture results.
+fn batch_parity<T: Float>(key: &str, args: &[f64]) -> Result<(), Failure> {
+    use ricemath_steam::{
+        b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch,
+        saturation_temperature_batch,
+    };
+    let input: Vec<T> = args.iter().map(|&x| T::from_f64(x)).collect();
+    let mut output = [Err(Error::NoValue {
+        reason: "unwritten",
+    })];
+    match key {
+        "b23_pressure" => b23_pressure_batch(&input, &mut output)?,
+        "b23_temperature" => b23_temperature_batch(&input, &mut output)?,
+        "saturation_pressure" => saturation_pressure_batch(&input, &mut output)?,
+        "saturation_temperature" => saturation_temperature_batch(&input, &mut output)?,
+        _ => return Err(invalid("unknown batch key").into()),
+    }
+    let want = evaluate(key, &input);
+    match (output.first().copied(), want) {
+        (Some(Ok(got)), Ok(want)) if got.to_f64().to_bits() == want.to_f64().to_bits() => Ok(()),
+        (Some(Err(got)), Err(want)) if got == want => Ok(()),
+        _ => Err(invalid("batch parity failed").into()),
+    }
+}
+
 fn report() -> Result<String, Box<dyn core::error::Error>> {
     let double = rows::<f64>()?;
     let single = rows::<f32>()?;
@@ -262,7 +287,34 @@ fn report() -> Result<String, Box<dyn core::error::Error>> {
             separator = ",\n";
         }
     }
-    output.push_str("\n],\n\"not_measured\": [");
+    output.push_str("\n],\n\"batch_parity\": [");
+    for (index, scalar) in [
+        "b23_pressure",
+        "b23_temperature",
+        "saturation_pressure",
+        "saturation_temperature",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        if index > 0 {
+            output.push(',');
+        }
+        for (kind, rows) in [("f64", &double), ("f32", &single)] {
+            for row in rows.iter().filter(|row| row.key == scalar) {
+                if kind == "f64" {
+                    batch_parity::<f64>(scalar, &row.args)?;
+                } else {
+                    batch_parity::<f32>(scalar, &row.args)?;
+                }
+            }
+        }
+        write!(
+            output,
+            "{{\"function\":\"{scalar}_batch\",\"scalar\":\"{scalar}\",\"types\":[\"f64\",\"f32\"],\"bit_identical\":true}}"
+        )?;
+    }
+    output.push_str("],\n\"not_measured\": [");
     separator = "";
     for name in NOT_MEASURED {
         write!(output, "{separator}\"{name}\"")?;
