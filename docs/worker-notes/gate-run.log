@@ -1887,3 +1887,19 @@ warning: called from
     run_tests at line 11 column 10
 
 test_pkg: 1 of 1 passed
+MATLAB replay: 7338 f64 + 7335 f32 = 14673 rows, 0 differences, 55.785 s
+test_replay: 2 of 2 passed
+MATLAB steps: 99 s
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
