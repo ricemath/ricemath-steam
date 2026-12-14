@@ -206,7 +206,7 @@ func selectValues[T Float, A interface{ [3]T | [4]T }](raw []float64) (A, error)
 	return out, nil
 }
 
-func wetPhases(p float64) (liquid, vapour State[float64], err error) {
+func wetPhases(p float64) (liquid, vapor State[float64], err error) {
 	// Callers already checked saturation bounds; retain bisection below the public inverse's minimum.
 	t := satTemp64(p)
 	if p < 0.000611213 {
