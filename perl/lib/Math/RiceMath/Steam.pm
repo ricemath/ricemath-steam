@@ -152,13 +152,7 @@ Call form: C<< Math::RiceMath::Steam::b23_pressure($t) >>. The twin C<< b23_pres
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 623.15 to 863.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 623.15 to 863.15.
 
 Return value: a number, in MPa. It is the pressure on the B23 line.
 
@@ -187,13 +181,7 @@ Call form: C<< Math::RiceMath::Steam::b23_temperature($p) >>. The twin C<< b23_t
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: 16.5291643 to 100.
-
-=back
+Input C<< $p >>: Pressure, in MPa (number). Limits: 16.5291643 to 100.
 
 Return value: a number, in K.
 
@@ -222,17 +210,9 @@ Call form: C<< Math::RiceMath::Steam::region1($p, $t) >>. The twin C<< region1_f
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 100.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 100.
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 623.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 623.15.
 
 Return value: a state hash reference with the keys C<< p >>, C<< t >>, C<< rho >>, C<< v >>, C<< u >>, C<< h >>, C<< s >>, C<< cp >>, C<< cv >> and C<< w >> (see L</"NUMBER TYPES AND ACCURACY">).
 
@@ -262,17 +242,9 @@ Call form: C<< Math::RiceMath::Steam::region2($p, $t) >>. The twin C<< region2_f
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 100.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 100.
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 1073.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 1073.15.
 
 Return value: a state hash reference (ten keys, see L</"NUMBER TYPES AND ACCURACY">).
 
@@ -302,17 +274,9 @@ Call form: C<< Math::RiceMath::Steam::region3($rho, $t) >>. The twin C<< region3
 
 Inputs, domains and limits:
 
-=over
+Input C<< $rho >>: Density, in kg/m³ (number). Limits: more than 0.
 
-=item C<< $rho >>
-
-Density, in kg/m³ (number). Limits: more than 0.
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 623.15 to 863.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 623.15 to 863.15.
 
 Return value: a state hash reference. Its key C<< p >> is the pressure that the equation gives.
 
@@ -342,17 +306,9 @@ Call form: C<< Math::RiceMath::Steam::region3_pt($p, $t) >>. The twin C<< region
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 100, and not below the B23 line at `$t`.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 100, and not below the B23 line at `$t`.
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 647.096 to 863.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 647.096 to 863.15.
 
 Return value: a state hash reference.
 
@@ -382,17 +338,9 @@ Call form: C<< Math::RiceMath::Steam::region5($p, $t) >>. The twin C<< region5_f
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 50.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 50.
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 1073.15 to 2273.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 1073.15 to 2273.15.
 
 Return value: a state hash reference (ten keys, see L</"NUMBER TYPES AND ACCURACY">).
 
@@ -422,17 +370,9 @@ Call form: C<< Math::RiceMath::Steam::region5_ph($p, $h) >>. The twin C<< region
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 50.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 50.
-
-=item C<< $h >>
-
-Enthalpy, in kJ/kg (number). Limits: finite, and the temperature found must be 1073.15 to 2273.15 K.
-
-=back
+Input C<< $h >>: Enthalpy, in kJ/kg (number). Limits: finite, and the temperature found must be 1073.15 to 2273.15 K.
 
 Return value: a state hash reference.
 
@@ -462,17 +402,9 @@ Call form: C<< Math::RiceMath::Steam::region5_ps($p, $s) >>. The twin C<< region
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 50.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 50.
-
-=item C<< $s >>
-
-Entropy, in kJ/(kg K) (number). Limits: finite, and the temperature found must be 1073.15 to 2273.15 K.
-
-=back
+Input C<< $s >>: Entropy, in kJ/(kg K) (number). Limits: finite, and the temperature found must be 1073.15 to 2273.15 K.
 
 Return value: a state hash reference.
 
@@ -502,17 +434,9 @@ Call form: C<< Math::RiceMath::Steam::region5_thermal_coefficients($p, $t) >>. T
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 50.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 50.
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 1073.15 to 2273.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 1073.15 to 2273.15.
 
 Return value: an array reference C<< [alpha, kappa, mu] >>: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
 
@@ -542,13 +466,7 @@ Call form: C<< Math::RiceMath::Steam::saturated_liquid_region3($t) >>. The twin 
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 623.15 to 647.0.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 623.15 to 647.0.
 
 Return value: a state hash reference of the liquid on the saturation line.
 
@@ -578,13 +496,7 @@ Call form: C<< Math::RiceMath::Steam::saturated_vapor_region3($t) >>. The twin C
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 623.15 to 647.0.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 623.15 to 647.0.
 
 Return value: a state hash reference of the steam on the saturation line.
 
@@ -614,13 +526,7 @@ Call form: C<< Math::RiceMath::Steam::saturation_pressure($t) >>. The twin C<< s
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 647.096.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 647.096.
 
 Return value: a number, the pressure in MPa.
 
@@ -649,13 +555,7 @@ Call form: C<< Math::RiceMath::Steam::saturation_temperature($p) >>. The twin C<
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: 0.000611212 to 22.064.
-
-=back
+Input C<< $p >>: Pressure, in MPa (number). Limits: 0.000611212 to 22.064.
 
 Return value: a number, the temperature in K.
 
@@ -684,13 +584,7 @@ Call form: C<< Math::RiceMath::Steam::saturation_pressure_slope($t) >>. The twin
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 647.096.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 647.096.
 
 Return value: a number, the slope dp/dt in MPa/K.
 
@@ -719,13 +613,7 @@ Call form: C<< Math::RiceMath::Steam::saturation_temperature_slope($p) >>. The t
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: 0.000611212 to 22.064.
-
-=back
+Input C<< $p >>: Pressure, in MPa (number). Limits: 0.000611212 to 22.064.
 
 Return value: a number, the slope dt/dp in K/MPa.
 
@@ -754,13 +642,7 @@ Call form: C<< Math::RiceMath::Steam::vaporization_enthalpy($t) >>. The twin C<<
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 647.096.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 647.096.
 
 Return value: a number, the enthalpy difference between steam and liquid, in kJ/kg.
 
@@ -789,17 +671,9 @@ Call form: C<< Math::RiceMath::Steam::region_of($p, $t) >>. The twin C<< region_
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 100 (at most 50 when `$t` is above 1073.15).
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 100 (at most 50 when `$t` is above 1073.15).
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 2273.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 2273.15.
 
 Return value: an integer: 1, 2, 3 or 5.
 
@@ -828,17 +702,9 @@ Call form: C<< Math::RiceMath::Steam::state_pt($p, $t) >>. The twin C<< state_pt
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 100 (at most 50 when `$t` is above 1073.15).
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 100 (at most 50 when `$t` is above 1073.15).
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 2273.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 2273.15.
 
 Return value: a state hash reference.
 
@@ -868,17 +734,9 @@ Call form: C<< Math::RiceMath::Steam::state_ph($p, $h) >>. The twin C<< state_ph
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 100.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 100.
-
-=item C<< $h >>
-
-Enthalpy, in kJ/kg (number). Limits: finite; the point must be single-phase, outside region 3, with a temperature from 273.15 to 1073.15 K.
-
-=back
+Input C<< $h >>: Enthalpy, in kJ/kg (number). Limits: finite; the point must be single-phase, outside region 3, with a temperature from 273.15 to 1073.15 K.
 
 Return value: a state hash reference.
 
@@ -908,17 +766,9 @@ Call form: C<< Math::RiceMath::Steam::state_ps($p, $s) >>. The twin C<< state_ps
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: more than 0, at most 100.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: more than 0, at most 100.
-
-=item C<< $s >>
-
-Entropy, in kJ/(kg K) (number). Limits: finite; the point must be single-phase, outside region 3, with a temperature from 273.15 to 1073.15 K.
-
-=back
+Input C<< $s >>: Entropy, in kJ/(kg K) (number). Limits: finite; the point must be single-phase, outside region 3, with a temperature from 273.15 to 1073.15 K.
 
 Return value: a state hash reference.
 
@@ -948,13 +798,7 @@ Call form: C<< Math::RiceMath::Steam::saturated_liquid($t) >>. The twin C<< satu
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 623.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 623.15.
 
 Return value: a state hash reference of the liquid on the saturation line.
 
@@ -984,13 +828,7 @@ Call form: C<< Math::RiceMath::Steam::saturated_vapor($t) >>. The twin C<< satur
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 623.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 623.15.
 
 Return value: a state hash reference of the steam on the saturation line.
 
@@ -1020,17 +858,9 @@ Call form: C<< Math::RiceMath::Steam::thermal_coefficients_pt($p, $t) >>. The tw
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: as for `region_of`.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: as for `region_of`.
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: as for `region_of`; the point must be in region 1, 2 or 5.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: as for `region_of`; the point must be in region 1, 2 or 5.
 
 Return value: an array reference C<< [alpha, kappa, mu] >>: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
 
@@ -1060,17 +890,9 @@ Call form: C<< Math::RiceMath::Steam::quality_ph($p, $h) >>. The twin C<< qualit
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K.
-
-=item C<< $h >>
-
-Enthalpy, in kJ/kg (number). Limits: finite; between the saturated liquid and the saturated vapor at `$p`.
-
-=back
+Input C<< $h >>: Enthalpy, in kJ/kg (number). Limits: finite; between the saturated liquid and the saturated vapor at `$p`.
 
 Return value: a number, the vapor mass fraction, with no unit.
 
@@ -1099,17 +921,9 @@ Call form: C<< Math::RiceMath::Steam::quality_ps($p, $s) >>. The twin C<< qualit
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K.
 
-=item C<< $p >>
-
-Pressure, in MPa (number). Limits: from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K.
-
-=item C<< $s >>
-
-Entropy, in kJ/(kg K) (number). Limits: finite; between the saturated liquid and the saturated vapor at `$p`.
-
-=back
+Input C<< $s >>: Entropy, in kJ/(kg K) (number). Limits: finite; between the saturated liquid and the saturated vapor at `$p`.
 
 Return value: a number, the vapor mass fraction, with no unit.
 
@@ -1138,19 +952,11 @@ Call form: C<< Math::RiceMath::Steam::wet_properties_px($p, $x) >>. The twin C<<
 
 Inputs, domains and limits:
 
-=over
+Input C<< $p >>: Pressure, in MPa (number). Limits: from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K.
 
-=item C<< $p >>
+Input C<< $x >>: Vapor mass fraction, in none (number). Limits: 0 to 1.
 
-Pressure, in MPa (number). Limits: from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K.
-
-=item C<< $x >>
-
-Vapor mass fraction, in none (number). Limits: 0 to 1.
-
-=back
-
-Return value: an array reference C<< [v, u, h, s] >>: volume (m³/kg), energy (kJ/kg), enthalpy (kJ/kg) and entropy (kJ/(kg K)).
+Return value: an array reference C<< [v, u, h, s] >>: volume (m^3/kg), energy (kJ/kg), enthalpy (kJ/kg) and entropy (kJ/(kg K)).
 
 Errors: C<< InvalidInput >> for NaN, infinite or not more than 0 in C<< $p >>, or a non-finite C<< $x >>. C<< OutOfRange >> if C<< $p >> is outside its limits or C<< $x >> is outside 0 to 1.
 
@@ -1178,13 +984,7 @@ Call form: C<< Math::RiceMath::Steam::surface_tension($t) >>. The twin C<< surfa
 
 Inputs, domains and limits:
 
-=over
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 647.096.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 647.096.
 
 Return value: a number, the surface tension in N/m. It is zero at 647.096 K.
 
@@ -1213,17 +1013,9 @@ Call form: C<< Math::RiceMath::Steam::viscosity($rho, $t) >>. The twin C<< visco
 
 Inputs, domains and limits:
 
-=over
+Input C<< $rho >>: Density, in kg/m³ (number). Limits: 0 or more.
 
-=item C<< $rho >>
-
-Density, in kg/m³ (number). Limits: 0 or more.
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 1173.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 1173.15.
 
 Return value: a number, the viscosity in Pa s (the industrial form of the IAPWS release).
 
@@ -1252,17 +1044,9 @@ Call form: C<< Math::RiceMath::Steam::thermal_conductivity_background($rho, $t) 
 
 Inputs, domains and limits:
 
-=over
+Input C<< $rho >>: Density, in kg/m³ (number). Limits: 0 or more.
 
-=item C<< $rho >>
-
-Density, in kg/m³ (number). Limits: 0 or more.
-
-=item C<< $t >>
-
-Temperature, in K (number). Limits: 273.15 to 1173.15.
-
-=back
+Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 1173.15.
 
 Return value: a number, the thermal conductivity in W/(m K).
 
