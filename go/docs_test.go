@@ -132,8 +132,8 @@ func readLocal(t *testing.T, name string) string {
 
 func checkReadme(readme, source string) error {
 	headings := []string{
-		"# steam", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"# steam, for Go", "## Install", "## Quick start", "## Functions", "## Errors",
+		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	}
 	pos := 0
 	for _, heading := range headings {
