@@ -58,19 +58,19 @@ func pageExamples(lines []string, language string) []docExample {
 			i = end
 			continue
 		}
-		close := next + 1
-		for close < len(lines) && strings.TrimLeft(lines[close], " ") != "```" {
-			close++
+		endOut := next + 1
+		for endOut < len(lines) && strings.TrimLeft(lines[endOut], " ") != "```" {
+			endOut++
 		}
 		found = append(found, docExample{
 			code:     strings.Join(code, "\n") + "\n",
-			output:   strings.Join(stripIndent(lines[next+1:close], indent), "\n"),
+			output:   strings.Join(stripIndent(lines[next+1:endOut], indent), "\n"),
 			name:     section,
 			outStart: next + 1,
-			outEnd:   close,
+			outEnd:   endOut,
 			indent:   indent,
 		})
-		i = close
+		i = endOut
 	}
 	return found
 }
@@ -98,13 +98,13 @@ func runExamples(t *testing.T, examples []docExample) []string {
 	for i, e := range examples {
 		if strings.HasPrefix(e.code, "package main") {
 			dir := filepath.Join(root, fmt.Sprintf("prog%d", i))
-			if err := os.Mkdir(dir, 0o755); err != nil {
+			if err := os.Mkdir(dir, 0o750); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(e.code), 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(e.code), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			results[i] = goRun(t, "./"+filepath.ToSlash(dir))
+			results[i] = goRun(t, dir)
 			continue
 		}
 		fmt.Fprintf(&snippets, "func example%d() {\n%s}\n\n", i, e.code)
@@ -112,13 +112,13 @@ func runExamples(t *testing.T, examples []docExample) []string {
 	}
 	snippets.WriteString("func main() {\n" + calls.String() + "}\n")
 	dir := filepath.Join(root, "snippets")
-	if err := os.Mkdir(dir, 0o755); err != nil {
+	if err := os.Mkdir(dir, 0o750); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(snippets.String()), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(snippets.String()), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	printed := goRun(t, "./"+filepath.ToSlash(dir))
+	printed := goRun(t, dir)
 	for _, part := range strings.Split(printed, "=== ")[1:] {
 		var index int
 		head, body, _ := strings.Cut(part, "\n")
@@ -132,7 +132,9 @@ func runExamples(t *testing.T, examples []docExample) []string {
 
 func goRun(t *testing.T, target string) string {
 	t.Helper()
-	out, err := exec.Command("go", "run", target).CombinedOutput()
+	cmd := exec.Command("go", "run", ".")
+	cmd.Dir = target
+	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go run %s: %v\n%s", target, err, out)
 	}
@@ -202,7 +204,7 @@ func regenerate(t *testing.T, lines []string, examples []docExample, results []s
 			}
 			source = append(source[:blocks[i].outStart], append(body, source[blocks[i].outEnd:]...)...)
 		}
-		if err := os.WriteFile(path, []byte(strings.Join(source, "\n")), 0o644); err != nil {
+		if err := os.WriteFile(path, []byte(strings.Join(source, "\n")), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
