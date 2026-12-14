@@ -75,7 +75,16 @@ def test_readme_links_are_absolute() -> None:
 
 def test_readme_has_no_repository_work_text() -> None:
     """The package page holds no text about the work on the repository."""
-    words = ("factory-progress", "dev-0", "owner", "path/to/", "PLAN.md", "fixture", "ctypes", "pyo3")
+    words = (
+        "factory-progress",
+        "dev-0",
+        "owner",
+        "path/to/",
+        "PLAN.md",
+        "fixture",
+        "ctypes",
+        "pyo3",
+    )
     assert not [word for word in words if word in README]
 
 
