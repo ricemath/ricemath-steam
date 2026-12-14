@@ -1,5 +1,4 @@
 with AUnit.Test_Cases;
-
 package Helper_Tests is
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
    overriding procedure Register_Tests (T : in out Test_Case);

@@ -7,12 +7,17 @@ with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 with Ricemath_Steam.Generic_Float;
-
 package body Fixture_Support is
    use type Ada.Containers.Count_Type;
    function Wide is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
-
+   procedure Check (Pass : Boolean; Key, Route : String);
+   procedure Check (Pass : Boolean; Key, Route : String) is
+   begin
+      if not Pass then
+         raise Fixture_Error with Key & ": failed rows: " & Route;
+      end if;
+   end Check;
    function Split (Line : String) return Fields.Vector;
    function Split (Line : String) return Fields.Vector is
       Result : Fields.Vector;
@@ -27,7 +32,6 @@ package body Fixture_Support is
       Result.Append (Line (Start .. Line'Last));
       return Result;
    end Split;
-
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
       Result : Table;
@@ -48,21 +52,17 @@ package body Fixture_Support is
             if Line'Length > 0 and then Line (Line'First) = '#' then
                null;
             elsif Result.Columns.Is_Empty then
-               if Line = "" then
-                  raise Fixture_Error with At_Line & ": empty header";
-               end if;
+               Check (Line /= "", At_Line, "empty header");
                Result.Columns := Parts;
-            elsif Parts.Length /= Result.Columns.Length then
-               raise Fixture_Error with At_Line & ": bad row width";
             else
+               Check (Parts.Length = Result.Columns.Length,
+                      At_Line, "bad row width");
                Result.Rows.Append (Parts);
             end if;
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      if Result.Columns.Is_Empty then
-         raise Fixture_Error with At_Line & ": no header";
-      end if;
+      Check (not Result.Columns.Is_Empty, At_Line, "no header");
       return Result;
    exception
       when others =>
@@ -71,10 +71,8 @@ package body Fixture_Support is
          end if;
          raise;
    end Read;
-
    function Column (Data : Table; Name : String) return Natural is
      (Natural (Data.Columns.Find_Index (Name)));
-
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
@@ -92,49 +90,9 @@ package body Fixture_Support is
    end record;
    package History is new Ada.Containers.Indefinite_Ordered_Maps
      (String, Previous);
-   procedure Check (Pass : Boolean; Key, Route : String);
-   procedure Check (Pass : Boolean; Key, Route : String) is
-   begin
-      if not Pass then
-         raise Fixture_Error with Key & ": failed rows: " & Route;
-      end if;
-   end Check;
-   procedure Compare
-     (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
-      Last : in out History.Map; Stats : in out Report);
-   procedure Compare
-     (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
-      Last : in out History.Map; Stats : in out Report) is
-      Bound : constant Long_Float := Number (Row (7))
-        * Eps * Number (Row (6));
-      Group : constant String := Row (11);
-   begin
-      Check (abs (Y - Number (Row (5))) <= Bound, Key, "route O");
-      if Row (8) /= "-" and then Row (9) /= "-" then
-         Stats.T_Rows := Stats.T_Rows + 1;
-         Check (abs (Y - Number (Row (8)))
-                <= Bound + Number (Row (9)), Key, "route T");
-      end if;
-      if Row (10) = "-" then
-         return;
-      end if;
-      if Last.Contains (Group) then
-         declare
-            Prior : constant Previous := Last.Element (Group);
-            Step : constant Long_Float :=
-              (if Row (10) = "up" then Y - Prior.Value else Prior.Value - Y);
-         begin
-            Check (-Step <= 2.0 * Long_Float'Max (Bound, Prior.Bound),
-                   Key, "route P");
-         end;
-      end if;
-      Last.Include (Group, (Y, Bound));
-   end Compare;
-
    procedure Replay (Data : Table; Key : String; Stats : out Report) is
       package Floats is new Ricemath_Steam.Generic_Float (Real);
       Last : History.Map;
-
    begin
       Stats := (others => 0);
       Check (Fields."=" (Data.Columns, Split
@@ -169,8 +127,31 @@ package body Fixture_Support is
                  Key, "error kind and argument");
             else
                Check (Got.Ok, Key, "unexpected error");
-               Compare (Row, Got.Value, Long_Float (Floats.Epsilon),
-                        Key, Last, Stats);
+               declare
+                  Bound : constant Long_Float := Number (Row (7))
+                    * Long_Float (Floats.Epsilon) * Number (Row (6));
+                  Group : constant String := Row (11);
+               begin
+                  Check (abs (Got.Value - Number (Row (5))) <= Bound, Key, "route O");
+                  if Row (8) /= "-" and then Row (9) /= "-" then
+                     Stats.T_Rows := Stats.T_Rows + 1;
+                     Check (abs (Got.Value - Number (Row (8)))
+                            <= Bound + Number (Row (9)), Key, "route T");
+                  end if;
+                  if Row (10) /= "-" then
+                     if Last.Contains (Group) then
+                        declare
+                           Prior : constant Previous := Last.Element (Group);
+                           Step : constant Long_Float :=
+                             (if Row (10) = "up" then Got.Value - Prior.Value else Prior.Value - Got.Value);
+                        begin
+                           Check (-Step <= 2.0 * Long_Float'Max (Bound, Prior.Bound),
+                                  Key, "route P");
+                        end;
+                     end if;
+                     Last.Include (Group, (Got.Value, Bound));
+                  end if;
+               end;
             end if;
          end;
       end loop;

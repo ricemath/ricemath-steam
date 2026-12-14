@@ -1,6 +1,5 @@
 with Ada.Strings.Unbounded;
 with Ada.Containers.Indefinite_Vectors;
-
 package Fixture_Support
   with SPARK_Mode => Off  --  Test parsing uses IEEE special values.
 is

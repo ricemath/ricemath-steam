@@ -1,12 +1,10 @@
 with Ada.Unchecked_Conversion;
 with Interfaces;
-
 package body Ricemath_Steam.Generic_Float is
    use Interfaces;
    function Bits is new Ada.Unchecked_Conversion
      (Long_Float, Unsigned_64);
    function Narrow is new Ada.Unchecked_Conversion (Unsigned_32, Float);
-
    function From_F64 (Value : Long_Float) return Real is
       B : constant Unsigned_64 := Bits (Value);
       Sign : constant Unsigned_64 := Shift_Right (B, 32) and 16#8000_0000#;
@@ -41,9 +39,7 @@ package body Ricemath_Steam.Generic_Float is
       end if;
       return Real (Narrow (Unsigned_32 (Sign or Magnitude)));
    end From_F64;
-
    function To_F64 (Value : Real) return Long_Float is (Long_Float (Value));
-
    function Is_Finite (Value : Real) return Boolean is
       B : constant Unsigned_64 := Bits (To_F64 (Value));
    begin
