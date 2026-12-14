@@ -24,7 +24,7 @@ is( [ sort @Math::RiceMath::Steam::EXPORT_OK ],
     local $ENV{RICEMATH_STEAM_LIB} = 'missing-steam-library';
     my $error = dies { Math::RiceMath::Steam::FFI::load() };
     isa_ok( $error, ['Math::RiceMath::Steam::Error::LibraryNotFound'] );
-    like( "$error", qr/missing-steam-library.*target/xms, 'both library locations named' );
+    like( "$error", qr/RICEMATH_STEAM_LIB=missing-steam-library/xms, 'missing variable path is named' );
 }
 {
     local $ENV{RICEMATH_STEAM_LIB} = undef;
