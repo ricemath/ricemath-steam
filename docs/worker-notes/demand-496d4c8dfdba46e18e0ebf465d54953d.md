@@ -34,3 +34,4 @@ Confirmed the intended Node can strip TypeScript. The complete gate is rerunning
 The final environment-correct gate run is progressing through its repeated checks. Implementation is unchanged; only the gate execution environment was adjusted for real grep, TypeScript-capable Node, and writable caches.
 The final run passed repeated Rust/C/Go/WebAssembly/ctypes checks and continues through packaging. No implementation or expected output changes are needed.
 The final run passed the PyO3 and installed-wheel tests again. Continuing through Perl and the platform checks with the correct Node executable available for Excel.
+Perl passed all 27220 checks on the final run. MATLAB lint checks pass; waiting for its Octave replay before Excel and XLL.
