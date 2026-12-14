@@ -23,12 +23,7 @@ mod tests {
             let line = lines[i];
             if line.starts_with("```") && line != "```" {
                 let end = (i + 1..lines.len()).find(|&j| lines[j] == "```").unwrap();
-                blocks.push((
-                    line[3..].to_string(),
-                    lines[i + 1..end].join("\n"),
-                    i,
-                    end,
-                ));
+                blocks.push((line[3..].to_string(), lines[i + 1..end].join("\n"), i, end));
                 i = end;
             }
             i += 1;
@@ -90,7 +85,10 @@ mod tests {
         );
         let run = Command::new(&exe).output().unwrap();
         assert!(run.status.success(), "example {index} runs");
-        String::from_utf8(run.stdout).unwrap().trim_end().to_string()
+        String::from_utf8(run.stdout)
+            .unwrap()
+            .trim_end()
+            .to_string()
     }
 
     #[test]
@@ -125,7 +123,9 @@ mod tests {
         assert_eq!(names.len(), 30);
         for name in names {
             let header = format!("\n### `{name}`\n");
-            let start = PAGE.find(&header).unwrap_or_else(|| panic!("section {name}"));
+            let start = PAGE
+                .find(&header)
+                .unwrap_or_else(|| panic!("section {name}"));
             let body = &PAGE[start + 4..];
             let body = &body[..body.find("\n### ").unwrap_or(body.len())];
             for label in [
