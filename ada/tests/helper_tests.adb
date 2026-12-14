@@ -18,20 +18,18 @@ package body Helper_Tests is
    package Single is new Ricemath_Steam.Generic_Float (Float);
    package Double is new Ricemath_Steam.Generic_Float (Long_Float);
 
-   procedure Tables (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Conversions (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Replay_Checks (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Equal (Got, Want : Long_Float);
-
-   procedure Equal (Got, Want : Long_Float) is
+   procedure Write (Path, Text : String) is
+      File : Ada.Text_IO.File_Type;
    begin
-      Assert (Got = Want, "constant matches Rust");
-   end Equal;
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+      for C of Text loop
+         Ada.Text_IO.Put (File, (if C = '|' then ASCII.HT else C));
+      end loop;
+      Ada.Text_IO.Close (File);
+   end Write;
 
    procedure Tables (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      procedure Check (Path : String);
       procedure Check (Path : String) is
          Data : constant Table := Read (Path);
       begin
@@ -48,16 +46,10 @@ package body Helper_Tests is
 
    procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      File : Ada.Text_IO.File_Type;
-      Tab : constant Character := ASCII.HT;
       Data : Table;
    begin
-      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File,
-                          "ada/obj/reader-edge.tsv");
-      Ada.Text_IO.Put_Line (File, "# comment" & ASCII.CR);
-      Ada.Text_IO.Put_Line (File, "a" & Tab & "b" & ASCII.CR);
-      Ada.Text_IO.Put_Line (File, "1" & Tab & ASCII.CR);
-      Ada.Text_IO.Close (File);
+      Write ("ada/obj/reader-edge.tsv", "# comment" & ASCII.CR & ASCII.LF
+        & "a|b" & ASCII.CR & ASCII.LF & "1|" & ASCII.CR & ASCII.LF);
       Data := Read ("ada/obj/reader-edge.tsv");
       Assert (Data.Rows.First_Element.Element (2) = "", "empty field");
       Assert (not Number ("-").Present, "absent number");
@@ -65,12 +57,8 @@ package body Helper_Tests is
       Assert (not Double.Is_Finite (Number ("nan").Value), "NaN");
       Assert (not Double.Is_Finite (Number ("inf").Value), "infinity");
       Assert (Number ("-inf").Value < 0.0, "negative infinity");
-      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File,
-                          "ada/obj/reader-edge.tsv");
-      Ada.Text_IO.Put_Line (File, "# comment");
-      Ada.Text_IO.Put_Line (File, "a" & Tab & "b");
-      Ada.Text_IO.Put_Line (File, "1");
-      Ada.Text_IO.Close (File);
+      Write ("ada/obj/reader-edge.tsv",
+             "# comment" & ASCII.LF & "a|b" & ASCII.LF & "1" & ASCII.LF);
       begin
          Data := Read ("ada/obj/reader-edge.tsv");
          Assert (False, "bad width accepted");
@@ -85,18 +73,15 @@ package body Helper_Tests is
    procedure Conversions (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       procedure Check_Bits
-        (Input : Long_Float; Expected : Interfaces.Unsigned_32);
-      procedure Check_Bits
         (Input : Long_Float; Expected : Interfaces.Unsigned_32) is
       begin
          Assert (Bits (Single.From_F64 (Input)) = Expected,
                  "binary32 result bits match Rust rounding");
       end Check_Bits;
    begin
-      Equal (Long_Float (Single.Mantissa_Digits), 24.0);
-      Equal (Long_Float (Double.Mantissa_Digits), 53.0);
-      Equal (Long_Float (Single.Epsilon), 2.0 ** (-23));
-      Equal (Double.Epsilon, 2.0 ** (-52));
+      Assert (Single.Mantissa_Digits = 24 and Double.Mantissa_Digits = 53
+        and Long_Float (Single.Epsilon) = 2.0 ** (-23)
+        and Double.Epsilon = 2.0 ** (-52), "Rust float constants");
       Assert (Single.From_F64 (1.0 + 2.0 ** (-24)) = 1.0,
               "halfway rounds to even");
       Assert (Single.From_F64 (1.0 + 3.0 * 2.0 ** (-24)) =
@@ -116,8 +101,6 @@ package body Helper_Tests is
    procedure Replay_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       function Identity
-        (Args : Argument_Array; Field : String) return Evaluation;
-      function Identity
         (Args : Argument_Array; Field : String) return Evaluation is
          pragma Unreferenced (Field);
       begin
@@ -126,7 +109,6 @@ package body Helper_Tests is
       procedure Run is new Replay (Long_Float, Identity);
       Data : Table;
       Stats : Report;
-      procedure Reject (Row, Col : Positive; Text : String);
       procedure Reject (Row, Col : Positive; Text : String) is
          Saved : constant Fields.Vector := Data.Rows (Row);
          Bad : Fields.Vector := Saved;
@@ -141,22 +123,11 @@ package body Helper_Tests is
          end;
          Data.Rows.Replace_Element (Row, Saved);
       end Reject;
-      File : Ada.Text_IO.File_Type;
-      Tab : constant Character := ASCII.HT;
    begin
-      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File,
-                          "ada/obj/replay-edge.tsv");
-      Ada.Text_IO.Put_Line (File,
-        "function" & Tab & "a1" & Tab & "a2" & Tab & "error" & Tab &
-        "o" & Tab & "scale" & Tab & "k" & Tab & "t" & Tab & "tp" & Tab &
-        "mono" & Tab & "group");
-      Ada.Text_IO.Put_Line (File,
-        "identity" & Tab & "1" & Tab & "-" & Tab & "-" & Tab & "1" & Tab &
-        "1" & Tab & "16" & Tab & "1" & Tab & "0" & Tab & "up" & Tab & "a");
-      Ada.Text_IO.Put_Line (File,
-        "identity" & Tab & "2" & Tab & "-" & Tab & "-" & Tab & "2" & Tab &
-        "2" & Tab & "16" & Tab & "-" & Tab & "-" & Tab & "up" & Tab & "a");
-      Ada.Text_IO.Close (File);
+      Write ("ada/obj/replay-edge.tsv",
+        "function|a1|a2|error|o|scale|k|t|tp|mono|group" & ASCII.LF &
+        "identity|1|-|-|1|1|16|1|0|up|a" & ASCII.LF &
+        "identity|2|-|-|2|2|16|-|-|up|a" & ASCII.LF);
       Data := Read ("ada/obj/replay-edge.tsv");
       Run (Data, "identity", Stats);
       Assert (Stats.Rows = 2 and Stats.T_Rows = 1, "replay counts");

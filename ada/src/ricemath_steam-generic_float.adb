@@ -51,10 +51,7 @@ package body Ricemath_Steam.Generic_Float is
       return Real (Narrow (Unsigned_32 (Sign or Magnitude)));
    end From_F64;
 
-   function To_F64 (Value : Real) return Long_Float is
-   begin
-      return Long_Float (Value);
-   end To_F64;
+   function To_F64 (Value : Real) return Long_Float is (Long_Float (Value));
 
    function Is_Finite (Value : Real) return Boolean is
       B : constant Unsigned_64 := Bits (To_F64 (Value));

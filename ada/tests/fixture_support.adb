@@ -11,7 +11,6 @@ package body Fixture_Support is
    function Wide is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
 
-   function Split (Line : String) return Fields.Vector;
    function Split (Line : String) return Fields.Vector is
       Result : Fields.Vector;
       Start : Positive := Line'First;
@@ -107,16 +106,12 @@ package body Fixture_Support is
    end record;
    package History is new Ada.Containers.Indefinite_Vectors
      (Positive, Previous);
-   procedure Check (Pass : Boolean; Key, Route : String);
    procedure Check (Pass : Boolean; Key, Route : String) is
    begin
       if not Pass then
          raise Fixture_Error with Key & ": failed rows: " & Route;
       end if;
    end Check;
-   procedure Compare
-     (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
-      Last : in out History.Vector; Stats : in out Report);
    procedure Compare
      (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
       Last : in out History.Vector; Stats : in out Report) is
@@ -162,17 +157,11 @@ package body Fixture_Support is
    begin
       Stats := (others => 0);
       Check (Natural (Data.Columns.Length) = 11, Key, "column count");
-      Check (Column (Data, "function") = 1
-        and then Column (Data, "a1") = 2
-        and then Column (Data, "a2") = 3
-        and then Column (Data, "error") = 4
-        and then Column (Data, "o") = 5
-        and then Column (Data, "scale") = 6
-        and then Column (Data, "k") = 7
-        and then Column (Data, "t") = 8
-        and then Column (Data, "tp") = 9
-        and then Column (Data, "mono") = 10
-        and then Column (Data, "group") = 11, Key, "column names");
+      Check (Fields."=" (Data.Columns, Split
+        ("function" & ASCII.HT & "a1" & ASCII.HT & "a2" & ASCII.HT &
+         "error" & ASCII.HT & "o" & ASCII.HT & "scale" & ASCII.HT &
+         "k" & ASCII.HT & "t" & ASCII.HT & "tp" & ASCII.HT &
+         "mono" & ASCII.HT & "group")), Key, "column names");
       for Row of Data.Rows loop
          declare
             Row_Key : constant String := Row (1);
