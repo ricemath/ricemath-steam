@@ -1,5 +1,7 @@
 # Excel XLL
 
+This page holds the install steps and the technical text of the XLL add-in for Excel. The [main Excel page](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) describes every function in plain words, with its inputs, errors and an example. Choose the XLL for 64-bit Excel for Windows. Choose the Office add-in on the main page for Excel on the web or on Mac.
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and not published. Owner decision D55: the XLL is never code-signed. The gate builds and tests it without installing it in Excel; installation and checks in the Excel host are owner steps.

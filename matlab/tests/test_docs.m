@@ -37,3 +37,12 @@
 %!     assert(strcmp(ex.message, 'example differs at line 2'));
 %! end
 %! assert(caught);
+
+% Given each function example in the page, when it runs, then its printed result equals the page.
+%!test
+%! doc = fileread('docs/matlab.md');
+%! pairs = regexp(doc, '```matlab\n([^`]*?)```\s*Printed result:\s*```text\n([^`]*?)```', 'tokens');
+%! assert(numel(pairs) >= 33, 'docs/matlab.md: too few examples');
+%! for k = 1:numel(pairs)
+%!     compare_lines(evalc(pairs{k}{1}), pairs{k}{2}, sprintf('docs/matlab.md example %d', k));
+%! end
