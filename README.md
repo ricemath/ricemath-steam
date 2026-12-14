@@ -71,10 +71,12 @@ The second program shows an error:
 ```rust
 use ricemath_steam::{Error, state_pt};
 // The pressure is negative, so the call fails.
-match state_pt(-1.0_f64, 300.0) {
-    Ok(state) => println!("h = {:.3} kJ/kg", state.h),
-    Err(error) => println!("error: {error}"),
+if let Err(error) = state_pt(-1.0_f64, 300.0) {
+    println!("error: {error}");
 }
+// A valid call works. Use `?` to pass an error to the caller.
+let state = state_pt(3.0_f64, 300.0)?; // MPa, K
+println!("h = {:.3} kJ/kg", state.h);
 Ok::<(), Error>(())
 ```
 
@@ -82,6 +84,7 @@ It prints:
 
 ```text
 error: invalid input p: must be finite and greater than 0
+h = 115.331 kJ/kg
 ```
 
 ## Functions
@@ -546,7 +549,7 @@ The guides explain how to pick a function:
 
   ```rust
   use ricemath_steam::{Error, saturation_temperature};
-  let t = saturation_temperature(0.101325_f64)?; // MPa
+  let t = saturation_temperature(0.101_325_f64)?; // MPa
   println!("t = {:.3} K", t);
   Ok::<(), Error>(())
   ```

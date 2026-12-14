@@ -1,6 +1,6 @@
 //! README examples and documentation acceptance checks through the public crate API.
 
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -9,7 +9,7 @@ thread_local! {
 // The README examples call `println!`. This macro keeps their output so that a test can compare it.
 macro_rules! println {
     ($($arg:tt)*) => {{
-        use std::fmt::Write as _;
+        use core::fmt::Write as _;
         OUT.with(|out| writeln!(out.borrow_mut(), $($arg)*).unwrap());
     }};
 }
@@ -33,10 +33,12 @@ fn readme_example_01() -> Result<(), ricemath_steam::Error> {
 fn readme_example_02() -> Result<(), ricemath_steam::Error> {
     use ricemath_steam::{Error, state_pt};
     // The pressure is negative, so the call fails.
-    match state_pt(-1.0_f64, 300.0) {
-        Ok(state) => println!("h = {:.3} kJ/kg", state.h),
-        Err(error) => println!("error: {error}"),
+    if let Err(error) = state_pt(-1.0_f64, 300.0) {
+        println!("error: {error}");
     }
+    // A valid call works. Use `?` to pass an error to the caller.
+    let state = state_pt(3.0_f64, 300.0)?; // MPa, K
+    println!("h = {:.3} kJ/kg", state.h);
     Ok::<(), Error>(())
 }
 
@@ -110,7 +112,7 @@ fn readme_example_11() -> Result<(), ricemath_steam::Error> {
 
 fn readme_example_12() -> Result<(), ricemath_steam::Error> {
     use ricemath_steam::{Error, saturation_temperature};
-    let t = saturation_temperature(0.101325_f64)?; // MPa
+    let t = saturation_temperature(0.101_325_f64)?; // MPa
     println!("t = {:.3} K", t);
     Ok::<(), Error>(())
 }
@@ -261,11 +263,12 @@ fn readme_examples_run_and_print_the_shown_result() {
             .split_once("```")
             .unwrap()
             .0;
-        let shown: String = shown
-            .trim_end()
-            .lines()
-            .map(|line| format!("{}\n", line.trim_start()))
-            .collect();
+        let mut lines = String::new();
+        for line in shown.trim_end().lines() {
+            lines.push_str(line.trim_start());
+            lines.push('\n');
+        }
+        let shown = lines;
         OUT.with(|out| out.borrow_mut().clear());
         example().unwrap();
         let printed = OUT.with(|out| out.borrow().clone());
