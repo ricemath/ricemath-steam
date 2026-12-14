@@ -64,7 +64,7 @@ sub _alien {
     eval {
         require Alien::RiceMath;
         my @libs = Alien::RiceMath->dynamic_libs;
-        $found = ( grep { -f } @libs )[0];
+        $found = ( grep {-f} @libs )[0];
         1;
     } or return;
     return $found;
@@ -101,16 +101,18 @@ sub find_library {
     }
     my $found = _alien();
     return $found if $found;
-    my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Steam' ) } @INC;
+    my @share
+        = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Steam' ) } @INC;
     $found = _first_in( \@names, @share );
     return $found if $found;
     $found = _checklib() // _first_in( \@names, _path_dirs($os) );
     return $found if $found;
     my $root = File::Spec->rel2abs( dirname(__FILE__) );
-    $root = dirname($root) for 1 .. 5;
+    $root  = dirname($root) for 1 .. 5;
     $found = _first_in( \@names, File::Spec->catdir( $root, 'target', 'release' ) );
     return $found if $found;
-    Math::RiceMath::Steam::Error::LibraryNotFound->throw( message => 'Library not found: set RICEMATH_STEAM_LIB to '
+    Math::RiceMath::Steam::Error::LibraryNotFound->throw(
+              message => 'Library not found: set RICEMATH_STEAM_LIB to '
             . $names[0]
             . '; prebuilt archives: https://github.com/ricemath/ricemath-steam/releases' );
     return;
