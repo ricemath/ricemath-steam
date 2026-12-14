@@ -120,7 +120,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  p, err := steam.B23Pressure(700)
+  p, err := steam.B23Pressure(700.0)
   if err != nil {
   	panic(err)
   }
@@ -148,7 +148,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  t, err := steam.B23Temperature(25)
+  t, err := steam.B23Temperature(25.0)
   if err != nil {
   	panic(err)
   }
@@ -177,7 +177,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  s, err := steam.Region1(3, 300)
+  s, err := steam.Region1(3.0, 300.0)
   if err != nil {
   	panic(err)
   }
@@ -206,7 +206,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  s, err := steam.Region2(1, 500)
+  s, err := steam.Region2(1.0, 500.0)
   if err != nil {
   	panic(err)
   }
@@ -235,7 +235,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  s, err := steam.Region3(500, 650)
+  s, err := steam.Region3(500.0, 650.0)
   if err != nil {
   	panic(err)
   }
@@ -264,7 +264,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  s, err := steam.Region3Pt(25, 650)
+  s, err := steam.Region3Pt(25.0, 650.0)
   if err != nil {
   	panic(err)
   }
@@ -293,7 +293,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  s, err := steam.Region5(1, 1500)
+  s, err := steam.Region5(1.0, 1500.0)
   if err != nil {
   	panic(err)
   }
@@ -322,7 +322,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  s, err := steam.Region5Ph(1, 5000)
+  s, err := steam.Region5Ph(1.0, 5000.0)
   if err != nil {
   	panic(err)
   }
@@ -380,7 +380,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  c, err := steam.Region5ThermalCoefficients(1, 1500)
+  c, err := steam.Region5ThermalCoefficients(1.0, 1500.0)
   if err != nil {
   	panic(err)
   }
@@ -408,7 +408,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  s, err := steam.SaturatedLiquidRegion3(630)
+  s, err := steam.SaturatedLiquidRegion3(630.0)
   if err != nil {
   	panic(err)
   }
@@ -436,7 +436,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  s, err := steam.SaturatedVaporRegion3(630)
+  s, err := steam.SaturatedVaporRegion3(630.0)
   if err != nil {
   	panic(err)
   }
@@ -492,7 +492,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  t, err := steam.SaturationTemperature(1)
+  t, err := steam.SaturationTemperature(1.0)
   if err != nil {
   	panic(err)
   }
@@ -548,7 +548,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  d, err := steam.SaturationTemperatureSlope(1)
+  d, err := steam.SaturationTemperatureSlope(1.0)
   if err != nil {
   	panic(err)
   }
@@ -605,7 +605,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:**
 
   ```go
-  r, err := steam.RegionOf(3, 300)
+  r, err := steam.RegionOf(3.0, 300.0)
   if err != nil {
   	panic(err)
   }
