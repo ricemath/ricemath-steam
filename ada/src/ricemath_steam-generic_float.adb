@@ -12,7 +12,8 @@ package body Ricemath_Steam.Generic_Float is
       Sign : constant Unsigned_64 := Shift_Right (B, 32) and 16#8000_0000#;
       Exponent : constant Unsigned_64 := Shift_Right (B, 52) and 16#7FF#;
       Fraction : constant Unsigned_64 := B and 16#000F_FFFF_FFFF_FFFF#;
-      Magnitude, Retained, Remainder, Halfway : Unsigned_64;
+      Magnitude : Unsigned_64;
+      Significand : constant Unsigned_64 := Shift_Left (1, 52) or Fraction;
       Discard : constant Natural :=
         (if Exponent >= 897 then 29 else Natural (926 - Exponent));
    begin
@@ -33,16 +34,10 @@ package body Ricemath_Steam.Generic_Float is
       else
          Magnitude := (if Exponent >= 897
                        then Shift_Left (Exponent - 897, 23) else 0);
-         Retained := Shift_Right (Shift_Left (1, 52) or Fraction, Discard);
-         Remainder := (Shift_Left (1, 52) or Fraction)
-           and (Shift_Left (1, Discard) - 1);
-         Halfway := Shift_Left (1, Discard - 1);
-         if Remainder > Halfway
-           or else (Remainder = Halfway and then (Retained and 1) /= 0)
-         then
-            Retained := Retained + 1;
-         end if;
-         Magnitude := Magnitude + Retained;
+         --  Add half minus one, then the retained low bit, for ties to even.
+         Magnitude := Magnitude + Shift_Right
+           (Significand + Shift_Left (1, Discard - 1) - 1
+            + (Shift_Right (Significand, Discard) and 1), Discard);
       end if;
       return Real (Narrow (Unsigned_32 (Sign or Magnitude)));
    end From_F64;

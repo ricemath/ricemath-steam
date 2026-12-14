@@ -15,13 +15,7 @@ is
    Fixture_Error : exception;
    function Read (Path : String) return Table;
    function Column (Data : Table; Name : String) return Natural;
-   type Optional_Number (Present : Boolean := False) is record
-      case Present is
-         when True => Value : Long_Float;
-         when False => null;
-      end case;
-   end record;
-   function Number (Text : String) return Optional_Number;
+   function Number (Text : String) return Long_Float;
    type Argument_Array is array (Positive range <>) of Long_Float;
    type Evaluation (Ok : Boolean := True) is record
       case Ok is

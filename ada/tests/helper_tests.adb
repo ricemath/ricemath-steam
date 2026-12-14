@@ -19,7 +19,6 @@ package body Helper_Tests is
    package Single is new Ricemath_Steam.Generic_Float (Float);
    package Double is new Ricemath_Steam.Generic_Float (Long_Float);
 
-   procedure Tables (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Conversions (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay_Checks (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -34,8 +33,9 @@ package body Helper_Tests is
       Ada.Text_IO.Close (File);
    end Write;
 
-   procedure Tables (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      Data : Table;
    begin
       for Is_Single in Boolean loop
          declare
@@ -49,21 +49,14 @@ package body Helper_Tests is
             Assert (Column (Data, "absent") = 0, "absent column");
          end;
       end loop;
-   end Tables;
-
-   procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      Data : Table;
-   begin
       Write ("ada/obj/reader-edge.tsv", "# comment" & ASCII.CR & ASCII.LF
         & "a|b" & ASCII.CR & ASCII.LF & "1|" & ASCII.CR & ASCII.LF);
       Data := Read ("ada/obj/reader-edge.tsv");
       Assert (Data.Rows.First_Element.Element (2) = "", "empty field");
-      Assert (not Number ("-").Present, "absent number");
-      Assert (Number ("1.25").Value = 1.25, "decimal number");
-      Assert (not Double.Is_Finite (Number ("nan").Value), "NaN");
-      Assert (not Double.Is_Finite (Number ("inf").Value), "infinity");
-      Assert (Number ("-inf").Value < 0.0, "negative infinity");
+      Assert (Number ("1.25") = 1.25, "decimal number");
+      Assert (not Double.Is_Finite (Number ("nan")), "NaN");
+      Assert (not Double.Is_Finite (Number ("inf")), "infinity");
+      Assert (Number ("-inf") < 0.0, "negative infinity");
       Write ("ada/obj/reader-edge.tsv",
              "# comment" & ASCII.LF & "a|b" & ASCII.LF & "1" & ASCII.LF);
       begin
@@ -152,7 +145,6 @@ package body Helper_Tests is
    begin
       Register_Routine
         (T, Replay_Checks'Access, "replay rejects wrong values");
-      Register_Routine (T, Tables'Access, "fixture row counts equal Go");
       Register_Routine (T, Edges'Access, "reader edges and line errors");
       Register_Routine (T, Conversions'Access, "Float conversions");
    end Register_Tests;

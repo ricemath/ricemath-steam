@@ -2,6 +2,7 @@ with Ada.Characters.Handling;
 with Ada.Containers.Indefinite_Ordered_Maps;
 with Ada.Strings;
 with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -38,11 +39,9 @@ package body Fixture_Support is
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
-            Raw : constant String := Ada.Text_IO.Get_Line (File);
-            Last : constant Natural := Raw'Last -
-              (if Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR
-               then 1 else 0);
-            Line : constant String := Raw (Raw'First .. Last);
+            Line : constant String := Ada.Strings.Fixed.Trim
+              (Ada.Text_IO.Get_Line (File), Ada.Strings.Maps.Null_Set,
+               Ada.Strings.Maps.To_Set (ASCII.CR));
             Parts : constant Fields.Vector := Split (Line);
          begin
             Line_Number := Line_Number + 1;
@@ -76,15 +75,14 @@ package body Fixture_Support is
    function Column (Data : Table; Name : String) return Natural is
      (Natural (Data.Columns.Find_Index (Name)));
 
-   function Number (Text : String) return Optional_Number is
+   function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      return (if Text = "-" then (Present => False) else
-        (True, (if Lower = "nan" then Wide (16#7FF8_0000_0000_0000#)
-         elsif Lower = "inf" or else Lower = "+inf"
-           then Wide (16#7FF0_0000_0000_0000#)
-         elsif Lower = "-inf" then Wide (16#FFF0_0000_0000_0000#)
-         else Long_Float'Value (Text))));
+      return (if Lower = "nan" then Wide (16#7FF8_0000_0000_0000#)
+        elsif Lower = "inf" or else Lower = "+inf"
+          then Wide (16#7FF0_0000_0000_0000#)
+        elsif Lower = "-inf" then Wide (16#FFF0_0000_0000_0000#)
+        else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number: " & Text;
@@ -107,15 +105,15 @@ package body Fixture_Support is
    procedure Compare
      (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
       Last : in out History.Map; Stats : in out Report) is
-      Bound : constant Long_Float := Number (Row (7)).Value
-        * Eps * Number (Row (6)).Value;
+      Bound : constant Long_Float := Number (Row (7))
+        * Eps * Number (Row (6));
       Group : constant String := Row (11);
    begin
-      Check (abs (Y - Number (Row (5)).Value) <= Bound, Key, "route O");
-      if Number (Row (8)).Present and then Number (Row (9)).Present then
+      Check (abs (Y - Number (Row (5))) <= Bound, Key, "route O");
+      if Row (8) /= "-" and then Row (9) /= "-" then
          Stats.T_Rows := Stats.T_Rows + 1;
-         Check (abs (Y - Number (Row (8)).Value)
-                <= Bound + Number (Row (9)).Value, Key, "route T");
+         Check (abs (Y - Number (Row (8)))
+                <= Bound + Number (Row (9)), Key, "route T");
       end if;
       if Row (10) = "-" then
          return;
@@ -156,10 +154,10 @@ package body Fixture_Support is
          begin
             Stats.Rows := Stats.Rows + 1;
             for I in 2 .. 3 loop
-               if Number (Row (I)).Present then
+               if Row (I) /= "-" then
                   Count := Count + 1;
                   Args (Count) := Floats.To_F64
-                    (Floats.From_F64 (Number (Row (I)).Value));
+                    (Floats.From_F64 (Number (Row (I))));
                end if;
             end loop;
             Got := Evaluate (Args (1 .. Count),
