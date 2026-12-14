@@ -11,3 +11,4 @@ Rust core and C library suites pass, including batch parity in 0.48 seconds. Fin
 The validation report matches, no_std host tests pass, and the microcontroller build passes. Waiting for the remaining binding and XLL checks.
 Gate reached Go lint and hit a read-only staticcheck cache. Rerunning with writable checkout-local caches; no gate changes.
 - 2026-12-14T21:19:55Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/worker-notes/demand-496d4c8dfdba46e18e0ebf465d54953d.md, go/README.md, python/README.md, spec/b23.yaml, spec/region4.yaml.
+Go lint, race tests and cross builds pass with writable caches. WebAssembly replay passes all 14,673 fixture rows with matching bits; remaining bindings are running.
