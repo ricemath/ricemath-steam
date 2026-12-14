@@ -75,8 +75,8 @@ SKIP: {
     like( $yml, qr{environment:\s*cpan}xms, 'publish job uses environment cpan' );
     like( $yml, qr{fastapi\.metacpan\.org/v1/release/}xms, 'publish job checks MetaCPAN for duplicates' );
     like( $yml, qr{cpan-upload}xms, 'cpan.yml runs cpan-upload' );
-    like( $yml, qr{startsWith\(github\.ref, 'refs/tags/v'\)}xms, 'cpan-upload gate requires a v tag push' );
-    like( $yml, qr{github\.event_name == 'push'}xms, 'cpan-upload gate requires a push event' );
+    like( $yml, qr{startsWith\(github\.ref,\s*'refs/tags/v'\)}xms, 'cpan-upload gate requires a v tag push' );
+    like( $yml, qr{github\.event_name\s*==\s*'push'}xms, 'cpan-upload gate requires a push event' );
     like( $yml, qr{RICEMATH_STEAM_LIB}xms, 'tarball test uses RICEMATH_STEAM_LIB' );
 }
 

@@ -19,7 +19,7 @@ The CPAN page is at [https://metacpan.org/pod/Math::RiceMath::Steam](https://met
 The module loads the shared C library at run time. Use one of these ways to provide it:
 
 - Download a prebuilt C library from [https://github.com/ricemath/ricemath-steam/releases](https://github.com/ricemath/ricemath-steam/releases). Set `RICEMATH_STEAM_LIB` to the absolute path of `libricemath_steam_capi.so` (or `.dylib`) before the first call.
-- Install the shared library in a system library folder. The module then finds it without `RICEMATH_STEAM_LIB`.
+- Install the shared library in a system library folder that your loader searches. Then `RICEMATH_STEAM_LIB` is not needed.
 
 ## Build from source
 
