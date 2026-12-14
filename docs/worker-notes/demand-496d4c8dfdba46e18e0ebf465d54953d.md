@@ -8,3 +8,5 @@ The task diff is below 400 added lines. The gate stopped in prerequisite regress
 Prerequisite failures came from the injected grep shim; rerunning the declared gate with system grep and a writable Wine runtime directory, without changing the gate.
 System grep resolves all 63 prerequisite tests; clippy, specs, pages and function documentation checks pass. Batch tests retain all fixture, size, invalid-lane and length-error cases.
 Rust core and C library suites pass, including batch parity in 0.48 seconds. Final gate stages are still running; the diff is 393 added lines including notes.
+The validation report matches, no_std host tests pass, and the microcontroller build passes. Waiting for the remaining binding and XLL checks.
+Gate reached Go lint and hit a read-only staticcheck cache. Rerunning with writable checkout-local caches; no gate changes.
