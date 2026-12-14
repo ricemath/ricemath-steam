@@ -895,9 +895,7 @@ Pass equally sized input and output slices. Empty slices are valid. Each output 
 
 **In plain words:** Tells which batch kernel is active.
 
-**Call:** `batch_kernel() -> &'static str` **Inputs:** No inputs.
-
-**Result:** `"scalar"`. **Errors:** None. **Method:** Returns the kernel name.
+**Call:** `batch_kernel() -> &'static str` **Inputs:** No inputs. **Result:** `"scalar"`. **Errors:** None. **Method:** Returns the kernel name.
 
 **Example:** `assert_eq!(ricemath_steam::batch_kernel(), "scalar");`
 

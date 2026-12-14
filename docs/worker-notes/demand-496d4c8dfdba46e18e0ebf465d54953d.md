@@ -14,3 +14,4 @@ Gate reached Go lint and hit a read-only staticcheck cache. Rerunning with writa
 Go lint, race tests and cross builds pass with writable caches. WebAssembly replay passes all 14,673 fixture rows with matching bits; remaining bindings are running.
 - 2026-12-14T21:21:26Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/worker-notes/demand-496d4c8dfdba46e18e0ebf465d54953d.md, go/README.md, python/README.md, spec/b23.yaml, spec/region4.yaml.
 Python bindings, installed wheel tests and 27,220 Perl assertions pass. MATLAB and Excel checks are next; the code and test coverage remain within the line budget.
+MATLAB replay passed with zero differences. System Node lacks TypeScript; rerunning with the original Node and only system grep ahead of the shim.
