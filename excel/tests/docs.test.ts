@@ -106,7 +106,8 @@ await test("Given metadata, when the document is read, then every id and require
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.ok(!document.includes("TODO"));
   const readme = await read("README.md");
-  assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length, 2);
+  const link = "[Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md)";
+  assert.equal(readme.split(link).length, 2);
 });
 
 await test("Given a missing document block, when compared, then the marker is named", (): void => {
