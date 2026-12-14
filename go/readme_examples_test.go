@@ -1,7 +1,6 @@
 package steam
 
 import (
-	"flag"
 	"fmt"
 	"os"
 	"os/exec"
@@ -20,9 +19,6 @@ type docExample struct {
 	outEnd   int    // index of the closing fence of the output block
 	indent   string
 }
-
-// docsRegen rewrites the printed text of the pages from the real run. Use: go test -run Readme . -args -docs-regen
-var docsRegen = flag.Bool("docs-regen", false, "write the real printed text into README.md and docs/perl.md")
 
 var sectionName = regexp.MustCompile("^### `([^`]+)`")
 
@@ -148,10 +144,6 @@ func TestReadmeExamplesRunAndMatch(t *testing.T) {
 		t.Fatalf("want an example for each function and two programs, got %d", len(examples))
 	}
 	results := runExamples(t, examples)
-	if *docsRegen {
-		regenerate(t, lines, examples, results)
-		return
-	}
 	for i, e := range examples {
 		if results[i] != e.output {
 			t.Errorf("README example %d (%s): printed %q, page shows %q", i, e.name, results[i], e.output)
@@ -186,50 +178,4 @@ func TestReadmeHasASectionForEveryFunction(t *testing.T) {
 			t.Errorf("want 30 uses of %s, got %d", label, strings.Count(text, label))
 		}
 	}
-}
-
-// regenerate writes the real printed text into the page. It runs only with the flag -docs-regen.
-// It also fills the Perl page from the Go result of the same call (same print format).
-func regenerate(t *testing.T, lines []string, examples []docExample, results []string) {
-	t.Helper()
-	fill := func(path string, source []string, blocks []docExample, pick func(docExample) (string, bool)) {
-		for i := len(blocks) - 1; i >= 0; i-- {
-			text, ok := pick(blocks[i])
-			if !ok {
-				continue
-			}
-			var body []string
-			for _, line := range strings.Split(text, "\n") {
-				body = append(body, blocks[i].indent+line)
-			}
-			source = append(source[:blocks[i].outStart], append(body, source[blocks[i].outEnd:]...)...)
-		}
-		if err := os.WriteFile(path, []byte(strings.Join(source, "\n")), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	byName := map[string]string{}
-	for i, e := range examples {
-		if e.name != "" {
-			byName[e.name] = results[i]
-		}
-	}
-	fill("README.md", lines, examples, func(e docExample) (string, bool) {
-		for i := range examples {
-			if examples[i].outStart == e.outStart {
-				return results[i], true
-			}
-		}
-		return "", false
-	})
-	perlText, err := os.ReadFile("../docs/perl.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	perl := strings.Split(string(perlText), "\n")
-	blocks := pageExamples(perl, "perl")
-	fill("../docs/perl.md", perl, blocks, func(e docExample) (string, bool) {
-		text, ok := byName[e.name]
-		return text, ok && e.name != ""
-	})
 }
