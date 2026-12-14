@@ -6,3 +6,4 @@ Removed the duplicate batch dispatcher from the scalar validation-report generat
 Focused batch and documentation tests pass. The full gate is running; the unchanged scalar validation report is restored and the counted diff is being checked against 400 lines.
 The task diff is below 400 added lines. The gate stopped in prerequisite regression tests before compiling; investigating the command environment, then rerunning.
 Prerequisite failures came from the injected grep shim; rerunning the declared gate with system grep and a writable Wine runtime directory, without changing the gate.
+System grep resolves all 63 prerequisite tests; clippy, specs, pages and function documentation checks pass. Batch tests retain all fixture, size, invalid-lane and length-error cases.

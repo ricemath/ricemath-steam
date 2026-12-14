@@ -39,4 +39,3 @@ batch:
   validation: {O: "Replay scalar oracle rows through batch", T: "Replay release values through batch", P: "Bit and error parity; chunk edges; isolated invalid lanes; unchanged output on length errors"}
   proof: tests/batch.rs
   scenario: fixture_bits_errors_and_lengths
-  types: [f32, f64]

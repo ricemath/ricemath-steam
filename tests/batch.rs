@@ -68,6 +68,7 @@ fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>
 fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
     match (got, want) {
         (Ok(got), Ok(want)) => {
+            // Successful outputs are finite; exact f32 widening preserves every bit distinction.
             assert_eq!(got.to_f64().to_bits(), want.to_f64().to_bits());
         }
         (got, want) => assert_eq!(got, want),
