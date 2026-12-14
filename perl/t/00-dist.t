@@ -18,7 +18,8 @@ open my $mh, '<', "$perl_dir/MANIFEST" or croak "MANIFEST: $!";
 while ( my $line = <$mh> ) {
     chomp $line;
     next if $line eq q{};
-    $listed{$line} = 1;
+    my ($name) = split /\s+/xms, $line;
+    $listed{$name} = 1;
 }
 close $mh or croak "MANIFEST: $!";
 
