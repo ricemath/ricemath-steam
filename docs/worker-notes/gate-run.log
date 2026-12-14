@@ -1903,3 +1903,153 @@ All matched files use Prettier code style!
 
 == Excel: custom functions under Node over the wasm module
 TAP version 13
+# Subtest: Given JSDoc, when generated and checked, then 30 typed functions match
+ok 1 - Given JSDoc, when generated and checked, then 30 typed functions match
+  ---
+  duration_ms: 190.960904
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then failure names function and line
+ok 2 - Given changed param text, when checked, then failure names function and line
+  ---
+  duration_ms: 240.005175
+  type: 'test'
+  ...
+# Subtest: Given missing documentation, when generated, then function is named
+ok 3 - Given missing documentation, when generated, then function is named
+  ---
+  duration_ms: 403.929665
+  type: 'test'
+  ...
+# Subtest: Given manifest, when checked, then bad namespace, resource, version and XML fail
+ok 4 - Given manifest, when checked, then bad namespace, resource, version and XML fail
+  ---
+  duration_ms: 1025.172363
+  type: 'test'
+  ...
+# Subtest: Given registration map, when compared, then ids and exports match metadata exactly
+ok 5 - Given registration map, when compared, then ids and exports match metadata exactly
+  ---
+  duration_ms: 8.725751
+  type: 'test'
+  ...
+# Subtest: Given build inputs, when built, then layout and wasm skip are correct
+ok 6 - Given build inputs, when built, then layout and wasm skip are correct
+  ---
+  duration_ms: 3326.928461
+  type: 'test'
+  ...
+# Subtest: Given no engine, when engine is read, then it throws
+ok 7 - Given no engine, when engine is read, then it throws
+  ---
+  duration_ms: 3.128451
+  type: 'test'
+  ...
+# Subtest: Given wasm, when scalar functions run, then f64 bits match
+ok 8 - Given wasm, when scalar functions run, then f64 bits match
+  ---
+  duration_ms: 3.240245
+  type: 'test'
+  ...
+# Subtest: Given region1, when called, then fields spill in documented order
+ok 9 - Given region1, when called, then fields spill in documented order
+  ---
+  duration_ms: 3.314337
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when called, then NUM names the input
+ok 10 - Given invalid input, when called, then NUM names the input
+  ---
+  duration_ms: 1.732413
+  type: 'test'
+  ...
+# Subtest: Given errors, when call maps them, then kinds and identity survive
+ok 11 - Given errors, when call maps them, then kinds and identity survive
+  ---
+  duration_ms: 1.692882
+  type: 'test'
+  ...
+# Subtest: Given Excel prerequisites, when Excel gate runs, then every check completes
+ok 12 - Given Excel prerequisites, when Excel gate runs, then every check completes
+  ---
+  duration_ms: 25.514994
+  type: 'test'
+  ...
+# Subtest: Given malformed lint exceptions, when gated, then file and line are named
+ok 13 - Given malformed lint exceptions, when gated, then file and line are named
+  ---
+  duration_ms: 204.561457
+  type: 'test'
+  ...
+# Subtest: Given the document, when the example runs, then its output and source match
+ok 14 - Given the document, when the example runs, then its output and source match
+  ---
+  duration_ms: 257.377069
+  type: 'test'
+  ...
+# Subtest: Given metadata, when the document is read, then every id and required section exists
+ok 15 - Given metadata, when the document is read, then every id and required section exists
+  ---
+  duration_ms: 12.911753
+  type: 'test'
+  ...
+# Subtest: Given a missing document block, when compared, then the marker is named
+ok 16 - Given a missing document block, when compared, then the marker is named
+  ---
+  duration_ms: 0.948729
+  type: 'test'
+  ...
+# Subtest: Given the page examples, when each formula is replayed, then the cell values match the page
+ok 17 - Given the page examples, when each formula is replayed, then the cell values match the page
+  ---
+  duration_ms: 17.568736
+  type: 'test'
+  ...
+# Subtest: Given a changed cell value, when replayed, then the example differs
+ok 18 - Given a changed cell value, when replayed, then the example differs
+  ---
+  duration_ms: 1.016035
+  type: 'test'
+  ...
+# Excel replay: 7338 f64 R lines; unbound: []
+# Subtest: Given wrapper members, when bindings are checked, then each member has a custom function
+ok 19 - Given wrapper members, when bindings are checked, then each member has a custom function
+  ---
+  duration_ms: 13.804583
+  type: 'test'
+  ...
+# Subtest: Given native results, when Excel functions replay every f64 R line, then bits and mapped errors match
+ok 20 - Given native results, when Excel functions replay every f64 R line, then bits and mapped errors match
+  ---
+  duration_ms: 602.722194
+  type: 'test'
+  ...
+# Subtest: Given fixture files, when replay labels are checked, then every source row is represented
+ok 21 - Given fixture files, when replay labels are checked, then every source row is represented
+  ---
+  duration_ms: 35.382563
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6225.775255
+
+== Excel: add-in build
+Excel steps: 28 s
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-steam v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126911-182d286822df4588b085cbf528f7bd00/demand-499d19abfa24419b98b020857c629070-20261214-155415/work)
+   Compiling ricemath-steam-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126911-182d286822df4588b085cbf528f7bd00/demand-499d19abfa24419b98b020857c629070-20261214-155415/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.73s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126911-182d286822df4588b085cbf528f7bd00/demand-499d19abfa24419b98b020857c629070-20261214-155415/work/excel-xll/src/xll.c.
