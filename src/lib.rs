@@ -51,6 +51,7 @@ mod series;
 mod state;
 
 pub mod b23;
+pub mod batch;
 pub mod conductivity;
 pub mod region1;
 pub mod region2;
@@ -67,6 +68,10 @@ pub use state::State;
 
 // Root-level re-exports of the public property and selection API.
 pub use b23::{b23_pressure, b23_temperature};
+pub use batch::{
+    BatchError, b23_pressure_batch, b23_temperature_batch, batch_kernel, saturation_pressure_batch,
+    saturation_temperature_batch,
+};
 pub use conductivity::thermal_conductivity_background;
 pub use region1::region1;
 pub use region2::region2;

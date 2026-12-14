@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add Rust batch functions for the B23 and saturation inverse pairs. Each lane preserves scalar bits and errors. Length errors leave outputs unchanged.
+
+
+## Unreleased
+
 - Plain-language pages: a description of every function in `docs/pages/functions.md`, and a list of the languages that are under construction.
 
 ## 0.1.1 (2026-12-13)

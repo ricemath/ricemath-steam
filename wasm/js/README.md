@@ -977,6 +977,9 @@ Invalid module bytes make `load` reject with the native WebAssembly error.
 The module is the same code as the Rust crate and the C library. A test replays every row of the validation set (f64 and f32) through the module and compares the bits of each result with the native build. The largest difference is zero: the bits are equal.
 The error of the formulas against high-precision reference values is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json). The report gives the largest error of each function.
 
+The batch functions and `batch_kernel` are in the Rust library only.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
+
 ## Release notes
 
 - **0.1.1 (2026-12-10 on npm):** first release of `@ricemath/steam`. It holds the WebAssembly module and the functions of this page.
