@@ -1,6 +1,8 @@
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with AUnit.Assertions;
 with Fixture_Support;
 with Ricemath_Steam.Generic_Float;
@@ -8,6 +10,11 @@ with Ricemath_Steam.Generic_Float;
 package body Helper_Tests is
    use AUnit.Assertions;
    use Fixture_Support;
+   use type Interfaces.Unsigned_32;
+   function Wide is new Ada.Unchecked_Conversion
+     (Interfaces.Unsigned_64, Long_Float);
+   function Bits is new Ada.Unchecked_Conversion
+     (Float, Interfaces.Unsigned_32);
    package Single is new Ricemath_Steam.Generic_Float (Float);
    package Double is new Ricemath_Steam.Generic_Float (Long_Float);
 
@@ -77,6 +84,14 @@ package body Helper_Tests is
 
    procedure Conversions (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      procedure Check_Bits
+        (Input : Long_Float; Expected : Interfaces.Unsigned_32);
+      procedure Check_Bits
+        (Input : Long_Float; Expected : Interfaces.Unsigned_32) is
+      begin
+         Assert (Bits (Single.From_F64 (Input)) = Expected,
+                 "binary32 result bits match Rust rounding");
+      end Check_Bits;
    begin
       Equal (Long_Float (Single.Mantissa_Digits), 24.0);
       Equal (Long_Float (Double.Mantissa_Digits), 53.0);
@@ -88,6 +103,14 @@ package body Helper_Tests is
               1.0 + 2.0 ** (-22), "odd halfway rounds up");
       Assert (Single.To_F64 (0.5) = 0.5, "exact widening");
       Assert (Double.From_F64 (0.1) = 0.1, "identity conversion");
+      Check_Bits (Wide (16#8000_0000_0000_0000#), 16#8000_0000#);
+      Check_Bits (2.0 ** (-149), 1);
+      Check_Bits (2.0 ** (-150), 0);
+      Check_Bits (3.0 * 2.0 ** (-150), 2);
+      Check_Bits (2.0 ** 128, 16#7F80_0000#);
+      Check_Bits (Wide (16#7FF0_0000_0000_0000#), 16#7F80_0000#);
+      Check_Bits (Wide (16#FFF0_0000_0000_0000#), 16#FF80_0000#);
+      Check_Bits (Wide (16#7FF0_0000_2000_0000#), 16#7FC0_0001#);
    end Conversions;
 
    procedure Replay_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
