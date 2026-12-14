@@ -2,3 +2,4 @@ Plan: rewrite docs/matlab.md and docs/excel.md with per-function sections (gener
 - 2026-12-14T09:10:25Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-b6bde99cb9c845e3aadfa5c398e7cb38.md.
 - 2026-12-14T09:11:25Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-b6bde99cb9c845e3aadfa5c398e7cb38.md.
 - 2026-12-14T09:12:26Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-b6bde99cb9c845e3aadfa5c398e7cb38.md.
+Generated both pages, page check passes, Excel node tests pass. Next: Octave doc test, XLL link.
