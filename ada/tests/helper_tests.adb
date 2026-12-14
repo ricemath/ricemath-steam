@@ -1,5 +1,6 @@
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -40,19 +41,19 @@ package body Helper_Tests is
 
    procedure Tables (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      procedure Check (Path : String);
-      procedure Check (Path : String) is
-         Data : constant Table := Read (Path);
-      begin
-         Assert (Natural (Data.Rows.Length) = 5960, "Go reader row count");
-         Assert (Natural (Data.Columns.Length) = 11, "column count");
-         Assert (Column (Data, "function") = 1, "function column");
-         Assert (Column (Data, "group") = 11, "group column");
-         Assert (Column (Data, "absent") = 0, "absent column");
-      end Check;
    begin
-      Check ("tests/fixtures/values.tsv");
-      Check ("tests/fixtures/values_f32.tsv");
+      for Is_Single in Boolean loop
+         declare
+            Data : constant Table := Read ("tests/fixtures/values" &
+              (if Is_Single then "_f32" else "") & ".tsv");
+         begin
+            Assert (Natural (Data.Rows.Length) = 5960, "Go reader row count");
+            Assert (Natural (Data.Columns.Length) = 11, "column count");
+            Assert (Column (Data, "function") = 1, "function column");
+            Assert (Column (Data, "group") = 11, "group column");
+            Assert (Column (Data, "absent") = 0, "absent column");
+         end;
+      end loop;
    end Tables;
 
    procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -116,7 +117,8 @@ package body Helper_Tests is
       pragma Unreferenced (T);
       function Identity
         (Args : Argument_Array; Field : String) return Evaluation is
-        (Ok => True, Value => Args (1));
+        (if Field = "" then (True, Args (1))
+         else (False, Ada.Strings.Unbounded.To_Unbounded_String ("field")));
       procedure Run is new Replay (Long_Float, Identity);
       Data : Table;
       Stats : Report;

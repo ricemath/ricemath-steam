@@ -1,4 +1,5 @@
 with Ada.Characters.Handling;
+with Ada.Containers.Indefinite_Ordered_Maps;
 with Ada.Strings;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
@@ -30,7 +31,6 @@ package body Fixture_Support is
       File : Ada.Text_IO.File_Type;
       Result : Table;
       Line_Number : Natural := 0;
-      Header : Boolean := False;
       function At_Line return String is
         (Path & ": line " & Ada.Strings.Fixed.Trim
            (Line_Number'Image, Ada.Strings.Both));
@@ -48,12 +48,11 @@ package body Fixture_Support is
             Line_Number := Line_Number + 1;
             if Line'Length > 0 and then Line (Line'First) = '#' then
                null;
-            elsif not Header then
+            elsif Result.Columns.Is_Empty then
                if Line = "" then
                   raise Fixture_Error with At_Line & ": empty header";
                end if;
                Result.Columns := Parts;
-               Header := True;
             elsif Parts.Length /= Result.Columns.Length then
                raise Fixture_Error with At_Line & ": bad row width";
             else
@@ -62,7 +61,7 @@ package body Fixture_Support is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      if not Header then
+      if Result.Columns.Is_Empty then
          raise Fixture_Error with At_Line & ": no header";
       end if;
       return Result;
@@ -95,11 +94,10 @@ package body Fixture_Support is
          raise Fixture_Error with "bad number: " & Text;
    end Number;
    type Previous is record
-      Group : Ada.Strings.Unbounded.Unbounded_String;
       Value, Bound : Long_Float;
    end record;
-   package History is new Ada.Containers.Indefinite_Vectors
-     (Positive, Previous);
+   package History is new Ada.Containers.Indefinite_Ordered_Maps
+     (String, Previous);
    procedure Check (Pass : Boolean; Key, Route : String);
    procedure Check (Pass : Boolean; Key, Route : String) is
    begin
@@ -109,14 +107,13 @@ package body Fixture_Support is
    end Check;
    procedure Compare
      (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
-      Last : in out History.Vector; Stats : in out Report);
+      Last : in out History.Map; Stats : in out Report);
    procedure Compare
      (Row : Fields.Vector; Y, Eps : Long_Float; Key : String;
-      Last : in out History.Vector; Stats : in out Report) is
-      use Ada.Strings.Unbounded;
+      Last : in out History.Map; Stats : in out Report) is
       Bound : constant Long_Float := Number (Row (7)).Value
         * Eps * Number (Row (6)).Value;
-      Group : constant Unbounded_String := To_Unbounded_String (Row (11));
+      Group : constant String := Row (11);
    begin
       Check (abs (Y - Number (Row (5)).Value) <= Bound, Key, "route O");
       if Number (Row (8)).Present and then Number (Row (9)).Present then
@@ -127,26 +124,22 @@ package body Fixture_Support is
       if Row (10) = "-" then
          return;
       end if;
-      for I in Last.First_Index .. Last.Last_Index loop
-         if Last (I).Group = Group then
-            declare
-               Step : constant Long_Float :=
-                 (if Row (10) = "up" then Y - Last (I).Value
-                  else Last (I).Value - Y);
-            begin
-               Check (-Step <= 2.0 * Long_Float'Max
-                 (Bound, Last (I).Bound), Key, "route P");
-            end;
-            Last.Replace_Element (I, (Group, Y, Bound));
-            return;
-         end if;
-      end loop;
-      Last.Append (Previous'(Group, Y, Bound));
+      if Last.Contains (Group) then
+         declare
+            Prior : constant Previous := Last.Element (Group);
+            Step : constant Long_Float :=
+              (if Row (10) = "up" then Y - Prior.Value else Prior.Value - Y);
+         begin
+            Check (-Step <= 2.0 * Long_Float'Max (Bound, Prior.Bound),
+                   Key, "route P");
+         end;
+      end if;
+      Last.Include (Group, (Y, Bound));
    end Compare;
 
    procedure Replay (Data : Table; Key : String; Stats : out Report) is
       package Floats is new Ricemath_Steam.Generic_Float (Real);
-      Last : History.Vector;
+      Last : History.Map;
 
    begin
       Stats := (others => 0);
@@ -156,8 +149,8 @@ package body Fixture_Support is
          "k" & ASCII.HT & "t" & ASCII.HT & "tp" & ASCII.HT &
          "mono" & ASCII.HT & "group")), Key, "column names");
       for Row of Data.Rows when Row (1) = Key or else
-        (Row (1)'Length > Key'Length
-         and then Row (1) (1 .. Key'Length + 1) = Key & ".")
+        (Row.Element (1)'Length > Key'Length
+         and then Row.Element (1) (1 .. Key'Length + 1) = Key & ".")
       loop
          declare
             Args : Argument_Array (1 .. 2);
