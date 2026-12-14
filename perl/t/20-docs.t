@@ -3,12 +3,15 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp                  qw(croak);
-use FindBin               qw($Bin);
-use File::Spec            ();
-use Math::RiceMath::Steam ();
+use Carp       qw(croak);
+use FindBin    qw($Bin);
+use File::Spec ();
 
-my $root     = File::Spec->rel2abs("$Bin/../..");
+my $root = File::Spec->rel2abs("$Bin/../..");
+plan( skip_all => 'repository checkout required' )
+    if !-e "$root/.git" || !-f "$root/docs/perl.md";
+require Math::RiceMath::Steam;
+
 my $document = "$root/docs/perl.md";
 my $example  = "$root/perl/examples/example.pl";
 

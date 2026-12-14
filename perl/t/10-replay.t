@@ -12,6 +12,8 @@ use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 
 # Given no results path, when replay starts, then it names the required variable.
+plan( skip_all => 'repository checkout required and RICEMATH_STEAM_RESULTS unset' )
+    if !defined $ENV{RICEMATH_STEAM_RESULTS} && !-e "$Bin/../../.git";
 my $path = $ENV{RICEMATH_STEAM_RESULTS}
     or croak 'RICEMATH_STEAM_RESULTS must name the Rust fixture results file';
 

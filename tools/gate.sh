@@ -544,6 +544,17 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" RICEMATH_STEAM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball smoke test outside the repository"
+PERL_SRC="$PWD/perl"
+PERL_LIB="$PWD/target/release/libricemath_steam_capi.so"
+PERL_BUILD=$(mktemp -d)
+PERL_UNPACK=$(mktemp -d)
+cp -R "$PERL_SRC/." "$PERL_BUILD/"
+(cd "$PERL_BUILD" && perl Makefile.PL && make distcheck && make distmeta && make dist)
+tar -xzf "$PERL_BUILD/Math-RiceMath-Steam-v0.1.1.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Steam-v0.1.1" && perl Makefile.PL && RICEMATH_STEAM_LIB="$PERL_LIB" make test)
+rm -rf "$PERL_BUILD" "$PERL_UNPACK"
+
 MATLAB_T0=$SECONDS
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

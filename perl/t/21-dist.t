@@ -13,6 +13,9 @@ use File::Spec         ();
 use File::Temp         qw(tempdir);
 use ExtUtils::Manifest ();
 
+plan( skip_all => 'repository checkout required' )
+    if !-e "$Bin/../../.git";
+
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
 plan skip_all => 'make is not installed; distribution check needs make' if !$make;
@@ -46,7 +49,7 @@ alarm 55;
 is( system( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL succeeds in temporary copy' );
 is( system( $make, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $make, 'dist' ),        0, 'make dist succeeds' );
-my @archives = glob 'Math-RiceMath-Steam-*.tar.gz';
+my @archives = glob 'Math-RiceMath-Steam-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'one dist tarball was made' );
 ok( @archives && -s $archives[0], 'dist tarball is nonempty' );
 alarm 0;
