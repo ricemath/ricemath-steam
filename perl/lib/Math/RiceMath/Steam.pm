@@ -274,7 +274,7 @@ Call form: C<< Math::RiceMath::Steam::region3($rho, $t) >>. The twin C<< region3
 
 Inputs, domains and limits:
 
-Input C<< $rho >>: Density, in kg/m³ (number). Limits: more than 0.
+Input C<< $rho >>: Density, in kg/m^3 (number). Limits: more than 0.
 
 Input C<< $t >>: Temperature, in K (number). Limits: 623.15 to 863.15.
 
@@ -907,7 +907,7 @@ This prints:
 
     x = 0.366017
 
-Method: Computes (h − h_liquid) / (h_vapor − h_liquid) from the saturated states at C<< $p >>.
+Method: Computes (h - h_liquid) / (h_vapor - h_liquid) from the saturated states at C<< $p >>.
 
 =head2 quality_ph_f32
 
@@ -938,7 +938,7 @@ This prints:
 
     x = 0.418655
 
-Method: Computes (s − s_liquid) / (s_vapor − s_liquid) from the saturated states at C<< $p >>.
+Method: Computes (s - s_liquid) / (s_vapor - s_liquid) from the saturated states at C<< $p >>.
 
 =head2 quality_ps_f32
 
@@ -970,7 +970,7 @@ This prints:
 
     v = 0.0977381 m3/kg, h = 1769.901191 kJ/kg
 
-Method: Mixes the saturated liquid and vapor values: liquid + x × (vapor − liquid).
+Method: Mixes the saturated liquid and vapor values: liquid + x x (vapor - liquid).
 
 =head2 wet_properties_px_f32
 
@@ -1013,7 +1013,7 @@ Call form: C<< Math::RiceMath::Steam::viscosity($rho, $t) >>. The twin C<< visco
 
 Inputs, domains and limits:
 
-Input C<< $rho >>: Density, in kg/m³ (number). Limits: 0 or more.
+Input C<< $rho >>: Density, in kg/m^3 (number). Limits: 0 or more.
 
 Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 1173.15.
 
@@ -1044,7 +1044,7 @@ Call form: C<< Math::RiceMath::Steam::thermal_conductivity_background($rho, $t) 
 
 Inputs, domains and limits:
 
-Input C<< $rho >>: Density, in kg/m³ (number). Limits: 0 or more.
+Input C<< $rho >>: Density, in kg/m^3 (number). Limits: 0 or more.
 
 Input C<< $t >>: Temperature, in K (number). Limits: 273.15 to 1173.15.
 

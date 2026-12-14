@@ -34,15 +34,17 @@ for my $file ( sort @modules ) {
     $checker->parse_from_file( $file, $sink );
     close $sink or croak "close report: $!";
     my $name = File::Spec->abs2rel( $file, $lib );
-    is( $checker->num_errors,   0, "$name has no POD errors" ) or diag $report;
+    is( $checker->num_errors,   0, "$name has no POD errors" )   or diag $report;
     is( $checker->num_warnings, 0, "$name has no POD warnings" ) or diag $report;
 }
 
 # Given the main module, when the head1 sections are listed, then the 13 CPAN sections are in order.
 my $text     = slurp($main);
 my @expected = (
-    'NAME',    'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS', 'FUNCTIONS',
-    'ERRORS',  'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @found = $text =~ /^=head1[ ]+(.+?)[ ]*$/xmsg;
 is( \@found, \@expected, 'head1 sections are complete and in order' );
@@ -63,18 +65,19 @@ for my $name (@exports) {
 # Given the SYNOPSIS code, when it runs with the current Perl, then it exits 0 and prints text.
 my ($section) = $text =~ /^=head1[ ]+SYNOPSIS[ ]*\n(.*?)(?=^=head1)/xms;
 ok( defined $section, 'SYNOPSIS section is found' );
-my $code = join q{}, map { s/\A[ ]{4}//xmsr } grep { /\A[ ]{4}|\A\n/xms } split /^/xms, $section // q{};
+my $code = join q{}, map {s/\A[ ]{4}//xmsr} grep {/\A[ ]{4}|\A\n/xms} split /^/xms, $section // q{};
 like( $code, qr/use[ ]Math::RiceMath::Steam/xms, 'SYNOPSIS imports the module' );
 like( $code, qr/\bprintf?\b/xms,                 'SYNOPSIS prints something' );
 unlike( $code, qr/print[^\n]*[\$]VERSION\b/xms, 'SYNOPSIS does not only print the version' );
 SKIP: {
-    my $found = eval { require Math::RiceMath::Steam::FFI; Math::RiceMath::Steam::FFI::find_library(); 1 };
+    my $found
+        = eval { require Math::RiceMath::Steam::FFI; Math::RiceMath::Steam::FFI::find_library(); 1 };
     skip 'no native ricemath-steam-capi library on this machine', 3 if !$found;
     my $directory = tempdir( CLEANUP => 1 );
     my $script    = "$directory/synopsis.pl";
     open my $handle, '>', $script or croak "open $script: $!";
     print {$handle} $code or croak "write $script: $!";
-    close $handle or croak "close $script: $!";
+    close $handle         or croak "close $script: $!";
     open my $pipe, '-|', $^X, "-I$lib", $script or croak "run SYNOPSIS: $!";
     local $/ = undef;
     my $output = <$pipe>;
