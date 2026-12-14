@@ -13,44 +13,69 @@ README = (PYTHON / "README.md").read_text(encoding="utf-8")
 BASE = "https://github.com/ricemath/ricemath-steam"
 
 
-def test_readme_example_prints_its_output_block(tmp_path: Path) -> None:
-    """The first python block runs and prints the text block that follows it."""
-    match = re.search(r"```python\n(.*?)```.*?```text\n(.*?)```", README, re.DOTALL)
-    assert match is not None
-    code, expected = match.groups()
+PAIR = re.compile(r"```python\n([^`]*?)```\n\n(?:It prints this:\n\n)?```text\n(.*?)```", re.DOTALL)
+
+
+def _run(code: str, tmp_path: Path) -> str:
+    """Run a page example and return what it prints."""
     script = tmp_path / "readme_example.py"
     script.write_text(code, encoding="utf-8")
     output = io.StringIO()
     with contextlib.redirect_stdout(output):
         runpy.run_path(str(script), run_name="__main__")
-    assert output.getvalue() == expected
+    return output.getvalue()
+
+
+def test_every_readme_example_prints_its_output_block(tmp_path: Path) -> None:
+    """Each python block with a text block after it runs and prints that text block."""
+    pairs = PAIR.findall(README)
+    assert len(pairs) >= 30 + 3
+    for code, expected in pairs:
+        assert _run(code, tmp_path) == expected, code
+
+
+def test_every_public_function_has_its_section() -> None:
+    """Each function of the type stubs has a section with the seven parts."""
+    stub = (PYTHON / "pyrmathsteam" / "__init__.pyi").read_text(encoding="utf-8")
+    names = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
+    assert len(names) == 30
+    for name in names:
+        section = README.split(f"\n### `{name}`\n", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
+        for part in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+            assert f"**{part}:**" in section, (name, part)
+        assert f"steam.{name}(" in section
+        assert f"steam.{name}_f32" in section
 
 
 def test_readme_sections_are_in_order() -> None:
     """The title and the section headers are the ones of the package page."""
-    assert README.startswith("# pyrmathsteam\n")
-    assert re.findall(r"^## (.+)$", README, re.MULTILINE) == [
+    assert README.startswith("# pyrmathsteam\n\n**Languages:** ")
+    headers = re.findall(r"^## (.+)$", README, re.MULTILINE)
+    assert headers == [
         "Install",
-        "Example",
-        "What you can calculate",
-        "Errors and number types",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
         "Accuracy",
-        "Rust core",
-        "Licence",
+        "Release notes",
+        "Help",
     ]
     assert "pip install pyrmathsteam\n" in README
+    assert README.rstrip().endswith("<!-- user-page -->")
+    assert "justanyone.com" in README
 
 
 def test_readme_links_are_absolute() -> None:
     """PyPI does not resolve a relative link."""
     links = re.findall(r"(?:\]\(|\]: |href=\"|src=\")([^)\"\s]*)", README)
     assert links
-    assert all(link.startswith("https://") for link in links)
+    assert all(link.startswith(("https://", "#")) for link in links)
 
 
 def test_readme_has_no_repository_work_text() -> None:
     """The package page holds no text about the work on the repository."""
-    words = ("factory-progress", "dev-0", "owner", "path/to/")
+    words = ("factory-progress", "dev-0", "owner", "path/to/", "PLAN.md", "fixture", "ctypes", "pyo3")
     assert not [word for word in words if word in README]
 
 

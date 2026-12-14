@@ -17,6 +17,8 @@ pip install pyrmathsteam
 - It has no other Python package to install.
 - It has wheels (ready-made packages) for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 
+Read the [install guide](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-notes.md) for more detail.
+
 Import the package like this:
 
 ```python
