@@ -5,8 +5,6 @@ package body Ricemath_Steam.Generic_Float is
    use Interfaces;
    function Bits is new Ada.Unchecked_Conversion
      (Long_Float, Unsigned_64);
-   function Wide is new Ada.Unchecked_Conversion
-     (Unsigned_64, Long_Float);
    function Narrow is new Ada.Unchecked_Conversion (Unsigned_32, Float);
 
    function From_F64 (Value : Long_Float) return Real is
