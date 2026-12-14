@@ -1,2 +1,3 @@
 Plan: rewrite python/README.md with per-function sections, update pyproject fields, test_readme.py. Why: task text.
 - 2026-12-14T09:10:19Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-0bf57bdcaefe4d0d9b85a3385657a240.md.
+- 2026-12-14T09:11:19Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-0bf57bdcaefe4d0d9b85a3385657a240.md.
