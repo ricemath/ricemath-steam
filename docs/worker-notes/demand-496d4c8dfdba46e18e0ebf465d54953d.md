@@ -5,3 +5,4 @@ Batch parity tests pass; the documentation check found a duplicate heading intro
 Removed the duplicate batch dispatcher from the scalar validation-report generator; tests/batch.rs still replays O/T/P fixtures and verifies lane parity. Shared documentation and test setup reduce duplication.
 Focused batch and documentation tests pass. The full gate is running; the unchanged scalar validation report is restored and the counted diff is being checked against 400 lines.
 The task diff is below 400 added lines. The gate stopped in prerequisite regression tests before compiling; investigating the command environment, then rerunning.
+Prerequisite failures came from the injected grep shim; rerunning the declared gate with system grep and a writable Wine runtime directory, without changing the gate.

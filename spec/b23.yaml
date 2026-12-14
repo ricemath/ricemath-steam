@@ -26,8 +26,6 @@ validation:
     what: "both rise (mono column); the round trip agrees to 1e-9"
     test: tests/b23.rs
 types: [f32, f64]
-
-# Slice API contracts inherit the scalar equations, ranges, citations and fixtures above.
 batch:
   status: implemented
   module: batch
