@@ -236,6 +236,48 @@ All functions accept `f32` and `f64` numbers. Pass pressure in MPa and temperatu
 
 **Method:** Evaluates the IAPWS surface tension equation.
 
+
+## Rust batch functions
+
+### b23_pressure_batch
+
+**In plain words:** Gives boundary pressures for a list of temperatures.
+
+Temperatures from 623.15 to 863.15 K; output pressures in MPa.
+
+Pass an input slice and an output slice of equal length. Each output is a scalar `Result` with the same bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Empty slices are valid. Both `f32` and `f64` use the scalar calculation in `f64`.
+
+### b23_temperature_batch
+
+**In plain words:** Gives boundary temperatures for a list of pressures.
+
+Pressures from 16.5291643 to 100 MPa; output temperatures in K.
+
+Pass an input slice and an output slice of equal length. Each output is a scalar `Result` with the same bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Empty slices are valid. Both `f32` and `f64` use the scalar calculation in `f64`.
+
+### saturation_pressure_batch
+
+**In plain words:** Gives saturation pressures for a list of temperatures.
+
+Temperatures from 273.15 to 647.096 K; output pressures in MPa.
+
+Pass an input slice and an output slice of equal length. Each output is a scalar `Result` with the same bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Empty slices are valid. Both `f32` and `f64` use the scalar calculation in `f64`.
+
+### saturation_temperature_batch
+
+**In plain words:** Gives saturation temperatures for a list of pressures.
+
+Pressures from 0.000611212 to 22.064 MPa; output temperatures in K.
+
+Pass an input slice and an output slice of equal length. Each output is a scalar `Result` with the same bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Empty slices are valid. Both `f32` and `f64` use the scalar calculation in `f64`.
+
+### batch_kernel
+
+**In plain words:** Tells which batch kernel is active.
+
+Returns the string `"scalar"`. It takes no inputs.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

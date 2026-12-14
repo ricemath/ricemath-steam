@@ -26,3 +26,20 @@ validation:
     what: "both rise (mono column); the round trip agrees to 1e-9"
     test: tests/b23.rs
 types: [f32, f64]
+
+# Slice API contracts inherit the scalar equations, ranges, citations and fixtures above.
+batch:
+  status: implemented
+  module: batch
+  row: STEAM-SIMD-1-BATCH-API-SCALAR-KERNELS
+  functions: [b23_pressure_batch, b23_temperature_batch]
+  signatures: |
+    pub fn b23_pressure_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+    pub fn b23_temperature_batch<T: Float>(input: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  formula: "Each lane calls its scalar function in order; at most 64 stack lanes; no allocation."
+  errors: "Unequal lengths give BatchError::LengthMismatch { input, output } before any write; equal lengths return Ok(()), including empty slices; each lane contains the scalar Result."
+  validation: {O: "Replay scalar oracle rows through batch", T: "Replay release values through batch", P: "Bit and error parity; chunk edges; isolated invalid lanes; unchanged output on length errors"}
+  test: tests/batch.rs
+  scenario: fixture_bits_errors_and_lengths
+  types: [f32, f64]
+  kernel: "pub const fn batch_kernel() -> &'static str returns scalar; tests/batch.rs::scalar_kernel_is_reported"

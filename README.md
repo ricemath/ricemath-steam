@@ -845,6 +845,48 @@ Nobody read the release documents while writing the crate. The authors recalled 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-steam/blob/main/PROVENANCE.md) has the details and the table of citations.
 The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 
+
+## Rust batch functions
+
+### b23_pressure_batch
+
+**In plain words:** Gives boundary pressures for a list of temperatures.
+
+Temperatures from 623.15 to 863.15 K; output pressures in MPa.
+
+Pass an input slice and an output slice of equal length. Each output is a scalar `Result` with the same bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Empty slices are valid. Both `f32` and `f64` use the scalar calculation in `f64`.
+
+### b23_temperature_batch
+
+**In plain words:** Gives boundary temperatures for a list of pressures.
+
+Pressures from 16.5291643 to 100 MPa; output temperatures in K.
+
+Pass an input slice and an output slice of equal length. Each output is a scalar `Result` with the same bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Empty slices are valid. Both `f32` and `f64` use the scalar calculation in `f64`.
+
+### saturation_pressure_batch
+
+**In plain words:** Gives saturation pressures for a list of temperatures.
+
+Temperatures from 273.15 to 647.096 K; output pressures in MPa.
+
+Pass an input slice and an output slice of equal length. Each output is a scalar `Result` with the same bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Empty slices are valid. Both `f32` and `f64` use the scalar calculation in `f64`.
+
+### saturation_temperature_batch
+
+**In plain words:** Gives saturation temperatures for a list of pressures.
+
+Pressures from 0.000611212 to 22.064 MPa; output temperatures in K.
+
+Pass an input slice and an output slice of equal length. Each output is a scalar `Result` with the same bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Empty slices are valid. Both `f32` and `f64` use the scalar calculation in `f64`.
+
+### batch_kernel
+
+**In plain words:** Tells which batch kernel is active.
+
+Returns the string `"scalar"`. It takes no inputs.
+
+
 ## Release notes
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md) has every change for all languages.

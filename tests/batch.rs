@@ -11,7 +11,7 @@ type Batch<T> = fn(&[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
 fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>, batch: Batch<T>) {
     // Given every fixture row, when batched, then scalar bits/errors and routes O/T/P agree.
-    common::replay::<T, T, _>(name, |a| {
+    let report = common::replay::<T, T, _>(name, |a| {
         let mut out = [Err(Error::NoValue {
             reason: "unwritten",
         })];
@@ -19,6 +19,7 @@ fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>
         same(out[0], scalar(a[0]));
         out[0]
     });
+    assert!(report.counts().0 > 0);
     let rows = common::rows::<T>();
     let inputs: Vec<T> = rows
         .iter()
