@@ -1,12 +1,10 @@
 with Ricemath_Steam.Generic_Core;
-
 generic
    type Real is digits <>;
 package Ricemath_Steam.Generic_Viscosity
   with SPARK_Mode => Off  --  Float arithmetic is outside SPARK proof.
 is
    package Core is new Ricemath_Steam.Generic_Core (Real);
-
    function Viscosity (Rho, T : Real) return Core.Values.Real_Result;
    --  Industrial IAPWS 2008 dynamic viscosity in Pa s, with mu2 = 1.
    --  mu = 1e-4 * sqrt (T / 647.096) / Horner (H0, 647.096 / T)

@@ -3,7 +3,6 @@ with Ricemath_Steam.Core_Texts;
 with Ricemath_Steam.Errors;
 with Ricemath_Steam.Generic_Float;
 with Ricemath_Steam.Transport_Texts;
-
 package body Ricemath_Steam.Generic_Viscosity is
    use Core;
    package Floats is new Ricemath_Steam.Generic_Float (Real);
@@ -19,7 +18,6 @@ package body Ricemath_Steam.Generic_Viscosity is
        0.0, -4.356_73e-3],
       [0.0, 0.0, -2.570_40e-1, 0.0, 0.0, 8.721_02e-3, 0.0],
       [0.0, 1.205_73e-1, 0.0, 0.0, 0.0, 0.0, -5.932_64e-4]];
-
    function Horner (C : Coefficients; X : Long_Float) return Long_Float;
    function Horner (C : Coefficients; X : Long_Float) return Long_Float is
       Acc : Long_Float := 0.0;
@@ -29,7 +27,6 @@ package body Ricemath_Steam.Generic_Viscosity is
       end loop;
       return Acc;
    end Horner;
-
    function Evaluate (Rho, T : Long_Float) return Long_Float;
    function Evaluate (Rho, T : Long_Float) return Long_Float is
       Tb : constant Long_Float := T / 647.096;
@@ -46,7 +43,6 @@ package body Ricemath_Steam.Generic_Viscosity is
       end loop;
       return 1.0e-4 * Zero * Floats.Exp (D * S);
    end Evaluate;
-
    function Viscosity (Rho, T : Real) return Values.Real_Result is
       Rc : constant Values.Real_Result :=
         Check (Core_Texts.Rho_Name'Access, Core_Texts.Zero_Ok_Reason'Access,
