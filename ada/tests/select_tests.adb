@@ -11,8 +11,6 @@ package body Select_Tests is
    use AUnit.Assertions;
    use type Ada.Containers.Count_Type;
    use Ricemath_Steam;
-   function Float_Bits is new Ada.Unchecked_Conversion
-     (Interfaces.Unsigned_32, Float);
    function Double_Bits is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
    generic
@@ -32,7 +30,6 @@ package body Select_Tests is
            when Finite => Real (A.Value), when Not_A_Number => Nan,
            when Plus_Infinity => Pos_Inf, when Minus_Infinity => Neg_Inf,
            when Missing => 0.0);
-      procedure Properties;
       procedure Properties is
          type Points is array (Positive range <>) of Real;
          Eps : constant Real := Real (2.0 ** (1 - Real'Machine_Mantissa));
@@ -100,7 +97,6 @@ package body Select_Tests is
            and abs (0.001 * C.Value (2) - 1.0) < 1.0e-4,
            "dilute steam limits");
       end Properties;
-      procedure Edges;
       procedure Edges is
          type Points is array (Positive range <>) of Long_Float;
          P : Real;
@@ -216,7 +212,6 @@ package body Select_Tests is
          Data : Table := Read ("tests/data/" & Kind &
            (if Wide then ".tsv" else "_f32.tsv"));
          Canonical : Table;
-         procedure Add (Key, A, B, Err, O, Scale, K : String);
          procedure Add (Key, A, B, Err, O, Scale, K : String) is
             T : constant Table := Parse
               ("function" & ASCII.HT & "a" & ASCII.HT & "b"
@@ -312,8 +307,6 @@ package body Select_Tests is
    end Checks;
    package Float_Checks is new Checks (Float);
    package Double_Checks is new Checks (Long_Float);
-   procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
