@@ -14,6 +14,8 @@ package body Example_Report is
    package Tension is new Ricemath_Steam.Generic_Surface (Long_Float);
    package Thick is new Ricemath_Steam.Generic_Viscosity (Long_Float);
 
+   function Num (X : Long_Float) return String;
+
    function Num (X : Long_Float) return String is
       Buffer : String (1 .. 24);
    begin
