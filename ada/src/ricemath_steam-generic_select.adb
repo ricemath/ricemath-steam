@@ -166,7 +166,7 @@ package body Ricemath_Steam.Generic_Select is
          if not V.Ok then
             return (False, V.Failure);
          elsif V.Value <= Y then Lo := Mid;
-      else Hi := Mid; end if;
+         else Hi := Mid; end if;
       end loop;
       return Eval (Pr, Lo, R);
    end Inverse;
@@ -229,7 +229,7 @@ package body Ricemath_Steam.Generic_Select is
          for I in 1 .. 50 loop
             Mid := Lo + (Hi - Lo) * 0.5;
             if Sat.Pressure (Mid) < P then Lo := Mid;
-      else Hi := Mid; end if;
+            else Hi := Mid; end if;
          end loop;
          T := Lo + (Hi - Lo) * 0.5;
       else
