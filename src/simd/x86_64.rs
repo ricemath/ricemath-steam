@@ -2,7 +2,7 @@
 //! scalar code; no fused multiply-add. Bad lanes may hold NaN or infinity; the caller discards them.
 
 use core::arch::x86_64::{
-    __m256d, _mm256_add_pd, _mm256_div_pd, _mm256_mul_pd, _mm256_set1_pd, _mm256_set_pd,
+    __m256d, _mm256_add_pd, _mm256_div_pd, _mm256_mul_pd, _mm256_set_pd, _mm256_set1_pd,
     _mm256_sqrt_pd, _mm256_storeu_pd, _mm256_sub_pd,
 };
 

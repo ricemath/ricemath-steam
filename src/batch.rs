@@ -101,7 +101,12 @@ pub fn b23_temperature_batch<T: Float>(
     input: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::unary(input, output, crate::b23_temperature, kernel::Op::B23Temperature)
+    kernel::unary(
+        input,
+        output,
+        crate::b23_temperature,
+        kernel::Op::B23Temperature,
+    )
 }
 
 /// Saturation pressures in `MPa` from temperatures in K, with scalar bits per lane.
@@ -120,7 +125,12 @@ pub fn saturation_pressure_batch<T: Float>(
     input: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::unary(input, output, crate::saturation_pressure, kernel::Op::SaturationPressure)
+    kernel::unary(
+        input,
+        output,
+        crate::saturation_pressure,
+        kernel::Op::SaturationPressure,
+    )
 }
 
 /// Saturation temperatures in K from pressures in `MPa`, with scalar bits per lane.
@@ -139,5 +149,10 @@ pub fn saturation_temperature_batch<T: Float>(
     input: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::unary(input, output, crate::saturation_temperature, kernel::Op::SaturationTemperature)
+    kernel::unary(
+        input,
+        output,
+        crate::saturation_temperature,
+        kernel::Op::SaturationTemperature,
+    )
 }

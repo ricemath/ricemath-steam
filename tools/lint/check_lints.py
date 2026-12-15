@@ -225,7 +225,10 @@ UNSAFE_LINES = (
 )
 
 
-MOD_SIMD = r'^#\[cfg\(feature = "simd"\)\]\n#\[cfg_attr\(.*expect\(unsafe_code, .*\)\]\nmod simd;$'
+MOD_SIMD = (
+    r'(?s)^#\[cfg\(feature = "simd"\)\]\n#\[cfg_attr\((?:(?!\n#\[|\nmod ).)*?'
+    r"expect\(\s*unsafe_code,.*?\)\s*\]\nmod simd;$"
+)
 
 
 def check_unsafe(root: Path) -> list[str]:
@@ -424,7 +427,7 @@ def self_test() -> list[str]:
                 (
                     "src/lib.rs",
                     lambda text: text.replace(
-                        '#[cfg(feature = "simd")]\n#[cfg_attr(any', "#[cfg_attr(any"
+                        '#[cfg(feature = "simd")]\n#[cfg_attr(', "#[cfg_attr("
                     ),
                 ),
                 (
