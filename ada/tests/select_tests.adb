@@ -160,22 +160,16 @@ package body Select_Tests is
                   else Sel.Quality_Ps (A, B));
             return (if Q.Ok then (True, Q.Value)
                     else (False, Q.Failure));
-         elsif Key = "thermal_coefficients_pt" then
+         elsif Key = "thermal_coefficients_pt" or Key = "wet_properties_px"
+         then
             declare
                R : constant Sel.Array_Result :=
-                 Sel.Thermal_Coefficients_Pt (A, B);
+                 (if Key = "thermal_coefficients_pt" then
+                    Sel.Thermal_Coefficients_Pt (A, B)
+                  else Sel.Wet_Properties_Px (A, B));
             begin
-               return (if R.Ok then (Ok => True,
-                 Value => R.Value (Positive'Value (Field)))
-                 else (False, R.Failure));
-            end;
-         elsif Key = "wet_properties_px" then
-            declare
-               R : constant Sel.Array_Result :=
-                 Sel.Wet_Properties_Px (A, B);
-            begin
-               return (if R.Ok then (Ok => True,
-                 Value => R.Value (Positive'Value (Field)))
+               return (if R.Ok then (True,
+                 R.Value (Positive'Value (Field)))
                  else (False, R.Failure));
             end;
          end if;
@@ -230,23 +224,6 @@ package body Select_Tests is
          begin
             Canonical.Rows.Append (T.Rows.First_Element);
          end Add;
-         function Split (Text : String; Sep : Character)
-           return Strings.Vector;
-         function Split (Text : String; Sep : Character)
-           return Strings.Vector
-         is
-            V : Strings.Vector;
-            First : Positive := Text'First;
-         begin
-            for I in Text'Range loop
-               if Text (I) = Sep then
-                  V.Append (Text (First .. I - 1));
-                  First := I + 1;
-               end if;
-            end loop;
-            V.Append (Text (First .. Text'Last));
-            return V;
-         end Split;
          Total : Natural := 0;
       begin
          Data.Rows.Prepend (Row'(1, Data.Columns));

@@ -11,9 +11,6 @@ package body Fixture_Reader is
    end Fail;
    function Split
      (Line : String; Separator : Character := ASCII.HT)
-      return Strings.Vector;
-   function Split
-     (Line : String; Separator : Character := ASCII.HT)
       return Strings.Vector
    is
       Result : Strings.Vector;
