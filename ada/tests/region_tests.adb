@@ -7,6 +7,7 @@ with Ricemath_Steam.Generic_Conductivity;
 with Ricemath_Steam.Generic_Region1;
 with Ricemath_Steam.Generic_Region2;
 with Ricemath_Steam.Generic_Region5;
+with Ricemath_Steam.Generic_State;
 
 package body Region_Tests is
    use AUnit.Assertions;
@@ -41,8 +42,8 @@ package body Region_Tests is
            when Fixture_Reader.Missing => 0.0);
 
       generic
-         with function Image
-           (X, Y : Real) return Replay.Values.State_Result;
+         with package States is new Ricemath_Steam.Generic_State (Real);
+         with function Image (X, Y : Real) return States.State_Result;
       function Pick (Args : Replay.Arguments; Field : String;
                      Nan, Pos_Inf, Neg_Inf : Real)
          return Replay.Values.Real_Result;
@@ -51,7 +52,7 @@ package body Region_Tests is
                      Nan, Pos_Inf, Neg_Inf : Real)
          return Replay.Values.Real_Result
       is
-         S : constant Replay.Values.State_Result := Image
+         S : constant States.State_Result := Image
            (Convert (Args (1), Nan, Pos_Inf, Neg_Inf),
             Convert (Args (2), Nan, Pos_Inf, Neg_Inf));
       begin
@@ -66,48 +67,6 @@ package body Region_Tests is
             elsif Field = "cv" then S.Value.Cv else S.Value.W));
       end Pick;
 
-      function Region1_State (X, Y : Real) return Replay.Values.State_Result;
-      function Region1_State (X, Y : Real) return Replay.Values.State_Result
-      is
-         S : constant R1.Core.Values.State_Result := R1.Region1 (X, Y);
-      begin
-         if not S.Ok then
-            return (Ok => False, Failure => S.Failure);
-         end if;
-         return (Ok => True, Value =>
-           (P => S.Value.P, T => S.Value.T, Rho => S.Value.Rho,
-            V => S.Value.V, U => S.Value.U, H => S.Value.H, S => S.Value.S,
-            Cp => S.Value.Cp, Cv => S.Value.Cv, W => S.Value.W));
-      end Region1_State;
-
-      function Region2_State (X, Y : Real) return Replay.Values.State_Result;
-      function Region2_State (X, Y : Real) return Replay.Values.State_Result
-      is
-         S : constant R2.Core.Values.State_Result := R2.Region2 (X, Y);
-      begin
-         if not S.Ok then
-            return (Ok => False, Failure => S.Failure);
-         end if;
-         return (Ok => True, Value =>
-           (P => S.Value.P, T => S.Value.T, Rho => S.Value.Rho,
-            V => S.Value.V, U => S.Value.U, H => S.Value.H, S => S.Value.S,
-            Cp => S.Value.Cp, Cv => S.Value.Cv, W => S.Value.W));
-      end Region2_State;
-
-      function Region5_State (X, Y : Real) return Replay.Values.State_Result;
-      function Region5_State (X, Y : Real) return Replay.Values.State_Result
-      is
-         S : constant R5.Core.Values.State_Result := R5.Region5 (X, Y);
-      begin
-         if not S.Ok then
-            return (Ok => False, Failure => S.Failure);
-         end if;
-         return (Ok => True, Value =>
-           (P => S.Value.P, T => S.Value.T, Rho => S.Value.Rho,
-            V => S.Value.V, U => S.Value.U, H => S.Value.H, S => S.Value.S,
-            Cp => S.Value.Cp, Cv => S.Value.Cv, W => S.Value.W));
-      end Region5_State;
-
       procedure Replay_One
         (Name : String; Rows, Errors, T_Rows : Natural;
          Nan, Pos_Inf, Neg_Inf : Real);
@@ -116,7 +75,10 @@ package body Region_Tests is
          Nan, Pos_Inf, Neg_Inf : Real)
       is
          Data : constant Fixture_Reader.Table := Fixture_Reader.Read
-           (if Wide then "tests/fixtures/values.tsv"
+           (if Name = "region5_ph" or Name = "region5_ps" then
+              (if Wide then "tests/data/region5_inverse.tsv"
+               else "tests/data/region5_inverse_f32.tsv")
+            elsif Wide then "tests/fixtures/values.tsv"
             else "tests/fixtures/values_f32.tsv");
          Counts : Replay.Report;
          function Evaluate
@@ -126,9 +88,11 @@ package body Region_Tests is
            (Args : Replay.Arguments; Field : String)
             return Replay.Values.Real_Result
          is
-            function P1 is new Pick (Region1_State);
-            function P2 is new Pick (Region2_State);
-            function P5 is new Pick (Region5_State);
+            function P1 is new Pick (R1.Core.Values, R1.Region1);
+            function P2 is new Pick (R2.Core.Values, R2.Region2);
+            function P5 is new Pick (R5.Core.Values, R5.Region5);
+            function Ph is new Pick (R5.Core.Values, R5.Region5_Ph);
+            function Ps is new Pick (R5.Core.Values, R5.Region5_Ps);
             Rho_T : Replay.Values.Real_Result;
             C : Cond.Core.Values.Real_Result;
          begin
@@ -138,6 +102,10 @@ package body Region_Tests is
                return P2 (Args, Field, Nan, Pos_Inf, Neg_Inf);
             elsif Name = "region5" then
                return P5 (Args, Field, Nan, Pos_Inf, Neg_Inf);
+            elsif Name = "region5_ph" then
+               return Ph (Args, Field, Nan, Pos_Inf, Neg_Inf);
+            elsif Name = "region5_ps" then
+               return Ps (Args, Field, Nan, Pos_Inf, Neg_Inf);
             end if;
             C := Cond.Thermal_Conductivity_Background
               (Convert (Args (1), Nan, Pos_Inf, Neg_Inf),
@@ -243,45 +211,6 @@ package body Region_Tests is
          Assert (Cond.Thermal_Conductivity_Background (1.0, 0.0)
            .Failure.Kind = Invalid_Input, "t zero");
       end Check_Conductivity;
-
-      procedure Replay_Inverse (Nan, Pos_Inf, Neg_Inf : Real);
-      procedure Replay_Inverse (Nan, Pos_Inf, Neg_Inf : Real) is
-         Data : constant Fixture_Reader.Table := Fixture_Reader.Read
-           (if Wide then "tests/data/region5_inverse.tsv"
-            else "tests/data/region5_inverse_f32.tsv");
-         Counts : Replay.Report;
-         Total, Errors : Natural := 0;
-         Enthalpy : Boolean := True;
-         function Evaluate (Args : Replay.Arguments; Field : String)
-           return Replay.Values.Real_Result;
-         function Evaluate (Args : Replay.Arguments; Field : String)
-           return Replay.Values.Real_Result
-         is
-            P : constant Real := Convert (Args (1), Nan, Pos_Inf, Neg_Inf);
-            X : constant Real := Convert (Args (2), Nan, Pos_Inf, Neg_Inf);
-            St : constant R5.Core.Values.State_Result :=
-              (if Enthalpy then R5.Region5_Ph (P, X)
-               else R5.Region5_Ps (P, X));
-         begin
-            if not St.Ok then
-               return (Ok => False, Failure => St.Failure);
-            end if;
-            return (Ok => True, Value =>
-              (if Field = "v" then St.Value.V
-               elsif Field = "h" then St.Value.H
-               elsif Field = "s" then St.Value.S else St.Value.T));
-         end Evaluate;
-      begin
-         --  Given inverse fixtures, when replayed, then bounds hold.
-         for H in Boolean loop
-            Enthalpy := H;
-            Replay.Run (Data, (if H then "region5_ph" else "region5_ps"),
-                        Evaluate'Access, Counts);
-            Total := Total + Counts.Rows;
-            Errors := Errors + Counts.Error_Rows;
-         end loop;
-         Assert (Total = 172 and Errors = 22, "all inverse rows");
-      end Replay_Inverse;
 
       procedure Replay_Coefficients (Nan, Pos_Inf, Neg_Inf : Real);
       procedure Replay_Coefficients (Nan, Pos_Inf, Neg_Inf : Real) is
@@ -495,7 +424,8 @@ package body Region_Tests is
          Replay_One ("region5", 584, 104, 18, Nan, Pos_Inf, Neg_Inf);
          Check_Region1 (Nan, Pos_Inf, Neg_Inf);
          Check_Region2 (Nan);
-         Replay_Inverse (Nan, Pos_Inf, Neg_Inf);
+         Replay_One ("region5_ph", 86, 11, 0, Nan, Pos_Inf, Neg_Inf);
+         Replay_One ("region5_ps", 86, 11, 0, Nan, Pos_Inf, Neg_Inf);
          Replay_Coefficients (Nan, Pos_Inf, Neg_Inf);
          Check_Region5 (Nan, Pos_Inf, Neg_Inf);
          Check_Inverse;
