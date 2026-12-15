@@ -244,6 +244,196 @@ package body Region_Tests is
            .Failure.Kind = Invalid_Input, "t zero");
       end Check_Conductivity;
 
+      procedure Replay_Inverse (Nan, Pos_Inf, Neg_Inf : Real);
+      procedure Replay_Inverse (Nan, Pos_Inf, Neg_Inf : Real) is
+         Data : constant Fixture_Reader.Table := Fixture_Reader.Read
+           (if Wide then "tests/data/region5_inverse.tsv"
+            else "tests/data/region5_inverse_f32.tsv");
+         Counts : Replay.Report;
+         Total, Errors : Natural := 0;
+         Enthalpy : Boolean := True;
+         function Evaluate (Args : Replay.Arguments; Field : String)
+           return Replay.Values.Real_Result;
+         function Evaluate (Args : Replay.Arguments; Field : String)
+           return Replay.Values.Real_Result
+         is
+            P : constant Real := Convert (Args (1), Nan, Pos_Inf, Neg_Inf);
+            X : constant Real := Convert (Args (2), Nan, Pos_Inf, Neg_Inf);
+            St : constant R5.Core.Values.State_Result :=
+              (if Enthalpy then R5.Region5_Ph (P, X)
+               else R5.Region5_Ps (P, X));
+         begin
+            if not St.Ok then
+               return (Ok => False, Failure => St.Failure);
+            end if;
+            return (Ok => True, Value =>
+              (if Field = "v" then St.Value.V
+               elsif Field = "h" then St.Value.H
+               elsif Field = "s" then St.Value.S else St.Value.T));
+         end Evaluate;
+      begin
+         --  Given inverse fixtures, when replayed, then bounds hold.
+         for H in Boolean loop
+            Enthalpy := H;
+            Replay.Run (Data, (if H then "region5_ph" else "region5_ps"),
+                        Evaluate'Access, Counts);
+            Total := Total + Counts.Rows;
+            Errors := Errors + Counts.Error_Rows;
+         end loop;
+         Assert (Total = 172 and Errors = 22, "all inverse rows");
+      end Replay_Inverse;
+
+      procedure Replay_Coefficients (Nan, Pos_Inf, Neg_Inf : Real);
+      procedure Replay_Coefficients (Nan, Pos_Inf, Neg_Inf : Real) is
+         use Fixture_Reader;
+         Data : Table := Read
+           (if Wide then "tests/data/region5_coefficients.tsv"
+            else "tests/data/region5_coefficients_f32.tsv");
+         Count, Errors : Natural := 0;
+         Eps : constant Long_Float := 2.0 ** (1 - Real'Machine_Mantissa);
+      begin
+         --  This table has no header. The reader retains its first row there.
+         Data.Rows.Prepend (Row'(1, Data.Columns));
+         --  Given every coefficient row, when replayed, then its bound holds.
+         for R of Data.Rows loop
+            declare
+               function N (I : Positive) return Long_Float is
+                 (Finite_Number (Field (R, I), R.Line));
+               C : constant R5.Coefficients_Result :=
+                 R5.Region5_Thermal_Coefficients
+                   (Convert (Number (Field (R, 2), R.Line),
+                             Nan, Pos_Inf, Neg_Inf),
+                    Convert (Number (Field (R, 3), R.Line),
+                             Nan, Pos_Inf, Neg_Inf));
+            begin
+               if Field (R, 4) /= "-" then
+                  Assert (not C.Ok, "coefficient error");
+                  Assert ((if C.Failure.Kind = Invalid_Input then
+                    "InvalidInput:" else "OutOfRange:") &
+                    C.Failure.Name.all = Field (R, 4), "error kind and name");
+                  Errors := Errors + 1;
+               else
+                  Assert (C.Ok, "coefficient value");
+                  for I in 1 .. 3 loop
+                     Assert (abs (Long_Float (C.Value (I)) - N (3 * I + 2))
+                       <= N (3 * I + 3) * N (3 * I + 4) * Eps,
+                       "coefficient fixture bound, line" & R.Line'Image);
+                  end loop;
+                  Assert (C.Value (1) > 0.0 and C.Value (2) > 0.0,
+                          "positive alpha and kappa");
+                  Count := Count + 1;
+               end if;
+            end;
+         end loop;
+         Assert (Count = 20 and Errors = 10, "all coefficient rows");
+      end Replay_Coefficients;
+
+      function Solve (P, X : Real; H : Boolean)
+        return R5.Core.Values.State_Result;
+      function Solve (P, X : Real; H : Boolean)
+        return R5.Core.Values.State_Result is
+        (if H then R5.Region5_Ph (P, X) else R5.Region5_Ps (P, X));
+
+      procedure Check_Region5 (Nan, Pos_Inf, Neg_Inf : Real);
+      procedure Check_Region5 (Nan, Pos_Inf, Neg_Inf : Real) is
+         type Points is array (Positive range <>) of Real;
+         Ps : constant Points := [1.0e-6, 0.5, 30.0, 50.0, 50.0];
+         Ts : constant Points := [1073.15, 1500.0, 2000.0, 1073.15, 2273.15];
+         Eps : constant Long_Float := 2.0 ** (1 - Real'Machine_Mantissa);
+      begin
+         --  Given range points, when evaluated, then energy is conserved.
+         for I in Ps'Range loop
+            declare
+               St : constant R5.Core.Values.State :=
+                 R5.Region5 (Ps (I), Ts (I)).Value;
+               Energy : constant Long_Float := Long_Float (St.U) +
+                 1000.0 * Long_Float (St.P) * Long_Float (St.V);
+            begin
+               Assert (abs (Long_Float (St.H) - Energy) <=
+                 Long_Float'Max (1.0e-12, 8.0 * Eps) * abs Energy, "energy");
+               Assert (St.Cp > St.Cv and St.Cv > 0.0, "stable heat capacity");
+               Assert (abs (Long_Float (St.Rho) * Long_Float (St.V) - 1.0)
+                 <= 8.0 * Eps, "reciprocal density");
+               Assert (St.P = Ps (I) and St.T = Ts (I), "inputs kept");
+            end;
+         end loop;
+         --  Given invalid inputs, when checked, then p precedes t.
+         Assert (R5.Region5 (Nan, Nan).Failure.Name.all = "p", "nan p");
+         Assert (R5.Region5 (51.0, Nan).Failure.Kind = Out_Of_Range,
+                 "range p first");
+         for T of Points'[1073.0, 2273.16] loop
+            Assert (R5.Region5 (1.0, T).Failure.Name.all = "t", "t range");
+         end loop;
+         for P of Points'[0.0, -1.0, Pos_Inf, Neg_Inf] loop
+            Assert (R5.Region5 (P, 1500.0).Failure.Kind = Invalid_Input,
+                    "invalid p");
+         end loop;
+         Assert (R5.Region5 (1.0, Nan).Failure.Name.all = "t", "nan t");
+         for T of Points'[1073.15, 2273.15] loop
+            Assert (R5.Region5 (50.0, T).Ok and
+                    R5.Region5 (1.0e-6, T).Ok, "rounded bounds");
+         end loop;
+      end Check_Region5;
+
+      procedure Check_Inverse;
+      procedure Check_Inverse is
+         type Points is array (Positive range <>) of Real;
+         Ps : constant Points := [0.001, 0.5, 5.0, 30.0, 50.0];
+         Ts : constant Points := [1200.0, 1500.0, 2000.0];
+         Eps : constant Real := 2.0 ** (1 - Real'Machine_Mantissa);
+      begin
+         --  Given interior states, when inverted, then T and adjacency hold.
+         for P of Ps loop
+            for T of Ts loop
+               declare
+                  St : constant R5.Core.Values.State :=
+                    R5.Region5 (P, T).Value;
+               begin
+                  for H in Boolean loop
+                     declare
+                        X : constant Real := (if H then St.H else St.S);
+                        Got : constant R5.Core.Values.State :=
+                          Solve (P, X, H).Value;
+                        Next : constant R5.Core.Values.State :=
+                          R5.Region5 (P, Real'Adjacent (Got.T, Real'Last))
+                            .Value;
+                     begin
+                        Assert (abs (Got.T - T) <=
+                          Real'Max (1.0e-9, 32.0 * Eps * T), "round trip");
+                        if Wide then
+                           Assert ((if H then Got.H else Got.S) <= X and
+                             (if H then Next.H else Next.S) > X,
+                             "adjacent lower root");
+                        end if;
+                     end;
+                  end loop;
+               end;
+            end loop;
+            if Wide then
+               --  Given exact endpoints, when inverted, then limits hold.
+               for T of Points'[1073.15, 2273.15] loop
+                  declare
+                     St : constant R5.Core.Values.State :=
+                       R5.Region5 (P, T).Value;
+                  begin
+                     for H in Boolean loop
+                        declare
+                           X : constant Real := (if H then St.H else St.S);
+                           Outside : constant Real := Real'Adjacent
+                             (X, (if T < 1500.0 then Real'First
+                                  else Real'Last));
+                        begin
+                           Assert (Solve (P, X, H).Value.T = T, "endpoint");
+                           Assert (Solve (P, Outside, H).Failure.Kind =
+                             Out_Of_Range, "adjacent outside endpoint");
+                        end;
+                     end loop;
+                  end;
+               end loop;
+            end if;
+         end loop;
+      end Check_Inverse;
+
       procedure Run (Nan, Pos_Inf, Neg_Inf : Real) is
       begin
          Replay_One ("region1", 1224, 104, 18, Nan, Pos_Inf, Neg_Inf);
@@ -254,6 +444,10 @@ package body Region_Tests is
          Replay_One ("region5", 584, 104, 18, Nan, Pos_Inf, Neg_Inf);
          Check_Region1 (Nan, Pos_Inf, Neg_Inf);
          Check_Region2 (Nan);
+         Replay_Inverse (Nan, Pos_Inf, Neg_Inf);
+         Replay_Coefficients (Nan, Pos_Inf, Neg_Inf);
+         Check_Region5 (Nan, Pos_Inf, Neg_Inf);
+         Check_Inverse;
          Check_Conductivity (Nan);
       end Run;
    end Checks;

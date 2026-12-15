@@ -11,7 +11,8 @@ package body Ricemath_Steam.Generic_Region5 is
    H_Name : aliased constant String := "h";
    S_Name : aliased constant String := "s";
    Finite_Reason : aliased constant String := "must be finite";
-   Root_Reason : aliased constant String := "temperature root did not converge";
+   Root_Reason : aliased constant String :=
+     "temperature root did not converge";
    Gas_R : constant Long_Float := 0.461_526;
    Ideal : constant Term_Table :=
      [(0, 0, -0.131_799_836_742_01e2),
