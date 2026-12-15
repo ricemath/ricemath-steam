@@ -26,3 +26,4 @@ The corrected-environment rerun passed Rust, C, Go lint, race tests, and cross b
 The rerun passed WebAssembly and Python ctypes, PyO3, and wheel checks. Perl checks are running again, followed by MATLAB and Excel.
 Perl passed again; Octave tests are running. The repaired doctest passed in every full-gate run, and only binding checks remain before completion.
 Octave documentation, error, API, and package tests passed again. Waiting for fixture replay, then Excel checks with the TypeScript-capable Node binary.
+MATLAB replay passed again with zero differences. Excel passed all 21 tests and the add-in build with /usr/local/bin/node. The gate has reached final XLL checks; the Windows cross build passed.
