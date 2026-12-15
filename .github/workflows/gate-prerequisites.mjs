@@ -282,8 +282,8 @@ test('gate setup installs the prerequisite tools and fetches locked crates', () 
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
   const syntax = spawnSync('bash', ['-n', new URL('./gate-setup.sh', import.meta.url).pathname], { encoding: 'utf8' });
   assert.equal(syntax.status, 0, syntax.stderr);
-  assert.ok(setup.includes('sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64'));
-  assert.ok(setup.includes('rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu'));
+  assert.ok(setup.includes('sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64'));
+  assert.ok(setup.includes('rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu'));
   assert.ok(setup.includes('sudo npm install --global typescript@5.9.3'));
   for (const pkg of ['eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7']) {
     assert.ok(setup.includes(pkg), `setup does not install ${pkg}`);
