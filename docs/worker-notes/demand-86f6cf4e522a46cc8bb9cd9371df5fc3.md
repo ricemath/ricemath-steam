@@ -12,3 +12,4 @@ The complete SIMD suite passed, including both-kernel batch coverage and all 37 
 Rust default, SIMD, no_std, documentation, microcontroller, and C checks all passed. Go staticcheck stopped on a read-only home cache; rerun the unchanged gate with XDG_CACHE_HOME under target/ and system tools first in PATH.
 - 2026-12-15T03:04:08Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: docs/worker-notes/demand-86f6cf4e522a46cc8bb9cd9371df5fc3.md, src/batch.rs.
 The gate rerun is progressing with the writable cache. Source changes remain limited to the batch_kernel documentation example; numerical kernels and dispatch are unchanged.
+The writable cache resolved staticcheck: Go lint reports zero issues. The repeated Rust, no_std, C, and documentation checks passed; Go tests and remaining binding checks continue.
