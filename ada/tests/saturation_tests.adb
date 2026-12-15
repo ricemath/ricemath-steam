@@ -25,6 +25,7 @@ package body Saturation_Tests is
       package R2 is new Generic_Region2 (Real);
       Wide : constant Boolean := Real'Machine_Mantissa = 53;
       Eps : constant Long_Float := 2.0 ** (1 - Real'Machine_Mantissa);
+      function Arg (R : Row; I : Positive) return Real;
       function Arg (R : Row; I : Positive) return Real is
          N : constant Numeric := Number (Field (R, I), R.Line);
       begin
@@ -33,6 +34,7 @@ package body Saturation_Tests is
            when Plus_Infinity => Inf, when Minus_Infinity => Neg_Inf,
            when Missing => 0.0);
       end Arg;
+      procedure Replay (File, Name : String; Rows, Errors : Natural);
       procedure Replay (File, Name : String; Rows, Errors : Natural) is
          Data : constant Table := Read
            (File & (if Wide then ".tsv" else "_f32.tsv"));
@@ -114,6 +116,7 @@ package body Saturation_Tests is
          end loop;
          Assert (Count = Rows and Bad = Errors, Name & " row counts");
       end Replay;
+      procedure Properties;
       procedure Properties is
          Last_P : Real := 0.0;
          Last_L : Real := 1000.0;
@@ -173,8 +176,10 @@ package body Saturation_Tests is
               R3.Saturated_Liquid_Region3 (T).Value;
             V : constant R3.Core.Values.State :=
               R3.Saturated_Vapor_Region3 (T).Value;
-            A : constant R1.Core.Values.State := R1.Region1 (Real (P), T).Value;
-            B : constant R2.Core.Values.State := R2.Region2 (Real (P), T).Value;
+            A : constant R1.Core.Values.State :=
+              R1.Region1 (Real (P), T).Value;
+            B : constant R2.Core.Values.State :=
+              R2.Region2 (Real (P), T).Value;
          begin
             Assert (abs (L.Rho - A.Rho) <= 2.0e-4 * A.Rho and
               abs (V.Rho - B.Rho) <= 2.0e-4 * B.Rho, "region join");
@@ -184,12 +189,18 @@ package body Saturation_Tests is
       Replay ("tests/fixtures/values", "region3", 784, 96);
       Replay ("tests/fixtures/values", "saturation_pressure", 24, 7);
       Replay ("tests/fixtures/values", "saturation_temperature", 22, 7);
-      Replay ("tests/data/region3_pt", "region3_pt", 197, 22);
-      Replay ("tests/data/saturation_region3", "saturated_liquid_region3", 44, 4);
-      Replay ("tests/data/saturation_region3", "saturated_vapor_region3", 44, 4);
-      Replay ("tests/data/saturation_slope", "saturation_pressure_slope", 35, 5);
-      Replay ("tests/data/saturation_slope", "saturation_temperature_slope", 35, 5);
-      Replay ("tests/data/saturation_slope", "vaporization_enthalpy", 13, 5);
+      Replay ("tests/data/region3_pt",
+              "region3_pt", 197, 22);
+      Replay ("tests/data/saturation_region3",
+              "saturated_liquid_region3", 44, 4);
+      Replay ("tests/data/saturation_region3",
+              "saturated_vapor_region3", 44, 4);
+      Replay ("tests/data/saturation_slope",
+              "saturation_pressure_slope", 35, 5);
+      Replay ("tests/data/saturation_slope",
+              "saturation_temperature_slope", 35, 5);
+      Replay ("tests/data/saturation_slope",
+              "vaporization_enthalpy", 13, 5);
       Properties;
    end Checks;
    procedure F32 is new Checks (Float);

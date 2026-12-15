@@ -63,6 +63,7 @@ package body Region_Tests is
             elsif Field = "cv" then S.Value.Cv else S.Value.W));
       end Pick;
 
+      function Region1_State (X, Y : Real) return Replay.Values.State_Result;
       function Region1_State (X, Y : Real) return Replay.Values.State_Result
       is
          S : constant R1.Core.Values.State_Result := R1.Region1 (X, Y);
@@ -76,6 +77,7 @@ package body Region_Tests is
             Cp => S.Value.Cp, Cv => S.Value.Cv, W => S.Value.W));
       end Region1_State;
 
+      function Region2_State (X, Y : Real) return Replay.Values.State_Result;
       function Region2_State (X, Y : Real) return Replay.Values.State_Result
       is
          S : constant R2.Core.Values.State_Result := R2.Region2 (X, Y);
@@ -89,6 +91,9 @@ package body Region_Tests is
             Cp => S.Value.Cp, Cv => S.Value.Cv, W => S.Value.W));
       end Region2_State;
 
+      procedure Replay_One
+        (Name : String; Rows, Errors, T_Rows : Natural;
+         Nan, Pos_Inf, Neg_Inf : Real);
       procedure Replay_One
         (Name : String; Rows, Errors, T_Rows : Natural;
          Nan, Pos_Inf, Neg_Inf : Real)
@@ -128,6 +133,7 @@ package body Region_Tests is
            and Counts.T_Rows = T_Rows, Name & " rows replayed");
       end Replay_One;
 
+      procedure Check_Region1 (Nan, Pos_Inf, Neg_Inf : Real);
       procedure Check_Region1 (Nan, Pos_Inf, Neg_Inf : Real) is
          type Points is array (Positive range <>) of Real;
          Ps : constant Points := [0.1, 3.0, 50.0, 100.0];
@@ -167,6 +173,7 @@ package body Region_Tests is
          Assert (R1.Region1 (100.0, 623.15).Ok, "upper bounds");
       end Check_Region1;
 
+      procedure Check_Region2 (Nan : Real);
       procedure Check_Region2 (Nan : Real) is
          Last : Long_Float := 0.0;
       begin
@@ -189,6 +196,7 @@ package body Region_Tests is
            "p zero");
       end Check_Region2;
 
+      procedure Check_Conductivity (Nan : Real);
       procedure Check_Conductivity (Nan : Real) is
          Last : Long_Float := 0.0;
       begin

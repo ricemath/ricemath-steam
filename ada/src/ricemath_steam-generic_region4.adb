@@ -1,3 +1,4 @@
+with Ricemath_Steam.Errors;
 with Ricemath_Steam.Core_Texts;
 with Ricemath_Steam.Saturation_Texts;
 with Ricemath_Steam.Generic_Float;
