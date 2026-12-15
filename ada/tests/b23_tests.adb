@@ -9,7 +9,6 @@ with Ricemath_Steam.Generic_B23;
 package body B23_Tests is
    use AUnit.Assertions;
    use Ricemath_Steam;
-   use type Fixture_Reader.Number_Kind;
    function Float_Bits is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_32, Float);
    function Double_Bits is new Ada.Unchecked_Conversion
@@ -17,23 +16,21 @@ package body B23_Tests is
 
    generic
       type Real is digits <>;
-   procedure Check_All (Nan, Pos_Inf, Neg_Inf : Real);
+   package Checks is
+      procedure Run (Nan, Pos_Inf, Neg_Inf : Real);
+   end Checks;
 
-   procedure Check_All (Nan, Pos_Inf, Neg_Inf : Real) is
+   package body Checks is
       package Boundary is new Ricemath_Steam.Generic_B23 (Real);
       package Replay is new Fixture_Replay (Real);
       use Boundary;
-      type Points is array (Positive range <>) of Real;
-      Temps : constant Points :=
-        (Real (Long_Float'(623.15)), 700.0, 800.0,
-         Real (Long_Float'(863.15)));
-      Pressures : constant Points :=
-        (Real (Long_Float'(16.529_164_3)), 30.0, 60.0, 100.0);
-      Bad : constant Points := (Nan, Pos_Inf, Neg_Inf, -1.0, 0.0);
-      Outside_T : constant Points :=
-        (Real (Long_Float'(623.14)), Real (Long_Float'(863.16)));
-      Outside_P : constant Points :=
-        (Real (Long_Float'(16.52)), Real (Long_Float'(100.01)));
+      procedure Expect_Error
+        (R : Values.Real_Result; Kind : Error_Kind; Name, Reason : String);
+      procedure Check_Properties;
+      procedure Check_Inputs (Nan, Pos_Inf, Neg_Inf : Real);
+      procedure Check_Replay (Nan, Pos_Inf, Neg_Inf : Real);
+
+      procedure Check_Replay (Nan, Pos_Inf, Neg_Inf : Real) is
       Data : constant Fixture_Reader.Table := Fixture_Reader.Read
         (if Real'Machine_Mantissa = 53 then "tests/fixtures/values.tsv"
          else "tests/fixtures/values_f32.tsv");
@@ -42,8 +39,6 @@ package body B23_Tests is
       function Evaluate
         (Args : Replay.Arguments; Field : String)
          return Replay.Values.Real_Result;
-      procedure Expect_Error
-        (R : Values.Real_Result; Kind : Error_Kind; Name, Reason : String);
 
       function Evaluate
         (Args : Replay.Arguments; Field : String)
@@ -69,17 +64,6 @@ package body B23_Tests is
          return (Ok => False, Failure => R.Failure);
       end Evaluate;
 
-      procedure Expect_Error
-        (R : Values.Real_Result; Kind : Error_Kind; Name, Reason : String)
-      is
-      begin
-         Assert (not R.Ok and then R.Failure.Kind = Kind, "error kind");
-         Assert (R.Failure.Name.all = Name, "error input name");
-         Assert (R.Failure.Reason.all = Reason, "error reason");
-         Assert (Errors.Message (R.Failure) =
-           (if Kind = Invalid_Input then "invalid input " else "out of range ")
-           & Name & ": " & Reason, "error display");
-      end Expect_Error;
    begin
       --  Given all B23 fixture rows, when replayed, then O, T and P pass.
       for I in 1 .. 2 loop
@@ -91,6 +75,27 @@ package body B23_Tests is
            and Counts.T_Rows = (if Real'Machine_Mantissa = 53 then 1 else 0),
            "all B23 fixture rows replayed");
       end loop;
+      end Check_Replay;
+
+      procedure Expect_Error
+        (R : Values.Real_Result; Kind : Error_Kind; Name, Reason : String)
+      is
+      begin
+         Assert (not R.Ok and then R.Failure.Kind = Kind, "error kind");
+         Assert (R.Failure.Name.all = Name, "error input name");
+         Assert (R.Failure.Reason.all = Reason, "error reason");
+         Assert (Errors.Message (R.Failure) =
+           (if Kind = Invalid_Input then "invalid input " else "out of range ")
+           & Name & ": " & Reason, "error display");
+      end Expect_Error;
+      procedure Check_Properties is
+      type Points is array (Positive range <>) of Real;
+      Temps : constant Points :=
+        [Real (Long_Float'(623.15)), 700.0, 800.0,
+         Real (Long_Float'(863.15))];
+      Pressures : constant Points :=
+        [Real (Long_Float'(16.529_164_3)), 30.0, 60.0, 100.0];
+      begin
       --  Given increasing inputs, when evaluated, then both outputs rise.
       for I in Temps'Range loop
          Assert (B23_Pressure (Temps (I)).Ok, "temperature bound accepted");
@@ -103,6 +108,16 @@ package body B23_Tests is
               < B23_Temperature (Pressures (I)).Value, "temperature rises");
          end if;
       end loop;
+      end Check_Properties;
+
+      procedure Check_Inputs (Nan, Pos_Inf, Neg_Inf : Real) is
+      type Points is array (Positive range <>) of Real;
+      Bad : constant Points := [Nan, Pos_Inf, Neg_Inf, -1.0, 0.0];
+      Outside_T : constant Points :=
+        [Real (Long_Float'(623.14)), Real (Long_Float'(863.16))];
+      Outside_P : constant Points :=
+        [Real (Long_Float'(16.52)), Real (Long_Float'(100.01))];
+      begin
       --  Given invalid inputs, when checked, then errors name the input.
       for X of Bad loop
          Expect_Error (B23_Pressure (X), Invalid_Input, "t",
@@ -118,10 +133,18 @@ package body B23_Tests is
          Expect_Error (B23_Temperature (X), Out_Of_Range, "p",
            "16.5291643 <= p <= 100 MPa");
       end loop;
-   end Check_All;
+      end Check_Inputs;
 
-   procedure Check_Float is new Check_All (Float);
-   procedure Check_Double is new Check_All (Long_Float);
+      procedure Run (Nan, Pos_Inf, Neg_Inf : Real) is
+      begin
+         Check_Replay (Nan, Pos_Inf, Neg_Inf);
+         Check_Properties;
+         Check_Inputs (Nan, Pos_Inf, Neg_Inf);
+      end Run;
+   end Checks;
+
+   package Float_Checks is new Checks (Float);
+   package Double_Checks is new Checks (Long_Float);
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Round_Trip (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -129,14 +152,14 @@ package body B23_Tests is
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Check_Float (Float_Bits (16#7FC0_0000#), Float_Bits (16#7F80_0000#),
+      Float_Checks.Run (Float_Bits (16#7FC0_0000#), Float_Bits (16#7F80_0000#),
         Float_Bits (16#FF80_0000#));
    end Run_Float;
 
    procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Check_Double
+      Double_Checks.Run
         (Double_Bits (16#7FF8_0000_0000_0000#),
          Double_Bits (16#7FF0_0000_0000_0000#),
          Double_Bits (16#FFF0_0000_0000_0000#));
@@ -146,7 +169,7 @@ package body B23_Tests is
       pragma Unreferenced (T);
       package Boundary is new Ricemath_Steam.Generic_B23 (Long_Float);
       type Points is array (Positive range <>) of Long_Float;
-      Temps : constant Points := (623.15, 700.0, 800.0, 863.15);
+      Temps : constant Points := [623.15, 700.0, 800.0, 863.15];
    begin
       --  Given boundary temperatures, when inverted, then they round trip.
       for Temp of Temps loop

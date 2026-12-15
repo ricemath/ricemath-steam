@@ -1,22 +1,16 @@
+with Ricemath_Steam.B23_Texts;
 with Ricemath_Steam.Errors;
 with Ricemath_Steam.Generic_Float;
 
 package body Ricemath_Steam.Generic_B23 is
    use Ricemath_Steam.Errors;
+   use Ricemath_Steam.B23_Texts;
    package Floats is new Ricemath_Steam.Generic_Float (Real);
    N1 : constant Long_Float := 0.348_051_856_289_69e3;
    N2 : constant Long_Float := -0.116_718_598_799_75e1;
    N3 : constant Long_Float := 0.101_929_700_393_26e-2;
    N4 : constant Long_Float := 0.572_544_598_627_46e3;
    N5 : constant Long_Float := 0.139_188_397_788_70e2;
-   T_Name : aliased constant String := "t";
-   P_Name : aliased constant String := "p";
-   Invalid_Reason : aliased constant String :=
-     "must be finite and greater than 0";
-   T_Range : aliased constant String := "623.15 <= t <= 863.15 K";
-   P_Range : aliased constant String := "16.5291643 <= p <= 100 MPa";
-   No_Value_Reason : aliased constant String :=
-     "the result is not a finite value of the type";
 
    function Check
      (Name : Text; X : Real; Lo, Hi : Long_Float; Range_Text : Text)
