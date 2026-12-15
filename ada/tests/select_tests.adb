@@ -6,6 +6,9 @@ with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Steam.Generic_Select;
 with Ricemath_Steam.Generic_Region4;
+with Ricemath_Steam.Generic_Region1;
+with Ricemath_Steam.Generic_Region2;
+with Ricemath_Steam.Generic_Region5;
 
 package body Select_Tests is
    use AUnit.Assertions;
@@ -100,6 +103,53 @@ package body Select_Tests is
            and abs (0.001 * C.Value (2) - 1.0) < 1.0e-4,
            "dilute steam limits");
       end Properties;
+      procedure Rust_Properties;
+      procedure Rust_Properties is
+         package R1 is new Generic_Region1 (Real);
+         package R2 is new Generic_Region2 (Real);
+         package R5 is new Generic_Region5 (Real);
+         use type Sel.Core.Values.State;
+         type Points is array (Positive range <>) of Real;
+         A, B : Sel.Core.Values.State_Result;
+         T : Real;
+         X : Sel.Core.Values.Real_Result;
+         Expected : Real;
+         Bound : constant Real :=
+           (if Wide then 1.0e-9 else 32.0 * 2.0 ** (-23));
+      begin
+         --  Given each supported region, when selected, then all fields agree.
+         A := Sel.State_Pt (3.0, 300.0);
+         B := (True, Sel.Core.Values.State (R1.Region1 (3.0, 300.0).Value));
+         Assert (A.Ok and then A.Value = B.Value, "direct region one");
+         A := Sel.State_Pt (0.1, 500.0);
+         B := (True, Sel.Core.Values.State (R2.Region2 (0.1, 500.0).Value));
+         Assert (A.Ok and then A.Value = B.Value, "direct region two");
+         A := Sel.State_Pt (0.5, 1500.0);
+         B := (True, Sel.Core.Values.State (R5.Region5 (0.5, 1500.0).Value));
+         Assert (A.Ok and then A.Value = B.Value, "direct region five");
+         --  Given saturation temperatures, when inverted, then x is 0 or 1.
+         --  Float inputs are representable; its bound is 32 f32 eps.
+         for P of Points'[0.01, 0.1, 1.0, 10.0] loop
+            T := Real (Sat.Saturation_Temperature (Long_Float (P)).Value);
+            A := Sel.Saturated_Liquid (T);
+            B := Sel.Saturated_Vapor (T);
+            for I in 1 .. 4 loop
+               X := (case I is
+                 when 1 => Sel.Quality_Ph (P, A.Value.H),
+                 when 2 => Sel.Quality_Ph (P, B.Value.H),
+                 when 3 => Sel.Quality_Ps (P, A.Value.S),
+                 when 4 => Sel.Quality_Ps (P, B.Value.S));
+               Expected := (if I mod 2 = 1 then 0.0 else 1.0);
+               Assert (X.Ok and then X.Value in 0.0 .. 1.0
+                 and then abs (X.Value - Expected) < Bound,
+                 "quality at saturation temperature");
+            end loop;
+            --  Given entropy below the dome, when checked, then s is named.
+            X := Sel.Quality_Ps (P, A.Value.S * (1.0 - 1.0e-6));
+            Assert (not X.Ok and then X.Failure.Kind = Out_Of_Range
+              and then X.Failure.Name.all = "s", "below liquid entropy");
+         end loop;
+      end Rust_Properties;
       procedure Edges;
       procedure Edges is
          type Points is array (Positive range <>) of Long_Float;
@@ -279,6 +329,7 @@ package body Select_Tests is
          Packed ("thermal_coefficients", (if Wide then 108 else 99));
          Packed ("wet_steam", 214);
          Properties;
+         Rust_Properties;
          Edges;
       end Run;
    end Checks;
