@@ -15,3 +15,4 @@ The gate rerun is progressing with the writable cache. Source changes remain lim
 The writable cache resolved staticcheck: Go lint reports zero issues. The repeated Rust, no_std, C, and documentation checks passed; Go tests and remaining binding checks continue.
 Go tests, race checks, and benchmark smoke checks passed. The unchanged gate is running its cross-platform builds next.
 Go cross builds and standalone module checks passed. WebAssembly replay matched native bits for 14,673 fixture rows; remaining integration checks are running.
+WebAssembly documentation checks and Python ctypes tests passed (186 passed, 3 skipped). PyO3 binding checks are running; no additional source failures have appeared.
