@@ -219,6 +219,12 @@ async def run_ruff(executable: str, root: Path) -> tuple[int, str, str]:
     )
 
 
+UNSAFE_LINES = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+)
+
+
 def check_cargo(root: Path) -> list[str]:
     """Validate workspace lint inheritance and the unsafe-code prohibition."""
     faults = []
@@ -237,8 +243,22 @@ def check_cargo(root: Path) -> list[str]:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", lib, re.MULTILINE):
-        faults.append("check_lints: src/lib.rs: missing forbid(unsafe_code)")
+    for line in UNSAFE_LINES:
+        if not re.search(f"^{re.escape(line)}$", lib, re.MULTILINE):
+            faults.append(f"check_lints: src/lib.rs: missing line {line}")
+    if not re.search(
+        r"^#\[cfg\(feature = \"simd\"\)\]\n#\[cfg_attr\(.*expect\(unsafe_code, .*\)\]\nmod simd;$",
+        lib,
+        re.MULTILINE,
+    ):
+        faults.append("check_lints: src/lib.rs: expect(unsafe_code) must sit on mod simd;")
+    for path in files(root):
+        name = path.relative_to(root).as_posix()
+        if path.suffix == ".rs" and name.startswith("src/") and name != "src/lib.rs":
+            if "expect(unsafe_code" in path.read_text(encoding="utf-8"):
+                faults.append(f"check_lints: {name}: expect(unsafe_code) is forbidden here")
+    if len(re.findall(r"expect\(\s*unsafe_code\b", lib)) != 1:
+        faults.append("check_lints: src/lib.rs: need exactly one expect(unsafe_code)")
     return faults
 
 
@@ -384,7 +404,24 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]"),
+                ),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1] + "\n", "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0] + "\n", "")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(
+                        '#[cfg(feature = "simd")]\n#[cfg_attr(any', "#[cfg_attr(any"
+                    ),
+                ),
+                (
+                    "src/lint_probe.rs",
+                    lambda text: (
+                        text + '#[expect(unsafe_code, reason = "x")]\nfn lint_probe() {}\n'
+                    ),
+                ),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),
