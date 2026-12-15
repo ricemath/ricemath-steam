@@ -14,3 +14,4 @@ Rust default, SIMD, no_std, documentation, microcontroller, and C checks all pas
 The gate rerun is progressing with the writable cache. Source changes remain limited to the batch_kernel documentation example; numerical kernels and dispatch are unchanged.
 The writable cache resolved staticcheck: Go lint reports zero issues. The repeated Rust, no_std, C, and documentation checks passed; Go tests and remaining binding checks continue.
 Go tests, race checks, and benchmark smoke checks passed. The unchanged gate is running its cross-platform builds next.
+Go cross builds and standalone module checks passed. WebAssembly replay matched native bits for 14,673 fixture rows; remaining integration checks are running.
