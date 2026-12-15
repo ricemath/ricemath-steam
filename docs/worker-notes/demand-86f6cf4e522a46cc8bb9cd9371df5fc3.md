@@ -21,3 +21,4 @@ Perl tests and distribution checks passed. MATLAB lint and gateway checks passed
 Octave documentation, error, API, and package tests passed. Remaining replay checks are still running; no source change is needed.
 MATLAB replay passed all 14,673 rows with zero differences. Excel stopped because /usr/bin/node lacks TypeScript support; checking the installed /usr/local/bin/node before another unchanged gate run.
 - 2026-12-15T03:12:47Z launcher: no commit for 60 s; 883 s elapsed. Files changed so far: docs/worker-notes/demand-86f6cf4e522a46cc8bb9cd9371df5fc3.md, src/batch.rs.
+Confirmed /usr/local/bin/node supports TypeScript stripping and /usr/bin/node does not. Rerunning the gate with /usr/local/bin then system directories first in PATH and the writable cache; repository checks remain unchanged.
