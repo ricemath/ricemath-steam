@@ -74,97 +74,136 @@ package body Constant_Tests is
       end;
    end Fixture_Checks;
 
-   procedure Replay_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package Replay is new Fixture_Replay (Long_Float);
+   package Replay is new Fixture_Replay (Long_Float);
+   Mode : Natural := 0;
+   P_Text : aliased constant String := "p";
+   Why : aliased constant String := "test";
+   procedure Monotonic_Checks
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
+   function Evaluate
+     (Args : Replay.Arguments; Field : String)
+      return Replay.Values.Real_Result;
+   function Evaluate
+     (Args : Replay.Arguments; Field : String)
+      return Replay.Values.Real_Result
+   is
+      pragma Unreferenced (Field);
+   begin
+      if Mode = 2 then
+         return (Ok => False, Failure =>
+           Ricemath_Steam.Errors.Invalid_Input_Error
+             (P_Text'Access, Why'Access));
+      end if;
+      return (Ok => True, Value =>
+        (if Mode = 3 then Args (1).Value
+         elsif Mode = 1 then 0.0 else 1.0));
+   end Evaluate;
+
+   procedure Set_Field
+     (Data : in out Fixture_Reader.Table; C : Positive; Text : String);
+   procedure Set_Field
+     (Data : in out Fixture_Reader.Table; C : Positive; Text : String) is
+   begin
+      Data.Rows (1).Fields.Replace_Element
+        (C, Ada.Strings.Unbounded.To_Unbounded_String (Text));
+   end Set_Field;
+
+   procedure Reject (Data : Fixture_Reader.Table; Key : String := "unit");
+   procedure Reject (Data : Fixture_Reader.Table; Key : String := "unit") is
+      Counts : Replay.Report;
+   begin
+      Replay.Run (Data, Key, Evaluate'Access, Counts);
+      Assert (False, "wrong replay accepted");
+   exception
+      when Replay.Replay_Error => null;
+   end Reject;
+
+   function Unit_Table return Fixture_Reader.Table;
+   function Unit_Table return Fixture_Reader.Table is
       Data : Fixture_Reader.Table :=
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
-      Counts : Replay.Report;
-      Mode : Natural := 0;
-      P_Text : aliased constant String := "p";
-      Why : aliased constant String := "test";
-      function Evaluate
-        (Args : Replay.Arguments; Field : String)
-         return Replay.Values.Real_Result;
-      function Evaluate
-        (Args : Replay.Arguments; Field : String)
-         return Replay.Values.Real_Result
-      is
-         pragma Unreferenced (Args, Field);
-      begin
-         if Mode = 2 then
-            return (Ok => False, Failure =>
-              Ricemath_Steam.Errors.Invalid_Input_Error
-                (P_Text'Access, Why'Access));
-         end if;
-         return (Ok => True, Value => (if Mode = 1 then 0.0 else 1.0));
-      end Evaluate;
-      procedure More_Checks;
-      procedure More_Checks is
-      begin
-      Mode := 0;
-      --  An exact oracle match must still fail an incorrect release value.
-      Data.Rows (1).Fields.Replace_Element (8,
-        Ada.Strings.Unbounded.To_Unbounded_String ("0"));
-      Data.Rows (1).Fields.Replace_Element (9,
-        Ada.Strings.Unbounded.To_Unbounded_String ("0"));
-      begin
-         Replay.Run (Data, "unit", Evaluate'Access, Counts);
-         Assert (False, "wrong route T accepted");
-      exception
-         when Replay.Replay_Error => null;
-      end;
-      Data.Rows (1).Fields.Replace_Element (8,
-        Ada.Strings.Unbounded.To_Unbounded_String ("1"));
-      Replay.Run (Data, "unit", Evaluate'Access, Counts);
-      Assert (Counts.T_Rows = 1, "route T count");
-      Data.Rows (1).Fields.Replace_Element (4,
-        Ada.Strings.Unbounded.To_Unbounded_String ("InvalidInput:p"));
-      begin
-         Replay.Run (Data, "unit", Evaluate'Access, Counts);
-         Assert (False, "missing error accepted");
-      exception
-         when Replay.Replay_Error => null;
-      end;
-      Mode := 2;
-      Replay.Run (Data, "unit", Evaluate'Access, Counts);
-      Assert (Counts.Error_Rows = 1, "expected error count");
-      begin
-         Replay.Run (Data, "absent", Evaluate'Access, Counts);
-         Assert (False, "empty replay accepted");
-      exception
-         when Replay.Replay_Error => null;
-      end;
-      end More_Checks;
+      R : constant Fixture_Reader.Row := Data.Rows.First_Element;
    begin
-      --  Given fixture rows, when replayed, then O, T and P reject errors.
-      declare
-         R : constant Fixture_Reader.Row := Data.Rows.First_Element;
-      begin
-         Data.Rows.Clear;
-         Data.Rows.Append (R);
-      end;
-      Data.Rows (1).Fields.Replace_Element (1,
-        Ada.Strings.Unbounded.To_Unbounded_String ("unit"));
+      Data.Rows.Clear;
+      Data.Rows.Append (R);
+      Set_Field (Data, 1, "unit");
       for C in 4 .. 11 loop
-         Data.Rows (1).Fields.Replace_Element (C,
-           Ada.Strings.Unbounded.To_Unbounded_String ("-"));
+         Set_Field (Data, C, "-");
       end loop;
       for C in 5 .. 7 loop
-         Data.Rows (1).Fields.Replace_Element (C,
-           Ada.Strings.Unbounded.To_Unbounded_String ("1"));
+         Set_Field (Data, C, "1");
       end loop;
+      return Data;
+   end Unit_Table;
+
+   procedure Replay_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Data : Fixture_Reader.Table := Unit_Table;
+      Counts : Replay.Report;
+   begin
+      --  Given rows, when replayed, then O, T and errors are checked.
+      Mode := 0;
       Replay.Run (Data, "unit", Evaluate'Access, Counts);
       Assert (Counts.Rows = 1, "replay row count");
       Mode := 1;
-      begin
-         Replay.Run (Data, "unit", Evaluate'Access, Counts);
-         Assert (False, "wrong oracle result accepted");
-      exception
-         when Replay.Replay_Error => null;
-      end;
-      More_Checks;
+      Reject (Data);
+      Mode := 0;
+      Set_Field (Data, 8, "0");
+      Set_Field (Data, 9, "0");
+      Reject (Data);
+      Set_Field (Data, 8, "1");
+      Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Assert (Counts.T_Rows = 1, "route T count");
+      Set_Field (Data, 4, "InvalidInput:p");
+      Reject (Data);
+      Mode := 2;
+      Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Assert (Counts.Error_Rows = 1, "expected error count");
+      Set_Field (Data, 4, "InvalidInput:t");
+      Reject (Data);
+      Set_Field (Data, 4, "OutOfRange:p");
+      Reject (Data);
+      Set_Field (Data, 4, "NoValue");
+      Reject (Data);
+      Reject (Data, "absent");
+      Set_Field (Data, 4, "-");
+      Mode := 0;
+      Set_Field (Data, 1, "unit.v");
+      Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Assert (Counts.Rows = 1, "state field selected");
+      Set_Field (Data, 1, "unit_extra");
+      Reject (Data);
    end Replay_Checks;
+
+   procedure Monotonic_Checks
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Data : Fixture_Reader.Table := Unit_Table;
+      Counts : Replay.Report;
+   begin
+      --  Given exact O matches, when the direction reverses, then P fails.
+      Mode := 3;
+      Set_Field (Data, 2, "2");
+      Set_Field (Data, 5, "2");
+      Set_Field (Data, 10, "up");
+      Set_Field (Data, 11, "group");
+      Data.Rows.Append (Data.Rows.First_Element);
+      Set_Field (Data, 2, "1");
+      Set_Field (Data, 5, "1");
+      Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Assert (Counts.Rows = 2, "increasing group");
+      Set_Field (Data, 10, "down");
+      Reject (Data);
+      Set_Field (Data, 11, "independent");
+      Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Set_Field (Data, 2, "2");
+      Set_Field (Data, 5, "2");
+      Set_Field (Data, 6, "0");
+      Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Mode := 0;
+      Reject (Data);
+   end Monotonic_Checks;
 
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Long_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -252,6 +291,8 @@ package body Constant_Tests is
         (T, Fixture_Checks'Access, "fixture reader");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Replay_Checks'Access, "replay guards");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Monotonic_Checks'Access, "monotonic guards");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Run_Float'Access, "constants for Float");
    end Register_Tests;
