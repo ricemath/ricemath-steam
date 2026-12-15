@@ -94,7 +94,8 @@ package body B23_Tests is
       --  Given increasing inputs, when evaluated, then both outputs rise.
       for I in Temps'Range loop
          Assert (B23_Pressure (Temps (I)).Ok, "temperature bound accepted");
-         Assert (B23_Temperature (Pressures (I)).Ok, "pressure bound accepted");
+         Assert (B23_Temperature (Pressures (I)).Ok,
+           "pressure bound accepted");
          if I > Temps'First then
             Assert (B23_Pressure (Temps (I - 1)).Value
               < B23_Pressure (Temps (I)).Value, "pressure rises");
