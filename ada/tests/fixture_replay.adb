@@ -13,7 +13,6 @@ package body Fixture_Replay is
    package Groups is new Ada.Containers.Indefinite_Hashed_Maps
      (String, Previous, Ada.Strings.Hash, "=");
 
-   function Error_Text (E : Ricemath_Steam.Errors.Error) return String;
    function Error_Text (E : Ricemath_Steam.Errors.Error) return String is
    begin
       case E.Kind is
@@ -29,14 +28,7 @@ package body Fixture_Replay is
      (R : Row; Field_Name : String;
       Evaluate : not null access function
         (Args : Arguments; Field : String) return Values.Real_Result;
-      Last : in out Groups.Map; Counts : in out Report;
-      Failures : in out Natural);
-   procedure Check_Row
-     (R : Row; Field_Name : String;
-      Evaluate : not null access function
-        (Args : Arguments; Field : String) return Values.Real_Result;
-      Last : in out Groups.Map; Counts : in out Report;
-      Failures : in out Natural)
+      Last : in out Groups.Map; Counts : in out Report)
    is
       function N (Index : Positive) return Long_Float is
         (Finite_Number (Field (R, Index), R.Line));
@@ -45,11 +37,10 @@ package body Fixture_Replay is
       Got : Values.Real_Result := (Ok => True, Value => 0.0);
       Y, Bound : Long_Float;
       Group : constant String := Field (R, 11);
-      procedure Check (Condition : Boolean);
       procedure Check (Condition : Boolean) is
       begin
          if not Condition then
-            Failures := Failures + 1;
+            raise Replay_Error with "fixture line" & R.Line'Image;
          end if;
       end Check;
    begin
@@ -76,9 +67,6 @@ package body Fixture_Replay is
          return;
       end if;
       Check (Got.Ok);
-      if not Got.Ok then
-         return;
-      end if;
       Y := Floats.To_F64 (Got.Value);
       Bound := N (7) * Floats.Epsilon * N (6);
       Check (abs (Y - N (5)) <= Bound);
@@ -107,7 +95,6 @@ package body Fixture_Replay is
       Counts : out Report)
    is
       Last : Groups.Map;
-      Failures : Natural := 0;
    begin
       Counts := (others => 0);
       for R of Data.Rows loop
@@ -116,17 +103,16 @@ package body Fixture_Replay is
             Prefix : constant String := Function_Name & ".";
          begin
             if Key = Function_Name then
-               Check_Row (R, "", Evaluate, Last, Counts, Failures);
+               Check_Row (R, "", Evaluate, Last, Counts);
             elsif Ada.Strings.Fixed.Index (Key, Prefix) = 1 then
                Check_Row
                  (R, Key (Prefix'Length + 1 .. Key'Last),
-                  Evaluate, Last, Counts, Failures);
+                  Evaluate, Last, Counts);
             end if;
          end;
       end loop;
-      if Counts.Rows = 0 or else Failures > 0 then
-         raise Replay_Error with Function_Name & ": failed rows:" &
-           Failures'Image & "; matched rows:" & Counts.Rows'Image;
+      if Counts.Rows = 0 then
+         raise Replay_Error with Function_Name & ": no rows";
       end if;
    end Run;
 end Fixture_Replay;

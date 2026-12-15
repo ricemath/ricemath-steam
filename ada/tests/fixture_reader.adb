@@ -13,13 +13,15 @@ package body Fixture_Reader is
         Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both) & ": " & Reason;
    end Fail;
 
-   function Split (Line : String) return Strings.Vector;
-   function Split (Line : String) return Strings.Vector is
+   function Split
+     (Line : String; Separator : Character := ASCII.HT)
+      return Strings.Vector
+   is
       Result : Strings.Vector;
       First : Positive := Line'First;
    begin
       for I in Line'Range loop
-         if Line (I) = ASCII.HT then
+         if Line (I) = Separator then
             Result.Append (To_Unbounded_String (Line (First .. I - 1)));
             First := I + 1;
          end if;
@@ -30,46 +32,38 @@ package body Fixture_Reader is
 
    function Parse (Text : String) return Table is
       Result : Table;
-      First : Positive := Text'First;
-      Line_Number : Positive := 1;
-      procedure Add_Line (Last : Integer);
-      procedure Add_Line (Last : Integer) is
-         Tail : Integer := Last;
-      begin
-         if Tail >= First and then Text (Tail) = ASCII.CR then
-            Tail := Tail - 1;
-         end if;
-         if Tail >= First and then Text (First) = '#' then
-            return;
-         end if;
+      Lines : constant Strings.Vector := Split (Text, ASCII.LF);
+   begin
+      for I in Lines.First_Index .. Lines.Last_Index loop
          declare
-            Fields : constant Strings.Vector := Split (Text (First .. Tail));
+            Raw : constant String := To_String (Lines (I));
+            Tail : constant Integer := Raw'Last -
+              Boolean'Pos (Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR);
+            Line : constant String := Raw (Raw'First .. Tail);
          begin
-            if Result.Columns.Is_Empty then
-               if Tail < First then
-                  Fail (Line_Number, "empty header");
+            if (I = Lines.Last_Index and then Raw = "" and then I > 1)
+              or else (Line'Length > 0 and then Line (Line'First) = '#')
+            then
+               null;
+            elsif Result.Columns.Is_Empty then
+               if Line = "" then
+                  Fail (I, "empty header");
                end if;
-               Result.Columns := Fields;
-            elsif Fields.Length /= Result.Columns.Length then
-               Fail (Line_Number, "wrong number of fields");
+               Result.Columns := Split (Line);
             else
-               Result.Rows.Append (Row'(Line_Number, Fields));
+               declare
+                  Fields : constant Strings.Vector := Split (Line);
+               begin
+                  if Fields.Length /= Result.Columns.Length then
+                     Fail (I, "wrong number of fields");
+                  end if;
+                  Result.Rows.Append (Row'(I, Fields));
+               end;
             end if;
          end;
-      end Add_Line;
-   begin
-      for I in Text'Range loop
-         if Text (I) = ASCII.LF then
-            Add_Line (I - 1);
-            First := I + 1;
-            Line_Number := Line_Number + 1;
-         end if;
       end loop;
-      if First <= Text'Last then
-         Add_Line (Text'Last);
-      end if;
       if Result.Columns.Is_Empty then
-         Fail (Line_Number, "no header");
+         Fail (Positive (Lines.Length), "no header");
       end if;
       return Result;
    end Parse;

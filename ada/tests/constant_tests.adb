@@ -1,3 +1,4 @@
+with Ada.Containers;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -26,7 +27,7 @@ package body Constant_Tests is
         ("# comment" & ASCII.CR & ASCII.LF & "a" & ASCII.HT & "b" & ASCII.LF
          & "3" & ASCII.HT);
    begin
-      --  Given TSV edge cases, when parsed, then empty and special values survive.
+      --  Given TSV edge cases, when read, then fields and tags survive.
       Assert (Field (Edge.Rows.First_Element, 2) = "", "empty field");
       Assert (Column (Edge, "b") = 2, "column lookup");
       Assert (Column (Edge, "absent") = 0, "absent column");
@@ -102,13 +103,14 @@ package body Constant_Tests is
 
    procedure Check_Math is
       use Fixture_Reader;
+      use type Ada.Containers.Count_Type;
       package Helpers is new Ricemath_Steam.Generic_Float (Real);
       package Replay is new Fixture_Replay (Real);
       Data : Table := Read
         (if Helpers.Mantissa_Digits = 53 then "tests/fixtures/values.tsv"
          else "tests/fixtures/values_f32.tsv");
       Counts : Replay.Report;
-      Current : Positive := 1;
+      Current : constant Positive := 1;
       Corrupt : Boolean := False;
       function Evaluate
         (Args : Replay.Arguments; Field : String)
@@ -153,9 +155,10 @@ package body Constant_Tests is
             end if;
          end;
       end loop;
-      --  Given oracle results, when replayed, then O and T pass and errors fail.
+      --  Given oracle results, when replayed, then wrong results fail.
       Data.Rows.Delete (2, Data.Rows.Length - 1);
-      Replay.Run (Data, Field (Data.Rows (Current), 1), Evaluate'Access, Counts);
+      Replay.Run
+        (Data, Field (Data.Rows (Current), 1), Evaluate'Access, Counts);
       Assert (Counts.Rows = 1, "replay count");
       Corrupt := True;
       begin
