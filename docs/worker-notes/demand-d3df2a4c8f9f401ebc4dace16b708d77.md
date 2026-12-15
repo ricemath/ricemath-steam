@@ -4,3 +4,4 @@ Keep edits within Ada files and this required work record.
 Run the focused Ada tests and the declared repository gate.
 
 Reduction progress: consolidated precision tests; next simplify reader and replay internals.
+The focused build exposed strict Ada requirements for forward declarations; retain them while reducing shared setup. The repository gate fails in prerequisite regression tests before Ada.
