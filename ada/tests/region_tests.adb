@@ -6,6 +6,7 @@ with Fixture_Replay;
 with Ricemath_Steam.Generic_Conductivity;
 with Ricemath_Steam.Generic_Region1;
 with Ricemath_Steam.Generic_Region2;
+with Ricemath_Steam.Generic_Region5;
 
 package body Region_Tests is
    use AUnit.Assertions;
@@ -25,6 +26,7 @@ package body Region_Tests is
       package R1 is new Ricemath_Steam.Generic_Region1 (Real);
       package R2 is new Ricemath_Steam.Generic_Region2 (Real);
       package Cond is new Ricemath_Steam.Generic_Conductivity (Real);
+      package R5 is new Ricemath_Steam.Generic_Region5 (Real);
       package Replay is new Fixture_Replay (Real);
       Wide : constant Boolean := Real'Machine_Mantissa = 53;
 
@@ -57,7 +59,7 @@ package body Region_Tests is
             return (Ok => False, Failure => S.Failure);
          end if;
          return (Ok => True, Value =>
-           (if Field = "v" then S.Value.V elsif Field = "rho" then S.Value.Rho
+           (if Field = "t" then S.Value.T elsif Field = "v" then S.Value.V elsif Field = "rho" then S.Value.Rho
             elsif Field = "u" then S.Value.U elsif Field = "h" then S.Value.H
             elsif Field = "s" then S.Value.S elsif Field = "cp" then S.Value.Cp
             elsif Field = "cv" then S.Value.Cv else S.Value.W));
@@ -91,6 +93,20 @@ package body Region_Tests is
             Cp => S.Value.Cp, Cv => S.Value.Cv, W => S.Value.W));
       end Region2_State;
 
+      function Region5_State (X, Y : Real) return Replay.Values.State_Result;
+      function Region5_State (X, Y : Real) return Replay.Values.State_Result
+      is
+         S : constant R5.Core.Values.State_Result := R5.Region5 (X, Y);
+      begin
+         if not S.Ok then
+            return (Ok => False, Failure => S.Failure);
+         end if;
+         return (Ok => True, Value =>
+           (P => S.Value.P, T => S.Value.T, Rho => S.Value.Rho,
+            V => S.Value.V, U => S.Value.U, H => S.Value.H, S => S.Value.S,
+            Cp => S.Value.Cp, Cv => S.Value.Cv, W => S.Value.W));
+      end Region5_State;
+
       procedure Replay_One
         (Name : String; Rows, Errors, T_Rows : Natural;
          Nan, Pos_Inf, Neg_Inf : Real);
@@ -111,6 +127,7 @@ package body Region_Tests is
          is
             function P1 is new Pick (Region1_State);
             function P2 is new Pick (Region2_State);
+            function P5 is new Pick (Region5_State);
             Rho_T : Replay.Values.Real_Result;
             C : Cond.Core.Values.Real_Result;
          begin
@@ -118,6 +135,8 @@ package body Region_Tests is
                return P1 (Args, Field, Nan, Pos_Inf, Neg_Inf);
             elsif Name = "region2" then
                return P2 (Args, Field, Nan, Pos_Inf, Neg_Inf);
+            elsif Name = "region5" then
+               return P5 (Args, Field, Nan, Pos_Inf, Neg_Inf);
             end if;
             C := Cond.Thermal_Conductivity_Background
               (Convert (Args (1), Nan, Pos_Inf, Neg_Inf),
@@ -231,6 +250,7 @@ package body Region_Tests is
                      Nan, Pos_Inf, Neg_Inf);
          Replay_One ("thermal_conductivity_background", 92, 11,
                      (if Wide then 4 else 0), Nan, Pos_Inf, Neg_Inf);
+         Replay_One ("region5", 584, 104, 18, Nan, Pos_Inf, Neg_Inf);
          Check_Region1 (Nan, Pos_Inf, Neg_Inf);
          Check_Region2 (Nan);
          Check_Conductivity (Nan);
