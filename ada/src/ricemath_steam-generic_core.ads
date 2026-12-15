@@ -20,15 +20,8 @@ is
       F, Fx, Fxx, Fy, Fyy, Fxy : Long_Float;
    end record;
 
-   type Gibbs is record
-      G, Gp, Gpp, Gt, Gtt, Gpt : Long_Float;
-   end record;
-   --  g, g_pi, g_pipi, g_tau, g_tautau, g_pitau.
-
-   type Point is record
-      Pi, Tau : Long_Float;
-      D       : Gibbs;
-   end record;
+   subtype Gibbs is Ricemath_Steam.Gibbs;
+   subtype Point is Gibbs_Point;
 
    type Sums_Result is record
       S0, S1, S2 : Long_Float;
