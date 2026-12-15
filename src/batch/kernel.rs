@@ -1,5 +1,5 @@
 //! Lane kernels. Preserve the scalar operation order and rounding in every lane.
-//! The AVX2 kernel (feature `simd`) computes the raw formulas; range checks and the final
+//! The vector kernels (feature `simd`) computes the raw formulas; range checks and the final
 //! rounding stay the scalar ones, so every lane has the scalar bits and errors.
 
 use super::BatchError;
