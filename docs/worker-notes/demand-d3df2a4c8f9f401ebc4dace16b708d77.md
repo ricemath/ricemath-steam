@@ -6,3 +6,4 @@ Confirmed TSV schema, Rust O/T/P checks, and Go row loader; Ada tools and AUnit 
 Added failing AUnit checks first, then wrote the tagged-number TSV reader, O/T/P replay, and generic float helpers. First build found one Ada style rule; fixed it and rerun focused checks.
 Focused replay guards now pass. Corrected the conversion assertion: Ada static universal-real folding differs from a stored Float. The full gate fails four existing workflow prerequisite tests before Ada checks.
 Expanded guards to cover wrong release values, argument names, error kinds, empty replay, state field selection, monotonic direction and independent groups. Keep changes confined to Ada and the required notes.
+The monotonic test exposed a test setup error: only the first row changed direction, so the second still checked increasing order. Use reversed values with exact oracle matches to isolate route P.

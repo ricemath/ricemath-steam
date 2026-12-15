@@ -193,7 +193,8 @@ package body Constant_Tests is
       Set_Field (Data, 5, "1");
       Replay.Run (Data, "unit", Evaluate'Access, Counts);
       Assert (Counts.Rows = 2, "increasing group");
-      Set_Field (Data, 10, "down");
+      Set_Field (Data, 2, "3");
+      Set_Field (Data, 5, "3");
       Reject (Data);
       Set_Field (Data, 11, "independent");
       Replay.Run (Data, "unit", Evaluate'Access, Counts);
