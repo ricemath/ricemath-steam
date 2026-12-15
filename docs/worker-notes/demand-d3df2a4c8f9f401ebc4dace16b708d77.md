@@ -10,3 +10,5 @@ The monotonic test exposed a test setup error: only the first row changed direct
 Added f32-specific replay bounds and argument rounding, tie-to-even conversion checks, and elementary-function identities over all positive valid fixture inputs using each row tolerance.
 All 10 prior AUnit checks pass, including both numeric types and f32 replay; Go fixture tests also pass. Add malformed-header and required-number diagnostics before final validation.
 Final checks: fixture MANIFEST unchanged; reader documents numeric tags and replay callback usage. Full gate still exits 1 in four workflow prerequisite regression tests, with no Ada step present in the existing gate.
+Fixed the last edge-test harness issue: Ada declaration exceptions must be caught in an enclosing block. Added passing and failing checks for decreasing monotonic groups. Final AUnit run follows.
+Finished: all 11 AUnit tests pass in 1.15 seconds; Go fixture tests pass; all 5 MANIFEST entries match; whitespace check passes. The unchanged project gate stops at four existing workflow prerequisite failures, so GATE GREEN was not reached.
