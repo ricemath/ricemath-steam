@@ -98,7 +98,7 @@ package body Select_Tests is
       function Evaluate (Args : Replay.Arguments; Field : String)
         return Replay.Values.Real_Result
       is
-         Key : constant String := Keys (Current);
+         Key : constant String := Keys.Element (Current);
          A : constant Real := Convert (Args (1), Nan, Pos_Inf, Neg_Inf);
          B : constant Real := (if Args'Length = 2 then
            Convert (Args (2), Nan, Pos_Inf, Neg_Inf) else 0.0);
@@ -136,9 +136,9 @@ package body Select_Tests is
            (if Wide then "tests/fixtures/values.tsv"
             else "tests/fixtures/values_f32.tsv");
       begin
-         Replay.Run (Data, Keys (Current), Evaluate'Access, Counts);
+         Replay.Run (Data, Keys.Element (Current), Evaluate'Access, Counts);
          Assert (Counts.Rows = Rows and Counts.Error_Rows = Errors
-           and Counts.T_Rows = 0, Keys (Current) & " all rows");
+           and Counts.T_Rows = 0, Keys.Element (Current) & " all rows");
          Current := Current + 1;
       end Standard;
       procedure Run (Nan, Pos_Inf, Neg_Inf : Real) is
