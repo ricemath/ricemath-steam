@@ -86,7 +86,11 @@ func runExamples(t *testing.T, examples []docExample) []string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.RemoveAll(root) })
+	t.Cleanup(func() {
+		if err := os.RemoveAll(root); err != nil {
+			t.Logf("remove %s: %v", root, err)
+		}
+	})
 	results := make([]string, len(examples))
 	var snippets strings.Builder
 	var calls strings.Builder
