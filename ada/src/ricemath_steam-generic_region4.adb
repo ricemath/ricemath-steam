@@ -46,10 +46,8 @@ package body Ricemath_Steam.Generic_Region4 is
       Hi, Lo : Long_Float;
    end record;
    function Fast (A, B : Long_Float) return Dd;
-   function "+" (X, Y : Dd) return Dd;
-   function "-" (X, Y : Dd) return Dd;
-   function "*" (X, Y : Dd) return Dd;
-   function "/" (X, Y : Dd) return Dd;
+   function "+" (X, Y : Dd) return Dd; function "-" (X, Y : Dd) return Dd;
+   function "*" (X, Y : Dd) return Dd; function "/" (X, Y : Dd) return Dd;
    function Root (X : Dd) return Dd;
    function Decimal (X : Long_Float) return Dd;
    function Fast (A, B : Long_Float) return Dd is

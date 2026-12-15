@@ -208,6 +208,37 @@ package body Saturation_Tests is
               abs (V.Rho - B.Rho) <= 2.0e-4 * B.Rho, "region join");
          end;
       end Properties;
+      procedure Relations;
+      procedure Relations is
+         Last_Dp : Real := 0.0;
+         Last_H : Real := 3000.0;
+         T, P, Dp, H, Inv : Real;
+         S, Back : R3.Core.Values.State_Result;
+      begin
+         --  Given rising t, when slopes and heat are evaluated, then
+         --  inverse slopes agree, dp rises, and latent heat falls.
+         for I in 0 .. 6 loop
+            T := Real (280 + 50 * I);
+            P := R4.Saturation_Pressure (T).Value;
+            Dp := R4.Saturation_Pressure_Slope (T).Value;
+            Inv := R4.Saturation_Temperature_Slope (P).Value;
+            H := R4.Vaporization_Enthalpy (T).Value;
+            Assert (abs (Long_Float (Dp) * Long_Float (Inv) - 1.0) <
+              (if Wide then 1.0e-10 else 2.0e-6), "inverse slopes");
+            Assert (Dp > Last_Dp and H < Last_H, "slope and heat trends");
+            Last_Dp := Dp; Last_H := H;
+         end loop;
+         --  Given a release state, when p/t is inverted, then rho returns.
+         S := R3.Region3 (500.0, 650.0);
+         Back := R3.Region3_Pt (S.Value.P, S.Value.T);
+         Assert (abs (Long_Float (Back.Value.Rho) - 500.0) <=
+           Long_Float'Max (256.0 * Eps * 500.0, 1.0e-8), "density inverse");
+         Assert (abs (R4.Saturation_Pressure (647.096).Value - 22.064) <
+           1.0e-4, "critical pressure");
+         Assert (abs (R4.Saturation_Pressure_Slope (595.0).Value -
+           R4.Saturation_Pressure_Slope (595.000_000_001).Value) <
+           (if Wide then 1.0e-11 else 1.0e-6), "slope continuity");
+      end Relations;
       procedure Run is
       begin
          Replay ("tests/fixtures/values", "region3", 784, 96);
@@ -226,6 +257,7 @@ package body Saturation_Tests is
          Replay ("tests/data/saturation_slope",
               "vaporization_enthalpy", 21, 1);
          Properties;
+         Relations;
       end Run;
    end Checks;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
