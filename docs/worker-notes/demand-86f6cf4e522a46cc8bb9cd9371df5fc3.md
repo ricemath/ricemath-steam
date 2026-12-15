@@ -23,3 +23,4 @@ MATLAB replay passed all 14,673 rows with zero differences. Excel stopped becaus
 - 2026-12-15T03:12:47Z launcher: no commit for 60 s; 883 s elapsed. Files changed so far: docs/worker-notes/demand-86f6cf4e522a46cc8bb9cd9371df5fc3.md, src/batch.rs.
 Confirmed /usr/local/bin/node supports TypeScript stripping and /usr/bin/node does not. Rerunning the gate with /usr/local/bin then system directories first in PATH and the writable cache; repository checks remain unchanged.
 The corrected-environment rerun passed Rust, C, Go lint, race tests, and cross builds again. Continuing through the remaining binding checks to confirm the final GATE GREEN line.
+The rerun passed WebAssembly and Python ctypes, PyO3, and wheel checks. Perl checks are running again, followed by MATLAB and Excel.
