@@ -133,10 +133,8 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | more than 0, at most 100 |
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 623.15 |
+  - `p` (`T` (`f32` or `f64`), unit MPa): Pressure. Limits: more than 0, at most 100.
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 273.15 to 623.15.
 
 - **Result:** A `State<T>`. 
 
@@ -190,10 +188,8 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | more than 0, at most 100 |
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 1073.15 |
+  - `p` (`T` (`f32` or `f64`), unit MPa): Pressure. Limits: more than 0, at most 100.
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 273.15 to 1073.15.
 
 - **Result:** A `State<T>`. 
 
@@ -234,10 +230,8 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `rho` | `T` (`f32` or `f64`) | kg/m³ | Density. | more than 0 |
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 623.15 to 863.15 |
+  - `rho` (`T` (`f32` or `f64`), unit kg/m³): Density. Limits: more than 0.
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 623.15 to 863.15.
 
 - **Result:** A `State<T>`. Its `p` is the pressure that the equation gives.
 
@@ -276,10 +270,8 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | more than 0, at most 50 |
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 1073.15 to 2273.15 |
+  - `p` (`T` (`f32` or `f64`), unit MPa): Pressure. Limits: more than 0, at most 50.
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 1073.15 to 2273.15.
 
 - **Result:** A `State<T>`. 
 
@@ -318,10 +310,8 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | more than 0, at most 100 (at most 50 when `t` is above 1073.15) |
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 2273.15 |
+  - `p` (`T` (`f32` or `f64`), unit MPa): Pressure. Limits: more than 0, at most 100 (at most 50 when `t` is above 1073.15).
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 273.15 to 2273.15.
 
 - **Result:** A `Region`, which has no unit.
 
@@ -365,10 +355,8 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | more than 0, at most 100 (at most 50 when `t` is above 1073.15) |
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 2273.15 |
+  - `p` (`T` (`f32` or `f64`), unit MPa): Pressure. Limits: more than 0, at most 100 (at most 50 when `t` is above 1073.15).
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 273.15 to 2273.15.
 
 - **Result:** A `State<T>`. 
 
@@ -410,9 +398,7 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 623.15 |
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 273.15 to 623.15.
 
 - **Result:** A `State<T>`. It is on the saturation line.
 
@@ -453,9 +439,7 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 623.15 |
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 273.15 to 623.15.
 
 - **Result:** A `State<T>`. It is on the saturation line.
 
@@ -496,9 +480,7 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 647.096 |
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 273.15 to 647.096.
 
 - **Result:** The pressure in MPa (type `T`).
 - **Errors:**
@@ -535,9 +517,7 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | 0.000611212 to 22.064 |
+  - `p` (`T` (`f32` or `f64`), unit MPa): Pressure. Limits: 0.000611212 to 22.064.
 
 - **Result:** The temperature in K (type `T`).
 - **Errors:**
@@ -574,9 +554,7 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 623.15 to 863.15 |
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 623.15 to 863.15.
 
 - **Result:** The pressure in MPa (type `T`).
 - **Errors:**
@@ -613,9 +591,7 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `T` (`f32` or `f64`) | MPa | Pressure. | 16.5291643 to 100 |
+  - `p` (`T` (`f32` or `f64`), unit MPa): Pressure. Limits: 16.5291643 to 100.
 
 - **Result:** The temperature in K (type `T`).
 - **Errors:**
@@ -652,10 +628,8 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `rho` | `T` (`f32` or `f64`) | kg/m³ | Density. | 0 or more |
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 1173.15 |
+  - `rho` (`T` (`f32` or `f64`), unit kg/m³): Density. Limits: 0 or more.
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 273.15 to 1173.15.
 
 - **Result:** The viscosity in Pa s (type `T`). It is the industrial form of the IAPWS release.
 - **Errors:**
@@ -687,15 +661,16 @@ The guides explain how to pick a function:
 - **Call:**
 
   ```rust,ignore
-  pub fn thermal_conductivity_background<T: Float>(rho: T, t: T) -> Result<T, Error>
+  pub fn thermal_conductivity_background<T: Float>(
+      rho: T,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `rho` | `T` (`f32` or `f64`) | kg/m³ | Density. | 0 or more |
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 1173.15 |
+  - `rho` (`T` (`f32` or `f64`), unit kg/m³): Density. Limits: 0 or more.
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 273.15 to 1173.15.
 
 - **Result:** The thermal conductivity in W/(m K) (type `T`). It has no critical enhancement, so the true value is larger near the critical point.
 - **Errors:**
@@ -732,9 +707,7 @@ The guides explain how to pick a function:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t` | `T` (`f32` or `f64`) | K | Temperature. | 273.15 to 647.096 |
+  - `t` (`T` (`f32` or `f64`), unit K): Temperature. Limits: 273.15 to 647.096.
 
 - **Result:** The surface tension in N/m (type `T`). It is zero at 647.096 K.
 - **Errors:**
