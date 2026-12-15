@@ -24,12 +24,6 @@ package body Transport_Tests is
       package Replay is new Fixture_Replay (Real);
       type Points is array (Positive range <>) of Real;
       function V (X : Long_Float) return Real is (Real (X));
-      procedure Check_Replay (Nan, Pos_Inf, Neg_Inf : Real);
-      procedure Surface_Properties;
-      procedure Viscosity_Properties;
-      procedure Check_Inputs (Nan, Pos_Inf, Neg_Inf : Real);
-      procedure Check_Error
-        (E : Errors.Error; Kind : Error_Kind; Name, Reason : String);
 
       procedure Check_Replay (Nan, Pos_Inf, Neg_Inf : Real) is
          Data : constant Fixture_Reader.Table := Fixture_Reader.Read
@@ -169,8 +163,7 @@ package body Transport_Tests is
          end loop;
          for I in 1 .. 4 loop
             Check_Error (Viscous.Viscosity (Bad (I), Nan).Failure,
-              Invalid_Input, "rho",
-              "must be finite and at least 0");
+              Invalid_Input, "rho", "must be finite and at least 0");
          end loop;
          for T of Outside loop
             Check_Error (Surface.Surface_Tension (T).Failure,
@@ -243,8 +236,8 @@ package body Transport_Tests is
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Run_Float'Access, "transport f32 replay and checks");
-      Register_Routine (T, Run_Double'Access, "transport f64 replay and checks");
+      Register_Routine (T, Run_Float'Access, "transport f32");
+      Register_Routine (T, Run_Double'Access, "transport f64");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
