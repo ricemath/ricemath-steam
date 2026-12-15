@@ -149,9 +149,7 @@ package body Select_Tests is
             end Split;
             Total : Natural := 0;
          begin
-            if Kind = "thermal_coefficients" then
-               Data.Rows.Prepend (Row'(1, Data.Columns));
-            end if;
+            Data.Rows.Prepend (Row'(1, Data.Columns));
             for R of Data.Rows loop
                Canonical.Rows.Clear;
                Current.Clear;
@@ -202,7 +200,7 @@ package body Select_Tests is
          Standard ("saturated_vapor", 208, 56);
          Standard ("state_ph", 321, 33);
          Standard ("state_ps", 321, 33);
-         Packed ("thermal_coefficients", (if Wide then 93 else 96));
+         Packed ("thermal_coefficients", (if Wide then 108 else 99));
          Packed ("wet_steam", 214);
       end Run;
    end Checks;

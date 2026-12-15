@@ -15,7 +15,9 @@ is
       end case;
    end record;
    type Real_Array is array (Positive range <>) of Real;
-   type Array_Result (Ok : Boolean := False; Length : Positive := 3) is record
+   subtype Array_Length is Positive range 3 .. 4;
+   type Array_Result
+     (Ok : Boolean := False; Length : Array_Length := 3) is record
       case Ok is
          when True => Value : Real_Array (1 .. Length);
          when False => Failure : Errors.Error;
