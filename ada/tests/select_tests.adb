@@ -213,8 +213,11 @@ package body Select_Tests is
          procedure Add (Key, A, B, Err, O, Scale, K : String);
          procedure Add (Key, A, B, Err, O, Scale, K : String) is
          begin
-            Canonical.Rows.Append (Row'(1,
-              [Key, A, B, Err, O, Scale, K, "-", "-", "-", "-"]));
+            Canonical.Rows.Append (Row'(1, Split
+              (Key & ASCII.HT & A & ASCII.HT & B & ASCII.HT & Err
+               & ASCII.HT & O & ASCII.HT & Scale & ASCII.HT & K
+               & ASCII.HT & "-" & ASCII.HT & "-" & ASCII.HT & "-"
+               & ASCII.HT & "-")));
          end Add;
          Total : Natural := 0;
       begin

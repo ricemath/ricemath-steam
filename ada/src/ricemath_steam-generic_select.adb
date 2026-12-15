@@ -165,8 +165,11 @@ package body Ricemath_Steam.Generic_Select is
          V := Property (Pr, Mid, R, Entropy);
          if not V.Ok then
             return (False, V.Failure);
-         elsif V.Value <= Y then Lo := Mid;
-         else Hi := Mid; end if;
+         elsif V.Value <= Y then
+            Lo := Mid;
+         else
+            Hi := Mid;
+         end if;
       end loop;
       return Eval (Pr, Lo, R);
    end Inverse;
@@ -228,8 +231,11 @@ package body Ricemath_Steam.Generic_Select is
       if P < 0.000_611_213 then
          for I in 1 .. 50 loop
             Mid := Lo + (Hi - Lo) * 0.5;
-            if Sat.Pressure (Mid) < P then Lo := Mid;
-            else Hi := Mid; end if;
+            if Sat.Pressure (Mid) < P then
+               Lo := Mid;
+            else
+               Hi := Mid;
+            end if;
          end loop;
          T := Lo + (Hi - Lo) * 0.5;
       else
@@ -263,7 +269,9 @@ package body Ricemath_Steam.Generic_Select is
       Wet_Phases (Long_Float (P), A, B);
       if not A.Ok then
          return (False, A.Failure);
-      elsif not B.Ok then return (False, B.Failure); end if;
+      elsif not B.Ok then
+         return (False, B.Failure);
+      end if;
       Lo := (if Entropy then A.Value.S else A.Value.H);
       Hi := (if Entropy then B.Value.S else B.Value.H);
       Tol := 64.0 * 2.0 ** (-52) * Long_Float'Max (abs Lo, abs Hi);
