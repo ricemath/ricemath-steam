@@ -4,3 +4,4 @@ Make the smallest correction that preserves scalar and AVX2 acceptance criteria.
 Run focused tests, then tools/gate.sh and record the result.
 Reproduced the SIMD doctest failure: dispatch returns avx2 but the example required scalar. Updated the example to accept either documented kernel name; exact selection remains covered by tests/batch.rs.
 All 37 SIMD doctests and batch tests with std and no_std passed. The full gate stopped in prerequisite tests because PATH resolves grep to a worker shim; retry with system tools first in PATH without changing repository checks.
+With system tools first in PATH, all 64 prerequisite regression tests passed. The gate has passed fixtures, specs, documentation, formatting, clippy, and lint standard checks; continuing the full run.
