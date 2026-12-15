@@ -16,8 +16,11 @@ package body Saturation_Tests is
      (Interfaces.Unsigned_64, Long_Float);
    generic
       type Real is digits <>;
-   procedure Checks (Nan, Inf, Neg_Inf : Real);
-   procedure Checks (Nan, Inf, Neg_Inf : Real) is
+      Nan, Inf, Neg_Inf : Real;
+   package Checks is
+      procedure Run;
+   end Checks;
+   package body Checks is
       use Fixture_Reader;
       package R3 is new Generic_Region3 (Real);
       package R4 is new Generic_Region4 (Real);
@@ -34,6 +37,81 @@ package body Saturation_Tests is
            when Plus_Infinity => Inf, when Minus_Infinity => Neg_Inf,
            when Missing => 0.0);
       end Arg;
+      procedure Check_Row
+        (R : Row; Name : String; Short : Boolean; Ec : Positive;
+         Count, Bad : in out Natural);
+      procedure Check_Row
+        (R : Row; Name : String; Short : Boolean; Ec : Positive;
+         Count, Bad : in out Natural)
+      is
+         Key : constant String := Field (R, 1);
+         Dot : constant Natural := Ada.Strings.Fixed.Index (Key, ".");
+         Fn : constant String := Key (1 .. (if Dot = 0 then
+           Key'Last else Dot - 1));
+         F : constant String := (if Dot = 0 then "" else
+           Key (Dot + 1 .. Key'Last));
+         S : R3.Core.Values.State_Result;
+         V : R4.Core.Values.Real_Result;
+         Y, O, Bound : Long_Float;
+         function N (I : Positive) return Long_Float is
+           (Finite_Number (Field (R, I), R.Line));
+            begin
+         if Fn = Name then
+            Count := Count + 1;
+            if Fn = "region3" then
+               S := R3.Region3 (Arg (R, 2), Arg (R, 3));
+            elsif Fn = "region3_pt" then
+               S := R3.Region3_Pt (Arg (R, 2), Arg (R, 3));
+            elsif Fn = "saturated_liquid_region3" then
+               S := R3.Saturated_Liquid_Region3 (Arg (R, 2));
+            elsif Fn = "saturated_vapor_region3" then
+               S := R3.Saturated_Vapor_Region3 (Arg (R, 2));
+            elsif Fn = "saturation_pressure" then
+               V := R4.Saturation_Pressure (Arg (R, 2));
+            elsif Fn = "saturation_temperature" then
+               V := R4.Saturation_Temperature (Arg (R, 2));
+            elsif Fn = "saturation_pressure_slope" then
+               V := R4.Saturation_Pressure_Slope (Arg (R, 2));
+            elsif Fn = "saturation_temperature_slope" then
+               V := R4.Saturation_Temperature_Slope (Arg (R, 2));
+            else
+               V := R4.Vaporization_Enthalpy (Arg (R, 2));
+            end if;
+            if Dot > 0 or Fn = "region3" or Fn = "region3_pt"
+              or Short
+            then
+               V := (if S.Ok then (Ok => True, Value =>
+                 (if F = "p" then S.Value.P elsif F = "v" then
+                  S.Value.V elsif F = "rho" then S.Value.Rho
+                  elsif F = "u" then S.Value.U elsif F = "h" then
+                  S.Value.H elsif F = "s" then S.Value.S
+                  elsif F = "cp" then S.Value.Cp elsif F = "cv" then
+                  S.Value.Cv else S.Value.W)) else
+                 (Ok => False, Failure => S.Failure));
+            end if;
+            if Field (R, Ec) /= "-" then
+               Bad := Bad + 1;
+               Assert (not V.Ok, Key & R.Line'Image & " error");
+               Assert ((case V.Failure.Kind is
+                 when Invalid_Input => "InvalidInput:",
+                 when Out_Of_Range => "OutOfRange:",
+                 when No_Value => "NoValue") &
+                 (if V.Failure.Kind = No_Value then "" else
+                  V.Failure.Name.all) = Field (R, Ec), "error name");
+            else
+               Assert (V.Ok, Key & R.Line'Image & " valid");
+               Y := Long_Float (V.Value);
+               O := N (Ec + 1);
+               Bound := N (Ec + 2) * N (Ec + 3) * Eps;
+               Assert (abs (Y - O) <= Bound,
+                 Key & R.Line'Image & " bounds" &
+                 Long_Float'Image (abs (Y - O) / Bound));
+               if not Short and then Field (R, 8) /= "-" then
+                  Assert (abs (Y - N (8)) <= Bound + N (9), "route T");
+               end if;
+            end if;
+         end if;
+      end Check_Row;
       procedure Replay (File, Name : String; Rows, Errors : Natural);
       procedure Replay (File, Name : String; Rows, Errors : Natural) is
          Data : constant Table := Read
@@ -42,77 +120,9 @@ package body Saturation_Tests is
          Short : constant Boolean := Column (Data, "error") = 3;
          Ec : constant Positive := (if Short then 3 else 4);
       begin
-         --  Given generated rows, when evaluated, then O, T and errors hold.
+         --  Given generated rows, when replayed, then O, T and errors hold.
          for R of Data.Rows loop
-            declare
-               Key : constant String := Field (R, 1);
-               Dot : constant Natural := Ada.Strings.Fixed.Index (Key, ".");
-               Fn : constant String := Key (1 .. (if Dot = 0 then
-                 Key'Last else Dot - 1));
-               F : constant String := (if Dot = 0 then "" else
-                 Key (Dot + 1 .. Key'Last));
-               S : R3.Core.Values.State_Result;
-               V : R4.Core.Values.Real_Result;
-               Y, O, Bound : Long_Float;
-               function N (I : Positive) return Long_Float is
-                 (Finite_Number (Field (R, I), R.Line));
-            begin
-               if Fn = Name then
-                  Count := Count + 1;
-                  if Fn = "region3" then
-                     S := R3.Region3 (Arg (R, 2), Arg (R, 3));
-                  elsif Fn = "region3_pt" then
-                     S := R3.Region3_Pt (Arg (R, 2), Arg (R, 3));
-                  elsif Fn = "saturated_liquid_region3" then
-                     S := R3.Saturated_Liquid_Region3 (Arg (R, 2));
-                  elsif Fn = "saturated_vapor_region3" then
-                     S := R3.Saturated_Vapor_Region3 (Arg (R, 2));
-                  elsif Fn = "saturation_pressure" then
-                     V := R4.Saturation_Pressure (Arg (R, 2));
-                  elsif Fn = "saturation_temperature" then
-                     V := R4.Saturation_Temperature (Arg (R, 2));
-                  elsif Fn = "saturation_pressure_slope" then
-                     V := R4.Saturation_Pressure_Slope (Arg (R, 2));
-                  elsif Fn = "saturation_temperature_slope" then
-                     V := R4.Saturation_Temperature_Slope (Arg (R, 2));
-                  else
-                     V := R4.Vaporization_Enthalpy (Arg (R, 2));
-                  end if;
-                  if Dot > 0 or Fn = "region3" or Fn = "region3_pt"
-                    or Short
-                  then
-                     V := (if S.Ok then (Ok => True, Value =>
-                       (if F = "p" then S.Value.P elsif F = "v" then
-                        S.Value.V elsif F = "rho" then S.Value.Rho
-                        elsif F = "u" then S.Value.U elsif F = "h" then
-                        S.Value.H elsif F = "s" then S.Value.S
-                        elsif F = "cp" then S.Value.Cp elsif F = "cv" then
-                        S.Value.Cv else S.Value.W)) else
-                       (Ok => False, Failure => S.Failure));
-                  end if;
-                  if Field (R, Ec) /= "-" then
-                     Bad := Bad + 1;
-                     Assert (not V.Ok, Key & R.Line'Image & " error");
-                     Assert ((case V.Failure.Kind is
-                       when Invalid_Input => "InvalidInput:",
-                       when Out_Of_Range => "OutOfRange:",
-                       when No_Value => "NoValue") &
-                       (if V.Failure.Kind = No_Value then "" else
-                        V.Failure.Name.all) = Field (R, Ec), "error name");
-                  else
-                     Assert (V.Ok, Key & R.Line'Image & " valid");
-                     Y := Long_Float (V.Value);
-                     O := N (Ec + 1);
-                     Bound := N (Ec + 2) * N (Ec + 3) * Eps;
-                     Assert (abs (Y - O) <= Bound,
-                       Key & R.Line'Image & " bounds" &
-                       Long_Float'Image (abs (Y - O) / Bound));
-                     if not Short and then Field (R, 8) /= "-" then
-                        Assert (abs (Y - N (8)) <= Bound + N (9), "route T");
-                     end if;
-                  end if;
-               end if;
-            end;
+            Check_Row (R, Name, Short, Ec, Count, Bad);
          end loop;
          Assert (Count = Rows and Bad = Errors, Name & " row counts");
       end Replay;
@@ -185,7 +195,8 @@ package body Saturation_Tests is
               abs (V.Rho - B.Rho) <= 2.0e-4 * B.Rho, "region join");
          end;
       end Properties;
-   begin
+      procedure Run is
+      begin
       Replay ("tests/fixtures/values", "region3", 784, 96);
       Replay ("tests/fixtures/values", "saturation_pressure", 24, 7);
       Replay ("tests/fixtures/values", "saturation_temperature", 22, 7);
@@ -202,17 +213,18 @@ package body Saturation_Tests is
       Replay ("tests/data/saturation_slope",
               "vaporization_enthalpy", 21, 1);
       Properties;
+      end Run;
    end Checks;
-   procedure F32 is new Checks (Float);
-   procedure F64 is new Checks (Long_Float);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-   begin
-      F32 (Bits32 (16#7FC0_0000#), Bits32 (16#7F80_0000#),
+      package F32 is new Checks (Float, Bits32 (16#7FC0_0000#), Bits32 (16#7F80_0000#),
            Bits32 (16#FF80_0000#));
-      F64 (Bits64 (16#7FF8_0000_0000_0000#), Bits64 (16#7FF0_0000_0000_0000#),
+      package F64 is new Checks (Long_Float, Bits64 (16#7FF8_0000_0000_0000#), Bits64 (16#7FF0_0000_0000_0000#),
            Bits64 (16#FFF0_0000_0000_0000#));
+   begin
+      F32.Run;
+      F64.Run;
    end Run;
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
