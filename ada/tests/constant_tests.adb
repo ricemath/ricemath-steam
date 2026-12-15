@@ -93,13 +93,12 @@ package body Constant_Tests is
       end Evaluate;
    begin
       --  Given fixture rows, when replayed, then O, T and P reject errors.
-      for R of Data.Rows loop
-         if Fixture_Reader.Field (R, 1) = "region1.v" then
-            Data.Rows.Clear;
-            Data.Rows.Append (R);
-            exit;
-         end if;
-      end loop;
+      declare
+         R : constant Fixture_Reader.Row := Data.Rows.First_Element;
+      begin
+         Data.Rows.Clear;
+         Data.Rows.Append (R);
+      end;
       Data.Rows (1).Fields.Replace_Element (1,
         Ada.Strings.Unbounded.To_Unbounded_String ("unit"));
       for C in 4 .. 11 loop
