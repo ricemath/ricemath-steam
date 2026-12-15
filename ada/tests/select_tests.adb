@@ -32,6 +32,7 @@ package body Select_Tests is
            when Finite => Real (A.Value), when Not_A_Number => Nan,
            when Plus_Infinity => Pos_Inf, when Minus_Infinity => Neg_Inf,
            when Missing => 0.0);
+      procedure Properties;
       procedure Properties is
          type Points is array (Positive range <>) of Real;
          Eps : constant Real := Real (2.0 ** (1 - Real'Machine_Mantissa));
@@ -99,6 +100,7 @@ package body Select_Tests is
            and abs (0.001 * C.Value (2) - 1.0) < 1.0e-4,
            "dilute steam limits");
       end Properties;
+      procedure Edges;
       procedure Edges is
          type Points is array (Positive range <>) of Long_Float;
          P : Real;
