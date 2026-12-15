@@ -5,6 +5,7 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Steam.Generic_Select;
+with Ricemath_Steam.Generic_Region4;
 
 package body Select_Tests is
    use AUnit.Assertions;
@@ -22,6 +23,7 @@ package body Select_Tests is
    package body Checks is
       package Sel is new Generic_Select (Real);
       package Replay is new Fixture_Replay (Real);
+      package Sat is new Generic_Region4 (Long_Float);
       use Fixture_Reader;
       Wide : constant Boolean := Real'Machine_Mantissa = 53;
       function Convert (A : Numeric; Nan, Pos_Inf, Neg_Inf : Real)
@@ -98,6 +100,36 @@ package body Select_Tests is
            and abs (0.001 * C.Value (2) - 1.0) < 1.0e-4,
            "dilute steam limits");
       end Properties;
+      procedure Edges;
+      procedure Edges is
+         type Points is array (Positive range <>) of Long_Float;
+         P : Real;
+         A, B : Sel.Array_Result;
+         Tol : Real;
+      begin
+         --  Given pressure bounds, when mixed, then both types accept them.
+         for T of Points'[273.15, 623.15] loop
+            P := Real (Sat.Pressure (T));
+            Assert (Sel.Wet_Properties_Px (P, 0.5).Ok, "wet pressure ends");
+         end loop;
+         --  Given tolerance endpoints, when inverted, then quality clamps.
+         for Pr of Points'[0.01, 1.0, 10.0] loop
+            P := Real (Pr);
+            A := Sel.Wet_Properties_Px (P, 0.0);
+            B := Sel.Wet_Properties_Px (P, 1.0);
+            for I in 3 .. 4 loop
+               Tol := Real (64.0 * 2.0 ** (-52)) * B.Value (I);
+               Assert (Sel.Core.Values.Real_Result'
+                 (if I = 3 then Sel.Quality_Ph (P, A.Value (I) - Tol)
+                 else Sel.Quality_Ps (P, A.Value (I) - Tol)).Ok,
+                 "lower tolerance inclusive");
+               Assert (Sel.Core.Values.Real_Result'
+                 (if I = 3 then Sel.Quality_Ph (P, B.Value (I) + Tol)
+                 else Sel.Quality_Ps (P, B.Value (I) + Tol)).Ok,
+                 "upper tolerance inclusive");
+            end loop;
+         end loop;
+      end Edges;
       Nan, Pos_Inf, Neg_Inf : Real := 0.0;
       Current : Strings.Vector;
       Counts : Replay.Report;
@@ -275,6 +307,7 @@ package body Select_Tests is
          Packed ("thermal_coefficients", (if Wide then 108 else 99));
          Packed ("wet_steam", 214);
          Properties;
+         Edges;
       end Run;
    end Checks;
    package Float_Checks is new Checks (Float);
