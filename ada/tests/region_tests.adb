@@ -30,6 +30,8 @@ package body Region_Tests is
       package R5 is new Ricemath_Steam.Generic_Region5 (Real);
       package Replay is new Fixture_Replay (Real);
       Wide : constant Boolean := Real'Machine_Mantissa = 53;
+      type Points is array (Positive range <>) of Real;
+      Eps : constant Long_Float := 2.0 ** (1 - Real'Machine_Mantissa);
 
       function Convert
         (A : Fixture_Reader.Numeric; Nan, Pos_Inf, Neg_Inf : Real)
@@ -91,7 +93,6 @@ package body Region_Tests is
             function P5 is new Pick (R5.Core.Values, R5.Region5);
             function Ph is new Pick (R5.Core.Values, R5.Region5_Ph);
             function Ps is new Pick (R5.Core.Values, R5.Region5_Ps);
-            Rho_T : Replay.Values.Real_Result;
             C : Cond.Core.Values.Real_Result;
          begin
             if Name = "region1" then
@@ -108,9 +109,8 @@ package body Region_Tests is
             C := Cond.Thermal_Conductivity_Background
               (Convert (Args (1), Nan, Pos_Inf, Neg_Inf),
                Convert (Args (2), Nan, Pos_Inf, Neg_Inf));
-            Rho_T := (if C.Ok then (Ok => True, Value => C.Value)
-                      else (Ok => False, Failure => C.Failure));
-            return Rho_T;
+            return (if C.Ok then (Ok => True, Value => C.Value)
+                    else (Ok => False, Failure => C.Failure));
          end Evaluate;
       begin
          --  Given all fixture rows, when replayed, then O, T and P pass.
@@ -121,7 +121,6 @@ package body Region_Tests is
 
       procedure Check_Region1 (Nan, Pos_Inf, Neg_Inf : Real);
       procedure Check_Region1 (Nan, Pos_Inf, Neg_Inf : Real) is
-         type Points is array (Positive range <>) of Real;
          Ps : constant Points := [0.1, 3.0, 50.0, 100.0];
          Ts : constant Points := [300.0, 400.0, 500.0, 623.15];
       begin
@@ -213,12 +212,10 @@ package body Region_Tests is
       procedure Replay_Coefficients (Nan, Pos_Inf, Neg_Inf : Real);
       procedure Replay_Coefficients (Nan, Pos_Inf, Neg_Inf : Real) is
          use Fixture_Reader;
-         type Points is array (Positive range <>) of Real;
          Data : Table := Read
            (if Wide then "tests/data/region5_coefficients.tsv"
             else "tests/data/region5_coefficients_f32.tsv");
          Count, Errors : Natural := 0;
-         Eps : constant Long_Float := 2.0 ** (1 - Real'Machine_Mantissa);
       begin
          --  This table has no header. The reader retains its first row there.
          Data.Rows.Prepend (Row'(1, Data.Columns));
@@ -274,11 +271,9 @@ package body Region_Tests is
 
       procedure Check_Region5 (Nan, Pos_Inf, Neg_Inf : Real);
       procedure Check_Region5 (Nan, Pos_Inf, Neg_Inf : Real) is
-         type Points is array (Positive range <>) of Real;
          Ps : constant Points := [1.0e-6, 0.5, 30.0, 50.0, 50.0, 30.0];
          Ts : constant Points :=
            [1073.15, 1500.0, 2000.0, 1073.15, 2273.15, 1500.0];
-         Eps : constant Long_Float := 2.0 ** (1 - Real'Machine_Mantissa);
       begin
          --  Given range points, when evaluated, then energy is conserved.
          for I in Ps'Range loop
@@ -324,7 +319,6 @@ package body Region_Tests is
 
       procedure Check_Inverse;
       procedure Check_Inverse is
-         type Points is array (Positive range <>) of Real;
          Eps : constant Real := 2.0 ** (1 - Real'Machine_Mantissa);
       begin
          --  Given states and endpoints, when inverted, then roots hold.
