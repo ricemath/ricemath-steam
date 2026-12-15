@@ -82,14 +82,10 @@ package body Ricemath_Steam.Generic_Region5 is
          K : constant Values.Real_Result := Value (Kappa);
          M : constant Values.Real_Result := Value (Mu);
       begin
-         if not A.Ok then
-            return (Ok => False, Failure => A.Failure);
-         elsif not K.Ok then
-            return (Ok => False, Failure => K.Failure);
-         elsif not M.Ok then
-            return (Ok => False, Failure => M.Failure);
-         end if;
-         return (Ok => True, Value => [A.Value, K.Value, M.Value]);
+         return (if not A.Ok then (Ok => False, Failure => A.Failure)
+                 elsif not K.Ok then (Ok => False, Failure => K.Failure)
+                 elsif not M.Ok then (Ok => False, Failure => M.Failure)
+                 else (Ok => True, Value => [A.Value, K.Value, M.Value]));
       end;
    end Region5_Thermal_Coefficients;
 
