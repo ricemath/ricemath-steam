@@ -17,3 +17,4 @@ Go tests, race checks, and benchmark smoke checks passed. The unchanged gate is 
 Go cross builds and standalone module checks passed. WebAssembly replay matched native bits for 14,673 fixture rows; remaining integration checks are running.
 WebAssembly documentation checks and Python ctypes tests passed (186 passed, 3 skipped). PyO3 binding checks are running; no additional source failures have appeared.
 PyO3 feature tests and the local wheel build/install tests passed. The gate has reached Perl checks; MATLAB and Excel checks remain.
+Perl tests and distribution checks passed. MATLAB lint and gateway checks passed; Octave tests are running.
