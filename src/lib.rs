@@ -42,12 +42,22 @@
 //! let t = saturation_temperature(1.0_f32).unwrap(); // 1 MPa
 //! assert!((t - 453.035_63).abs() < 1e-3); // K
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
 mod float;
 mod series;
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 mod state;
 
 pub mod b23;

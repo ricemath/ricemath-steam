@@ -73,9 +73,7 @@ fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
     );
 }
 
-#[test]
-fn fixture_bits_errors_and_lengths() {
-    assert_eq!(batch_kernel(), "scalar");
+fn run_all() {
     macro_rules! run {
         ($($scalar:ident => $batch:ident),+ $(,)?) => {$({
             check::<f64>(stringify!($scalar), $scalar, $batch);
@@ -85,4 +83,26 @@ fn fixture_bits_errors_and_lengths() {
     run!(b23_pressure => b23_pressure_batch, b23_temperature => b23_temperature_batch,
         saturation_pressure => saturation_pressure_batch,
         saturation_temperature => saturation_temperature_batch);
+}
+
+#[cfg(not(feature = "simd"))]
+#[test]
+fn fixture_bits_errors_and_lengths() {
+    assert_eq!(batch_kernel(), "scalar");
+    run_all();
+}
+
+// Given the feature, when the kernel is forced scalar or left to the run-time check, then the
+// same cases pass with the scalar bits. One test, because the hook is a process-wide switch.
+#[cfg(feature = "simd")]
+#[test]
+fn fixture_bits_errors_and_lengths_both_kernels() {
+    ricemath_steam::batch::force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    run_all();
+    ricemath_steam::batch::force_scalar_kernel(false);
+    let avx2 = cfg!(all(target_arch = "x86_64", feature = "std"))
+        && std::arch::is_x86_feature_detected!("avx2");
+    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    run_all();
 }
