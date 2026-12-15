@@ -13,6 +13,5 @@ is
    --  tau = (647.096 - T) / 647.096. Return positive zero if tau <= 0.
    --  Invalid_Input names t for nonfinite or nonpositive T.
    --  Out_Of_Range names t outside 273.15 .. 647.096 K, rounded to Real.
-   --  No_Value means the result is not finite in Real.
-   --  Compute in Long_Float and round the result once to Real.
+   --  No_Value: nonfinite result. Compute in Long_Float; round once to Real.
 end Ricemath_Steam.Generic_Surface;

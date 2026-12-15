@@ -15,6 +15,6 @@ is
    --  The caller selects a physically valid density and temperature pair.
    --  Invalid_Input names rho (nonfinite or negative), then t (nonfinite
    --  or nonpositive). Out_Of_Range names t outside 273.15 .. 1173.15 K.
-   --  No_Value means the result is not finite in Real.
-   --  Bounds round to Real; compute in Long_Float and round the result once.
+   --  No_Value: nonfinite result. Compute in Long_Float; round once to Real.
+   --  Bounds round to Real.
 end Ricemath_Steam.Generic_Viscosity;
