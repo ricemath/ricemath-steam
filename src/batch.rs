@@ -32,12 +32,12 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// Returns the active lane kernel name: `"scalar"`, or `"avx2"` with feature `simd` and AVX2.
+/// Returns `"scalar"`, `"avx2"`, or `"neon"`. Vector kernels need feature `simd`.
 /// # Usage
 /// Identify the implementation used by the batch functions.
 /// # Examples
 /// ```
-/// assert!(matches!(ricemath_steam::batch_kernel(), "scalar" | "avx2"));
+/// assert!(matches!(ricemath_steam::batch_kernel(), "scalar" | "avx2" | "neon"));
 /// ```
 /// # See also
 /// [`b23_pressure_batch`] processes slices with this kernel.
@@ -46,6 +46,10 @@ pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::avx2() {
         return "avx2";
+    }
+    #[cfg(feature = "simd")]
+    if crate::simd::neon() {
+        return "neon";
     }
     "scalar"
 }

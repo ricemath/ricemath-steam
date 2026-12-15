@@ -82,12 +82,12 @@ function assertFailure(result, message) {
 
 test('prerequisite block lists the tools and Rust targets', () => {
   assert.deepEqual(tools, [
-    'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
+    'aarch64-linux-gnu-gcc', 'qemu-aarch64', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
     'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'node', 'octave', 'perl',
     'perlcritic', 'perltidy', 'podchecker', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck',
     'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
   ]);
-  assert.deepEqual(targets, ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu']);
+  assert.deepEqual(targets, ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu']);
 });
 
 // Given the gate's cross builds, when Rust selects this checkout, then all targets are requested.
@@ -282,8 +282,8 @@ test('gate setup installs the prerequisite tools and fetches locked crates', () 
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
   const syntax = spawnSync('bash', ['-n', new URL('./gate-setup.sh', import.meta.url).pathname], { encoding: 'utf8' });
   assert.equal(syntax.status, 0, syntax.stderr);
-  assert.ok(setup.includes('sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64'));
-  assert.ok(setup.includes('rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu'));
+  assert.ok(setup.includes('sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64'));
+  assert.ok(setup.includes('rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu'));
   assert.ok(setup.includes('sudo npm install --global typescript@5.9.3'));
   for (const pkg of ['eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7']) {
     assert.ok(setup.includes(pkg), `setup does not install ${pkg}`);
