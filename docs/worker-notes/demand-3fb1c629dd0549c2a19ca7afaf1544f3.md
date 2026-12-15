@@ -10,3 +10,4 @@ QEMU batch fixtures passed for both float types and forced-scalar/NEON dispatch 
 The full gate stops in unchanged gate-prerequisites.mjs: it hardcodes old tools and targets and requires rust-toolchain.toml to match. These files require an owner scope decision.
 Optimized ARM64 batch tests passed under QEMU (5.89 seconds), including the new grid and error cases. Fixture hashes still match the generator manifest.
 Host workspace tests and no_std ARM64 Clippy are in progress; no protected prerequisite files have been changed.
+- 2026-12-15T04:21:51Z launcher: no commit for 60 s; 275 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-3fb1c629dd0549c2a19ca7afaf1544f3.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs, tests/batch.rs, tools/gate.sh.
