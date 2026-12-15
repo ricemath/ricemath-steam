@@ -119,13 +119,28 @@ package body Select_Tests is
       begin
          --  Given each supported region, when selected, then all fields agree.
          A := Sel.State_Pt (3.0, 300.0);
-         B := (True, Sel.Core.Values.State (R1.Region1 (3.0, 300.0).Value));
+         declare
+            D : constant R1.Core.Values.State := R1.Region1 (3.0, 300.0).Value;
+         begin
+            B := (True, (D.P, D.T, D.Rho, D.V, D.U, D.H,
+                         D.S, D.Cp, D.Cv, D.W));
+         end;
          Assert (A.Ok and then A.Value = B.Value, "direct region one");
          A := Sel.State_Pt (0.1, 500.0);
-         B := (True, Sel.Core.Values.State (R2.Region2 (0.1, 500.0).Value));
+         declare
+            D : constant R2.Core.Values.State := R2.Region2 (0.1, 500.0).Value;
+         begin
+            B := (True, (D.P, D.T, D.Rho, D.V, D.U, D.H,
+                         D.S, D.Cp, D.Cv, D.W));
+         end;
          Assert (A.Ok and then A.Value = B.Value, "direct region two");
          A := Sel.State_Pt (0.5, 1500.0);
-         B := (True, Sel.Core.Values.State (R5.Region5 (0.5, 1500.0).Value));
+         declare
+            D : constant R5.Core.Values.State := R5.Region5 (0.5, 1500.0).Value;
+         begin
+            B := (True, (D.P, D.T, D.Rho, D.V, D.U, D.H,
+                         D.S, D.Cp, D.Cv, D.W));
+         end;
          Assert (A.Ok and then A.Value = B.Value, "direct region five");
          --  Given saturation temperatures, when inverted, then x is 0 or 1.
          --  Float inputs are representable; its bound is 32 f32 eps.
