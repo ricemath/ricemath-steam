@@ -14,10 +14,6 @@ package Fixture_Reader with SPARK_Mode => Off is
       Rows : Row_Lists.Vector;
    end record;
    Fixture_Error : exception;
-   function Split
-     (Line : String; Separator : Character := ASCII.HT)
-      return Strings.Vector;
-   --  Split fixture fields, including empty fields.
    function Parse (Text : String) return Table;
    function Read (Path : String) return Table;
    function Column (Data : Table; Name : String) return Natural;
