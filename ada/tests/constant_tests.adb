@@ -6,6 +6,7 @@ with Ricemath_Steam.Generic_Float;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ada.Exceptions;
+with Ricemath_Steam.Errors;
 with Ada.Strings.Unbounded;
 
 package body Constant_Tests is
@@ -79,7 +80,9 @@ package body Constant_Tests is
       Data : Fixture_Reader.Table :=
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
       Counts : Replay.Report;
-      Wrong : Boolean := False;
+      Mode : Natural := 0;
+      P_Text : aliased constant String := "p";
+      Why : aliased constant String := "test";
       function Evaluate
         (Args : Replay.Arguments; Field : String)
          return Replay.Values.Real_Result;
@@ -89,8 +92,50 @@ package body Constant_Tests is
       is
          pragma Unreferenced (Args, Field);
       begin
-         return (Ok => True, Value => (if Wrong then 0.0 else 1.0));
+         if Mode = 2 then
+            return (Ok => False, Failure =>
+              Ricemath_Steam.Errors.Invalid_Input_Error
+                (P_Text'Access, Why'Access));
+         end if;
+         return (Ok => True, Value => (if Mode = 1 then 0.0 else 1.0));
       end Evaluate;
+      procedure More_Checks;
+      procedure More_Checks is
+      begin
+      Mode := 0;
+      --  An exact oracle match must still fail an incorrect release value.
+      Data.Rows (1).Fields.Replace_Element (8,
+        Ada.Strings.Unbounded.To_Unbounded_String ("0"));
+      Data.Rows (1).Fields.Replace_Element (9,
+        Ada.Strings.Unbounded.To_Unbounded_String ("0"));
+      begin
+         Replay.Run (Data, "unit", Evaluate'Access, Counts);
+         Assert (False, "wrong route T accepted");
+      exception
+         when Replay.Replay_Error => null;
+      end;
+      Data.Rows (1).Fields.Replace_Element (8,
+        Ada.Strings.Unbounded.To_Unbounded_String ("1"));
+      Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Assert (Counts.T_Rows = 1, "route T count");
+      Data.Rows (1).Fields.Replace_Element (4,
+        Ada.Strings.Unbounded.To_Unbounded_String ("InvalidInput:p"));
+      begin
+         Replay.Run (Data, "unit", Evaluate'Access, Counts);
+         Assert (False, "missing error accepted");
+      exception
+         when Replay.Replay_Error => null;
+      end;
+      Mode := 2;
+      Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Assert (Counts.Error_Rows = 1, "expected error count");
+      begin
+         Replay.Run (Data, "absent", Evaluate'Access, Counts);
+         Assert (False, "empty replay accepted");
+      exception
+         when Replay.Replay_Error => null;
+      end;
+      end More_Checks;
    begin
       --  Given fixture rows, when replayed, then O, T and P reject errors.
       declare
@@ -111,13 +156,14 @@ package body Constant_Tests is
       end loop;
       Replay.Run (Data, "unit", Evaluate'Access, Counts);
       Assert (Counts.Rows = 1, "replay row count");
-      Wrong := True;
+      Mode := 1;
       begin
          Replay.Run (Data, "unit", Evaluate'Access, Counts);
          Assert (False, "wrong oracle result accepted");
       exception
          when Replay.Replay_Error => null;
       end;
+      More_Checks;
    end Replay_Checks;
 
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
