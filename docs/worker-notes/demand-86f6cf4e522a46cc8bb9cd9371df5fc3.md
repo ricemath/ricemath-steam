@@ -8,3 +8,4 @@ With system tools first in PATH, all 64 prerequisite regression tests passed. Th
 The full gate also passed C, JavaScript, Python, and shell lint checks. Workspace test compilation is running; no further source change is needed so far.
 - 2026-12-15T03:01:05Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-86f6cf4e522a46cc8bb9cd9371df5fc3.md, src/batch.rs.
 Default workspace tests and doctests passed, and the validation report matches. SIMD clippy passed; the gate is compiling the SIMD suite.
+The complete SIMD suite passed, including both-kernel batch coverage and all 37 doctests. The retained review failure is resolved; the gate continues with no_std and binding checks.
