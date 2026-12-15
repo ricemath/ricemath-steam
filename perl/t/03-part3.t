@@ -6,6 +6,9 @@ use Test2::V0;
 use Carp                  qw(croak);
 use Math::RiceMath::Steam ();
 
+plan( skip_all => 'Rust fixture results are not available outside the repository' )
+    if !defined $ENV{RICEMATH_STEAM_RESULTS} && !-f 'target/perl/fixture_results.tsv';
+
 my @names = qw(region5 region5_thermal_coefficients region5_ph region5_ps region_of
     state_pt saturated_liquid saturated_vapor state_ph state_ps thermal_coefficients_pt
     quality_ph quality_ps wet_properties_px surface_tension viscosity);
@@ -91,7 +94,7 @@ open my $pod, '<', 'perl/lib/Math/RiceMath/Steam.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD: $!";
 $text = ( split /__END__/xms, $text, 2 )[1];
-like( $text, qr/^=item[^\n]*\b\Q$_\E\(/xms, "$_ POD" )
+like( $text, qr/^=head2[ ]+\Q$_\E[ ]*$/xms, "$_ POD" )
     for @Math::RiceMath::Steam::EXPORT_OK, @exports;
 done_testing;
 

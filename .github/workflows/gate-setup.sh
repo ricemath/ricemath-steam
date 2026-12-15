@@ -11,6 +11,9 @@ sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 
 sudo npm install --global typescript@5.9.3
+js_tools="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+mkdir -p "$js_tools"
+npm install --prefix "$js_tools" --no-audit --no-fund typescript@5.9.3 eslint@9.39.5 typescript-eslint@8.74.0 prettier@3.10.1 @types/node@22.20.7
 
 python3 -m pip install --user --break-system-packages \
   ruff==0.17.6 \

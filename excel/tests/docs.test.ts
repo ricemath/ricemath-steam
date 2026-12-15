@@ -90,13 +90,15 @@ await test("Given metadata, when the document is read, then every id and require
     }
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `docs/excel.md: missing ${section}`);
   }
@@ -104,7 +106,8 @@ await test("Given metadata, when the document is read, then every id and require
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.ok(!document.includes("TODO"));
   const readme = await read("README.md");
-  assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length, 2);
+  const link = "[Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md)";
+  assert.equal(readme.split(link).length, 2);
 });
 
 await test("Given a missing document block, when compared, then the marker is named", (): void => {

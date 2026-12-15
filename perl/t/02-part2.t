@@ -6,6 +6,10 @@ use Test2::V0;
 use Carp                  qw(croak);
 use Math::RiceMath::Steam ();
 
+my $results = $ENV{RICEMATH_STEAM_RESULTS} // 'target/perl/fixture_results.tsv';
+plan( skip_all => 'Rust fixture results are not available outside the repository' )
+    if !-f $results;
+
 my @names = qw(b23_pressure b23_temperature thermal_conductivity_background region1 region2
     saturation_pressure saturation_pressure_slope saturation_temperature_slope vaporization_enthalpy
     saturation_temperature region3 region3_pt saturated_liquid_region3 saturated_vapor_region3);
@@ -24,7 +28,7 @@ is( [ sort @Math::RiceMath::Steam::EXPORT_OK ],
     local $ENV{RICEMATH_STEAM_LIB} = 'missing-steam-library';
     my $error = dies { Math::RiceMath::Steam::FFI::load() };
     isa_ok( $error, ['Math::RiceMath::Steam::Error::LibraryNotFound'] );
-    like( "$error", qr/missing-steam-library.*target/xms, 'both library locations named' );
+    like( "$error", qr/RICEMATH_STEAM_LIB=missing-steam-library/xms, 'missing path is named' );
 }
 {
     local $ENV{RICEMATH_STEAM_LIB} = undef;
@@ -34,7 +38,6 @@ is( [ sort @Math::RiceMath::Steam::EXPORT_OK ],
 
 # Given Rust fixture_results from one run of cargo run -p ricemath-steam-wasm
 # --example fixture_results, when Perl calls each function, then every result bit agrees.
-my $results = $ENV{RICEMATH_STEAM_RESULTS} // 'target/perl/fixture_results.tsv';
 ## no critic (InputOutput::RequireBriefOpen) -- Stream the Rust replay without buffering.
 open my $fh, '<', $results or croak "Rust results $results: $!";
 my %seen;

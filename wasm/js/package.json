@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/steam",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "IAPWS-IF97 steam properties from the ricemath-steam WebAssembly module, with no dependency.",
   "keywords": ["steam", "water", "iapws", "if97", "no-std", "webassembly", "wasm"],
   "homepage": "https://github.com/ricemath/ricemath-steam/blob/HEAD/docs/wasm.md",

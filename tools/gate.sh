@@ -320,6 +320,10 @@ done
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: function sections, plain words, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "workflow action pins name existing commits (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
@@ -489,8 +493,8 @@ if command -v maturin >/dev/null 2>&1; then
   cp target/release/libricemath_steam_capi.so python/pyrmathsteam/_lib/
   find target/wheels -maxdepth 1 -name 'pyrmathsteam-*.whl' -delete
   (cd python && maturin build --release --offline $J --target-dir ../target/pyo3-wheel --out ../target/wheels -i python3)
-  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsteam-0.1.1-cp311-abi3-*.whl')
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathsteam-0.1.1-cp311-abi3-*.whl, found: $wheels"
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsteam-0.1.2-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathsteam-0.1.2-cp311-abi3-*.whl, found: $wheels"
   case "$wheels" in *-any.whl) fail "wheel is pure (-any): $wheels" ;; esac
   listing=$(python3 -m zipfile -l "$wheels")
   for member in pyrmathsteam/_lib/ pyrmathsteam/_native_pyo3.abi3.so pyrmathsteam/_functions.py pyrmathsteam/_native.py; do
@@ -539,6 +543,17 @@ cargo build --offline --locked $J --release -p ricemath-steam-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" RICEMATH_STEAM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball smoke test outside the repository"
+PERL_SRC="$PWD/perl"
+PERL_LIB="$PWD/target/release/libricemath_steam_capi.so"
+PERL_BUILD=$(mktemp -d)
+PERL_UNPACK=$(mktemp -d)
+cp -R "$PERL_SRC/." "$PERL_BUILD/"
+(cd "$PERL_BUILD" && perl Makefile.PL && make distcheck && make distmeta && make dist)
+tar -xzf "$PERL_BUILD/Math-RiceMath-Steam-v0.1.2.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Steam-v0.1.2" && perl Makefile.PL && RICEMATH_STEAM_LIB="$PERL_LIB" make test)
+rm -rf "$PERL_BUILD" "$PERL_UNPACK"
 
 MATLAB_T0=$SECONDS
 step "MATLAB: generated files match the C header"

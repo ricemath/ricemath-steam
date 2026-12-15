@@ -132,8 +132,8 @@ func readLocal(t *testing.T, name string) string {
 
 func checkReadme(readme, source string) error {
 	headings := []string{
-		"# steam", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"# steam, for Go", "## Install", "## Quick start", "## Functions", "## Errors",
+		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	}
 	pos := 0
 	for _, heading := range headings {
@@ -195,11 +195,26 @@ func TestReadmeSectionsAndExample(t *testing.T) {
 }
 
 func TestPackageDocLinks(t *testing.T) {
-	re := regexp.MustCompile(`\]\(([^)]+)\)`)
+	re := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range re.FindAllStringSubmatch(readLocal(t, name), -1) {
+		text := readLocal(t, name)
+		for _, m := range re.FindAllStringSubmatch(text, -1) {
 			link := m[1]
 			if strings.HasPrefix(link, "https://") {
+				continue
+			}
+			if anchor, ok := strings.CutPrefix(link, "#"); ok {
+				// A # link must name a heading of the same page (GitHub rules: lower case, no backticks).
+				found := false
+				for _, line := range strings.Split(text, "\n") {
+					if heading := strings.TrimLeft(line, "#"); heading != line && strings.HasPrefix(heading, " ") {
+						slug := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(heading)), "`", "")
+						found = found || strings.ReplaceAll(slug, " ", "-") == anchor
+					}
+				}
+				if !found {
+					t.Errorf("%s: link %q has no heading", name, link)
+				}
 				continue
 			}
 			if _, err := os.Stat(link); err != nil {
@@ -212,7 +227,7 @@ func TestPackageDocLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	text := readLocal(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(text, "go/v"+Version) {

@@ -271,6 +271,7 @@ test('ci workflow runs the gate on push and pull request with pinned actions', (
   assert.ok(ci.includes('node --test .github/workflows/gate-prerequisites.mjs'));
   assert.ok(ci.includes('nice -n 10 tools/gate.sh'));
   const uses = ci.split('\n').filter((line) => line.includes('uses:'));
+  assert.match(ci, /fetch-depth: 0/);
   assert.equal(uses.length, 4);
   for (const line of uses) {
     assert.match(line, /^      - uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
@@ -284,6 +285,9 @@ test('gate setup installs the prerequisite tools and fetches locked crates', () 
   assert.ok(setup.includes('sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64'));
   assert.ok(setup.includes('rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu'));
   assert.ok(setup.includes('sudo npm install --global typescript@5.9.3'));
+  for (const pkg of ['eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7']) {
+    assert.ok(setup.includes(pkg), `setup does not install ${pkg}`);
+  }
   assert.ok(setup.includes('ruff==0.17.6'));
   assert.ok(setup.includes('pytest==9.2.0'));
   assert.ok(setup.includes('miss_hit==0.9.44'));
@@ -398,29 +402,29 @@ test('a failing cargo fails the crates.io step', () => {
   assert.match(result.stderr, /cargo package --list failed \(exit 1\)/);
 });
 
-test('release workflow publishes on a version tag with trusted publishing only', () => {
+test('release workflow publishes on a version tag with the organization token only', () => {
   const release = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
   assert.match(release, /^name: release$/m);
   assert.match(release, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
-  assert.equal(release.includes('secrets.'), false);
-  assert.equal(release.match(/id-token: write/g).length, 1);
+  assert.deepEqual(release.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.equal(release.includes('id-token'), false);
   const split = release.indexOf('\n  publish-crate:\n');
   const check = release.slice(release.indexOf('\n  check:\n'), split);
   const publish = release.slice(split);
-  assert.ok(publish.includes('id-token: write'));
+  assert.equal(check.includes('secrets.'), false);
   assert.ok(publish.includes('    needs: check\n'));
   assert.ok(publish.includes('    environment: crates-io\n'));
   assert.ok(publish.includes('id: exists'));
   assert.ok(publish.includes('curl -sf https://index.crates.io/ri/ce/ricemath-steam'));
-  assert.ok(publish.includes('rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6'));
-  assert.ok(publish.includes('CARGO_REGISTRY_TOKEN: $' + '{{ steps.auth.outputs.token }}'));
-  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 2);
+  assert.equal(release.includes('crates-io-auth-action'), false);
+  assert.ok(publish.includes('CARGO_REGISTRY_TOKEN: $' + '{{ secrets.CARGO_REGISTRY_TOKEN }}'));
+  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 1);
   assert.ok(check.includes('bash .github/workflows/gate-setup.sh'));
   assert.ok(check.includes('nice -n 10 tools/gate.sh'));
   assert.ok(check.includes('test "$' + '{GITHUB_REF_NAME}" = "v$' + '{v}"'));
   assert.ok(check.includes('cargo publish --dry-run --locked'));
   const uses = release.split('\n').filter((line) => line.includes('uses:'));
-  assert.equal(uses.length, 7);
+  assert.equal(uses.length, 6);
   for (const line of uses) {
     assert.match(line, /^ {6}- uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
   }

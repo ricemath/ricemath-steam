@@ -1,0 +1,5 @@
+name = "ricemath_steam"
+description = "Water and steam properties by IAPWS-IF97 in Ada 2022"
+version = "0.1.2"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_steam.gpr"]

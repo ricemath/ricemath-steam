@@ -1,24 +1,28 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 (2026-12-14)
 
-- Python ctypes package `python/ricemath_steam`, thread checks and checked example in `docs/python.md` (not published, no wheel).
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_steam.h`, every function in f64 and f32, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/steam.js`, with `docs/wasm.md` (not published).
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. They are also in `docs/pages/functions.md`, with a list of the languages that are under construction.
+- Rust: crate `ricemath-steam` 0.1.2 has new batch functions `b23_pressure_batch`, `b23_temperature_batch`, `saturation_pressure_batch` and `saturation_temperature_batch`. Each result has the same bits as the function for one input, or its error. If a slice has the wrong length, the call gives `BatchError` and does not change the output. `batch_kernel` gives the name of the code that they use.
+- No change to the other functions or their results.
+- Python: package `pyrmathsteam` 0.1.2 has no change to its functions or their results.
 
-## 0.1.0 (not yet published)
+## 0.1.1 (2026-12-13)
 
+- Rust: crate `ricemath-steam` 0.1.1 on crates.io (2026-12-08).
+- Python: package `pyrmathsteam` 0.1.1 on PyPI (2026-12-13). It wraps the C library with `ctypes`.
+- JavaScript and TypeScript: package `@ricemath/steam` 0.1.1 on npm (2026-12-10). It uses a WebAssembly module.
+- The C library, the Perl, MATLAB and Octave, and Excel packages, and the Go package are in this repository. They are not in a package registry. Build them from a checkout.
+
+## 0.1.0 (2026-12-08)
+
+- First release of the Rust crate `ricemath-steam` on crates.io.
 - Water and steam states: `region1`, `region2`, `region3` (density and temperature), and `region5`.
 - Saturation line: `saturation_pressure` and `saturation_temperature`.
 - Region 2/3 boundary: `b23_pressure` and `b23_temperature`.
 - Region selection and states: `region_of`, `state_pt`, `saturated_liquid`, and `saturated_vapor`.
-  `state_pt` rejects region 3; saturated states stop at 623.15 K.
+  `state_pt` rejects region 3. Saturated states stop at 623.15 K.
 - Transport and surface properties: `viscosity` (industrial form), `thermal_conductivity_background`
   (without critical enhancement), and `surface_tension`.
-- Shared `Float`, `Error`, and `State` API for f32 and f64, with computation in f64, `no_std`, no
-  allocation, and transcendental math through `libm`.
-- Oracle fixtures (mpmath routes O/S), release verification values (route T), property tests (route P),
-  fixture integrity checks, and lint standard v1 in the gate.
-- [Validation report](docs/validation-report.json): measured route O errors for all 15 functions and
-  both float types; maxima in README.md and PLAN.md. The gate reproduces and compares the report.
-- Release metadata and an owner checklist for the first publish. Publishing remains disabled.
+- One `Float`, `Error` and `State` API for `f32` and `f64`. It works with `no_std`, allocates nothing and uses `libm` for the math.
+- [Validation report](docs/validation-report.json): the measured error of every function for both float types.
