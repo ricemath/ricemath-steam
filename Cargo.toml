@@ -74,3 +74,8 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+# Benchmark program without a harness and without a dependency.
+[[bench]]
+name = "batch"
+harness = false
