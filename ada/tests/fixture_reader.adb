@@ -21,11 +21,13 @@ package body Fixture_Reader is
    begin
       for I in Line'Range loop
          if Line (I) = Separator then
-            Result.Append (Line (First .. I - 1));
+            Result.Append (To_String
+              (To_Unbounded_String (Line (First .. I - 1))));
             First := I + 1;
          end if;
       end loop;
-      Result.Append (Line (First .. Line'Last));
+      Result.Append (To_String
+        (To_Unbounded_String (Line (First .. Line'Last))));
       return Result;
    end Split;
    function Parse (Text : String) return Table is
