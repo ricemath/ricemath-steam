@@ -24,3 +24,4 @@ MATLAB replay passed all 14,673 rows with zero differences. Excel stopped becaus
 Confirmed /usr/local/bin/node supports TypeScript stripping and /usr/bin/node does not. Rerunning the gate with /usr/local/bin then system directories first in PATH and the writable cache; repository checks remain unchanged.
 The corrected-environment rerun passed Rust, C, Go lint, race tests, and cross builds again. Continuing through the remaining binding checks to confirm the final GATE GREEN line.
 The rerun passed WebAssembly and Python ctypes, PyO3, and wheel checks. Perl checks are running again, followed by MATLAB and Excel.
+Perl passed again; Octave tests are running. The repaired doctest passed in every full-gate run, and only binding checks remain before completion.
