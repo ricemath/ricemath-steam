@@ -122,7 +122,8 @@ package body Select_Tests is
                  ("function" & ASCII.HT & "a" & ASCII.HT & "b"
                   & ASCII.HT & "e" & ASCII.HT & "o" & ASCII.HT & "scale"
                   & ASCII.HT & "k" & ASCII.HT & "t" & ASCII.HT & "tp"
-                  & ASCII.HT & "mono" & ASCII.HT & "group" & ASCII.LF & Key & ASCII.HT & A & ASCII.HT & B
+                  & ASCII.HT & "mono" & ASCII.HT & "group" & ASCII.LF
+                  & Key & ASCII.HT & A & ASCII.HT & B
                   & ASCII.HT & Err & ASCII.HT & O & ASCII.HT & Scale
                   & ASCII.HT & K & ASCII.HT & "-" & ASCII.HT & "-"
                   & ASCII.HT & "-" & ASCII.HT & "-" & ASCII.LF);
@@ -192,7 +193,7 @@ package body Select_Tests is
             Assert (Total = Expected, Kind & " all rows" & Total'Image);
          end Packed;
       begin
-         --  Given generated rows, when both types replay, then all bounds hold.
+         --  Given fixtures, when both types replay, then all bounds hold.
          Standard ("region_of", (if Wide then 283 else 286),
                    (if Wide then 19 else 22));
          Standard ("state_pt", (if Wide then 1264 else 1304),

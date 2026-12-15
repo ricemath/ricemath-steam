@@ -214,4 +214,141 @@ package body Ricemath_Steam.Generic_Select is
      (Inverse (P, H, False));
    function State_Ps (P, S : Real) return Values.State_Result is
      (Inverse (P, S, True));
+   type Wide_Array is array (Positive range <>) of Long_Float;
    function Rounded (Raw : Wide_Array) return Array_Result;
+   function Rounded (Raw : Wide_Array) return Array_Result is
+      R : Real_Array (Raw'Range);
+      V : Values.Real_Result;
+   begin
+      for I in Raw'Range loop
+         V := Value (Raw (I));
+         if not V.Ok then
+            return (Ok => False, Length => Raw'Length, Failure => V.Failure);
+         end if;
+         R (I) := V.Value;
+      end loop;
+      return (Ok => True, Length => R'Length, Value => R);
+   end Rounded;
+   function Thermal_Coefficients_Pt (P, T : Real) return Array_Result is
+      R : constant Region_Result := Region_Of (P, T);
+      X : Point;
+      Pr : constant Long_Float := Long_Float (P);
+      K : constant Long_Float := Long_Float (T);
+      Alpha, Kappa, V, Cp, Mu : Long_Float;
+   begin
+      if not R.Ok then
+         return (Ok => False, Length => 3, Failure => R.Failure);
+      elsif R.Value = Three or R.Value = Five then
+         return (Ok => False, Length => 3, Failure => Out_Of_Range_Error
+           ((if R.Value = Three then P_Name'Access else T_Name'Access),
+            (if R.Value = Three then Density'Access else Thermal'Access)));
+      end if;
+      X := Point_At (Pr, K, R.Value);
+      Alpha := (1.0 - X.Tau * X.D.Gpt / X.D.Gp) / K;
+      Kappa := -(X.Pi * X.D.Gpp / X.D.Gp) / Pr;
+      V := (0.461_526 * K) * (X.Pi * X.D.Gp) / (Pr * 1000.0);
+      Cp := -(0.461_526 * ((X.Tau * X.Tau) * X.D.Gtt));
+      Mu := 1000.0 * V * (K * Alpha - 1.0) / Cp;
+      return Rounded ([Alpha, Kappa, Mu]);
+   end Thermal_Coefficients_Pt;
+   function Wet_Pressure (P : Real) return Values.Real_Result;
+   function Wet_Pressure (P : Real) return Values.Real_Result is
+     (Check (P_Name'Access, Positive_Reason'Access, Wet_P'Access, P,
+       Sat.Pressure (273.15), Sat.Pressure (623.15), False));
+   procedure Wet_Phases
+     (P : Long_Float; A, B : out Wide.Values.State_Result);
+   procedure Wet_Phases
+     (P : Long_Float; A, B : out Wide.Values.State_Result)
+   is
+      Lo : Long_Float := 273.0;
+      Hi : Long_Float := 274.0;
+      T, Mid : Long_Float;
+      C : Sat.Core.Values.Real_Result;
+   begin
+      if P < 0.000_611_213 then
+         for I in 1 .. 50 loop
+            Mid := Lo + (Hi - Lo) * 0.5;
+            if Sat.Pressure (Mid) < P then
+               Lo := Mid;
+            else
+               Hi := Mid;
+            end if;
+         end loop;
+         T := Lo + (Hi - Lo) * 0.5;
+      else
+         C := Sat.Saturation_Temperature (P);
+         if not C.Ok then
+            A := (Ok => False, Failure => C.Failure);
+            B := A;
+            return;
+         end if;
+         T := C.Value;
+      end if;
+      A := Wide_Eval (P, T, One);
+      B := (if A.Ok then Wide_Eval (P, T, Two) else A);
+   end Wet_Phases;
+   function Quality (P, Y : Real; Entropy : Boolean)
+     return Values.Real_Result;
+   function Quality (P, Y : Real; Entropy : Boolean)
+     return Values.Real_Result
+   is
+      C : constant Values.Real_Result := Wet_Pressure (P);
+      Name : constant Text := (if Entropy then S_Name'Access
+                               else H_Name'Access);
+      A, B : Wide.Values.State_Result;
+      Lo, Hi, Tol : Long_Float;
+   begin
+      if not C.Ok then
+         return C;
+      elsif not Floats.Is_Finite (Y) then
+         return (Ok => False, Failure =>
+           Invalid_Input_Error (Name, Finite_Reason'Access));
+      end if;
+      Wet_Phases (Long_Float (P), A, B);
+      if not A.Ok then
+         return (Ok => False, Failure => A.Failure);
+      elsif not B.Ok then
+         return (Ok => False, Failure => B.Failure);
+      end if;
+      Lo := (if Entropy then A.Value.S else A.Value.H);
+      Hi := (if Entropy then B.Value.S else B.Value.H);
+      Tol := 64.0 * 2.0 ** (-52) * Long_Float'Max (abs Lo, abs Hi);
+      if Long_Float (Y) < Long_Float (Real (Lo)) - Tol
+        or Long_Float (Y) > Long_Float (Real (Hi)) + Tol
+      then
+         return (Ok => False, Failure => Out_Of_Range_Error
+           (Name, Dome'Access));
+      end if;
+      return Value (Long_Float'Min (1.0, Long_Float'Max
+        (0.0, (Long_Float (Y) - Lo) / (Hi - Lo))));
+   end Quality;
+   function Quality_Ph (P, H : Real) return Values.Real_Result is
+     (Quality (P, H, False));
+   function Quality_Ps (P, S : Real) return Values.Real_Result is
+     (Quality (P, S, True));
+   function Wet_Properties_Px (P, X : Real) return Array_Result is
+      C : constant Values.Real_Result := Wet_Pressure (P);
+      A, B : Wide.Values.State_Result;
+      function Mix (Lo, Hi : Long_Float) return Long_Float is
+        (if X >= 1.0 then Hi else Lo + Long_Float (X) * (Hi - Lo));
+   begin
+      if not C.Ok then
+         return (Ok => False, Length => 4, Failure => C.Failure);
+      elsif not Floats.Is_Finite (X) then
+         return (Ok => False, Length => 4, Failure =>
+           Invalid_Input_Error (X_Name'Access, Finite_Reason'Access));
+      elsif X < 0.0 or X > 1.0 then
+         return (Ok => False, Length => 4, Failure =>
+           Out_Of_Range_Error (X_Name'Access, X_Range'Access));
+      end if;
+      Wet_Phases (Long_Float (P), A, B);
+      if not A.Ok then
+         return (Ok => False, Length => 4, Failure => A.Failure);
+      elsif not B.Ok then
+         return (Ok => False, Length => 4, Failure => B.Failure);
+      end if;
+      return Rounded ([Mix (A.Value.V, B.Value.V),
+        Mix (A.Value.U, B.Value.U), Mix (A.Value.H, B.Value.H),
+        Mix (A.Value.S, B.Value.S)]);
+   end Wet_Properties_Px;
+end Ricemath_Steam.Generic_Select;
