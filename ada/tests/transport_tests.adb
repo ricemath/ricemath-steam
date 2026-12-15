@@ -148,7 +148,7 @@ package body Transport_Tests is
             end loop;
          end loop;
          if Real'Machine_Mantissa = 53 then
-            --  Given extreme density, when evaluated, then No_Value is returned.
+            --  Given extreme rho, when evaluated, then return No_Value.
             Assert (not Extreme.Ok and then Extreme.Failure.Kind = No_Value,
               "extreme density gives an error value");
             Assert (Errors.Message (Extreme.Failure) =
