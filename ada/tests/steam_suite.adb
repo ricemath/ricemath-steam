@@ -1,6 +1,8 @@
 with AUnit.Test_Cases;
 with Error_Tests;
 with Constant_Tests;
+with B23_Tests;
+with Region_Tests;
 
 package body Steam_Suite is
 
@@ -13,6 +15,8 @@ package body Steam_Suite is
       Result.Add_Test (Case_Access'(new Error_Tests.Test_Case));
       Result.Add_Test (Case_Access'(new Constant_Tests.Float_Case));
       Result.Add_Test (Case_Access'(new Constant_Tests.Long_Float_Case));
+      Result.Add_Test (Case_Access'(new B23_Tests.Test_Case));
+      Result.Add_Test (Case_Access'(new Region_Tests.Test_Case));
       return Result;
    end Suite;
 
