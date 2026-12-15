@@ -25,3 +25,4 @@ Confirmed /usr/local/bin/node supports TypeScript stripping and /usr/bin/node do
 The corrected-environment rerun passed Rust, C, Go lint, race tests, and cross builds again. Continuing through the remaining binding checks to confirm the final GATE GREEN line.
 The rerun passed WebAssembly and Python ctypes, PyO3, and wheel checks. Perl checks are running again, followed by MATLAB and Excel.
 Perl passed again; Octave tests are running. The repaired doctest passed in every full-gate run, and only binding checks remain before completion.
+Octave documentation, error, API, and package tests passed again. Waiting for fixture replay, then Excel checks with the TypeScript-capable Node binary.
