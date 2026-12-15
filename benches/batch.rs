@@ -1,7 +1,7 @@
 //! Batch benchmark without a dependency. Run: `cargo bench --features simd --bench batch`.
 //! It prints a Markdown table of nanoseconds per element for each batch function.
 
-use std::hint::black_box;
+use core::hint::black_box;
 use std::io::Write;
 use std::time::Instant;
 
