@@ -1,18 +1,19 @@
+with Ada.Strings.Unbounded;
 with Ada.Characters.Handling;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
-
 package body Fixture_Reader is
    use Ada.Strings.Unbounded;
    use type Ada.Containers.Count_Type;
-
    procedure Fail (Line : Positive; Reason : String) with No_Return;
    procedure Fail (Line : Positive; Reason : String) is
    begin
       raise Fixture_Error with "fixture line " &
         Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both) & ": " & Reason;
    end Fail;
-
+   function Split
+     (Line : String; Separator : Character := ASCII.HT)
+      return Strings.Vector;
    function Split
      (Line : String; Separator : Character := ASCII.HT)
       return Strings.Vector
@@ -22,21 +23,20 @@ package body Fixture_Reader is
    begin
       for I in Line'Range loop
          if Line (I) = Separator then
-            Result.Append (To_Unbounded_String (Line (First .. I - 1)));
+            Result.Append (Line (First .. I - 1));
             First := I + 1;
          end if;
       end loop;
-      Result.Append (To_Unbounded_String (Line (First .. Line'Last)));
+      Result.Append (Line (First .. Line'Last));
       return Result;
    end Split;
-
    function Parse (Text : String) return Table is
       Result : Table;
       Lines : constant Strings.Vector := Split (Text, ASCII.LF);
    begin
       for I in Lines.First_Index .. Lines.Last_Index loop
          declare
-            Raw : constant String := To_String (Lines (I));
+            Raw : constant String := Lines (I);
             Tail : constant Integer := Raw'Last -
               Boolean'Pos (Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR);
             Line : constant String := Raw (Raw'First .. Tail);
@@ -67,7 +67,6 @@ package body Fixture_Reader is
       end if;
       return Result;
    end Parse;
-
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
       Text : Unbounded_String;
@@ -85,20 +84,17 @@ package body Fixture_Reader is
          end if;
          raise;
    end Read;
-
    function Column (Data : Table; Name : String) return Natural is
    begin
       for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
-         if To_String (Data.Columns (I)) = Name then
+         if Data.Columns (I) = Name then
             return I;
          end if;
       end loop;
       return 0;
    end Column;
-
    function Field (Data : Row; Index : Positive) return String is
-     (To_String (Data.Fields (Index)));
-
+     (Data.Fields (Index));
    function Number (Text : String; Line : Positive) return Numeric is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin

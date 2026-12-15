@@ -3,7 +3,6 @@ with Ada.Strings.Hash;
 with Ada.Strings.Fixed;
 with Ricemath_Steam.Generic_Float;
 with Ricemath_Steam.Errors;
-
 package body Fixture_Replay is
    use Fixture_Reader;
    package Floats is new Ricemath_Steam.Generic_Float (Real);
@@ -12,18 +11,17 @@ package body Fixture_Replay is
    end record;
    package Groups is new Ada.Containers.Indefinite_Hashed_Maps
      (String, Previous, Ada.Strings.Hash, "=");
-
    function Error_Text (E : Ricemath_Steam.Errors.Error) return String is
-   begin
-      case E.Kind is
-         when Ricemath_Steam.Invalid_Input =>
-            return "InvalidInput:" & E.Name.all;
-         when Ricemath_Steam.Out_Of_Range =>
-            return "OutOfRange:" & E.Name.all;
-         when Ricemath_Steam.No_Value => return "NoValue";
-      end case;
-   end Error_Text;
-
+     (case E.Kind is
+        when Ricemath_Steam.Invalid_Input => "InvalidInput:" & E.Name.all,
+        when Ricemath_Steam.Out_Of_Range => "OutOfRange:" & E.Name.all,
+        when Ricemath_Steam.No_Value => "NoValue");
+   procedure Check_Row
+     (R : Row; Field_Name : String;
+      Evaluate : not null access function
+        (Args : Arguments; Field : String) return Values.Real_Result;
+      Last : in out Groups.Map; Counts : in out Report)
+;
    procedure Check_Row
      (R : Row; Field_Name : String;
       Evaluate : not null access function
@@ -37,6 +35,7 @@ package body Fixture_Replay is
       Got : Values.Real_Result := (Ok => True, Value => 0.0);
       Y, Bound : Long_Float;
       Group : constant String := Field (R, 11);
+      procedure Check (Condition : Boolean);
       procedure Check (Condition : Boolean) is
       begin
          if not Condition then
@@ -87,7 +86,6 @@ package body Fixture_Replay is
          Last.Include (Group, (Y, Bound));
       end if;
    end Check_Row;
-
    procedure Run
      (Data : Table; Function_Name : String;
       Evaluate : not null access function

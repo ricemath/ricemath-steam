@@ -1,12 +1,9 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
-with Ada.Strings.Unbounded;
-
 package Fixture_Reader with SPARK_Mode => Off is
    --  Test I/O and containers are outside SPARK proof.
    package Strings is new Ada.Containers.Indefinite_Vectors
-     (Positive, Ada.Strings.Unbounded.Unbounded_String,
-      Ada.Strings.Unbounded."=");
+     (Positive, String);
    type Row is record
       Line : Positive;
       Fields : Strings.Vector;
@@ -21,7 +18,6 @@ package Fixture_Reader with SPARK_Mode => Off is
    function Read (Path : String) return Table;
    function Column (Data : Table; Name : String) return Natural;
    function Field (Data : Row; Index : Positive) return String;
-
    type Number_Kind is
      (Missing, Finite, Not_A_Number, Plus_Infinity, Minus_Infinity);
    type Numeric (Kind : Number_Kind := Missing) is record

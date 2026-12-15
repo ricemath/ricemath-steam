@@ -1,6 +1,5 @@
 with Fixture_Reader;
 with Ricemath_Steam.Generic_State;
-
 generic
    type Real is digits <>;
 package Fixture_Replay with SPARK_Mode => Off is
