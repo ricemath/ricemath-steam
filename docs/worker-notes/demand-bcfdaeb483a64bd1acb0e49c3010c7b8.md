@@ -6,3 +6,4 @@ Run focused Ada checks and the declared repository gate; keep changes within the
 Tests written first; initial build command needs gprbuild -j2 syntax; rerunning before implementation.
 Confirmed tests fail for missing surface and viscosity packages. Added both packages from Rust formulas and shared Ada helpers; next compile and replay.
 Ada builds with warnings as errors. Repository gate stops in four existing workflow prerequisite tests (retired-runner check); no task files affect those checks. Running full AUnit suite now.
+All 17 AUnit tests passed, including all 228 surface/viscosity fixture rows across both precisions. Added extreme-density No_Value and widened f32 neighbor checks to complete edge coverage.
