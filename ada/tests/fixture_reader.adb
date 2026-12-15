@@ -80,25 +80,18 @@ package body Fixture_Reader is
          raise;
    end Read;
    function Column (Data : Table; Name : String) return Natural is
-   begin
-      for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
-         if Data.Columns (I) = Name then
-            return I;
-         end if;
-      end loop;
-      return 0;
-   end Column;
+     (Data.Columns.Find_Index (Name));
    function Field (Data : Row; Index : Positive) return String is
      (Data.Fields (Index));
    function Number (Text : String; Line : Positive) return Numeric is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      return (case Lower is
-                when "-" => (Kind => Missing),
-                when "nan" => (Kind => Not_A_Number),
-                when "inf" | "+inf" => (Kind => Plus_Infinity),
-                when "-inf" => (Kind => Minus_Infinity),
-                when others => (Finite, Long_Float'Value (Text)));
+      return (if Lower = "-" then (Kind => Missing)
+              elsif Lower = "nan" then (Kind => Not_A_Number)
+              elsif Lower = "inf" or else Lower = "+inf" then
+                (Kind => Plus_Infinity)
+              elsif Lower = "-inf" then (Kind => Minus_Infinity)
+              else (Finite, Long_Float'Value (Text)));
    exception
       when Constraint_Error =>
          Fail (Line, "bad number: " & Text);
