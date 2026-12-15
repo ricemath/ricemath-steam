@@ -8,3 +8,5 @@ The pre-implementation QEMU test failed because dispatch reported scalar instead
 Added fail-closed ARM64 prerequisites and cross-target gate commands; running the gate to verify the known prerequisite-test scope conflict.
 QEMU batch fixtures passed for both float types and forced-scalar/NEON dispatch (11.13 seconds). Added a dense input grid and signed-zero/nonfinite edge cases.
 The full gate stops in unchanged gate-prerequisites.mjs: it hardcodes old tools and targets and requires rust-toolchain.toml to match. These files require an owner scope decision.
+Optimized ARM64 batch tests passed under QEMU (5.89 seconds), including the new grid and error cases. Fixture hashes still match the generator manifest.
+Host workspace tests and no_std ARM64 Clippy are in progress; no protected prerequisite files have been changed.
