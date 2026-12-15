@@ -264,8 +264,6 @@ package body Region_Tests is
       end Replay_Coefficients;
 
       function Solve (P, X : Real; H : Boolean)
-        return R5.Core.Values.State_Result;
-      function Solve (P, X : Real; H : Boolean)
         return R5.Core.Values.State_Result is
         (if H then R5.Region5_Ph (P, X) else R5.Region5_Ps (P, X));
 

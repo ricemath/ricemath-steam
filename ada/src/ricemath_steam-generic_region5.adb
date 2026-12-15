@@ -1,7 +1,6 @@
 with Ricemath_Steam.Region5_Texts;
 with Ricemath_Steam.Core_Texts;
 with Ricemath_Steam.Generic_Float;
-
 package body Ricemath_Steam.Generic_Region5 is
    use Core;
    use Ricemath_Steam.Region5_Texts;
@@ -35,11 +34,9 @@ package body Ricemath_Steam.Generic_Region5 is
          Gp => 1.0 / Pi + D.Fx, Gpp => D.Fxx - 1.0 / (Pi * Pi),
          Gt => I.S1 + D.Fy, Gtt => I.S2 + D.Fyy, Gpt => D.Fxy));
    end Gibbs_At;
-
    function Check_P (P : Real) return Values.Real_Result is
      (Check (Core_Texts.P_Name'Access, Core_Texts.Positive_Reason'Access,
              P_Range'Access, P, 0.0, 50.0, False));
-
    function Check_PT (P, T : Real) return Values.Real_Result;
    function Check_PT (P, T : Real) return Values.Real_Result is
       Pc : constant Values.Real_Result := Check_P (P);
@@ -48,10 +45,8 @@ package body Ricemath_Steam.Generic_Region5 is
         Check (Core_Texts.T_Name'Access, Core_Texts.Positive_Reason'Access,
                T_Range'Access, T, 1073.15, 2273.15, False));
    end Check_PT;
-
    function Eval (P, T : Long_Float) return Values.State_Result is
      (From_Gibbs (P, T, Gibbs_At (P, T)));
-
    function Region5 (P, T : Real) return Values.State_Result is
       C : constant Values.Real_Result := Check_PT (P, T);
    begin
@@ -104,7 +99,6 @@ package body Ricemath_Steam.Generic_Region5 is
         (if Enthalpy then St.Value.H else St.Value.S))
         else (Ok => False, Failure => St.Failure));
    end Property_At;
-
    function Inverse
      (P, X : Real; Enthalpy : Boolean) return Values.State_Result;
    function Inverse
@@ -166,7 +160,6 @@ package body Ricemath_Steam.Generic_Region5 is
       end;
       return (Ok => False, Failure => No_Value_Error (Root_Reason'Access));
    end Inverse;
-
    function Region5_Ph (P, H : Real) return Values.State_Result is
      (Inverse (P, H, True));
    function Region5_Ps (P, S : Real) return Values.State_Result is
