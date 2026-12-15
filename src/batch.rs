@@ -37,7 +37,7 @@ impl core::error::Error for BatchError {}
 /// Identify the implementation used by the batch functions.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_steam::batch_kernel(), "scalar");
+/// assert!(matches!(ricemath_steam::batch_kernel(), "scalar" | "avx2"));
 /// ```
 /// # See also
 /// [`b23_pressure_batch`] processes slices with this kernel.
