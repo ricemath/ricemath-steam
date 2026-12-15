@@ -11,7 +11,7 @@ package body Ricemath_Steam.Generic_Conductivity is
      [2.443_221e-3, 1.323_095e-2, 6.770_357e-3, -3.454_586e-3,
       4.096_266e-4];
 
-   type Row is array (0 .. 5) of Long_Float;
+   subtype Row is Coefficients (0 .. 5);
    L1 : constant array (0 .. 4) of Row :=
      [[1.603_973_57, -0.646_013_523, 0.111_443_906, 0.102_997_357,
        -0.050_412_363_4, 0.006_098_592_58],
@@ -44,7 +44,7 @@ package body Ricemath_Steam.Generic_Conductivity is
       S    : Long_Float := 0.0;
    begin
       for I in reverse L1'Range loop
-         S := S * Dt + Horner (L1 (I) (0 .. 5), Dm);
+         S := S * Dt + Horner (L1 (I), Dm);
       end loop;
       return 1.0e-3 * Zero * Floats.Exp (D * S);
    end Background;
