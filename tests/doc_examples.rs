@@ -14,8 +14,11 @@ macro_rules! println {
     }};
 }
 
+#[rustfmt::skip] // same line breaks as the README
 fn readme_example_01() -> Result<(), ricemath_steam::Error> {
-    use ricemath_steam::{Error, Region, region_of, saturation_temperature, state_pt};
+    use ricemath_steam::{
+        Error, Region, region_of, saturation_temperature, state_pt,
+    };
     let water = state_pt(3.0_f64, 300.0)?; // MPa, K
     let steam = state_pt(1.0_f64, 500.0)?;
     let boiling = saturation_temperature(1.0_f64)?; // K
@@ -138,9 +141,11 @@ fn readme_example_15() -> Result<(), ricemath_steam::Error> {
     Ok::<(), Error>(())
 }
 
+#[rustfmt::skip] // same line breaks as the README
 fn readme_example_16() -> Result<(), ricemath_steam::Error> {
     use ricemath_steam::{Error, thermal_conductivity_background};
-    let k = thermal_conductivity_background(1000.0_f64, 300.0)?; // kg/m³, K
+    let k =
+        thermal_conductivity_background(1000.0_f64, 300.0)?; // kg/m³, K
     println!("k = {:.5} W/(m K)", k);
     Ok::<(), Error>(())
 }

@@ -1532,8 +1532,13 @@ fn f12_plan_and_readme_name_the_extra_functions_and_what_is_not_measured() {
         );
         assert!(plan_not.contains(&quoted), "PLAN Not measured {name}");
         assert!(
-            readme.contains(&format!("| `{name}`")) || readme.contains(&format!(", `{name}` |")),
-            "README table {name}"
+            readme.lines().any(|line| {
+                line.starts_with("- `")
+                    && line
+                        .split_once(": returns ")
+                        .is_some_and(|(names, _)| names.contains(&quoted))
+            }),
+            "README list {name}"
         );
         assert!(readme_not.contains(&quoted), "README not measured {name}");
     }

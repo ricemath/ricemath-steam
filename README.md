@@ -44,7 +44,9 @@ Put each program in a function that returns `Result<(), Error>`.
 The first program gets a result:
 
 ```rust
-use ricemath_steam::{Error, Region, region_of, saturation_temperature, state_pt};
+use ricemath_steam::{
+    Error, Region, region_of, saturation_temperature, state_pt,
+};
 let water = state_pt(3.0_f64, 300.0)?; // MPa, K
 let steam = state_pt(1.0_f64, 500.0)?;
 let boiling = saturation_temperature(1.0_f64)?; // K
@@ -683,7 +685,8 @@ The guides explain how to pick a function:
 
   ```rust
   use ricemath_steam::{Error, thermal_conductivity_background};
-  let k = thermal_conductivity_background(1000.0_f64, 300.0)?; // kg/m³, K
+  let k =
+      thermal_conductivity_background(1000.0_f64, 300.0)?; // kg/m³, K
   println!("k = {:.5} W/(m K)", k);
   Ok::<(), Error>(())
   ```
@@ -739,19 +742,17 @@ The crate has 15 extra functions. It has 30 public functions in all.
 Call an extra function by its module path, for example `ricemath_steam::select::state_ph`.
 Each one takes and gives the same types as the functions above.
 
-| Module | Extra function | Returns (units) | Inputs (units) |
-|---|---|---|---|
-| `region3` | `region3_pt` | `State` | `p` (MPa), `t` (K) |
-| `region3` | `saturated_liquid_region3`, `saturated_vapor_region3` | Saturated `State` above 623.15 K | `t` (K) |
-| `region4` | `saturation_pressure_slope` | dp/dT (MPa/K) | `t` (K) |
-| `region4` | `saturation_temperature_slope` | dT/dp (K/MPa) | `p` (MPa) |
-| `region4` | `vaporization_enthalpy` | kJ/kg | `t` (K) |
-| `region5` | `region5_thermal_coefficients` | expansion (1/K), compressibility (1/MPa), Joule–Thomson (K/MPa) | `p` (MPa), `t` (K) |
-| `region5` | `region5_ph`, `region5_ps` | `State` | `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)) |
-| `select` | `state_ph`, `state_ps` | `State` | `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)) |
-| `select` | `thermal_coefficients_pt` | expansion (1/K), compressibility (1/MPa), Joule–Thomson (K/MPa) | `p` (MPa), `t` (K) |
-| `select` | `quality_ph`, `quality_ps` | vapor quality (unitless, 0 to 1) | `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)) |
-| `select` | `wet_properties_px` | `v` (m³/kg), `u`, `h` (kJ/kg), `s` (kJ/(kg K)) | `p` (MPa), `x` (unitless) |
+- `region3_pt`: returns `State`; inputs `p` (MPa), `t` (K). Module `region3`.
+- `saturated_liquid_region3`, `saturated_vapor_region3`: returns Saturated `State` above 623.15 K; inputs `t` (K). Module `region3`.
+- `saturation_pressure_slope`: returns dp/dT (MPa/K); inputs `t` (K). Module `region4`.
+- `saturation_temperature_slope`: returns dT/dp (K/MPa); inputs `p` (MPa). Module `region4`.
+- `vaporization_enthalpy`: returns kJ/kg; inputs `t` (K). Module `region4`.
+- `region5_thermal_coefficients`: returns expansion (1/K), compressibility (1/MPa), Joule–Thomson (K/MPa); inputs `p` (MPa), `t` (K). Module `region5`.
+- `region5_ph`, `region5_ps`: returns `State`; inputs `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)). Module `region5`.
+- `state_ph`, `state_ps`: returns `State`; inputs `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)). Module `select`.
+- `thermal_coefficients_pt`: returns expansion (1/K), compressibility (1/MPa), Joule–Thomson (K/MPa); inputs `p` (MPa), `t` (K). Module `select`.
+- `quality_ph`, `quality_ps`: returns vapor quality (unitless, 0 to 1); inputs `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)). Module `select`.
+- `wet_properties_px`: returns `v` (m³/kg), `u`, `h` (kJ/kg), `s` (kJ/(kg K)); inputs `p` (MPa), `x` (unitless). Module `select`.
 
 `state_ph`, `state_ps`, `region5_ph` and `region5_ps` solve the forward equations by bisection.
 They are not the IF97 backward equations.
