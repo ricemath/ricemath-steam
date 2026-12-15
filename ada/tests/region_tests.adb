@@ -59,7 +59,8 @@ package body Region_Tests is
             return (Ok => False, Failure => S.Failure);
          end if;
          return (Ok => True, Value =>
-           (if Field = "t" then S.Value.T elsif Field = "v" then S.Value.V elsif Field = "rho" then S.Value.Rho
+           (if Field = "t" then S.Value.T elsif Field = "v" then S.Value.V
+            elsif Field = "rho" then S.Value.Rho
             elsif Field = "u" then S.Value.U elsif Field = "h" then S.Value.H
             elsif Field = "s" then S.Value.S elsif Field = "cp" then S.Value.Cp
             elsif Field = "cv" then S.Value.Cv else S.Value.W));
