@@ -6,3 +6,5 @@ Added ARM64-aware test dispatch and short lane counts before implementation; sta
 Added four NEON formulas with two f64 lanes and two vectors per group; f32 inputs retain exact widening and final rounding.
 The pre-implementation QEMU test failed because dispatch reported scalar instead of neon; ARM64 Clippy now passes with warnings denied.
 Added fail-closed ARM64 prerequisites and cross-target gate commands; running the gate to verify the known prerequisite-test scope conflict.
+QEMU batch fixtures passed for both float types and forced-scalar/NEON dispatch (11.13 seconds). Added a dense input grid and signed-zero/nonfinite edge cases.
+The full gate stops in unchanged gate-prerequisites.mjs: it hardcodes old tools and targets and requires rust-toolchain.toml to match. These files require an owner scope decision.
