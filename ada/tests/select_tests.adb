@@ -1,3 +1,4 @@
+with Ada.Containers;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 with AUnit.Assertions;
@@ -7,6 +8,7 @@ with Ricemath_Steam.Generic_Select;
 
 package body Select_Tests is
    use AUnit.Assertions;
+   use type Ada.Containers.Count_Type;
    use Ricemath_Steam;
    function Float_Bits is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_32, Float);
@@ -69,7 +71,8 @@ package body Select_Tests is
                end;
             elsif Key = "wet_properties_px" then
                declare
-                  R : constant Sel.Array_Result := Sel.Wet_Properties_Px (A, B);
+                  R : constant Sel.Array_Result :=
+                    Sel.Wet_Properties_Px (A, B);
                begin
                   return (if R.Ok then (Ok => True,
                     Value => R.Value (Positive'Value (Field)))
@@ -116,7 +119,10 @@ package body Select_Tests is
             procedure Add (Key, A, B, Err, O, Scale, K : String);
             procedure Add (Key, A, B, Err, O, Scale, K : String) is
                T : constant Table := Parse
-                 ("function" & ASCII.LF & Key & ASCII.HT & A & ASCII.HT & B
+                 ("function" & ASCII.HT & "a" & ASCII.HT & "b"
+                  & ASCII.HT & "e" & ASCII.HT & "o" & ASCII.HT & "scale"
+                  & ASCII.HT & "k" & ASCII.HT & "t" & ASCII.HT & "tp"
+                  & ASCII.HT & "mono" & ASCII.HT & "group" & ASCII.LF & Key & ASCII.HT & A & ASCII.HT & B
                   & ASCII.HT & Err & ASCII.HT & O & ASCII.HT & Scale
                   & ASCII.HT & K & ASCII.HT & "-" & ASCII.HT & "-"
                   & ASCII.HT & "-" & ASCII.HT & "-" & ASCII.LF);
@@ -170,9 +176,10 @@ package body Select_Tests is
                                 "-", "-", "-");
                         else
                            for I in 0 .. (Natural (C.Length) - 3) / 4 loop
-                              Add (Field (R, 1) & "." & (I + 1)'Image,
+                              Add (Field (R, 1) & "." & Integer'(I + 1)'Image,
                                 C (1), (if Field (R, 1) = "wet_properties_px"
-                                  then C (2) else C (3 + 4 * I)), "-",
+                                  then C (2) else C (3 + 4 * I)),
+                                "-",
                                 C (4 + 4 * I), C (6 + 4 * I), C (5 + 4 * I));
                            end loop;
                         end if;
@@ -192,8 +199,8 @@ package body Select_Tests is
                    (if Wide then 160 else 200));
          Standard ("saturated_liquid", 208, 56);
          Standard ("saturated_vapor", 208, 56);
-         Standard ("state_ph", 321, 0);
-         Standard ("state_ps", 321, 0);
+         Standard ("state_ph", 321, 33);
+         Standard ("state_ps", 321, 33);
          Packed ("thermal_coefficients", (if Wide then 93 else 96));
          Packed ("wet_steam", 214);
       end Run;
