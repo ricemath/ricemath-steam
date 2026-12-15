@@ -80,9 +80,12 @@ package body Constant_Tests is
       use Fixture_Reader;
       procedure Reject_Text (Text : String);
       procedure Reject_Text (Text : String) is
-         Data : constant Table := Parse (Text);
       begin
-         Assert (Data.Rows.Is_Empty, "malformed text accepted");
+         declare
+            Data : constant Table := Parse (Text);
+         begin
+            Assert (Data.Rows.Is_Empty, "malformed text accepted");
+         end;
          Assert (False, "malformed text accepted");
       exception
          when Fixture_Error => null;
@@ -234,6 +237,14 @@ package body Constant_Tests is
       Assert (Counts.Rows = 2, "increasing group");
       Set_Field (Data, 2, "3");
       Set_Field (Data, 5, "3");
+      Reject (Data);
+      Set_Field (Data, 10, "down");
+      Data.Rows (2).Fields.Replace_Element
+        (10, Ada.Strings.Unbounded.To_Unbounded_String ("down"));
+      Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Assert (Counts.Rows = 2, "decreasing group");
+      Set_Field (Data, 2, "1");
+      Set_Field (Data, 5, "1");
       Reject (Data);
       Set_Field (Data, 11, "independent");
       Replay.Run (Data, "unit", Evaluate'Access, Counts);
