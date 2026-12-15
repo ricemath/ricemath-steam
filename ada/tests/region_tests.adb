@@ -213,6 +213,7 @@ package body Region_Tests is
       procedure Replay_Coefficients (Nan, Pos_Inf, Neg_Inf : Real);
       procedure Replay_Coefficients (Nan, Pos_Inf, Neg_Inf : Real) is
          use Fixture_Reader;
+         type Points is array (Positive range <>) of Real;
          Data : Table := Read
            (if Wide then "tests/data/region5_coefficients.tsv"
             else "tests/data/region5_coefficients_f32.tsv");
@@ -253,6 +254,16 @@ package body Region_Tests is
             end;
          end loop;
          Assert (Count = 20 and Errors = 10, "all coefficient rows");
+         --  Given dilute steam, when evaluated, then ideal gas limits hold.
+         for T of Points'[1073.15, 1500.0, 2000.0, 2273.15] loop
+            declare
+               C : constant R5.Coefficients :=
+                 R5.Region5_Thermal_Coefficients (0.001, T).Value;
+            begin
+               Assert (abs (T * C (1) - 1.0) < 1.0e-3, "dilute alpha");
+               Assert (abs (0.001 * C (2) - 1.0) < 1.0e-3, "dilute kappa");
+            end;
+         end loop;
       end Replay_Coefficients;
 
       function Solve (P, X : Real; H : Boolean)
@@ -264,8 +275,9 @@ package body Region_Tests is
       procedure Check_Region5 (Nan, Pos_Inf, Neg_Inf : Real);
       procedure Check_Region5 (Nan, Pos_Inf, Neg_Inf : Real) is
          type Points is array (Positive range <>) of Real;
-         Ps : constant Points := [1.0e-6, 0.5, 30.0, 50.0, 50.0];
-         Ts : constant Points := [1073.15, 1500.0, 2000.0, 1073.15, 2273.15];
+         Ps : constant Points := [1.0e-6, 0.5, 30.0, 50.0, 50.0, 30.0];
+         Ts : constant Points :=
+           [1073.15, 1500.0, 2000.0, 1073.15, 2273.15, 1500.0];
          Eps : constant Long_Float := 2.0 ** (1 - Real'Machine_Mantissa);
       begin
          --  Given range points, when evaluated, then energy is conserved.
@@ -273,6 +285,11 @@ package body Region_Tests is
             declare
                St : constant R5.Core.Values.State :=
                  R5.Region5 (Ps (I), Ts (I)).Value;
+               C : constant R5.Coefficients :=
+                 R5.Region5_Thermal_Coefficients (Ps (I), Ts (I)).Value;
+               Rhs : constant Long_Float := 1000.0 * Long_Float (St.T) *
+                 Long_Float (St.V) * Long_Float (C (1)) * Long_Float (C (1))
+                 / Long_Float (C (2));
                Energy : constant Long_Float := Long_Float (St.U) +
                  1000.0 * Long_Float (St.P) * Long_Float (St.V);
             begin
@@ -282,6 +299,9 @@ package body Region_Tests is
                Assert (abs (Long_Float (St.Rho) * Long_Float (St.V) - 1.0)
                  <= 8.0 * Eps, "reciprocal density");
                Assert (St.P = Ps (I) and St.T = Ts (I), "inputs kept");
+               Assert (abs (Long_Float (St.Cp) - Long_Float (St.Cv) - Rhs)
+                 < (if Wide then 1.0e-9 else 1.0e-5) * abs Rhs,
+                 "heat capacity identity");
             end;
          end loop;
          --  Given invalid inputs, when checked, then p precedes t.
@@ -346,40 +366,6 @@ package body Region_Tests is
          end loop;
       end Check_Inverse;
 
-      procedure Check_Coefficient_Properties;
-      procedure Check_Coefficient_Properties is
-         type Points is array (Positive range <>) of Real;
-      begin
-         --  Given dilute steam, when evaluated, then ideal gas limits hold.
-         for T of Points'[1073.15, 1500.0, 2000.0, 2273.15] loop
-            declare
-               C : constant R5.Coefficients :=
-                 R5.Region5_Thermal_Coefficients (0.001, T).Value;
-            begin
-               Assert (abs (T * C (1) - 1.0) < 1.0e-3, "dilute alpha");
-               Assert (abs (0.001 * C (2) - 1.0) < 1.0e-3, "dilute kappa");
-            end;
-         end loop;
-         --  Given release states, when evaluated, then cp-cv identity holds.
-         for P of Points'[0.5, 30.0] loop
-            for T of Points'[1500.0, 2000.0] loop
-               declare
-                  St : constant R5.Core.Values.State :=
-                    R5.Region5 (P, T).Value;
-                  C : constant R5.Coefficients :=
-                    R5.Region5_Thermal_Coefficients (P, T).Value;
-                  Rhs : constant Long_Float := 1000.0 * Long_Float (T) *
-                    Long_Float (St.V) * Long_Float (C (1)) *
-                    Long_Float (C (1)) / Long_Float (C (2));
-               begin
-                  Assert (abs (Long_Float (St.Cp) - Long_Float (St.Cv) - Rhs)
-                    < (if Wide then 1.0e-9 else 1.0e-5) * abs Rhs,
-                    "heat capacity identity");
-               end;
-            end loop;
-         end loop;
-      end Check_Coefficient_Properties;
-
       procedure Run (Nan, Pos_Inf, Neg_Inf : Real) is
       begin
          Replay_One ("region1", 1224, 104, 18, Nan, Pos_Inf, Neg_Inf);
@@ -395,7 +381,6 @@ package body Region_Tests is
          Replay_Coefficients (Nan, Pos_Inf, Neg_Inf);
          Check_Region5 (Nan, Pos_Inf, Neg_Inf);
          Check_Inverse;
-         Check_Coefficient_Properties;
          Check_Conductivity (Nan);
       end Run;
    end Checks;
