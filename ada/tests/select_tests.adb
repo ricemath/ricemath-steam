@@ -1,0 +1,229 @@
+with Ada.Unchecked_Conversion;
+with Interfaces;
+with AUnit.Assertions;
+with Fixture_Reader;
+with Fixture_Replay;
+with Ricemath_Steam.Generic_Select;
+
+package body Select_Tests is
+   use AUnit.Assertions;
+   use Ricemath_Steam;
+   function Float_Bits is new Ada.Unchecked_Conversion
+     (Interfaces.Unsigned_32, Float);
+   function Double_Bits is new Ada.Unchecked_Conversion
+     (Interfaces.Unsigned_64, Long_Float);
+   generic
+      type Real is digits <>;
+   package Checks is
+      procedure Run (Nan, Pos_Inf, Neg_Inf : Real);
+   end Checks;
+   package body Checks is
+      package Sel is new Generic_Select (Real);
+      package Replay is new Fixture_Replay (Real);
+      use Fixture_Reader;
+      Wide : constant Boolean := Real'Machine_Mantissa = 53;
+      function Convert (A : Numeric; Nan, Pos_Inf, Neg_Inf : Real)
+        return Real is
+        (case A.Kind is
+           when Finite => Real (A.Value), when Not_A_Number => Nan,
+           when Plus_Infinity => Pos_Inf, when Minus_Infinity => Neg_Inf,
+           when Missing => 0.0);
+      procedure Run (Nan, Pos_Inf, Neg_Inf : Real) is
+         Current : Strings.Vector;
+         Counts : Replay.Report;
+         function Evaluate (Args : Replay.Arguments; Field : String)
+           return Replay.Values.Real_Result;
+         function Evaluate (Args : Replay.Arguments; Field : String)
+           return Replay.Values.Real_Result
+         is
+            Key : constant String := Current (1);
+            A : constant Real := Convert (Args (1), Nan, Pos_Inf, Neg_Inf);
+            B : constant Real := (if Args'Length = 2 then
+              Convert (Args (2), Nan, Pos_Inf, Neg_Inf) else 0.0);
+            S : Sel.Core.Values.State_Result;
+            Q : Sel.Core.Values.Real_Result;
+         begin
+            if Key = "region_of" then
+               declare
+                  R : constant Sel.Region_Result := Sel.Region_Of (A, B);
+               begin
+                  return (if R.Ok then (Ok => True, Value =>
+                    (case R.Value is when Sel.One => 1.0,
+                     when Sel.Two => 2.0, when Sel.Three => 3.0,
+                     when Sel.Five => 5.0))
+                    else (Ok => False, Failure => R.Failure));
+               end;
+            elsif Key = "quality_ph" or Key = "quality_ps" then
+               Q := (if Key = "quality_ph" then Sel.Quality_Ph (A, B)
+                     else Sel.Quality_Ps (A, B));
+               return (if Q.Ok then (Ok => True, Value => Q.Value)
+                       else (Ok => False, Failure => Q.Failure));
+            elsif Key = "thermal_coefficients_pt" then
+               declare
+                  R : constant Sel.Array_Result :=
+                    Sel.Thermal_Coefficients_Pt (A, B);
+               begin
+                  return (if R.Ok then (Ok => True,
+                    Value => R.Value (Positive'Value (Field)))
+                    else (Ok => False, Failure => R.Failure));
+               end;
+            elsif Key = "wet_properties_px" then
+               declare
+                  R : constant Sel.Array_Result := Sel.Wet_Properties_Px (A, B);
+               begin
+                  return (if R.Ok then (Ok => True,
+                    Value => R.Value (Positive'Value (Field)))
+                    else (Ok => False, Failure => R.Failure));
+               end;
+            end if;
+            S := (if Key = "state_pt" then Sel.State_Pt (A, B)
+              elsif Key = "state_ph" then Sel.State_Ph (A, B)
+              elsif Key = "state_ps" then Sel.State_Ps (A, B)
+              elsif Key = "saturated_liquid" then Sel.Saturated_Liquid (A)
+              else Sel.Saturated_Vapor (A));
+            return (if not S.Ok then (Ok => False, Failure => S.Failure)
+              else (Ok => True, Value =>
+              (if Field = "p" then S.Value.P
+               elsif Field = "t" or Field = "" then S.Value.T
+               elsif Field = "rho" then S.Value.Rho
+               elsif Field = "v" then S.Value.V
+               elsif Field = "u" then S.Value.U
+               elsif Field = "h" then S.Value.H
+               elsif Field = "s" then S.Value.S
+               elsif Field = "cp" then S.Value.Cp
+               elsif Field = "cv" then S.Value.Cv else S.Value.W)));
+         end Evaluate;
+         procedure Standard (Key : String; Rows, Errors : Natural);
+         procedure Packed (Kind : String; Expected : Natural);
+         procedure Standard (Key : String; Rows, Errors : Natural) is
+            Data : constant Table := Read
+              (if Key = "state_ph" or Key = "state_ps" then
+                 (if Wide then "tests/data/state_ph.tsv"
+                  else "tests/data/state_ph_f32.tsv")
+               elsif Wide then "tests/fixtures/values.tsv"
+               else "tests/fixtures/values_f32.tsv");
+         begin
+            Current.Clear;
+            Current.Append (Key);
+            Replay.Run (Data, Key, Evaluate'Access, Counts);
+            Assert (Counts.Rows = Rows and Counts.Error_Rows = Errors,
+                    Key & " all rows");
+         end Standard;
+         procedure Packed (Kind : String; Expected : Natural) is
+            Data : Table := Read ("tests/data/" & Kind &
+              (if Wide then ".tsv" else "_f32.tsv"));
+            Canonical : Table;
+            procedure Add (Key, A, B, Err, O, Scale, K : String);
+            procedure Add (Key, A, B, Err, O, Scale, K : String) is
+               T : constant Table := Parse
+                 ("function" & ASCII.LF & Key & ASCII.HT & A & ASCII.HT & B
+                  & ASCII.HT & Err & ASCII.HT & O & ASCII.HT & Scale
+                  & ASCII.HT & K & ASCII.HT & "-" & ASCII.HT & "-"
+                  & ASCII.HT & "-" & ASCII.HT & "-" & ASCII.LF);
+            begin
+               Canonical.Rows.Append (T.Rows.First_Element);
+            end Add;
+            function Split (Text : String; Sep : Character)
+              return Strings.Vector;
+            function Split (Text : String; Sep : Character)
+              return Strings.Vector
+            is
+               V : Strings.Vector;
+               First : Positive := Text'First;
+            begin
+               for I in Text'Range loop
+                  if Text (I) = Sep then
+                     V.Append (Text (First .. I - 1));
+                     First := I + 1;
+                  end if;
+               end loop;
+               V.Append (Text (First .. Text'Last));
+               return V;
+            end Split;
+            Total : Natural := 0;
+         begin
+            if Kind = "thermal_coefficients" then
+               Data.Rows.Prepend (Row'(1, Data.Columns));
+            end if;
+            for R of Data.Rows loop
+               Canonical.Rows.Clear;
+               Current.Clear;
+               Current.Append (Field (R, 1));
+               if Kind = "thermal_coefficients" then
+                  for I in 1 .. (if Field (R, 4) = "-" then 3 else 1) loop
+                     Add (Field (R, 1) & "." & I'Image,
+                       Field (R, 2), Field (R, 3), Field (R, 4),
+                       (if Field (R, 4) = "-" then Field (R, 3 * I + 2)
+                        else "-"),
+                       (if Field (R, 4) = "-" then Field (R, 3 * I + 3)
+                        else "-"),
+                       (if Field (R, 4) = "-" then Field (R, 3 * I + 4)
+                        else "-"));
+                  end loop;
+               else
+                  for Text of Split (Field (R, 2), ';') loop
+                     declare
+                        C : constant Strings.Vector := Split (Text, ',');
+                     begin
+                        if C.Length = 3 then
+                           Add (Field (R, 1) & ".1", C (1), C (2), C (3),
+                                "-", "-", "-");
+                        else
+                           for I in 0 .. (Natural (C.Length) - 3) / 4 loop
+                              Add (Field (R, 1) & "." & (I + 1)'Image,
+                                C (1), (if Field (R, 1) = "wet_properties_px"
+                                  then C (2) else C (3 + 4 * I)), "-",
+                                C (4 + 4 * I), C (6 + 4 * I), C (5 + 4 * I));
+                           end loop;
+                        end if;
+                     end;
+                  end loop;
+               end if;
+               Replay.Run (Canonical, Field (R, 1), Evaluate'Access, Counts);
+               Total := Total + Counts.Rows;
+            end loop;
+            Assert (Total = Expected, Kind & " all rows" & Total'Image);
+         end Packed;
+      begin
+         --  Given generated rows, when both types replay, then all bounds hold.
+         Standard ("region_of", (if Wide then 283 else 286),
+                   (if Wide then 19 else 22));
+         Standard ("state_pt", (if Wide then 1264 else 1304),
+                   (if Wide then 160 else 200));
+         Standard ("saturated_liquid", 208, 56);
+         Standard ("saturated_vapor", 208, 56);
+         Standard ("state_ph", 321, 0);
+         Standard ("state_ps", 321, 0);
+         Packed ("thermal_coefficients", (if Wide then 93 else 96));
+         Packed ("wet_steam", 214);
+      end Run;
+   end Checks;
+   package Float_Checks is new Checks (Float);
+   package Double_Checks is new Checks (Long_Float);
+   procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Float_Checks.Run (Float_Bits (16#7FC0_0000#), Float_Bits (16#7F80_0000#),
+        Float_Bits (16#FF80_0000#));
+   end Run_Float;
+   procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Double_Checks.Run (Double_Bits (16#7FF8_0000_0000_0000#),
+        Double_Bits (16#7FF0_0000_0000_0000#),
+        Double_Bits (16#FFF0_0000_0000_0000#));
+   end Run_Double;
+   overriding procedure Register_Tests (T : in out Test_Case) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Run_Float'Access, "select f32 replay");
+      Register_Routine (T, Run_Double'Access, "select f64 replay");
+   end Register_Tests;
+   overriding function Name (T : Test_Case) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Select");
+   end Name;
+end Select_Tests;
