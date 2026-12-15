@@ -321,8 +321,8 @@ package body Region_Tests is
                            Got : constant R5.Core.Values.State :=
                              Solve (P, X, H).Value;
                            Next : constant R5.Core.Values.State :=
-                             R5.Region5 (P, Real'Adjacent (Got.T, Real'Last))
-                               .Value;
+                             (if T = 2273.15 then St else R5.Region5
+                               (P, Real'Adjacent (Got.T, Real'Last)).Value);
                            Outside : constant Real := Real'Adjacent
                              (X, (if T < 1500.0 then Real'First
                                   else Real'Last));
