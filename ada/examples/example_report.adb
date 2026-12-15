@@ -45,7 +45,7 @@ package body Example_Report is
         & "Saturation pressure at 373.15 K: " & Num (Ps.Value) & " MPa" & LF
         & "Region at 3 MPa and 300 K: " & Pick.Region'Image (Zone.Value) & LF
         & "Surface tension at 300 K: " & Num (St.Value) & " N/m" & LF
-        & "Viscosity at 998 kg/m3 and 300 K: " & Num (Mu.Value) & " Pa s" & LF
+        & "Viscosity at 998 kg/m3 and 300 K: " & Num (Mu.Value * 1.0e6) & " uPa s" & LF
         & "Error: " & Ricemath_Steam.Errors.Message (Bad.Failure) & LF;
    end Report;
 
