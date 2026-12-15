@@ -196,11 +196,11 @@ package body Saturation_Tests is
       Replay ("tests/data/saturation_region3",
               "saturated_vapor_region3", 44, 4);
       Replay ("tests/data/saturation_slope",
-              "saturation_pressure_slope", 35, 5);
+              "saturation_pressure_slope", 31, 1);
       Replay ("tests/data/saturation_slope",
-              "saturation_temperature_slope", 35, 5);
+              "saturation_temperature_slope", 31, 1);
       Replay ("tests/data/saturation_slope",
-              "vaporization_enthalpy", 13, 5);
+              "vaporization_enthalpy", 21, 1);
       Properties;
    end Checks;
    procedure F32 is new Checks (Float);
