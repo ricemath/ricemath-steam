@@ -7,3 +7,4 @@ Added failing AUnit checks first, then wrote the tagged-number TSV reader, O/T/P
 Focused replay guards now pass. Corrected the conversion assertion: Ada static universal-real folding differs from a stored Float. The full gate fails four existing workflow prerequisite tests before Ada checks.
 Expanded guards to cover wrong release values, argument names, error kinds, empty replay, state field selection, monotonic direction and independent groups. Keep changes confined to Ada and the required notes.
 The monotonic test exposed a test setup error: only the first row changed direction, so the second still checked increasing order. Use reversed values with exact oracle matches to isolate route P.
+Added f32-specific replay bounds and argument rounding, tie-to-even conversion checks, and elementary-function identities over all positive valid fixture inputs using each row tolerance.
