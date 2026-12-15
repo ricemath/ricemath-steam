@@ -318,29 +318,4 @@ package body Ricemath_Steam.Generic_Select is
       return Value (Long_Float'Min (1.0, Long_Float'Max
         (0.0, (Long_Float (Y) - Lo) / (Hi - Lo))));
    end Quality;
-   function Wet_Properties_Px (P, X : Real) return Array_Result is
-      C : constant Values.Real_Result := Wet_Pressure (P);
-      A, B : Wide.Values.State_Result;
-      function Mix (Lo, Hi : Long_Float) return Long_Float is
-        (if X >= 1.0 then Hi else Lo + Long_Float (X) * (Hi - Lo));
-   begin
-      if not C.Ok then
-         return (Ok => False, Length => 4, Failure => C.Failure);
-      elsif not Floats.Is_Finite (X) then
-         return (Ok => False, Length => 4, Failure =>
-           Invalid_Input_Error (X_Name'Access, Finite_Reason'Access));
-      elsif X < 0.0 or X > 1.0 then
-         return (Ok => False, Length => 4, Failure =>
-           Out_Of_Range_Error (X_Name'Access, X_Range'Access));
-      end if;
-      Wet_Phases (Long_Float (P), A, B);
-      if not A.Ok then
-         return (Ok => False, Length => 4, Failure => A.Failure);
-      elsif not B.Ok then
-         return (Ok => False, Length => 4, Failure => B.Failure);
-      end if;
-      return Rounded ([Mix (A.Value.V, B.Value.V),
-        Mix (A.Value.U, B.Value.U), Mix (A.Value.H, B.Value.H),
-        Mix (A.Value.S, B.Value.S)]);
-   end Wet_Properties_Px;
-end Ricemath_Steam.Generic_Select;
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1179 bytes)
