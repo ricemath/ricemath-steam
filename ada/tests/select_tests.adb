@@ -136,7 +136,8 @@ package body Select_Tests is
          Assert (A.Ok and then A.Value = B.Value, "direct region two");
          A := Sel.State_Pt (0.5, 1500.0);
          declare
-            D : constant R5.Core.Values.State := R5.Region5 (0.5, 1500.0).Value;
+            D : constant R5.Core.Values.State :=
+              R5.Region5 (0.5, 1500.0).Value;
          begin
             B := (True, (D.P, D.T, D.Rho, D.V, D.U, D.H,
                          D.S, D.Cp, D.Cv, D.W));
