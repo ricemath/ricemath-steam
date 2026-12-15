@@ -3,3 +3,4 @@ Read the repository plan and module definitions before changing Ada code.
 Add fixture replay and Rust-equivalent tests first, then implement the packages.
 Run focused Ada checks and the declared repository gate; keep changes within the task scope.
 - 2026-12-15T08:57:48Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-bcfdaeb483a64bd1acb0e49c3010c7b8.md.
+Tests written first; initial build command needs gprbuild -j2 syntax; rerunning before implementation.
