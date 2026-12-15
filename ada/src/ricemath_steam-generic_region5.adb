@@ -40,6 +40,7 @@ package body Ricemath_Steam.Generic_Region5 is
      (Check (Core_Texts.P_Name'Access, Core_Texts.Positive_Reason'Access,
              P_Range'Access, P, 0.0, 50.0, False));
 
+   function Check_PT (P, T : Real) return Values.Real_Result;
    function Check_PT (P, T : Real) return Values.Real_Result is
       Pc : constant Values.Real_Result := Check_P (P);
    begin
