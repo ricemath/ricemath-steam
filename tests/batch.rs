@@ -36,9 +36,34 @@ fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>
             same(result, scalar(input));
         }
     }
+    // Given a grid of valid inputs, when batched, then every lane has scalar bits.
+    let (lo, hi) = inputs
+        .iter()
+        .copied()
+        .filter(|&x| scalar(x).is_ok())
+        .map(Float::to_f64)
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), x| {
+            (lo.min(x), hi.max(x))
+        });
+    let grid: Vec<T> = (0..257)
+        .map(|i| T::from_f64(lo + (hi - lo) * f64::from(i) / 256.0))
+        .collect();
+    let mut out = vec![Err(UNWRITTEN); grid.len()];
+    assert_eq!(batch(&grid, &mut out), Ok(()));
+    for (&input, result) in grid.iter().zip(out) {
+        same(result, scalar(input));
+    }
     // Given one bad lane at each chunk edge, then all other lanes remain correct.
     let valid = inputs.iter().copied().find(|&x| scalar(x).is_ok()).unwrap();
-    for bad in [f64::NAN, f64::INFINITY, -1.0, 1.0e6] {
+    for bad in [
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        -0.0,
+        0.0,
+        -1.0,
+        1.0e6,
+    ] {
         for index in [0, 63, 64, 199] {
             let mut lanes = vec![valid; 200];
             lanes[index] = T::from_f64(bad);

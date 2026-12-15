@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add ARM64 NEON batch kernels behind the `simd` feature. Each lane keeps the scalar bits. The gate requires the ARM64 compiler, QEMU and Rust target.
+
 - Add Rust batch functions for the B23 and saturation inverse pairs. Each lane preserves scalar bits and errors. Length errors leave outputs unchanged.
 
 
