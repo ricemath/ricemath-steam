@@ -24,6 +24,7 @@ package body Ricemath_Steam.Generic_Conductivity is
       [-2.720_337_0, 4.575_863_31, -3.183_692_45, 1.116_834_8,
        -0.192_683_05, 0.012_913_842]];
 
+   function Horner (C : Coefficients; X : Long_Float) return Long_Float;
    function Horner (C : Coefficients; X : Long_Float) return Long_Float is
       Acc : Long_Float := 0.0;
    begin
@@ -33,6 +34,7 @@ package body Ricemath_Steam.Generic_Conductivity is
       return Acc;
    end Horner;
 
+   function Background (Rho, T : Long_Float) return Long_Float;
    function Background (Rho, T : Long_Float) return Long_Float is
       Tb   : constant Long_Float := T / 647.096;
       Rinv : constant Long_Float := 647.096 / T;

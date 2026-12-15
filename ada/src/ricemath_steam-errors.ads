@@ -5,8 +5,11 @@ is
 
    type Text is not null access constant String;
 
+   Default_Reason : aliased constant String :=
+     "the result is not a finite value of the type";
+
    type Error (Kind : Error_Kind := No_Value) is record
-      Reason : Text;
+      Reason : Text := Default_Reason'Access;
       case Kind is
          when Invalid_Input | Out_Of_Range =>
             Name : Text;
