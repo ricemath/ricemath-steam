@@ -11,6 +11,8 @@ package body Select_Tests is
    use AUnit.Assertions;
    use type Ada.Containers.Count_Type;
    use Ricemath_Steam;
+   function Float_Bits is new Ada.Unchecked_Conversion
+     (Interfaces.Unsigned_32, Float);
    function Double_Bits is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
    generic
@@ -30,6 +32,7 @@ package body Select_Tests is
            when Finite => Real (A.Value), when Not_A_Number => Nan,
            when Plus_Infinity => Pos_Inf, when Minus_Infinity => Neg_Inf,
            when Missing => 0.0);
+      procedure Properties;
       procedure Properties is
          type Points is array (Positive range <>) of Real;
          Eps : constant Real := Real (2.0 ** (1 - Real'Machine_Mantissa));
@@ -97,6 +100,7 @@ package body Select_Tests is
            and abs (0.001 * C.Value (2) - 1.0) < 1.0e-4,
            "dilute steam limits");
       end Properties;
+      procedure Edges;
       procedure Edges is
          type Points is array (Positive range <>) of Long_Float;
          P : Real;
@@ -212,6 +216,7 @@ package body Select_Tests is
          Data : Table := Read ("tests/data/" & Kind &
            (if Wide then ".tsv" else "_f32.tsv"));
          Canonical : Table;
+         procedure Add (Key, A, B, Err, O, Scale, K : String);
          procedure Add (Key, A, B, Err, O, Scale, K : String) is
             T : constant Table := Parse
               ("function" & ASCII.HT & "a" & ASCII.HT & "b"
@@ -263,5 +268,74 @@ package body Select_Tests is
             else
                for Text of Split (Field (R, 2), ';') loop
                   declare
-                     C : constant Strings.Vector :
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2837 bytes)
+                     C : constant Strings.Vector := Split (Text, ',');
+                  begin
+                     if C.Length = 3 then
+                        Add (Field (R, 1) & ".1", C (1), C (2), C (3),
+                             "-", "-", "-");
+                     else
+                        for I in 0 .. (Natural (C.Length) - 3) / 4 loop
+                           Add (Field (R, 1) & "." & Integer'(I + 1)'Image,
+                             C (1), (if Field (R, 1) = "wet_properties_px"
+                               then C (2) else C (3 + 4 * I)),
+                             "-",
+                             C (4 + 4 * I), C (6 + 4 * I), C (5 + 4 * I));
+                        end loop;
+                     end if;
+                  end;
+               end loop;
+            end if;
+            Replay.Run (Canonical, Field (R, 1), Evaluate'Access, Counts);
+            Total := Total + Counts.Rows;
+         end loop;
+         Assert (Total = Expected, Kind & " all rows" & Total'Image);
+      end Packed;
+      procedure Run (Nan, Pos_Inf, Neg_Inf : Real) is
+      begin
+         Checks.Nan := Nan;
+         Checks.Pos_Inf := Pos_Inf;
+         Checks.Neg_Inf := Neg_Inf;
+         --  Given fixtures, when both types replay, then all bounds hold.
+         Standard ("region_of", 264,
+                   (if Wide then 19 else 22));
+         Standard ("state_pt", 1104,
+                   (if Wide then 160 else 200));
+         Standard ("saturated_liquid", 152, 56);
+         Standard ("saturated_vapor", 152, 56);
+         Standard ("state_ph", 321, 33);
+         Standard ("state_ps", 321, 33);
+         Packed ("thermal_coefficients", (if Wide then 108 else 99));
+         Packed ("wet_steam", 214);
+         Properties;
+         Edges;
+      end Run;
+   end Checks;
+   package Float_Checks is new Checks (Float);
+   package Double_Checks is new Checks (Long_Float);
+   procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Float_Checks.Run (Float_Bits (16#7FC0_0000#), Float_Bits (16#7F80_0000#),
+        Float_Bits (16#FF80_0000#));
+   end Run_Float;
+   procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Double_Checks.Run (Double_Bits (16#7FF8_0000_0000_0000#),
+        Double_Bits (16#7FF0_0000_0000_0000#),
+        Double_Bits (16#FFF0_0000_0000_0000#));
+   end Run_Double;
+   overriding procedure Register_Tests (T : in out Test_Case) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Run_Float'Access, "select f32 replay");
+      Register_Routine (T, Run_Double'Access, "select f64 replay");
+   end Register_Tests;
+   overriding function Name (T : Test_Case) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Select");
+   end Name;
+end Select_Tests;

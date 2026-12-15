@@ -99,6 +99,10 @@ package body Ricemath_Steam.Generic_Select is
       return (if C.Ok then Eval (Sat.Pressure (Long_Float (T)),
         Long_Float (T), R) else (Ok => False, Failure => C.Failure));
    end Saturated;
+   function Saturated_Liquid (T : Real) return Values.State_Result is
+     (Saturated (T, One));
+   function Saturated_Vapor (T : Real) return Values.State_Result is
+     (Saturated (T, Two));
    function Property (Pr, T : Long_Float; Phase : Region; Entropy : Boolean)
      return Wide.Values.Real_Result;
    function Property (Pr, T : Long_Float; Phase : Region; Entropy : Boolean)
@@ -213,9 +217,12 @@ package body Ricemath_Steam.Generic_Select is
       end loop;
       return Eval (Pr, Lo, R);
    end Inverse;
+   function State_Ph (P, H : Real) return Values.State_Result is
+     (Inverse (P, H, False));
    function State_Ps (P, S : Real) return Values.State_Result is
      (Inverse (P, S, True));
    type Wide_Array is array (Positive range <>) of Long_Float;
+   function Rounded (Raw : Wide_Array) return Array_Result;
    function Rounded (Raw : Wide_Array) return Array_Result is
       R : Real_Array (Raw'Range);
       V : Values.Real_Result;
@@ -251,6 +258,10 @@ package body Ricemath_Steam.Generic_Select is
       Mu := 1000.0 * V * (K * Alpha - 1.0) / Cp;
       return Rounded ([Alpha, Kappa, Mu]);
    end Thermal_Coefficients_Pt;
+   function Wet_Pressure (P : Real) return Values.Real_Result;
+   function Wet_Pressure (P : Real) return Values.Real_Result is
+     (Check (P_Name'Access, Positive_Reason'Access, Wet_P'Access, P,
+       Sat.Pressure (273.15), Sat.Pressure (623.15), False));
    procedure Wet_Phases
      (P : Long_Float; A, B : out Wide.Values.State_Result);
    procedure Wet_Phases
@@ -318,4 +329,33 @@ package body Ricemath_Steam.Generic_Select is
       return Value (Long_Float'Min (1.0, Long_Float'Max
         (0.0, (Long_Float (Y) - Lo) / (Hi - Lo))));
    end Quality;
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1179 bytes)
+   function Quality_Ph (P, H : Real) return Values.Real_Result is
+     (Quality (P, H, False));
+   function Quality_Ps (P, S : Real) return Values.Real_Result is
+     (Quality (P, S, True));
+   function Wet_Properties_Px (P, X : Real) return Array_Result is
+      C : constant Values.Real_Result := Wet_Pressure (P);
+      A, B : Wide.Values.State_Result;
+      function Mix (Lo, Hi : Long_Float) return Long_Float is
+        (if X >= 1.0 then Hi else Lo + Long_Float (X) * (Hi - Lo));
+   begin
+      if not C.Ok then
+         return (Ok => False, Length => 4, Failure => C.Failure);
+      elsif not Floats.Is_Finite (X) then
+         return (Ok => False, Length => 4, Failure =>
+           Invalid_Input_Error (X_Name'Access, Finite_Reason'Access));
+      elsif X < 0.0 or X > 1.0 then
+         return (Ok => False, Length => 4, Failure =>
+           Out_Of_Range_Error (X_Name'Access, X_Range'Access));
+      end if;
+      Wet_Phases (Long_Float (P), A, B);
+      if not A.Ok then
+         return (Ok => False, Length => 4, Failure => A.Failure);
+      elsif not B.Ok then
+         return (Ok => False, Length => 4, Failure => B.Failure);
+      end if;
+      return Rounded ([Mix (A.Value.V, B.Value.V),
+        Mix (A.Value.U, B.Value.U), Mix (A.Value.H, B.Value.H),
+        Mix (A.Value.S, B.Value.S)]);
+   end Wet_Properties_Px;
+end Ricemath_Steam.Generic_Select;
