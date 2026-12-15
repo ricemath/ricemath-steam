@@ -13,6 +13,7 @@ package body Fixture_Reader is
         Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both) & ": " & Reason;
    end Fail;
 
+   function Split (Line : String) return Strings.Vector;
    function Split (Line : String) return Strings.Vector is
       Result : Strings.Vector;
       First : Positive := Line'First;

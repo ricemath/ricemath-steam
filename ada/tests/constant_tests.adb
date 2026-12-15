@@ -173,7 +173,9 @@ package body Constant_Tests is
          "batch kernel name");
       --  Given Go conversion inputs, when converted, then values agree.
       Assert (Helpers.To_F64 (Helpers.From_F64 (0.1)) =
-        Long_Float (Real (0.1)), "rounded conversion");
+        Long_Float (Real (0.1)), "rounded conversion " &
+        Helpers.To_F64 (Helpers.From_F64 (0.1))'Image &
+        Long_Float (Real (0.1))'Image);
       Assert (Helpers.To_F64 (Real (0.5)) = 0.5, "exact widening");
       Assert (Helpers.Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
       Assert (Helpers.Epsilon = 2.0 ** (1 - Real'Machine_Mantissa),

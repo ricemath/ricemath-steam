@@ -40,7 +40,7 @@ package body Fixture_Replay is
            (Number (Field (R, Index), R.Line).Value);
          Args : Arguments (1 .. 2);
          Length : Natural := 0;
-         Got : Values.Real_Result;
+         Got : Values.Real_Result := (Ok => True, Value => 0.0);
          Y, Bound : Long_Float;
          Group : constant String := Field (R, 11);
          procedure Check (Condition : Boolean);
