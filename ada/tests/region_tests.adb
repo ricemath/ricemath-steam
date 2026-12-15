@@ -434,6 +434,57 @@ package body Region_Tests is
          end loop;
       end Check_Inverse;
 
+      procedure Check_Coefficient_Properties;
+      procedure Check_Coefficient_Properties is
+         type Points is array (Positive range <>) of Real;
+         Ts : constant Points := [1073.15, 1500.0, 2000.0, 2273.15];
+         Data : constant Fixture_Reader.Table :=
+           Fixture_Reader.Read ("tests/fixtures/values.tsv");
+         Count : Natural := 0;
+      begin
+         --  Given dilute steam, when evaluated, then ideal gas limits hold.
+         for T of Ts loop
+            declare
+               C : constant R5.Coefficients :=
+                 R5.Region5_Thermal_Coefficients (0.001, T).Value;
+            begin
+               Assert (abs (T * C (1) - 1.0) < 1.0e-3, "dilute alpha");
+               Assert (abs (0.001 * C (2) - 1.0) < 1.0e-3, "dilute kappa");
+            end;
+         end loop;
+         --  Given release states, when evaluated, then cp-cv and roots hold.
+         for R of Data.Rows loop
+            if Fixture_Reader.Field (R, 1) = "region5.h" and then
+              Fixture_Reader.Field (R, 8) /= "-"
+            then
+               declare
+                  P : constant Real := Real (Fixture_Reader.Finite_Number
+                    (Fixture_Reader.Field (R, 2), R.Line));
+                  T : constant Real := Real (Fixture_Reader.Finite_Number
+                    (Fixture_Reader.Field (R, 3), R.Line));
+                  St : constant R5.Core.Values.State :=
+                    R5.Region5 (P, T).Value;
+                  C : constant R5.Coefficients :=
+                    R5.Region5_Thermal_Coefficients (P, T).Value;
+                  Rhs : constant Long_Float := 1000.0 * Long_Float (T) *
+                    Long_Float (St.V) * Long_Float (C (1)) *
+                    Long_Float (C (1)) / Long_Float (C (2));
+                  Eps : constant Real := 2.0 ** (1 - Real'Machine_Mantissa);
+               begin
+                  Assert (abs (Long_Float (St.Cp) - Long_Float (St.Cv) - Rhs)
+                    < (if Wide then 1.0e-9 else 1.0e-5) * abs Rhs,
+                    "heat capacity identity");
+                  Assert (abs (R5.Region5_Ph (P, St.H).Value.T - T)
+                    <= Real'Max (1.0e-9, 32.0 * Eps * T), "release ph");
+                  Assert (abs (R5.Region5_Ps (P, St.S).Value.T - T)
+                    <= Real'Max (1.0e-9, 32.0 * Eps * T), "release ps");
+                  Count := Count + 1;
+               end;
+            end if;
+         end loop;
+         Assert (Count = 3, "three release states");
+      end Check_Coefficient_Properties;
+
       procedure Run (Nan, Pos_Inf, Neg_Inf : Real) is
       begin
          Replay_One ("region1", 1224, 104, 18, Nan, Pos_Inf, Neg_Inf);
@@ -448,6 +499,7 @@ package body Region_Tests is
          Replay_Coefficients (Nan, Pos_Inf, Neg_Inf);
          Check_Region5 (Nan, Pos_Inf, Neg_Inf);
          Check_Inverse;
+         Check_Coefficient_Properties;
          Check_Conductivity (Nan);
       end Run;
    end Checks;
@@ -457,9 +509,26 @@ package body Region_Tests is
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class);
 
+   procedure Check_Rounding;
+   procedure Check_Rounding is
+      package Small is new Ricemath_Steam.Generic_Region5 (Float);
+      package Wide is new Ricemath_Steam.Generic_Region5 (Long_Float);
+      A : constant Small.Core.Values.State :=
+        Small.Region5 (30.0, 1500.0).Value;
+      B : constant Wide.Core.Values.State :=
+        Wide.Region5 (30.0, 1500.0).Value;
+   begin
+      --  Given exact inputs, when f32 is used, then rounding is done once.
+      Assert (A.H = Float (B.H) and A.W = Float (B.W), "round once");
+      --  Given subnormal p, when derivatives overflow, then No_Value holds.
+      Assert (Wide.Region5_Thermal_Coefficients
+        (Double_Bits (1), 1500.0).Failure.Kind = No_Value, "subnormal p");
+   end Check_Rounding;
+
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
+      Check_Rounding;
       Float_Checks.Run (Float_Bits (16#7FC0_0000#), Float_Bits (16#7F80_0000#),
         Float_Bits (16#FF80_0000#));
    end Run_Float;
@@ -483,6 +552,6 @@ package body Region_Tests is
    overriding function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format ("Region 1, region 2 and conductivity");
+      return AUnit.Format ("Regions 1, 2, 5 and conductivity");
    end Name;
 end Region_Tests;

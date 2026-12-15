@@ -1,18 +1,13 @@
+with Ricemath_Steam.Region5_Texts;
 with Ricemath_Steam.Core_Texts;
 with Ricemath_Steam.Generic_Float;
 
 package body Ricemath_Steam.Generic_Region5 is
    use Core;
+   use Ricemath_Steam.Region5_Texts;
    use Errors;
    package Floats is new Ricemath_Steam.Generic_Float (Real);
    package Wide is new Ricemath_Steam.Generic_Core (Long_Float);
-   P_Range : aliased constant String := "p <= 50 MPa";
-   T_Range : aliased constant String := "1073.15 K <= t <= 2273.15 K";
-   H_Name : aliased constant String := "h";
-   S_Name : aliased constant String := "s";
-   Finite_Reason : aliased constant String := "must be finite";
-   Root_Reason : aliased constant String :=
-     "temperature root did not converge";
    Gas_R : constant Long_Float := 0.461_526;
    Ideal : constant Term_Table :=
      [(0, 0, -0.131_799_836_742_01e2),
