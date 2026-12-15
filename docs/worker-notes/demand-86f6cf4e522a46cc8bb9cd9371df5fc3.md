@@ -28,3 +28,5 @@ Perl passed again; Octave tests are running. The repaired doctest passed in ever
 Octave documentation, error, API, and package tests passed again. Waiting for fixture replay, then Excel checks with the TypeScript-capable Node binary.
 MATLAB replay passed again with zero differences. Excel passed all 21 tests and the add-in build with /usr/local/bin/node. The gate has reached final XLL checks; the Windows cross build passed.
 The final XLL harness hit a read-only /run/user runtime directory. Testing Wine with a writable XDG_RUNTIME_DIR under target/ before the final full gate run; source and checks remain unchanged.
+Wine ignored the writable XDG_RUNTIME_DIR override and still tried to create /run/user/1000/wine/server-802-158506f, which is read-only. No protected path was changed.
+Final: the batch_kernel doctest fix is complete. Focused SIMD doctests (37), both-kernel batch tests, and no_std scalar fallback tests pass. The full gate passes through XLL cross build and lint but cannot finish the Wine harness in this sandbox, so GATE GREEN was not reached.
