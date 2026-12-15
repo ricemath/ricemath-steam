@@ -37,6 +37,21 @@ package body Saturation_Tests is
            when Plus_Infinity => Inf, when Minus_Infinity => Neg_Inf,
            when Missing => 0.0);
       end Arg;
+      function Pick (S : R3.Core.Values.State_Result; F : String)
+         return R4.Core.Values.Real_Result;
+      function Pick (S : R3.Core.Values.State_Result; F : String)
+         return R4.Core.Values.Real_Result
+      is
+      begin
+         return (if S.Ok then (Ok => True, Value =>
+                 (if F = "p" then S.Value.P elsif F = "v" then
+                  S.Value.V elsif F = "rho" then S.Value.Rho
+                  elsif F = "u" then S.Value.U elsif F = "h" then
+                  S.Value.H elsif F = "s" then S.Value.S
+                  elsif F = "cp" then S.Value.Cp elsif F = "cv" then
+                  S.Value.Cv else S.Value.W)) else
+                 (Ok => False, Failure => S.Failure));
+      end Pick;
       procedure Check_Row
         (R : Row; Name : String; Short : Boolean; Ec : Positive;
          Count, Bad : in out Natural);
@@ -55,7 +70,7 @@ package body Saturation_Tests is
          Y, O, Bound : Long_Float;
          function N (I : Positive) return Long_Float is
            (Finite_Number (Field (R, I), R.Line));
-            begin
+      begin
          if Fn = Name then
             Count := Count + 1;
             if Fn = "region3" then
@@ -80,14 +95,7 @@ package body Saturation_Tests is
             if Dot > 0 or Fn = "region3" or Fn = "region3_pt"
               or Short
             then
-               V := (if S.Ok then (Ok => True, Value =>
-                 (if F = "p" then S.Value.P elsif F = "v" then
-                  S.Value.V elsif F = "rho" then S.Value.Rho
-                  elsif F = "u" then S.Value.U elsif F = "h" then
-                  S.Value.H elsif F = "s" then S.Value.S
-                  elsif F = "cp" then S.Value.Cp elsif F = "cv" then
-                  S.Value.Cv else S.Value.W)) else
-                 (Ok => False, Failure => S.Failure));
+               V := Pick (S, F);
             end if;
             if Field (R, Ec) /= "-" then
                Bad := Bad + 1;
@@ -102,7 +110,12 @@ package body Saturation_Tests is
                Assert (V.Ok, Key & R.Line'Image & " valid");
                Y := Long_Float (V.Value);
                O := N (Ec + 1);
-               Bound := N (Ec + 2) * N (Ec + 3) * Eps;
+               --  The Rust slope replay uses max(|o|, 1) for this table.
+               Bound := (if Fn = "saturation_pressure_slope" or
+                 Fn = "saturation_temperature_slope" or
+                 Fn = "vaporization_enthalpy" then
+                 Long_Float'Max (abs O, 1.0) else N (Ec + 2)) *
+                 N (Ec + 3) * Eps;
                Assert (abs (Y - O) <= Bound,
                  Key & R.Line'Image & " bounds" &
                  Long_Float'Image (abs (Y - O) / Bound));
@@ -197,30 +210,33 @@ package body Saturation_Tests is
       end Properties;
       procedure Run is
       begin
-      Replay ("tests/fixtures/values", "region3", 784, 96);
-      Replay ("tests/fixtures/values", "saturation_pressure", 24, 7);
-      Replay ("tests/fixtures/values", "saturation_temperature", 22, 7);
-      Replay ("tests/data/region3_pt",
+         Replay ("tests/fixtures/values", "region3", 784, 96);
+         Replay ("tests/fixtures/values", "saturation_pressure", 24, 7);
+         Replay ("tests/fixtures/values", "saturation_temperature", 22, 7);
+         Replay ("tests/data/region3_pt",
               "region3_pt", 197, 22);
-      Replay ("tests/data/saturation_region3",
+         Replay ("tests/data/saturation_region3",
               "saturated_liquid_region3", 44, 4);
-      Replay ("tests/data/saturation_region3",
+         Replay ("tests/data/saturation_region3",
               "saturated_vapor_region3", 44, 4);
-      Replay ("tests/data/saturation_slope",
+         Replay ("tests/data/saturation_slope",
               "saturation_pressure_slope", 31, 1);
-      Replay ("tests/data/saturation_slope",
+         Replay ("tests/data/saturation_slope",
               "saturation_temperature_slope", 31, 1);
-      Replay ("tests/data/saturation_slope",
+         Replay ("tests/data/saturation_slope",
               "vaporization_enthalpy", 21, 1);
-      Properties;
+         Properties;
       end Run;
    end Checks;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package F32 is new Checks (Float, Bits32 (16#7FC0_0000#), Bits32 (16#7F80_0000#),
+      package F32 is new Checks
+        (Float, Bits32 (16#7FC0_0000#), Bits32 (16#7F80_0000#),
            Bits32 (16#FF80_0000#));
-      package F64 is new Checks (Long_Float, Bits64 (16#7FF8_0000_0000_0000#), Bits64 (16#7FF0_0000_0000_0000#),
+      package F64 is new Checks
+        (Long_Float, Bits64 (16#7FF8_0000_0000_0000#),
+           Bits64 (16#7FF0_0000_0000_0000#),
            Bits64 (16#FFF0_0000_0000_0000#));
    begin
       F32.Run;
