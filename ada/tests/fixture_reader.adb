@@ -122,4 +122,13 @@ package body Fixture_Reader is
       when Constraint_Error =>
          Fail (Line, "bad number: " & Text);
    end Number;
+   function Finite_Number (Text : String; Line : Positive) return Long_Float
+   is
+      Parsed : constant Numeric := Number (Text, Line);
+   begin
+      if Parsed.Kind /= Finite then
+         Fail (Line, "expected a finite number: " & Text);
+      end if;
+      return Parsed.Value;
+   end Finite_Number;
 end Fixture_Reader;

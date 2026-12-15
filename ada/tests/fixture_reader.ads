@@ -32,4 +32,6 @@ package Fixture_Reader with SPARK_Mode => Off is
    end record;
    function Number (Text : String; Line : Positive) return Numeric;
    --  Classify special values without arithmetic on NaN or infinities.
+   function Finite_Number (Text : String; Line : Positive) return Long_Float;
+   --  Required numeric columns reject missing and nonfinite values.
 end Fixture_Reader;

@@ -39,7 +39,7 @@ package body Fixture_Replay is
       Failures : in out Natural)
    is
       function N (Index : Positive) return Long_Float is
-        (Number (Field (R, Index), R.Line).Value);
+        (Finite_Number (Field (R, Index), R.Line));
       Args : Arguments (1 .. 2);
       Length : Natural := 0;
       Got : Values.Real_Result := (Ok => True, Value => 0.0);

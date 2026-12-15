@@ -74,6 +74,45 @@ package body Constant_Tests is
       end;
    end Fixture_Checks;
 
+   procedure Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      procedure Reject_Text (Text : String);
+      procedure Reject_Text (Text : String) is
+         Data : constant Table := Parse (Text);
+      begin
+         Assert (Data.Rows.Is_Empty, "malformed text accepted");
+         Assert (False, "malformed text accepted");
+      exception
+         when Fixture_Error => null;
+      end Reject_Text;
+      Data : constant Table := Parse ("a" & ASCII.LF & "tail");
+   begin
+      --  Given malformed tables, when read, then the reader rejects them.
+      Reject_Text ("");
+      Reject_Text ("# comment" & ASCII.LF);
+      Reject_Text (ASCII.LF & "a");
+      Reject_Text ("a" & ASCII.LF & "b" & ASCII.HT & "c");
+      Assert (Field (Data.Rows.First_Element, 1) = "tail",
+        "no final newline");
+      Assert (Number ("NaN", 1).Kind = Not_A_Number, "mixed-case NaN");
+      Assert (Number ("+inf", 1).Kind = Plus_Infinity, "positive infinity");
+      begin
+         declare
+            Bad : constant Long_Float := Finite_Number ("-", 9);
+         begin
+            Assert (Bad = 0.0, "missing required number accepted");
+         end;
+         Assert (False, "missing required number accepted");
+      exception
+         when E : Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 9") > 0,
+              "missing required number names its line");
+      end;
+   end Reader_Edges;
+
    package Replay is new Fixture_Replay (Long_Float);
    Mode : Natural := 0;
    P_Text : aliased constant String := "p";
@@ -370,6 +409,8 @@ package body Constant_Tests is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Fixture_Checks'Access, "fixture reader");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Reader_Edges'Access, "reader edges");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Replay_Checks'Access, "replay guards");
       AUnit.Test_Cases.Registration.Register_Routine

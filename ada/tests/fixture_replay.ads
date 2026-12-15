@@ -18,5 +18,5 @@ package Fixture_Replay with SPARK_Mode => Off is
         (Args : Arguments; Field : String) return Values.Real_Result;
       Counts : out Report);
    --  Callback projects a state field, or returns a scalar for Field = "".
-   --  It rounds finite arguments to Real before it calls the function.
+   --  Run rounds finite arguments to Real before it calls the callback.
 end Fixture_Replay;
