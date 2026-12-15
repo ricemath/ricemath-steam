@@ -3,7 +3,6 @@ with Interfaces;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
-with Ricemath_Steam.Errors;
 with Ricemath_Steam.Generic_Surface;
 with Ricemath_Steam.Generic_Viscosity;
 
@@ -235,8 +234,10 @@ package body Transport_Tests is
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Run_Float'Access, "transport f32 replay and checks");
-      Register_Routine (T, Run_Double'Access, "transport f64 replay and checks");
+      Register_Routine
+        (T, Run_Float'Access, "transport f32 replay and checks");
+      Register_Routine
+        (T, Run_Double'Access, "transport f64 replay and checks");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
