@@ -56,15 +56,13 @@ package body Region_Tests is
            (Convert (Args (1), Nan, Pos_Inf, Neg_Inf),
             Convert (Args (2), Nan, Pos_Inf, Neg_Inf));
       begin
-         if not S.Ok then
-            return (Ok => False, Failure => S.Failure);
-         end if;
-         return (Ok => True, Value =>
+         return (if not S.Ok then (Ok => False, Failure => S.Failure)
+           else (Ok => True, Value =>
            (if Field = "t" then S.Value.T elsif Field = "v" then S.Value.V
             elsif Field = "rho" then S.Value.Rho
             elsif Field = "u" then S.Value.U elsif Field = "h" then S.Value.H
             elsif Field = "s" then S.Value.S elsif Field = "cp" then S.Value.Cp
-            elsif Field = "cv" then S.Value.Cv else S.Value.W));
+            elsif Field = "cv" then S.Value.Cv else S.Value.W)));
       end Pick;
 
       procedure Replay_One
@@ -307,40 +305,12 @@ package body Region_Tests is
       procedure Check_Inverse;
       procedure Check_Inverse is
          type Points is array (Positive range <>) of Real;
-         Ps : constant Points := [0.001, 0.5, 5.0, 30.0, 50.0];
-         Ts : constant Points := [1200.0, 1500.0, 2000.0];
          Eps : constant Real := 2.0 ** (1 - Real'Machine_Mantissa);
       begin
-         --  Given interior states, when inverted, then T and adjacency hold.
-         for P of Ps loop
-            for T of Ts loop
-               declare
-                  St : constant R5.Core.Values.State :=
-                    R5.Region5 (P, T).Value;
-               begin
-                  for H in Boolean loop
-                     declare
-                        X : constant Real := (if H then St.H else St.S);
-                        Got : constant R5.Core.Values.State :=
-                          Solve (P, X, H).Value;
-                        Next : constant R5.Core.Values.State :=
-                          R5.Region5 (P, Real'Adjacent (Got.T, Real'Last))
-                            .Value;
-                     begin
-                        Assert (abs (Got.T - T) <=
-                          Real'Max (1.0e-9, 32.0 * Eps * T), "round trip");
-                        if Wide then
-                           Assert ((if H then Got.H else Got.S) <= X and
-                             (if H then Next.H else Next.S) > X,
-                             "adjacent lower root");
-                        end if;
-                     end;
-                  end loop;
-               end;
-            end loop;
-            if Wide then
-               --  Given exact endpoints, when inverted, then limits hold.
-               for T of Points'[1073.15, 2273.15] loop
+         --  Given states and endpoints, when inverted, then roots hold.
+         for P of Points'[0.001, 0.5, 5.0, 30.0, 50.0] loop
+            for T of Points'[1073.15, 1200.0, 1500.0, 2000.0, 2273.15] loop
+               if Wide or else (T > 1073.15 and T < 2273.15) then
                   declare
                      St : constant R5.Core.Values.State :=
                        R5.Region5 (P, T).Value;
@@ -348,18 +318,31 @@ package body Region_Tests is
                      for H in Boolean loop
                         declare
                            X : constant Real := (if H then St.H else St.S);
+                           Got : constant R5.Core.Values.State :=
+                             Solve (P, X, H).Value;
+                           Next : constant R5.Core.Values.State :=
+                             R5.Region5 (P, Real'Adjacent (Got.T, Real'Last))
+                               .Value;
                            Outside : constant Real := Real'Adjacent
                              (X, (if T < 1500.0 then Real'First
                                   else Real'Last));
                         begin
-                           Assert (Solve (P, X, H).Value.T = T, "endpoint");
-                           Assert (Solve (P, Outside, H).Failure.Kind =
-                             Out_Of_Range, "adjacent outside endpoint");
+                           Assert (abs (Got.T - T) <=
+                             Real'Max (1.0e-9, 32.0 * Eps * T), "round trip");
+                           if T = 1073.15 or T = 2273.15 then
+                              Assert (Got.T = T, "endpoint");
+                              Assert (Solve (P, Outside, H).Failure.Kind =
+                                Out_Of_Range, "adjacent outside endpoint");
+                           elsif Wide then
+                              Assert ((if H then Got.H else Got.S) <= X and
+                                (if H then Next.H else Next.S) > X,
+                                "adjacent lower root");
+                           end if;
                         end;
                      end loop;
                   end;
-               end loop;
-            end if;
+               end if;
+            end loop;
          end loop;
       end Check_Inverse;
 

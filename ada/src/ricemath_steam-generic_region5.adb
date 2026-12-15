@@ -40,44 +40,32 @@ package body Ricemath_Steam.Generic_Region5 is
      (Check (Core_Texts.P_Name'Access, Core_Texts.Positive_Reason'Access,
              P_Range'Access, P, 0.0, 50.0, False));
 
-   function Check_T (T : Real) return Values.Real_Result is
-     (Check (Core_Texts.T_Name'Access, Core_Texts.Positive_Reason'Access,
-             T_Range'Access, T, 1073.15, 2273.15, False));
+   function Check_PT (P, T : Real) return Values.Real_Result is
+      Pc : constant Values.Real_Result := Check_P (P);
+   begin
+      return (if not Pc.Ok then Pc else
+        Check (Core_Texts.T_Name'Access, Core_Texts.Positive_Reason'Access,
+               T_Range'Access, T, 1073.15, 2273.15, False));
+   end Check_PT;
 
    function Eval (P, T : Long_Float) return Values.State_Result is
      (From_Gibbs (P, T, Gibbs_At (P, T)));
 
    function Region5 (P, T : Real) return Values.State_Result is
-      Pc : constant Values.Real_Result := Check_P (P);
+      C : constant Values.Real_Result := Check_PT (P, T);
    begin
-      if not Pc.Ok then
-         return (Ok => False, Failure => Pc.Failure);
-      end if;
-      declare
-         Tc : constant Values.Real_Result := Check_T (T);
-      begin
-         if not Tc.Ok then
-            return (Ok => False, Failure => Tc.Failure);
-         end if;
-         return Eval (Long_Float (P), Long_Float (T));
-      end;
+      return (if C.Ok then Eval (Long_Float (P), Long_Float (T))
+              else (Ok => False, Failure => C.Failure));
    end Region5;
 
    function Region5_Thermal_Coefficients
      (P, T : Real) return Coefficients_Result
    is
-      Pc : constant Values.Real_Result := Check_P (P);
+      C : constant Values.Real_Result := Check_PT (P, T);
    begin
-      if not Pc.Ok then
-         return (Ok => False, Failure => Pc.Failure);
+      if not C.Ok then
+         return (Ok => False, Failure => C.Failure);
       end if;
-      declare
-         Tc : constant Values.Real_Result := Check_T (T);
-      begin
-         if not Tc.Ok then
-            return (Ok => False, Failure => Tc.Failure);
-         end if;
-      end;
       declare
          Pv : constant Long_Float := Long_Float (P);
          Tv : constant Long_Float := Long_Float (T);
@@ -115,11 +103,9 @@ package body Ricemath_Steam.Generic_Region5 is
                         Pt.D.Gt, Pt.D.Gtt, Pt.D.Gpt));
       St : constant Wide.Values.State_Result := Wide.From_Gibbs (P, T, Wp);
    begin
-      if not St.Ok then
-         return (Ok => False, Failure => St.Failure);
-      end if;
-      return (Ok => True, Value => (if Enthalpy then St.Value.H
-                                   else St.Value.S));
+      return (if St.Ok then (Ok => True, Value =>
+        (if Enthalpy then St.Value.H else St.Value.S))
+        else (Ok => False, Failure => St.Failure));
    end Property_At;
 
    function Inverse
