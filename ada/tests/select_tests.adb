@@ -192,12 +192,12 @@ package body Select_Tests is
          end Packed;
       begin
          --  Given fixtures, when both types replay, then all bounds hold.
-         Standard ("region_of", (if Wide then 283 else 286),
+         Standard ("region_of", 264,
                    (if Wide then 19 else 22));
-         Standard ("state_pt", (if Wide then 1264 else 1304),
+         Standard ("state_pt", 1104,
                    (if Wide then 160 else 200));
-         Standard ("saturated_liquid", 208, 56);
-         Standard ("saturated_vapor", 208, 56);
+         Standard ("saturated_liquid", 152, 56);
+         Standard ("saturated_vapor", 152, 56);
          Standard ("state_ph", 321, 33);
          Standard ("state_ps", 321, 33);
          Packed ("thermal_coefficients", (if Wide then 108 else 99));

@@ -192,7 +192,8 @@ package body Ricemath_Steam.Generic_Select is
             return (Ok => False, Failure => V.Failure);
          elsif Y < V.Value then
             return (Ok => False, Failure => Out_Of_Range_Error
-              (Name, (if Pr <= Sat.Pressure (623.15) then Two_Phase'Access else Dense'Access)));
+              (Name, (if Pr <= Sat.Pressure (623.15)
+                      then Two_Phase'Access else Dense'Access)));
          end if;
          Lo := Vs;
          Hi := 1073.15;
