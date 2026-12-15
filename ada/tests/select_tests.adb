@@ -32,7 +32,6 @@ package body Select_Tests is
            when Finite => Real (A.Value), when Not_A_Number => Nan,
            when Plus_Infinity => Pos_Inf, when Minus_Infinity => Neg_Inf,
            when Missing => 0.0);
-      procedure Properties;
       procedure Properties is
          type Points is array (Positive range <>) of Real;
          Eps : constant Real := Real (2.0 ** (1 - Real'Machine_Mantissa));
@@ -100,7 +99,6 @@ package body Select_Tests is
            and abs (0.001 * C.Value (2) - 1.0) < 1.0e-4,
            "dilute steam limits");
       end Properties;
-      procedure Edges;
       procedure Edges is
          type Points is array (Positive range <>) of Long_Float;
          P : Real;
@@ -212,17 +210,15 @@ package body Select_Tests is
          Canonical : Table;
          procedure Add (Key, A, B, Err, O, Scale, K : String);
          procedure Add (Key, A, B, Err, O, Scale, K : String) is
-            T : constant Table := Parse
-              ("function" & ASCII.HT & "a" & ASCII.HT & "b"
-               & ASCII.HT & "e" & ASCII.HT & "o" & ASCII.HT & "scale"
-               & ASCII.HT & "k" & ASCII.HT & "t" & ASCII.HT & "tp"
-               & ASCII.HT & "mono" & ASCII.HT & "group" & ASCII.LF
-               & Key & ASCII.HT & A & ASCII.HT & B
-               & ASCII.HT & Err & ASCII.HT & O & ASCII.HT & Scale
-               & ASCII.HT & K & ASCII.HT & "-" & ASCII.HT & "-"
-               & ASCII.HT & "-" & ASCII.HT & "-" & ASCII.LF);
+            R : Row := (1, Strings.Empty_Vector);
          begin
-            Canonical.Rows.Append (T.Rows.First_Element);
+            for V of Strings.Vector'(Split
+              (Key & ASCII.HT & A & ASCII.HT & B & ASCII.HT & Err
+               & ASCII.HT & O & ASCII.HT & Scale & ASCII.HT & K)) loop
+               R.Fields.Append (V);
+            end loop;
+            for I in 8 .. 11 loop R.Fields.Append ("-"); end loop;
+            Canonical.Rows.Append (R);
          end Add;
          Total : Natural := 0;
       begin
