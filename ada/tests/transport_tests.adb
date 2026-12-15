@@ -152,6 +152,10 @@ package body Transport_Tests is
          Bad : constant Points := [Nan, Pos_Inf, Neg_Inf, -1.0, -0.0, 0.0];
          Outside : constant Points := [1.0, 273.0, V (647.1)];
          Bounds : constant Points := [V (273.15), V (1173.15)];
+         Widened : constant array (1 .. 2) of Long_Float :=
+           [Long_Float (Float'Adjacent (Float (Long_Float'(273.15)), 0.0)),
+            Long_Float (Float'Adjacent
+              (Float (Long_Float'(647.096)), Float'Last))];
          Positive : constant String := "must be finite and greater than 0";
          Surface_Range : constant String := "273.15 <= t <= 647.096 K";
          Mu_Range : constant String := "273.15 K <= t <= 1173.15 K";
@@ -191,6 +195,12 @@ package body Transport_Tests is
          Check_Error (Viscous.Viscosity
            (0.0, Real'Adjacent (V (1173.15), Real'Last)).Failure,
            Out_Of_Range, "t", Mu_Range);
+         if Real'Machine_Mantissa = 53 then
+            for X of Widened loop
+               Check_Error (Surface.Surface_Tension (V (X)).Failure,
+                 Out_Of_Range, "t", Surface_Range);
+            end loop;
+         end if;
       end Check_Inputs;
 
    begin
@@ -214,14 +224,9 @@ package body Transport_Tests is
 
    procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package Surface is new Ricemath_Steam.Generic_Surface (Long_Float);
       package Viscous is new Ricemath_Steam.Generic_Viscosity (Long_Float);
       R : constant Viscous.Core.Values.Real_Result :=
         Viscous.Viscosity (Long_Float'Last, 300.0);
-      Bounds : constant array (1 .. 2) of Long_Float :=
-        [Long_Float (Float'Adjacent (Float (Long_Float'(273.15)), 0.0)),
-         Long_Float (Float'Adjacent
-           (Float (Long_Float'(647.096)), Float'Last))];
    begin
       --  Given extreme density, when evaluated, then No_Value is returned.
       Assert (not R.Ok and then R.Failure.Kind = No_Value,
@@ -229,16 +234,6 @@ package body Transport_Tests is
       Assert (Errors.Message (R.Failure) =
         "no value: the result is not a finite value of the type",
         "No_Value text matches Rust");
-      --  Given widened f32 neighbors, when checked, then t is out of range.
-      for X of Bounds loop
-         declare
-            S : constant Surface.Core.Values.Real_Result :=
-              Surface.Surface_Tension (X);
-         begin
-            Assert (not S.Ok and then S.Failure.Kind = Out_Of_Range
-              and then S.Failure.Name.all = "t", "widened bound neighbors");
-         end;
-      end loop;
       Double_Checks
         (Double_Bits (16#7FF8_0000_0000_0000#),
          Double_Bits (16#7FF0_0000_0000_0000#),
@@ -248,10 +243,8 @@ package body Transport_Tests is
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine
-        (T, Run_Float'Access, "transport f32 replay and checks");
-      Register_Routine
-        (T, Run_Double'Access, "transport f64 replay and checks");
+      Register_Routine (T, Run_Float'Access, "transport f32 replay and checks");
+      Register_Routine (T, Run_Double'Access, "transport f64 replay and checks");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
