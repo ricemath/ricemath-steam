@@ -212,15 +212,12 @@ package body Select_Tests is
          Canonical : Table;
          procedure Add (Key, A, B, Err, O, Scale, K : String);
          procedure Add (Key, A, B, Err, O, Scale, K : String) is
-            R : Row := (1, Strings.Empty_Vector);
          begin
-            for V of Strings.Vector'(Split
+            Canonical.Rows.Append (Row'(1, Split
               (Key & ASCII.HT & A & ASCII.HT & B & ASCII.HT & Err
-               & ASCII.HT & O & ASCII.HT & Scale & ASCII.HT & K)) loop
-               R.Fields.Append (V);
-            end loop;
-            for I in 8 .. 11 loop R.Fields.Append ("-"); end loop;
-            Canonical.Rows.Append (R);
+               & ASCII.HT & O & ASCII.HT & Scale & ASCII.HT & K
+               & ASCII.HT & "-" & ASCII.HT & "-" & ASCII.HT & "-"
+               & ASCII.HT & "-")));
          end Add;
          Total : Natural := 0;
       begin
