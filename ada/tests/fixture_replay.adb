@@ -45,18 +45,14 @@ package body Fixture_Replay is
    begin
       Counts.Rows := Counts.Rows + 1;
       for I in 2 .. 3 loop
-         declare
-            Arg : constant Numeric := Number (Field (R, I), R.Line);
-         begin
-            if Arg.Kind /= Missing then
-               Length := Length + 1;
-               Args (Length) := Arg;
-               if Arg.Kind = Finite then
-                  Args (Length).Value := Floats.To_F64
-                    (Floats.From_F64 (Arg.Value));
-               end if;
+         Args (Length + 1) := Number (Field (R, I), R.Line);
+         if Args (Length + 1).Kind /= Missing then
+            Length := Length + 1;
+            if Args (Length).Kind = Finite then
+               Args (Length).Value := Floats.To_F64
+                 (Floats.From_F64 (Args (Length).Value));
             end if;
-         end;
+         end if;
       end loop;
       Got := Evaluate (Args (1 .. Length), Field_Name);
       if Field (R, 4) /= "-" then
@@ -75,13 +71,9 @@ package body Fixture_Replay is
       end if;
       if Field (R, 10) /= "-" then
          if Last.Contains (Group) then
-            declare
-               Old : constant Previous := Last (Group);
-               Step : constant Long_Float :=
-                 (if Field (R, 10) = "up" then Y - Old.Y else Old.Y - Y);
-            begin
-               Check (-Step <= 2.0 * Long_Float'Max (Bound, Old.Bound));
-            end;
+            Check ((if Field (R, 10) = "up" then Last (Group).Y - Y
+                    else Y - Last (Group).Y) <=
+              2.0 * Long_Float'Max (Bound, Last (Group).Bound));
          end if;
          Last.Include (Group, (Y, Bound));
       end if;

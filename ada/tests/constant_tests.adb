@@ -57,7 +57,6 @@ package body Constant_Tests is
               "bad number names its line");
       end;
    end Fixture_Checks;
-
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Long_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
 
@@ -143,7 +142,6 @@ package body Constant_Tests is
          when Replay.Replay_Error => null;
       end;
    end Check_Math;
-
    procedure Check_Constants is
       package State_Types is new Ricemath_Steam.Generic_State (Real);
       use Ricemath_Steam;

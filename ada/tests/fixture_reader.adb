@@ -1,6 +1,5 @@
 with Ada.Strings.Unbounded;
 with Ada.Characters.Handling;
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 package body Fixture_Reader is
    use Ada.Strings.Unbounded;
@@ -8,8 +7,7 @@ package body Fixture_Reader is
    procedure Fail (Line : Positive; Reason : String) with No_Return;
    procedure Fail (Line : Positive; Reason : String) is
    begin
-      raise Fixture_Error with "fixture line " &
-        Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both) & ": " & Reason;
+      raise Fixture_Error with "fixture line" & Line'Image & ": " & Reason;
    end Fail;
    function Split
      (Line : String; Separator : Character := ASCII.HT)
@@ -40,6 +38,7 @@ package body Fixture_Reader is
             Tail : constant Integer := Raw'Last -
               Boolean'Pos (Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR);
             Line : constant String := Raw (Raw'First .. Tail);
+            Fields : constant Strings.Vector := Split (Line);
          begin
             if (I = Lines.Last_Index and then Raw = "" and then I > 1)
               or else (Line'Length > 0 and then Line (Line'First) = '#')
@@ -49,16 +48,12 @@ package body Fixture_Reader is
                if Line = "" then
                   Fail (I, "empty header");
                end if;
-               Result.Columns := Split (Line);
+               Result.Columns := Fields;
             else
-               declare
-                  Fields : constant Strings.Vector := Split (Line);
-               begin
-                  if Fields.Length /= Result.Columns.Length then
-                     Fail (I, "wrong number of fields");
-                  end if;
-                  Result.Rows.Append (Row'(I, Fields));
-               end;
+               if Fields.Length /= Result.Columns.Length then
+                  Fail (I, "wrong number of fields");
+               end if;
+               Result.Rows.Append (Row'(I, Fields));
             end if;
          end;
       end loop;
@@ -98,16 +93,12 @@ package body Fixture_Reader is
    function Number (Text : String; Line : Positive) return Numeric is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      if Text = "-" then
-         return (Kind => Missing);
-      elsif Lower = "nan" then
-         return (Kind => Not_A_Number);
-      elsif Lower = "inf" or else Lower = "+inf" then
-         return (Kind => Plus_Infinity);
-      elsif Lower = "-inf" then
-         return (Kind => Minus_Infinity);
-      end if;
-      return (Finite, Long_Float'Value (Text));
+      return (case Lower is
+                when "-" => (Kind => Missing),
+                when "nan" => (Kind => Not_A_Number),
+                when "inf" | "+inf" => (Kind => Plus_Infinity),
+                when "-inf" => (Kind => Minus_Infinity),
+                when others => (Finite, Long_Float'Value (Text)));
    exception
       when Constraint_Error =>
          Fail (Line, "bad number: " & Text);
