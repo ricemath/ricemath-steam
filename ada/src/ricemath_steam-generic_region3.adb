@@ -91,7 +91,9 @@ package body Ricemath_Steam.Generic_Region3 is
            Errors.No_Value_Error (No_Value_Reason'Access));
    end Eval;
    function Rounded (S : Wide.Values.State_Result) return Values.State_Result;
-   function Rounded (S : Wide.Values.State_Result) return Values.State_Result is
+   function Rounded (S : Wide.Values.State_Result)
+      return Values.State_Result
+   is
       type Fields is array (1 .. 10) of Values.Real_Result;
       A : Fields;
    begin
@@ -150,7 +152,8 @@ package body Ricemath_Steam.Generic_Region3 is
             Hi := Mid;
          end if;
       end loop;
-      return Failure (if Saturated then Root'Access else Saturation_Texts.Bisect'Access);
+      return Failure
+        (if Saturated then Root'Access else Saturation_Texts.Bisect'Access);
    end Bisect;
    function Region3_Pt (P, T : Real) return Values.State_Result is
       Pc : constant Values.Real_Result := Check (P_Name'Access,
@@ -199,7 +202,9 @@ package body Ricemath_Steam.Generic_Region3 is
       return Failure (Bracket'Access);
    end Region3_Pt;
    function Saturated (T : Real; Liquid : Boolean) return Values.State_Result;
-   function Saturated (T : Real; Liquid : Boolean) return Values.State_Result is
+   function Saturated (T : Real; Liquid : Boolean)
+      return Values.State_Result
+   is
       Tc : constant Values.Real_Result := Check (T_Name'Access,
         Positive_Reason'Access, Ts'Access, T, 623.15, 647.0, False);
       Tv : constant Long_Float := Long_Float (T);

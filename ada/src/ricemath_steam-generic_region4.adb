@@ -162,7 +162,9 @@ package body Ricemath_Steam.Generic_Region4 is
    begin
       return (if C.Ok then Value (Slope (Long_Float (T))) else C);
    end Saturation_Pressure_Slope;
-   function Saturation_Temperature_Slope (P : Real) return Values.Real_Result is
+   function Saturation_Temperature_Slope (P : Real)
+      return Values.Real_Result
+   is
       C : constant Values.Real_Result := Check (P_Name'Access,
         Positive_Reason'Access, P4'Access, P, 0.000_611_212, 22.064, False);
       T : Long_Float;

@@ -13,7 +13,8 @@ is
    --  Inverse quadratic, T = 2 c / (b + sqrt (b*b - 4*c)); K at P in MPa.
    --  Invalid_Input for nonpositive/nonfinite p; Out_Of_Range outside
    --  0.000611212 .. 22.064 MPa; No_Value for a nonfinite result.
-   function Saturation_Pressure_Slope (T : Real) return Core.Values.Real_Result;
+   function Saturation_Pressure_Slope (T : Real)
+      return Core.Values.Real_Result;
    --  dp/dT = 4 beta**3 beta'; MPa/K at T in K. Same errors as pressure.
    function Saturation_Temperature_Slope (P : Real)
       return Core.Values.Real_Result;
