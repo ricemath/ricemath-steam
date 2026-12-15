@@ -8,3 +8,5 @@ Focused replay guards now pass. Corrected the conversion assertion: Ada static u
 Expanded guards to cover wrong release values, argument names, error kinds, empty replay, state field selection, monotonic direction and independent groups. Keep changes confined to Ada and the required notes.
 The monotonic test exposed a test setup error: only the first row changed direction, so the second still checked increasing order. Use reversed values with exact oracle matches to isolate route P.
 Added f32-specific replay bounds and argument rounding, tie-to-even conversion checks, and elementary-function identities over all positive valid fixture inputs using each row tolerance.
+All 10 prior AUnit checks pass, including both numeric types and f32 replay; Go fixture tests also pass. Add malformed-header and required-number diagnostics before final validation.
+Final checks: fixture MANIFEST unchanged; reader documents numeric tags and replay callback usage. Full gate still exits 1 in four workflow prerequisite regression tests, with no Ada step present in the existing gate.
