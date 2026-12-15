@@ -28,7 +28,7 @@ fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>
         .filter(|r| r.key == name)
         .map(|r| T::from_f64(r.args[0]))
         .collect();
-    for count in [0, 1, 63, 64, 65, 200] {
+    for count in [0, 1, 2, 3, 4, 5, 63, 64, 65, 200] {
         let lanes: Vec<T> = inputs.iter().copied().cycle().take(count).collect();
         let mut out = vec![Err(UNWRITTEN); count];
         assert_eq!(batch(&lanes, &mut out), Ok(()));
@@ -101,8 +101,16 @@ fn fixture_bits_errors_and_lengths_both_kernels() {
     assert_eq!(batch_kernel(), "scalar");
     run_all();
     ricemath_steam::batch::force_scalar_kernel(false);
-    let avx2 = cfg!(all(target_arch = "x86_64", feature = "std"))
-        && std::arch::is_x86_feature_detected!("avx2");
-    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    let expected = if std::arch::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    #[cfg(target_arch = "aarch64")]
+    let expected = "neon";
+    #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
+    let expected = "scalar";
+    assert_eq!(batch_kernel(), expected);
     run_all();
 }
