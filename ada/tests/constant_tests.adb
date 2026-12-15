@@ -197,10 +197,12 @@ package body Constant_Tests is
       Reject (Data);
       Set_Field (Data, 11, "independent");
       Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Assert (Counts.Rows = 2, "independent groups");
       Set_Field (Data, 2, "2");
       Set_Field (Data, 5, "2");
       Set_Field (Data, 6, "0");
       Replay.Run (Data, "unit", Evaluate'Access, Counts);
+      Assert (Counts.Rows = 2, "zero scale exact match");
       Mode := 0;
       Reject (Data);
    end Monotonic_Checks;
