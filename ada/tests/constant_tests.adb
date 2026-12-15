@@ -208,6 +208,37 @@ package body Constant_Tests is
       Reject (Data);
    end Monotonic_Checks;
 
+   procedure Single_Replay_Checks
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Single_Replay_Checks
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package Single is new Fixture_Replay (Float);
+      Data : Fixture_Reader.Table := Unit_Table;
+      Counts : Single.Report;
+      function Rounded
+        (Args : Single.Arguments; Field : String)
+         return Single.Values.Real_Result;
+      function Rounded
+        (Args : Single.Arguments; Field : String)
+         return Single.Values.Real_Result
+      is
+         pragma Unreferenced (Field);
+      begin
+         Assert (Args (1).Value = 1.0, "arguments rounded to Float");
+         return (Ok => True, Value => 1.0);
+      end Rounded;
+   begin
+      --  Given f32 rows, when replayed, then bounds use the f32 epsilon.
+      Set_Field (Data, 2, Long_Float'Image (1.0 + 2.0 ** (-25)));
+      Set_Field (Data, 5, Long_Float'Image (1.0 + 2.0 ** (-25)));
+      Single.Run (Data, "unit", Rounded'Access, Counts);
+      Assert (Counts.Rows = 1, "f32 replay");
+      Mode := 0;
+      Reject (Data);
+   end Single_Replay_Checks;
+
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Long_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
 
@@ -247,10 +278,50 @@ package body Constant_Tests is
       type Real is digits <>;
    procedure Check_Constants;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Math;
+
+   procedure Check_Math is
+      package Helpers is new Ricemath_Steam.Generic_Float (Real);
+      Data : constant Fixture_Reader.Table := Fixture_Reader.Read
+        (if Helpers.Mantissa_Digits = 53 then "tests/fixtures/values.tsv"
+         else "tests/fixtures/values_f32.tsv");
+      Checked : Natural := 0;
+   begin
+      --  Given fixture inputs, when math identities run, then bounds hold.
+      for R of Data.Rows loop
+         declare
+            use Fixture_Reader;
+            Arg : constant Numeric := Number (Field (R, 2), R.Line);
+         begin
+            if Arg.Kind = Finite and then Arg.Value > 0.0
+              and then Field (R, 4) = "-"
+            then
+               declare
+                  X : constant Long_Float := Arg.Value;
+                  Bound : constant Long_Float :=
+                    Number (Field (R, 7), R.Line).Value * Helpers.Epsilon * X;
+               begin
+                  Assert (abs (Helpers.Exp (Helpers.Log (X)) - X) <= Bound,
+                    "exp and log fixture tolerance");
+                  Assert (abs (Helpers.Sqrt (X * X) - X) <= Bound,
+                    "sqrt fixture tolerance");
+                  Assert (abs (Helpers.Pow (X, 1.5) / X - Helpers.Sqrt (X))
+                    <= Bound, "power fixture tolerance");
+                  Checked := Checked + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (Checked > 0, "math inputs checked");
+   end Check_Math;
+
    procedure Check_Constants is
       package State_Types is new Ricemath_Steam.Generic_State (Real);
       use Ricemath_Steam;
       package Helpers is new Ricemath_Steam.Generic_Float (Real);
+      procedure Math_Checks is new Check_Math (Real);
       S : constant State_Types.State :=
         (others => Real (Cargo_Version'Length));
    begin
@@ -266,11 +337,18 @@ package body Constant_Tests is
       Assert (Helpers.Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
       Assert (Helpers.Epsilon = 2.0 ** (1 - Real'Machine_Mantissa),
         "epsilon");
+      Assert (Helpers.Is_Finite (Real'Last), "finite upper bound");
+      Assert (Helpers.To_F64 (Helpers.From_F64
+        (1.0 + Helpers.Epsilon / 2.0)) = 1.0, "even midpoint");
+      Assert (Helpers.To_F64 (Helpers.From_F64
+        (1.0 + 1.5 * Helpers.Epsilon)) = 1.0 + 2.0 * Helpers.Epsilon,
+        "odd midpoint");
       Assert (Helpers.Sqrt (4.0) = 2.0, "sqrt");
       Assert (Helpers.Log (1.0) = 0.0, "log");
       Assert (Helpers.Exp (0.0) = 1.0, "exp");
       Assert (Helpers.Pow (2.0, 3.0) = 8.0, "power");
       Assert (S.W = Real (Cargo_Version'Length), "state field");
+      Math_Checks;
    end Check_Constants;
 
    procedure Check_Float is new Check_Constants (Float);
@@ -296,6 +374,8 @@ package body Constant_Tests is
         (T, Replay_Checks'Access, "replay guards");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Monotonic_Checks'Access, "monotonic guards");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Single_Replay_Checks'Access, "f32 replay");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Run_Float'Access, "constants for Float");
    end Register_Tests;
