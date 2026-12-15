@@ -19,3 +19,4 @@ WebAssembly documentation checks and Python ctypes tests passed (186 passed, 3 s
 PyO3 feature tests and the local wheel build/install tests passed. The gate has reached Perl checks; MATLAB and Excel checks remain.
 Perl tests and distribution checks passed. MATLAB lint and gateway checks passed; Octave tests are running.
 Octave documentation, error, API, and package tests passed. Remaining replay checks are still running; no source change is needed.
+MATLAB replay passed all 14,673 rows with zero differences. Excel stopped because /usr/bin/node lacks TypeScript support; checking the installed /usr/local/bin/node before another unchanged gate run.
