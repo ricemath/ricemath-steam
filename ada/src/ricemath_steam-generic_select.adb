@@ -18,47 +18,15 @@ package body Ricemath_Steam.Generic_Select is
    package Sat is new Generic_Region4 (Long_Float);
    package B23 is new Generic_B23 (Long_Float);
    package Wide is new Generic_Core (Long_Float);
-   function Point_At (P, T : Long_Float; R : Region) return Point;
-   function Eval (P, T : Long_Float; R : Region)
-     return Values.State_Result;
    function Point_At (P, T : Long_Float; R : Region) return Point is
-   begin
-      case R is
-         when One =>
-            declare
-               X : constant R1.Core.Point := R1.Gibbs_At (P, T);
-            begin
-               return (X.Pi, X.Tau, (X.D.G, X.D.Gp, X.D.Gpp,
-                       X.D.Gt, X.D.Gtt, X.D.Gpt));
-            end;
-         when Two =>
-            declare
-               X : constant R2.Core.Point := R2.Gibbs_At (P, T);
-            begin
-               return (X.Pi, X.Tau, (X.D.G, X.D.Gp, X.D.Gpp,
-                       X.D.Gt, X.D.Gtt, X.D.Gpt));
-            end;
-         when Three | Five =>
-            declare
-               X : constant R5.Core.Point := R5.Gibbs_At (P, T);
-            begin
-               return (X.Pi, X.Tau, (X.D.G, X.D.Gp, X.D.Gpp,
-                       X.D.Gt, X.D.Gtt, X.D.Gpt));
-            end;
-      end case;
-   end Point_At;
+     (case R is when One => R1.Gibbs_At (P, T),
+      when Two => R2.Gibbs_At (P, T),
+      when Three | Five => R5.Gibbs_At (P, T));
    function Eval (P, T : Long_Float; R : Region)
      return Values.State_Result is (From_Gibbs (P, T, Point_At (P, T, R)));
    function Wide_Eval (P, T : Long_Float; R : Region)
-     return Wide.Values.State_Result;
-   function Wide_Eval (P, T : Long_Float; R : Region)
-     return Wide.Values.State_Result
-   is
-      X : constant Point := Point_At (P, T, R);
-   begin
-      return Wide.From_Gibbs (P, T, (X.Pi, X.Tau,
-        (X.D.G, X.D.Gp, X.D.Gpp, X.D.Gt, X.D.Gtt, X.D.Gpt)));
-   end Wide_Eval;
+     return Wide.Values.State_Result is
+     (Wide.From_Gibbs (P, T, Point_At (P, T, R)));
    function Region_Of (P, T : Real) return Region_Result is
       C : Values.Real_Result := Check (P_Name'Access,
         Positive_Reason'Access, P_Range'Access, P, 0.0, 100.0, False);
