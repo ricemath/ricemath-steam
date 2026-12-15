@@ -149,17 +149,17 @@ package body Select_Tests is
             declare
                R : constant Sel.Region_Result := Sel.Region_Of (A, B);
             begin
-               return (if R.Ok then (Ok => True, Value =>
+               return (if R.Ok then (True,
                  (case R.Value is when Sel.One => 1.0,
                   when Sel.Two => 2.0, when Sel.Three => 3.0,
                   when Sel.Five => 5.0))
-                 else (Ok => False, Failure => R.Failure));
+                 else (False, R.Failure));
             end;
          elsif Key = "quality_ph" or Key = "quality_ps" then
             Q := (if Key = "quality_ph" then Sel.Quality_Ph (A, B)
                   else Sel.Quality_Ps (A, B));
-            return (if Q.Ok then (Ok => True, Value => Q.Value)
-                    else (Ok => False, Failure => Q.Failure));
+            return (if Q.Ok then (True, Q.Value)
+                    else (False, Q.Failure));
          elsif Key = "thermal_coefficients_pt" then
             declare
                R : constant Sel.Array_Result :=
@@ -167,7 +167,7 @@ package body Select_Tests is
             begin
                return (if R.Ok then (Ok => True,
                  Value => R.Value (Positive'Value (Field)))
-                 else (Ok => False, Failure => R.Failure));
+                 else (False, R.Failure));
             end;
          elsif Key = "wet_properties_px" then
             declare
@@ -176,7 +176,7 @@ package body Select_Tests is
             begin
                return (if R.Ok then (Ok => True,
                  Value => R.Value (Positive'Value (Field)))
-                 else (Ok => False, Failure => R.Failure));
+                 else (False, R.Failure));
             end;
          end if;
          S := (if Key = "state_pt" then Sel.State_Pt (A, B)
@@ -184,8 +184,8 @@ package body Select_Tests is
            elsif Key = "state_ps" then Sel.State_Ps (A, B)
            elsif Key = "saturated_liquid" then Sel.Saturated_Liquid (A)
            else Sel.Saturated_Vapor (A));
-         return (if not S.Ok then (Ok => False, Failure => S.Failure)
-           else (Ok => True, Value =>
+         return (if not S.Ok then (False, S.Failure)
+           else (True,
            (if Field = "p" then S.Value.P
             elsif Field = "t" or Field = "" then S.Value.T
             elsif Field = "rho" then S.Value.Rho

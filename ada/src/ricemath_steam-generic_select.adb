@@ -34,28 +34,26 @@ package body Ricemath_Steam.Generic_Select is
       K : constant Long_Float := Long_Float (T);
       R : Region;
    begin
-      if not C.Ok then return (Ok => False, Failure => C.Failure); end if;
+      if not C.Ok then return (False, C.Failure); end if;
       C := Check (T_Name'Access, Positive_Reason'Access, Pt_Range'Access,
                   T, 273.15, 2273.15, False);
-      if not C.Ok then return (Ok => False, Failure => C.Failure); end if;
+      if not C.Ok then return (False, C.Failure); end if;
       if K > 1073.15 and Pr > 50.0 then
-         return (Ok => False, Failure =>
-           Out_Of_Range_Error (P_Name'Access, Hot_P'Access));
+         return (False, Out_Of_Range_Error (P_Name'Access, Hot_P'Access));
       end if;
       R := (if K <= 623.15 then
               (if Pr >= Sat.Pressure (K) then One else Two)
             elsif K <= 863.15 and then Pr >= B23.Pressure (K) then Three
             elsif K < 1073.15 then Two else Five);
-      return (Ok => True, Value => R);
+      return (True, R);
    end Region_Of;
    function State_Pt (P, T : Real) return Values.State_Result is
       R : constant Region_Result := Region_Of (P, T);
    begin
       if not R.Ok then
-         return (Ok => False, Failure => R.Failure);
+         return (False, R.Failure);
       elsif R.Value = Three then
-         return (Ok => False, Failure =>
-           Out_Of_Range_Error (P_Name'Access, Density'Access));
+         return (False, Out_Of_Range_Error (P_Name'Access, Density'Access));
       end if;
       return Eval (Long_Float (P), Long_Float (T), R.Value);
    end State_Pt;
@@ -65,7 +63,7 @@ package body Ricemath_Steam.Generic_Select is
         Positive_Reason'Access, R1_T_Range'Access, T, 273.15, 623.15, False);
    begin
       return (if C.Ok then Eval (Sat.Pressure (Long_Float (T)),
-        Long_Float (T), R) else (Ok => False, Failure => C.Failure));
+        Long_Float (T), R) else (False, C.Failure));
    end Saturated;
    function Saturated_Liquid (T : Real) return Values.State_Result is
      (Saturated (T, One));
@@ -80,7 +78,7 @@ package body Ricemath_Steam.Generic_Select is
    begin
       return (if S.Ok then (Ok => True,
         Value => (if Entropy then S.Value.S else S.Value.H))
-        else (Ok => False, Failure => S.Failure));
+        else (False, S.Failure));
    end Property;
    function Limits (Pr : Long_Float; Le, Vs : out Long_Float)
      return Wide.Values.Real_Result;
@@ -96,21 +94,17 @@ package body Ricemath_Steam.Generic_Select is
             Vs := 273.15;
          else
             Limit := Sat.Saturation_Temperature (Pr);
-            if not Limit.Ok then
-               return (Ok => False, Failure => Limit.Failure);
-            end if;
+            if not Limit.Ok then return (False, Limit.Failure); end if;
             Le := Limit.Value;
             Vs := Le;
          end if;
       else
          Boundary := B23.B23_Temperature (Pr);
-         if not Boundary.Ok then
-            return (Ok => False, Failure => Boundary.Failure);
-         end if;
+         if not Boundary.Ok then return (False, Boundary.Failure); end if;
          Le := 623.15;
          Vs := Boundary.Value;
       end if;
-      return (Ok => True, Value => 0.0);
+      return (True, 0.0);
    end Limits;
    function Inverse (P, X : Real; Entropy : Boolean)
      return Values.State_Result;
@@ -128,21 +122,16 @@ package body Ricemath_Steam.Generic_Select is
       V : Wide.Values.Real_Result;
    begin
       if not C.Ok then
-         return (Ok => False, Failure => C.Failure);
+         return (False, C.Failure);
       elsif not Floats.Is_Finite (X) then
-         return (Ok => False, Failure =>
-           Invalid_Input_Error (Name, Finite_Reason'Access));
+         return (False, Invalid_Input_Error (Name, Finite_Reason'Access));
       end if;
       V := Limits (Pr, Le, Vs);
-      if not V.Ok then
-         return (Ok => False, Failure => V.Failure);
-      end if;
+      if not V.Ok then return (False, V.Failure); end if;
       R := Two;
       if Le >= 273.15 then
          V := Property (Pr, Le, One, Entropy);
-         if not V.Ok then
-            return (Ok => False, Failure => V.Failure);
-         end if;
+         if not V.Ok then return (False, V.Failure); end if;
          if Y <= V.Value then
             R := One;
          end if;
@@ -153,9 +142,9 @@ package body Ricemath_Steam.Generic_Select is
       else
          V := Property (Pr, Vs, Two, Entropy);
          if not V.Ok then
-            return (Ok => False, Failure => V.Failure);
+            return (False, V.Failure);
          elsif Y < V.Value then
-            return (Ok => False, Failure => Out_Of_Range_Error
+            return (False, Out_Of_Range_Error
               (Name, (if Pr <= Sat.Pressure (623.15)
                       then Two_Phase'Access else Dense'Access)));
          end if;
@@ -165,10 +154,9 @@ package body Ricemath_Steam.Generic_Select is
       for I in 1 .. 2 loop
          V := Property (Pr, (if I = 1 then Lo else Hi), R, Entropy);
          if not V.Ok then
-            return (Ok => False, Failure => V.Failure);
+            return (False, V.Failure);
          elsif (I = 1 and Y < V.Value) or (I = 2 and Y > V.Value) then
-            return (Ok => False, Failure =>
-              Out_Of_Range_Error (Name, R2_T_Range'Access));
+            return (False, Out_Of_Range_Error (Name, R2_T_Range'Access));
          end if;
       end loop;
       for I in 1 .. 200 loop
@@ -176,7 +164,7 @@ package body Ricemath_Steam.Generic_Select is
          exit when Mid <= Lo or Mid >= Hi;
          V := Property (Pr, Mid, R, Entropy);
          if not V.Ok then
-            return (Ok => False, Failure => V.Failure);
+            return (False, V.Failure);
          elsif V.Value <= Y then
             Lo := Mid;
          else
@@ -253,7 +241,7 @@ package body Ricemath_Steam.Generic_Select is
       else
          C := Sat.Saturation_Temperature (P);
          if not C.Ok then
-            A := (Ok => False, Failure => C.Failure);
+            A := (False, C.Failure);
             B := A;
             return;
          end if;
@@ -276,14 +264,13 @@ package body Ricemath_Steam.Generic_Select is
       if not C.Ok then
          return C;
       elsif not Floats.Is_Finite (Y) then
-         return (Ok => False, Failure =>
-           Invalid_Input_Error (Name, Finite_Reason'Access));
+         return (False, Invalid_Input_Error (Name, Finite_Reason'Access));
       end if;
       Wet_Phases (Long_Float (P), A, B);
       if not A.Ok then
-         return (Ok => False, Failure => A.Failure);
+         return (False, A.Failure);
       elsif not B.Ok then
-         return (Ok => False, Failure => B.Failure);
+         return (False, B.Failure);
       end if;
       Lo := (if Entropy then A.Value.S else A.Value.H);
       Hi := (if Entropy then B.Value.S else B.Value.H);
@@ -291,7 +278,7 @@ package body Ricemath_Steam.Generic_Select is
       if Long_Float (Y) < Long_Float (Real (Lo)) - Tol
         or Long_Float (Y) > Long_Float (Real (Hi)) + Tol
       then
-         return (Ok => False, Failure => Out_Of_Range_Error
+         return (False, Out_Of_Range_Error
            (Name, Dome'Access));
       end if;
       return Value (Long_Float'Min (1.0, Long_Float'Max
