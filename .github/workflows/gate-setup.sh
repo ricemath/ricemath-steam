@@ -6,9 +6,9 @@ cd -- "${BASH_SOURCE[0]%/*}/../.."
 
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update
-sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64
+sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64
 
-rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
+rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 
 sudo npm install --global typescript@5.9.3
 js_tools="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"

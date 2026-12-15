@@ -852,6 +852,18 @@ The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also r
 
 Pass equally sized input and output slices. Empty slices are valid. Each output has the scalar bits or error. A length error leaves all outputs unchanged. Both float types use `f64` arithmetic, with at most 64 stack lanes and no allocation.
 
+### Feature `simd`
+
+Turn on the feature `simd` to use vector kernels (AVX2 on x86-64, NEON on ARM64):
+
+```text
+cargo build --features simd
+```
+
+The feature is off by default. Without it the crate has no `unsafe` code. The batch functions pick the kernel at run time. `batch_kernel()` names it.
+Results do not change. Each lane has the same bits as the scalar function. The vector kernel can be slower than the scalar kernel.
+See [docs/benchmarks.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/benchmarks.md) for the measured times.
+
 ### `b23_pressure_batch`
 
 **In plain words:** Gives boundary pressures for a list of temperatures.
