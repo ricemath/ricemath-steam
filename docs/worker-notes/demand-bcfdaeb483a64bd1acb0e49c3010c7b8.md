@@ -5,3 +5,4 @@ Run focused Ada checks and the declared repository gate; keep changes within the
 - 2026-12-15T08:57:48Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-bcfdaeb483a64bd1acb0e49c3010c7b8.md.
 Tests written first; initial build command needs gprbuild -j2 syntax; rerunning before implementation.
 Confirmed tests fail for missing surface and viscosity packages. Added both packages from Rust formulas and shared Ada helpers; next compile and replay.
+Ada builds with warnings as errors. Repository gate stops in four existing workflow prerequisite tests (retired-runner check); no task files affect those checks. Running full AUnit suite now.
