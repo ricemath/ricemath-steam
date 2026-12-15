@@ -45,7 +45,7 @@ package body B23_Tests is
             return Replay.Values.Real_Result
          is
             X : Real;
-            R : Values.Real_Result;
+            R : Values.Real_Result := (Ok => True, Value => 0.0);
          begin
             Assert (Field = "", "scalar fixture");
             case Args (1).Kind is
