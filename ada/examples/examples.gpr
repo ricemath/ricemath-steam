@@ -1,0 +1,18 @@
+with "../ricemath_steam.gpr";
+
+project Examples is
+
+   Obj := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj & "/examples";
+   for Exec_Dir use Obj & "/examples";
+   for Main use ("steam_example.adb");
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnata", "-gnatVa", "-gnaty", "-ffp-contract=off");
+   end Compiler;
+
+end Examples;
