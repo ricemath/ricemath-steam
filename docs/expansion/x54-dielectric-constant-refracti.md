@@ -58,6 +58,8 @@ For the C ABI (capi/) and the wasm/JavaScript/TypeScript exports of this part: n
 
 Python (ctypes and pyo3): no function is listed as built in this record, so this part adds no Python binding.
 
+Python (ctypes and pyo3): no function is listed as built in this record, so this part adds no Python binding.
+
 For the Ada and Perl bindings of this part (task STEAM-X54-DIELECTRIC-CONSTANT-REFRACTI-ADAPL): no function is listed as built in this record, so no Ada or Perl binding is added.
 
 For MATLAB/Octave and Office.js (Excel) support of this part: no function is listed as built in this record, so no MATLAB/Octave or Office.js binding is added.
