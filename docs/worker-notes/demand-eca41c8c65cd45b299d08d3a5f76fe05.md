@@ -1,1 +1,0 @@
-- Resolved x54 doc conflict: kept both binding-scope sentences (Ada/Perl from HEAD, MATLAB/Octave/Office.js from dev-001).
