@@ -49,7 +49,10 @@ fn plan_scope_cut_3_records_owner_decision() {
         .take(4)
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(cut.contains(QUESTION_ID), "scope cut 3 lacks the question id: {cut}");
+    assert!(
+        cut.contains(QUESTION_ID),
+        "scope cut 3 lacks the question id: {cut}"
+    );
     assert!(cut.contains("Do not build lambda2"));
     assert!(plan.contains("4. The viscosity is the industrial form"));
 }
@@ -61,5 +64,8 @@ fn no_lambda2_function_under_src() {
     rust_sources(&root().join("src"), &mut all);
     assert!(!all.contains("fn lambda2"));
     assert!(!all.contains("fn critical_enhancement"));
-    assert!(all.contains("pub fn thermal_conductivity_background") || all.contains("fn thermal_conductivity_background"));
+    assert!(
+        all.contains("pub fn thermal_conductivity_background")
+            || all.contains("fn thermal_conductivity_background")
+    );
 }
