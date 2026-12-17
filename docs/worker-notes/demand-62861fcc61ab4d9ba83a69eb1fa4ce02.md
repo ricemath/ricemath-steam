@@ -9,3 +9,4 @@
 - 2026-12-17T17:41:01Z launcher: no commit for 60 s; 427 s elapsed. Files changed so far: docs/expansion/x52-conductivity-critical-enhanc.md, docs/expansion/x54-dielectric-constant-refracti.md, docs/worker-notes/demand-62861fcc61ab4d9ba83a69eb1fa4ce02.md.
 - 2026-12-17T17:42:04Z launcher: no commit for 61 s; 491 s elapsed. Files changed so far: docs/expansion/x52-conductivity-critical-enhanc.md, docs/expansion/x54-dielectric-constant-refracti.md, docs/worker-notes/demand-62861fcc61ab4d9ba83a69eb1fa4ce02.md.
 - 2026-12-17T17:43:06Z launcher: no commit for 60 s; 552 s elapsed. Files changed so far: docs/expansion/x52-conductivity-critical-enhanc.md, docs/expansion/x54-dielectric-constant-refracti.md, docs/worker-notes/demand-62861fcc61ab4d9ba83a69eb1fa4ce02.md.
+- gate run 1: all steps up to 'UDF harness under wine' pass; wine step hit 540s timeout (exit 124). Rerunning wine step alone.
