@@ -1,7 +1,7 @@
 //! X52: the critical enhancement lambda2 stays out (scope cut 3, owner decision 0f2d7677).
 //!
 //! Given the head, the doc and PLAN.md record the decision and no function for lambda2 exists in `src/`.
-//! Feature: tests/features/x52_conductivity_critical_enhancement.feature (scenario "lambda2 stays out by scope cut 3").
+//! This project has no pytest, so the criteria are Rust tests in this file.
 
 use std::fs;
 use std::path::{Path, PathBuf};
