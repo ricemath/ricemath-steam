@@ -2,7 +2,7 @@ Package: ricemathsteam
 Type: Package
 Title: Properties of Water and Steam
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "kevin@justanyone.com")
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
 Description: Calculates the properties of water and steam from the IAPWS-IF97
     standard and the IAPWS releases for viscosity, thermal conductivity and
     surface tension. It calls the C library of the ricemath-steam project.
