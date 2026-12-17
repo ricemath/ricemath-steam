@@ -1,2 +1,3 @@
 - Plan: resolve the merge conflict in docs/expansion/x52-conductivity-critical-enhanc.md keeping both sides' intent, then run the gate.
 - Why: gate fails only on the unresolved conflict markers with the base branch.
+- Found: no conflict markers in worktree; git merge-tree HEAD origin/dev-001 is clean and matches the working file. Next: run tools/gate.sh.
