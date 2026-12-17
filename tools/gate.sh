@@ -5,7 +5,7 @@
 set -euo pipefail
 # Tool folders this gate used to add in later steps, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
@@ -22,7 +22,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -30,6 +30,7 @@ for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unk
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
@@ -566,6 +567,21 @@ cp -R "$PERL_SRC/." "$PERL_BUILD/"
 tar -xzf "$PERL_BUILD/Math-RiceMath-Steam-v0.1.1.tar.gz" -C "$PERL_UNPACK"
 (cd "$PERL_UNPACK/Math-RiceMath-Steam-v0.1.1" && perl Makefile.PL && RICEMATH_STEAM_LIB="$PERL_LIB" make test)
 rm -rf "$PERL_BUILD" "$PERL_UNPACK"
+
+step "R: header copy matches capi, package builds, testthat replay"
+cmp capi/include/ricemath_steam.h r/src/ricemath_steam.h
+cargo build --offline --locked $J --release -p ricemath-steam-capi
+mkdir -p target/r/lib
+cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/r/fixture_results.tsv
+R_LIBDIR="$PWD/target/release"
+R_BUILD=$(mktemp -d)
+cp -R r/. "$R_BUILD/"
+rm -f "$R_BUILD"/src/*.o "$R_BUILD"/src/*.so
+RICEMATH_STEAM_LIB_DIR="$R_LIBDIR" R CMD INSTALL --no-test-load --library="$PWD/target/r/lib" "$R_BUILD"
+rm -rf "$R_BUILD"
+LD_LIBRARY_PATH="$R_LIBDIR" RICEMATH_STEAM_RESULTS="$PWD/target/r/fixture_results.tsv" \
+  Rscript -e '.libPaths(c(file.path(getwd(), "target/r/lib"), .libPaths())); library(testthat); library(ricemathsteam); res <- as.data.frame(test_dir("r/tests/testthat", package = "ricemathsteam", load_package = "installed", stop_on_failure = FALSE)); if (sum(res$failed) > 0 || any(res$error)) quit(status = 1)'
+LD_LIBRARY_PATH="$R_LIBDIR" Rscript -e '.libPaths(c(file.path(getwd(), "target/r/lib"), .libPaths())); source("r/examples/example.R")' | diff -u r/examples/example.expected -
 
 MATLAB_T0=$SECONDS
 step "MATLAB: generated files match the C header"
