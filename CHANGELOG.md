@@ -6,6 +6,14 @@
 - Rust: crate `ricemath-steam` 0.1.2 has new batch functions `b23_pressure_batch`, `b23_temperature_batch`, `saturation_pressure_batch` and `saturation_temperature_batch`. Each result has the same bits as the function for one input, or its error. If a slice has the wrong length, the call gives `BatchError` and does not change the output. `batch_kernel` gives the name of the code that they use.
 - No change to the other functions or their results.
 - Python: package `pyrmathsteam` 0.1.2 has no change to its functions or their results.
+- Add ARM64 NEON batch kernels behind the `simd` feature. Each lane keeps the scalar bits. The gate requires the ARM64 compiler, QEMU and Rust target.
+
+- Add Rust batch functions for the B23 and saturation inverse pairs. Each lane preserves scalar bits and errors. Length errors leave outputs unchanged.
+
+
+## Unreleased
+
+- Plain-language pages: a description of every function in `docs/pages/functions.md`, and a list of the languages that are under construction.
 
 ## 0.1.1 (2026-12-13)
 

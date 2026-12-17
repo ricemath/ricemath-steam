@@ -28,7 +28,7 @@ fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>
         .filter(|r| r.key == name)
         .map(|r| T::from_f64(r.args[0]))
         .collect();
-    for count in [0, 1, 63, 64, 65, 200] {
+    for count in [0, 1, 2, 3, 4, 5, 63, 64, 65, 200] {
         let lanes: Vec<T> = inputs.iter().copied().cycle().take(count).collect();
         let mut out = vec![Err(UNWRITTEN); count];
         assert_eq!(batch(&lanes, &mut out), Ok(()));
@@ -36,9 +36,34 @@ fn check<T: Float + common::Value>(name: &str, scalar: fn(T) -> Result<T, Error>
             same(result, scalar(input));
         }
     }
+    // Given a grid of valid inputs, when batched, then every lane has scalar bits.
+    let (lo, hi) = inputs
+        .iter()
+        .copied()
+        .filter(|&x| scalar(x).is_ok())
+        .map(Float::to_f64)
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), x| {
+            (lo.min(x), hi.max(x))
+        });
+    let grid: Vec<T> = (0..257)
+        .map(|i| T::from_f64(lo + (hi - lo) * f64::from(i) / 256.0))
+        .collect();
+    let mut out = vec![Err(UNWRITTEN); grid.len()];
+    assert_eq!(batch(&grid, &mut out), Ok(()));
+    for (&input, result) in grid.iter().zip(out) {
+        same(result, scalar(input));
+    }
     // Given one bad lane at each chunk edge, then all other lanes remain correct.
     let valid = inputs.iter().copied().find(|&x| scalar(x).is_ok()).unwrap();
-    for bad in [f64::NAN, f64::INFINITY, -1.0, 1.0e6] {
+    for bad in [
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        -0.0,
+        0.0,
+        -1.0,
+        1.0e6,
+    ] {
         for index in [0, 63, 64, 199] {
             let mut lanes = vec![valid; 200];
             lanes[index] = T::from_f64(bad);
@@ -73,9 +98,7 @@ fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
     );
 }
 
-#[test]
-fn fixture_bits_errors_and_lengths() {
-    assert_eq!(batch_kernel(), "scalar");
+fn run_all() {
     macro_rules! run {
         ($($scalar:ident => $batch:ident),+ $(,)?) => {$({
             check::<f64>(stringify!($scalar), $scalar, $batch);
@@ -85,4 +108,34 @@ fn fixture_bits_errors_and_lengths() {
     run!(b23_pressure => b23_pressure_batch, b23_temperature => b23_temperature_batch,
         saturation_pressure => saturation_pressure_batch,
         saturation_temperature => saturation_temperature_batch);
+}
+
+#[cfg(not(feature = "simd"))]
+#[test]
+fn fixture_bits_errors_and_lengths() {
+    assert_eq!(batch_kernel(), "scalar");
+    run_all();
+}
+
+// Given the feature, when the kernel is forced scalar or left to the run-time check, then the
+// same cases pass with the scalar bits. One test, because the hook is a process-wide switch.
+#[cfg(feature = "simd")]
+#[test]
+fn fixture_bits_errors_and_lengths_both_kernels() {
+    ricemath_steam::batch::force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    run_all();
+    ricemath_steam::batch::force_scalar_kernel(false);
+    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    let expected = if std::arch::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    #[cfg(target_arch = "aarch64")]
+    let expected = "neon";
+    #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
+    let expected = "scalar";
+    assert_eq!(batch_kernel(), expected);
+    run_all();
 }

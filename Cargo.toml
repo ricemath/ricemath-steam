@@ -25,6 +25,8 @@ name = "ricemath_steam"
 [features]
 default = ["std"]
 std = []
+# AVX2 batch kernels (x86_64). Off by default; the only feature that compiles unsafe code.
+simd = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
 # results are bit-identical on every platform). No dev-dependency.
@@ -70,3 +72,8 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+# Benchmark program without a harness and without a dependency.
+[[bench]]
+name = "batch"
+harness = false

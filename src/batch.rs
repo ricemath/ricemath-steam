@@ -32,18 +32,42 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// Returns the active lane kernel name, `"scalar"`.
+/// Returns `"scalar"`, `"avx2"`, or `"neon"`. Vector kernels need feature `simd`.
 /// # Usage
 /// Identify the implementation used by the batch functions.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_steam::batch_kernel(), "scalar");
+/// assert!(matches!(ricemath_steam::batch_kernel(), "scalar" | "avx2" | "neon"));
 /// ```
 /// # See also
 /// [`b23_pressure_batch`] processes slices with this kernel.
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::avx2() {
+        return "avx2";
+    }
+    #[cfg(feature = "simd")]
+    if crate::simd::neon() {
+        return "neon";
+    }
     "scalar"
+}
+
+/// Forces the scalar kernel on (`true`) or restores the run-time choice (`false`).
+/// # Usage
+/// Test hook that compares the kernels; the results never change.
+/// # Examples
+/// ```
+/// ricemath_steam::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_steam::batch_kernel(), "scalar");
+/// ricemath_steam::batch::force_scalar_kernel(false);
+/// ```
+/// # See also
+/// [`batch_kernel`] names the active kernel.
+#[cfg(feature = "simd")]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd::force_scalar(on);
 }
 
 /// B23 pressures in `MPa` from temperatures in K, with scalar bits per lane.
@@ -62,7 +86,7 @@ pub fn b23_pressure_batch<T: Float>(
     input: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::unary(input, output, crate::b23_pressure)
+    kernel::unary(input, output, crate::b23_pressure, kernel::Op::B23Pressure)
 }
 
 /// B23 temperatures in K from pressures in `MPa`, with scalar bits per lane.
@@ -81,7 +105,12 @@ pub fn b23_temperature_batch<T: Float>(
     input: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::unary(input, output, crate::b23_temperature)
+    kernel::unary(
+        input,
+        output,
+        crate::b23_temperature,
+        kernel::Op::B23Temperature,
+    )
 }
 
 /// Saturation pressures in `MPa` from temperatures in K, with scalar bits per lane.
@@ -100,7 +129,12 @@ pub fn saturation_pressure_batch<T: Float>(
     input: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::unary(input, output, crate::saturation_pressure)
+    kernel::unary(
+        input,
+        output,
+        crate::saturation_pressure,
+        kernel::Op::SaturationPressure,
+    )
 }
 
 /// Saturation temperatures in K from pressures in `MPa`, with scalar bits per lane.
@@ -119,5 +153,10 @@ pub fn saturation_temperature_batch<T: Float>(
     input: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::unary(input, output, crate::saturation_temperature)
+    kernel::unary(
+        input,
+        output,
+        crate::saturation_temperature,
+        kernel::Op::SaturationTemperature,
+    )
 }

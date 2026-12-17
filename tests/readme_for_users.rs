@@ -109,3 +109,39 @@ fn every_link_is_absolute_or_inside_the_page() {
         );
     }
 }
+
+#[test]
+fn fits_the_narrow_column() {
+    // Given the README, when its tables and Rust blocks are measured, then no table has four columns
+    // and no code line is longer than 72 characters.
+    let mut fence = None;
+    for line in README.lines() {
+        if let Some(language) = line.trim_start().strip_prefix("```") {
+            fence = fence.map_or(Some(language), |_| None);
+        } else if fence.is_some_and(|language| language.starts_with("rust")) {
+            assert!(line.chars().count() <= 72, "long code line: {line}");
+        } else if fence.is_none() && line.trim_start().starts_with('|') {
+            assert!(line.matches('|').count() <= 4, "wide table: {line}");
+        }
+    }
+}
+
+#[test]
+fn extra_functions_are_a_list_with_every_text() {
+    // Given the former extra function table, when the README is read, then each row is a list item.
+    for item in [
+        "- `region3_pt`: returns `State`; inputs `p` (MPa), `t` (K). Module `region3`.",
+        "- `saturated_liquid_region3`, `saturated_vapor_region3`: returns Saturated `State` above 623.15 K; inputs `t` (K). Module `region3`.",
+        "- `saturation_pressure_slope`: returns dp/dT (MPa/K); inputs `t` (K). Module `region4`.",
+        "- `saturation_temperature_slope`: returns dT/dp (K/MPa); inputs `p` (MPa). Module `region4`.",
+        "- `vaporization_enthalpy`: returns kJ/kg; inputs `t` (K). Module `region4`.",
+        "- `region5_thermal_coefficients`: returns expansion (1/K), compressibility (1/MPa), Joule–Thomson (K/MPa); inputs `p` (MPa), `t` (K). Module `region5`.",
+        "- `region5_ph`, `region5_ps`: returns `State`; inputs `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)). Module `region5`.",
+        "- `state_ph`, `state_ps`: returns `State`; inputs `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)). Module `select`.",
+        "- `thermal_coefficients_pt`: returns expansion (1/K), compressibility (1/MPa), Joule–Thomson (K/MPa); inputs `p` (MPa), `t` (K). Module `select`.",
+        "- `quality_ph`, `quality_ps`: returns vapor quality (unitless, 0 to 1); inputs `p` (MPa), `h` (kJ/kg) or `s` (kJ/(kg K)). Module `select`.",
+        "- `wet_properties_px`: returns `v` (m³/kg), `u`, `h` (kJ/kg), `s` (kJ/(kg K)); inputs `p` (MPa), `x` (unitless). Module `select`.",
+    ] {
+        assert!(README.lines().any(|line| line == item), "missing {item}");
+    }
+}

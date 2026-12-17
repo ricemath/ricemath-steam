@@ -82,12 +82,12 @@ function assertFailure(result, message) {
 
 test('prerequisite block lists the tools and Rust targets', () => {
   assert.deepEqual(tools, [
-    'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
+    'aarch64-linux-gnu-gcc', 'qemu-aarch64', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
     'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'node', 'octave', 'perl',
     'perlcritic', 'perltidy', 'podchecker', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck',
     'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
   ]);
-  assert.deepEqual(targets, ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu']);
+  assert.deepEqual(targets, ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu']);
 });
 
 // Given the gate's cross builds, when Rust selects this checkout, then all targets are requested.
@@ -282,8 +282,8 @@ test('gate setup installs the prerequisite tools and fetches locked crates', () 
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
   const syntax = spawnSync('bash', ['-n', new URL('./gate-setup.sh', import.meta.url).pathname], { encoding: 'utf8' });
   assert.equal(syntax.status, 0, syntax.stderr);
-  assert.ok(setup.includes('sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64'));
-  assert.ok(setup.includes('rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu'));
+  assert.ok(setup.includes('sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64'));
+  assert.ok(setup.includes('rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu'));
   assert.ok(setup.includes('sudo npm install --global typescript@5.9.3'));
   for (const pkg of ['eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7']) {
     assert.ok(setup.includes(pkg), `setup does not install ${pkg}`);
@@ -402,22 +402,31 @@ test('a failing cargo fails the crates.io step', () => {
   assert.match(result.stderr, /cargo package --list failed \(exit 1\)/);
 });
 
-test('release workflow publishes on a version tag with the organization token only', () => {
+// Returns the list of problems of the token form of a release workflow text.
+function releaseTokenProblems(release) {
+  const problems = [];
+  if (release.includes('id-token')) problems.push('id-token present');
+  if (release.includes('crates-io-auth-action')) problems.push('crates-io-auth-action present');
+  const count = release.split('secrets.').length - 1;
+  if (count !== 1) problems.push('secrets. must occur exactly once, found ' + count);
+  const publishJob = release.slice(release.indexOf('\n  publish-crate:\n'));
+  const step = publishJob.match(/ {6}- name: Publish\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
+  if (!step) problems.push('token is not only in the env of the cargo publish step');
+  return problems;
+}
+
+test('release workflow publishes on a version tag with the organisation token only', () => {
   const release = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
   assert.match(release, /^name: release$/m);
   assert.match(release, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
-  assert.deepEqual(release.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
-  assert.equal(release.includes('id-token'), false);
+  assert.deepEqual(releaseTokenProblems(release), []);
   const split = release.indexOf('\n  publish-crate:\n');
   const check = release.slice(release.indexOf('\n  check:\n'), split);
   const publish = release.slice(split);
-  assert.equal(check.includes('secrets.'), false);
   assert.ok(publish.includes('    needs: check\n'));
   assert.ok(publish.includes('    environment: crates-io\n'));
   assert.ok(publish.includes('id: exists'));
   assert.ok(publish.includes('curl -sf https://index.crates.io/ri/ce/ricemath-steam'));
-  assert.equal(release.includes('crates-io-auth-action'), false);
-  assert.ok(publish.includes('CARGO_REGISTRY_TOKEN: $' + '{{ secrets.CARGO_REGISTRY_TOKEN }}'));
   assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 1);
   assert.ok(check.includes('bash .github/workflows/gate-setup.sh'));
   assert.ok(check.includes('nice -n 10 tools/gate.sh'));
@@ -428,4 +437,13 @@ test('release workflow publishes on a version tag with the organization token on
   for (const line of uses) {
     assert.match(line, /^ {6}- uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
   }
+});
+
+test('a release workflow with the token at job level or in a second step fails the check', () => {
+  const release = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+  const token = 'CARGO_REGISTRY_TOKEN: $' + '{{ secrets.CARGO_REGISTRY_TOKEN }}';
+  const jobLevel = release.replace('    environment: crates-io\n', '    environment: crates-io\n    env:\n      ' + token + '\n');
+  assert.notEqual(releaseTokenProblems(jobLevel).length, 0);
+  const second = release + '      - name: Again\n        run: echo\n        env:\n          ' + token + '\n';
+  assert.notEqual(releaseTokenProblems(second).length, 0);
 });
