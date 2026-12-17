@@ -34,6 +34,10 @@ decision that replaces question `0f2d7677-8d73-48e5-8943-eeff78634029`.
 
 Nothing is built for this part: lambda2 is left out, so no C ABI (`capi/`) or wasm/TypeScript export exists for it.
 
+## Python
+
+Nothing is built for this part, so no Python (ctypes or pyo3) binding is added for it.
+
 ## Ada and Perl
 
 Nothing is built for this part: lambda2 is left out, so no Ada port (`ada/`) or Perl binding (`perl/`) export exists for it.
