@@ -1,0 +1,25 @@
+name = "ricemath_steam"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Water and steam properties (IAPWS-IF97): Fortran binding of the ricemath steam C library"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
+
+[[test]]
+name = "errors"
+source-dir = "test"
+main = "errors.f90"
+
+[[example]]
+name = "steam_example"
+source-dir = "examples"
+main = "steam_example.f90"
