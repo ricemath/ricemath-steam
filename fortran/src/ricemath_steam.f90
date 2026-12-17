@@ -99,7 +99,8 @@ module ricemath_steam
        rm_steam_wet_properties_px, &
        rm_steam_wet_properties_px_f32
   interface
-    function rm_steam_region1(p, t, out, detail) bind(c, name="rm_steam_region1") result(status)
+    function rm_steam_region1(p, t, out, detail) &
+         bind(c, name="rm_steam_region1") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: t
@@ -107,7 +108,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region1
-    function rm_steam_region1_f32(p, t, out, detail) bind(c, name="rm_steam_region1_f32") result(status)
+    function rm_steam_region1_f32(p, t, out, detail) &
+         bind(c, name="rm_steam_region1_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: t
@@ -115,7 +117,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region1_f32
-    function rm_steam_region2(p, t, out, detail) bind(c, name="rm_steam_region2") result(status)
+    function rm_steam_region2(p, t, out, detail) &
+         bind(c, name="rm_steam_region2") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: t
@@ -123,7 +126,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region2
-    function rm_steam_region2_f32(p, t, out, detail) bind(c, name="rm_steam_region2_f32") result(status)
+    function rm_steam_region2_f32(p, t, out, detail) &
+         bind(c, name="rm_steam_region2_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: t
@@ -131,7 +135,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region2_f32
-    function rm_steam_region3(rho, t, out, detail) bind(c, name="rm_steam_region3") result(status)
+    function rm_steam_region3(rho, t, out, detail) &
+         bind(c, name="rm_steam_region3") result(status)
       import
       real(c_double), value :: rho
       real(c_double), value :: t
@@ -139,7 +144,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region3
-    function rm_steam_region3_f32(rho, t, out, detail) bind(c, name="rm_steam_region3_f32") result(status)
+    function rm_steam_region3_f32(rho, t, out, detail) &
+         bind(c, name="rm_steam_region3_f32") result(status)
       import
       real(c_float), value :: rho
       real(c_float), value :: t
@@ -147,7 +153,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region3_f32
-    function rm_steam_region5(p, t, out, detail) bind(c, name="rm_steam_region5") result(status)
+    function rm_steam_region5(p, t, out, detail) &
+         bind(c, name="rm_steam_region5") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: t
@@ -155,7 +162,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5
-    function rm_steam_region5_f32(p, t, out, detail) bind(c, name="rm_steam_region5_f32") result(status)
+    function rm_steam_region5_f32(p, t, out, detail) &
+         bind(c, name="rm_steam_region5_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: t
@@ -163,7 +171,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_f32
-    function rm_steam_state_pt(p, t, out, detail) bind(c, name="rm_steam_state_pt") result(status)
+    function rm_steam_state_pt(p, t, out, detail) &
+         bind(c, name="rm_steam_state_pt") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: t
@@ -171,7 +180,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_pt
-    function rm_steam_state_pt_f32(p, t, out, detail) bind(c, name="rm_steam_state_pt_f32") result(status)
+    function rm_steam_state_pt_f32(p, t, out, detail) &
+         bind(c, name="rm_steam_state_pt_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: t
@@ -179,105 +189,120 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_pt_f32
-    function rm_steam_saturated_liquid(t, out, detail) bind(c, name="rm_steam_saturated_liquid") result(status)
+    function rm_steam_saturated_liquid(t, out, detail) &
+         bind(c, name="rm_steam_saturated_liquid") result(status)
       import
       real(c_double), value :: t
       type(rm_steam_state), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_liquid
-    function rm_steam_saturated_liquid_f32(t, out, detail) bind(c, name="rm_steam_saturated_liquid_f32") result(status)
+    function rm_steam_saturated_liquid_f32(t, out, detail) &
+         bind(c, name="rm_steam_saturated_liquid_f32") result(status)
       import
       real(c_float), value :: t
       type(rm_steam_state_f32), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_liquid_f32
-    function rm_steam_saturated_vapor(t, out, detail) bind(c, name="rm_steam_saturated_vapor") result(status)
+    function rm_steam_saturated_vapor(t, out, detail) &
+         bind(c, name="rm_steam_saturated_vapor") result(status)
       import
       real(c_double), value :: t
       type(rm_steam_state), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_vapor
-    function rm_steam_saturated_vapor_f32(t, out, detail) bind(c, name="rm_steam_saturated_vapor_f32") result(status)
+    function rm_steam_saturated_vapor_f32(t, out, detail) &
+         bind(c, name="rm_steam_saturated_vapor_f32") result(status)
       import
       real(c_float), value :: t
       type(rm_steam_state_f32), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_vapor_f32
-    function rm_steam_saturation_pressure(t, out, detail) bind(c, name="rm_steam_saturation_pressure") result(status)
+    function rm_steam_saturation_pressure(t, out, detail) &
+         bind(c, name="rm_steam_saturation_pressure") result(status)
       import
       real(c_double), value :: t
       real(c_double), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_pressure
-    function rm_steam_saturation_pressure_f32(t, out, detail) bind(c, name="rm_steam_saturation_pressure_f32") result(status)
+    function rm_steam_saturation_pressure_f32(t, out, detail) &
+         bind(c, name="rm_steam_saturation_pressure_f32") result(status)
       import
       real(c_float), value :: t
       real(c_float), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_pressure_f32
-    function rm_steam_saturation_temperature(p, out, detail) bind(c, name="rm_steam_saturation_temperature") result(status)
+    function rm_steam_saturation_temperature(p, out, detail) &
+         bind(c, name="rm_steam_saturation_temperature") result(status)
       import
       real(c_double), value :: p
       real(c_double), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_temperature
-    function rm_steam_saturation_temperature_f32(p, out, detail) bind(c, name="rm_steam_saturation_temperature_f32") result(status)
+    function rm_steam_saturation_temperature_f32(p, out, detail) &
+         bind(c, name="rm_steam_saturation_temperature_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_temperature_f32
-    function rm_steam_b23_pressure(t, out, detail) bind(c, name="rm_steam_b23_pressure") result(status)
+    function rm_steam_b23_pressure(t, out, detail) &
+         bind(c, name="rm_steam_b23_pressure") result(status)
       import
       real(c_double), value :: t
       real(c_double), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_b23_pressure
-    function rm_steam_b23_pressure_f32(t, out, detail) bind(c, name="rm_steam_b23_pressure_f32") result(status)
+    function rm_steam_b23_pressure_f32(t, out, detail) &
+         bind(c, name="rm_steam_b23_pressure_f32") result(status)
       import
       real(c_float), value :: t
       real(c_float), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_b23_pressure_f32
-    function rm_steam_b23_temperature(p, out, detail) bind(c, name="rm_steam_b23_temperature") result(status)
+    function rm_steam_b23_temperature(p, out, detail) &
+         bind(c, name="rm_steam_b23_temperature") result(status)
       import
       real(c_double), value :: p
       real(c_double), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_b23_temperature
-    function rm_steam_b23_temperature_f32(p, out, detail) bind(c, name="rm_steam_b23_temperature_f32") result(status)
+    function rm_steam_b23_temperature_f32(p, out, detail) &
+         bind(c, name="rm_steam_b23_temperature_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_b23_temperature_f32
-    function rm_steam_surface_tension(t, out, detail) bind(c, name="rm_steam_surface_tension") result(status)
+    function rm_steam_surface_tension(t, out, detail) &
+         bind(c, name="rm_steam_surface_tension") result(status)
       import
       real(c_double), value :: t
       real(c_double), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_surface_tension
-    function rm_steam_surface_tension_f32(t, out, detail) bind(c, name="rm_steam_surface_tension_f32") result(status)
+    function rm_steam_surface_tension_f32(t, out, detail) &
+         bind(c, name="rm_steam_surface_tension_f32") result(status)
       import
       real(c_float), value :: t
       real(c_float), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_surface_tension_f32
-    function rm_steam_viscosity(rho, t, out, detail) bind(c, name="rm_steam_viscosity") result(status)
+    function rm_steam_viscosity(rho, t, out, detail) &
+         bind(c, name="rm_steam_viscosity") result(status)
       import
       real(c_double), value :: rho
       real(c_double), value :: t
@@ -285,7 +310,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_viscosity
-    function rm_steam_viscosity_f32(rho, t, out, detail) bind(c, name="rm_steam_viscosity_f32") result(status)
+    function rm_steam_viscosity_f32(rho, t, out, detail) &
+         bind(c, name="rm_steam_viscosity_f32") result(status)
       import
       real(c_float), value :: rho
       real(c_float), value :: t
@@ -293,7 +319,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_viscosity_f32
-    function rm_steam_thermal_conductivity_background(rho, t, out, detail) bind(c, name="rm_steam_thermal_conductivity_background") result(status)
+    function rm_steam_thermal_conductivity_background(rho, t, out, detail) &
+         bind(c, name="rm_steam_thermal_conductivity_background") result(status)
       import
       real(c_double), value :: rho
       real(c_double), value :: t
@@ -301,7 +328,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_thermal_conductivity_background
-    function rm_steam_thermal_conductivity_background_f32(rho, t, out, detail) bind(c, name="rm_steam_thermal_conductivity_background_f32") result(status)
+    function rm_steam_thermal_conductivity_background_f32(rho, t, out, detail) &
+         bind(c, name="rm_steam_thermal_conductivity_background_f32") result(status)
       import
       real(c_float), value :: rho
       real(c_float), value :: t
@@ -309,7 +337,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_thermal_conductivity_background_f32
-    function rm_steam_region_of(p, t, out, detail) bind(c, name="rm_steam_region_of") result(status)
+    function rm_steam_region_of(p, t, out, detail) &
+         bind(c, name="rm_steam_region_of") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: t
@@ -317,7 +346,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region_of
-    function rm_steam_region_of_f32(p, t, out, detail) bind(c, name="rm_steam_region_of_f32") result(status)
+    function rm_steam_region_of_f32(p, t, out, detail) &
+         bind(c, name="rm_steam_region_of_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: t
@@ -325,49 +355,56 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region_of_f32
-    function rm_steam_saturation_pressure_slope(t, out, detail) bind(c, name="rm_steam_saturation_pressure_slope") result(status)
+    function rm_steam_saturation_pressure_slope(t, out, detail) &
+         bind(c, name="rm_steam_saturation_pressure_slope") result(status)
       import
       real(c_double), value :: t
       real(c_double), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_pressure_slope
-    function rm_steam_saturation_pressure_slope_f32(t, out, detail) bind(c, name="rm_steam_saturation_pressure_slope_f32") result(status)
+    function rm_steam_saturation_pressure_slope_f32(t, out, detail) &
+         bind(c, name="rm_steam_saturation_pressure_slope_f32") result(status)
       import
       real(c_float), value :: t
       real(c_float), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_pressure_slope_f32
-    function rm_steam_saturation_temperature_slope(p, out, detail) bind(c, name="rm_steam_saturation_temperature_slope") result(status)
+    function rm_steam_saturation_temperature_slope(p, out, detail) &
+         bind(c, name="rm_steam_saturation_temperature_slope") result(status)
       import
       real(c_double), value :: p
       real(c_double), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_temperature_slope
-    function rm_steam_saturation_temperature_slope_f32(p, out, detail) bind(c, name="rm_steam_saturation_temperature_slope_f32") result(status)
+    function rm_steam_saturation_temperature_slope_f32(p, out, detail) &
+         bind(c, name="rm_steam_saturation_temperature_slope_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_temperature_slope_f32
-    function rm_steam_vaporization_enthalpy(t, out, detail) bind(c, name="rm_steam_vaporization_enthalpy") result(status)
+    function rm_steam_vaporization_enthalpy(t, out, detail) &
+         bind(c, name="rm_steam_vaporization_enthalpy") result(status)
       import
       real(c_double), value :: t
       real(c_double), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_vaporization_enthalpy
-    function rm_steam_vaporization_enthalpy_f32(t, out, detail) bind(c, name="rm_steam_vaporization_enthalpy_f32") result(status)
+    function rm_steam_vaporization_enthalpy_f32(t, out, detail) &
+         bind(c, name="rm_steam_vaporization_enthalpy_f32") result(status)
       import
       real(c_float), value :: t
       real(c_float), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_vaporization_enthalpy_f32
-    function rm_steam_region3_pt(p, t, out, detail) bind(c, name="rm_steam_region3_pt") result(status)
+    function rm_steam_region3_pt(p, t, out, detail) &
+         bind(c, name="rm_steam_region3_pt") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: t
@@ -375,7 +412,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region3_pt
-    function rm_steam_region3_pt_f32(p, t, out, detail) bind(c, name="rm_steam_region3_pt_f32") result(status)
+    function rm_steam_region3_pt_f32(p, t, out, detail) &
+         bind(c, name="rm_steam_region3_pt_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: t
@@ -383,35 +421,40 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region3_pt_f32
-    function rm_steam_saturated_liquid_region3(t, out, detail) bind(c, name="rm_steam_saturated_liquid_region3") result(status)
+    function rm_steam_saturated_liquid_region3(t, out, detail) &
+         bind(c, name="rm_steam_saturated_liquid_region3") result(status)
       import
       real(c_double), value :: t
       type(rm_steam_state), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_liquid_region3
-    function rm_steam_saturated_liquid_region3_f32(t, out, detail) bind(c, name="rm_steam_saturated_liquid_region3_f32") result(status)
+    function rm_steam_saturated_liquid_region3_f32(t, out, detail) &
+         bind(c, name="rm_steam_saturated_liquid_region3_f32") result(status)
       import
       real(c_float), value :: t
       type(rm_steam_state_f32), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_liquid_region3_f32
-    function rm_steam_saturated_vapor_region3(t, out, detail) bind(c, name="rm_steam_saturated_vapor_region3") result(status)
+    function rm_steam_saturated_vapor_region3(t, out, detail) &
+         bind(c, name="rm_steam_saturated_vapor_region3") result(status)
       import
       real(c_double), value :: t
       type(rm_steam_state), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_vapor_region3
-    function rm_steam_saturated_vapor_region3_f32(t, out, detail) bind(c, name="rm_steam_saturated_vapor_region3_f32") result(status)
+    function rm_steam_saturated_vapor_region3_f32(t, out, detail) &
+         bind(c, name="rm_steam_saturated_vapor_region3_f32") result(status)
       import
       real(c_float), value :: t
       type(rm_steam_state_f32), intent(out) :: out
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_vapor_region3_f32
-    function rm_steam_region5_thermal_coefficients(p, t, out, detail) bind(c, name="rm_steam_region5_thermal_coefficients") result(status)
+    function rm_steam_region5_thermal_coefficients(p, t, out, detail) &
+         bind(c, name="rm_steam_region5_thermal_coefficients") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: t
@@ -419,7 +462,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_thermal_coefficients
-    function rm_steam_region5_thermal_coefficients_f32(p, t, out, detail) bind(c, name="rm_steam_region5_thermal_coefficients_f32") result(status)
+    function rm_steam_region5_thermal_coefficients_f32(p, t, out, detail) &
+         bind(c, name="rm_steam_region5_thermal_coefficients_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: t
@@ -427,7 +471,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_thermal_coefficients_f32
-    function rm_steam_region5_ph(p, h, out, detail) bind(c, name="rm_steam_region5_ph") result(status)
+    function rm_steam_region5_ph(p, h, out, detail) &
+         bind(c, name="rm_steam_region5_ph") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: h
@@ -435,7 +480,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_ph
-    function rm_steam_region5_ph_f32(p, h, out, detail) bind(c, name="rm_steam_region5_ph_f32") result(status)
+    function rm_steam_region5_ph_f32(p, h, out, detail) &
+         bind(c, name="rm_steam_region5_ph_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: h
@@ -443,7 +489,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_ph_f32
-    function rm_steam_region5_ps(p, s, out, detail) bind(c, name="rm_steam_region5_ps") result(status)
+    function rm_steam_region5_ps(p, s, out, detail) &
+         bind(c, name="rm_steam_region5_ps") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: s
@@ -451,7 +498,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_ps
-    function rm_steam_region5_ps_f32(p, s, out, detail) bind(c, name="rm_steam_region5_ps_f32") result(status)
+    function rm_steam_region5_ps_f32(p, s, out, detail) &
+         bind(c, name="rm_steam_region5_ps_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: s
@@ -459,7 +507,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_ps_f32
-    function rm_steam_state_ph(p, h, out, detail) bind(c, name="rm_steam_state_ph") result(status)
+    function rm_steam_state_ph(p, h, out, detail) &
+         bind(c, name="rm_steam_state_ph") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: h
@@ -467,7 +516,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_ph
-    function rm_steam_state_ph_f32(p, h, out, detail) bind(c, name="rm_steam_state_ph_f32") result(status)
+    function rm_steam_state_ph_f32(p, h, out, detail) &
+         bind(c, name="rm_steam_state_ph_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: h
@@ -475,7 +525,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_ph_f32
-    function rm_steam_state_ps(p, s, out, detail) bind(c, name="rm_steam_state_ps") result(status)
+    function rm_steam_state_ps(p, s, out, detail) &
+         bind(c, name="rm_steam_state_ps") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: s
@@ -483,7 +534,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_ps
-    function rm_steam_state_ps_f32(p, s, out, detail) bind(c, name="rm_steam_state_ps_f32") result(status)
+    function rm_steam_state_ps_f32(p, s, out, detail) &
+         bind(c, name="rm_steam_state_ps_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: s
@@ -491,7 +543,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_ps_f32
-    function rm_steam_thermal_coefficients_pt(p, t, out, detail) bind(c, name="rm_steam_thermal_coefficients_pt") result(status)
+    function rm_steam_thermal_coefficients_pt(p, t, out, detail) &
+         bind(c, name="rm_steam_thermal_coefficients_pt") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: t
@@ -499,7 +552,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_thermal_coefficients_pt
-    function rm_steam_thermal_coefficients_pt_f32(p, t, out, detail) bind(c, name="rm_steam_thermal_coefficients_pt_f32") result(status)
+    function rm_steam_thermal_coefficients_pt_f32(p, t, out, detail) &
+         bind(c, name="rm_steam_thermal_coefficients_pt_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: t
@@ -507,7 +561,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_thermal_coefficients_pt_f32
-    function rm_steam_quality_ph(p, h, out, detail) bind(c, name="rm_steam_quality_ph") result(status)
+    function rm_steam_quality_ph(p, h, out, detail) &
+         bind(c, name="rm_steam_quality_ph") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: h
@@ -515,7 +570,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_quality_ph
-    function rm_steam_quality_ph_f32(p, h, out, detail) bind(c, name="rm_steam_quality_ph_f32") result(status)
+    function rm_steam_quality_ph_f32(p, h, out, detail) &
+         bind(c, name="rm_steam_quality_ph_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: h
@@ -523,7 +579,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_quality_ph_f32
-    function rm_steam_quality_ps(p, s, out, detail) bind(c, name="rm_steam_quality_ps") result(status)
+    function rm_steam_quality_ps(p, s, out, detail) &
+         bind(c, name="rm_steam_quality_ps") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: s
@@ -531,7 +588,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_quality_ps
-    function rm_steam_quality_ps_f32(p, s, out, detail) bind(c, name="rm_steam_quality_ps_f32") result(status)
+    function rm_steam_quality_ps_f32(p, s, out, detail) &
+         bind(c, name="rm_steam_quality_ps_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: s
@@ -539,7 +597,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_quality_ps_f32
-    function rm_steam_wet_properties_px(p, x, out, detail) bind(c, name="rm_steam_wet_properties_px") result(status)
+    function rm_steam_wet_properties_px(p, x, out, detail) &
+         bind(c, name="rm_steam_wet_properties_px") result(status)
       import
       real(c_double), value :: p
       real(c_double), value :: x
@@ -547,7 +606,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_wet_properties_px
-    function rm_steam_wet_properties_px_f32(p, x, out, detail) bind(c, name="rm_steam_wet_properties_px_f32") result(status)
+    function rm_steam_wet_properties_px_f32(p, x, out, detail) &
+         bind(c, name="rm_steam_wet_properties_px_f32") result(status)
       import
       real(c_float), value :: p
       real(c_float), value :: x
