@@ -1,0 +1,2 @@
+- Plan: nothing listed as built in x53 doc; add one Ada/Perl line to that doc, then run tools/gate.sh.
+- Edited doc with Ada/Perl not-built line. Next: gate.
