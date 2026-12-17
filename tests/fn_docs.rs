@@ -6,6 +6,15 @@ use std::process::Command;
 const COMPLETE: &str = "/// A.\n///\n/// # Usage\n///\n/// # Errors\n///\n/// # Examples\n///\n\
                         /// # See also\n#[must_use]\npub fn f() -> Result<(), ()> {\n    Ok(())\n}\n";
 
+/// Tells whether `python3` runs; the tests of the repository tools skip with a reason when it does not.
+fn python_available() -> bool {
+    let found = Command::new("python3").arg("--version").output().is_ok();
+    if !found {
+        eprintln!("skipped: python3 is not installed, and this test checks a repository tool");
+    }
+    found
+}
+
 /// Runs the checker on `root`; returns whether it passed and what it printed.
 fn run(root: &Path) -> std::io::Result<(bool, String)> {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py");
@@ -30,6 +39,9 @@ fn check(case: &str, source: &str) -> std::io::Result<(bool, String)> {
 
 #[test]
 fn the_crate_passes() {
+    if !python_available() {
+        return;
+    }
     // Given the crate, when the checker runs, then it passes.
     let (passed, text) = run(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
     assert!(passed, "{text}");
@@ -37,6 +49,9 @@ fn the_crate_passes() {
 
 #[test]
 fn a_complete_function_passes() {
+    if !python_available() {
+        return;
+    }
     // Given all sections and an attribute, when checked, then it passes.
     let (passed, text) = check("complete", COMPLETE).unwrap();
     assert!(passed, "{text}");
@@ -44,6 +59,9 @@ fn a_complete_function_passes() {
 
 #[test]
 fn each_missing_section_fails_with_file_and_line() {
+    if !python_available() {
+        return;
+    }
     // Given one section removed, when checked, then file, line and section are printed.
     for (index, section) in ["Usage", "Errors", "Examples", "See also"]
         .iter()
@@ -59,6 +77,9 @@ fn each_missing_section_fails_with_file_and_line() {
 
 #[test]
 fn errors_is_needed_only_for_a_result() {
+    if !python_available() {
+        return;
+    }
     // Given no `# Errors`, when the function returns no `Result`, then it passes, even with
     // a `Result` in an argument bound or an array return type.
     let docs = "/// # Usage\n/// # Examples\n/// # See also\n";
@@ -81,6 +102,9 @@ fn errors_is_needed_only_for_a_result() {
 
 #[test]
 fn a_heading_inside_a_code_fence_does_not_count() {
+    if !python_available() {
+        return;
+    }
     // Given `# Usage` only as a hidden doctest line, when checked, then it is missing.
     let source = "/// # Examples\n/// ```\n/// # Usage\n/// ```\n/// # See also\npub fn f() {}\n";
     let (passed, text) = check("fenced", source).unwrap();
@@ -90,6 +114,9 @@ fn a_heading_inside_a_code_fence_does_not_count() {
 
 #[test]
 fn docs_of_an_earlier_item_do_not_count() {
+    if !python_available() {
+        return;
+    }
     // Given an undocumented function after a documented one, then only the second fails.
     let source = format!("{COMPLETE}\npub fn g() {{}}\n");
     let (passed, text) = check("neighbor", &source).unwrap();
@@ -103,6 +130,9 @@ fn docs_of_an_earlier_item_do_not_count() {
 
 #[test]
 fn a_tree_without_public_functions_fails() {
+    if !python_available() {
+        return;
+    }
     // Given no public function, when checked, then the empty result is not a pass.
     let (passed, text) = check("empty", "pub(crate) fn f() {}\n").unwrap();
     assert!(!passed);
