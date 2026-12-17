@@ -55,3 +55,5 @@ published methods differ, each gets its own name with the method abbreviation, a
 None. This record adds no public function, changes no `src/`, `tests/`, `spec/` or `tools/` file.
 
 For the C ABI (capi/) and the wasm/JavaScript/TypeScript exports of this part: no function is listed as built in this record, so none is exported and this task adds no binding.
+
+For MATLAB/Octave and Office.js (Excel) support of this part: no function is listed as built in this record, so no MATLAB/Octave or Office.js binding is added.
