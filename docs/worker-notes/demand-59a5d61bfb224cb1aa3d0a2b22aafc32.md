@@ -1,0 +1,2 @@
+- Plan: read x53 doc; if nothing built, add one line saying so and stop.
+- Added the no-build line to the x53 doc; running tools/gate.sh next.
