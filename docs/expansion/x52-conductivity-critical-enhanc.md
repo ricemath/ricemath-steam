@@ -37,3 +37,7 @@ Nothing is built for this part: lambda2 is left out, so no C ABI (`capi/`) or wa
 ## Python
 
 Nothing is built for this part, so no Python (ctypes or pyo3) binding is added for it.
+
+## Go
+
+Nothing is built for this part: lambda2 is left out, so no Go function (`go/`) exists for it; no Go port is added.
