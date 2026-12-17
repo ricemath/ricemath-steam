@@ -1,0 +1,1 @@
+- Nothing is built for X52 (lambda2 left out); no C ABI or wasm/TypeScript export added; stopped per task. Running tools/gate.sh next.

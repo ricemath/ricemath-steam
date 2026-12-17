@@ -29,3 +29,7 @@ conductivity larger near the critical point). The crate provides only the backgr
 
 Other languages and bindings read this file. Do not add lambda2 in any language without a new owner
 decision that replaces question `0f2d7677-8d73-48e5-8943-eeff78634029`.
+
+## C and wasm/TypeScript
+
+Nothing is built for this part: lambda2 is left out, so no C ABI (`capi/`) or wasm/TypeScript export exists for it.
