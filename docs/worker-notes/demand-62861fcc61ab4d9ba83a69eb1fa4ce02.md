@@ -1,0 +1,1 @@
+- Plan: resolve the merge conflict markers in docs/expansion/x52-conductivity-critical-enhanc.md keeping both sides' intent; then commit and re-run gate.
