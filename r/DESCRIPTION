@@ -1,0 +1,14 @@
+Package: ricemathsteam
+Type: Package
+Title: Properties of Water and Steam
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "kevin@justanyone.com")
+Description: Calculates the properties of water and steam from the IAPWS-IF97
+    standard and the IAPWS releases for viscosity, thermal conductivity and
+    surface tension. It calls the C library of the ricemath-steam project.
+License: MIT + file LICENSE | Apache License 2.0
+SystemRequirements: the ricemath-steam C library (libricemath_steam_capi)
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/ricemath/ricemath-steam/tree/main/r
