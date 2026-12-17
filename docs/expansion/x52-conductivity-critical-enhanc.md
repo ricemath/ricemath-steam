@@ -38,6 +38,10 @@ Nothing is built for this part: lambda2 is left out, so no C ABI (`capi/`) or wa
 
 Nothing is built for this part, so no Python (ctypes or pyo3) binding is added for it.
 
+## Ada and Perl
+
+Nothing is built for this part: lambda2 is left out, so no Ada port (`ada/`) or Perl binding (`perl/`) export exists for it.
+
 ## MATLAB/Octave and Excel (Office.js and XLL)
 
 Nothing is built for this part: lambda2 is left out, so no MATLAB/Octave (`matlab/`) or Excel (`excel/`, `excel-xll/`) function exists for it.
