@@ -1,0 +1,5 @@
+# Worker notes STEAM-X54
+- Plan: search src/ for dielectric constant and refractive index (IAPWS-08 seawater not required here; check what exists).
+- If missing, build from published formulas (IAPWS 1997 refractive index, IAPWS dielectric constant 1997 formulation) with mpmath-style reference values from papers.
+- Write docs/expansion/x54-dielectric-constant-refracti.md and run tools/gate.sh.
+- Decision: leave out both functions (PLAN Later decision; R8-97/R9-97 not in PROVENANCE, offline). Wrote expansion record; running gate.
