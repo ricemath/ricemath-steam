@@ -37,3 +37,7 @@ Nothing is built for this part: lambda2 is left out, so no C ABI (`capi/`) or wa
 ## MATLAB/Octave and Excel (Office.js and XLL)
 
 Nothing is built for this part: lambda2 is left out, so no MATLAB/Octave (`matlab/`) or Excel (`excel/`, `excel-xll/`) function exists for it.
+
+## Go
+
+Nothing is built for this part: lambda2 is left out, so no Go function (`go/`) exists for it; no Go port is added.
