@@ -32,3 +32,5 @@ None added. Signatures for a future task: none defined yet.
 Nothing is built for this part (x53 region 2 metastable vapor): no C ABI or wasm/TypeScript export was added, because no public function of this part exists.
 
 Go (go/): no X53 region 2 metastable-vapor function is built, so no Go port was added for this part.
+
+Nothing is built for this part (x53 region 2 metastable vapor) in MATLAB/Octave, Office.js or Excel XLL either: no MATLAB, Office.js or XLL function was added, because no public function of this part exists.
