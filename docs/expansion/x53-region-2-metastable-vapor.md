@@ -30,3 +30,5 @@ row 10, but its text was not read for this task, so no coefficient or equation n
 None added. Signatures for a future task: none defined yet.
 
 Nothing is built for this part (x53 region 2 metastable vapor): no C ABI or wasm/TypeScript export was added, because no public function of this part exists.
+
+Nothing is built for this part (x53 region 2 metastable vapor) in MATLAB/Octave, Office.js or Excel XLL either: no MATLAB, Office.js or XLL function was added, because no public function of this part exists.
