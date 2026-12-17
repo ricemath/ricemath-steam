@@ -1,0 +1,2 @@
+- Plan: resolve the merge conflict in docs/expansion/x52-conductivity-critical-enhanc.md keeping both sides' intent, then run the gate.
+- Why: gate fails only on the unresolved conflict markers with the base branch.
