@@ -46,7 +46,8 @@ s, cp and cv in kJ/(kg K), w in m/s; viscosity in Pa s, conductivity in W/(m K),
    0.1: the seed author does not recall their coefficients with the same safety. `state_pt` in region 3
    gives `Error::OutOfRange` (name `p`): region 3 needs the density.
 3. The critical enhancement lambda2 of the thermal conductivity is left out; the function name says
-   `background`. Near the critical point the true conductivity is larger.
+   `background`. Near the critical point the true conductivity is larger. Owner decision (question
+   0f2d7677-8d73-48e5-8943-eeff78634029, option 1): lambda2 stays out; scope cut 3 stands. Do not build lambda2.
 4. The viscosity is the industrial form (mu2 = 1).
 5. The metastable-vapor equation of region 2 is not in 0.1.
 6. Units are those of IF97 (MPa, kJ), not pure SI (Pa, J).
