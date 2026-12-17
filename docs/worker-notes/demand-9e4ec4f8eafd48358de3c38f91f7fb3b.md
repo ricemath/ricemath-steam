@@ -1,0 +1,2 @@
+- Plan: resolve conflict markers in docs/expansion/x53-region-2-metastable-vapor.md keeping both sides; commit.
+- Resolved markers: kept Go line (HEAD) and Python line (dev-001). Committing.
