@@ -37,3 +37,7 @@ Nothing is built for this part: lambda2 is left out, so no C ABI (`capi/`) or wa
 ## Ada and Perl
 
 Nothing is built for this part: lambda2 is left out, so no Ada port (`ada/`) or Perl binding (`perl/`) export exists for it.
+
+## Go
+
+Nothing is built for this part: lambda2 is left out, so no Go function (`go/`) exists for it; no Go port is added.
