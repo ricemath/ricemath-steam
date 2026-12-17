@@ -1,7 +1,12 @@
+with Ada.Containers;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Steam.Generic_State;
+with Ricemath_Steam.Generic_Float;
+with Fixture_Reader;
+with Fixture_Replay;
+with Ada.Exceptions;
 
 package body Constant_Tests is
 
@@ -14,6 +19,44 @@ package body Constant_Tests is
 
    function Cargo_Version return String;
 
+   procedure Fixture_Checks (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Fixture_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      Edge : constant Table := Parse
+        ("# comment" & ASCII.CR & ASCII.LF & "a" & ASCII.HT & "b" & ASCII.LF
+         & "3" & ASCII.HT);
+   begin
+      --  Given TSV edge cases, when read, then fields and tags survive.
+      Assert (Field (Edge.Rows.First_Element, 2) = "", "empty field");
+      Assert (Column (Edge, "b") = 2, "column lookup");
+      Assert (Column (Edge, "absent") = 0, "absent column");
+      Assert (Number ("-", 1).Kind = Missing, "absent number");
+      Assert (Number ("NaN", 1).Kind = Not_A_Number, "NaN");
+      Assert (Number ("+inf", 1).Kind = Plus_Infinity, "infinity");
+      Assert (Number ("-inf", 1).Kind = Minus_Infinity, "minus infinity");
+      begin
+         declare
+            Bad : constant Table := Parse ("a" & ASCII.LF & "b" & ASCII.HT);
+         begin
+            Assert (Bad.Rows.Is_Empty, "bad row accepted");
+         end;
+         Assert (False, "bad row accepted");
+      exception
+         when E : Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 2") > 0,
+              "bad row names its line");
+      end;
+      begin
+         Assert (Finite_Number ("bad", 7) = 0.0, "bad number accepted");
+      exception
+         when E : Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 7") > 0,
+              "bad number names its line");
+      end;
+   end Fixture_Checks;
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Long_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
 
@@ -53,9 +96,57 @@ package body Constant_Tests is
       type Real is digits <>;
    procedure Check_Constants;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Math;
+
+   procedure Check_Math is
+      use Fixture_Reader;
+      use type Ada.Containers.Count_Type;
+      package Helpers is new Ricemath_Steam.Generic_Float (Real);
+      package Replay is new Fixture_Replay (Real);
+      Data : Table := Read
+        (if Helpers.Mantissa_Digits = 53 then "tests/fixtures/values.tsv"
+         else "tests/fixtures/values_f32.tsv");
+      Counts : Replay.Report;
+      Corrupt : Boolean := False;
+      function Evaluate
+        (Args : Replay.Arguments; Field : String)
+         return Replay.Values.Real_Result;
+      function Evaluate
+        (Args : Replay.Arguments; Field : String)
+         return Replay.Values.Real_Result
+      is
+         pragma Unreferenced (Args, Field);
+         R : constant Row := Data.Rows (1);
+         O : constant Long_Float := Finite_Number (Fixture_Reader.Field
+           (R, 5), R.Line);
+      begin
+         return (Ok => True, Value => Helpers.From_F64
+           (if Corrupt then O + 1.0 else O));
+      end Evaluate;
+   begin
+      --  Given each fixture, when read, then its count matches the Go reader.
+      Assert (Natural (Data.Rows.Length) = 5960, "Go fixture row count");
+      --  Given oracle results, when replayed, then wrong results fail.
+      Data.Rows.Delete (2, Data.Rows.Length - 1);
+      Replay.Run
+        (Data, Field (Data.Rows (1), 1), Evaluate'Access, Counts);
+      Assert (Counts.Rows = 1, "replay count");
+      Corrupt := True;
+      begin
+         Replay.Run
+           (Data, Field (Data.Rows (1), 1), Evaluate'Access, Counts);
+         Assert (False, "wrong result accepted");
+      exception
+         when Replay.Replay_Error => null;
+      end;
+   end Check_Math;
    procedure Check_Constants is
       package State_Types is new Ricemath_Steam.Generic_State (Real);
       use Ricemath_Steam;
+      package Helpers is new Ricemath_Steam.Generic_Float (Real);
+      procedure Math_Checks is new Check_Math (Real);
       S : constant State_Types.State :=
         (others => Real (Cargo_Version'Length));
    begin
@@ -64,7 +155,22 @@ package body Constant_Tests is
       Assert
         (Batch_Kernel = Ada.Strings.Fixed.Trim ("scalar ", Ada.Strings.Both),
          "batch kernel name");
+      --  Given Go helper values, when evaluated, then results agree.
+      Assert (abs (Helpers.To_F64 (Helpers.From_F64 (0.1)) - 0.1)
+        <= Helpers.Epsilon * 0.1, "rounded conversion");
+      Assert (Helpers.To_F64 (Real (0.5)) = 0.5, "exact widening");
+      Assert (Helpers.Is_Finite (Real'Last), "finite upper bound");
+      Assert (Helpers.To_F64 (Helpers.From_F64
+        (1.0 + Helpers.Epsilon / 2.0)) = 1.0, "even midpoint");
+      Assert (Helpers.To_F64 (Helpers.From_F64
+        (1.0 + 1.5 * Helpers.Epsilon)) = 1.0 + 2.0 * Helpers.Epsilon,
+        "odd midpoint");
+      Assert (Helpers.Sqrt (4.0) = 2.0, "sqrt");
+      Assert (Helpers.Log (1.0) = 0.0, "log");
+      Assert (Helpers.Exp (0.0) = 1.0, "exp");
+      Assert (Helpers.Pow (2.0, 3.0) = 8.0, "power");
       Assert (S.W = Real (Cargo_Version'Length), "state field");
+      Math_Checks;
    end Check_Constants;
 
    procedure Check_Float is new Check_Constants (Float);
@@ -84,6 +190,8 @@ package body Constant_Tests is
 
    overriding procedure Register_Tests (T : in out Float_Case) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Fixture_Checks'Access, "fixture reader");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Run_Float'Access, "constants for Float");
    end Register_Tests;
