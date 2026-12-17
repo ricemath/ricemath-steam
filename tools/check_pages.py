@@ -9,7 +9,7 @@ LANGS = [
     ("Rust", BASE + "README.md"), ("Go", BASE + "go/README.md"),
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
-    ("C", BASE + "docs/c-api.md"), ("R (under construction)", UC + "r"),
+    ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java (under construction)", UC + "java"),
     ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran (under construction)", UC + "fortran"),
@@ -135,7 +135,7 @@ def main(root: Path) -> int:
     page = "docs/pages/functions.md"
     faults, paras = check_functions_page(read(root / page), names)
     bad = [(page, f) for f in faults]
-    top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
+    top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
     files = [root / f for f in top]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in files:
