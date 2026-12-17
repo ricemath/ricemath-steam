@@ -1,0 +1,2 @@
+- Plan: read x54 doc; if it lists no built functions, add a line saying so and stop; otherwise add C/wasm exports mirroring existing layout.
+- Verified: doc already states nothing built for C/wasm; no src/capi/wasm hits. Running tools/gate.sh next.
