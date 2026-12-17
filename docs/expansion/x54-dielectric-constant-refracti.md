@@ -56,6 +56,8 @@ None. This record adds no public function, changes no `src/`, `tests/`, `spec/` 
 
 For the C ABI (capi/) and the wasm/JavaScript/TypeScript exports of this part: no function is listed as built in this record, so none is exported and this task adds no binding.
 
+For the Ada and Perl bindings of this part (task STEAM-X54-DIELECTRIC-CONSTANT-REFRACTI-ADAPL): no function is listed as built in this record, so no Ada or Perl binding is added.
+
 For MATLAB/Octave and Office.js (Excel) support of this part: no function is listed as built in this record, so no MATLAB/Octave or Office.js binding is added.
 
 Go (go/): no function of this part is built, so no Go binding is added; the Go port is not started for dielectric constant or refractive index.
