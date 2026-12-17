@@ -1,0 +1,3 @@
+# The C library folder comes from the environment: RICEMATH_STEAM_LIB_DIR.
+PKG_CPPFLAGS = -I.
+PKG_LIBS = -L$(RICEMATH_STEAM_LIB_DIR) -lricemath_steam_capi -Wl,-rpath,$(RICEMATH_STEAM_LIB_DIR)
