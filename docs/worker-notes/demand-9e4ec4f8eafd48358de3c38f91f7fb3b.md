@@ -1,3 +1,0 @@
-- Plan: resolve the single conflict in docs/expansion/x53-region-2-metastable-vapor.md keeping both sides, remove markers, commit on this branch.
-- Checked: no conflict markers in the file, no unmerged index entries.
-- Result: file already resolved in HEAD a83fd194; base lines kept, Go line from this branch kept. Gate reported a timeout, not a code failure; not re-run here. Stopping.
