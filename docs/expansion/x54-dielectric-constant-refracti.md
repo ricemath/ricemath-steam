@@ -57,3 +57,4 @@ None. This record adds no public function, changes no `src/`, `tests/`, `spec/` 
 For the C ABI (capi/) and the wasm/JavaScript/TypeScript exports of this part: no function is listed as built in this record, so none is exported and this task adds no binding.
 
 Python (ctypes and pyo3): no function is listed as built in this record, so this part adds no Python binding.
+Go (go/): no function of this part is built, so no Go binding is added; the Go port is not started for dielectric constant or refractive index.
