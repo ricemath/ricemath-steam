@@ -12,3 +12,4 @@
 - gate run 1: all steps up to 'UDF harness under wine' pass; wine step hit 540s timeout (exit 124). Rerunning wine step alone.
 - 2026-12-17T17:45:13Z launcher: no commit for 61 s; 679 s elapsed. Files changed so far: docs/expansion/x52-conductivity-critical-enhanc.md, docs/expansion/x54-dielectric-constant-refracti.md, docs/worker-notes/demand-62861fcc61ab4d9ba83a69eb1fa4ce02.md.
 - 2026-12-17T17:46:15Z launcher: no commit for 61 s; 741 s elapsed. Files changed so far: docs/expansion/x52-conductivity-critical-enhanc.md, docs/expansion/x54-dielectric-constant-refracti.md, docs/worker-notes/demand-62861fcc61ab4d9ba83a69eb1fa4ce02.md.
+- wine step passes on its own (first run only created the wine prefix). Rerunning full gate.
