@@ -1,1 +1,2 @@
 - Plan: resolve the merge conflict markers in docs/expansion/x52-conductivity-critical-enhanc.md keeping both sides' intent; then commit and re-run gate.
+- Found: no conflict markers in tree; git merge-tree HEAD vs origin/dev-001 (bec44590) is clean (exit 0). Merge base equals base's version of the doc; head only adds the Python section. x52 test passes (3/3). No content change needed; running gate.
