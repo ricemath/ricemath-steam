@@ -73,7 +73,7 @@ Run from the repository root with Rust, mingw-w64 (`x86_64-w64-mingw32-gcc`), th
 ## Lint and tests
 
 1. **XLL: capi static library (windows-gnu)**: build the Rust C boundary.
-2. **XLL: cross build with -Werror**: compile `xll.c` and `tests/harness.c` with mingw-w64. The latter contains fixture replay and includes `docs.c` in one translation unit.
+2. **XLL: cross build with -Werror**: compile `xll.c` and `tests/harness.c` with mingw-w64. The latter contains fixture replay and includes `docs.h` in one translation unit.
 3. **XLL: clang-tidy and cppcheck**: use `excel-xll/.clang-tidy` with warnings as errors, and cppcheck with the win64 platform, C11, warning/style/performance/ portability checks and `--error-exitcode=1`. Missing tools print `SKIPPED`.
 4. **XLL: UDF harness under wine**: load the actual XLL, validate registrations, callback behavior, output shape, error mapping and lifecycle, replay the fixtures, and compare the example and function table with this document. The first differing example line is printed. Run from the repository root so the document path resolves.
 

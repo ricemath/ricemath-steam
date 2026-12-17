@@ -108,7 +108,7 @@ static void lifecycle(HMODULE module) {
         check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "manager error");
     }
 }
-/* Keep fixture replay in this translation unit; docs.c is the included test module. */
+/* Keep fixture replay in this translation unit; docs.h is the included test module. */
 #include <stdlib.h>
 #include <errno.h>
 #include <limits.h>
@@ -302,7 +302,7 @@ static void replay(HMODULE module, const char *filename) {
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total lines)\n",
                  counts.replayed, counts.skipped, counts.differences, total);
 }
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The document check shares harness checks in the gate's single translation unit.
+#include "docs.h"
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
