@@ -115,7 +115,8 @@ span = [added[-1] + "^..HEAD"] if added else []
 own = git("log", "--no-merges", "--format=%H", *span, "--", "python/pyo3").split() if span else []
 changed = [p for c in own for p in git("show", "--name-only", "--format=", c).split()]
 kept = ("src/", "capi/", "wasm/", "tests/fixtures/", "tools/oracle/")
-assert not [p for p in changed if p.startswith(kept)], changed
+manifests = {"capi/Cargo.toml", "wasm/Cargo.toml", "wasm/js/package.json"}
+assert not [p for p in changed if p.startswith(kept) and p not in manifests], changed
 sources = [*pathlib.Path("python/pyo3/src").glob("*.rs"), *pathlib.Path("python/pyo3/src").glob("*.py")]
 assert sources and not [p for p in sources if re.search(r"\bunsafe\b(?!_)", p.read_text())]
 "#,

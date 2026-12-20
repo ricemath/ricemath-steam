@@ -26,13 +26,13 @@ ricemath-steam = "0.1"
 ```
 
 For `no_std`, set `default-features = false` on the dependency.
-The crate has two releases on crates.io: 0.1.0 and 0.1.1.
+The crate has three releases on crates.io: 0.1.0, 0.1.1 and 0.1.2.
 It works on every platform that Rust supports, because it has no native code.
 Import the items from the crate root, for example `use ricemath_steam::{Error, state_pt};`.
 
 This page is for Rust. The other languages are in the Languages line at the top:
 
-- Python: `pip install pyrmathsteam` (PyPI, version 0.1.1).
+- Python: `pip install pyrmathsteam` (PyPI, version 0.1.2).
 - JavaScript and TypeScript: `npm install @ricemath/steam` (npm, version 0.1.1, Node 22 or later).
 - Go: not released yet, so `go get` does not work. Build it from a checkout, as [the Go page](https://github.com/ricemath/ricemath-steam/blob/main/docs/go.md) shows.
 - Perl: `cpanm Math::RiceMath::Steam` (CPAN). See [the Perl page](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) for the C library and the install steps.
@@ -889,6 +889,12 @@ See [docs/benchmarks.md](https://github.com/ricemath/ricemath-steam/blob/main/do
 ## Release notes
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md) has every change for all languages.
+
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `b23_pressure_batch`, `b23_temperature_batch`, `saturation_pressure_batch` and `saturation_temperature_batch`: one call for many inputs. Each result has the same bits as the function for one input, or its error. If a slice has the wrong length, the call gives `BatchError` and does not change the output. `batch_kernel` gives the name of the code that they use.
+- No change to the other functions or their results.
 
 ### 0.1.1 (2026-12-08)
 
