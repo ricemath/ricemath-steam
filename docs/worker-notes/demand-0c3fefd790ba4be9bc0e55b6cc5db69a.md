@@ -1,3 +1,4 @@
 Release edits already on branch; only pyo3_features.rs file_set_is_kept manifests allowance left, then gate.
 - 2026-12-20T18:52:52Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-0c3fefd790ba4be9bc0e55b6cc5db69a.md.
 - 2026-12-20T18:53:53Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-0c3fefd790ba4be9bc0e55b6cc5db69a.md.
+- 2026-12-20T18:54:54Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-0c3fefd790ba4be9bc0e55b6cc5db69a.md.
