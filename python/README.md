@@ -1135,6 +1135,7 @@ Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pres
 
 ## Release notes
 
+- **0.1.2** (2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1** (2026-12-13): the first release of `pyrmathsteam` on PyPI. It wraps the C library of the project.
 
 The [full change log](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md) has the rest.

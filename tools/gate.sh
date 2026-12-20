@@ -506,8 +506,8 @@ if command -v maturin >/dev/null 2>&1; then
   cp target/release/libricemath_steam_capi.so python/pyrmathsteam/_lib/
   find target/wheels -maxdepth 1 -name 'pyrmathsteam-*.whl' -delete
   (cd python && maturin build --release --offline $J --target-dir ../target/pyo3-wheel --out ../target/wheels -i python3)
-  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsteam-0.1.1-cp311-abi3-*.whl')
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathsteam-0.1.1-cp311-abi3-*.whl, found: $wheels"
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsteam-0.1.2-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathsteam-0.1.2-cp311-abi3-*.whl, found: $wheels"
   case "$wheels" in *-any.whl) fail "wheel is pure (-any): $wheels" ;; esac
   listing=$(python3 -m zipfile -l "$wheels")
   for member in pyrmathsteam/_lib/ pyrmathsteam/_native_pyo3.abi3.so pyrmathsteam/_functions.py pyrmathsteam/_native.py; do
@@ -564,8 +564,8 @@ PERL_BUILD=$(mktemp -d)
 PERL_UNPACK=$(mktemp -d)
 cp -R "$PERL_SRC/." "$PERL_BUILD/"
 (cd "$PERL_BUILD" && perl Makefile.PL && make distcheck && make distmeta && make dist)
-tar -xzf "$PERL_BUILD/Math-RiceMath-Steam-v0.1.1.tar.gz" -C "$PERL_UNPACK"
-(cd "$PERL_UNPACK/Math-RiceMath-Steam-v0.1.1" && perl Makefile.PL && RICEMATH_STEAM_LIB="$PERL_LIB" make test)
+tar -xzf "$PERL_BUILD/Math-RiceMath-Steam-v0.1.2.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Steam-v0.1.2" && perl Makefile.PL && RICEMATH_STEAM_LIB="$PERL_LIB" make test)
 rm -rf "$PERL_BUILD" "$PERL_UNPACK"
 
 step "R: header copy matches capi, package builds, testthat replay"

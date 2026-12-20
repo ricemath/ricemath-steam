@@ -1386,7 +1386,7 @@ Printed result:
 
 **Inputs:** none.
 
-**Result:** Character vector, for example `0.1.1`. The unit is none.
+**Result:** Character vector, for example `0.1.2`. The unit is none.
 
 **Errors:** none in normal use.
 
@@ -1399,7 +1399,7 @@ fprintf('%s\n', ricemath.steam.version());
 Printed result:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 **Method:** Returns the version text of the native C library.

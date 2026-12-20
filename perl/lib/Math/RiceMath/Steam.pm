@@ -7,7 +7,7 @@ use Exporter 'import';
 use Carp qw(croak);
 use Math::RiceMath::Steam::FFI;
 
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
 
 my @functions = (
@@ -89,7 +89,7 @@ Math::RiceMath::Steam - Water and steam properties (IAPWS-IF97) for Perl, backed
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 
