@@ -10,3 +10,4 @@ Release edits already on branch; only pyo3_features.rs file_set_is_kept manifest
 - 2026-12-20T19:01:29Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: docs/worker-notes/demand-0c3fefd790ba4be9bc0e55b6cc5db69a.md, python/pyo3/tests/pyo3_features.rs.
 - 2026-12-20T19:02:29Z launcher: no commit for 60 s; 667 s elapsed. Files changed so far: docs/worker-notes/demand-0c3fefd790ba4be9bc0e55b6cc5db69a.md, python/pyo3/tests/pyo3_features.rs.
 - 2026-12-20T19:03:30Z launcher: no commit for 60 s; 728 s elapsed. Files changed so far: docs/worker-notes/demand-0c3fefd790ba4be9bc0e55b6cc5db69a.md, python/pyo3/tests/pyo3_features.rs.
+- 2026-12-20T19:04:30Z launcher: no commit for 60 s; 788 s elapsed. Files changed so far: docs/worker-notes/demand-0c3fefd790ba4be9bc0e55b6cc5db69a.md, python/pyo3/tests/pyo3_features.rs.
