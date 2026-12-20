@@ -55,7 +55,7 @@ fn has_release_notes_with_dates_and_the_footer() {
     // Given the README, when searched, then it has dated release notes, the footer and no progress table.
     let notes = README.split_once("\n## Release notes\n").unwrap().1;
     let notes = notes.split_once("\n## Help").unwrap().0;
-    let newest = notes.find("### 0.1.1 (2026-12-08)").unwrap();
+    let newest = notes.find("### 0.1.2 (2026-12-14)").unwrap();
     let oldest = notes.find("### 0.1.0 (2026-12-08)").unwrap();
     assert!(newest < oldest);
     assert!(notes.contains("/blob/main/CHANGELOG.md"));
