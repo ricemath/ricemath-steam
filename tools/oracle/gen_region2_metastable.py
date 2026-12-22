@@ -23,20 +23,30 @@ F = importlib.import_module("formulas")
 M = importlib.import_module("mirror")
 # Table 10 including its footnote; read: direct.
 IDEAL = (
-    (0, "-0.96937268393049e1"), (1, "0.10087275970006e2"),
-    (-5, "-0.56087911283020e-2"), (-4, "0.71452738081455e-1"),
-    (-3, "-0.40710498223928"), (-2, "0.14240819171444e1"),
-    (-1, "-0.43839511319450e1"), (2, "-0.28408632460772"),
+    (0, "-0.96937268393049e1"),
+    (1, "0.10087275970006e2"),
+    (-5, "-0.56087911283020e-2"),
+    (-4, "0.71452738081455e-1"),
+    (-3, "-0.40710498223928"),
+    (-2, "0.14240819171444e1"),
+    (-1, "-0.43839511319450e1"),
+    (2, "-0.28408632460772"),
     (3, "0.21268463753307e-1"),
 )
 # Table 16, equation (19); read: direct.
 RESIDUAL = (
-    (1, 0, "-0.73362260186506e-2"), (1, 2, "-0.88223831943146e-1"),
-    (1, 5, "-0.72334555213245e-1"), (1, 11, "-0.40813178534455e-2"),
-    (2, 1, "0.20097803380207e-2"), (2, 7, "-0.53045921898642e-1"),
-    (2, 16, "-0.76190409086970e-2"), (3, 4, "-0.63498037657313e-2"),
-    (3, 16, "-0.86043093028588e-1"), (4, 7, "0.75321581522770e-2"),
-    (4, 10, "-0.79238375446139e-2"), (5, 9, "-0.22888160778447e-3"),
+    (1, 0, "-0.73362260186506e-2"),
+    (1, 2, "-0.88223831943146e-1"),
+    (1, 5, "-0.72334555213245e-1"),
+    (1, 11, "-0.40813178534455e-2"),
+    (2, 1, "0.20097803380207e-2"),
+    (2, 7, "-0.53045921898642e-1"),
+    (2, 16, "-0.76190409086970e-2"),
+    (3, 4, "-0.63498037657313e-2"),
+    (3, 16, "-0.86043093028588e-1"),
+    (4, 7, "0.75321581522770e-2"),
+    (4, 10, "-0.79238375446139e-2"),
+    (5, 9, "-0.22888160778447e-3"),
     (5, 10, "-0.26456501482810e-2"),
 )
 ORACLE = F.gibbs_ideal_plus("1", "540", IDEAL, RESIDUAL, "0.5")
@@ -44,7 +54,11 @@ ORACLE = F.gibbs_ideal_plus("1", "540", IDEAL, RESIDUAL, "0.5")
 VERIFY = (
     (1, 450, ("0.192516540", "2768.81115", "2576.29461", "6.56660377", "2.76349265", "498.408101")),
     (1, 440, ("0.186212297", "2740.15123", "2553.93894", "6.50218759", "2.98166443", "489.363295")),
-    (1.5, 450, ("0.121685206", "2721.34539", "2538.81758", "6.29170440", "3.62795578", "481.941819")),
+    (
+        1.5,
+        450,
+        ("0.121685206", "2721.34539", "2538.81758", "6.29170440", "3.62795578", "481.941819"),
+    ),
 )
 FIELDS = ("v", "h", "u", "s", "cp", "w")
 HALF_DIGITS = ("5e-10", "5e-6", "5e-6", "5e-9", "5e-9", "5e-7")
@@ -56,8 +70,7 @@ def mirror(p: float, t: float) -> dict:
     d = M.series(RESIDUAL, pi, tau - 0.5)
     ideal = tuple((0, j, n) for j, n in IDEAL)
     i0, i1, i2 = M.group_sums(ideal, tau)
-    g = (np.log(pi) + i0 + d[0], 1 / pi + d[1], d[2] - 1 / (pi * pi),
-         i1 + d[3], i2 + d[4], d[5])
+    g = (np.log(pi) + i0 + d[0], 1 / pi + d[1], d[2] - 1 / (pi * pi), i1 + d[3], i2 + d[4], d[5])
     return M.from_gibbs(pi, np.float64(t), pi, tau, g)
 
 
@@ -71,8 +84,10 @@ def moisture_temperature(p: mp.mpf, ts: mp.mpf) -> mp.mpf:
 
 def points() -> list[tuple[float, float, dict]]:
     """Verification points and interiors spanning the pressure and moisture domain."""
-    result = [(p, t, dict(zip(FIELDS, zip(values, HALF_DIGITS, strict=True), strict=True)))
-              for p, t, values in VERIFY]
+    result = [
+        (p, t, dict(zip(FIELDS, zip(values, HALF_DIGITS, strict=True), strict=True)))
+        for p, t, values in VERIFY
+    ]
     for text in ("0.000611657", "0.001", "0.01", "0.1", "1", "5", "10"):
         p = mp.mpf(text)
         ts = F.saturation_temperature(p, route="O")
@@ -105,8 +120,10 @@ def rows_for(typ: type, eps: float) -> list[str]:
             printed, half = verification.get(field, ("-", "-"))
             if printed != "-" and typ is np.float64:
                 assert abs(expected - mp.mpf(printed)) <= mp.mpf(half)
-            rows.append(f"region2_metastable.{field}\t{p:.17g}\t{t:.17g}\t-\t"
-                        f"{float(expected):.17g}\t{scale:.17g}\t{k}\t{printed}\t{half}\t-\t-")
+            rows.append(
+                f"region2_metastable.{field}\t{p:.17g}\t{t:.17g}\t-\t"
+                f"{float(expected):.17g}\t{scale:.17g}\t{k}\t{printed}\t{half}\t-\t-"
+            )
     return rows
 
 

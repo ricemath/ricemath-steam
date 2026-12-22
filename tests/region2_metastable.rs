@@ -95,7 +95,7 @@ fn moisture_and_saturation_boundaries() {
         ));
         let (mut lo, mut hi) = (ts * 0.5, ts);
         for _ in 0..60 {
-            let mid = (lo + hi) * 0.5;
+            let mid = lo + (hi - lo) * 0.5;
             if region2_metastable(p, mid).is_ok() {
                 hi = mid;
             } else {

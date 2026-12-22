@@ -4,7 +4,7 @@
 //! IAPWS R7-97(2012), section 6.2, equations (18), (19), tables 10 (footnote),
 //! 12, 16 and 17; read: direct. Spec: `spec/region2_metastable.yaml`.
 //!
-//! Method: pi = p / 1 MPa, tau = 540 K / t. Sum the residual terms in pi and
+//! Method: pi = p / 1 `MPa`, tau = 540 K / t. Sum the residual terms in pi and
 //! tau - 0.5 with the shared Horner helper, and the ideal terms in tau with
 //! the shared plain-sum helper. Add ln(pi) and its derivatives, then use
 //! the Gibbs property relations of table 12 via `from_gibbs`.
@@ -105,7 +105,7 @@ pub fn region2_metastable<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let target = hg - 0.05 * (hg - hf);
     let (mut lo, mut hi) = (ts * 0.5, ts);
     for _ in 0..64 {
-        let mid = (lo + hi) * 0.5;
+        let mid = lo + (hi - lo) * 0.5;
         let tau = 540.0 / mid;
         let (_, gt, _) = sums(&IDEAL, tau);
         let h = R * mid * (tau * (gt + series(&RESIDUAL, p, tau - 0.5).fy));
@@ -118,7 +118,7 @@ pub fn region2_metastable<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     let t = check(
         "t",
         t,
-        (lo + hi) * 0.5,
+        lo + (hi - lo) * 0.5,
         ts,
         false,
         "5% equilibrium moisture temperature <= t <= saturation temperature at p",
