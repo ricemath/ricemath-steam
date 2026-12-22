@@ -11,8 +11,12 @@ import importlib
 import sys
 from datetime import date
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from mpmath.ctx_mp_python import mpf
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -78,18 +82,18 @@ BOUNDS = ("0.310559006", "0.776397516", "1.242236025", "1.863354037")
 CLAMP = M(10) ** 13
 
 
-def zeta_ref(d):
+def zeta_ref(d: mpf) -> mpf:
     """Eq. 25: dimensionless zeta at the reference temperature."""
     j = sum(1 for b in BOUNDS if d > M(b))
     return 1 / sum(M(a) * d**i for i, a in enumerate(A[j]))
 
 
-def clamp(v):
+def clamp(v: mpf) -> mpf:
     """Footnote 2 of the release."""
     return CLAMP if (v < 0 or v > CLAMP) else v
 
 
-def lam(rho, t, props: dict, dpdrho_inv):
+def lam(rho: mpf, t: mpf, props: dict, dpdrho_inv: mpf) -> mpf:
     """Eq. 15 in W/(m K); dpdrho_inv is (d rho / d p) at t in kg/(m^3 MPa)."""
     d, tb = rho / 322, t / M("647.096")
     zeta = clamp(dpdrho_inv * M("22.064") / 322)
