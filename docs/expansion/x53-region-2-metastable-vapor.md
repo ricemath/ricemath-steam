@@ -1,40 +1,40 @@
-# X53: region 2 metastable vapor (not built)
+# X53: region 2 metastable vapor
 
-Status: left out. No function was added. Nothing outside this file changed.
+Implemented in Rust as a separate explicit equation choice:
 
-## Functions named by the request
+```text
+pub fn region2_metastable<T: Float>(p: T, t: T) -> Result<State<T>, Error>
+```
 
-| Function | Status | Reason and evidence |
-|---|---|---|
-| Metastable-vapor equation of region 2 (IF97 region 2 extended to metastable states) | left out | Recorded decision. `PLAN.md` line 52 (scope cut 5): "The metastable-vapor equation of region 2 is not in 0.1." `PLAN.md` line 191 repeats it in the later-work list. |
+Available at the crate root and in `ricemath_steam::region2_metastable`.
+The arguments are pressure in MPa and temperature in K; the result has every
+`State` field with the same units as `region2`. Both f32 and f64 compute in f64
+and round once. The function allocates nothing and supports no_std.
 
-No public function of the crate implements a metastable-vapor equation. The only
-`pub fn` in `src/region2.rs` is `region2` (line 208), the stable vapor state of IF97 region 2.
+Range: 0.000611657 to 10 MPa, inclusive. At each pressure the temperature is
+between the 5% equilibrium moisture line and saturation, inclusive. The lower
+line solves h = hg - 0.05 (hg - hf), using equilibrium enthalpies at that pressure.
+This can include temperatures below 273.16 K. Temperature bounds round to the
+argument type. InvalidInput, OutOfRange and NoValue follow the existing error API;
+arguments are checked in signature order.
 
-## Other related items found by search
+Source: IAPWS R7-97(2012), International Association for the Properties of Water
+and Steam; section 6.2, equations (18), (19), table 10 including footnote, tables
+12, 16, 17 and 18, equations (1), (9). Read directly from the supplied PDF;
+PROVENANCE.md records its hash and cover terms. Cargo.toml's package include list
+excludes docs/sources/. No source text or coefficient of an existing module changed.
 
-- `src/region1.rs:72` and `src/region1.rs:78` mention metastable liquid only in the doc text of
-  `region1`. They describe the behaviour of the stable liquid equation slightly below saturation. They
-  are not a metastable-vapor equation.
-- `docs/sverif/expansion.md` row 10 and `docs/sverif/dod.md` D1.11 record the same cut.
+Validation: tests/region2_metastable.rs checks independent generated O/S values
+for both float types, all 18 verification values in table 18, physical identities,
+input errors and both temperature boundaries. tools/oracle/gen_region2_metastable.py
+uses mpmath analytic derivatives at 60 digits and numerical derivatives at 100
+digits; its float mirror sets the tolerances independently of the crate.
+The original tests/fixtures files and oracle sources remain unchanged. Existing
+stable region 2 fixtures are replayed through tests/common as a regression check.
 
-## Why nothing was built
-
-The request's step 1 says to write the evidence and change nothing else when a recorded decision forbids
-a function. `PLAN.md` scope cut 5 is that decision. The owner can lift it by changing `PLAN.md`; a later
-task would then need a source for the equation (IAPWS R7-97(2012) is named in `docs/sverif/expansion.md`
-row 10, but its text was not read for this task, so no coefficient or equation number is written here).
-
-## Public functions
-
-None added. Signatures for a future task: none defined yet.
-
-Nothing is built for this part (x53 region 2 metastable vapor): no C ABI or wasm/TypeScript export was added, because no public function of this part exists.
-
-Go (go/): no X53 region 2 metastable-vapor function is built, so no Go port was added for this part.
-
-Nothing is built for this part (x53 region 2 metastable vapor): no Python (ctypes or pyo3) binding was added, because no public function of this part exists.
-
-Nothing is built for this part (x53 region 2 metastable vapor): no Ada port or Perl binding was added, because no public function of this part exists.
-
-Nothing is built for this part (x53 region 2 metastable vapor) in MATLAB/Octave, Office.js or Excel XLL either: no MATLAB, Office.js or XLL function was added, because no public function of this part exists.
+Nothing from the requested Rust equation is left out. Automatic equilibrium region
+selection still uses the existing equations. No C ABI, WebAssembly, Go, Python,
+Java, Ada, Perl, MATLAB/Octave, Office.js, R or Excel XLL binding is added: those
+are separate tasks and can use the signature above. The existing validation report
+continues to cover its original functions; the new function has separate fixtures
+and tests as named above.
