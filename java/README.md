@@ -80,6 +80,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
 - **Call:** `State region1(double p, double t)` and `StateF32 region1(float p, float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 |
@@ -94,6 +95,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the full state of steam, when you know its pressure and temperature. You need it when you know that the water is steam.
 - **Call:** `State region2(double p, double t)` and `StateF32 region2(float p, float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 |
@@ -108,6 +110,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
 - **Call:** `State region3(double rho, double t)` and `StateF32 region3(float rho, float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `rho` | `double` or `float` | kg/m³ | Density | more than 0 |
@@ -122,6 +125,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the full state of very hot steam, when you know its pressure and temperature. You need it for gas above 1073.15 K.
 - **Call:** `State region5(double p, double t)` and `StateF32 region5(float p, float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 50 |
@@ -136,6 +140,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the state of water when you know only pressure and temperature. You do not need to know the zone first.
 - **Call:** `State statePt(double p, double t)` and `StateF32 statePt(float p, float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 (at most 50 when `t` is above 1073.15) |
@@ -150,6 +155,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the state of liquid water at its boiling point, when you know the temperature. You need it for the liquid side of a boiling or condensing process.
 - **Call:** `State saturatedLiquid(double t)` and `StateF32 saturatedLiquid(float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `t` | `double` or `float` | K | Temperature | 273.15 to 623.15 |
@@ -163,6 +169,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the state of steam at its boiling point, when you know the temperature. You need it for the steam side of a boiling or condensing process.
 - **Call:** `State saturatedVapor(double t)` and `StateF32 saturatedVapor(float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `t` | `double` or `float` | K | Temperature | 273.15 to 623.15 |
@@ -176,6 +183,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you at which pressure water boils, when you know the temperature. You need it to know if water at a given temperature is liquid or steam.
 - **Call:** `double saturationPressure(double t)` and `float saturationPressure(float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `t` | `double` or `float` | K | Temperature | 273.15 to 647.096 |
@@ -189,6 +197,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you at which temperature water boils, when you know the pressure. You need it to set a boiler or to find the steam temperature.
 - **Call:** `double saturationTemperature(double p)` and `float saturationTemperature(float p)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | 0.000611212 to 22.064 |
@@ -202,6 +211,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the pressure on the line between steam and dense water, when you know the temperature. You need it to see which side of the line a point is on.
 - **Call:** `double b23Pressure(double t)` and `float b23Pressure(float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `t` | `double` or `float` (`float32` or `float64`) | K | Temperature | 623.15 to 863.15 |
@@ -215,6 +225,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the temperature on the line between steam and dense water, when you know the pressure. You need it to see which side of the line a point is on.
 - **Call:** `double b23Temperature(double p)` and `float b23Temperature(float p)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | 16.5291643 to 100 |
@@ -228,6 +239,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.
 - **Call:** `double surfaceTension(double t)` and `float surfaceTension(float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `t` | `double` or `float` | K | Temperature | 273.15 to 647.096 |
@@ -241,6 +253,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you how thick the water or steam is, when you know its density and temperature. You need it to calculate how fast water flows in a pipe.
 - **Call:** `double viscosity(double rho, double t)` and `float viscosity(float rho, float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `rho` | `double` or `float` | kg/m³ | Density | 0 or more |
@@ -255,6 +268,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
 - **Call:** `double thermalConductivityBackground(double rho, double t)` and `float thermalConductivityBackground(float rho, float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `rho` | `double` or `float` | kg/m³ | Density | 0 or more |
@@ -269,6 +283,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
 - **Call:** `Region regionOf(double p, double t)` and `Region regionOf(float p, float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 (at most 50 when `t` is above 1073.15) |
@@ -283,6 +298,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you how fast the boiling pressure rises with temperature, when you know the temperature.
 - **Call:** `double saturationPressureSlope(double t)` and `float saturationPressureSlope(float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `t` | `double` or `float` | K | Temperature | 273.15 to 647.096 |
@@ -296,6 +312,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you how fast the boiling temperature rises with pressure, when you know the pressure.
 - **Call:** `double saturationTemperatureSlope(double p)` and `float saturationTemperatureSlope(float p)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | 0.000611212 to 22.064 |
@@ -309,6 +326,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you how much heat turns one kilogram of boiling water into steam, when you know the temperature.
 - **Call:** `double vaporizationEnthalpy(double t)` and `float vaporizationEnthalpy(float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `t` | `double` or `float` | K | Temperature | 273.15 to 647.096 |
@@ -322,6 +340,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the full state of dense water near the critical point, when you know its pressure and temperature. The function finds the density for you.
 - **Call:** `State region3Pt(double p, double t)` and `StateF32 region3Pt(float p, float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100, and not below the B23 line at `t` |
@@ -336,6 +355,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the state of liquid water at its boiling point near the critical point, when you know the temperature.
 - **Call:** `State saturatedLiquidRegion3(double t)` and `StateF32 saturatedLiquidRegion3(float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `t` | `double` or `float` | K | Temperature | 623.15 to 647.0 |
@@ -349,6 +369,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the state of steam at its boiling point near the critical point, when you know the temperature.
 - **Call:** `State saturatedVaporRegion3(double t)` and `StateF32 saturatedVaporRegion3(float t)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `t` | `double` or `float` | K | Temperature | 623.15 to 647.0 |
@@ -362,6 +383,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the state of very hot steam, when you know its pressure and enthalpy. The function finds the temperature for you.
 - **Call:** `State region5Ph(double p, double h)` and `StateF32 region5Ph(float p, float h)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 50 |
@@ -376,6 +398,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the state of very hot steam, when you know its pressure and entropy. The function finds the temperature for you.
 - **Call:** `State region5Ps(double p, double s)` and `StateF32 region5Ps(float p, float s)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 50 |
@@ -390,6 +413,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the state of single-phase water, when you know its pressure and enthalpy. The function finds the temperature for you.
 - **Call:** `State statePh(double p, double h)` and `StateF32 statePh(float p, float h)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 |
@@ -404,6 +428,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you the state of single-phase water, when you know its pressure and entropy. The function finds the temperature for you.
 - **Call:** `State statePs(double p, double s)` and `StateF32 statePs(float p, float s)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 |
@@ -418,6 +443,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and enthalpy. The answer is a mass fraction from 0 to 1.
 - **Call:** `double qualityPh(double p, double h)` and `float qualityPh(float p, float h)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
@@ -432,6 +458,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and entropy. The answer is a mass fraction from 0 to 1.
 - **Call:** `double qualityPs(double p, double s)` and `float qualityPs(float p, float s)`
 - **Inputs:**
+
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `double` or `float` | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
