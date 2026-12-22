@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 import mpmath as mp
 
 if TYPE_CHECKING:
-    from mpmath.ctx_mp_python import mpf
+    from mpmath.ctx_mp_python import _mpf
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -82,20 +82,20 @@ BOUNDS = ("0.310559006", "0.776397516", "1.242236025", "1.863354037")
 CLAMP = M(10) ** 13
 
 
-def zeta_ref(d: mpf) -> mpf:
+def zeta_ref(d: _mpf) -> _mpf:
     """Eq. 25: dimensionless zeta at the reference temperature."""
     j = sum(1 for b in BOUNDS if d > M(b))
-    return 1 / sum(M(a) * d**i for i, a in enumerate(A[j]))
+    return mp.fdiv(1, sum(M(a) * mp.power(d, i) for i, a in enumerate(A[j])))
 
 
-def clamp(v: mpf) -> mpf:
+def clamp(v: _mpf) -> _mpf:
     """Footnote 2 of the release."""
     return CLAMP if (v < 0 or v > CLAMP) else v
 
 
-def lam(rho: mpf, t: mpf, props: dict, dpdrho_inv: mpf) -> mpf:
+def lam(rho: _mpf, t: _mpf, props: dict, dpdrho_inv: _mpf) -> _mpf:
     """Eq. 15 in W/(m K); dpdrho_inv is (d rho / d p) at t in kg/(m^3 MPa)."""
-    d, tb = rho / 322, t / M("647.096")
+    d, tb = mp.fdiv(rho, 322), t / M("647.096")
     zeta = clamp(dpdrho_inv * M("22.064") / 322)
     dchi = max(M(0), d * (zeta - zeta_ref(d) * TR / tb))
     xi = XI0 * (dchi / GAM0) ** (NU / GAMMA)
