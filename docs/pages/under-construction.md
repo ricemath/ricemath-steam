@@ -4,6 +4,9 @@
 
 <a id="ada"></a>
 
+<a id="java"></a>
+Java is available. See the [Java user page](../../java/README.md).
+
 ## Ada
 
 Under construction. A Ada package will let you call the water and steam functions of this library from Ada code. Until then, use the C page. Pick it in the Languages line above.
