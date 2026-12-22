@@ -12,7 +12,7 @@ thermal_conductivity	50.0	800.0	-	0.17770991353428055	1e-8
 thermal_conductivity	1.0	500.0	-	0.038472918616084038	1e-8
 thermal_conductivity	0.01	400.0	-	0.026470168117066735	1e-8
 thermal_conductivity	10.0	900.0	-	0.090420620565257181	1e-8
-thermal_conductivity	30.0	1073.15	-	0.13348534598487228	1e-8
+thermal_conductivity	30.0	1000.0	-	0.1236204090396783	1e-8
 thermal_conductivity_rho_t	222.0	647.35	-	0.36687941103481731	1e-8
 thermal_conductivity_rho_t	322.0	647.35	-	1.2418241478334676	1e-8
 thermal_conductivity_rho_t	400.0	700.0	-	0.32869489267143875	1e-8
