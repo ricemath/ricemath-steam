@@ -19,6 +19,7 @@ MODULES = [
     "region1",
     "region4",
     "region2",
+    "region2_metastable",
     "region3",
     "region5",
     "b23",

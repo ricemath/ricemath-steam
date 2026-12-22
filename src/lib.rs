@@ -65,6 +65,7 @@ pub mod batch;
 pub mod conductivity;
 pub mod region1;
 pub mod region2;
+pub mod region2_metastable;
 pub mod region3;
 pub mod region4;
 pub mod region5;
@@ -85,6 +86,7 @@ pub use batch::{
 pub use conductivity::thermal_conductivity_background;
 pub use region1::region1;
 pub use region2::region2;
+pub use region2_metastable::region2_metastable;
 pub use region3::region3;
 pub use region4::{saturation_pressure, saturation_temperature};
 pub use region5::region5;
