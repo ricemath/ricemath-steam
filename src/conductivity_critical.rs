@@ -80,7 +80,12 @@ const CLAMP: f64 = 1e13;
 /// Dimensionless `zeta(TR, rho)` of Eq. 25 for the dimensionless density `d`.
 fn zeta_ref(d: f64) -> f64 {
     let j = RANGE.iter().take_while(|&&bound| d > bound).count();
-    let sum = A[j].iter().rev().fold(0.0, |acc, &a| acc * d + a);
+    let sum = A
+        .get(j)
+        .unwrap_or(&A[4])
+        .iter()
+        .rev()
+        .fold(0.0, |acc, &a| acc * d + a);
     1.0 / sum
 }
 
@@ -131,8 +136,8 @@ fn total(s: &State<f64>) -> Result<f64, Error> {
 /// the heat capacities from IF97 and the viscosity from [`crate::viscosity()`]. The calculation
 /// uses `f64`; the result is rounded to `T`.
 ///
-/// Range: `0 < p <= 100` MPa for `273.15 <= t <= 1073.15` K, `p <= 50` MPa up to 1173.15 K (the
-/// ranges of [`crate::state_pt`]); `p` in MPa, `t` in K.
+/// Range: `0 < p <= 100` `MPa` for `273.15 <= t <= 1073.15` K, `p <= 50` `MPa` up to 1173.15 K (the
+/// ranges of [`crate::state_pt`]); `p` in `MPa`, `t` in K.
 ///
 /// # Usage
 ///

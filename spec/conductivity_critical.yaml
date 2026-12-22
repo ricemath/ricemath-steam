@@ -8,7 +8,7 @@ signatures: |
   pub fn thermal_conductivity<T: Float>(p: T, t: T) -> Result<T, Error>
   pub fn thermal_conductivity_rho_t<T: Float>(rho: T, t: T) -> Result<T, Error>
 summary: "the thermal conductivity of water and steam with the critical enhancement (W/(m K)), IAPWS R15-11 industrial equation"
-fixture: tests/data/conductivity_critical.tsv
+fixture: ../data/conductivity_critical.tsv thermal_conductivity
 formula: "lambda = lambda0 lambda1 + lambda2, lambda2 = Lambda rho cp T Z(y) / mu (module doc of src/conductivity_critical.rs)"
 range_note: "p in MPa and t in K as for state_pt (region 4 excluded); rho in kg/m^3 for the region 3 domain; within 0.01 kg/m^3 of the critical density the result is uncertain"
 citations:

@@ -25,6 +25,7 @@ MODULES = [
     "surface",
     "viscosity",
     "conductivity",
+    "conductivity_critical",
     "select",
 ]
 KEYS = [
