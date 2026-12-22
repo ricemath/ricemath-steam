@@ -138,7 +138,9 @@ def main(root: Path) -> int:
     """Check all user pages under root; print each fault; return the exit code."""
     names = root_functions(read(root / "src/lib.rs"))
     page = "docs/pages/functions.md"
-    faults, paras = check_functions_page(read(root / page), names)
+    canonical = read(root / page)
+    faults, paras = check_functions_page(canonical, names)
+    rust_only = {n for n in names if "**Bindings:** Rust only." in sections(canonical).get(norm(n), "")}
     bad = [(page, f) for f in faults]
     top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
            "java/README.md")
@@ -151,7 +153,8 @@ def main(root: Path) -> int:
         if "<!-- user-page -->" not in text.split("\n"):
             continue
         rel = str(path.relative_to(root))
-        bad += [(rel, x) for x in check_user_page(text, path.name, names, paras)]
+        applicable = names if rel in {"README.md", page} else [n for n in names if n not in rust_only]
+        bad += [(rel, x) for x in check_user_page(text, path.name, applicable, paras)]
     for name, fault in bad:
         print(f"check_pages: {name}: {fault}")
     return 1 if bad else 0

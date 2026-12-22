@@ -22,7 +22,7 @@ The Rust code is written new from the equations: the Gibbs and Helmholtz forms o
 relations of the properties, the saturation equation, and the transport and surface equations of the
 stub docs. No upstream code is ported.
 
-Statement: the authors did not read, translate or run the source or tests of any steam property library
+Seed statement: the authors did not read, translate or run the source or tests of any steam property library
 (GPL or other) while writing this repository, and did not read the IAPWS releases in the seed session.
 Nothing was downloaded.
 

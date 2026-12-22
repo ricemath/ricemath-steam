@@ -59,6 +59,8 @@ All functions accept `f32` and `f64` numbers. Pass pressure in MPa and temperatu
 
 ### region2_metastable
 
+**Bindings:** Rust only.
+
 **Call:** `ricemath_steam::region2_metastable(1.0_f64, 450.0)` gives enthalpy about 2768.81115 kJ/kg.
 
 **In plain words:** Tells you the state of single-phase metastable vapor below saturation.

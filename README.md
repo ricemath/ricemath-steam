@@ -223,7 +223,7 @@ The guides explain how to pick a function:
 
 ### `region2_metastable`
 
-**In plain words:** Returns the state of single-phase metastable vapor below saturation.
+**In plain words:** Tells you the state of single-phase metastable vapor below saturation.
 
 **Call:** `region2_metastable(p, t)`; for example `ricemath_steam::region2_metastable(1.0_f64, 450.0)`.
 
