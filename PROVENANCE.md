@@ -40,3 +40,4 @@ The recorded read state of each release. `none` means that nobody read the relea
 | IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance | Water–vapor surface tension | `none` | `missing` |
 
 The NOTICE file also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
+| https://iapws.org/documents/release/Dielec.download | 2026-12-22 | 7bdbfca0c607f1ccab17ef02feae91aece85fe100aefcec554d5669f17613c12 | docs/sources/iapws-r8-97-dielectric.pdf |
