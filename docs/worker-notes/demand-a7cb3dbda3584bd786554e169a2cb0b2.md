@@ -20,3 +20,4 @@ Go staticcheck and golangci-lint now pass with zero issues, and Go race tests pa
 Go cross-platform builds completed; gate has advanced to the existing Python native-package and wheel checks.
 Python, Perl and R gate stages passed; MATLAB/Octave tests are now running, with documentation and error tests passed.
 MATLAB/Octave passed. Excel tests could not start with /usr/bin/node (ERR_NO_TYPESCRIPT); /usr/local/bin/node supports type stripping. Rerunning with that Node, system grep, and writable caches.
+Final environment-corrected gate rerun has reached Go with zero lint issues again; all repository edits remain whitespace-clean.
