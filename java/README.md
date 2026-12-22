@@ -378,6 +378,21 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if `t` is outside 623.15 to 647.0: pass a value in range. `NO_VALUE` if the search fails or a field is not finite.
 - **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree, on the steam side.
 
+### `region5ThermalCoefficients`
+
+- **In plain words:** Tells you how very hot steam reacts to heat and pressure changes, when you know its pressure and temperature. It gives the expansion, the compressibility and the Joule-Thomson coefficient.
+- **Call:** `double[] region5ThermalCoefficients(double p, double t)` and `float[] region5ThermalCoefficients(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 50 |
+  | `t` | `double` or `float` | K | Temperature | 1073.15 to 2273.15 |
+
+- **Result:** a `double[3]` (a `float[3]` for `float` input) with `[alpha, kappa, mu]`: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if an input is outside its limits. `NO_VALUE` if a value is not finite.
+- **Method:** Takes the derivatives of the IF97 region 5 equation.
+
 ### `region5Ph`
 
 - **In plain words:** Tells you the state of very hot steam, when you know its pressure and enthalpy. The function finds the temperature for you.
@@ -438,6 +453,21 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **Errors:** `INVALID_INPUT` if `p` is not finite and above 0, or `s` is not finite. `OUT_OF_RANGE` if `p` is above 100, or the entropy is in the two-phase zone, in region 3 or outside the temperature limits: pass a single-phase entropy. `NO_VALUE` if a field is not finite.
 - **Method:** Inverts the entropy equation of the zone by bisection.
 
+### `thermalCoefficientsPt`
+
+- **In plain words:** Tells you how liquid water or steam reacts to heat and pressure changes, when you know its pressure and temperature. It gives the expansion, the compressibility and the Joule-Thomson coefficient.
+- **Call:** `double[] thermalCoefficientsPt(double p, double t)` and `float[] thermalCoefficientsPt(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | as for `RegionOf` |
+  | `t` | `double` or `float` | K | Temperature | as for `RegionOf`; the point must be in region 1, 2 or 5 |
+
+- **Result:** a `double[3]` (a `float[3]` for `float` input) with `[alpha, kappa, mu]`: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if an input is outside its limits, or if the point is in region 3 (`p` is named): the function does not work there. `NO_VALUE` if a value is not finite.
+- **Method:** Takes the derivatives of the Gibbs equation of the zone.
+
 ### `qualityPh`
 
 - **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and enthalpy. The answer is a mass fraction from 0 to 1.
@@ -467,6 +497,21 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **Result:** `double` (`float` for `float` input), the vapor mass fraction, with no unit.
 - **Errors:** `INVALID_INPUT` if `p` is not finite and above 0, or `s` is not finite. `OUT_OF_RANGE` if `p` is outside its limits, or `s` is not between the liquid and the vapor value: the water is not wet steam.
 - **Method:** Computes (s − s_liquid) / (s_vapor − s_liquid) from the saturated states at `p`.
+
+### `wetPropertiesPx`
+
+- **In plain words:** Tells you the volume, energy, enthalpy and entropy of wet steam, when you know its pressure and vapor fraction.
+- **Call:** `double[] wetPropertiesPx(double p, double x)` and `float[] wetPropertiesPx(float p, float x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `x` | `double` or `float` | none | Vapor mass fraction | 0 to 1 |
+
+- **Result:** a `double[4]` (a `float[4]` for `float` input) with `[v, u, h, s]`: volume (m³/kg), energy (kJ/kg), enthalpy (kJ/kg) and entropy (kJ/(kg K)).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0 in `p`, or a non-finite `x`. `OUT_OF_RANGE` if `p` is outside its limits or `x` is outside 0 to 1.
+- **Method:** Mixes the saturated liquid and vapor values: liquid + x × (vapor − liquid).
 
 ## Errors
 

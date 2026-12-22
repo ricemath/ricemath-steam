@@ -716,6 +716,30 @@ public final class Steam {
     }
 
     /**
+     * Calls the C function rm_steam_region5_thermal_coefficients.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double[] region5ThermalCoefficients(double p, double t) {
+        return arrayF64("rm_steam_region5_thermal_coefficients", 3, p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_region5_thermal_coefficients_f32.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float[] region5ThermalCoefficients(float p, float t) {
+        return arrayF32("rm_steam_region5_thermal_coefficients_f32", 3, p, t);
+    }
+
+    /**
      * Calls the C function rm_steam_region5_ph.
      *
      * @param p input of the function (see java/README.md for the unit)
@@ -812,6 +836,30 @@ public final class Steam {
     }
 
     /**
+     * Calls the C function rm_steam_thermal_coefficients_pt.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double[] thermalCoefficientsPt(double p, double t) {
+        return arrayF64("rm_steam_thermal_coefficients_pt", 3, p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_coefficients_pt_f32.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float[] thermalCoefficientsPt(float p, float t) {
+        return arrayF32("rm_steam_thermal_coefficients_pt_f32", 3, p, t);
+    }
+
+    /**
      * Calls the C function rm_steam_quality_ph.
      *
      * @param p input of the function (see java/README.md for the unit)
@@ -857,5 +905,29 @@ public final class Steam {
      */
     public static float qualityPs(float p, float s) {
         return scalarF32("rm_steam_quality_ps_f32", p, s);
+    }
+
+    /**
+     * Calls the C function rm_steam_wet_properties_px.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param x input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double[] wetPropertiesPx(double p, double x) {
+        return arrayF64("rm_steam_wet_properties_px", 4, p, x);
+    }
+
+    /**
+     * Calls the C function rm_steam_wet_properties_px_f32.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param x input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float[] wetPropertiesPx(float p, float x) {
+        return arrayF32("rm_steam_wet_properties_px_f32", 4, p, x);
     }
 }

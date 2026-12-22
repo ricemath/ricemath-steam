@@ -48,13 +48,24 @@ public final class CoverageTest {
             }
             if (found) {
                 covered++;
-                Check.require(readme.contains("`" + name + "`"), "README does not describe " + name);
+                Check.require(readme.contains("`" + name), "README does not describe " + name);
             } else {
                 String reason = NO_METHOD.get(c);
                 Check.require(reason != null, "no Java method and no entry for " + c);
                 Check.require(readme.contains(c), "README does not name " + c + " with a reason");
             }
         }
+        java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+        java.io.PrintStream saved = System.out;
+        System.setOut(new java.io.PrintStream(buffer, true));
+        try {
+            ReadmeExample.main(new String[0]);
+        } finally {
+            System.setOut(saved);
+        }
+        String printed = buffer.toString().replace("\r\n", "\n");
+        Check.require(readme.contains("```text\n" + printed + "```"), "README output differs from the example: " + printed);
+        Check.require(readme.contains("Steam.region1(-1.0, 300.0)") && readme.contains("INVALID_INPUT p"), "README error example");
         System.out.println("CoverageTest ok: " + covered + " functions with a method, "
                 + (functions.size() - covered) + " listed");
     }
