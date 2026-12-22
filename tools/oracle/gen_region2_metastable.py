@@ -12,9 +12,13 @@ import importlib
 import sys
 from datetime import date
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
+
+if TYPE_CHECKING:
+    from mpmath.ctx_mp_python import _mpf
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -74,7 +78,7 @@ def mirror(p: float, t: float) -> dict:
     return M.from_gibbs(pi, np.float64(t), pi, tau, g)
 
 
-def moisture_temperature(p, ts):
+def moisture_temperature(p: _mpf, ts: _mpf) -> _mpf:
     """Independent root solve for 95% equilibrium enthalpy, section 6.2."""
     hf = F.region1(p, ts, route="O")["h"]
     hg = F.region2(p, ts, route="O")["h"]
