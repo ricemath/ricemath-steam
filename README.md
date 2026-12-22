@@ -221,6 +221,22 @@ The guides explain how to pick a function:
 
 - **Method:** Evaluates the IF97 region 2 equation and its derivatives.
 
+### `region2_metastable`
+
+**In plain words:** Tells you the state of single-phase metastable vapor below saturation.
+
+**Call:** `region2_metastable(p, t)`; for example `ricemath_steam::region2_metastable(1.0_f64, 450.0)`.
+
+**Inputs:** Pressure in MPa from 0.000611657 to 10; temperature in K between the 5% equilibrium moisture line and saturation, inclusive. Both float types compute in f64 and round once.
+
+**Result:** A `State` with the same fields and units as `region2`.
+
+**Errors:** `InvalidInput` for nonpositive or nonfinite inputs, `OutOfRange` outside the pressure or temperature domain, `NoValue` for a nonfinite result. The first bad argument is reported.
+
+**Example:** The call above gives enthalpy approximately 2768.81115 kJ/kg. Automatic equilibrium selection remains available through `state_pt`.
+
+**Method:** IAPWS R7-97(2012), section 6.2, equations (18) and (19), with the ideal coefficients adjusted as specified in table 10. [Function details](#region2_metastable).
+
 ### `region3`
 
 - **In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.

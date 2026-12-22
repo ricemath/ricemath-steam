@@ -13,7 +13,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | iapws (Python) | any | GPL-3 | no | not read, not run, not installed |
 | CoolProp, seuif97, if97, pyXSteam | any | various | no | not read, not run, not installed |
 
-Values: tests/data/*.tsv were made with mpmath 1.4.1 and numpy 2.5.5 (Python 3.14.4) in the oracle environment of
+Earlier values: tests/data/*.tsv were made with mpmath 1.4.1 and numpy 2.5.5 (Python 3.14.4) in the oracle environment of
 the owner. tests/fixtures/values.tsv and values_f32.tsv were made by tools/oracle/gen_fixtures.py with mpmath 1.3.0
 and numpy 2.3.5 (Python 3.14.4); the owner keeps these values. The header line of each file names its versions. The generator
 computes every reference value from the equations; no value of another library is in the fixtures.
@@ -22,7 +22,7 @@ The Rust code is written new from the equations: the Gibbs and Helmholtz forms o
 relations of the properties, the saturation equation, and the transport and surface equations of the
 stub docs. No upstream code is ported.
 
-Statement: the authors did not read, translate or run the source or tests of any steam property library
+Seed statement: the authors did not read, translate or run the source or tests of any steam property library
 (GPL or other) while writing this repository, and did not read the IAPWS releases in the seed session.
 Nothing was downloaded.
 
@@ -30,7 +30,7 @@ Microsoft Excel C API reference (public documentation on Microsoft Learn): used 
 
 ## Citations
 
-The recorded read state of each release. `none` means that nobody read the release document. The values were recalled and checked against each other.
+The seed read state of each release. `none` means that the release document was not read in the seed session. The seed values were recalled and checked against each other. Direct reads for later additions are recorded below.
 
 | Source | Quantity or method | Read | Locator |
 |---|---|---|---|
@@ -42,3 +42,14 @@ The recorded read state of each release. `none` means that nobody read the relea
 The NOTICE file also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 | https://iapws.org/documents/release/Dielec.download | 2026-12-22 | 7bdbfca0c607f1ccab17ef02feae91aece85fe100aefcec554d5669f17613c12 | docs/sources/iapws-r8-97-dielectric.pdf |
 | https://iapws.org/documents/release/rindex.download | 2026-12-22 | ef7c8107d200f250b6db1802b3b5ea994526e5b875ac5cb2c72ec78bc9a06ba3 | docs/sources/iapws-r9-97-refractive.pdf |
+| https://iapws.org/documents/release/IF97-Rev.download | 2026-12-22 | c92f887e989cbf074af1fa982083dc54195d57691eab4fbc950ef6098d4cf1f4 | docs/sources/iapws-if97-rev.pdf |
+
+## Directly read release for metastable vapor
+
+| Title | Address | Read date | SHA256 | Terms | Use |
+|---|---|---|---|---|---|
+| IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam | https://iapws.org/documents/release/IF97-Rev.download | 2026-12-22 | c92f887e989cbf074af1fa982083dc54195d57691eab4fbc950ef6098d4cf1f4 | Cover permits publication in whole or part with attribution to the International Association for the Properties of Water and Steam | Metastable vapor: equations (18), (19); table 10 including footnote; tables 12, 16, 17, 18; section 6.2 range; equations (1), (9). `read: direct`. Local file: docs/sources/iapws-if97-rev.pdf; excluded by Cargo.toml's package include list. |
+
+The metastable-vapor files `tests/data/region2_metastable.tsv` and
+`tests/data/region2_metastable_f32.tsv` were generated independently with mpmath 1.3.0
+and numpy 2.3.5; their headers record the actual Python version and generation date.
