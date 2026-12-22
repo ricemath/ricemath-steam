@@ -78,18 +78,18 @@ BOUNDS = ("0.310559006", "0.776397516", "1.242236025", "1.863354037")
 CLAMP = M(10) ** 13
 
 
-def zeta_ref(d: mp.mpf) -> mp.mpf:
+def zeta_ref(d):
     """Eq. 25: dimensionless zeta at the reference temperature."""
     j = sum(1 for b in BOUNDS if d > M(b))
     return 1 / sum(M(a) * d**i for i, a in enumerate(A[j]))
 
 
-def clamp(v: mp.mpf) -> mp.mpf:
+def clamp(v):
     """Footnote 2 of the release."""
     return CLAMP if (v < 0 or v > CLAMP) else v
 
 
-def lam(rho: mp.mpf, t: mp.mpf, props: dict, dpdrho_inv: mp.mpf) -> mp.mpf:
+def lam(rho, t, props: dict, dpdrho_inv):
     """Eq. 15 in W/(m K); dpdrho_inv is (d rho / d p) at t in kg/(m^3 MPa)."""
     d, tb = rho / 322, t / M("647.096")
     zeta = clamp(dpdrho_inv * M("22.064") / 322)
@@ -178,7 +178,8 @@ def main() -> None:
     header = (
         f"# generator: tools/oracle/gen_conductivity_critical.py 1.0; date {args.date}; "
         f"python {sys.version.split()[0]}; mpmath {mp.__version__}\n"
-        "# route O: mpmath at 60 digits, formulas.py states, mpmath.diff for (d rho / d p); "
+        f"# route O: mpmath at {mp.mp.dps} digits, formulas.py states, "
+        "mpmath.diff for (d rho / d p); "
         "bound |y-o| <= rel |o|\n"
     )
     (ROOT / "tests" / "data" / "conductivity_critical.tsv").write_text(
