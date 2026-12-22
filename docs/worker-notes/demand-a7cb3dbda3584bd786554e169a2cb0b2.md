@@ -11,3 +11,4 @@ Oracle lint checks now pass with the existing baseline unchanged. Rechecking REA
 README acceptance exposed missing heading formatting and index entries for the retained functions; corrected both and added plain-call examples. Full gate has progressed beyond lint into runtime tests.
 README tests pass (12/12); full gate continues through workspace tests. No fixture values or binding implementations were changed during this run.
 Confirmed all nine allowed pages have exactly one notice per new function; diff whitespace checks pass. Workspace tests are progressing with no reported runtime failure.
+Default workspace tests and doctests passed; the committed validation report matches generated output. Gate is now checking the SIMD feature and target builds.
