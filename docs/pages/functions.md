@@ -223,6 +223,34 @@ All functions accept `f32` and `f64` numbers. Pass pressure in MPa and temperatu
 
 **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
 
+### thermal_conductivity
+
+**In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
+
+**Inputs:**
+- `p`: pressure in MPa, more than 0 (up to 100 MPa below 1073.15 K, 50 MPa above)
+- `t`: temperature in K, from 273.15 to 1173.15
+
+**Result:** The thermal conductivity in W/(m K). Example: 20 MPa and 620 K give 0.481485 W/(m K).
+
+**It fails when:** `p` or `t` is NaN, infinite or not more than 0, a value is outside its range, or the result is not finite.
+
+**Method:** Evaluates the IAPWS R15-11 industrial equation with the critical enhancement.
+
+### thermal_conductivity_rho_t
+
+**In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
+
+**Inputs:**
+- `rho`: density in kg/m³, 0 or more
+- `t`: temperature in K, within region 3
+
+**Result:** The thermal conductivity in W/(m K). Example: 222 kg/m³ and 647.35 K give 0.366879 W/(m K).
+
+**It fails when:** `rho` is NaN, infinite or negative, the state is outside region 3, or the result is not finite.
+
+**Method:** Evaluates the IAPWS R15-11 industrial equation with the critical enhancement.
+
 ### surface_tension
 
 **In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.

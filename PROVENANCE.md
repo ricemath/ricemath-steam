@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | IAPWS R12-08, viscosity | 2008 | free document (IAPWS) | yes | the industrial viscosity; recalled, not read |
 | IAPWS R15-11, thermal conductivity | 2011 | free document (IAPWS) | yes | lambda0 and lambda1; recalled, not read |
 | IAPWS R1-76(2014), surface tension | 2014 | free document (IAPWS) | yes | the surface tension; recalled, not read |
+| IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance; https://iapws.org/documents/release/ThCond.download; fetched 2026-12-22; sha256 `08e0e6114fa2a4d66dd642b3c127acea541c5b09d73abc4a8c5260c2bbeb2f78`; file `docs/sources/iapws-thcond.pdf` (not in the published packages) | 2011 | first page: publication in whole or in part is allowed when attribution is given to IAPWS | yes | Eq. 15, 18 to 26, Tables 3 and 6 (critical enhancement), Tables 7 to 9 (verification); `read: direct` |
 | mpmath | 1.4.1 (tests/data), 1.3.0 (tests/fixtures) | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
 | numpy | 2.5.5 (tests/data), 2.3.5 (tests/fixtures) | BSD-3-Clause | documentation | the float mirror of the methods in the generator (tolerance factors) |
 | iapws (Python) | any | GPL-3 | no | not read, not run, not installed |
@@ -38,6 +39,6 @@ The recorded read state of each release. `none` means that nobody read the relea
 | IAPWS R12-08, Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance | Industrial dynamic viscosity | `none` | `missing` |
 | IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance | Background thermal conductivity | `none` | `missing` |
 | IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance | Water–vapor surface tension | `none` | `missing` |
+| IAPWS R15-11 (docs/sources/iapws-thcond.pdf) | Critical enhancement lambda2: Eq. 15, 18 to 26, Table 3, Table 6; checks Tables 7 to 9 | `direct` | Eq. (15), (18) to (26), Tables 3, 6, 7, 8, 9 |
 
 The NOTICE file also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
-| https://iapws.org/documents/release/ThCond.download | 2026-12-22 | 08e0e6114fa2a4d66dd642b3c127acea541c5b09d73abc4a8c5260c2bbeb2f78 | docs/sources/iapws-thcond.pdf |

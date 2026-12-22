@@ -45,9 +45,9 @@ s, cp and cv in kJ/(kg K), w in m/s; viscosity in Pa s, conductivity in W/(m K),
 2. The backward equations of IF97 (T(p,h), T(p,s), p(h,s), the 2007 region 3 v(p,T) subregions) are not in
    0.1: the seed author does not recall their coefficients with the same safety. `state_pt` in region 3
    gives `Error::OutOfRange` (name `p`): region 3 needs the density.
-3. The critical enhancement lambda2 of the thermal conductivity is left out; the function name says
-   `background`. Near the critical point the true conductivity is larger. Owner decision (question
-   0f2d7677-8d73-48e5-8943-eeff78634029, option 1): lambda2 stays out; scope cut 3 stands. Do not build lambda2.
+3. (Lifted 2026-12-22 by the owner; row STEAM-CONDUCTIVITY-CRITICAL-RS.) The critical enhancement lambda2 is
+   now in `thermal_conductivity` and `thermal_conductivity_rho_t`. `thermal_conductivity_background` keeps its
+   name and its results; use it when lambda2 is not wanted or for a density input outside region 3.
 4. The viscosity is the industrial form (mu2 = 1).
 5. The metastable-vapor equation of region 2 is not in 0.1.
 6. Units are those of IF97 (MPa, kJ), not pure SI (Pa, J).
@@ -187,7 +187,7 @@ release row edit `Cargo.toml`, `README.md` and `CHANGELOG.md`.
 
 ## Later, not in 0.1
 
-IAPWS-95; the IF97 backward equations and region 3 v(p,T); the conductivity critical enhancement; the
+IAPWS-95; the IF97 backward equations and region 3 v(p,T); the
 metastable vapor; the melting and sublimation pressures (IAPWS R14); separate Gibbs-derivative helper
 functions; dielectric constant and refractive index; IAPWS-08 seawater (THERMO-6 `ricemath-teos10`);
 calculator pages; units.
