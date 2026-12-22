@@ -217,7 +217,8 @@ pub fn thermal_conductivity<T: Float>(p: T, t: T) -> Result<T, Error> {
 ///
 /// Computes in `f64` and rounds once (design point G2 of `PLAN.md`).
 pub fn thermal_conductivity_rho_t<T: Float>(rho: T, t: T) -> Result<T, Error> {
-    let rho = check("rho", rho, 0.0, f64::INFINITY, true, "rho >= 0 kg/m^3")?;
-    let s: State<f64> = crate::region3::region3(rho, t.to_f64())?;
+    let rho = check("rho", rho, 0.0, f64::INFINITY, false, "rho > 0 kg/m^3")?;
+    let t = check("t", t, 623.15, 863.15, false, "623.15 K <= t <= 863.15 K")?;
+    let s: State<f64> = crate::region3::eval(rho, t)?;
     value(total(&s)?)
 }

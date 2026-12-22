@@ -258,12 +258,12 @@ All functions accept `f32` and `f64` numbers. Pass pressure in MPa and temperatu
 **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
 
 **Inputs:**
-- `rho`: density in kg/m³, 0 or more
+- `rho`: density in kg/m³, more than 0
 - `t`: temperature in K, within region 3
 
 **Result:** The thermal conductivity in W/(m K). Example: 222 kg/m³ and 647.35 K give 0.366879 W/(m K).
 
-**It fails when:** `rho` is NaN, infinite or negative, the state is outside region 3, or the result is not finite.
+**It fails when:** `rho` is NaN, infinite or not more than 0, the state is outside region 3, or the result is not finite.
 
 **Method:** Evaluates the IAPWS R15-11 industrial equation with the critical enhancement.
 

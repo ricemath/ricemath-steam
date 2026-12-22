@@ -141,3 +141,11 @@ fn invalid_arguments() {
     ));
     assert!(thermal_conductivity_rho_t(300.0, 300.0).is_err());
 }
+
+/// Given f32 region 3 temperature bounds, when evaluated, then rounded bounds are accepted.
+#[test]
+fn f32_density_temperature_bounds() {
+    for t in [623.15_f32, 863.15_f32] {
+        assert!(thermal_conductivity_rho_t(500.0_f32, t).is_ok(), "{t}");
+    }
+}
