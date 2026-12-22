@@ -1,2 +1,3 @@
 Plan: check findings files (PROVENANCE.md, python/tests/*, tests/fn_docs.rs, tests/lint_standard.rs) vs merge parent; revert out-of-scope edits.
 Reverted 5 out-of-scope files to 92e41f91; running gate.
+- 2026-12-22T18:57:32Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: PROVENANCE.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-e1f25f159be947f3a13d4f6bbe87e48f.md, go/README.md, java/README.md, java/src/main/java/com/ricemath/steam/ErrorKind.java, java/src/main/java/com/ricemath/steam/Region.java, java/src/main/java/com/ricemath/steam/State.java, java/src/main/java/com/ricemath/steam/StateF32.java, java/src/main/java/com/ricemath/steam/Steam.java, java/src/main/java/com/ricemath/steam/SteamException.java.
