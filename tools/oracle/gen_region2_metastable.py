@@ -15,7 +15,6 @@ from pathlib import Path
 
 import mpmath as mp
 import numpy as np
-from mpmath.ctx_mp_python import mpf
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -75,7 +74,7 @@ def mirror(p: float, t: float) -> dict:
     return M.from_gibbs(pi, np.float64(t), pi, tau, g)
 
 
-def moisture_temperature(p: mpf, ts: mpf) -> mpf:
+def moisture_temperature(p, ts):
     """Independent root solve for 95% equilibrium enthalpy, section 6.2."""
     hf = F.region1(p, ts, route="O")["h"]
     hg = F.region2(p, ts, route="O")["h"]
