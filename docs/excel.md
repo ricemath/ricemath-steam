@@ -1351,7 +1351,7 @@ The Node example shows the cell code followed by its hover message on the same l
 The library compares its results with an independent calculation at 60 digits. It also checks the printed IAPWS verification values. The Rust core does all the work. The Excel layer only passes numbers and gives the same bits as the core. The largest compared error is 2.22e+6 for double numbers. These numbers count units of the rounding step of the number type. They are not a relative error. The comparison does not cover 15 functions. Other tests of the core check them. Region 3 near the critical point is hard to calculate. See the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, thermal_conductivity_rho_t
 
 ## Release notes
 

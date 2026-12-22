@@ -531,7 +531,7 @@ Each call uses its own confined arena and keeps no memory after the call. You ca
 The tests compare every result with a table of reference values for many test points, for `double` and for `float`. Each result stays within the tolerance of its row. The test points do not cover every possible input, so the tests do not prove a bound for all inputs. The measured error of each function is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, thermal_conductivity_rho_t
 
 ## Release notes
 
