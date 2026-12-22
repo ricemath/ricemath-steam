@@ -14,3 +14,4 @@ Gate reached Excel tests, but placing /usr/bin first selected Node 22 built with
 Confirmed /usr/local/bin/node reports TypeScript stripping support, whereas /usr/bin/node does not. Restarted the unchanged full gate with only grep overridden and the writable cache retained.
 Final full gate rerun continues to pass Rust, SIMD and ARM checks with the correct Node path preserved. No source changes since the successful generator lint and reference verification.
 Preserving the original PATH exposed another environment shim: Go standalone packaging received invalid tar output. Final rerun uses real system tools plus the confirmed TypeScript-capable Node explicitly, with no gate edits.
+With system tools and TypeScript-capable Node selected, the gate again passes Rust/no_std, C, Java, and Go lint/race checks. Continuing the final full validation; no additional source edits.
