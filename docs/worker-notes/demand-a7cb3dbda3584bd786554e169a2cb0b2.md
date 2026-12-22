@@ -9,3 +9,4 @@ Gate failures came from the launcher grep shim in isolated prerequisite tests; r
 Added a failing f32 boundary regression and fixed checks to round bounds before f64 evaluation; all eight conductivity tests now pass. The next gate failure exposed long lines in the retained oracle generator; formatting them without changing values.
 Oracle lint checks now pass with the existing baseline unchanged. Rechecking README acceptance tests and rerunning the full gate after the fixes.
 README acceptance exposed missing heading formatting and index entries for the retained functions; corrected both and added plain-call examples. Full gate has progressed beyond lint into runtime tests.
+README tests pass (12/12); full gate continues through workspace tests. No fixture values or binding implementations were changed during this run.
