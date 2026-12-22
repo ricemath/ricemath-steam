@@ -19,3 +19,4 @@ The gate rerun with writable caches has passed the core, SIMD and ARM64 checks a
 Go staticcheck and golangci-lint now pass with zero issues, and Go race tests pass using the writable cache; the gate continues.
 Go cross-platform builds completed; gate has advanced to the existing Python native-package and wheel checks.
 Python, Perl and R gate stages passed; MATLAB/Octave tests are now running, with documentation and error tests passed.
+MATLAB/Octave passed. Excel tests could not start with /usr/bin/node (ERR_NO_TYPESCRIPT); /usr/local/bin/node supports type stripping. Rerunning with that Node, system grep, and writable caches.
