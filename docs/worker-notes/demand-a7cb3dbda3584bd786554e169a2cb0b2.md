@@ -12,3 +12,5 @@ WebAssembly replay (14673 rows), Python ctypes/PyO3/wheel checks, and Perl check
 R passed 14761 checks with no failures, warnings or skips. MATLAB replay passed 14673 rows with zero differences; the gate has reached Excel and XLL.
 Gate reached Excel tests, but placing /usr/bin first selected Node 22 built without TypeScript support. Checking the original runtime and will preserve it while overriding only grep in an ignored target/ tool folder.
 Confirmed /usr/local/bin/node reports TypeScript stripping support, whereas /usr/bin/node does not. Restarted the unchanged full gate with only grep overridden and the writable cache retained.
+Final full gate rerun continues to pass Rust, SIMD and ARM checks with the correct Node path preserved. No source changes since the successful generator lint and reference verification.
+Preserving the original PATH exposed another environment shim: Go standalone packaging received invalid tar output. Final rerun uses real system tools plus the confirmed TypeScript-capable Node explicitly, with no gate edits.
