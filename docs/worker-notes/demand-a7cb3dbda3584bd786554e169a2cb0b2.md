@@ -5,3 +5,4 @@ Record findings and verification here so the retained work is reviewable.
 Resolved the PLAN.md later-list conflict by retaining both completed features; focused conductivity tests started, language-page exceptions are being checked.
 All seven focused conductivity tests passed in under one second. The full gate is running; checking retained notices and directly verifying the release coefficients.
 Corrected two Table 6 coefficient digits from the supplied PDF; all seven focused tests still pass and all five manifest entries match. Added exactly two language notices per permitted page. Gate prerequisite failures and missing Rust README sections remain under investigation.
+Gate failures came from the launcher grep shim in isolated prerequisite tests; reran with system tools first in PATH. Restored the missing conductivity sections in the Rust README using canonical descriptions; check_pages now passes.
