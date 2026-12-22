@@ -41,3 +41,4 @@ The recorded read state of each release. `none` means that nobody read the relea
 
 The NOTICE file also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 | https://iapws.org/documents/release/Dielec.download | 2026-12-22 | 7bdbfca0c607f1ccab17ef02feae91aece85fe100aefcec554d5669f17613c12 | docs/sources/iapws-r8-97-dielectric.pdf |
+| https://iapws.org/documents/release/rindex.download | 2026-12-22 | ef7c8107d200f250b6db1802b3b5ea994526e5b875ac5cb2c72ec78bc9a06ba3 | docs/sources/iapws-r9-97-refractive.pdf |
