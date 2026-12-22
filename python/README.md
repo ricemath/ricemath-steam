@@ -1132,6 +1132,8 @@ Region 3 near the critical point is ill-conditioned: a small change of the input
 
 The batch functions and `batch_kernel` are in the Rust library only.
 Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, thermal_conductivity_rho_t
+Not in this language yet: `thermal_conductivity`.
+Not in this language yet: `thermal_conductivity_rho_t`.
 
 ## Release notes
 
