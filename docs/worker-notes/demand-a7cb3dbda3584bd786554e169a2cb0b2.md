@@ -12,3 +12,5 @@ README acceptance exposed missing heading formatting and index entries for the r
 README tests pass (12/12); full gate continues through workspace tests. No fixture values or binding implementations were changed during this run.
 Confirmed all nine allowed pages have exactly one notice per new function; diff whitespace checks pass. Workspace tests are progressing with no reported runtime failure.
 Default workspace tests and doctests passed; the committed validation report matches generated output. Gate is now checking the SIMD feature and target builds.
+SIMD, ARM64/QEMU, no_std tests and doctests passed. Documentation and remaining language-binding gate checks are running.
+Gate reached Go lint after C, wasm and Java checks passed; staticcheck failed because its default cache is outside writable roots. Rerunning the gate with XDG_CACHE_HOME directed to a task-local /tmp cache.
