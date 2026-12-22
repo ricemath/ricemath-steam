@@ -63,6 +63,7 @@ mod state;
 pub mod b23;
 pub mod batch;
 pub mod conductivity;
+pub mod conductivity_critical;
 pub mod region1;
 pub mod region2;
 pub mod region3;
@@ -83,6 +84,7 @@ pub use batch::{
     saturation_temperature_batch,
 };
 pub use conductivity::thermal_conductivity_background;
+pub use conductivity_critical::{thermal_conductivity, thermal_conductivity_rho_t};
 pub use region1::region1;
 pub use region2::region2;
 pub use region3::region3;
