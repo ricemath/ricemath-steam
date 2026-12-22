@@ -17,3 +17,4 @@ Gate reached Go lint after C, wasm and Java checks passed; staticcheck failed be
 - 2026-12-22T23:16:21Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, PROVENANCE.md, README.md, docs/c-api.md, docs/excel.md, docs/expansion/x53-region-2-metastable-vapor.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/sources/iapws-if97-rev.pdf, docs/sources/iapws-r8-97-dielectric.pdf.
 The gate rerun with writable caches has passed the core, SIMD and ARM64 checks again; waiting for the remaining binding stages.
 Go staticcheck and golangci-lint now pass with zero issues, and Go race tests pass using the writable cache; the gate continues.
+Go cross-platform builds completed; gate has advanced to the existing Python native-package and wheel checks.
