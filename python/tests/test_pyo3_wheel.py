@@ -27,15 +27,11 @@ ERRORS = (
     "UnknownError",
 )
 PLATFORMS = (
-    "linux-x86_64",
-    "linux-aarch64",
-    "linux-i686",
-    "musllinux-x86_64",
-    "musllinux-aarch64",
-    "macos-x86_64",
-    "macos-arm64",
-    "windows-x64",
-    "windows-arm64",
+    ("ubuntu-24.04", "x86_64"),
+    ("ubuntu-24.04-arm", "aarch64"),
+    ("macos-15-intel", "x86_64"),
+    ("macos-15", "arm64"),
+    ("windows-2022", "AMD64"),
 )
 installed = pytest.mark.skipif(
     os.environ.get("PYRMATHSTEAM_WHEEL") != "1",
@@ -130,8 +126,9 @@ def test_wheels_workflow_publishes_only_on_py_tag() -> None:
     publishing. The build jobs keep their platforms; no secret or token is used.
     """
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    names = re.findall(r"- \{ name: (\S+),", text)
-    assert tuple(names) == PLATFORMS, names
+    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    pairs = re.findall(r"- os: (\S+)\n\s+archs?: (\S+)", text)
+    assert tuple(pairs) == PLATFORMS, pairs
     assert "secrets." not in text
     assert 'tags: ["py-v*"]' in text
     assert "refs/tags/py-v" in text
@@ -142,15 +139,35 @@ def test_wheels_workflow_publishes_only_on_py_tag() -> None:
     assert "pypa/gh-action-pypi-publish@" in publish
 
 
-def test_musllinux_wheels_are_built_in_the_musllinux_image() -> None:
-    """The musllinux entries use the musllinux image and link the C library without static crt."""
+def test_musllinux_wheels_are_built_for_the_musl_target() -> None:
+    """The Linux step names its target, builds for musl and checks the NEEDED lines."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    for arch in ("x86_64", "aarch64"):
-        assert f"quay.io/pypa/musllinux_1_2_{arch}" in text
-    assert text.count('rustflags: "-C target-feature=-crt-static"') == 2
-    assert 'cargo build --release --locked -p "$LIB_CAPI_PACKAGE"' in text
-    assert "LIB_CAPI_PACKAGE: ricemath-steam-capi" in text
-    assert "LIB_PYTHON_PACKAGE: pyrmathsteam" in text
+    assert "          target: ${{ matrix.archs }}\n" in text
+    assert (
+        "--target ${{ matrix.archs }}-unknown-linux-musl --target-dir ../target/musllinux" in text
+    )
+    assert 'RUSTFLAGS="-C target-feature=-crt-static" cargo build' in text
+    assert (
+        "target/musllinux/${{ matrix.archs }}-unknown-linux-musl/release/libricemath_steam_capi.so"
+        in text
+    )
+    glibc_build = "cargo build --release --locked -p ricemath-steam-capi"
+    assert glibc_build + " --target-dir ../target/${{ matrix.kind }}" in text
+    check = text[
+        text.index("- name: Check that the musllinux wheel objects") : text.index(
+            "- name: macOS and Windows wheel"
+        )
+    ]
+    assert "matrix.kind == 'musllinux'" in check
+    assert "readelf -d" in check
+    assert "libc" in check
+    assert "ld-linux" in check
+    assert "| while" not in check
+    assert "Check the musllinux wheel file name" in text
+    mac = text[
+        text.index("- name: macOS and Windows wheel") : text.index("- name: Replay and parity")
+    ]
+    assert "target:" not in mac
 
 
 def test_docs_describe_the_compiled_module() -> None:
