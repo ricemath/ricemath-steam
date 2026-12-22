@@ -15,3 +15,4 @@ Default workspace tests and doctests passed; the committed validation report mat
 SIMD, ARM64/QEMU, no_std tests and doctests passed. Documentation and remaining language-binding gate checks are running.
 Gate reached Go lint after C, wasm and Java checks passed; staticcheck failed because its default cache is outside writable roots. Rerunning the gate with XDG_CACHE_HOME directed to a task-local /tmp cache.
 - 2026-12-22T23:16:21Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, PROVENANCE.md, README.md, docs/c-api.md, docs/excel.md, docs/expansion/x53-region-2-metastable-vapor.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/sources/iapws-if97-rev.pdf, docs/sources/iapws-r8-97-dielectric.pdf.
+The gate rerun with writable caches has passed the core, SIMD and ARM64 checks again; waiting for the remaining binding stages.
