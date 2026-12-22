@@ -119,7 +119,10 @@ def row_pt(region: int, p: float, t: float) -> str:
     pm, tm = M(repr(p)), M(repr(t))
     props = fn(pm, tm, route="O")
     drho = mp.diff(lambda x: fn(x, tm, route="O")["rho"], pm)
-    return f"thermal_conductivity\t{p!r}\t{t!r}\t-\t{mp.nstr(lam(props['rho'], tm, props, drho), 17)}\t1e-8"
+    return (
+        f"thermal_conductivity\t{p!r}\t{t!r}\t-\t"
+        f"{mp.nstr(lam(props['rho'], tm, props, drho), 17)}\t1e-8"
+    )
 
 
 def row_rt(rho: float, t: float) -> str:
@@ -127,7 +130,10 @@ def row_rt(rho: float, t: float) -> str:
     rm, tm = M(repr(rho)), M(repr(t))
     props = F.region3(rm, tm, route="O")
     dpdrho = mp.diff(lambda r: F.region3(r, tm, route="O")["p"], rm)
-    return f"thermal_conductivity_rho_t\t{rho!r}\t{t!r}\t-\t{mp.nstr(lam(rm, tm, props, 1 / dpdrho), 17)}\t1e-8"
+    return (
+        f"thermal_conductivity_rho_t\t{rho!r}\t{t!r}\t-\t"
+        f"{mp.nstr(lam(rm, tm, props, 1 / dpdrho), 17)}\t1e-8"
+    )
 
 
 def main() -> None:
@@ -172,7 +178,8 @@ def main() -> None:
     header = (
         f"# generator: tools/oracle/gen_conductivity_critical.py 1.0; date {args.date}; "
         f"python {sys.version.split()[0]}; mpmath {mp.__version__}\n"
-        "# route O: mpmath at 60 digits, formulas.py states, mpmath.diff for (d rho / d p); bound |y-o| <= rel |o|\n"
+        "# route O: mpmath at 60 digits, formulas.py states, mpmath.diff for (d rho / d p); "
+        "bound |y-o| <= rel |o|\n"
     )
     (ROOT / "tests" / "data" / "conductivity_critical.tsv").write_text(
         header + "\n".join(rows) + "\n", encoding="utf-8"
