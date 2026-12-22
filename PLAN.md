@@ -49,7 +49,8 @@ s, cp and cv in kJ/(kg K), w in m/s; viscosity in Pa s, conductivity in W/(m K),
    `background`. Near the critical point the true conductivity is larger. Owner decision (question
    0f2d7677-8d73-48e5-8943-eeff78634029, option 1): lambda2 stays out; scope cut 3 stands. Do not build lambda2.
 4. The viscosity is the industrial form (mu2 = 1).
-5. The metastable-vapor equation of region 2 is not in 0.1.
+5. The supplementary metastable-vapor equation is now available as `region2_metastable(p, t)`
+   for both float types; see `docs/expansion/x53-region-2-metastable-vapor.md` for its range and validation.
 6. Units are those of IF97 (MPa, kJ), not pure SI (Pa, J).
 7. The melting and sublimation pressures (IAPWS R14) are out of scope of 0.1 and later.
 8. Separate Gibbs-derivative helper functions (for example the isobaric cubic expansion coefficient, the
@@ -188,7 +189,7 @@ release row edit `Cargo.toml`, `README.md` and `CHANGELOG.md`.
 ## Later, not in 0.1
 
 IAPWS-95; the IF97 backward equations and region 3 v(p,T); the conductivity critical enhancement; the
-metastable vapor; the melting and sublimation pressures (IAPWS R14); separate Gibbs-derivative helper
+melting and sublimation pressures (IAPWS R14); separate Gibbs-derivative helper
 functions; dielectric constant and refractive index; IAPWS-08 seawater (THERMO-6 `ricemath-teos10`);
 calculator pages; units.
 
