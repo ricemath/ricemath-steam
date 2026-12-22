@@ -15,6 +15,7 @@ from pathlib import Path
 
 import mpmath as mp
 import numpy as np
+from mpmath.ctx_mp_python import mpf
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -74,7 +75,7 @@ def mirror(p: float, t: float) -> dict:
     return M.from_gibbs(pi, np.float64(t), pi, tau, g)
 
 
-def moisture_temperature(p: mp.mpf, ts: mp.mpf) -> mp.mpf:
+def moisture_temperature(p: mpf, ts: mpf) -> mpf:
     """Independent root solve for 95% equilibrium enthalpy, section 6.2."""
     hf = F.region1(p, ts, route="O")["h"]
     hg = F.region2(p, ts, route="O")["h"]
@@ -82,9 +83,9 @@ def moisture_temperature(p: mp.mpf, ts: mp.mpf) -> mp.mpf:
     return mp.findroot(lambda t: ORACLE(p, t, route="O")["h"] - target, (ts - 1, ts - 20))
 
 
-def points() -> list[tuple[float, float, dict]]:
+def points() -> list[tuple[float, float, dict[str, tuple[str, str]]]]:
     """Verification points and interiors spanning the pressure and moisture domain."""
-    result = [
+    result: list[tuple[float, float, dict[str, tuple[str, str]]]] = [
         (p, t, dict(zip(FIELDS, zip(values, HALF_DIGITS, strict=True), strict=True)))
         for p, t, values in VERIFY
     ]
@@ -132,7 +133,6 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", type=date.fromisoformat, required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
     for suffix, typ, eps in (("", np.float64, 2**-52), ("_f32", np.float32, 2**-23)):
         header = (
             f"# generator: tools/oracle/gen_region2_metastable.py 1.0; date {args.date}; "
@@ -141,7 +141,8 @@ def main() -> None:
             "bound |y-o| <= k eps scale, k >= 4 times float mirror error, minimum 16\n"
         )
         path = ROOT / "tests" / "data" / f"region2_metastable{suffix}.tsv"
-        path.write_text(header + "\n".join(rows_for(typ, eps)) + "\n", encoding="utf-8")
+        with mp.workdps(60):
+            path.write_text(header + "\n".join(rows_for(typ, eps)) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
