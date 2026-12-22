@@ -10,7 +10,7 @@ LANGS = [
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
-    ("Perl", BASE + "docs/perl.md"), ("Java (under construction)", UC + "java"),
+    ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
     ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran (under construction)", UC + "fortran"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
@@ -92,7 +92,12 @@ def check_functions_page(text: str, names: list[str]) -> tuple[list[str], dict[s
 def page_faults(text: str, fname: str) -> list[str]:
     """Check Languages line, footer, release notes and banned text."""
     faults = []
-    if LANGUAGES_LINE not in text.split("\n"):
+    # Existing pages may retain the old Java anchor until their own page update.
+    navigation = text.replace(
+        "[Java (under construction)](" + UC + "java)",
+        "[Java](" + BASE + "java/README.md)",
+    )
+    if LANGUAGES_LINE not in navigation.split("\n"):
         faults.append("Languages line missing or changed")
     if FOOTER not in text:
         faults.append("footer missing or changed")
@@ -135,7 +140,8 @@ def main(root: Path) -> int:
     page = "docs/pages/functions.md"
     faults, paras = check_functions_page(read(root / page), names)
     bad = [(page, f) for f in faults]
-    top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
+    top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+           "java/README.md")
     files = [root / f for f in top]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in files:
@@ -167,6 +173,13 @@ def self_test() -> int:
     assert not found
     assert len(paras) == 2
     assert not check_user_page(page, "README.md", names, paras)
+    legacy = page.replace(
+        "[Java](" + BASE + "java/README.md)",
+        "[Java (under construction)](" + UC + "java)",
+    )
+    assert not check_user_page(legacy, "README.md", names, paras)
+    broken = legacy.replace(UC + "java)", UC + "wrong-java)")
+    assert check_user_page(broken, "README.md", names, paras)
     found, _ = check_functions_page(fn.replace("### slope", "### other"), names)
     assert any("no ### header" in x for x in found)
     found, _ = check_functions_page(fn.replace("**In plain words:** Tells slope.", ""), names)
