@@ -1,143 +1,114 @@
-# Builds the platform wheels of the Python package pyrmathsteam (python/) with maturin: each wheel
-# holds the compiled pyo3 module pyrmathsteam._native_pyo3 (abi3, CPython 3.11 and later), the ctypes
-# layer and the C library in pyrmathsteam/_lib/. It builds the wheels and publishes them on a py-v* tag
-# (the publish job, PyPI trusted publishing: no token and no secret). A workflow_dispatch run only builds.
+# Builds the pyrmathsteam wheels and publishes them on a py-v* tag (PyPI trusted publishing).
+# The publish job needs no token and no secret: PyPI trusts this workflow, environment pypi.
+# Library-specific names: only the env block below (the publish job keeps its fixed text).
 name: wheels
+
 on:
   push:
     tags: ["py-v*"]
   workflow_dispatch:
+
 permissions:
   contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-steam-capi
+  LIB_WASM_PACKAGE: ricemath-steam-wasm
+  LIB_PYTHON_PACKAGE: pyrmathsteam
+  LIB_REPLAY_EXAMPLE: fixture_results
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: "2"
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: "false"
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
 jobs:
   wheels:
-    name: wheels ${{ matrix.os }} ${{ matrix.archs }} ${{ matrix.kind }}
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-24.04
-            archs: x86_64
-            kind: manylinux
-            manylinux: auto
-            test: true
-          - os: ubuntu-24.04-arm
-            archs: aarch64
-            kind: manylinux
-            manylinux: auto
-            test: true
-          - os: macos-15-intel
-            archs: x86_64
-            kind: macos
-            manylinux: ""
-            test: true
-          - os: macos-15
-            archs: arm64
-            kind: macos
-            manylinux: ""
-            test: true
-          - os: windows-2022
-            archs: AMD64
-            kind: windows
-            manylinux: ""
-            test: true
-          # The two musllinux entries: built and name-checked, not installed on the glibc runner.
-          - {os: ubuntu-24.04, archs: x86_64, kind: musllinux, manylinux: musllinux_1_2, test: false}
-          - {os: ubuntu-24.04-arm, archs: aarch64, kind: musllinux, manylinux: musllinux_1_2, test: false}
+          - { name: linux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_x86_64", pre: "" }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/manylinux2014_aarch64", pre: "" }
+          - { name: linux-i686, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_i686", pre: "linux32" }
+          - { name: musllinux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/musllinux_1_2_x86_64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: musllinux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/musllinux_1_2_aarch64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: macos-x86_64, os: macos-15-intel, arch: x64, deployment: "10.12" }
+          - { name: macos-arm64, os: macos-15, arch: arm64, deployment: "11.0" }
+          - { name: windows-x64, os: windows-2025, arch: x64 }
+          - { name: windows-arm64, os: windows-11-arm, arch: arm64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Linux: build and test inside the manylinux or musllinux image, so the wheel tag is true.
+      - name: Build and test the wheel in the image
+        if: matrix.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ matrix.image }}
+          PRE: ${{ matrix.pre }}
+          IMAGE_RUSTFLAGS: ${{ matrix.rustflags }}
+        run: |
+          script="$RUNNER_TEMP/wheel-in-image.sh"
+          cat > "$script" <<'SH'
+          set -euxo pipefail
+          py=/opt/python/cp312-cp312/bin
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          . "$HOME/.cargo/env"
+          export RUSTUP_TOOLCHAIN=stable
+          export RUSTFLAGS="$IMAGE_RUSTFLAGS"
+          "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          "$py/python" -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          mkdir -p wheel-run && cd wheel-run
+          PYRMATHSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS=/w/fixture_results.tsv \
+            "$py/python" -m pytest -q -p no:cacheprovider /w/python/tests/test_replay.py /w/python/tests/test_pyo3_wheel.py
+          SH
+          docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
+            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            "$IMAGE" $PRE bash /wheel-in-image.sh
+      # macOS and Windows: build on the runner with the maturin module, no maturin-action.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.image == ''
         with:
           python-version: "3.12"
-      - name: C library into pyrmathsteam/_lib (macOS and Windows)
-        if: runner.os != 'Linux'
-        shell: bash
-        run: |
-          cargo build --release --locked -p ricemath-steam-capi
-          mkdir -p python/pyrmathsteam/_lib
-          for lib in libricemath_steam_capi.dylib ricemath_steam_capi.dll; do
-            if [ -f "target/release/$lib" ]; then cp "target/release/$lib" python/pyrmathsteam/_lib/; fi
-          done
-      - name: Linux wheel (${{ matrix.manylinux }})
-        if: runner.os == 'Linux'
-        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+          architecture: ${{ matrix.arch }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        if: matrix.image == ''
         with:
-          working-directory: python
-          manylinux: ${{ matrix.manylinux }}
-          target: ${{ matrix.archs }}
-          args: --release --locked --out ../wheelhouse
-          before-script-linux: |
-            set -e
-            mkdir -p pyrmathsteam/_lib
-            if [ "${{ matrix.kind }}" = "musllinux" ]; then
-              RUSTFLAGS="-C target-feature=-crt-static" cargo build --release --locked -p ricemath-steam-capi --target ${{ matrix.archs }}-unknown-linux-musl --target-dir ../target/musllinux
-              cp ../target/musllinux/${{ matrix.archs }}-unknown-linux-musl/release/libricemath_steam_capi.so pyrmathsteam/_lib/
-            else
-              cargo build --release --locked -p ricemath-steam-capi --target-dir ../target/${{ matrix.kind }}
-              cp ../target/${{ matrix.kind }}/release/libricemath_steam_capi.so pyrmathsteam/_lib/
-            fi
-      - name: Check the musllinux wheel file name (it is not installed on the glibc runner)
-        if: matrix.kind == 'musllinux'
+          toolchain: stable
+      - name: Build the wheel
+        if: matrix.image == ''
         shell: bash
-        run: |
-          count=0
-          for f in wheelhouse/*.whl; do
-            count=$((count + 1))
-            case "$(basename "$f")" in
-              pyrmathsteam-*-cp311-abi3-musllinux_1_2_${{ matrix.archs }}.whl) ;;
-              *) echo "unexpected wheel name: $f" >&2; exit 1 ;;
-            esac
-          done
-          [ "$count" -eq 1 ] || { echo "expected one wheel, found $count" >&2; exit 1; }
-      - name: Check that the musllinux wheel objects need no glibc
-        if: matrix.kind == 'musllinux'
-        shell: bash
-        run: |
-          scratch=target/musl-wheel-check
-          rm -rf "$scratch"
-          mkdir -p "$scratch"
-          bad=0
-          for w in wheelhouse/*.whl; do
-            dir="$scratch/$(basename "$w" .whl)"
-            mkdir -p "$dir"
-            unzip -q "$w" -d "$dir"
-            while IFS= read -r so; do
-              needed=$(readelf -d "$so" | grep NEEDED || true)
-              if printf '%s\n' "$needed" | grep -Eq 'libc\.so\.6|\[ld-linux'; then
-                echo "glibc NEEDED entry in $so" >&2
-                printf '%s\n' "$needed" >&2
-                bad=1
-              fi
-            done < <(find "$dir" -type f -name '*.so*')
-          done
-          [ "$bad" -eq 0 ] || exit 1
-      - name: macOS and Windows wheel
-        if: runner.os != 'Linux'
-        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         env:
-          MACOSX_DEPLOYMENT_TARGET: "11.0"
-        with:
-          working-directory: python
-          args: --release --locked --out ../wheelhouse
-      - name: Replay and parity against the installed wheel
-        if: matrix.test
-        shell: bash
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
         run: |
-          mkdir -p target/python
-          cargo run --locked --quiet -p ricemath-steam-wasm --example fixture_results > target/python/fixture_results.tsv
-          python -m venv target/wheel-venv
-          if [ -x target/wheel-venv/Scripts/python.exe ]; then py=target/wheel-venv/Scripts/python.exe; else py=target/wheel-venv/bin/python; fi
-          "$py" -m pip install pytest
-          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathsteam
-          mkdir -p target/wheel-run
-          cd target/wheel-run
-          PYRMATHSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \
-            "../../$py" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
+          python -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          python -m maturin build --release --locked --out ../wheelhouse
+      - name: Test the wheel with the fixture replay
+        if: matrix.image == ''
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          mkdir -p wheel-run && cd wheel-run
+          PYRMATHSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" \
+            python -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-${{ matrix.os }}-${{ matrix.archs }}-${{ matrix.kind }}
+          name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
+
   publish:
     name: publish to PyPI
     needs: wheels
