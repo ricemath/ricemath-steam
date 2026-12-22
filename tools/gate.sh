@@ -426,6 +426,19 @@ test -s target/capi/example.expected
 target/capi/example | diff -u target/capi/example.expected -
 LD_LIBRARY_PATH=target/release target/capi/example-shared | diff -u target/capi/example.expected -
 
+step "Java: javac -Xlint:all -Werror, plain-program tests, javadoc -Xdoclint:all (java/)"
+for tool in java javac javadoc; do
+  require_tool "$tool"
+done
+mkdir -p target/java/main target/java/test target/java/doc
+javac --release 22 -Xlint:all -Werror -d target/java/main java/src/main/java/com/ricemath/steam/*.java
+javac --release 22 -Xlint:all -Werror -cp target/java/main -d target/java/test java/src/test/java/com/ricemath/steam/*.java
+for t in CoverageTest ErrorTest ThreadTest ReplayTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
+    -cp target/java/main:target/java/test "com.ricemath.steam.$t"
+done
+javadoc -Xdoclint:all -Xwerror -quiet -d target/java/doc java/src/main/java/com/ricemath/steam/*.java
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod

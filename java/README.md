@@ -1,0 +1,553 @@
+# steam, for Java
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+
+This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K, and you learn its density and enthalpy.
+
+This package is the Java version, in the package `com.ricemath.steam`. It uses the C library of this project through the Foreign Function and Memory API of Java. It needs no JNI and no other package.
+
+## Install
+
+Java has no registry release yet. Build the package from a checkout of the repository. You need Java 22 or later and the Rust tools.
+
+```sh
+git clone https://github.com/ricemath/ricemath-steam.git
+cd ricemath-steam
+cargo build --release -p ricemath-steam-capi
+mkdir -p java/out
+javac --release 22 -d java/out java/src/main/java/com/ricemath/steam/*.java
+```
+
+Run your program with the C library and with native access on:
+
+```sh
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
+  -cp java/out:. YourProgram
+```
+
+The package looks for the C library in this order:
+
+1. The file named by the system property `ricemath.steam.lib`.
+2. The file named by the environment variable `RICEMATH_STEAM_LIB`.
+3. A library packed in the jar.
+4. The system library path.
+
+The file is `libricemath_steam_capi.so` on Linux, `libricemath_steam_capi.dylib` on macOS and `ricemath_steam_capi.dll` on Windows. When none works, the error message names the property and this file name.
+
+## Quick start
+
+This program gets a result and shows an error:
+
+```java
+import com.ricemath.steam.State;
+import com.ricemath.steam.Steam;
+import com.ricemath.steam.SteamException;
+
+public final class ReadmeExample {
+    public static void main(String[] args) {
+        State s = Steam.region1(3.0, 300.0);
+        System.out.printf(java.util.Locale.ROOT, "rho = %.6f kg/m3, h = %.6f kJ/kg%n", s.rho(), s.h());
+        try {
+            Steam.region1(-1.0, 300.0);
+        } catch (SteamException e) {
+            System.out.println(e.kind() + " " + e.field() + ": " + e.reason());
+        }
+    }
+}
+```
+
+```text
+rho = 997.852940 kg/m3, h = 115.331273 kJ/kg
+INVALID_INPUT p: must be finite and greater than 0
+```
+
+## Functions
+
+Every function is a static method of the class `Steam`. Each function has a `double` form and a `float` form. The C library calculates in `double` and rounds each `float` result once. Write your numbers with a decimal point (`3.0`): an `int` argument selects the `float` form, which is less exact.
+
+A *state* is a `State` record (or a `StateF32` record for `float`). It has the fields `p` pressure (MPa), `t` temperature (K), `rho` density (kg/m³), `v` volume (m³/kg), `u` energy (kJ/kg), `h` enthalpy (kJ/kg), `s` entropy (kJ/(kg K)), `cp` and `cv` heat capacities (kJ/(kg K)) and `w` speed of sound (m/s).
+
+Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho` in kg/m³, enthalpy `h` in kJ/kg, entropy `s` in kJ/(kg K), vapor mass fraction `x` with no unit. `version()` gives the version of the C library.
+
+No function takes a callback or a slice, so none of them needs the special handling for those. Two functions of the C library have no Java method of the same name:
+
+- `rm_steam_error_kind`: the package reads the status of each call itself and gives you `ErrorKind`, never a number.
+- `rm_steam_error_kind_name`: `ErrorKind` is an enum and has its own name.
+
+### `region1`
+
+- **In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
+- **Call:** `State region1(double p, double t)` and `StateF32 region1(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 |
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 623.15 |
+
+- **Result:** a `State` (or a `StateF32` for `float` input) with density, energy, enthalpy, entropy, heat capacities and speed of sound (fields `P`, `T`, `Rho`, `V`, `U`, `H`, `S`, `Cp`, `Cv`, `W`; see [Number types](#number-types)).
+- **Errors:** `INVALID_INPUT` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `OUT_OF_RANGE` if an input is outside its limits: pass values in range. `NO_VALUE` if a result field is not finite. The function does not check that the water is really liquid.
+- **Method:** Evaluates the IF97 region 1 equation and its derivatives.
+
+### `region2`
+
+- **In plain words:** Tells you the full state of steam, when you know its pressure and temperature. You need it when you know that the water is steam.
+- **Call:** `State region2(double p, double t)` and `StateF32 region2(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 |
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 1073.15 |
+
+- **Result:** a `State` (or a `StateF32` for `float` input) with density, energy, enthalpy, entropy, heat capacities and speed of sound.
+- **Errors:** `INVALID_INPUT` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `OUT_OF_RANGE` if an input is outside its limits: pass values in range. `NO_VALUE` if a result field is not finite. The function does not check that the water is really steam.
+- **Method:** Evaluates the IF97 region 2 equation and its derivatives.
+
+### `region3`
+
+- **In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
+- **Call:** `State region3(double rho, double t)` and `StateF32 region3(float rho, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `double` or `float` | kg/m³ | Density | more than 0 |
+  | `t` | `double` or `float` | K | Temperature | 623.15 to 863.15 |
+
+- **Result:** a `State` (or a `StateF32` for `float` input). Its pressure `P` is the pressure that the equation gives.
+- **Errors:** `INVALID_INPUT` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `OUT_OF_RANGE` if an input is outside its limits: pass values in range. `NO_VALUE` if a result field is not finite. The function does not check the zone boundaries.
+- **Method:** Evaluates the IF97 region 3 equation and its derivatives.
+
+### `region5`
+
+- **In plain words:** Tells you the full state of very hot steam, when you know its pressure and temperature. You need it for gas above 1073.15 K.
+- **Call:** `State region5(double p, double t)` and `StateF32 region5(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 50 |
+  | `t` | `double` or `float` | K | Temperature | 1073.15 to 2273.15 |
+
+- **Result:** a `State` (or a `StateF32` for `float` input) with density, energy, enthalpy, entropy, heat capacities and speed of sound.
+- **Errors:** `INVALID_INPUT` if an input is NaN, infinite or not more than 0: pass finite numbers above 0. `OUT_OF_RANGE` if an input is outside its limits: pass values in range. `NO_VALUE` if a result field is not finite.
+- **Method:** Evaluates the IF97 region 5 equation and its derivatives.
+
+### `statePt`
+
+- **In plain words:** Tells you the state of water when you know only pressure and temperature. You do not need to know the zone first.
+- **Call:** `State statePt(double p, double t)` and `StateF32 statePt(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 (at most 50 when `t` is above 1073.15) |
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 2273.15 |
+
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is NaN, infinite or not more than 0. `OUT_OF_RANGE` if an input is outside its limits, or if the point is in region 3 (`p` is named): region 3 needs the density, so use `Region3` for it.
+- **Method:** Finds the zone with `RegionOf`, then calls the function of that zone.
+
+### `saturatedLiquid`
+
+- **In plain words:** Tells you the state of liquid water at its boiling point, when you know the temperature. You need it for the liquid side of a boiling or condensing process.
+- **Call:** `State saturatedLiquid(double t)` and `StateF32 saturatedLiquid(float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 623.15 |
+
+- **Result:** a `State` (or a `StateF32` for `float` input) of the liquid on the saturation line.
+- **Errors:** `INVALID_INPUT` if `t` is NaN, infinite or not more than 0: pass a finite number above 0. `OUT_OF_RANGE` if `t` is outside 273.15 to 623.15: pass a value in range. `NO_VALUE` if a field is not finite.
+- **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
+
+### `saturatedVapor`
+
+- **In plain words:** Tells you the state of steam at its boiling point, when you know the temperature. You need it for the steam side of a boiling or condensing process.
+- **Call:** `State saturatedVapor(double t)` and `StateF32 saturatedVapor(float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 623.15 |
+
+- **Result:** a `State` (or a `StateF32` for `float` input) of the steam on the saturation line.
+- **Errors:** `INVALID_INPUT` if `t` is NaN, infinite or not more than 0: pass a finite number above 0. `OUT_OF_RANGE` if `t` is outside 273.15 to 623.15: pass a value in range. `NO_VALUE` if a field is not finite.
+- **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
+
+### `saturationPressure`
+
+- **In plain words:** Tells you at which pressure water boils, when you know the temperature. You need it to know if water at a given temperature is liquid or steam.
+- **Call:** `double saturationPressure(double t)` and `float saturationPressure(float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** `double` (`float` for `float` input), the pressure in MPa.
+- **Errors:** `INVALID_INPUT` if `t` is NaN, infinite or not more than 0: pass a finite number above 0. `OUT_OF_RANGE` if `t` is outside 273.15 to 647.096: pass a value in range. `NO_VALUE` if the result is not finite.
+- **Method:** Evaluates the IF97 saturation equation.
+
+### `saturationTemperature`
+
+- **In plain words:** Tells you at which temperature water boils, when you know the pressure. You need it to set a boiler or to find the steam temperature.
+- **Call:** `double saturationTemperature(double p)` and `float saturationTemperature(float p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | 0.000611212 to 22.064 |
+
+- **Result:** `double` (`float` for `float` input), the temperature in K.
+- **Errors:** `INVALID_INPUT` if `p` is NaN, infinite or not more than 0: pass a finite number above 0. `OUT_OF_RANGE` if `p` is outside its limits: pass a value in range. `NO_VALUE` if the result is not finite.
+- **Method:** Solves the IF97 saturation equation for the temperature.
+
+### `b23Pressure`
+
+- **In plain words:** Tells you the pressure on the line between steam and dense water, when you know the temperature. You need it to see which side of the line a point is on.
+- **Call:** `double b23Pressure(double t)` and `float b23Pressure(float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` (`float32` or `float64`) | K | Temperature | 623.15 to 863.15 |
+
+- **Result:** `double` (`float` for `float` input), in MPa. It is the pressure on the B23 line.
+- **Errors:** `INVALID_INPUT` if `t` is NaN, infinite or not more than 0: pass a finite number above 0. `OUT_OF_RANGE` if `t` is outside 623.15 to 863.15: pass a value in range. `NO_VALUE` if the result is not finite.
+- **Method:** Evaluates the IF97 B23 equation.
+
+### `b23Temperature`
+
+- **In plain words:** Tells you the temperature on the line between steam and dense water, when you know the pressure. You need it to see which side of the line a point is on.
+- **Call:** `double b23Temperature(double p)` and `float b23Temperature(float p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | 16.5291643 to 100 |
+
+- **Result:** `double` (`float` for `float` input), in K.
+- **Errors:** `INVALID_INPUT` if `p` is NaN, infinite or not more than 0: pass a finite number above 0. `OUT_OF_RANGE` if `p` is outside its limits: pass a value in range. `NO_VALUE` if the result is not finite.
+- **Method:** Evaluates the inverse of the IF97 B23 equation.
+
+### `surfaceTension`
+
+- **In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.
+- **Call:** `double surfaceTension(double t)` and `float surfaceTension(float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** `double` (`float` for `float` input), the surface tension in N/m. It is zero at 647.096 K.
+- **Errors:** `INVALID_INPUT` if `t` is NaN, infinite or not more than 0: pass a finite number above 0. `OUT_OF_RANGE` if `t` is outside its limits: pass a value in range.
+- **Method:** Evaluates the IAPWS surface tension equation.
+
+### `viscosity`
+
+- **In plain words:** Tells you how thick the water or steam is, when you know its density and temperature. You need it to calculate how fast water flows in a pipe.
+- **Call:** `double viscosity(double rho, double t)` and `float viscosity(float rho, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `double` or `float` | kg/m³ | Density | 0 or more |
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 1173.15 |
+
+- **Result:** `double` (`float` for `float` input), the viscosity in Pa s (the industrial form of the IAPWS release).
+- **Errors:** `INVALID_INPUT` if `rho` is NaN, infinite or negative, or `t` is NaN, infinite or not more than 0. `OUT_OF_RANGE` if `t` is outside its limits. `NO_VALUE` if the result is not finite.
+- **Method:** Evaluates the IAPWS 2008 viscosity equation.
+
+### `thermalConductivityBackground`
+
+- **In plain words:** Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
+- **Call:** `double thermalConductivityBackground(double rho, double t)` and `float thermalConductivityBackground(float rho, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `double` or `float` | kg/m³ | Density | 0 or more |
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 1173.15 |
+
+- **Result:** `double` (`float` for `float` input), the thermal conductivity in W/(m K).
+- **Errors:** `INVALID_INPUT` if `rho` is NaN, infinite or negative, or `t` is NaN, infinite or not more than 0. `OUT_OF_RANGE` if `t` is outside its limits. `NO_VALUE` if the result is not finite.
+- **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
+
+### `regionOf`
+
+- **In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
+- **Call:** `Region regionOf(double p, double t)` and `Region regionOf(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 (at most 50 when `t` is above 1073.15) |
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 2273.15 |
+
+- **Result:** a `Region`: `LIQUID`, `STEAM`, `DENSE_FLUID` or `HIGH_TEMPERATURE_STEAM`.
+- **Errors:** `INVALID_INPUT` if an input is NaN, infinite or not more than 0. `OUT_OF_RANGE` if an input is outside its limits.
+- **Method:** Compares the point with the saturation line, the B23 boundary and the temperature limits.
+
+### `saturationPressureSlope`
+
+- **In plain words:** Tells you how fast the boiling pressure rises with temperature, when you know the temperature.
+- **Call:** `double saturationPressureSlope(double t)` and `float saturationPressureSlope(float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** `double` (`float` for `float` input), the slope dp/dt in MPa/K.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if `t` is outside its limits. `NO_VALUE` if the result is not finite.
+- **Method:** Takes the derivative of the IF97 saturation equation.
+
+### `saturationTemperatureSlope`
+
+- **In plain words:** Tells you how fast the boiling temperature rises with pressure, when you know the pressure.
+- **Call:** `double saturationTemperatureSlope(double p)` and `float saturationTemperatureSlope(float p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | 0.000611212 to 22.064 |
+
+- **Result:** `double` (`float` for `float` input), the slope dt/dp in K/MPa.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if `p` is outside its limits. `NO_VALUE` if the result is not finite.
+- **Method:** Inverts the slope of the saturation line at the saturation temperature.
+
+### `vaporizationEnthalpy`
+
+- **In plain words:** Tells you how much heat turns one kilogram of boiling water into steam, when you know the temperature.
+- **Call:** `double vaporizationEnthalpy(double t)` and `float vaporizationEnthalpy(float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** `double` (`float` for `float` input), the enthalpy difference between steam and liquid, in kJ/kg.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if `t` is outside its limits. `NO_VALUE` if the result is not finite.
+- **Method:** Uses the Clapeyron relation: temperature times the slope of the saturation line times the volume change.
+
+### `region3Pt`
+
+- **In plain words:** Tells you the full state of dense water near the critical point, when you know its pressure and temperature. The function finds the density for you.
+- **Call:** `State region3Pt(double p, double t)` and `StateF32 region3Pt(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100, and not below the B23 line at `t` |
+  | `t` | `double` or `float` | K | Temperature | 647.096 to 863.15 |
+
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if `p` or `t` is outside its limits, or if `p` is on the steam side of the B23 line: pass a point in region 3. `NO_VALUE` if the density search fails or a field is not finite.
+- **Method:** Searches the density with bisection (halving an interval), then evaluates the region 3 equation.
+
+### `saturatedLiquidRegion3`
+
+- **In plain words:** Tells you the state of liquid water at its boiling point near the critical point, when you know the temperature.
+- **Call:** `State saturatedLiquidRegion3(double t)` and `StateF32 saturatedLiquidRegion3(float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | 623.15 to 647.0 |
+
+- **Result:** a `State` (or a `StateF32` for `float` input) of the liquid on the saturation line.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if `t` is outside 623.15 to 647.0: pass a value in range. `NO_VALUE` if the search fails or a field is not finite.
+- **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree.
+
+### `saturatedVaporRegion3`
+
+- **In plain words:** Tells you the state of steam at its boiling point near the critical point, when you know the temperature.
+- **Call:** `State saturatedVaporRegion3(double t)` and `StateF32 saturatedVaporRegion3(float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | 623.15 to 647.0 |
+
+- **Result:** a `State` (or a `StateF32` for `float` input) of the steam on the saturation line.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if `t` is outside 623.15 to 647.0: pass a value in range. `NO_VALUE` if the search fails or a field is not finite.
+- **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree, on the steam side.
+
+### `region5ThermalCoefficients`
+
+- **In plain words:** Tells you how very hot steam reacts to heat and pressure changes, when you know its pressure and temperature. It gives the expansion, the compressibility and the Joule-Thomson coefficient.
+- **Call:** `double[] region5ThermalCoefficients(double p, double t)` and `float[] region5ThermalCoefficients(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 50 |
+  | `t` | `double` or `float` | K | Temperature | 1073.15 to 2273.15 |
+
+- **Result:** a `double[3]` (a `float[3]` for `float` input) with `[alpha, kappa, mu]`: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if an input is outside its limits. `NO_VALUE` if a value is not finite.
+- **Method:** Takes the derivatives of the IF97 region 5 equation.
+
+### `region5Ph`
+
+- **In plain words:** Tells you the state of very hot steam, when you know its pressure and enthalpy. The function finds the temperature for you.
+- **Call:** `State region5Ph(double p, double h)` and `StateF32 region5Ph(float p, float h)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 50 |
+  | `h` | `double` or `float` | kJ/kg | Enthalpy | finite, and the temperature found must be 1073.15 to 2273.15 K |
+
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if `p` is not finite and above 0, or `h` is not finite. `OUT_OF_RANGE` if `p` is above 50 or the enthalpy gives a temperature outside region 5: pass an enthalpy that fits. `NO_VALUE` if a field is not finite.
+- **Method:** Solves the region 5 enthalpy equation for the temperature by bisection.
+
+### `region5Ps`
+
+- **In plain words:** Tells you the state of very hot steam, when you know its pressure and entropy. The function finds the temperature for you.
+- **Call:** `State region5Ps(double p, double s)` and `StateF32 region5Ps(float p, float s)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 50 |
+  | `s` | `double` or `float` | kJ/(kg K) | Entropy | finite, and the temperature found must be 1073.15 to 2273.15 K |
+
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if `p` is not finite and above 0, or `s` is not finite. `OUT_OF_RANGE` if `p` is above 50 or the entropy gives a temperature outside region 5: pass an entropy that fits. `NO_VALUE` if a field is not finite.
+- **Method:** Solves the region 5 entropy equation for the temperature by bisection.
+
+### `statePh`
+
+- **In plain words:** Tells you the state of single-phase water, when you know its pressure and enthalpy. The function finds the temperature for you.
+- **Call:** `State statePh(double p, double h)` and `StateF32 statePh(float p, float h)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 |
+  | `h` | `double` or `float` | kJ/kg | Enthalpy | finite; the point must be single-phase, outside region 3, with a temperature from 273.15 to 1073.15 K |
+
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if `p` is not finite and above 0, or `h` is not finite. `OUT_OF_RANGE` if `p` is above 100, or the enthalpy is in the two-phase zone, in region 3 or outside the temperature limits: pass a single-phase enthalpy. `NO_VALUE` if a field is not finite.
+- **Method:** Inverts the enthalpy equation of the zone by bisection.
+
+### `statePs`
+
+- **In plain words:** Tells you the state of single-phase water, when you know its pressure and entropy. The function finds the temperature for you.
+- **Call:** `State statePs(double p, double s)` and `StateF32 statePs(float p, float s)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | more than 0, at most 100 |
+  | `s` | `double` or `float` | kJ/(kg K) | Entropy | finite; the point must be single-phase, outside region 3, with a temperature from 273.15 to 1073.15 K |
+
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if `p` is not finite and above 0, or `s` is not finite. `OUT_OF_RANGE` if `p` is above 100, or the entropy is in the two-phase zone, in region 3 or outside the temperature limits: pass a single-phase entropy. `NO_VALUE` if a field is not finite.
+- **Method:** Inverts the entropy equation of the zone by bisection.
+
+### `thermalCoefficientsPt`
+
+- **In plain words:** Tells you how liquid water or steam reacts to heat and pressure changes, when you know its pressure and temperature. It gives the expansion, the compressibility and the Joule-Thomson coefficient.
+- **Call:** `double[] thermalCoefficientsPt(double p, double t)` and `float[] thermalCoefficientsPt(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | as for `RegionOf` |
+  | `t` | `double` or `float` | K | Temperature | as for `RegionOf`; the point must be in region 1, 2 or 5 |
+
+- **Result:** a `double[3]` (a `float[3]` for `float` input) with `[alpha, kappa, mu]`: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0. `OUT_OF_RANGE` if an input is outside its limits, or if the point is in region 3 (`p` is named): the function does not work there. `NO_VALUE` if a value is not finite.
+- **Method:** Takes the derivatives of the Gibbs equation of the zone.
+
+### `qualityPh`
+
+- **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and enthalpy. The answer is a mass fraction from 0 to 1.
+- **Call:** `double qualityPh(double p, double h)` and `float qualityPh(float p, float h)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `h` | `double` or `float` | kJ/kg | Enthalpy | finite; between the saturated liquid and the saturated vapor at `p` |
+
+- **Result:** `double` (`float` for `float` input), the vapor mass fraction, with no unit.
+- **Errors:** `INVALID_INPUT` if `p` is not finite and above 0, or `h` is not finite. `OUT_OF_RANGE` if `p` is outside its limits, or `h` is not between the liquid and the vapor value: the water is not wet steam.
+- **Method:** Computes (h − h_liquid) / (h_vapor − h_liquid) from the saturated states at `p`.
+
+### `qualityPs`
+
+- **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and entropy. The answer is a mass fraction from 0 to 1.
+- **Call:** `double qualityPs(double p, double s)` and `float qualityPs(float p, float s)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `s` | `double` or `float` | kJ/(kg K) | Entropy | finite; between the saturated liquid and the saturated vapor at `p` |
+
+- **Result:** `double` (`float` for `float` input), the vapor mass fraction, with no unit.
+- **Errors:** `INVALID_INPUT` if `p` is not finite and above 0, or `s` is not finite. `OUT_OF_RANGE` if `p` is outside its limits, or `s` is not between the liquid and the vapor value: the water is not wet steam.
+- **Method:** Computes (s − s_liquid) / (s_vapor − s_liquid) from the saturated states at `p`.
+
+### `wetPropertiesPx`
+
+- **In plain words:** Tells you the volume, energy, enthalpy and entropy of wet steam, when you know its pressure and vapor fraction.
+- **Call:** `double[] wetPropertiesPx(double p, double x)` and `float[] wetPropertiesPx(float p, float x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `x` | `double` or `float` | none | Vapor mass fraction | 0 to 1 |
+
+- **Result:** a `double[4]` (a `float[4]` for `float` input) with `[v, u, h, s]`: volume (m³/kg), energy (kJ/kg), enthalpy (kJ/kg) and entropy (kJ/(kg K)).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0 in `p`, or a non-finite `x`. `OUT_OF_RANGE` if `p` is outside its limits or `x` is outside 0 to 1.
+- **Method:** Mixes the saturated liquid and vapor values: liquid + x × (vapor − liquid).
+
+## Errors
+
+A function throws `SteamException` when the C library rejects the input. It is an unchecked exception. The program does not stop: catch the exception and go on.
+
+- `kind()` gives an `ErrorKind`: `INVALID_INPUT`, `OUT_OF_RANGE`, `NO_VALUE`, `NULL_POINTER`, `PANIC` or `UNKNOWN_ERROR`. The package never gives you the status number of the C library.
+- `field()` is the name of the argument, and `reason()` is the rule that failed. `argumentPosition()` is the zero-based place of the argument, or -1 when none is named.
+- `expected()`, `found()`, `index()`, `expectedValue()` and `foundValue()` hold more detail. `set()` tells which of them are set, with the flags `HAS_EXPECTED`, `HAS_FOUND`, `HAS_INDEX`, `HAS_EXPECTED_VALUE` and `HAS_FOUND_VALUE`.
+- Invalid input means NaN, infinity or a pressure or temperature that is not more than 0. A function checks its arguments in order.
+
+## Threads and memory
+
+Each call uses its own confined arena and keeps no memory after the call. You can call the methods from many threads at once. The tests do it with 4 threads.
+
+## Accuracy
+
+The tests compare every result with a table of reference values for many test points, for `double` and for `float`. Each result stays within the tolerance of its row. The test points do not cover every possible input, so the tests do not prove a bound for all inputs. The measured error of each function is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
+
+The batch functions and `batch_kernel` are in the Rust library only.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
+
+## Release notes
+
+Newest first. The Java package uses the version of the Rust crate. Version 0 makes no stability promise.
+
+- **Unreleased:** The Java package is in this repository. It is not in a package registry. Build it from a checkout.
+
+The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-steam/issues). The source of this page is in [the java folder](https://github.com/ricemath/ricemath-steam/tree/main/java).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
