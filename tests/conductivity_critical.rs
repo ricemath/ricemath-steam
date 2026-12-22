@@ -34,7 +34,12 @@ fn rows_of_the_independent_generator() {
             thermal_conductivity_rho_t(a1, a2)
         };
         if f[3] == "-" {
-            close(result.unwrap(), f[4].parse().unwrap(), f[5].parse().unwrap(), line);
+            close(
+                result.unwrap(),
+                f[4].parse().unwrap(),
+                f[5].parse().unwrap(),
+                line,
+            );
             n += 1;
         } else {
             let (kind, name) = f[3].split_once(':').unwrap();
@@ -58,15 +63,30 @@ fn release_tables_7_and_8() {
         (0.3, 650.0, 52.231_102_4),
         (50.0, 800.0, 177.709_914),
     ] {
-        close(thermal_conductivity(p, t).unwrap(), mw * 1e-3, 2e-8, "table");
+        close(
+            thermal_conductivity(p, t).unwrap(),
+            mw * 1e-3,
+            2e-8,
+            "table",
+        );
     }
 }
 
 /// Given the two points of table 9, when the function runs, then lambda matches.
 #[test]
 fn release_table_9() {
-    close(thermal_conductivity_rho_t(222.0, 647.35).unwrap(), 0.366_879_411, 2e-8, "222");
-    close(thermal_conductivity_rho_t(322.0, 647.35).unwrap(), 1.241_824_15, 2e-8, "322");
+    close(
+        thermal_conductivity_rho_t(222.0, 647.35).unwrap(),
+        0.366_879_411,
+        2e-8,
+        "222",
+    );
+    close(
+        thermal_conductivity_rho_t(322.0, 647.35).unwrap(),
+        1.241_824_15,
+        2e-8,
+        "322",
+    );
 }
 
 /// Given a state far from the critical point, when both functions run, then they differ by
@@ -99,10 +119,25 @@ fn f32_type() {
 /// Given an invalid argument, then the error names it (one case for each limited argument).
 #[test]
 fn invalid_arguments() {
-    assert!(matches!(thermal_conductivity(f64::NAN, 300.0), Err(Error::InvalidInput { name: "p", .. })));
-    assert!(matches!(thermal_conductivity(1.0, -5.0), Err(Error::InvalidInput { name: "t", .. })));
-    assert!(matches!(thermal_conductivity(1.0, 1200.0), Err(Error::OutOfRange { name: "t", .. })));
-    assert!(matches!(thermal_conductivity(500.0, 300.0), Err(Error::OutOfRange { name: "p", .. })));
-    assert!(matches!(thermal_conductivity_rho_t(f64::INFINITY, 650.0), Err(Error::InvalidInput { name: "rho", .. })));
+    assert!(matches!(
+        thermal_conductivity(f64::NAN, 300.0),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    assert!(matches!(
+        thermal_conductivity(1.0, -5.0),
+        Err(Error::InvalidInput { name: "t", .. })
+    ));
+    assert!(matches!(
+        thermal_conductivity(1.0, 1200.0),
+        Err(Error::OutOfRange { name: "t", .. })
+    ));
+    assert!(matches!(
+        thermal_conductivity(500.0, 300.0),
+        Err(Error::OutOfRange { name: "p", .. })
+    ));
+    assert!(matches!(
+        thermal_conductivity_rho_t(f64::INFINITY, 650.0),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
     assert!(thermal_conductivity_rho_t(300.0, 300.0).is_err());
 }
