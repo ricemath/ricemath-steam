@@ -83,7 +83,9 @@ def moisture_temperature(p: _mpf, ts: _mpf) -> _mpf:
     hf = F.region1(p, ts, route="O")["h"]
     hg = F.region2(p, ts, route="O")["h"]
     target = hg - mp.mpf("0.05") * (hg - hf)
-    return mp.findroot(lambda t: ORACLE(p, t, route="O")["h"] - target, (ts - 1, ts - 20))
+    return mp.findroot(
+        lambda t: ORACLE(p, t, route="O")["h"] - target, (mp.fsub(ts, 1), mp.fsub(ts, 20))
+    )
 
 
 def points() -> list[tuple[float, float, dict[str, tuple[str, str]]]]:
