@@ -19,3 +19,4 @@ With system tools and TypeScript-capable Node selected, the gate again passes Ru
 Final gate passed Go standalone packaging, wasm replay, Python wheels, and Perl's 27331 checks. R replay is progressing again; required language-page additions remain intact.
 R final replay passed all 14761 checks with no failures, warnings or skips. Awaiting MATLAB, Excel and XLL completion using the verified TypeScript-capable Node.
 Final MATLAB replay passed 14673 rows with zero differences; all 21 Excel tests pass with the correct Node runtime. Gate is completing XLL cross-build, lint and Wine harness checks.
+Finished: full tools/gate.sh exited 0 with last line GATE GREEN, including XLL harness with zero failures. Pyright/vulture/ruff pass, all eight focused conductivity tests pass, regenerated reference rows are unchanged, and PLAN.md contains no conflict markers.
