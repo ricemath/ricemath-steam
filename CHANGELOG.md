@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Rust: new `thermal_conductivity(p, t)` and `thermal_conductivity_rho_t(rho, t)` give the thermal conductivity with the critical enhancement (IAPWS R15-11); `thermal_conductivity_background` is unchanged.
+
 ## 0.1.2 (2026-12-14)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. They are also in `docs/pages/functions.md`, with a list of the languages that are under construction.

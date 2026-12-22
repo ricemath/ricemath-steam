@@ -988,7 +988,9 @@ Each function returns a value and an `error`. The error is `nil` when the call w
 The Go results can differ from the Rust results in the last bits. They are not bit-identical, because Go does not use the same math routines. The tests compare every result with the Rust result for many test points, and each result stays within the tolerance of its test row. The test points do not cover every possible input, so the tests do not prove a bound for all inputs. The measured error of each function is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, thermal_conductivity_rho_t
+Not in this language yet: `thermal_conductivity`.
+Not in this language yet: `thermal_conductivity_rho_t`.
 
 ## Release notes
 

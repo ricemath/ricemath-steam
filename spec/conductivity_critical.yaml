@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: conductivity_critical
+module: conductivity_critical
+status: implemented
+row: STEAM-CONDUCTIVITY-CRITICAL-RS
+functions: [thermal_conductivity, thermal_conductivity_rho_t]
+signatures: |
+  pub fn thermal_conductivity<T: Float>(p: T, t: T) -> Result<T, Error>
+  pub fn thermal_conductivity_rho_t<T: Float>(rho: T, t: T) -> Result<T, Error>
+summary: "the thermal conductivity of water and steam with the critical enhancement (W/(m K)), IAPWS R15-11 industrial equation"
+fixture: ../data/conductivity_critical.tsv thermal_conductivity
+formula: "lambda = lambda0 lambda1 + lambda2, lambda2 = Lambda rho cp T Z(y) / mu (module doc of src/conductivity_critical.rs)"
+range_note: "p in MPa and t in K as for state_pt (region 4 excluded); rho in kg/m^3 for the region 3 domain; within 0.01 kg/m^3 of the critical density the result is uncertain"
+citations:
+  - source: "IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance (docs/sources/iapws-thcond.pdf, sha256 in PROVENANCE.md); Eq. 15, 18 to 26, Tables 3 and 6, Tables 7 to 9"
+    locator: "Eq. (15), (18) to (26), Table 3, Table 6, Tables 7, 8 and 9"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits with IF97 states of tools/oracle/formulas.py and mpmath.diff for (d rho / d p); tests/data/conductivity_critical.tsv; the error rows (InvalidInput or OutOfRange with the argument name)"
+    test: tests/conductivity_critical.rs
+  - route: T
+    what: "the program-verification points of tables 7, 8 and 9 of the release"
+    test: tests/conductivity_critical.rs
+  - route: P
+    what: "far from the critical point the new value exceeds the background value by under 1 percent; near it the value is over 1.5 times the background"
+    test: tests/conductivity_critical.rs
+types: [f32, f64]
