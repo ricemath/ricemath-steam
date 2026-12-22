@@ -10,3 +10,5 @@ Confirmed the retained PDF SHA256 matches PROVENANCE.md and the source row recor
 Go staticcheck and golangci-lint now report zero issues, and race tests pass with the writable cache. Awaiting the remaining language and cross-build gate checks; implementation and generator verification are complete.
 WebAssembly replay (14673 rows), Python ctypes/PyO3/wheel checks, and Perl checks passed. Gate is running R fixture replay before MATLAB, Excel and XLL; no further code changes are needed.
 R passed 14761 checks with no failures, warnings or skips. MATLAB replay passed 14673 rows with zero differences; the gate has reached Excel and XLL.
+Gate reached Excel tests, but placing /usr/bin first selected Node 22 built without TypeScript support. Checking the original runtime and will preserve it while overriding only grep in an ignored target/ tool folder.
+Confirmed /usr/local/bin/node reports TypeScript stripping support, whereas /usr/bin/node does not. Restarted the unchanged full gate with only grep overridden and the writable cache retained.
