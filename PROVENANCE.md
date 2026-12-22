@@ -41,3 +41,9 @@ The recorded read state of each release. `none` means that nobody read the relea
 
 The NOTICE file also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 | https://iapws.org/documents/release/IF97-Rev.download | 2026-12-22 | c92f887e989cbf074af1fa982083dc54195d57691eab4fbc950ef6098d4cf1f4 | docs/sources/iapws-if97-rev.pdf |
+
+## Directly read release for metastable vapor
+
+| Title | Address | Read date | SHA256 | Terms | Use |
+|---|---|---|---|---|---|
+| IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam | https://iapws.org/documents/release/IF97-Rev.download | 2026-12-22 | c92f887e989cbf074af1fa982083dc54195d57691eab4fbc950ef6098d4cf1f4 | Cover permits publication in whole or part with attribution to the International Association for the Properties of Water and Steam | Metastable vapor: equations (18), (19); table 10 including footnote; tables 12, 16, 17, 18; section 6.2 range; equations (1), (9). `read: direct`. Local file: docs/sources/iapws-if97-rev.pdf; excluded by Cargo.toml's package include list. |
