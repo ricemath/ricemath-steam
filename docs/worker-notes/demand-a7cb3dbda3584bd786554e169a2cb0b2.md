@@ -8,3 +8,4 @@ Pyright, vulture and ruff now pass: the generator uses the concrete _mpf annotat
 Gate passed Rust suites, no_std, documentation, C, and Java checks; Go staticcheck could not write its default cache under the read-only home. Rerunning with XDG_CACHE_HOME inside target/ so cache writes stay in the checkout.
 Confirmed the retained PDF SHA256 matches PROVENANCE.md and the source row records attribution permission and direct equation/table citations. No language-page entry or reference file was removed or changed. Gate is continuing with cross-platform checks.
 Go staticcheck and golangci-lint now report zero issues, and race tests pass with the writable cache. Awaiting the remaining language and cross-build gate checks; implementation and generator verification are complete.
+WebAssembly replay (14673 rows), Python ctypes/PyO3/wheel checks, and Perl checks passed. Gate is running R fixture replay before MATLAB, Excel and XLL; no further code changes are needed.
