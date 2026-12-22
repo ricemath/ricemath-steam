@@ -10,7 +10,7 @@ LANGS = [
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
-    ("Perl", BASE + "docs/perl.md"), ("Java (under construction)", UC + "java"),
+    ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
     ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran (under construction)", UC + "fortran"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
@@ -135,7 +135,8 @@ def main(root: Path) -> int:
     page = "docs/pages/functions.md"
     faults, paras = check_functions_page(read(root / page), names)
     bad = [(page, f) for f in faults]
-    top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
+    top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+           "java/README.md")
     files = [root / f for f in top]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in files:
