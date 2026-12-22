@@ -13,6 +13,7 @@ permissions:
 
 env:
   LIB_CAPI_PACKAGE: ricemath-steam-capi
+  LIB_CAPI_FILE: ricemath_steam_capi
   LIB_WASM_PACKAGE: ricemath-steam-wasm
   LIB_PYTHON_PACKAGE: pyrmathsteam
   LIB_REPLAY_EXAMPLE: fixture_results
@@ -60,6 +61,9 @@ jobs:
           export RUSTUP_TOOLCHAIN=stable
           export RUSTFLAGS="$IMAGE_RUSTFLAGS"
           "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE" --target-dir target/image
+          mkdir -p python/pyrmathsteam/_lib
+          cp target/image/release/lib"$LIB_CAPI_FILE".so python/pyrmathsteam/_lib/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -70,7 +74,7 @@ jobs:
             "$py/python" -m pytest -q -p no:cacheprovider /w/python/tests/test_replay.py /w/python/tests/test_pyo3_wheel.py
           SH
           docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
-            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_CAPI_FILE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
             "$IMAGE" $PRE bash /wheel-in-image.sh
       # macOS and Windows: build on the runner with the maturin module, no maturin-action.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -90,6 +94,11 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          mkdir -p python/pyrmathsteam/_lib
+          for lib in libricemath_steam_capi.dylib ricemath_steam_capi.dll; do
+            if [ -f "target/release/$lib" ]; then cp "target/release/$lib" python/pyrmathsteam/_lib/; fi
+          done
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
