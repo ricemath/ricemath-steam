@@ -40,3 +40,4 @@ The recorded read state of each release. `none` means that nobody read the relea
 | IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance | Water–vapor surface tension | `none` | `missing` |
 
 The NOTICE file also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
+| https://iapws.org/documents/release/ThCond.download | 2026-12-22 | 08e0e6114fa2a4d66dd642b3c127acea541c5b09d73abc4a8c5260c2bbeb2f78 | docs/sources/iapws-thcond.pdf |
