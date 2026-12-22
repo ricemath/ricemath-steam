@@ -18,3 +18,4 @@ Gate reached Go lint after C, wasm and Java checks passed; staticcheck failed be
 The gate rerun with writable caches has passed the core, SIMD and ARM64 checks again; waiting for the remaining binding stages.
 Go staticcheck and golangci-lint now pass with zero issues, and Go race tests pass using the writable cache; the gate continues.
 Go cross-platform builds completed; gate has advanced to the existing Python native-package and wheel checks.
+Python, Perl and R gate stages passed; MATLAB/Octave tests are now running, with documentation and error tests passed.
