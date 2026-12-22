@@ -13,6 +13,8 @@
 
 ## Unreleased
 
+- Rust: add `region2_metastable(p, t)` with the IF97 supplementary vapor equation, saturation and 5% moisture limits, and independent O/S/T reference checks.
+
 - Plain-language pages: a description of every function in `docs/pages/functions.md`, and a list of the languages that are under construction.
 
 ## 0.1.1 (2026-12-13)

@@ -57,6 +57,20 @@ All functions accept `f32` and `f64` numbers. Pass pressure in MPa and temperatu
 
 **Method:** Evaluates the IF97 region 2 equation and its derivatives.
 
+### region2_metastable
+
+**Call:** `ricemath_steam::region2_metastable(1.0_f64, 450.0)` gives enthalpy about 2768.81115 kJ/kg.
+
+**In plain words:** Tells you the state of single-phase metastable vapor below saturation.
+
+**Inputs:** `p` in MPa, 0.000611657 to 10 inclusive; `t` in K, from the 5% equilibrium moisture line to saturation inclusive. Either f32 or f64; computations use f64 and round once.
+
+**Result:** A `State` with the same fields and units as `region2`.
+
+**It fails when:** inputs are nonpositive or nonfinite (`InvalidInput`), outside the pressure or temperature domain (`OutOfRange`), or a result is nonfinite (`NoValue`). Checks report `p` before `t`.
+
+**Method:** IAPWS R7-97(2012), section 6.2, equations (18), (19). The 5% boundary uses equilibrium enthalpy at the given pressure. Use `state_pt` for equilibrium states. Other language bindings are separate work.
+
 ### region3
 
 **In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
