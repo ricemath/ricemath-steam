@@ -8,3 +8,4 @@ Corrected two Table 6 coefficient digits from the supplied PDF; all seven focuse
 Gate failures came from the launcher grep shim in isolated prerequisite tests; reran with system tools first in PATH. Restored the missing conductivity sections in the Rust README using canonical descriptions; check_pages now passes.
 Added a failing f32 boundary regression and fixed checks to round bounds before f64 evaluation; all eight conductivity tests now pass. The next gate failure exposed long lines in the retained oracle generator; formatting them without changing values.
 Oracle lint checks now pass with the existing baseline unchanged. Rechecking README acceptance tests and rerunning the full gate after the fixes.
+README acceptance exposed missing heading formatting and index entries for the retained functions; corrected both and added plain-call examples. Full gate has progressed beyond lint into runtime tests.
