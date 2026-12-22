@@ -18,3 +18,4 @@ With system tools and TypeScript-capable Node selected, the gate again passes Ru
 - 2026-12-22T23:32:41Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, PROVENANCE.md, README.md, docs/c-api.md, docs/excel.md, docs/expansion/x53-region-2-metastable-vapor.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/sources/iapws-if97-rev.pdf, docs/sources/iapws-r8-97-dielectric.pdf.
 Final gate passed Go standalone packaging, wasm replay, Python wheels, and Perl's 27331 checks. R replay is progressing again; required language-page additions remain intact.
 R final replay passed all 14761 checks with no failures, warnings or skips. Awaiting MATLAB, Excel and XLL completion using the verified TypeScript-capable Node.
+Final MATLAB replay passed 14673 rows with zero differences; all 21 Excel tests pass with the correct Node runtime. Gate is completing XLL cross-build, lint and Wine harness checks.
