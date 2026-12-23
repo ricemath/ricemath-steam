@@ -5,8 +5,9 @@ use ricemath_steam::region5::{
 };
 use ricemath_steam::select::{
     saturated_liquid, saturated_liquid_propagate, saturated_vapor, saturated_vapor_propagate,
-    state_pt, state_pt_propagate, state_pt_u, thermal_coefficients_pt,
-    thermal_coefficients_pt_propagate, thermal_coefficients_pt_u,
+    state_ph, state_ph_propagate, state_ph_u, state_ps_propagate, state_ps_u, state_pt,
+    state_pt_propagate, state_pt_u, thermal_coefficients_pt, thermal_coefficients_pt_propagate,
+    thermal_coefficients_pt_u,
 };
 use ricemath_steam::uncertain::Measured;
 
@@ -159,4 +160,25 @@ fn near_limit_and_bad_std_dev() {
     assert!(state_pt_propagate(&[10.0_f64, 500.0], &[f64::NAN, 0.0], None).is_err());
     let bad = [[1.0, 2.0], [2.0, 1.0]];
     assert!(state_pt_propagate(&[10.0_f64, 500.0], &[0.0, 0.0], Some(&bad)).is_err());
+}
+
+#[test]
+fn inverse_state_gradient_is_implicit() {
+    let a = state_pt(10.0_f64, 500.0).unwrap();
+    let r = state_ph_propagate(&[10.0_f64, a.h], &[0.0, 0.0], None).unwrap();
+    // dT/dh at constant p is 1/cp.
+    assert!(close(r[1].as_ref().unwrap().gradient[1], 1.0 / a.cp, 1e-9));
+    let b = state_ps_propagate(&[10.0_f64, a.s], &[0.0, 0.0], None).unwrap();
+    assert!(close(b[1].as_ref().unwrap().gradient[1], a.t / a.cp, 1e-9));
+    // Value bits equal the plain call; all inputs exact give std_dev 0.
+    let u = state_ph_u(Measured::exact(10.0_f64), Measured::exact(a.h)).unwrap();
+    let plain = state_ph(10.0_f64, a.h).unwrap();
+    assert_eq!(u.t.unwrap().value.to_bits(), plain.t.to_bits());
+    assert_eq!(u.t.unwrap().std_dev, 0.0);
+    // The density with a pressure uncertainty has a finite, positive std_dev.
+    let w = state_ps_u(
+        Measured::new(10.0_f64, 0.01).unwrap(),
+        Measured::new(a.s, 0.01).unwrap(),
+    );
+    assert!(w.unwrap().rho.unwrap().std_dev > 0.0);
 }
