@@ -56,6 +56,10 @@ export interface Functions {
   wetPropertiesPx(p: number, x: number): WetProperties;
   surfaceTension(t: number): number;
   viscosity(rho: number, t: number): number;
+  dielectricConstant(t: number, rho: number): number;
+  refractiveIndex(t: number, rho: number, wavelength: number): number;
+  region2Metastable(p: number, t: number): State;
+  thermalConductivityRhoT(rho: number, t: number): number;
 }
 export interface SteamExports extends WebAssembly.Exports {
   memory: WebAssembly.Memory;

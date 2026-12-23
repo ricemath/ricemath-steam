@@ -130,6 +130,10 @@ Quality is dimensionless; region numbers are 1, 2, 3 or 5.
 | `STEAM.WET_PROPERTIES_PX` | `p`: Pressure in MPa, saturation at 273.15 K through 623.15 K; `x`: Dimensionless vapor mass fraction, 0 <= x <= 1. | `wet_properties_px` |
 | `STEAM.SURFACE_TENSION` | `t`: Temperature in K, 273.15 <= t <= 647.096. | `surface_tension` |
 | `STEAM.VISCOSITY` | `rho`: Finite density in kg/m^3, rho >= 0; `t`: Temperature in K, 273.15 <= t <= 1173.15. | `viscosity` |
+| `STEAM.DIELECTRIC_CONSTANT` | `t`: Temperature in K; `rho`: Density in kg/m^3. | `dielectric_constant` |
+| `STEAM.REFRACTIVE_INDEX` | `t`: Temperature in K; `rho`: Density in kg/m^3; `wavelength`: Wavelength in micrometres, 0.2 <= wavelength <= 1.1. | `refractive_index` |
+| `STEAM.REGION2_METASTABLE` | `p`: Pressure in MPa, 0.000611657 <= p <= 10; `t`: Temperature in K. | `region2_metastable` |
+| `STEAM.THERMAL_CONDUCTIVITY_RHO_T` | `rho`: Density in kg/m^3; `t`: Temperature in K, 623.15 <= t <= 863.15. | `thermal_conductivity_rho_t` |
 
 The direct region functions do not check phase boundaries: region 1 does not check the saturation
 side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary.
@@ -1317,6 +1321,157 @@ Cell values:
 ```
 
 **Method:** Evaluates the IAPWS industrial viscosity formula, without the critical enhancement.
+
+### `DIELECTRIC_CONSTANT`
+
+**In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
+
+- **Call:** `=STEAM.DIELECTRIC_CONSTANT(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | see IAPWS R8-97 |
+| `rho` | number (cell or typed value) | kg/m³ | Density in kg/m³ | rho >= 0 |
+
+**Result:** One number, without a unit.
+
+**Errors:**
+
+- `t` or `rho` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t` or `rho` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.DIELECTRIC_CONSTANT(300, 998)
+```
+
+Cell values:
+
+```text
+77.8669904587
+```
+
+**Method:** Evaluates the IAPWS R8-97 static dielectric constant formula.
+
+### `REFRACTIVE_INDEX`
+
+**In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
+
+- **Call:** `=STEAM.REFRACTIVE_INDEX(A1, B1, C1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number (cell or typed value) | K | Temperature in K | see IAPWS R9-97 |
+| `rho` | number (cell or typed value) | kg/m³ | Density in kg/m³ | rho >= 0 |
+| `wavelength` | number (cell or typed value) | µm | Wavelength in micrometres | 0.2 <= wavelength <= 1.1 |
+
+**Result:** One number, without a unit.
+
+**Errors:**
+
+- `t`, `rho` or `wavelength` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `t`, `rho` or `wavelength` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REFRACTIVE_INDEX(298.15, 997, 0.589)
+```
+
+Cell values:
+
+```text
+1.33285203699
+```
+
+**Method:** Evaluates the IAPWS R9-97 refractive index formula.
+
+### `REGION2_METASTABLE`
+
+**In plain words:** Tells you the state of single-phase metastable vapor below saturation.
+
+- **Call:** `=STEAM.REGION2_METASTABLE(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number (cell or typed value) | MPa | Pressure in MPa | 0.000611657 <= p <= 10 |
+| `t` | number (cell or typed value) | K | Temperature in K | metastable range of region 2 |
+
+**Result:** One row of 10 cells, in this order:
+- `p`: pressure, MPa
+- `t`: temperature, K
+- `rho`: density, kg/m³
+- `v`: volume of one kilogram, m³/kg
+- `u`: internal energy, kJ/kg
+- `h`: enthalpy, kJ/kg
+- `s`: entropy, kJ/(kg K)
+- `cp`: heat capacity at fixed pressure, kJ/(kg K)
+- `cv`: heat capacity at fixed volume, kJ/(kg K)
+- `w`: speed of sound, m/s
+
+**Errors:**
+
+- `p` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `p` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.REGION2_METASTABLE(0.1, 370)
+```
+
+Cell values:
+
+```text
+0.1, 370, 0.59511051594, 1.680360157, 2501.15809695, 2669.19411265, 7.34330919933, 2.10110651545, 1.57187246127, 469.864916312
+```
+
+**Method:** Evaluates the IAPWS metastable steam equation of region 2.
+
+### `THERMAL_CONDUCTIVITY_RHO_T`
+
+**In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
+
+- **Call:** `=STEAM.THERMAL_CONDUCTIVITY_RHO_T(A1, B1)`, with each input in its own cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rho` | number (cell or typed value) | kg/m³ | Density in kg/m³ | rho > 0 |
+| `t` | number (cell or typed value) | K | Temperature in K | 623.15 <= t <= 863.15 |
+
+**Result:** One number, in W/(m K).
+
+**Errors:**
+
+- `rho` or `t` is NaN, infinite or has an invalid sign: `#NUM!`. Give a finite number that is inside the limits.
+- `rho` or `t` is outside its limits: `#VALUE!`. Give a number that is inside the limits in the table.
+- The result is not a finite number: `#NUM!`. Move the inputs away from the edge of the valid range.
+
+**Example:**
+
+```excel
+=STEAM.THERMAL_CONDUCTIVITY_RHO_T(322, 650)
+```
+
+Cell values:
+
+```text
+0.54933840852
+```
+
+**Method:** Evaluates the IAPWS thermal conductivity with the critical enhancement.
 
 ## Errors
 

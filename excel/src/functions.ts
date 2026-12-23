@@ -287,3 +287,40 @@ export function surface_tension(t: number): number {
 export function viscosity(rho: number, t: number): number {
   return call(() => engine().f64.viscosity(rho, t));
 }
+
+/** Static dielectric constant of water (IAPWS R8-97).
+ * @customfunction DIELECTRIC_CONSTANT
+ * @param t Temperature in K.
+ * @param rho Density in kg/m^3.
+ * @returns Dimensionless static dielectric constant. */
+export function dielectric_constant(t: number, rho: number): number {
+  return call(() => engine().f64.dielectricConstant(t, rho));
+}
+
+/** Refractive index of water and steam (IAPWS R9-97).
+ * @customfunction REFRACTIVE_INDEX
+ * @param t Temperature in K.
+ * @param rho Density in kg/m^3.
+ * @param wavelength Wavelength in micrometres, 0.2 <= wavelength <= 1.1.
+ * @returns Dimensionless refractive index. */
+export function refractive_index(t: number, rho: number, wavelength: number): number {
+  return call(() => engine().f64.refractiveIndex(t, rho, wavelength));
+}
+
+/** Metastable steam in region 2 below the saturation line.
+ * @customfunction REGION2_METASTABLE
+ * @param p Pressure in MPa, 0.000611657 <= p <= 10.
+ * @param t Temperature in K.
+ * @returns One row: p, t, rho, v, u, h, s, cp, cv, w. */
+export function region2_metastable(p: number, t: number): number[][] {
+  return call(() => spill(engine().f64.region2Metastable(p, t)));
+}
+
+/** Thermal conductivity with the critical enhancement from density and temperature.
+ * @customfunction THERMAL_CONDUCTIVITY_RHO_T
+ * @param rho Density in kg/m^3.
+ * @param t Temperature in K, 623.15 <= t <= 863.15.
+ * @returns Thermal conductivity in W/(m K). */
+export function thermal_conductivity_rho_t(rho: number, t: number): number {
+  return call(() => engine().f64.thermalConductivityRhoT(rho, t));
+}

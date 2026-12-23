@@ -4,7 +4,7 @@ import * as functions from "./functions.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (a: number, b: number) => number | number[][]): void;
+  associate(id: string, fn: (...args: number[]) => number | number[][]): void;
   Error: new (code: string, message: string) => object;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
@@ -40,6 +40,10 @@ export const associations = {
   WET_PROPERTIES_PX: functions.wet_properties_px,
   SURFACE_TENSION: functions.surface_tension,
   VISCOSITY: functions.viscosity,
+  DIELECTRIC_CONSTANT: functions.dielectric_constant,
+  REFRACTIVE_INDEX: functions.refractive_index,
+  REGION2_METASTABLE: functions.region2_metastable,
+  THERMAL_CONDUCTIVITY_RHO_T: functions.thermal_conductivity_rho_t,
 };
 
 Office.onReady(async (): Promise<void> => {

@@ -33,3 +33,5 @@ Binding precision: C and Java provide double and float; MATLAB and Octave provid
 Native Go now exposes the functions in this note; see `go/README.md` and `go/additions_test.go`. Ada and WebAssembly additions remain pending.
 
 Python, Perl and R now expose both functions, `thermal_conductivity_rho_t` and `region2_metastable` too (double and single precision).
+
+COBOL reaches all four functions (`thermal_conductivity_rho_t`, `region2_metastable`, dielectric constant, refractive index) by `CALL STATIC` of the C library; see `cobol/README.md` and `cobol/tests/run_four.sh`.
