@@ -16,6 +16,10 @@ setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
 const bound: Record<string, ((...args: number[]) => number | number[][]) | undefined> = functions;
 const snake = (member: string): string => member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 const rows = results(path);
+const tableChecked = new Set(["dielectric_constant", "refractive_index"]);
+const num = (text: string): number => Number(text.replaceAll("_", ""));
+const rust = (name: string): string =>
+  readFileSync(new URL(`../../tests/${name}`, import.meta.url), "utf8");
 
 await test("Given wrapper members, when bindings are checked, then each member has a custom function", (): void => {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
@@ -23,6 +27,9 @@ await test("Given wrapper members, when bindings are checked, then each member h
     const name = snake(member);
     assert.equal(typeof bound[name], "function", `missing custom function for ${member}`);
     assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length, 2, member);
+    // dielectric_constant and refractive_index have no native fixture rows; the test below reads
+    // their release tables from tests/dielectric.rs and tests/refractive.rs.
+    if (tableChecked.has(name)) continue;
     assert.ok(
       rows.some((row) => steam.functionNames[Number(row[2])] === name),
       `no replay for ${member}`,
@@ -97,4 +104,40 @@ await test("Given fixture files, when replay labels are checked, then every sour
   }
   assert.deepEqual(list("-"), []);
   assert.equal(bits(numberOf("8000000000000000")), "8000000000000000");
+});
+
+await test("Given the release tables, when Excel replays them, then dielectric and refractive values match the Rust tolerance", (): void => {
+  const diel = rust("dielectric.rs");
+  const rows4 = [...diel.matchAll(/^ {4}\(([\d_.]+), ([\d_.]+), ([\d_.]+)\),$/gm)].map((x) =>
+    x.slice(1).map((v) => num(v)),
+  );
+  const molar = num(/const MOLAR_MASS: f64 = ([\d_.]+);/.exec(diel)?.[1] ?? "");
+  assert.equal(rows4.length, 10);
+  for (const [t = 0, rho = 0, eps = 0] of rows4) {
+    assert.ok(
+      Math.abs(functions.dielectric_constant(t, rho * molar) - eps) <= 3e-5,
+      `eps ${String(t)}`,
+    );
+  }
+  const refr = rust("refractive.rs");
+  const start = refr.indexOf("const TABLE3");
+  const block = refr.slice(start, refr.indexOf("];", start));
+  const rows3 = [...block.matchAll(/\(\s*([\d_.]+),\s*([\d_.]+),\s*\[([^\]]*)\],?\s*\)/g)];
+  assert.equal(rows3.length, 12);
+  let checked = 0;
+  for (const x of rows3) {
+    const lambda = num(x[1] ?? "");
+    const tc = num(x[2] ?? "");
+    const row = (x[3] ?? "").split(",").map((v) => num(v.trim()));
+    [0.1, 1, 10, 100].forEach((p, k): void => {
+      if (tc > 400 && k === 3) return;
+      const t = tc + 273.15;
+      const rho = steam.f64.statePt(p, t).rho;
+      assert.ok(Math.abs(functions.refractive_index(t, rho, lambda) - (row[k] ?? NaN)) <= 2e-5);
+      checked++;
+    });
+  }
+  assert.equal(checked, 45);
+  assert.throws(() => functions.dielectric_constant(300, -1), /^Error: #NUM!: rho:/);
+  assert.throws(() => functions.refractive_index(300, 998, 5), /^Error: #VALUE!: wavelength:/);
 });
