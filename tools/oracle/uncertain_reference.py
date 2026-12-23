@@ -281,6 +281,101 @@ def refractive(t: Num, rho: Num, wavelength: Num) -> Num:
     return mp.sqrt((1 + 2 * x) / (1 - x))
 
 
+def region3_fn(field: str) -> Fn:
+    """Return one field of region 3 as a function of (rho, t)."""
+
+    def fn(rho: Num, t: Num) -> Num:
+        return F.region3(rho, t, route=ROUTE)[field]
+
+    return fn
+
+
+def region3_rows(points: list) -> list[str]:
+    """Return the rows of region3: outputs `[p, t, rho, v, u, h, s, cp, cv, w]` of (rho, t)."""
+    lines = []
+    for r0, t0 in points:
+        rho, t = mpf(r0), mpf(t0)
+        pf = region3_fn("p")
+        outs = [(pf(rho, t), [partial(pf, (rho, t), 0), partial(pf, (rho, t), 1)])]
+        outs.append((t, [mpf(0), mpf(1)]))
+        outs.append((rho, [mpf(1), mpf(0)]))
+        for f in STATE[1:]:
+            fn = region3_fn(f)
+            outs.append((fn(rho, t), [partial(fn, (rho, t), 0), partial(fn, (rho, t), 1)]))
+        lines += row("region3", (r0, t0), outs)
+    return lines
+
+
+def root_density(p: Num, t: Num, lo: Num, hi: Num) -> Num:
+    """Return the density at which the region 3 pressure is p, between lo and hi."""
+    return mp.findroot(
+        lambda r: F.region3(r, t, route=ROUTE)["p"] - p, (lo, hi), solver="anderson", tol=TINY
+    )
+
+
+def region3_pt_rows(points: list) -> list[str]:
+    """Return the rows of region3_pt: the density is the root of p(rho, t) = p."""
+    lines = []
+    for p0, t0 in points:
+        p, t = mpf(p0), mpf(t0)
+
+        def state(pp: Num, tt: Num, f: str) -> Num:
+            rho = root_density(pp, tt, mpf(100), mpf(900))
+            return rho if f == "rho" else F.region3(rho, tt, route=ROUTE)[f]
+
+        outs = [(p, [mpf(1), mpf(0)]), (t, [mpf(0), mpf(1)])]
+        for f in STATE:
+
+            def fn(pp: Num, tt: Num, f: str = f) -> Num:
+                return state(pp, tt, f)
+
+            outs.append((fn(p, t), [partial(fn, (p, t), 0), partial(fn, (p, t), 1)]))
+        lines += row("region3_pt", (p0, t0), outs)
+    return lines
+
+
+def sat_density(t: Num, liquid: bool) -> Num:
+    """Return the density of the saturated phase in region 3 at t."""
+    ps = pressure_of(t)
+
+    def g(r: Num) -> Num:
+        return F.region3(r, t, route=ROUTE)["p"] - ps
+
+    if liquid:
+        hi = mpf(765)
+        while g(hi - 2) >= 0:
+            hi -= 2
+        lo = hi - 2
+    else:
+        lo = mpf(40)
+        while g(lo + 1) < 0:
+            lo += 1
+        hi = lo + 1
+    return mp.findroot(g, (lo, hi), solver="anderson", tol=TINY)
+
+
+def saturated_region3_rows(name: str, liquid: bool, temps: list) -> list[str]:
+    """Return the rows of a saturated phase of region 3, a function of t alone."""
+    lines = []
+    for t0 in temps:
+        t = mpf(t0)
+        outs = [(pressure_of(t), [partial(pressure_of, (t,), 0)]), (t, [mpf(1)])]
+        for f in STATE:
+
+            def along(tt: Num, f: str = f) -> Num:
+                rho = sat_density(tt, liquid)
+                return rho if f == "rho" else F.region3(rho, tt, route=ROUTE)[f]
+
+            outs.append((along(t), [partial(along, (t,), 0)]))
+        lines += row(name, (t0,), outs)
+    return lines
+
+
+def background(rho: Num, t: Num) -> Num:
+    """Return the background thermal conductivity."""
+    return F.thermal_conductivity_background(rho, t, route=ROUTE)
+
+
 def main() -> None:
     """Write tests/data/uncertain_reference.tsv."""
     out = [
@@ -320,6 +415,12 @@ def main() -> None:
     out += plain_rows("vaporization_enthalpy", vaporization, [(373.15,), (550.0,)])
     out += plain_rows("dielectric_constant", dielectric, [(298.15, 997.0), (500.0, 100.0)])
     out += plain_rows("refractive_index", refractive, [(298.15, 997.0, 0.589), (400.0, 900.0, 0.8)])
+    out += region3_rows([(500.0, 650.0), (200.0, 700.0)])
+    out += region3_pt_rows([(40.0, 700.0), (25.0, 800.0)])
+    out += saturated_region3_rows("saturated_liquid_region3", True, [630.0, 640.0])
+    out += saturated_region3_rows("saturated_vapor_region3", False, [630.0, 640.0])
+    out += state_rows("region5", F.region5, [(3.0, 1200.0), (0.5, 1500.0)])
+    out += plain_rows("conductivity_background", background, [(998.0, 300.0), (5.0, 500.0)])
     path = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
     sys.stdout.write(f"wrote {len(out) - 2} rows\n")
