@@ -11,7 +11,7 @@ static void docs_example(HMODULE module, char lines[4][256]) {
         {"saturation_pressure", "STEAM.SATURATION_PRESSURE(-1)", -1, 0, 1}
     };
     for (uint64_t i = 0; i < 4; ++i) {
-        const double args[] = {examples[i].first, examples[i].second};
+        const double args[] = {examples[i].first, examples[i].second, 0};
         const XLOPER12 *result = invoke(module, examples[i].symbol, args,
                                        examples[i].unary != 0 ? 1 : 2);
         check(result != NULL, "document example export");
@@ -90,4 +90,75 @@ static void docs(HMODULE module) {
     char expected[4][256] = {{0}};
     docs_example(module, expected);
     docs_guide(expected);
+}
+
+/* Given the five additions, worksheet results and invalid inputs match the C ABI. */
+static void additions(HMODULE module) {
+    const struct { const char *name; double args[3]; int argc, state; } examples[] = {
+        {"thermal_conductivity", {20, 620, 0}, 2, 0},
+        {"thermal_conductivity_rho_t", {222, 647.35, 0}, 2, 0},
+        {"region2_metastable", {1, 450, 0}, 2, 1},
+        {"dielectric_constant", {300, 997, 0}, 2, 0},
+        {"refractive_index", {273.15, 999.84, 0.589}, 3, 0}
+    };
+    for (size_t i = 0; i < sizeof examples / sizeof examples[0]; ++i) {
+        double expected[10] = {0}; int count = 0;
+        for (size_t j = 0; j < sizeof references / sizeof references[0]; ++j) {
+            if (strcmp(examples[i].name, references[j].name) == 0) {
+                check(references[j].call(examples[i].args, expected, &count) == 0, "addition C example");
+            }
+        }
+        check(same_result(invoke(module, examples[i].name, examples[i].args, examples[i].argc),
+                          expected, count, 0), "addition result bits and shape");
+        char output[64];
+        (void)snprintf(output, sizeof output, "%.15g", expected[examples[i].state != 0 ? 5 : 0]);
+        FILE *document = fopen("docs/excel-xll.md", "r");
+        check(document != NULL, "addition document");
+        if (document != NULL) {
+            char line[2048]; int found = 0;
+            while (fgets(line, sizeof line, document) != NULL) {
+                if (strstr(line, output) != NULL) { found = 1; }
+            }
+            check(found, "addition documented output");
+            check(ferror(document) == 0 && fclose(document) == 0, "addition document read");
+        }
+        double bad[] = {-1, examples[i].args[1], examples[i].args[2]};
+        check(same_result(invoke(module, examples[i].name, bad, examples[i].argc),
+                          expected, 0, RM_STEAM_INVALID_INPUT), "addition invalid input");
+    }
+}
+/* Given independent reference rows, conductivity and metastable UDFs meet their bounds. */
+static void addition_reference_rows(HMODULE module, const char *filename, int state) {
+    FILE *input = fopen(filename, "r");
+    check(input != NULL, "addition reference file");
+    if (input == NULL) { return; }
+    char line[2048]; unsigned checked = 0;
+    while (fgets(line, sizeof line, input) != NULL) {
+        char name[128], error[32]; double args[3] = {0}, expected = 0, scale = 0, k = 0;
+        const int fields = sscanf(line, "%127[^\t]\t%lf\t%lf\t%31[^\t]\t%lf\t%lf\t%lf",
+                                  name, &args[0], &args[1], error, &expected, &scale, &k);
+        if (fields < 6 || strcmp(error, "-") != 0) { continue; }
+        char *field = strchr(name, '.');
+        if (field != NULL) { *field = '\0'; ++field; }
+        const XLOPER12 *got = invoke(module, name, args, 2);
+        check(got != NULL, "addition reference export");
+        if (got == NULL) { continue; }
+        double value = 0;
+        if (state != 0) {
+            const char *const names[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+            check(got->xltype == xltypeMulti && got->val.array.columns == 10, "metastable reference shape");
+            if (got->xltype != xltypeMulti || got->val.array.columns != 10) { continue; }
+            for (size_t j = 0; j < 10; ++j) {
+                if (field != NULL && strcmp(field, names[j]) == 0) { value = got->val.array.lparray[j].val.num; }
+            }
+        } else {
+            check(got->xltype == xltypeNum, "conductivity reference scalar");
+            if (got->xltype != xltypeNum) { continue; }
+            value = got->val.num;
+        }
+        const double bound = state != 0 ? k * 0x1p-52 * scale : scale * fabs(expected);
+        check(fabs(value - expected) <= bound, "addition reference bound"); ++checked;
+    }
+    check(ferror(input) == 0 && fclose(input) == 0, "addition reference read");
+    check(checked > 10, "addition reference rows checked");
 }

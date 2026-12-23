@@ -153,9 +153,9 @@ static void replay_line(HMODULE module, char *line, struct ReplayCounts *counts)
     if (strcmp(fields[1], "f64") != 0) { check(0, "bad precision"); return; }
     const char *name = functions[number];
     if (!registered(name)) { ++counts->skipped; return; }
-    double args[2] = {0};
+    double args[3] = {0};
     double values[10] = {0};
-    const int argc = hex_values(fields[4], args, 2);
+    const int argc = hex_values(fields[4], args, 3);
     const int count = hex_values(fields[5], values, 10);
     const int code = (int)status;
     const XLOPER12 *got = invoke(module, name, args, argc);

@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include <math.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -263,9 +264,9 @@ static void replay_line(HMODULE module, char *line, struct ReplayCounts *counts)
     if (strcmp(fields[1], "f64") != 0) { check(0, "bad precision"); return; }
     const char *name = functions[number];
     if (!registered(name)) { ++counts->skipped; return; }
-    double args[2] = {0};
+    double args[3] = {0};
     double values[10] = {0};
-    const int argc = hex_values(fields[4], args, 2);
+    const int argc = hex_values(fields[4], args, 3);
     const int count = hex_values(fields[5], values, 10);
     const int code = (int)status;
     const XLOPER12 *got = invoke(module, name, args, argc);
@@ -323,6 +324,9 @@ int main(int argc, char **argv) {
     for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1, "registered once"); }
     check(frees == 1, "name freed");
     docs(module);
+    additions(module);
+    addition_reference_rows(module, "tests/data/conductivity_critical.tsv", 0);
+    addition_reference_rows(module, "tests/data/region2_metastable.tsv", 1);
     coverage();
     replay(module, argc >= 3 ? argv[2] : NULL);
     double expected = 0;
