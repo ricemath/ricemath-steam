@@ -1075,6 +1075,42 @@ sigma = 0.0589119 N/m
 
 - **Method:** Evaluates the IAPWS surface tension equation.
 
+### `thermal_conductivity_rho_t`
+
+- **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
+- **Call:** `steam.thermal_conductivity_rho_t(rho: float, t: float)`. The single precision form is `steam.thermal_conductivity_rho_t_f32`.
+- **Inputs:** rho: kg/m^3, density, 0 or more; t: K, temperature, 623.15 to 863.15.
+- **Result:** the thermal conductivity in W/(m K).
+- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Example:** `print(f"{steam.thermal_conductivity_rho_t(500.0, 700.0):.9f}")` prints `0.390463789` (the field `rho` for a state).
+
+### `region2_metastable`
+
+- **In plain words:** Gives the state of metastable steam (steam that is cooler than its saturation temperature).
+- **Call:** `steam.region2_metastable(p: float, t: float)`. The single precision form is `steam.region2_metastable_f32`.
+- **Inputs:** p: MPa, pressure; t: K, temperature, inside the metastable region.
+- **Result:** a state with p, t, rho, v, u, h, s, cp, cv and w.
+- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Example:** `print(f"{steam.region2_metastable(1.0, 450.0).rho:.9f}")` prints `5.194358883` (the field `rho` for a state).
+
+### `dielectric_constant`
+
+- **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
+- **Call:** `steam.dielectric_constant(t: float, rho: float)`. The single precision form is `steam.dielectric_constant_f32`.
+- **Inputs:** t: K, temperature, 238 to 873; rho: kg/m^3, density, 0 to 1300.
+- **Result:** the dielectric constant (no unit).
+- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Example:** `print(f"{steam.dielectric_constant(300.0, 997.0):.9f}")` prints `77.784061626` (the field `rho` for a state).
+
+### `refractive_index`
+
+- **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
+- **Call:** `steam.refractive_index(t: float, rho: float, wavelength: float)`. The single precision form is `steam.refractive_index_f32`.
+- **Inputs:** t: K, 261.15 to 773.15; rho: kg/m^3, 0 to 1060; wavelength: um, 0.2 to 1.1.
+- **Result:** the refractive index (no unit).
+- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Example:** `print(f"{steam.refractive_index(293.15, 998.0, 0.589):.9f}")` prints `1.333290917` (the field `rho` for a state).
+
 ## Errors
 
 All calculation errors are subclasses of `SteamError`. Catch it to catch them all:
@@ -1152,41 +1188,3 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Added functions
-
-### `thermal_conductivity_rho_t`
-
-- **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
-- **Call:** `steam.thermal_conductivity_rho_t(rho: float, t: float)`. The single precision form is `steam.thermal_conductivity_rho_t_f32`.
-- **Inputs:** rho: kg/m^3, density, 0 or more; t: K, temperature, 623.15 to 863.15.
-- **Result:** the thermal conductivity in W/(m K).
-- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
-- **Example:** `print(f"{steam.thermal_conductivity_rho_t(500.0, 700.0):.9f}")` prints `0.390463789` (the field `rho` for a state).
-
-### `region2_metastable`
-
-- **In plain words:** Gives the state of metastable steam (steam that is cooler than its saturation temperature).
-- **Call:** `steam.region2_metastable(p: float, t: float)`. The single precision form is `steam.region2_metastable_f32`.
-- **Inputs:** p: MPa, pressure; t: K, temperature, inside the metastable region.
-- **Result:** a state with p, t, rho, v, u, h, s, cp, cv and w.
-- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
-- **Example:** `print(f"{steam.region2_metastable(1.0, 450.0).rho:.9f}")` prints `5.194358883` (the field `rho` for a state).
-
-### `dielectric_constant`
-
-- **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
-- **Call:** `steam.dielectric_constant(t: float, rho: float)`. The single precision form is `steam.dielectric_constant_f32`.
-- **Inputs:** t: K, temperature, 238 to 873; rho: kg/m^3, density, 0 to 1300.
-- **Result:** the dielectric constant (no unit).
-- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
-- **Example:** `print(f"{steam.dielectric_constant(300.0, 997.0):.9f}")` prints `77.784061626` (the field `rho` for a state).
-
-### `refractive_index`
-
-- **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
-- **Call:** `steam.refractive_index(t: float, rho: float, wavelength: float)`. The single precision form is `steam.refractive_index_f32`.
-- **Inputs:** t: K, 261.15 to 773.15; rho: kg/m^3, 0 to 1060; wavelength: um, 0.2 to 1.1.
-- **Result:** the refractive index (no unit).
-- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
-- **Example:** `print(f"{steam.refractive_index(293.15, 998.0, 0.589):.9f}")` prints `1.333290917` (the field `rho` for a state).

@@ -104,6 +104,10 @@ to the two Python names in order. All computational functions can raise `SteamEr
 | `region1`, `region1_f32` | `rm_steam_region1`, `rm_steam_region1_f32` | p, t | State |
 | `region2`, `region2_f32` | `rm_steam_region2`, `rm_steam_region2_f32` | p, t | State |
 | `region3`, `region3_f32` | `rm_steam_region3`, `rm_steam_region3_f32` | rho, t | State |
+| `region2_metastable`, `region2_metastable_f32` | `rm_steam_region2_metastable`, `rm_steam_region2_metastable_f32` | p, t | State |
+| `dielectric_constant`, `dielectric_constant_f32` | `rm_steam_dielectric_constant`, `rm_steam_dielectric_constant_f32` | t, rho | float |
+| `refractive_index`, `refractive_index_f32` | `rm_steam_refractive_index`, `rm_steam_refractive_index_f32` | t, rho, wavelength | float |
+| `thermal_conductivity_rho_t`, `thermal_conductivity_rho_t_f32` | `rm_steam_thermal_conductivity_rho_t`, `rm_steam_thermal_conductivity_rho_t_f32` | rho, t | float |
 | `region5`, `region5_f32` | `rm_steam_region5`, `rm_steam_region5_f32` | p, t | State |
 | `saturation_pressure`, `saturation_pressure_f32` | `rm_steam_saturation_pressure`, `rm_steam_saturation_pressure_f32` | t | float (MPa) |
 | `saturation_temperature`, `saturation_temperature_f32` | `rm_steam_saturation_temperature`, `rm_steam_saturation_temperature_f32` | p | float (K) |
