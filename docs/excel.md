@@ -1324,7 +1324,7 @@ Cell values:
 
 ### `DIELECTRIC_CONSTANT`
 
-**In plain words:** Tells you how strongly water screens an electric field, when you know the temperature and density.
+**In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
 
 - **Call:** `=STEAM.DIELECTRIC_CONSTANT(A1, B1)`, with each input in its own cell.
 
@@ -1359,7 +1359,7 @@ Cell values:
 
 ### `REFRACTIVE_INDEX`
 
-**In plain words:** Tells you how much light bends in water or steam, when you know the temperature, density and wavelength of the light.
+**In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
 
 - **Call:** `=STEAM.REFRACTIVE_INDEX(A1, B1, C1)`, with each input in its own cell.
 
@@ -1395,7 +1395,7 @@ Cell values:
 
 ### `REGION2_METASTABLE`
 
-**In plain words:** Tells you the full state of steam that is cooler than its saturation temperature but has not condensed yet.
+**In plain words:** Tells you the state of single-phase metastable vapor below saturation.
 
 - **Call:** `=STEAM.REGION2_METASTABLE(A1, B1)`, with each input in its own cell.
 
@@ -1440,7 +1440,7 @@ Cell values:
 
 ### `THERMAL_CONDUCTIVITY_RHO_T`
 
-**In plain words:** Tells you how well water near the critical point carries heat, when you know its density and temperature.
+**In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
 
 - **Call:** `=STEAM.THERMAL_CONDUCTIVITY_RHO_T(A1, B1)`, with each input in its own cell.
 

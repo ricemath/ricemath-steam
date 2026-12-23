@@ -111,7 +111,7 @@ await test("Given the release tables, when Excel replays them, then dielectric a
   const rows4 = [...diel.matchAll(/^ {4}\(([\d_.]+), ([\d_.]+), ([\d_.]+)\),$/gm)].map((x) =>
     x.slice(1).map((v) => num(v)),
   );
-  const molar = num(diel.match(/const MOLAR_MASS: f64 = ([\d_.]+);/)?.[1] ?? "");
+  const molar = num(/const MOLAR_MASS: f64 = ([\d_.]+);/.exec(diel)?.[1] ?? "");
   assert.equal(rows4.length, 10);
   for (const [t = 0, rho = 0, eps = 0] of rows4) {
     assert.ok(
