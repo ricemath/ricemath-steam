@@ -1226,6 +1226,14 @@ code 0, 1.33434342009622
 
 - **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
 
+## Optional uncertainty header
+
+`include/ricemath_steam_uncertain.h` is optional and includes the plain header, which is unchanged. It defines `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32`, each in its own guard (`RM_MEASURED_DEFINED` and the like), so a header of another ricemath library can define the same type in either order. Frozen sizes: 16, 24, 8 and 12 bytes; `note` is at offset 16 and 8.
+
+A note is 0 (nothing to report) or `kind + 256 * (input position + 1)`: kind 1 `near_limit`, kind 2 `unavailable` (value and `std_dev` are NaN). A call with a note returns status 0. `rm_steam_note_text(note)` returns a static text; never free it. New status kinds: 7 `invalid_std_dev`, 8 `uncertain_unsupported`; kinds 0 to 6 are unchanged.
+
+Binding inventories list `rm_steam_note_text` as excluded, reason "uncertain call, next rows".
+
 ## Errors
 
 Each function returns an `int32_t`. 0 is success. Any other value is `kind + 256 * (position + 1)`. The position is the zero-based position of the wrong argument. The code is the kind alone when no argument is at fault.
