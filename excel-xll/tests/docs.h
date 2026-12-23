@@ -122,7 +122,7 @@ static void additions(HMODULE module) {
             check(found, "addition documented output");
             check(ferror(document) == 0 && fclose(document) == 0, "addition document read");
         }
-        double bad[] = {-1, examples[i].args[1], examples[i].args[2]};
+        const double bad[] = {-1, examples[i].args[1], examples[i].args[2]};
         check(same_result(invoke(module, examples[i].name, bad, examples[i].argc),
                           expected, 0, RM_STEAM_INVALID_INPUT), "addition invalid input");
     }
