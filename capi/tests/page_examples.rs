@@ -95,7 +95,7 @@ mod tests {
     fn each_c_example_prints_the_text_block_after_it() {
         // Given the C examples of the page, when each is compiled and run, then its output equals the block after it.
         let all = examples(PAGE);
-        assert!(all.len() >= 32, "found {} examples", all.len());
+        assert!(all.len() >= 37, "found {} examples", all.len());
         let dir = std::env::temp_dir().join(format!("ricemath-steam-page-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let lib = library();
@@ -120,7 +120,7 @@ mod tests {
             }
             names.push(name.to_string());
         }
-        assert_eq!(names.len(), 30);
+        assert_eq!(names.len(), 35);
         for name in names {
             let header = format!("\n### `{name}`\n");
             let start = PAGE
