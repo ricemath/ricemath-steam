@@ -1,3 +1,5 @@
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
@@ -11,10 +13,16 @@ package body Fluid_Tests is
    use AUnit.Assertions;
    use Ricemath_Steam;
 
+   function Float_Bits is new Ada.Unchecked_Conversion
+     (Interfaces.Unsigned_32, Float);
+   function Double_Bits is new Ada.Unchecked_Conversion
+     (Interfaces.Unsigned_64, Long_Float);
+
    generic
       type Real is digits <>;
+      Nan : Real;
    package Checks is
-      procedure Run (Nan : Real);
+      procedure Run;
    end Checks;
 
    package body Checks is
@@ -192,8 +200,7 @@ package body Fluid_Tests is
            Out_Of_Range, "t");
       end Metastable_Rows;
 
-      procedure Run (Nan : Real) is
-         pragma Unreferenced (Nan);
+      procedure Run is
       begin
          Dielectric_Table;
          Refractive_Checks;
@@ -202,23 +209,22 @@ package body Fluid_Tests is
       end Run;
    end Checks;
 
-   package Float_Checks is new Checks (Float);
-   package Double_Checks is new Checks (Long_Float);
+   package Float_Checks is new Checks (Float, Float_Bits (16#7FC0_0000#));
+   package Double_Checks is new Checks
+     (Long_Float, Double_Bits (16#7FF8_0000_0000_0000#));
 
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Zero : constant Float := 0.0;
    begin
-      Float_Checks.Run (Zero / Zero);
+      Float_Checks.Run;
    end Run_Float;
 
    procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Double (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Zero : constant Long_Float := 0.0;
    begin
-      Double_Checks.Run (Zero / Zero);
+      Double_Checks.Run;
    end Run_Double;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
