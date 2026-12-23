@@ -1,4 +1,4 @@
-//! temp
+//! Finite-difference check of the region 3 and region 5 gradients.
 use ricemath_steam::region3::*;
 use ricemath_steam::region5::*;
 #[test]
