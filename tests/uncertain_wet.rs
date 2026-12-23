@@ -1,4 +1,4 @@
-//! `quality_ph_u`, `quality_ps_u` and `wet_properties_px_u`: bits, exact inputs, near_limit and
+//! `quality_ph_u`, `quality_ps_u` and `wet_properties_px_u`: bits, exact inputs, `near_limit` and
 //! the errors.
 
 use ricemath_steam::select::{
