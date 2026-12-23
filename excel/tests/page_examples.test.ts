@@ -39,9 +39,9 @@ function replay(id: string, args: string): string {
 await test("Given the page examples, when each formula is replayed, then the cell values match the page", (): void => {
   const examples = [...document.matchAll(pattern)];
   const ids = new Set(examples.map((match): string => match[1] ?? ""));
-  // Each of the 30 functions has an example, and the quick start has two more.
+  // Each of the 34 functions has an example, and the quick start has two more.
   assert.ok(examples.length >= 32, `docs/excel.md: only ${String(examples.length)} examples`);
-  assert.equal(ids.size, 30, "one example for each function");
+  assert.equal(ids.size, 34, "one example for each function");
   for (const match of examples) {
     const [, id = "", args = "", expected = ""] = match;
     assert.equal(replay(id, args), expected, `docs/excel.md: example ${id}(${args})`);
