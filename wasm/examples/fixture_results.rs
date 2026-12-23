@@ -18,6 +18,8 @@ use ricemath_steam_wasm::{FUNCTION_NAMES, Fault, call};
 enum Shape {
     /// `function a1 a2 error ...` with a column line or a header.
     Table,
+    /// Like `Table`, but only the rows of functions that the module has.
+    Known,
     /// `function t error ...`.
     Short,
     /// `function <TAB> case;case` with comma separated numbers.
@@ -54,7 +56,13 @@ const VALUES: [(&str, &str, Shape); 2] = [
         Shape::Table,
     ),
 ];
-const DATA: [[(&str, &str, Shape); 2]; 8] = [
+const CRITICAL: [(&str, &str, Shape); 1] = [(
+    "conductivity_critical",
+    include_str!("../../tests/data/conductivity_critical.tsv"),
+    Shape::Known,
+)];
+const DATA: [[(&str, &str, Shape); 2]; 9] = [
+    pair!("region2_metastable", Shape::Table),
     pair!("region3_pt", Shape::Table),
     pair!("region5_coefficients", Shape::Table),
     pair!("region5_inverse", Shape::Table),
@@ -225,9 +233,22 @@ fn replay<T: Float>(tag: &str, rows: &[Row], out: &mut String) -> Result<usize, 
 fn all() -> Result<String, String> {
     let mut out = String::new();
     let mut count = 0;
-    for (name, text, shape) in VALUES.into_iter().chain(DATA.into_iter().flatten()) {
+    for (name, text, shape) in VALUES
+        .into_iter()
+        .chain(CRITICAL)
+        .chain(DATA.into_iter().flatten())
+    {
         let rows = match shape {
             Shape::Table => table(name, text, false)?,
+            Shape::Known => {
+                let mut rows = table(name, text, false)?;
+                rows.retain(|r| {
+                    FUNCTION_NAMES
+                        .iter()
+                        .any(|n| n.to_bytes() == r.function.as_bytes())
+                });
+                rows
+            }
             Shape::Short => table(name, text, true)?,
             Shape::Wet => wet(name, text)?,
         };
