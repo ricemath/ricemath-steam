@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470" width="720" height="470" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>Which function to call, and how the results feed each other</title>
+<desc>A map of calls. Left: what you know (pressure and temperature, temperature only, pressure only, or density and temperature). Middle: the function to call. Right: the result. A State holds a density that can feed viscosity, thermal conductivity, dielectric constant and refractive index.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text x="95" y="22" text-anchor="middle" font-weight="bold">You know</text>
+<text x="350" y="22" text-anchor="middle" font-weight="bold">Call</text>
+<text x="615" y="22" text-anchor="middle" font-weight="bold">You get</text>
+<rect x="10" y="40" width="170" height="50" rx="6" fill="#d9a441" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="95.0" y="62" text-anchor="middle">pressure p and</text><text x="95.0" y="78" text-anchor="middle">temperature t</text>
+<rect x="10" y="130" width="170" height="50" rx="6" fill="#d9a441" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="95.0" y="160" text-anchor="middle">temperature t only</text>
+<rect x="10" y="215" width="170" height="50" rx="6" fill="#d9a441" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="95.0" y="245" text-anchor="middle">pressure p only</text>
+<rect x="10" y="300" width="170" height="50" rx="6" fill="#d9a441" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="95.0" y="322" text-anchor="middle">density and</text><text x="95.0" y="338" text-anchor="middle">temperature t</text>
+<rect x="250" y="36" width="200" height="28" rx="6" fill="#4a90d9" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="350.0" y="55" text-anchor="middle">region_of</text>
+<rect x="250" y="70" width="200" height="28" rx="6" fill="#4a90d9" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="350.0" y="89" text-anchor="middle">state_pt (regions 1, 2, 5)</text>
+<rect x="250" y="126" width="200" height="28" rx="6" fill="#4a90d9" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="350.0" y="145" text-anchor="middle">saturated_liquid / _vapor</text>
+<rect x="250" y="160" width="200" height="28" rx="6" fill="#4a90d9" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="350.0" y="179" text-anchor="middle">saturation_pressure</text>
+<rect x="250" y="215" width="200" height="28" rx="6" fill="#4a90d9" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="350.0" y="234" text-anchor="middle">saturation_temperature</text>
+<rect x="250" y="300" width="200" height="28" rx="6" fill="#4a90d9" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="350.0" y="319" text-anchor="middle">region3</text>
+<rect x="250" y="340" width="200" height="28" rx="6" fill="#4a90d9" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="350.0" y="359" text-anchor="middle">viscosity</text>
+<rect x="215" y="374" width="270" height="28" rx="6" fill="#4a90d9" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="350.0" y="393" text-anchor="middle">thermal_conductivity_background</text>
+<rect x="510" y="36" width="200" height="28" rx="6" fill="#9b59b6" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="610.0" y="55" text-anchor="middle">a Region</text>
+<rect x="510" y="86" width="200" height="60" rx="6" fill="#d9534f" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="610.0" y="105" text-anchor="middle" font-weight="bold">a State</text><text x="610.0" y="121" text-anchor="middle">p, t, rho, v, u, h,</text><text x="610.0" y="137" text-anchor="middle">s, cp, cv, w</text>
+<rect x="510" y="160" width="200" height="28" rx="6" fill="#9b59b6" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="610.0" y="179" text-anchor="middle">a pressure in MPa</text>
+<rect x="510" y="215" width="200" height="28" rx="6" fill="#9b59b6" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="610.0" y="234" text-anchor="middle">a temperature in K</text>
+<rect x="510" y="340" width="200" height="62" rx="6" fill="#9b59b6" fill-opacity="0.25" stroke="currentColor" stroke-opacity="0.7"/><text x="610.0" y="368" text-anchor="middle">a transport value</text><text x="610.0" y="384" text-anchor="middle">Pa s or W/(m K)</text>
+<line x1="180" y1="65" x2="250" y2="50" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="180" y1="65" x2="250" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="180" y1="155" x2="250" y2="140" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="180" y1="155" x2="250" y2="174" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="180" y1="240" x2="250" y2="229" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="180" y1="325" x2="250" y2="314" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="450" y1="50" x2="510" y2="50" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="450" y1="84" x2="510" y2="110" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="450" y1="140" x2="510" y2="125" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="450" y1="174" x2="510" y2="174" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="450" y1="229" x2="510" y2="229" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="450" y1="314" x2="510" y2="135" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="180" y1="325" x2="250" y2="354" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="180" y1="325" x2="215" y2="388" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="450" y1="354" x2="510" y2="364" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="485" y1="388" x2="510" y2="384" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="360" y="428" text-anchor="middle">The rho in a State can feed viscosity, thermal_conductivity_background,</text>
+<text x="360" y="446" text-anchor="middle">dielectric_constant and refractive_index.</text>
+<text x="360" y="464" text-anchor="middle">Illustration: a map of calls, not to scale.</text>
+</svg>

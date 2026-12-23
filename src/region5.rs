@@ -83,6 +83,7 @@ const RESIDUAL: [Term; 6] = [
 
 /// The state of steam in region 5 of IAPWS-IF97 at pressure `p` (`MPa`) and
 /// temperature `t` (K), using the 2007 Gibbs equation and its analytic derivatives.
+/// Use it to find all the properties of very hot steam from a pressure and a temperature.
 ///
 /// Range: `0 < p <= 50` `MPa` and `1073.15 <= t <= 2273.15` K, including
 /// the bounds rounded to the input type. Calculations use `f64`; each field is
@@ -112,6 +113,12 @@ const RESIDUAL: [Term; 6] = [
 /// assert!((s.h - s.u - 1000.0 * s.p * s.v).abs() < 1e-9);
 /// assert!(s.cp > s.cv && s.cv > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::state_pt`] calls it for you above 1073.15 K, and [`crate::region2()`] covers cooler
+/// steam. The equation is a [Gibbs free
+/// energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) formula.
 ///
 /// # See also
 ///
@@ -160,6 +167,7 @@ fn gibbs(p: f64, t: f64) -> (f64, f64, Gibbs) {
 
 /// Isobaric expansion (1/K), isothermal compressibility (1/MPa), and
 /// Joule-Thomson coefficient (K/MPa), in that order, for region 5.
+/// Use it to find how region 5 steam expands, compresses and cools when it is throttled.
 ///
 /// # Usage
 ///
@@ -181,6 +189,14 @@ fn gibbs(p: f64, t: f64) -> (f64, f64, Gibbs) {
 /// assert!((1500.0 * alpha - 1.0).abs() < 1e-3);
 /// assert!((0.001 * kappa - 1.0).abs() < 1e-3);
 /// ```
+///
+/// # How it fits
+///
+/// [`region5`] gives the state. The three values are the [thermal
+/// expansion](https://en.wikipedia.org/wiki/Thermal_expansion) coefficient, the
+/// [compressibility](https://en.wikipedia.org/wiki/Compressibility) and the [Joule-Thomson
+/// coefficient](https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect).
+/// [`crate::select::thermal_coefficients_pt`] covers regions 1 and 2.
 ///
 /// # See also
 ///
@@ -210,6 +226,7 @@ pub fn region5_thermal_coefficients<T: Float>(p: T, t: T) -> Result<[T; 3], Erro
 }
 
 /// State from pressure (`MPa`) and enthalpy (kJ/kg) in region 5.
+/// Use it to find a region 5 state when you know the pressure and the enthalpy.
 ///
 /// Bisects in `f64` to adjacent temperatures, returning the lower end.
 /// Range: `0 < p <= 50`; `1073.15 <= t <= 2273.15` K.
@@ -232,6 +249,11 @@ pub fn region5_thermal_coefficients<T: Float>(p: T, t: T) -> Result<[T; 3], Erro
 /// assert!((b.t - a.t).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// [`region5_ps`] starts from entropy, and [`region5`] starts from temperature. See
+/// [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy).
+///
 /// # See also
 ///
 /// [`region5_ps`] uses entropy; [`region5`] uses temperature.
@@ -245,6 +267,7 @@ pub fn region5_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
 }
 
 /// State from pressure (`MPa`) and entropy (kJ/(kg K)) in region 5.
+/// Use it to find a region 5 state when you know the pressure and the entropy.
 ///
 /// Bisects in `f64` to adjacent temperatures, returning the lower end.
 /// Range: `0 < p <= 50`; `1073.15 <= t <= 2273.15` K.
@@ -266,6 +289,11 @@ pub fn region5_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
 /// let b = ricemath_steam::region5::region5_ps(a.p, a.s).unwrap();
 /// assert!((b.t - a.t).abs() < 1e-9);
 /// ```
+///
+/// # How it fits
+///
+/// [`region5_ph`] starts from enthalpy, and [`region5`] starts from temperature. See
+/// [Entropy](https://en.wikipedia.org/wiki/Entropy).
 ///
 /// # See also
 ///

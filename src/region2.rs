@@ -166,6 +166,7 @@ const RESIDUAL: [Term; 43] = [
 
 /// The state of steam in region 2 of IAPWS-IF97 at pressure `p` (`MPa`) and
 /// temperature `t` (K), from the ideal and residual Gibbs function derivatives.
+/// Use it to find all the properties of steam from a pressure and a temperature.
 ///
 /// Range: `0 < p <= 100` `MPa` and `273.15 <= t <= 1073.15` K. The side of
 /// the saturation line and the B23 boundary are not checked. Calculations use
@@ -195,6 +196,12 @@ const RESIDUAL: [Term; 43] = [
 /// let steam = region2(0.1_f64, 500.0).unwrap();
 /// assert!((2500.0..3500.0).contains(&steam.h)); // enthalpy bound in kJ/kg
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::state_pt`] calls it for you for steam points. [`crate::saturated_vapor`] uses it on
+/// the boiling line, and [`crate::region5()`] covers hotter steam. The equation is a [Gibbs
+/// free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) formula.
 ///
 /// # See also
 ///

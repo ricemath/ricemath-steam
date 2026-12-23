@@ -52,6 +52,7 @@ const RESIDUAL: [Term; 13] = [
 ];
 
 /// State of metastable steam at pressure `p` (`MPa`) and temperature `t` (K).
+/// Use it for steam that is cooler than its boiling point and has not yet formed drops.
 ///
 /// Range: `0.000611657 <= p <= 10` `MPa` (triple-point pressure, equation (9)).
 /// Temperature lies between the 5% equilibrium moisture line and saturation,
@@ -84,6 +85,12 @@ const RESIDUAL: [Term; 13] = [
 /// assert!((vapor.h - 2768.81115).abs() < 0.00001); // kJ/kg
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::region2()`] gives steam in equilibrium, and [`crate::saturation_temperature`] gives
+/// the upper limit of the temperature. See
+/// [Metastability](https://en.wikipedia.org/wiki/Metastability).
 ///
 /// # See also
 ///

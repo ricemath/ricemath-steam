@@ -146,6 +146,8 @@ const TABLE: [Term; 39] = [
 /// The state of water in region 3 of IAPWS-IF97 at density `rho` (kg/m^3) and temperature `t`
 /// (K), from the Helmholtz function `phi = n1 ln(delta) + sum n delta^I tau^J` with
 /// `delta = rho / 322` and `tau = 647.096 / t`.
+/// Use it to find all the properties of dense water near the critical point from a density
+/// and a temperature.
 ///
 /// The pressure `p` (`MPa`) is the pressure the equation gives. `rho` and `t` in the result are
 /// the arguments. Range: `rho > 0` and `623.15 <= t <= 863.15` K, with the bounds rounded to
@@ -175,6 +177,12 @@ const TABLE: [Term; 39] = [
 /// let s = region3(500.0_f64, 650.0).unwrap();
 /// assert!((s.p - 25.583_701_8).abs() < 1e-6); // `MPa`
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::region_of`] tells when a point is in region 3, and [`crate::b23_pressure`] gives
+/// its lower border. [`region3_pt`] finds the density from a pressure. The equation is a
+/// [Helmholtz free energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy) formula.
 ///
 /// # See also
 ///
@@ -230,6 +238,8 @@ pub(crate) fn eval<T: Float>(rho: f64, t: f64) -> Result<State<T>, Error> {
 }
 
 /// Supercritical region 3 state at pressure `p` (`MPa`) and temperature `t` (K).
+/// Use it to find the state of region 3 from a pressure and a temperature at or above the
+/// critical temperature.
 ///
 /// Range: `0 < p <= 100`, `647.096 <= t <= 863.15`, and `p >= B23(t)`.
 /// Range bounds are rounded to `T`. Density is bracketed from 322 kg/m^3 by
@@ -259,6 +269,11 @@ pub(crate) fn eval<T: Float>(rho: f64, t: f64) -> Result<State<T>, Error> {
 /// assert!((st.p - 25.0).abs() < 1e-9);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// It searches for the density and then calls [`region3()`]. [`crate::state_pt`] refuses region
+/// 3. See [Critical point](https://en.wikipedia.org/wiki/Critical_point_%28thermodynamics%29).
 ///
 /// # See also
 ///
@@ -321,6 +336,7 @@ fn density_bracket(p: f64, t: f64) -> Result<(f64, f64), Error> {
 }
 
 /// Saturated liquid at `t` (K) from the region 3 density root at the saturation pressure.
+/// Use it for the liquid on the boiling line near the critical point.
 ///
 /// The pressure `ps` is `crate::region4::pressure(t)` in `f64`. The root is the first sign
 /// change of `eval(rho, t).p - ps` scanning from `rho = 765` down in steps of 2 to 322, then
@@ -346,6 +362,11 @@ fn density_bracket(p: f64, t: f64) -> Result<(f64, f64), Error> {
 /// assert!(s.rho > 322.0);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`saturated_vapor_region3`] gives the vapor, and [`crate::saturated_liquid`] covers the
+/// lower temperatures. [`crate::saturation_pressure`] gives the pressure of the line.
 ///
 /// # See also
 ///
@@ -373,6 +394,7 @@ pub fn saturated_liquid_region3<T: Float>(t: T) -> Result<State<T>, Error> {
 }
 
 /// Saturated vapor at `t` (K) from the region 3 density root at the saturation pressure.
+/// Use it for the steam on the boiling line near the critical point.
 ///
 /// The pressure `ps` is `crate::region4::pressure(t)` in `f64`. The root is the first sign
 /// change of `eval(rho, t).p - ps` scanning from `rho = 40` up in steps of 1, then bisected
@@ -398,6 +420,11 @@ pub fn saturated_liquid_region3<T: Float>(t: T) -> Result<State<T>, Error> {
 /// assert!(s.rho < 322.0);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`saturated_liquid_region3`] gives the liquid, and [`crate::saturated_vapor`] covers the
+/// lower temperatures. [`crate::saturation_pressure`] gives the pressure of the line.
 ///
 /// # See also
 ///

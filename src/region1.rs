@@ -66,6 +66,7 @@ const TABLE: [Term; 34] = [
 
 /// The state of liquid water in region 1 of IAPWS-IF97 at the pressure `p` (`MPa`) and the
 /// temperature `t` (K).
+/// Use it to find all the properties of liquid water from a pressure and a temperature.
 ///
 /// Range: `0 < p <= 100` `MPa` and `273.15 <= t <= 623.15` K. The region is the liquid side of
 /// the saturation line (`p >= saturation_pressure(t)`); the function does not check the
@@ -94,6 +95,12 @@ const TABLE: [Term; 34] = [
 /// assert!((s.h - 115.331_273).abs() < 1e-6); // kJ/kg
 /// assert!((s.v - 0.001_002_151_68).abs() < 1e-11); // m^3/kg
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::state_pt`] calls it for you for liquid points. [`crate::saturated_liquid`] uses it
+/// on the boiling line, and [`crate::region2()`] covers steam. The equation is a [Gibbs free
+/// energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) formula.
 ///
 /// # See also
 ///

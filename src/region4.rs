@@ -47,6 +47,7 @@ const N: [f64; 10] = [
 ];
 
 /// The saturation pressure (`MPa`) of water at the temperature `t` (K).
+/// Use it to find the pressure at which water boils at a given temperature.
 ///
 /// Range: `273.15 <= t <= 647.096` K (the critical temperature).
 ///
@@ -72,6 +73,12 @@ const N: [f64; 10] = [
 /// let p = saturation_pressure(373.15_f64).unwrap();
 /// assert!((p - 0.101_418).abs() < 1e-6); // `MPa`
 /// ```
+///
+/// # How it fits
+///
+/// [`saturation_temperature`] is the inverse. [`crate::saturated_liquid`] and
+/// [`crate::saturated_vapor`] use it for the full states. See [Vapor
+/// pressure](https://en.wikipedia.org/wiki/Vapor_pressure).
 ///
 /// # See also
 ///
@@ -100,6 +107,7 @@ pub(crate) fn pressure(t: f64) -> f64 {
 }
 
 /// The saturation pressure slope (`MPa/K`) at temperature `t` (K).
+/// Use it to find how fast the boiling pressure rises with temperature.
 ///
 /// Range: `273.15 <= t <= 647.096` K.
 ///
@@ -119,6 +127,13 @@ pub(crate) fn pressure(t: f64) -> f64 {
 /// use ricemath_steam::region4::saturation_pressure_slope;
 /// assert!(saturation_pressure_slope(373.15_f64).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`saturation_temperature_slope`] is the reciprocal. The slope is tied to the heat of
+/// vaporization by the [Clausius-Clapeyron
+/// relation](https://en.wikipedia.org/wiki/Clausius%E2%80%93Clapeyron_relation).
+/// [`saturation_pressure`] gives the pressure itself.
 ///
 /// # See also
 ///
@@ -236,6 +251,7 @@ impl Dd {
 }
 
 /// The saturation temperature slope (`K/MPa`) at pressure `p` (`MPa`).
+/// Use it to find how fast the boiling temperature rises with pressure.
 ///
 /// Range: `0.000611212 <= p <= 22.064` `MPa`.
 ///
@@ -254,6 +270,11 @@ impl Dd {
 /// use ricemath_steam::region4::saturation_temperature_slope;
 /// assert!(saturation_temperature_slope(0.1_f64).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`saturation_pressure_slope`] is the reciprocal. [`saturation_temperature`] gives the
+/// temperature itself. See [Boiling point](https://en.wikipedia.org/wiki/Boiling_point).
 ///
 /// # See also
 ///
@@ -278,6 +299,7 @@ pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
 }
 
 /// The enthalpy of vaporization (`kJ/kg`) at temperature `t` (K).
+/// Use it to find the heat that turns one kilogram of boiling liquid into steam.
 ///
 /// Range: `273.15 <= t <= 623.15` K.
 ///
@@ -297,6 +319,12 @@ pub fn saturation_temperature_slope<T: Float>(p: T) -> Result<T, Error> {
 /// assert!(vaporization_enthalpy(373.15_f64).unwrap() > 2000.0);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the gap between the enthalpies of [`crate::saturated_vapor`] and
+/// [`crate::saturated_liquid`]. See [Enthalpy of
+/// vaporization](https://en.wikipedia.org/wiki/Enthalpy_of_vaporization).
+///
 /// # See also
 ///
 /// [`crate::saturated_liquid`] and [`crate::saturated_vapor`] give the two phase states.
@@ -315,6 +343,7 @@ pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
 }
 
 /// The saturation temperature (K) of water at the pressure `p` (`MPa`).
+/// Use it to find the temperature at which water boils at a given pressure.
 ///
 /// Range: `0.000611212 <= p <= 22.064` `MPa` (from the pressure at 273.15 K to the critical
 /// pressure).
@@ -341,6 +370,12 @@ pub fn vaporization_enthalpy<T: Float>(t: T) -> Result<T, Error> {
 /// let t = saturation_temperature(0.1_f64).unwrap();
 /// assert!((t - 372.755_919).abs() < 1e-6); // K
 /// ```
+///
+/// # How it fits
+///
+/// [`saturation_pressure`] is the inverse, and [`crate::saturated_liquid`] and
+/// [`crate::saturated_vapor`] give the full states at that temperature. See [Boiling
+/// point](https://en.wikipedia.org/wiki/Boiling_point).
 ///
 /// # See also
 ///

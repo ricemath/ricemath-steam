@@ -131,6 +131,8 @@ fn total(s: &State<f64>) -> Result<f64, Error> {
 }
 
 /// Thermal conductivity with the critical enhancement, from pressure and temperature, in W/(m K).
+/// Use it to find how well water or steam carries heat, with the effect near the critical
+/// point.
 ///
 /// IAPWS R15-11 Eq. (15), industrial form: `lambda0 * lambda1 + lambda2`, with the density and
 /// the heat capacities from IF97 and the viscosity from [`crate::viscosity()`]. The calculation
@@ -159,6 +161,12 @@ fn total(s: &State<f64>) -> Result<f64, Error> {
 /// assert!((lambda - 0.481_485_195).abs() < 1e-6);
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::thermal_conductivity_background`] leaves out the critical part, and
+/// [`thermal_conductivity_rho_t`] takes a density. The equation is the industrial one of IAPWS
+/// R15-11; see [Thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity).
+///
 /// # See also
 ///
 /// [`thermal_conductivity_rho_t`], [`crate::thermal_conductivity_background`].
@@ -185,6 +193,8 @@ pub fn thermal_conductivity<T: Float>(p: T, t: T) -> Result<T, Error> {
 
 /// Thermal conductivity with the critical enhancement, from density and temperature in the
 /// region 3 domain, in W/(m K).
+/// Use it to find the same value as [`crate::thermal_conductivity`] when you know the
+/// density in region 3.
 ///
 /// Same equation as [`thermal_conductivity`]; the thermodynamic state comes from
 /// [`crate::region3()`]. `rho` in kg/m^3, `t` in K.
@@ -208,6 +218,13 @@ pub fn thermal_conductivity<T: Float>(p: T, t: T) -> Result<T, Error> {
 /// let lambda = thermal_conductivity_rho_t(222.0_f64, 647.35).unwrap();
 /// assert!((lambda - 0.366_879_411).abs() < 1e-4);
 /// ```
+///
+/// # How it fits
+///
+/// [`thermal_conductivity`] takes a pressure instead of a density. [`crate::region3()`] gives
+/// region 3 states. See [Critical
+/// point](https://en.wikipedia.org/wiki/Critical_point_%28thermodynamics%29) for why this zone
+/// needs density.
 ///
 /// # See also
 ///

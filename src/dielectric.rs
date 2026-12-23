@@ -42,6 +42,7 @@ const TABLE: [(f64, f64, f64); 11] = [
 const N12: f64 = 0.196_096_504_426e-2;
 
 /// Returns the static dielectric constant (relative permittivity, dimensionless) of water.
+/// Use it to find how strongly water weakens an electric field, compared with a vacuum.
 ///
 /// `t` is in K and `rho` is the mass density in kg/m^3. The valid range of this function is
 /// `238 <= t <= 873` K and `0 <= rho <= 1300` kg/m^3. The release is valid from 238 K to 873 K and
@@ -71,6 +72,12 @@ const N12: f64 = 0.196_096_504_426e-2;
 /// assert!((eps - 77.747_35).abs() <= 1e-4);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Get the density from [`crate::state_pt`] when the point is outside region 3, or from
+/// [`crate::region3()`]. [`crate::refractive_index`] gives the optical partner. See [Relative
+/// permittivity](https://en.wikipedia.org/wiki/Relative_permittivity).
 ///
 /// # See also
 ///
