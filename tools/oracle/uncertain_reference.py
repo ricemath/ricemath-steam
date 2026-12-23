@@ -416,7 +416,7 @@ def main() -> None:
     out += plain_rows("dielectric_constant", dielectric, [(298.15, 997.0), (500.0, 100.0)])
     out += plain_rows("refractive_index", refractive, [(298.15, 997.0, 0.589), (400.0, 900.0, 0.8)])
     out += region3_rows([(500.0, 650.0), (200.0, 700.0)])
-    out += region3_pt_rows([(40.0, 700.0), (25.0, 800.0)])
+    out += region3_pt_rows([(40.0, 700.0), (95.0, 800.0)])
     out += saturated_region3_rows("saturated_liquid_region3", True, [630.0, 640.0])
     out += saturated_region3_rows("saturated_vapor_region3", False, [630.0, 640.0])
     out += state_rows("region5", F.region5, [(3.0, 1200.0), (0.5, 1500.0)])
