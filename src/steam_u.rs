@@ -863,3 +863,8 @@ pub fn region5_ps_propagate<T: Float>(
 
 mod inverse;
 pub use inverse::{state_ph_propagate, state_ph_u, state_ps_propagate, state_ps_u};
+mod wet;
+pub use wet::{
+    quality_ph_propagate, quality_ph_u, quality_ps_propagate, quality_ps_u,
+    wet_properties_px_propagate, wet_properties_px_u,
+};

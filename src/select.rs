@@ -45,7 +45,9 @@ pub use crate::steam_u::{
     PropField, UncertainState, saturated_liquid_propagate, saturated_liquid_u,
     saturated_vapor_propagate, saturated_vapor_u, state_ph_propagate, state_ph_u,
     state_ps_propagate, state_ps_u, state_pt_propagate, state_pt_u,
-    thermal_coefficients_pt_propagate, thermal_coefficients_pt_u,
+    thermal_coefficients_pt_propagate, thermal_coefficients_pt_u, quality_ph_propagate,
+    quality_ph_u, quality_ps_propagate, quality_ps_u, wet_properties_px_propagate,
+    wet_properties_px_u,
 };
 
 /// The IAPWS-IF97 region of a pressure and a temperature.
@@ -553,7 +555,7 @@ fn wet_pressure<T: Float>(p: T) -> Result<f64, Error> {
     )
 }
 
-fn wet_phases(p: f64) -> Result<(State<f64>, State<f64>), Error> {
+pub(crate) fn wet_phases(p: f64) -> Result<(State<f64>, State<f64>), Error> {
     // The public inverse rounds its minimum pressure upward; invert the small gap here.
     let t = if p < 0.000_611_213 {
         let (mut lo, mut hi) = (273.0, 274.0);
