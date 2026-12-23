@@ -7,14 +7,19 @@ import re
 import sys
 from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from mpmath.ctx_mp_python import _mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 F = importlib.import_module("formulas")
 C = importlib.import_module("gen_conductivity_critical")
-mp.mp.dps = 50
 M = mp.mpf
 
 # Input limits and branch conditions read from the named source modules.
@@ -133,7 +138,7 @@ def c_inventory() -> list[str]:
     return rows
 
 
-def state(region: int, p: mp.mpf, t: mp.mpf) -> dict:
+def state(region: int, p: _mpf, t: _mpf) -> dict:
     """Return an independent oracle state with all ten output fields."""
     if region == 3:
         rho = mp.findroot(
@@ -146,12 +151,12 @@ def state(region: int, p: mp.mpf, t: mp.mpf) -> dict:
     return {"p": p, "t": t, **result}
 
 
-def critical(rho: mp.mpf, t: mp.mpf, row: int) -> mp.mpf:
+def critical(rho: _mpf, t: _mpf, row: int) -> _mpf:
     """Evaluate the source's full conductivity, forcing one reference-density row."""
     return conductivity(F.region3(rho, t, route="O"), t, row)
 
 
-def conductivity(s: dict, t: mp.mpf, row: int) -> mp.mpf:
+def conductivity(s: dict, t: _mpf, row: int) -> _mpf:
     """Apply the source critical formula to an independent thermodynamic state."""
     rho = s["rho"] if "rho" in s else 1 / s["v"]
     d, tb = rho / 322, t / M("647.096")
@@ -167,28 +172,31 @@ def conductivity(s: dict, t: mp.mpf, row: int) -> mp.mpf:
     )
 
 
-def kernel(y: mp.mpf, kappa: mp.mpf, d: mp.mpf) -> mp.mpf:
+def kernel(y: _mpf, kappa: _mpf, d: _mpf) -> _mpf:
     """Evaluate the analytic side of the critical kernel's small-y cut."""
+    y, kappa, d = M(y), M(kappa), M(d)
     inner = (1 - 1 / kappa) * mp.atan(y) + y / kappa
     cut = 1 - mp.exp(-1 / (1 / y + y * y / (3 * d * d)))
     return 2 / (mp.pi * y) * (inner - cut)
 
 
-def seam(label: str, left: object, right: object, x: mp.mpf, sigma: mp.mpf) -> str:
+def seam(
+    label: str, left: Callable[[_mpf], _mpf], right: Callable[[_mpf], _mpf], x: _mpf, sigma: _mpf
+) -> str:
     """Format the value step and analytic one-sided slopes at the same seam coordinate."""
     step = right(x) - left(x)
     dl, dr = mp.diff(left, x), mp.diff(right, x)
-    kind = "corner" if abs(step) <= sigma / 100 else "jump"
+    kind = "corner" if abs(step) <= M(sigma) / 100 else "jump"
     values = (step, dl, dr, sigma)
-    return "| " + label + " | " + " | ".join(mp.nstr(v, 18) for v in values) + f" | {kind} |"
+    return "| " + label + " | " + " | ".join(str(mp.nstr(v, 18)) for v in values) + f" | {kind} |"
 
 
-def pressure_slope(t: mp.mpf) -> mp.mpf:
+def pressure_slope(t: _mpf) -> _mpf:
     """Differentiate the saturation equation at 50 digits."""
     return mp.diff(lambda x: F.saturation_pressure(x, route="O"), t)
 
 
-def property_at(t: mp.mpf, *, region: int, p: mp.mpf, field: str) -> mp.mpf:
+def property_at(t: _mpf, *, region: int, p: _mpf, field: str) -> _mpf:
     """Extract a state component, coefficient, or conductivity at fixed pressure."""
     s = state(region, p, t)
     if field == "lambda":
@@ -226,7 +234,7 @@ def phase_seams() -> list[str]:
     return rows
 
 
-def critical_at_rho(rho: mp.mpf, *, row: int) -> mp.mpf:
+def critical_at_rho(rho: _mpf, *, row: int) -> _mpf:
     """Evaluate a forced density row at the declared 650 K slice."""
     return critical(rho, M(650), row)
 
@@ -246,7 +254,7 @@ def quality_seams() -> list[str]:
     return rows
 
 
-def boundary_conductivity(p: mp.mpf, *, region: int, t: mp.mpf) -> mp.mpf:
+def boundary_conductivity(p: _mpf, *, region: int, t: _mpf) -> _mpf:
     """Evaluate conductivity on either side of B23 at constant temperature."""
     return property_at(t, region=region, p=p, field="lambda")
 
@@ -316,4 +324,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
