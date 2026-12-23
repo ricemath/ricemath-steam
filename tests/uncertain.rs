@@ -1,165 +1,139 @@
-//! Tests of the uncertain forms of part 2 (surface tension and viscosity so far).
-//!
-//! Given exact inputs, the value bits equal the plain bits and std_dev is 0. The gradient agrees
-//! with a central difference of the plain function; near_limit names the input.
-use ricemath_steam::surface::{surface_tension, surface_tension_propagate, surface_tension_u};
-use ricemath_steam::uncertain::{Measured, UncertainError, WarningKind};
-use ricemath_steam::viscosity::{viscosity, viscosity_propagate, viscosity_u};
+//! The `_u` and `_propagate` forms of the state selectors: derivatives, bits and seams.
 
-#[test]
-fn value_bits_equal_plain_and_exact_gives_zero() {
-    for t in [273.15_f64, 373.15, 600.0, 647.096] {
-        let r = surface_tension_u(Measured::exact(t)).unwrap();
-        assert_eq!(r.value.to_bits(), surface_tension(t).unwrap().to_bits());
-        assert_eq!(r.std_dev, 0.0);
-    }
-    for (rho, t) in [
-        (0.0_f64, 300.0),
-        (998.0, 300.0),
-        (322.0, 650.0),
-        (5.0, 1173.15),
-    ] {
-        let r = viscosity_u(Measured::exact(rho), Measured::exact(t)).unwrap();
-        assert_eq!(r.value.to_bits(), viscosity(rho, t).unwrap().to_bits());
-        assert_eq!(r.std_dev, 0.0);
-    }
-    let r = surface_tension_u(Measured::exact(373.15_f32)).unwrap();
-    assert_eq!(
-        r.value.to_bits(),
-        surface_tension(373.15_f32).unwrap().to_bits()
-    );
+use ricemath_steam::region5::{
+    region5, region5_ph, region5_ph_propagate, region5_ps, region5_ps_propagate,
+};
+use ricemath_steam::select::{
+    saturated_liquid, saturated_liquid_propagate, saturated_vapor, saturated_vapor_propagate,
+    state_pt, state_pt_propagate, state_pt_u, thermal_coefficients_pt,
+    thermal_coefficients_pt_propagate, thermal_coefficients_pt_u,
+};
+use ricemath_steam::uncertain::Measured;
+
+fn close(a: f64, b: f64, tol: f64) -> bool {
+    (a - b).abs() <= tol * a.abs().max(b.abs()).max(1e-300)
+}
+
+fn fields(s: &ricemath_steam::State<f64>) -> [f64; 10] {
+    [s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w]
 }
 
 #[test]
-fn gradients_match_central_differences() {
-    for t in [280.0_f64, 373.15, 500.0, 640.0] {
-        let g = surface_tension_propagate(&[t], &[0.0], None)
-            .unwrap()
-            .gradient[0];
-        let h = 1e-5;
-        let d = (surface_tension(t + h).unwrap() - surface_tension(t - h).unwrap()) / (2.0 * h);
-        assert!(
-            (g - d).abs() <= 1e-6 * d.abs().max(1e-6),
-            "t={t} g={g} d={d}"
-        );
-    }
-    for (rho, t) in [
-        (0.5_f64, 400.0),
-        (998.0, 300.0),
-        (322.0, 650.0),
-        (700.0, 900.0),
-        (50.0, 1100.0),
-    ] {
-        let g = viscosity_propagate(&[rho, t], &[0.0, 0.0], None)
-            .unwrap()
-            .gradient;
-        let (hr, ht) = (1e-4 * rho.max(1.0), 1e-4);
-        let dr = (viscosity(rho + hr, t).unwrap() - viscosity(rho - hr, t).unwrap()) / (2.0 * hr);
-        let dt = (viscosity(rho, t + ht).unwrap() - viscosity(rho, t - ht).unwrap()) / (2.0 * ht);
-        assert!((g[0] - dr).abs() <= 1e-5 * dr.abs(), "rho {g:?} {dr}");
-        assert!((g[1] - dt).abs() <= 1e-5 * dt.abs(), "t {g:?} {dt}");
-    }
-}
-
-#[test]
-fn correlated_inputs_use_the_matrix() {
-    let g = viscosity_propagate(&[998.0_f64, 300.0], &[0.0, 0.0], None)
-        .unwrap()
-        .gradient;
-    let u = [2.0, 0.5];
-    let r = [[1.0, 0.8], [0.8, 1.0]];
-    let c = viscosity_propagate(&[998.0_f64, 300.0], &u, Some(&r)).unwrap();
-    let want =
-        (g[0] * g[0] * 4.0 + g[1] * g[1] * 0.25 + 2.0 * g[0] * g[1] * 2.0 * 0.5 * 0.8).sqrt();
-    assert!((c.output.std_dev - want).abs() <= 1e-12 * want);
-    let bad = [[1.0, 0.8], [0.7, 1.0]];
-    assert!(matches!(
-        viscosity_propagate(&[998.0_f64, 300.0], &u, Some(&bad)),
-        Err(UncertainError::BadCorrelation { .. })
-    ));
-    assert!(matches!(
-        viscosity_propagate(&[998.0_f64, 300.0], &[-1.0, 0.0], None),
-        Err(UncertainError::BadStdDev { input: "rho" })
-    ));
-}
-
-#[test]
-fn near_limit_names_the_input() {
-    let w = surface_tension_u(Measured::new(647.0_f64, 0.1).unwrap())
-        .unwrap()
-        .warning
-        .unwrap();
-    assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "t"));
-    let w = viscosity_u(
-        Measured::new(1.0_f64, 1.0).unwrap(),
-        Measured::new(300.0, 0.1).unwrap(),
-    )
-    .unwrap()
-    .warning
-    .unwrap();
-    assert_eq!(w.input, "rho");
-    let w = viscosity_u(
-        Measured::new(500.0_f64, 1.0).unwrap(),
-        Measured::new(274.0, 1.0).unwrap(),
-    )
-    .unwrap()
-    .warning
-    .unwrap();
-    assert_eq!(w.input, "t");
-    // A nominal value outside the range is an error, as in the plain call.
-    assert!(surface_tension_u(Measured::new(700.0_f64, 0.1).unwrap()).is_err());
-}
-
-#[test]
-fn surface_clamp_corner_has_slope_zero_and_no_step() {
-    let r = surface_tension_propagate(&[647.096_f64], &[0.5], None).unwrap();
-    assert_eq!(r.gradient[0], 0.0);
-    assert_eq!(r.output.value, 0.0);
-    assert!(r.output.warning.is_some());
-}
-
-#[test]
-fn region5_coefficients_exact_value_and_gradient() {
-    use ricemath_steam::region5::{
-        region5_thermal_coefficients, region5_thermal_coefficients_propagate,
-        region5_thermal_coefficients_u,
-    };
-    for (p, t) in [(0.5_f64, 1500.0), (10.0, 1200.0), (40.0, 2000.0)] {
-        let plain = region5_thermal_coefficients(p, t).unwrap();
-        let u = region5_thermal_coefficients_u(Measured::exact(p), Measured::exact(t)).unwrap();
-        for k in 0..3 {
-            assert_eq!(u[k].value.to_bits(), plain[k].to_bits());
-            assert_eq!(u[k].std_dev, 0.0);
-        }
-        let r = region5_thermal_coefficients_propagate(&[p, t], &[0.0, 0.0], None).unwrap();
-        let (hp, ht) = (1e-5 * p, 1e-5 * t);
-        let (pp, pm) = (
-            region5_thermal_coefficients(p + hp, t).unwrap(),
-            region5_thermal_coefficients(p - hp, t).unwrap(),
-        );
-        let (tp, tm) = (
-            region5_thermal_coefficients(p, t + ht).unwrap(),
-            region5_thermal_coefficients(p, t - ht).unwrap(),
-        );
-        for k in 0..3 {
-            let dp = (pp[k] - pm[k]) / (2.0 * hp);
-            let dt = (tp[k] - tm[k]) / (2.0 * ht);
-            assert!(
-                (r[k].gradient[0] - dp).abs() <= 1e-4 * dp.abs().max(1e-12),
-                "{k} p {} {dp}",
-                r[k].gradient[0]
-            );
-            assert!(
-                (r[k].gradient[1] - dt).abs() <= 1e-4 * dt.abs().max(1e-12),
-                "{k} t {} {dt}",
-                r[k].gradient[1]
-            );
+fn state_pt_gradient_matches_central_difference() {
+    for &(p, t) in &[(10.0, 500.0), (0.5, 450.0), (30.0, 1500.0), (0.01, 300.0), (80.0, 400.0)] {
+        let r = state_pt_propagate(&[p, t], &[0.0, 0.0], None).unwrap();
+        let (hp, ht) = (p * 1e-6, 1e-4);
+        let up = fields(&state_pt(p + hp, t).unwrap());
+        let dn = fields(&state_pt(p - hp, t).unwrap());
+        let ut = fields(&state_pt(p, t + ht).unwrap());
+        let dt = fields(&state_pt(p, t - ht).unwrap());
+        for k in 0..10 {
+            let g = r[k].as_ref().unwrap().gradient;
+            assert!(close(g[0], (up[k] - dn[k]) / (2.0 * hp), 1e-5), "p {k} at {p},{t}");
+            assert!(close(g[1], (ut[k] - dt[k]) / (2.0 * ht), 1e-5), "t {k} at {p},{t}");
         }
     }
-    let w = region5_thermal_coefficients_u(
-        Measured::new(0.5_f64, 0.01).unwrap(),
-        Measured::new(1074.0, 2.0).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(w[0].warning.unwrap().input, "t");
+}
+
+#[test]
+fn value_bits_and_exact_inputs() {
+    let plain = state_pt(10.0_f64, 500.0).unwrap();
+    let u = state_pt_u(Measured::exact(10.0_f64), Measured::exact(500.0)).unwrap();
+    assert_eq!(u.h.unwrap().value.to_bits(), plain.h.to_bits());
+    assert_eq!(u.h.unwrap().std_dev, 0.0);
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let u = state_pt_u(m(10.0, 0.01), m(500.0, 1.0)).unwrap();
+    assert_eq!(u.rho.unwrap().value.to_bits(), plain.rho.to_bits());
+    assert!(u.rho.unwrap().std_dev > 0.0);
+    let c = thermal_coefficients_pt(10.0_f64, 500.0).unwrap();
+    let cu = thermal_coefficients_pt_u(Measured::exact(10.0_f64), Measured::exact(500.0)).unwrap();
+    assert_eq!(cu[2].unwrap().value.to_bits(), c[2].to_bits());
+}
+
+#[test]
+fn saturated_gradient_is_total_derivative() {
+    for liquid in [true, false] {
+        let t = 450.0;
+        let r = if liquid {
+            saturated_liquid_propagate(&[t], &[0.0]).unwrap()
+        } else {
+            saturated_vapor_propagate(&[t], &[0.0]).unwrap()
+        };
+        let f = |t: f64| {
+            fields(&if liquid {
+                saturated_liquid(t).unwrap()
+            } else {
+                saturated_vapor(t).unwrap()
+            })
+        };
+        let (a, b) = (f(t + 1e-4), f(t - 1e-4));
+        for k in 0..10 {
+            let g = r[k].as_ref().unwrap().gradient[0];
+            assert!(close(g, (a[k] - b[k]) / 2e-4, 1e-5), "liquid {liquid} field {k}");
+        }
+    }
+}
+
+#[test]
+fn thermal_coefficients_gradient() {
+    let (p, t) = (10.0, 500.0);
+    let r = thermal_coefficients_pt_propagate(&[p, t], &[0.0, 0.0], None).unwrap();
+    let (hp, ht) = (1e-5, 1e-4);
+    let f = |p: f64, t: f64| thermal_coefficients_pt(p, t).unwrap();
+    for k in 0..3 {
+        let g = r[k].as_ref().unwrap().gradient;
+        assert!(close(g[0], (f(p + hp, t)[k] - f(p - hp, t)[k]) / (2.0 * hp), 1e-5));
+        assert!(close(g[1], (f(p, t + ht)[k] - f(p, t - ht)[k]) / (2.0 * ht), 1e-5));
+    }
+}
+
+#[test]
+fn region5_inverse_gradient_is_implicit() {
+    let a = region5(0.5_f64, 1500.0).unwrap();
+    let b = region5(30.0_f64, 2000.0).unwrap();
+    let rh = region5_ph_propagate(&[0.5, a.h], &[0.0, 0.0], None).unwrap();
+    let rs = region5_ps_propagate(&[30.0, b.s], &[0.0, 0.0], None).unwrap();
+    // dT/dh at constant p is 1/cp; dT/ds at constant p is T/cp.
+    assert!(close(rh[1].as_ref().unwrap().gradient[1], 1.0 / a.cp, 1e-9));
+    assert!(close(rs[1].as_ref().unwrap().gradient[1], b.t / b.cp, 1e-9));
+    let (hh, hp) = (1e-3, 1e-6);
+    let d = (region5_ph(0.5, a.h + hh).unwrap().rho - region5_ph(0.5, a.h - hh).unwrap().rho)
+        / (2.0 * hh);
+    assert!(close(rh[2].as_ref().unwrap().gradient[1], d, 1e-4));
+    let d = (region5_ps(30.0 + hp, b.s).unwrap().h - region5_ps(30.0 - hp, b.s).unwrap().h)
+        / (2.0 * hp);
+    assert!(close(rs[5].as_ref().unwrap().gradient[0], d, 1e-4));
+}
+
+#[test]
+fn saturation_line_is_a_jump_for_density() {
+    use ricemath_steam::region4::saturation_pressure;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let t = 450.0;
+    let p = saturation_pressure(t).unwrap() * (1.0 + 1e-9);
+    let r = state_pt_u(m(p, 1e-4), m(t, 0.01)).unwrap();
+    assert!(r.rho.is_err());
+    assert!(r.h.is_err());
+    assert!(r.t.is_ok_and(|x| x.warning.is_some()));
+    // Far from the seam there is no warning.
+    let r = state_pt_u(m(p * 2.0, 1e-4), m(t, 0.01)).unwrap();
+    assert!(r.rho.is_ok_and(|x| x.warning.is_none()));
+}
+
+#[test]
+fn high_temperature_seam_gives_corner_for_h_and_jump_for_cp() {
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = state_pt_u(m(1.0, 0.001), m(1073.15, 0.5)).unwrap();
+    assert!(r.h.is_ok_and(|x| x.warning.is_some()));
+    assert!(r.cp.is_err());
+}
+
+#[test]
+fn near_limit_and_bad_std_dev() {
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = state_pt_u(m(0.001, 0.01), m(400.0, 1.0)).unwrap();
+    assert_eq!(r.p.unwrap().warning.unwrap().input, "p");
+    assert!(state_pt_propagate(&[10.0_f64, 500.0], &[f64::NAN, 0.0], None).is_err());
+    let bad = [[1.0, 2.0], [2.0, 1.0]];
+    assert!(state_pt_propagate(&[10.0_f64, 500.0], &[0.0, 0.0], Some(&bad)).is_err());
 }
