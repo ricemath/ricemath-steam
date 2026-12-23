@@ -460,6 +460,19 @@ The dome above shows what the saturated functions return. At one temperature, `s
 
 **How it fits:** [dielectric_constant](#dielectric_constant) is the electric partner of this value. Get the density from [state_pt](#state_pt) (see the Density note).
 
+## Numbers with an uncertainty (Rust)
+
+You can skip this section. The calls above need no uncertainty and do not change. A Rust program that has a measured number with a standard deviation can use the `_u` form of these functions. Give each input as `Measured::new(value, std_dev)`, in the order of the plain call. The result has the same value as the plain call, and a standard deviation for each output. The `_propagate` form takes arrays and returns the gradient too. A standard deviation of 0 means an exact input.
+
+Plain call: `let h = state_pt(10.0, 500.0)?.h;`. Uncertain call: `let h = state_pt_u(Measured::new(10.0, 0.01)?, Measured::new(500.0, 0.5)?)?.h?;`.
+
+- `state_pt_u`, `state_ph_u`, `state_ps_u`, `saturated_liquid_u`, `saturated_vapor_u`, `region5_ph_u`, `region5_ps_u`: each gives the ten fields of a state with a standard deviation. For `state_ph_u`, `state_ps_u`, `region5_ph_u` and `region5_ps_u` the slope is the implicit one of the equation that the plain call solves.
+- `thermal_coefficients_pt_u` and `region5_thermal_coefficients_u`: the coefficients with a standard deviation.
+- `quality_ph_u` and `quality_ps_u`: the vapor quality with a standard deviation. `wet_properties_px_u`: volume, internal energy, enthalpy and entropy of wet steam.
+- `surface_tension_u` and `viscosity_u`: the value with a standard deviation.
+
+A warning `near_limit` comes with the result when the number, plus or minus 2 standard deviations, leaves the range of an input. Near the saturation line (`state_pt_u` in regions 1 and 2) or near 1073.15 K (regions 2 and 5) the formula changes. When the output changes by at most 1 % of its standard deviation (a corner) the result comes with the warning. When it changes by more (a jump) that output is unavailable, with a reason, and the other outputs stay normal. The table of these places is in `docs/uncertainty-scope.md`. `region_of` has no `_u` form: its result is a region name, not a number. `thermal_conductivity` and `thermal_conductivity_rho_t` have no `_u` form yet.
+
 ## Rust batch functions
 
 Pass equally sized input and output slices. Empty slices are valid. Each output has the scalar bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Input rules and units match the scalar functions. Both `f32` and `f64` use scalar arithmetic.
