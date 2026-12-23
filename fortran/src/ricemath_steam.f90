@@ -97,7 +97,15 @@ module ricemath_steam
        rm_steam_quality_ps, &
        rm_steam_quality_ps_f32, &
        rm_steam_wet_properties_px, &
-       rm_steam_wet_properties_px_f32
+       rm_steam_wet_properties_px_f32, &
+       rm_steam_thermal_conductivity_rho_t, &
+       rm_steam_thermal_conductivity_rho_t_f32, &
+       rm_steam_region2_metastable, &
+       rm_steam_region2_metastable_f32, &
+       rm_steam_dielectric_constant, &
+       rm_steam_dielectric_constant_f32, &
+       rm_steam_refractive_index, &
+       rm_steam_refractive_index_f32
   interface
     function rm_steam_region1(p, t, out, detail) &
          bind(c, name="rm_steam_region1") result(status)
@@ -615,6 +623,80 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_wet_properties_px_f32
+    function rm_steam_thermal_conductivity_rho_t(rho, t, out, detail) &
+         bind(c, name="rm_steam_thermal_conductivity_rho_t") result(status)
+      import
+      real(c_double), value :: rho
+      real(c_double), value :: t
+      real(c_double), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_thermal_conductivity_rho_t
+    function rm_steam_thermal_conductivity_rho_t_f32(rho, t, out, detail) &
+         bind(c, name="rm_steam_thermal_conductivity_rho_t_f32") result(status)
+      import
+      real(c_float), value :: rho
+      real(c_float), value :: t
+      real(c_float), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_thermal_conductivity_rho_t_f32
+    function rm_steam_region2_metastable(p, t, out, detail) &
+         bind(c, name="rm_steam_region2_metastable") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: t
+      type(rm_steam_state), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_region2_metastable
+    function rm_steam_region2_metastable_f32(p, t, out, detail) &
+         bind(c, name="rm_steam_region2_metastable_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: t
+      type(rm_steam_state_f32), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_region2_metastable_f32
+    function rm_steam_dielectric_constant(t, rho, out, detail) &
+         bind(c, name="rm_steam_dielectric_constant") result(status)
+      import
+      real(c_double), value :: t
+      real(c_double), value :: rho
+      real(c_double), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_dielectric_constant
+    function rm_steam_dielectric_constant_f32(t, rho, out, detail) &
+         bind(c, name="rm_steam_dielectric_constant_f32") result(status)
+      import
+      real(c_float), value :: t
+      real(c_float), value :: rho
+      real(c_float), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_dielectric_constant_f32
+    function rm_steam_refractive_index(t, rho, wavelength, out, detail) &
+         bind(c, name="rm_steam_refractive_index") result(status)
+      import
+      real(c_double), value :: t
+      real(c_double), value :: rho
+      real(c_double), value :: wavelength
+      real(c_double), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_refractive_index
+    function rm_steam_refractive_index_f32(t, rho, wavelength, out, detail) &
+         bind(c, name="rm_steam_refractive_index_f32") result(status)
+      import
+      real(c_float), value :: t
+      real(c_float), value :: rho
+      real(c_float), value :: wavelength
+      real(c_float), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_refractive_index_f32
     function c_error_kind(code) bind(c, name="rm_steam_error_kind") result(kind)
       import :: c_int32_t
       integer(c_int32_t), value :: code
