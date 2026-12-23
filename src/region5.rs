@@ -391,16 +391,16 @@ impl Dual {
 }
 
 /// Falling factorial `x (x-1) ... (x-k+1)`.
-fn falling(x: i32, k: u32) -> f64 {
-    (0..k).fold(1.0, |a, i| a * f64::from(x - i as i32))
+fn falling(x: i32, k: i32) -> f64 {
+    (0..k).fold(1.0, |a, i| a * f64::from(x - i))
 }
 
 /// `d^a/dpi^a d^b/dtau^b` of the dimensionless Gibbs energy, for `a + b <= 3`.
-fn gamma_derivative(a: u32, b: u32, pi: f64, tau: f64) -> f64 {
+fn gamma_derivative(a: i32, b: i32, pi: f64, tau: f64) -> f64 {
     let mut sum = 0.0;
     if a == 0 {
         for &(_, j, n) in &IDEAL {
-            sum += n * falling(j, b) * crate::series::powi(tau, j - b as i32);
+            sum += n * falling(j, b) * crate::series::powi(tau, j - b);
         }
         if b == 0 {
             sum += libm::log(pi);
@@ -408,19 +408,19 @@ fn gamma_derivative(a: u32, b: u32, pi: f64, tau: f64) -> f64 {
     } else if b == 0 {
         // d^a/dpi^a ln(pi) = (-1)^(a-1) (a-1)! / pi^a
         let sign = if a % 2 == 1 { 1.0 } else { -1.0 };
-        sum += sign * falling(a as i32 - 1, a - 1) / crate::series::powi(pi, a as i32);
+        sum += sign * falling(a - 1, a - 1) / crate::series::powi(pi, a);
     }
     for &(i, j, n) in &RESIDUAL {
         sum += n
             * falling(i, a)
             * falling(j, b)
-            * crate::series::powi(pi, i - a as i32)
-            * crate::series::powi(tau, j - b as i32);
+            * crate::series::powi(pi, i - a)
+            * crate::series::powi(tau, j - b);
     }
     sum
 }
 
-/// Thermal coefficients of region 5 with the uncertainty of `p` (MPa) and `t` (K).
+/// Thermal coefficients of region 5 with the uncertainty of `p` (`MPa`) and `t` (K).
 ///
 /// Gives the three outputs `[alpha, kappa, mu]` of [`region5_thermal_coefficients`], each with
 /// its standard deviation. The values have the same bits as the plain call; the derivatives
@@ -506,7 +506,7 @@ pub fn region5_thermal_coefficients_propagate<T: Float>(
         d: [0.0, 1.0],
     };
     // g(a, b): Gibbs derivative as a function of (p, t); pi = p, tau = 1000 / t.
-    let g = |a: u32, b: u32| Dual {
+    let g = |a: i32, b: i32| Dual {
         v: gamma_derivative(a, b, pi, tau),
         d: [
             gamma_derivative(a + 1, b, pi, tau),
