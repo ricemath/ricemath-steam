@@ -448,6 +448,65 @@ done
 RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" \
   dotnet run --no-build -c Release --project csharp/tests/RiceMath.Steam.Tests.csproj
 
+step "C#: dotnet pack with the C library, replay from the local package only (csharp/)"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) nuget_rid=linux-x64 ;;
+  Linux-aarch64) nuget_rid=linux-arm64 ;;
+  *) fail "no NuGet runtime identifier for $(uname -s)-$(uname -m)" ;;
+esac
+nuget_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/nuget target/nuget-stage target/nuget-packages
+mkdir -p "target/nuget-stage/runtimes/$nuget_rid/native" target/nuget
+cp target/release/libricemath_steam_capi.so "target/nuget-stage/runtimes/$nuget_rid/native/"
+dotnet pack csharp/src/RiceMath.Steam.csproj -c Release -p:RestoreSources=/nonexistent-package-source \
+  -p:NativeStage="$PWD/target/nuget-stage" -o target/nuget -nologo -v q
+python3 -I - "$nuget_version" "$nuget_rid" <<'GATEPY'
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+version, rid = sys.argv[1], sys.argv[2]
+cargo = re.search(r'^version = "([^"]+)"', Path("Cargo.toml").read_text(encoding="utf-8"), re.M).group(1)
+if version != cargo:
+    sys.exit("gate: ERROR: version mismatch")
+package = Path(f"target/nuget/RiceMath.Steam.{cargo}.nupkg")
+if not package.is_file():
+    sys.exit(f"gate: ERROR: {package} was not made; the package version differs from Cargo.toml")
+with zipfile.ZipFile(package) as z:
+    names = z.namelist()
+    spec = z.read("RiceMath.Steam.nuspec").decode("utf-8")
+for field in ("<id>RiceMath.Steam</id>", f"<version>{cargo}</version>",
+              '<license type="expression">MIT OR Apache-2.0</license>',
+              "<readme>README.md</readme>", "<projectUrl>https://ricemath.com</projectUrl>"):
+    if field not in spec:
+        sys.exit(f"gate: ERROR: nuspec lacks {field}")
+if not re.search(r'<repository [^>]*url="[^"]+"', spec):
+    sys.exit("gate: ERROR: nuspec has no repository url")
+if "<dependency " in spec:
+    sys.exit("gate: ERROR: the package must have no dependency")
+for needed in ("README.md", "lib/net10.0/RiceMath.Steam.dll", "lib/net10.0/RiceMath.Steam.xml"):
+    if needed not in names:
+        sys.exit(f"gate: ERROR: package lacks {needed}")
+if not any(n.startswith(f"runtimes/{rid}/native/") and not n.endswith("/") for n in names):
+    sys.exit(f"gate: ERROR: package has no C library for {rid}")
+GATEPY
+env -u RICEMATH_STEAM_LIB -u LD_LIBRARY_PATH dotnet run -c Release \
+  --project csharp/package-test/RiceMath.Steam.PackageTests.csproj \
+  -p:SteamPackageVersion="$nuget_version" -p:RestoreSources="$PWD/target/nuget" \
+  -p:RestorePackagesPath="$PWD/target/nuget-packages" -nologo -v q
+
+step "nuget.yml: only a v* tag publishes, pinned actions, no reusable workflow of another repository"
+grep -q "tags: \['v\*'\]" .github/workflows/nuget.yml || fail "nuget.yml must trigger on v* tags"
+grep -q "environment: nuget" .github/workflows/nuget.yml || fail "nuget.yml publish needs the environment nuget"
+grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/nuget.yml || fail "nuget.yml publish must test for a v* tag"
+if grep -E 'uses:[[:space:]]+[^[:space:]]+/[^[:space:]]*\.ya?ml@' .github/workflows/nuget.yml; then
+  fail "nuget.yml uses a workflow of another repository"
+fi
+if grep -E 'uses:[[:space:]]+ricemath/' .github/workflows/nuget.yml; then
+  fail "nuget.yml uses an action of ricemath/"
+fi
+
 step "maven.yml: only a v* tag publishes, no reusable workflow of another repository"
 grep -q "tags: \['v\*'\]" .github/workflows/maven.yml || fail "maven.yml must trigger on v* tags"
 grep -q "environment: maven-central" .github/workflows/maven.yml || fail "maven.yml publish needs the environment maven-central"
