@@ -29,6 +29,9 @@
 //! An `f32` argument equal to the `f32` value of 647.096 is above the decimal value, so its `tau`
 //! is negative: the result is 0 (the oracle does the same).
 
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, check_inputs, finish, near_limit,
+};
 use crate::{Error, Float};
 
 const CRITICAL_TEMPERATURE: f64 = 647.096;
