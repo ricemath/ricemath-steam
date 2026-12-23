@@ -84,6 +84,10 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 |---|---|---|---|
 | `b23::b23_pressure` | in scope | 623.15 <= t <= 863.15 | No interior branch; domain edges E and float rounding F |
 | `b23::b23_temperature` | in scope | 16.5291643 <= p <= 100 | No interior branch; domain edges E and float rounding F |
+| `uncertain::new` | out of scope: constructor of the uncertain types | — | — |
+| `uncertain::exact` | out of scope: constructor of the uncertain types | — | — |
+| `uncertain::value` | out of scope: accessor of the uncertain types | — | — |
+| `uncertain::std_dev` | out of scope: accessor of the uncertain types | — | — |
 | `b23::b23_pressure_u` | in scope | 623.15 <= t <= 863.15; uncertain form of `b23::b23_pressure` | Same as the plain function |
 | `b23::b23_pressure_propagate` | in scope | 623.15 <= t <= 863.15; gradient form | Same as the plain function |
 | `b23::b23_temperature_u` | in scope | 16.5291643 <= p <= 100; uncertain form of `b23::b23_temperature` | Same as the plain function |
