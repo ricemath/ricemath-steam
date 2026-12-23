@@ -1131,13 +1131,9 @@ Other tests of the Rust core check these functions.
 Region 3 near the critical point is ill-conditioned: a small change of the input gives a large change of the result.
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, thermal_conductivity_rho_t
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity
 Not in this language yet: `thermal_conductivity`.
-Not in this language yet: `thermal_conductivity_rho_t`.
 
-Not in this language: dielectric_constant, refractive_index
-
-These electrical and optical functions are available through the Rust API. This binding does not expose them.
 
 ## Release notes
 
@@ -1156,3 +1152,41 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Added functions
+
+### `thermal_conductivity_rho_t`
+
+- **In plain words:** Tells you how well water or steam carries heat at a given density and temperature, with the extra effect near the critical point (IAPWS R15-11).
+- **Call:** `steam.thermal_conductivity_rho_t(rho: float, t: float)`. The single precision form is `steam.thermal_conductivity_rho_t_f32`.
+- **Inputs:** rho: kg/m^3, density, 0 or more; t: K, temperature, 623.15 to 863.15.
+- **Result:** the thermal conductivity in W/(m K).
+- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Example:** `print(f"{steam.thermal_conductivity_rho_t(500.0, 700.0):.9f}")` prints `0.390463789` (the field `rho` for a state).
+
+### `region2_metastable`
+
+- **In plain words:** Gives the state of metastable steam (steam that is cooler than its saturation temperature).
+- **Call:** `steam.region2_metastable(p: float, t: float)`. The single precision form is `steam.region2_metastable_f32`.
+- **Inputs:** p: MPa, pressure; t: K, temperature, inside the metastable region.
+- **Result:** a state with p, t, rho, v, u, h, s, cp, cv and w.
+- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Example:** `print(f"{steam.region2_metastable(1.0, 450.0).rho:.9f}")` prints `5.194358883` (the field `rho` for a state).
+
+### `dielectric_constant`
+
+- **In plain words:** Gives the static dielectric constant of water (IAPWS R8-97).
+- **Call:** `steam.dielectric_constant(t: float, rho: float)`. The single precision form is `steam.dielectric_constant_f32`.
+- **Inputs:** t: K, temperature, 238 to 873; rho: kg/m^3, density, 0 to 1300.
+- **Result:** the dielectric constant (no unit).
+- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Example:** `print(f"{steam.dielectric_constant(300.0, 997.0):.9f}")` prints `77.784061626` (the field `rho` for a state).
+
+### `refractive_index`
+
+- **In plain words:** Gives the refractive index of water (IAPWS R9-97).
+- **Call:** `steam.refractive_index(t: float, rho: float, wavelength: float)`. The single precision form is `steam.refractive_index_f32`.
+- **Inputs:** t: K, 261.15 to 773.15; rho: kg/m^3, 0 to 1060; wavelength: um, 0.2 to 1.1.
+- **Result:** the refractive index (no unit).
+- **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Example:** `print(f"{steam.refractive_index(293.15, 998.0, 0.589):.9f}")` prints `1.333290917` (the field `rho` for a state).

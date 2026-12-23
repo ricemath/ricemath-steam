@@ -1040,6 +1040,70 @@ Method: Evaluates the IAPWS 2008 viscosity equation.
 
 Single precision twin of L</viscosity>. It takes the same inputs, gives the same kind of result and throws the same errors. The inputs and the results are rounded to single precision.
 
+=head2 thermal_conductivity_rho_t
+
+Tells you how well water or steam carries heat at a given density and temperature, with the extra effect near the critical point (IAPWS R15-11).
+
+Call form: C<< Math::RiceMath::Steam::thermal_conductivity_rho_t($rho, $t) >>. The twin C<< thermal_conductivity_rho_t_f32($rho, $t) >> uses single precision.
+
+Inputs: rho: kg/m^3, density, 0 or more; t: K, temperature, 623.15 to 863.15.
+
+Return value: the thermal conductivity in W/(m K).
+
+Errors: a thrown error that names the argument (C<< InvalidInput >>, C<< OutOfRange >>).
+
+=head2 thermal_conductivity_rho_t_f32
+
+Single precision twin of L</thermal_conductivity_rho_t>.
+
+=head2 region2_metastable
+
+Gives the state of metastable steam (steam that is cooler than its saturation temperature).
+
+Call form: C<< Math::RiceMath::Steam::region2_metastable($p, $t) >>. The twin C<< region2_metastable_f32($p, $t) >> uses single precision.
+
+Inputs: p: MPa, pressure; t: K, temperature, inside the metastable region.
+
+Return value: a state with p, t, rho, v, u, h, s, cp, cv and w.
+
+Errors: a thrown error that names the argument (C<< InvalidInput >>, C<< OutOfRange >>).
+
+=head2 region2_metastable_f32
+
+Single precision twin of L</region2_metastable>.
+
+=head2 dielectric_constant
+
+Gives the static dielectric constant of water (IAPWS R8-97).
+
+Call form: C<< Math::RiceMath::Steam::dielectric_constant($t, $rho) >>. The twin C<< dielectric_constant_f32($t, $rho) >> uses single precision.
+
+Inputs: t: K, temperature, 238 to 873; rho: kg/m^3, density, 0 to 1300.
+
+Return value: the dielectric constant (no unit).
+
+Errors: a thrown error that names the argument (C<< InvalidInput >>, C<< OutOfRange >>).
+
+=head2 dielectric_constant_f32
+
+Single precision twin of L</dielectric_constant>.
+
+=head2 refractive_index
+
+Gives the refractive index of water (IAPWS R9-97).
+
+Call form: C<< Math::RiceMath::Steam::refractive_index($t, $rho, $wavelength) >>. The twin C<< refractive_index_f32($t, $rho, $wavelength) >> uses single precision.
+
+Inputs: t: K, 261.15 to 773.15; rho: kg/m^3, 0 to 1060; wavelength: um, 0.2 to 1.1.
+
+Return value: the refractive index (no unit).
+
+Errors: a thrown error that names the argument (C<< InvalidInput >>, C<< OutOfRange >>).
+
+=head2 refractive_index_f32
+
+Single precision twin of L</refractive_index>.
+
 =head2 thermal_conductivity_background
 
 Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
