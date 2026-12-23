@@ -79,6 +79,11 @@ pub(crate) fn signatures() -> std::io::Result<Snapshot> {
             }
         }
     }
+    c_signatures(root, &mut out)?;
+    Ok(out)
+}
+
+fn c_signatures(root: &Path, out: &mut Snapshot) -> std::io::Result<()> {
     let header = std::fs::read_to_string(root.join("capi/include/ricemath_steam.h"))?;
     for line in header
         .lines()
@@ -95,7 +100,7 @@ pub(crate) fn signatures() -> std::io::Result<Snapshot> {
             line.split_whitespace().collect::<Vec<_>>().join(" "),
         );
     }
-    Ok(out)
+    Ok(())
 }
 
 pub(crate) trait Bits: Float {
