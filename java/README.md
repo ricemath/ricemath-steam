@@ -300,7 +300,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 
 ### `thermalConductivity`
 
-- **In plain words:** Tells you how well water or steam carries heat at a given pressure and temperature, also near the critical point.
+- **In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
 - **Call:** `double thermalConductivity(double p, double t)` and `float thermalConductivity(float p, float t)`
 - **Inputs:**
 
@@ -315,7 +315,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 
 ### `thermalConductivityRhoT`
 
-- **In plain words:** Same as `thermalConductivity`, but you give the density instead of the pressure (region 3).
+- **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
 - **Call:** `double thermalConductivityRhoT(double rho, double t)` and `float thermalConductivityRhoT(float rho, float t)`
 - **Inputs:**
 
@@ -330,7 +330,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 
 ### `region2Metastable`
 
-- **In plain words:** Gives the state of metastable (subcooled) steam in region 2.
+- **In plain words:** Tells you the state of single-phase metastable vapor below saturation.
 - **Call:** `State region2Metastable(double p, double t)` and `StateF32 region2Metastable(float p, float t)`
 - **Inputs:**
 
@@ -345,7 +345,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 
 ### `dielectricConstant`
 
-- **In plain words:** Gives the static dielectric constant of water for a temperature and a density.
+- **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
 - **Call:** `double dielectricConstant(double t, double rho)` and `float dielectricConstant(float t, float rho)`
 - **Inputs:**
 
@@ -360,7 +360,7 @@ No function takes a callback or a slice, so none of them needs the special handl
 
 ### `refractiveIndex`
 
-- **In plain words:** Gives the refractive index of water for a temperature, a density and a wavelength.
+- **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
 - **Call:** `double refractiveIndex(double t, double rho, double wavelength)` and `float refractiveIndex(float t, float rho, float wavelength)`
 - **Inputs:**
 
