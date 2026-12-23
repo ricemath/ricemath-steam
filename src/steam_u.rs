@@ -860,3 +860,6 @@ pub fn region5_ps_propagate<T: Float>(
 ) -> Result<[PropField<T, 2>; 10], UncertainError> {
     region5_inv_core(true, value, std_dev, corr, true)
 }
+
+mod inverse;
+pub use inverse::{state_ph_propagate, state_ph_u, state_ps_propagate, state_ps_u};

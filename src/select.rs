@@ -43,7 +43,8 @@ use crate::state::State;
 
 pub use crate::steam_u::{
     PropField, UncertainState, saturated_liquid_propagate, saturated_liquid_u,
-    saturated_vapor_propagate, saturated_vapor_u, state_pt_propagate, state_pt_u,
+    saturated_vapor_propagate, saturated_vapor_u, state_ph_propagate, state_ph_u,
+    state_ps_propagate, state_ps_u, state_pt_propagate, state_pt_u,
     thermal_coefficients_pt_propagate, thermal_coefficients_pt_u,
 };
 
