@@ -469,6 +469,12 @@ fn saturation_root<T: Float>(mut lo: f64, mut hi: f64, t: f64, ps: f64) -> Resul
     Err(NO_ROOT)
 }
 
+pub use crate::region3_5_u::{
+    region3_propagate, region3_pt_propagate, region3_pt_u, region3_u,
+    saturated_liquid_region3_propagate, saturated_liquid_region3_u,
+    saturated_vapor_region3_propagate, saturated_vapor_region3_u,
+};
+
 #[cfg(test)]
 mod tests {
     use super::{density_bracket, eval, region3_pt, saturation_root};
@@ -521,8 +527,3 @@ mod tests {
         Ok(())
     }
 }
-pub use crate::region3_5_u::{
-    region3_propagate, region3_pt_propagate, region3_pt_u, region3_u,
-    saturated_liquid_region3_propagate, saturated_liquid_region3_u,
-    saturated_vapor_region3_propagate, saturated_vapor_region3_u,
-};
