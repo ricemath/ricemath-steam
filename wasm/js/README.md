@@ -950,6 +950,120 @@ console.log(steam.f64.surfaceTension(300));
 
 - **Method:** Evaluates the IAPWS surface tension equation.
 
+### `dielectricConstant`
+
+- **In plain words:** Tells you how strongly water weakens an electric field, compared with a vacuum. You need the temperature and the density.
+- **Call:** `steam.f64.dielectricConstant(t, rho)`. For single precision, use `steam.f32.dielectricConstant(...)`. TypeScript type: `dielectricConstant(t: number, rho: number): number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `number` | K | temperature | from 238 to 873 |
+| `rho` | `number` | kg/m³ | density | from 0 to 1300 |
+
+- **Result:** A `number` without a unit (relative permittivity).
+- **Errors:** the function throws `SteamError`.
+  - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 (`rho`: negative). Give a finite number.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```js
+console.log(steam.f64.dielectricConstant(298.15, 997));
+```
+
+```text
+78.404533646841
+```
+
+- **Method:** Evaluates the IAPWS release on the static dielectric constant of water.
+
+### `refractiveIndex`
+
+- **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum. You need the temperature, the density and the wavelength of the light.
+- **Call:** `steam.f64.refractiveIndex(t, rho, wavelength)`. For single precision, use `steam.f32.refractiveIndex(...)`. TypeScript type: `refractiveIndex(t: number, rho: number, wavelength: number): number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `number` | K | temperature | from 261.15 to 773.15 |
+| `rho` | `number` | kg/m³ | density | from 0 to 1060 |
+| `wavelength` | `number` | µm | wavelength of the light | from 0.2 to 1.1 |
+
+- **Result:** A `number` without a unit.
+- **Errors:** the function throws `SteamError`.
+  - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 (`rho`: negative). Give a finite number.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```js
+console.log(steam.f64.refractiveIndex(298.15, 997, 0.589));
+```
+
+```text
+1.332852036994769
+```
+
+- **Method:** Evaluates the IAPWS release on the refractive index of water and steam.
+
+### `region2Metastable`
+
+- **In plain words:** Tells you the state of steam that is cooler than its boiling point and has not yet formed drops, when you know pressure and temperature.
+- **Call:** `steam.f64.region2Metastable(p, t)`. For single precision, use `steam.f32.region2Metastable(...)`. TypeScript type: `region2Metastable(p: number, t: number): State`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | `number` | MPa | pressure | from 0.000611657 to 10 |
+| `t` | `number` | K | temperature | from the 5% moisture line to the saturation temperature at `p` |
+
+- **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
+- **Errors:** the function throws `SteamError`.
+  - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```js
+const state = steam.f64.region2Metastable(1, 450);
+console.log(state.rho, state.h, state.w);
+```
+
+```text
+5.194358883084776 2768.8111511169227 498.40810066232143
+```
+
+- **Method:** Evaluates the metastable steam equation of the IAPWS supplementary release.
+
+### `thermalConductivityRhoT`
+
+- **In plain words:** Tells you how well water or steam carries heat near the critical point, when you know its density and temperature. The value includes the critical enhancement.
+- **Call:** `steam.f64.thermalConductivityRhoT(rho, t)`. For single precision, use `steam.f32.thermalConductivityRhoT(...)`. TypeScript type: `thermalConductivityRhoT(rho: number, t: number): number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rho` | `number` | kg/m³ | density | 0 or more |
+| `t` | `number` | K | temperature | from 623.15 to 863.15 |
+
+- **Result:** A `number` in W/(m K).
+- **Errors:** the function throws `SteamError`.
+  - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 (`rho`: negative). Give a finite number.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+
+```js
+console.log(steam.f64.thermalConductivityRhoT(222, 647.35));
+```
+
+```text
+0.3668794110348154
+```
+
+- **Method:** Evaluates the IAPWS conductivity equation with the critical enhancement.
+
 ## Errors
 
 A failed call throws `SteamError`. It extends `Error` and has these fields:
