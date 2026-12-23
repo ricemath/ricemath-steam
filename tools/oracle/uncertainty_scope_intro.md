@@ -44,7 +44,9 @@ from 322 kg/m³. Region-5 inverse endpoints return the same limiting state.
 S3 follows the saturation curve below 623.15 K. At fixed pressure increasing temperature
 selects liquid then vapor: this is a true phase jump for most fields.
 S4 joins region 2 and region 5 at 1073.15 K. S5 denotes the conductivity-only join
-from region 1 to region 3 at 623.15 K and from region 3 to region 2 at B23(t).
+from region 2 to region 3 at B23(t), where t >= 647.096 K. Below that temperature
+region3_pt rejects the region-3 side: the change at 623.15 K is an error edge,
+with no two-sided numerical step or slope.
 At 863.15 K the B23 boundary meets the pressure-domain edge; it adds no interior join.
 The numerical table uses representative slices; steps and slopes along these seam
 surfaces depend on pressure and temperature and must be evaluated at the caller's point.

@@ -253,9 +253,7 @@ def boundary_conductivity(p: mp.mpf, *, region: int, t: mp.mpf) -> mp.mpf:
 
 def additional_seams() -> list[str]:
     """Calculate region-3 joins and the tiny wet inverse algorithm switch."""
-    left = partial(property_at, region=1, p=M(20), field="lambda")
-    right = partial(property_at, region=3, p=M(20), field="lambda")
-    rows = [seam("S5 lambda; p=20; t=623.15; d/dt", left, right, M("623.15"), M("0.005"))]
+    rows = []
     p = F.b23_pressure(M(700), route="O")
     left = partial(boundary_conductivity, region=2, t=M(700))
     right = partial(boundary_conductivity, region=3, t=M(700))
