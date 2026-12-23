@@ -50,8 +50,8 @@ fn quality_core<T: Float>(
     let (p, y) = (value[0].to_f64(), value[1].to_f64());
     let (liquid, vapor) = crate::select::wet_phases(p)?;
     let (lo, hi) = phases(p, liquid.t);
-    let k = if entropy { 3 } else { 2 };
-    let (a, b) = (lo[k], hi[k]);
+    let ([_, _, ha, sa], [_, _, hb, sb]) = (lo, hi);
+    let (a, b) = if entropy { (sa, sb) } else { (ha, hb) };
     let q = (Dual::<2>::var(y, 1) - a) / (b - a);
     let (pmin, pmax) = pressure_bounds::<T>();
     let (ya, yb) = if entropy {
