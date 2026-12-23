@@ -162,6 +162,11 @@ func checkCorrelation(corr [][]float64, n int) error {
 			}
 		}
 	}
+	return checkSemidefinite(corr, n)
+}
+
+// checkSemidefinite runs a Cholesky factorisation with a small tolerance (n is small).
+func checkSemidefinite(corr [][]float64, n int) error {
 	l := make([][]float64, n)
 	for i := range l {
 		l[i] = make([]float64, n)
