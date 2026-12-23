@@ -102,3 +102,37 @@ fn baseline_covers_both_types_and_three_points_for_each_plain_call() {
         }
     }
 }
+
+#[test]
+fn seam_classifications_follow_the_stated_standard_deviation_rule() {
+    let doc = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/uncertainty-scope.md"
+    ))
+    .unwrap();
+    let table = doc.split("## Calculated seam slices").nth(1).unwrap();
+    let mut count = 0;
+    for row in table
+        .lines()
+        .filter(|row| row.starts_with("| S") || row.starts_with("| C"))
+    {
+        let cells: Vec<_> = row.trim_matches('|').split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 6, "{row}");
+        let step: f64 = cells[1].parse().unwrap();
+        let left: f64 = cells[2].parse().unwrap();
+        let right: f64 = cells[3].parse().unwrap();
+        let sigma: f64 = cells[4].parse().unwrap();
+        assert!(
+            step.is_finite() && left.is_finite() && right.is_finite() && sigma > 0.0,
+            "{row}"
+        );
+        let expected = if step.abs() <= 0.01 * sigma {
+            "corner"
+        } else {
+            "jump"
+        };
+        assert_eq!(cells[5], expected, "{row}");
+        count += 1;
+    }
+    assert!(count >= 30, "missing seam slices");
+}

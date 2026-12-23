@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pin plain Rust and C signatures and Rust result bits for both float types; add scalar timings and the uncertainty scope and seam inventory.
+
 - Add native Go critical conductivity, metastable vapor, dielectric constant and refractive index functions, with reference replay and usage examples.
 - Rust: new `thermal_conductivity(p, t)` and `thermal_conductivity_rho_t(rho, t)` give the thermal conductivity with the critical enhancement (IAPWS R15-11); `thermal_conductivity_background` is unchanged.
 
