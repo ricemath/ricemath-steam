@@ -95,8 +95,8 @@ fn thermal_coefficients_gradient() {
     let r = thermal_coefficients_pt_propagate(&[p, t], &[0.0, 0.0], None).unwrap();
     let (hp, ht) = (1e-5, 1e-4);
     let f = |p: f64, t: f64| thermal_coefficients_pt(p, t).unwrap();
-    for k in 0..3 {
-        let g = r[k].as_ref().unwrap().gradient;
+    for (k, out) in r.iter().enumerate() {
+        let g = out.as_ref().unwrap().gradient;
         assert!(close(
             g[0],
             (f(p + hp, t)[k] - f(p - hp, t)[k]) / (2.0 * hp),
