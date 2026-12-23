@@ -22,7 +22,7 @@ use crate::series::{Term, series, sums};
 use crate::state::{Gibbs, R, State, from_gibbs};
 
 /// Table 10 including the two metastable coefficients in its footnote; read: direct.
-const IDEAL: [Term; 9] = [
+pub(crate) const IDEAL: [Term; 9] = [
     (0, 0, -0.969_372_683_930_49e1),
     (0, 1, 0.100_872_759_700_06e2),
     (0, -5, -0.560_879_112_830_20e-2),
@@ -35,7 +35,7 @@ const IDEAL: [Term; 9] = [
 ];
 
 /// Table 16, residual equation (19); read: direct.
-const RESIDUAL: [Term; 13] = [
+pub(crate) const RESIDUAL: [Term; 13] = [
     (1, 0, -0.733_622_601_865_06e-2),
     (1, 2, -0.882_238_319_431_46e-1),
     (1, 5, -0.723_345_552_132_45e-1),
@@ -107,6 +107,21 @@ pub fn region2_metastable<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
     )?;
     check("t", t, 0.0, f64::MAX, false, "t must be positive")?;
     let ts = crate::region4::saturation_temperature(p)?;
+    let lo = lower_temperature(p, ts)?;
+    let t = check(
+        "t",
+        t,
+        lo,
+        ts,
+        false,
+        "5% equilibrium moisture temperature <= t <= saturation temperature at p",
+    )?;
+    eval(p, t)
+}
+
+/// The temperature of the 5% moisture line at the pressure `p` (`ts` is the saturation
+/// temperature at `p`); the lower limit of `t`.
+pub(crate) fn lower_temperature(p: f64, ts: f64) -> Result<f64, Error> {
     let hf = crate::region1::eval::<f64>(p, ts)?.h;
     let hg = crate::region2::eval::<f64>(p, ts)?.h;
     let target = hg - 0.05 * (hg - hf);
@@ -122,15 +137,7 @@ pub fn region2_metastable<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
             hi = mid;
         }
     }
-    let t = check(
-        "t",
-        t,
-        lo + (hi - lo) * 0.5,
-        ts,
-        false,
-        "5% equilibrium moisture temperature <= t <= saturation temperature at p",
-    )?;
-    eval(p, t)
+    Ok(lo + (hi - lo) * 0.5)
 }
 
 /// Evaluate equations (18), (19) without range checks.

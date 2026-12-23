@@ -18,10 +18,11 @@ use crate::uncertain::{
 
 /// The formula of one region.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Reg {
+pub(crate) enum Reg {
     One,
     Two,
     Five,
+    Meta,
 }
 
 /// The ten outputs of a state, each with its standard deviation or the reason it has none.
@@ -74,7 +75,10 @@ fn gamma1(a: i32, b: i32, pi: f64, tau: f64) -> f64 {
 
 /// `d^a/dpi^a d^b/dtau^b` of the Gibbs function of region 2.
 fn gamma2(a: i32, b: i32, pi: f64, tau: f64) -> f64 {
-    let ideal: &[Term] = &crate::region2::IDEAL;
+    gamma2_tables(&crate::region2::IDEAL, &crate::region2::RESIDUAL, a, b, pi, tau)
+}
+
+fn gamma2_tables(ideal: &[Term], residual: &[Term], a: i32, b: i32, pi: f64, tau: f64) -> f64 {
     let mut sum = 0.0;
     if a == 0 {
         for &(_, j, n) in ideal {
@@ -87,7 +91,7 @@ fn gamma2(a: i32, b: i32, pi: f64, tau: f64) -> f64 {
         let sign = if a % 2 == 1 { 1.0 } else { -1.0 };
         sum += sign * falling_f(a - 1, a - 1) / powi(pi, a);
     }
-    for &(i, j, n) in &crate::region2::RESIDUAL {
+    for &(i, j, n) in residual {
         sum += n * falling_f(i, a) * falling_f(j, b) * powi(pi, i - a) * powi(tau - 0.5, j - b);
     }
     sum
@@ -97,6 +101,14 @@ fn gamma(reg: Reg, a: i32, b: i32, pi: f64, tau: f64) -> f64 {
     match reg {
         Reg::One => gamma1(a, b, pi, tau),
         Reg::Two => gamma2(a, b, pi, tau),
+        Reg::Meta => gamma2_tables(
+            &crate::region2_metastable::IDEAL,
+            &crate::region2_metastable::RESIDUAL,
+            a,
+            b,
+            pi,
+            tau,
+        ),
         Reg::Five => gamma_derivative(a, b, pi, tau),
     }
 }
@@ -105,7 +117,7 @@ fn gamma(reg: Reg, a: i32, b: i32, pi: f64, tau: f64) -> f64 {
 fn gibbs6<const N: usize>(reg: Reg, p: Dual<N>, t: Dual<N>) -> (Dual<N>, Dual<N>, [Dual<N>; 6]) {
     let (pdiv, ctau) = match reg {
         Reg::One => (16.53, 1386.0),
-        Reg::Two => (1.0, 540.0),
+        Reg::Two | Reg::Meta => (1.0, 540.0),
         Reg::Five => (1.0, 1000.0),
     };
     let pi = p / Dual::c(pdiv);
@@ -127,7 +139,7 @@ fn gibbs6<const N: usize>(reg: Reg, p: Dual<N>, t: Dual<N>) -> (Dual<N>, Dual<N>
 }
 
 /// The ten state fields `[p, t, rho, v, u, h, s, cp, cv, w]` with derivatives.
-fn state_duals<const N: usize>(reg: Reg, p: Dual<N>, t: Dual<N>) -> [Dual<N>; 10] {
+pub(crate) fn state_duals<const N: usize>(reg: Reg, p: Dual<N>, t: Dual<N>) -> [Dual<N>; 10] {
     let (pi, tau, [g, gp, gpp, gt, gtt, gpt]) = gibbs6(reg, p, t);
     let r = Dual::c(R);
     let rt = r * t;
@@ -169,7 +181,7 @@ struct Other<const N: usize, const K: usize> {
 }
 
 /// One output: the plain value with the gradient, the corner rule or the jump rule.
-fn one_output<T: Float, const N: usize>(
+pub(crate) fn one_output<T: Float, const N: usize>(
     nom: Dual<N>,
     other: Option<(Dual<N>, f64, &'static str)>,
     plain: T,
@@ -206,7 +218,7 @@ fn one_output<T: Float, const N: usize>(
     Ok(finish(plain, gradient, u, corr, warning))
 }
 
-fn outputs<T: Float, const N: usize, const K: usize>(
+pub(crate) fn outputs<T: Float, const N: usize, const K: usize>(
     nom: &[Dual<N>; K],
     other: Option<&Other<N, K>>,
     plain: &[T; K],
@@ -233,15 +245,15 @@ fn outputs<T: Float, const N: usize, const K: usize>(
     Ok(out)
 }
 
-fn rd<T: Float>(x: f64) -> f64 {
+pub(crate) fn rd<T: Float>(x: f64) -> f64 {
     T::from_f64(x).to_f64()
 }
 
-fn state_array<T: Float>(s: &crate::state::State<T>) -> [T; 10] {
+pub(crate) fn state_array<T: Float>(s: &crate::state::State<T>) -> [T; 10] {
     [s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w]
 }
 
-fn to_state<T: Float, const N: usize>(a: [PropField<T, N>; 10]) -> UncertainState<T> {
+pub(crate) fn to_state<T: Float, const N: usize>(a: [PropField<T, N>; 10]) -> UncertainState<T> {
     let [p, t, rho, v, u, h, s, cp, cv, w] = a.map(|x| x.map(|r| r.output));
     UncertainState {
         p,

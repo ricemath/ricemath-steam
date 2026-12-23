@@ -59,6 +59,7 @@ mod series;
     )
 )]
 mod simd;
+mod region_u;
 mod state;
 mod steam_u;
 
