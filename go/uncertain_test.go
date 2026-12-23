@@ -193,7 +193,7 @@ func TestJumpsAndUnavailableOutputs(t *testing.T) {
 		t.Fatalf("single: %v", err)
 	}
 	f.Seams[0].Step = func([]float64) []float64 { return []float64{1, 1} }
-	f.Side = func(_ []float64, flip []bool) ([]float64, [][]float64, error) {
+	f.Side = func(_ []float64, _ []bool) ([]float64, [][]float64, error) {
 		return nil, nil, errors.New("no value")
 	}
 	if _, err := PropagateAll(f, in, nil); !errors.As(err, &ue) || !errors.Is(err, ErrNoValue) {
