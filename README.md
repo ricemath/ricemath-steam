@@ -815,7 +815,9 @@ They are not the IF97 backward equations.
 
 ## Electrical and optical properties
 
-### dielectric_constant
+[dielectric_constant](#dielectric_constant) | [refractive_index](#refractive_index)
+
+### `dielectric_constant`
 
 **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
 
@@ -825,13 +827,15 @@ They are not the IF97 backward equations.
 
 **Result:** The static dielectric constant (relative permittivity), without units. At zero density it is 1.
 
-**It fails when:** an input is NaN or infinite, `t` is not positive, or `rho` is negative (`InvalidInput`); an input is outside the stated bounds (`OutOfRange`); or the result is not finite (`NoValue`). Input errors name `t` or `rho`, checked in that order.
+**Errors:** an input is NaN or infinite, `t` is not positive, or `rho` is negative (`InvalidInput`); an input is outside the stated bounds (`OutOfRange`); or the result is not finite (`NoValue`). Input errors name `t` or `rho`, checked in that order.
 
 **Method:** Evaluates the IAPWS R8-97 correlation factor and dielectric equation. Both `f32` and `f64` inputs are evaluated in `f64` and rounded once to the input type. It supports `no_std` and allocates nothing.
 
+**Example:** Use the call above with a density in kg/m³ and a temperature in K.
+
 **Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
 
-### refractive_index
+### `refractive_index`
 
 **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
 
@@ -841,9 +845,11 @@ They are not the IF97 backward equations.
 
 **Result:** The refractive index relative to vacuum, without units. At zero density it is 1.
 
-**It fails when:** an input is NaN or infinite, `t` or `wavelength` is not positive, or `rho` is negative (`InvalidInput`); an input is outside the stated bounds (`OutOfRange`); or the result is not finite (`NoValue`). Input errors name `t`, `rho` or `wavelength`, checked in that order.
+**Errors:** an input is NaN or infinite, `t` or `wavelength` is not positive, or `rho` is negative (`InvalidInput`); an input is outside the stated bounds (`OutOfRange`); or the result is not finite (`NoValue`). Input errors name `t`, `rho` or `wavelength`, checked in that order.
 
 **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Both `f32` and `f64` inputs are evaluated in `f64` and rounded once to the input type. It supports `no_std` and allocates nothing.
+
+**Example:** Use the call above with a density in kg/m³ and a temperature in K.
 
 **Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
 
