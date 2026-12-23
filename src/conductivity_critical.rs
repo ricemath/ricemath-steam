@@ -239,3 +239,7 @@ pub fn thermal_conductivity_rho_t<T: Float>(rho: T, t: T) -> Result<T, Error> {
     let s: State<f64> = crate::region3::eval(rho, t)?;
     value(total(&s)?)
 }
+pub use crate::conductivity_u::{
+    thermal_conductivity_propagate, thermal_conductivity_rho_t_propagate,
+    thermal_conductivity_rho_t_u, thermal_conductivity_u,
+};

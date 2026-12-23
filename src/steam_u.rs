@@ -276,7 +276,7 @@ pub(crate) fn to_state<T: Float, const N: usize>(a: [PropField<T, N>; 10]) -> Un
     }
 }
 
-fn reg_of(r: Region) -> Result<Reg, UncertainError> {
+pub(crate) fn reg_of(r: Region) -> Result<Reg, UncertainError> {
     match r {
         Region::One => Ok(Reg::One),
         Region::Two => Ok(Reg::Two),
@@ -289,7 +289,7 @@ fn reg_of(r: Region) -> Result<Reg, UncertainError> {
 
 /// The seam near the nominal point of `state_pt` and `thermal_coefficients_pt`, if any:
 /// the other formula and the point on the seam.
-fn seam_pt(
+pub(crate) fn seam_pt(
     reg: Reg,
     p: f64,
     t: f64,
@@ -318,7 +318,7 @@ fn seam_pt(
     None
 }
 
-fn seam_warning(t: f64) -> Warning {
+pub(crate) fn seam_warning(t: f64) -> Warning {
     Warning {
         kind: WarningKind::NearLimit,
         input: if t <= 623.15 { "p" } else { "t" },
