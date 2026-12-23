@@ -1082,6 +1082,7 @@ sigma = 0.0589119 N/m
 - **Inputs:** rho: kg/m^3, density, 0 or more; t: K, temperature, 623.15 to 863.15.
 - **Result:** the thermal conductivity in W/(m K).
 - **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Method:** Evaluates the IAPWS R15-11 industrial equation with the critical enhancement.
 - **Example:** `print(f"{steam.thermal_conductivity_rho_t(500.0, 700.0):.9f}")` prints `0.390463789` (the field `rho` for a state).
 
 ### `region2_metastable`
@@ -1091,6 +1092,7 @@ sigma = 0.0589119 N/m
 - **Inputs:** p: MPa, pressure; t: K, temperature, inside the metastable region.
 - **Result:** a state with p, t, rho, v, u, h, s, cp, cv and w.
 - **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Method:** IAPWS R7-97(2012), section 6.2, equations (18), (19). The 5% boundary uses equilibrium enthalpy at the given pressure. Use `state_pt` for equilibrium states. Other language bindings are separate work.
 - **Example:** `print(f"{steam.region2_metastable(1.0, 450.0).rho:.9f}")` prints `5.194358883` (the field `rho` for a state).
 
 ### `dielectric_constant`
@@ -1100,6 +1102,7 @@ sigma = 0.0589119 N/m
 - **Inputs:** t: K, temperature, 238 to 873; rho: kg/m^3, density, 0 to 1300.
 - **Result:** the dielectric constant (no unit).
 - **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Method:** Evaluates the IAPWS R8-97 correlation factor and dielectric equation. Both `f32` and `f64` inputs are evaluated in `f64` and rounded once to the input type. It supports `no_std` and allocates nothing.
 - **Example:** `print(f"{steam.dielectric_constant(300.0, 997.0):.9f}")` prints `77.784061626` (the field `rho` for a state).
 
 ### `refractive_index`
@@ -1109,6 +1112,7 @@ sigma = 0.0589119 N/m
 - **Inputs:** t: K, 261.15 to 773.15; rho: kg/m^3, 0 to 1060; wavelength: um, 0.2 to 1.1.
 - **Result:** the refractive index (no unit).
 - **Errors:** `InvalidInputError` for NaN, infinite or negative input; `OutOfRangeError` for input outside its limits.
+- **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Both `f32` and `f64` inputs are evaluated in `f64` and rounded once to the input type. It supports `no_std` and allocates nothing.
 - **Example:** `print(f"{steam.refractive_index(293.15, 998.0, 0.589):.9f}")` prints `1.333290917` (the field `rho` for a state).
 
 ## Errors
