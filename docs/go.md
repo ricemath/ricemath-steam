@@ -66,6 +66,11 @@ returns `State[float32]`. Bounds round to the input type. `Version` identifies t
 | `wet_properties_px` | `WetPropertiesPx` | p, x | [v, u, h, s] |
 | `surface_tension` | `SurfaceTension` | t | N/m |
 | `viscosity` | `Viscosity` | rho, t | Pa s |
+| `thermal_conductivity` | `ThermalConductivity` | p, t | W/(m K) |
+| `thermal_conductivity_rho_t` | `ThermalConductivityRhoT` | rho, t | W/(m K) |
+| `region2_metastable` | `Region2Metastable` | p, t | State |
+| `dielectric_constant` | `DielectricConstant` | t, rho | dimensionless |
+| `refractive_index` | `RefractiveIndex` | t, rho, wavelength | dimensionless |
 | `thermal_conductivity_background` | `ThermalConductivityBackground` | rho, t | W/(m K) |
 
 | Rust type or variant | Go name |
@@ -199,12 +204,5 @@ Import `ricemath.com/steam/cgo` (package `steamcgo`) for Rust results through th
 | B23PressureGo | 10.73 |
 | B23PressureCgo | 462.2 |
 
-## Additional properties
 
-Functions: `ThermalConductivity`, `ThermalConductivityRhoT`, `Region2Metastable`, `DielectricConstant`, `RefractiveIndex`.
-
-`ThermalConductivity(p, t)` and `ThermalConductivityRhoT(rho, t)` include critical enhancement, in W/(m K).
-`Region2Metastable(p, t)` returns `State[T]` with the usual IF97 units.
-`DielectricConstant(t, rho)` and `RefractiveIndex(t, rho, wavelength)` return dimensionless values.
-Pressure is in MPa, temperature in K, density in kg/m³ and wavelength in µm.
-The [Go function reference](../go/README.md#thermalconductivity) gives plain calls, ranges, named errors and checked example outputs for all five functions. Each accepts float32 or float64 and rounds once. The optional cgo package retains its existing C API.
+The [Go function reference](../go/README.md#thermalconductivity) gives calls, ranges, errors and checked examples for the additions. The optional cgo package retains its existing C API.

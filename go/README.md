@@ -103,6 +103,9 @@ Each function returns a value and an `error`. Check the error before you use the
 | [`SaturatedLiquid`](#saturatedliquid), [`SaturatedVapor`](#saturatedvapor) | Saturated states from temperature |
 | [`ThermalCoefficientsPt`](#thermalcoefficientspt) | Expansion, compressibility and Joule-Thomson coefficients |
 | [`QualityPh`](#qualityph), [`QualityPs`](#qualityps), [`WetPropertiesPx`](#wetpropertiespx) | Wet steam |
+| `ThermalConductivity`, `ThermalConductivityRhoT` | Conductivity with critical enhancement |
+| `Region2Metastable` | Metastable vapor state |
+| `DielectricConstant`, `RefractiveIndex` | Electrical and optical properties |
 | [`SurfaceTension`](#surfacetension), [`Viscosity`](#viscosity), [`ThermalConductivityBackground`](#thermalconductivitybackground) | Transport properties |
 
 Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho` in kg/m³, enthalpy `h` in kJ/kg, entropy `s` in kJ/(kg K), vapor mass fraction `x` with no unit.
