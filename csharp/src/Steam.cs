@@ -215,7 +215,7 @@ public static unsafe partial class Steam
         2 => Region.Steam,
         3 => Region.DenseFluid,
         5 => Region.HighTemperatureSteam,
-        _ => throw new SteamException(ErrorKind.UnknownError, -1, default),
+        _ => throw new SteamException(ErrorKind.UnknownError, -1, string.Empty),
     };
 
     private static void Check(int code, ref NativeDetail detail)

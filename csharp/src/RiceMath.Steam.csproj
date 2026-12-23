@@ -10,7 +10,5 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <Version>0.1.2</Version>
-    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../target/csharp/obj/src/</BaseIntermediateOutputPath>
-    <OutputPath>$(MSBuildThisFileDirectory)../../target/csharp/bin/src/</OutputPath>
   </PropertyGroup>
 </Project>
