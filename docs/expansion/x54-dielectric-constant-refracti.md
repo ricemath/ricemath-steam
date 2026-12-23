@@ -27,3 +27,5 @@ check values (the refractive test bound is 2e-5 for this reason).
 - Oracle data (route O, mpmath) needs a generator in `tools/oracle`; a function row may not edit it.
 - `README.md` and `docs/pages/functions.md` document both Rust functions. C, Java, MATLAB, Octave and the Excel XLL now expose both functions for double and float inputs. Other bindings
   remain separate work.
+
+Binding precision: C and Java provide double and float; MATLAB and Octave provide double and single; the Excel XLL provides double only.

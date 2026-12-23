@@ -137,18 +137,18 @@ static double addition_number(const char *text) {
 }
 static double addition_value(const XLOPER12 *got, const char *field) {
     check(got != NULL, "addition reference export");
-    if (got == NULL) { return NAN; }
+    if (got == NULL) { return (double)NAN; }
     if (field == NULL) {
         check(got->xltype == xltypeNum, "conductivity reference scalar");
-        return got->xltype == xltypeNum ? got->val.num : NAN;
+        return got->xltype == xltypeNum ? got->val.num : (double)NAN;
     }
     check(got->xltype == xltypeMulti && got->val.array.columns == 10, "metastable reference shape");
-    if (got->xltype != xltypeMulti || got->val.array.columns != 10) { return NAN; }
+    if (got->xltype != xltypeMulti || got->val.array.columns != 10) { return (double)NAN; }
     const char *const names[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
     for (size_t j = 0; j < 10; ++j) {
         if (strcmp(field, names[j]) == 0) { return got->val.array.lparray[j].val.num; }
     }
-    check(0, "reference state field"); return NAN;
+    check(0, "reference state field"); return (double)NAN;
 }
 static unsigned addition_reference_line(HMODULE module, char *line, int state) {
     if (line[0] == '#' || strncmp(line, "function", 8) == 0) { return 0; }

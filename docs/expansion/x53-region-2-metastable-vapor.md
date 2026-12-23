@@ -38,3 +38,5 @@ Python, Ada, Perl, MATLAB/Octave, Office.js, R and Excel XLL bindings are separa
 work and can use the signature above. The existing validation report
 continues to cover its original functions; the new function has separate fixtures
 and tests as named above.
+
+Binding precision: C and Java provide double and float; MATLAB and Octave provide double and single; the Excel XLL provides double only.
