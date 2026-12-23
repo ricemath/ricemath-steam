@@ -119,6 +119,10 @@ Each function has a single precision twin with the suffix `_f32` (see [Number ty
 | [`wet_properties_px`](#wet_properties_px), `wet_properties_px_f32` | `p, x` | Wet-property array |
 | [`surface_tension`](#surface_tension), `surface_tension_f32` | `t` | Surface tension (N/m) |
 | [`viscosity`](#viscosity), `viscosity_f32` | `rho, t` | Industrial dynamic viscosity (Pa s) |
+| [`thermal_conductivity_rho_t`](#thermal_conductivity_rho_t), `thermal_conductivity_rho_t_f32` | `rho, t` | Thermal conductivity near the critical point (W/(m K)) |
+| [`region2_metastable`](#region2_metastable), `region2_metastable_f32` | `p, t` | Metastable vapor state |
+| [`dielectric_constant`](#dielectric_constant), `dielectric_constant_f32` | `t, rho` | Static dielectric constant of water |
+| [`refractive_index`](#refractive_index), `refractive_index_f32` | `t, rho, wavelength` | Refractive index of water |
 
 In the sections below, the error names `InvalidInput`, `OutOfRange` and `NoValue` are short for the classes `Math::RiceMath::Steam::Error::InvalidInput`, `Math::RiceMath::Steam::Error::OutOfRange` and `Math::RiceMath::Steam::Error::NoValue`.
 
@@ -928,18 +932,119 @@ A failed call throws an object. It is derived from `Math::RiceMath::Steam::Error
 - A coefficient array is `[alpha, kappa, mu]`: thermal expansion (1/K), isothermal compressibility (1/MPa) and Joule-Thomson coefficient (K/MPa).
 - A wet-property array is `[v, u, h, s]`, in the units of a state.
 
+### `thermal_conductivity_rho_t`
+
+- **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
+- **Call:** `Math::RiceMath::Steam::thermal_conductivity_rho_t($rho, $t)`. The twin `thermal_conductivity_rho_t_f32($rho, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$rho` | number | kg/m³ | Density | more than 0 |
+  | `$t` | number | K | Temperature | 623.15 to 863.15 |
+
+- **Result:** a number, the thermal conductivity in W/(m K).
+- **Errors:** `InvalidInput` if an input is NaN or infinite. `OutOfRange` if an input is outside its limits. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(thermal_conductivity_rho_t);
+  printf "lambda = %.9f W/(m K)\n", thermal_conductivity_rho_t( 322, 650 );
+  ```
+
+  ```text
+  lambda = 0.549338409 W/(m K)
+  ```
+
+- **Method:** Evaluates the IAPWS R15-11 equation with the critical enhancement.
+
+### `region2_metastable`
+
+- **In plain words:** Tells you the state of single-phase metastable vapor below saturation.
+- **Call:** `Math::RiceMath::Steam::region2_metastable($p, $t)`. The twin `region2_metastable_f32($p, $t)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$p` | number | MPa | Pressure | 0.000611657 to 10 |
+  | `$t` | number | K | Temperature | from the 5% equilibrium moisture line to saturation |
+
+- **Result:** a hash reference with the keys `p`, `t`, `rho`, `v`, `u`, `h`, `s`, `cp`, `cv` and `w`, as for `region2`.
+- **Errors:** `InvalidInput` if an input is NaN or infinite. `OutOfRange` if an input is outside its limits. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(region2_metastable);
+  my $state = region2_metastable( 1, 450 );
+  printf "h = %.5f kJ/kg\n", $state->{h};
+  ```
+
+  ```text
+  h = 2768.81115 kJ/kg
+  ```
+
+- **Method:** Evaluates the IAPWS metastable vapor equation.
+
+### `dielectric_constant`
+
+- **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
+- **Call:** `Math::RiceMath::Steam::dielectric_constant($t, $rho)`. The twin `dielectric_constant_f32($t, $rho)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 238 to 873 |
+  | `$rho` | number | kg/m³ | Density | 0 to 1300 |
+
+- **Result:** a number, the dielectric constant (no unit).
+- **Errors:** `InvalidInput` if an input is NaN or infinite. `OutOfRange` if an input is outside its limits. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(dielectric_constant);
+  printf "eps = %.5f\n", dielectric_constant( 300, 55.31735 * 18.015268 );
+  ```
+
+  ```text
+  eps = 77.74735
+  ```
+
+- **Method:** Evaluates the IAPWS R8-97 equation.
+
+### `refractive_index`
+
+- **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
+- **Call:** `Math::RiceMath::Steam::refractive_index($t, $rho, $wavelength)`. The twin `refractive_index_f32($t, $rho, $wavelength)` uses single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `$t` | number | K | Temperature | 261.15 to 773.15 |
+  | `$rho` | number | kg/m³ | Density | 0 to 1060 |
+  | `$wavelength` | number | µm | Vacuum wavelength | 0.2 to 1.1 |
+
+- **Result:** a number, the refractive index (no unit).
+- **Errors:** `InvalidInput` if an input is NaN or infinite. `OutOfRange` if an input is outside its limits. `NoValue` if the result is not finite.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(refractive_index);
+  printf "n = %.6f\n", refractive_index( 273.15, 999.84, 0.589 );
+  ```
+
+  ```text
+  n = 1.334343
+  ```
+
+- **Method:** Evaluates the IAPWS R9-97 equation.
+
 ## Accuracy
 
 The Perl result is the result of the C library, which is the result of the Rust code. The `_f32` functions keep the rounding of the C library. The tests compare the Perl results, bit for bit, with the Rust results for many test points, and they compare the error details too. The test points do not cover every possible input. The measured error of each function is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, thermal_conductivity_rho_t
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity
 Not in this language yet: `thermal_conductivity`.
-Not in this language yet: `thermal_conductivity_rho_t`.
-
-Not in this language: dielectric_constant, refractive_index
-
-These electrical and optical functions are available through the Rust API. This binding does not expose them.
 
 ## Release notes
 

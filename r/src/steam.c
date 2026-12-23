@@ -7,7 +7,7 @@
 
 #include "ricemath_steam.h"
 
-enum kind { S1, S2, D1, D2, I2, A3, A4 };
+enum kind { S1, S2, D1, D2, D3, I2, A3, A4 };
 
 typedef void (*generic_fn)(void);
 
@@ -53,6 +53,10 @@ static const entry TABLE[] = {
     BOTH(quality_ph, D2),
     BOTH(quality_ps, D2),
     BOTH(wet_properties_px, A4),
+    BOTH(thermal_conductivity_rho_t, D2),
+    BOTH(region2_metastable, S2),
+    BOTH(dielectric_constant, D2),
+    BOTH(refractive_index, D3),
 };
 
 typedef union out {
@@ -75,7 +79,12 @@ static const entry *find(const char *name) {
   return NULL;
 }
 
-static int arity(enum kind k) { return (k == S1 || k == D1) ? 1 : 2; }
+static int arity(enum kind k) {
+  if (k == D3) {
+    return 3;
+  }
+  return (k == S1 || k == D1) ? 1 : 2;
+}
 
 /* Run one entry. Writes the status and fills the result vector; returns its length. */
 static int run(const entry *e, const double *x, out *o, rm_steam_error_detail *det, int32_t *code) {
@@ -83,6 +92,7 @@ static int run(const entry *e, const double *x, out *o, rm_steam_error_detail *d
   const int single = e->single;
   const float f0 = (float)x[0];
   const float f1 = one ? 0.0f : (float)x[1];
+  const float f2 = arity(e->kind) == 3 ? (float)x[2] : 0.0f;
   switch (e->kind) {
   case S1:
     *code = single ? ((int32_t(*)(float, rm_steam_state_f32 *, rm_steam_error_detail *))e->fn)(f0, &o->sf, det)
@@ -99,6 +109,10 @@ static int run(const entry *e, const double *x, out *o, rm_steam_error_detail *d
   case D2:
     *code = single ? ((int32_t(*)(float, float, float *, rm_steam_error_detail *))e->fn)(f0, f1, &o->f, det)
                    : ((int32_t(*)(double, double, double *, rm_steam_error_detail *))e->fn)(x[0], x[1], &o->d, det);
+    return 1;
+  case D3:
+    *code = single ? ((int32_t(*)(float, float, float, float *, rm_steam_error_detail *))e->fn)(f0, f1, f2, &o->f, det)
+                   : ((int32_t(*)(double, double, double, double *, rm_steam_error_detail *))e->fn)(x[0], x[1], x[2], &o->d, det);
     return 1;
   case I2:
     *code = single ? ((int32_t(*)(float, float, int32_t *, rm_steam_error_detail *))e->fn)(f0, f1, &o->i, det)
@@ -124,7 +138,7 @@ static double value_at(const entry *e, const out *o, int k) {
     const float *f = &o->sf.p;
     return e->single ? (double)f[k] : d[k];
   }
-  if (e->kind == D1 || e->kind == D2) {
+  if (e->kind == D1 || e->kind == D2 || e->kind == D3) {
     return e->single ? (double)o->f : o->d;
   }
   return e->single ? (double)o->af[k] : o->a[k];

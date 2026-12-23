@@ -64,6 +64,10 @@ EXPORTS = (
     ("region3_pt", 2, "state"),
     ("saturated_liquid_region3", 1, "state"),
     ("saturated_vapor_region3", 1, "state"),
+    ("thermal_conductivity_rho_t", 2, "value"),
+    ("region2_metastable", 2, "state"),
+    ("dielectric_constant", 2, "value"),
+    ("refractive_index", 3, "value"),
 )
 FIXED = ("rm_steam_error_kind", "rm_steam_error_kind_name", "rm_steam_version")
 

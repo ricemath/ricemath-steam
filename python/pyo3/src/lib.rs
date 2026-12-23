@@ -223,6 +223,14 @@ functions! {
     wet_properties_px wet_properties_px_f32 ricemath_steam::select::wet_properties_px, p, x;
     surface_tension surface_tension_f32 ricemath_steam::surface::surface_tension, t;
     viscosity viscosity_f32 ricemath_steam::viscosity::viscosity, rho, t;
+    thermal_conductivity_rho_t thermal_conductivity_rho_t_f32
+        ricemath_steam::conductivity_critical::thermal_conductivity_rho_t, rho, t;
+    region2_metastable region2_metastable_f32
+        ricemath_steam::region2_metastable::region2_metastable, p, t;
+    dielectric_constant dielectric_constant_f32
+        ricemath_steam::dielectric::dielectric_constant, t, rho;
+    refractive_index refractive_index_f32
+        ricemath_steam::refractive::refractive_index, t, rho, wavelength;
 }
 
 /// The module `pyrmathsteam._native_pyo3`.

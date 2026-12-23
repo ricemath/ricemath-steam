@@ -156,6 +156,14 @@ class Specs:
         self.status(where, top, listed, tests)
 
 
+def plain_name(name: str, fns: dict[str, str]) -> str:
+    """Map `<n>_u`, `<n>_u_f32` or `<n>_propagate` to `<n>` when `<n>` is a public function."""
+    for suffix in ("_u_f32", "_u", "_propagate"):
+        if name.endswith(suffix) and name[: -len(suffix)] in fns:
+            return name[: -len(suffix)]
+    return name
+
+
 def main() -> int:
     """Check every spec; return the exit code."""
     state = Specs()
@@ -166,7 +174,7 @@ def main() -> int:
     errors += [
         f"src/{m}.rs: pub fn {n} is in no spec"
         for n, m in state.fns.items()
-        if n not in state.owner
+        if plain_name(n, state.fns) not in state.owner
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"
