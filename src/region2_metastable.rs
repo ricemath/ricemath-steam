@@ -155,3 +155,5 @@ fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>, Error> {
     );
     from_gibbs(p, t, p, tau, g)
 }
+
+pub use crate::region_u::{region2_metastable_propagate, region2_metastable_u};

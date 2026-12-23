@@ -49,6 +49,7 @@
 mod dual;
 mod error;
 mod float;
+mod region_u;
 mod series;
 #[cfg(feature = "simd")]
 #[cfg_attr(
@@ -59,7 +60,6 @@ mod series;
     )
 )]
 mod simd;
-mod region_u;
 mod state;
 mod steam_u;
 

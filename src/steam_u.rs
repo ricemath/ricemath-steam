@@ -75,7 +75,14 @@ fn gamma1(a: i32, b: i32, pi: f64, tau: f64) -> f64 {
 
 /// `d^a/dpi^a d^b/dtau^b` of the Gibbs function of region 2.
 fn gamma2(a: i32, b: i32, pi: f64, tau: f64) -> f64 {
-    gamma2_tables(&crate::region2::IDEAL, &crate::region2::RESIDUAL, a, b, pi, tau)
+    gamma2_tables(
+        &crate::region2::IDEAL,
+        &crate::region2::RESIDUAL,
+        a,
+        b,
+        pi,
+        tau,
+    )
 }
 
 fn gamma2_tables(ideal: &[Term], residual: &[Term], a: i32, b: i32, pi: f64, tau: f64) -> f64 {
@@ -174,7 +181,7 @@ fn coef_duals<const N: usize>(reg: Reg, p: Dual<N>, t: Dual<N>) -> [Dual<N>; 3] 
 }
 
 /// The other side of a seam: its gradients at the nominal point and the steps at the seam.
-struct Other<const N: usize, const K: usize> {
+pub(crate) struct Other<const N: usize, const K: usize> {
     grad: [Dual<N>; K],
     step: [f64; K],
     reason: &'static str,
