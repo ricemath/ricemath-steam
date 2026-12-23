@@ -8,7 +8,7 @@ use ricemath_steam::select::{
 use ricemath_steam::surface::{surface_tension, surface_tension_propagate};
 use ricemath_steam::viscosity::{viscosity, viscosity_propagate};
 
-const SAMPLES: usize = 20_000;
+const SAMPLES: u32 = 20_000;
 
 /// A fixed-seed generator of standard normal numbers (xorshift64 and Box-Muller).
 struct Normal(u64);
@@ -18,12 +18,12 @@ impl Normal {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
 
     fn next(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
@@ -38,7 +38,7 @@ fn monte_carlo(x: [f64; 2], u: [f64; 2], r: f64, f: impl Fn(f64, f64) -> f64) ->
         sum += y;
         square += y * y;
     }
-    let n = SAMPLES as f64;
+    let n = f64::from(SAMPLES);
     let mean = sum / n;
     ((square / n - mean * mean) * n / (n - 1.0)).sqrt()
 }
