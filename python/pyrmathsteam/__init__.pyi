@@ -18,14 +18,20 @@ __all__ = [
     "b23_pressure_f32",
     "b23_temperature",
     "b23_temperature_f32",
+    "dielectric_constant",
+    "dielectric_constant_f32",
     "quality_ph",
     "quality_ph_f32",
     "quality_ps",
     "quality_ps_f32",
+    "refractive_index",
+    "refractive_index_f32",
     "region1",
     "region1_f32",
     "region2",
     "region2_f32",
+    "region2_metastable",
+    "region2_metastable_f32",
     "region3",
     "region3_f32",
     "region3_pt",
@@ -68,6 +74,8 @@ __all__ = [
     "thermal_coefficients_pt_f32",
     "thermal_conductivity_background",
     "thermal_conductivity_background_f32",
+    "thermal_conductivity_rho_t",
+    "thermal_conductivity_rho_t_f32",
     "vaporization_enthalpy",
     "vaporization_enthalpy_f32",
     "viscosity",
@@ -179,3 +187,11 @@ def surface_tension(t: float) -> float: ...
 def surface_tension_f32(t: float) -> float: ...
 def viscosity(rho: float, t: float) -> float: ...
 def viscosity_f32(rho: float, t: float) -> float: ...
+def thermal_conductivity_rho_t(rho: float, t: float) -> float: ...
+def thermal_conductivity_rho_t_f32(rho: float, t: float) -> float: ...
+def region2_metastable(p: float, t: float) -> State: ...
+def region2_metastable_f32(p: float, t: float) -> State: ...
+def dielectric_constant(t: float, rho: float) -> float: ...
+def dielectric_constant_f32(t: float, rho: float) -> float: ...
+def refractive_index(t: float, rho: float, wavelength: float) -> float: ...
+def refractive_index_f32(t: float, rho: float, wavelength: float) -> float: ...

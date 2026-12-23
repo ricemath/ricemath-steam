@@ -18,9 +18,9 @@ my @exports = sort map { ( $_, "${_}_f32" ) } @names;
 is( [ sort @Math::RiceMath::Steam::EXPORT_OK ],
     [   sort @exports,
         map { ( $_, "${_}_f32" ) }
-            qw(region5 region5_thermal_coefficients region5_ph region5_ps region_of state_pt saturated_liquid saturated_vapor state_ph state_ps thermal_coefficients_pt quality_ph quality_ps wet_properties_px surface_tension viscosity)
+            qw(region5 region5_thermal_coefficients region5_ph region5_ps region_of state_pt saturated_liquid saturated_vapor state_ph state_ps thermal_coefficients_pt quality_ph quality_ps wet_properties_px surface_tension viscosity thermal_conductivity_rho_t region2_metastable dielectric_constant refractive_index)
     ],
-    'all 60 functions exported'
+    'all 68 functions exported'
 );
 
 # Given an unloaded library, when resolving paths, then missing paths throw and the default loads.

@@ -31,3 +31,5 @@ check values (the refractive test bound is 2e-5 for this reason).
 Binding precision: C and Java provide double and float; MATLAB and Octave provide double and single; the Excel XLL provides double only.
 
 Native Go now exposes the functions in this note; see `go/README.md` and `go/additions_test.go`. Ada and WebAssembly additions remain pending.
+
+Python, Perl and R now expose both functions, `thermal_conductivity_rho_t` and `region2_metastable` too (double and single precision).
