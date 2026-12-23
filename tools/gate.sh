@@ -542,7 +542,8 @@ cp target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm target/wasm/st
 node wasm/tests/check-types.mjs target/wasm/steam.wasm
 node wasm/tests/new_functions.mjs target/wasm/steam.wasm
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/wasm/fixture_results.tsv
-node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results -- --new > target/wasm/fixture_results_new.tsv
+node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results_new.tsv
 node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"

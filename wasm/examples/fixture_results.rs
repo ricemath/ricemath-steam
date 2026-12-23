@@ -230,7 +230,10 @@ fn replay<T: Float>(tag: &str, rows: &[Row], out: &mut String) -> Result<usize, 
     Ok(rows.len())
 }
 
-fn all() -> Result<String, String> {
+/// Functions that only the WebAssembly module has; the shared file of the other languages leaves them out.
+const NEW_ONLY: [&str; 2] = ["region2_metastable", "thermal_conductivity_rho_t"];
+
+fn all(with_new: bool) -> Result<String, String> {
     let mut out = String::new();
     let mut count = 0;
     for (name, text, shape) in VALUES
@@ -252,6 +255,10 @@ fn all() -> Result<String, String> {
             Shape::Short => table(name, text, true)?,
             Shape::Wet => wet(name, text)?,
         };
+        let mut rows = rows;
+        if !with_new {
+            rows.retain(|r| !NEW_ONLY.contains(&r.function.as_str()));
+        }
         count += if name.ends_with("_f32") {
             replay::<f32>("f32", &rows, &mut out)?
         } else {
@@ -263,7 +270,8 @@ fn all() -> Result<String, String> {
 }
 
 fn main() -> ExitCode {
-    match all() {
+    let with_new = std::env::args().nth(1).as_deref() == Some("--new");
+    match all(with_new) {
         Ok(text) => {
             if std::io::stdout().write_all(text.as_bytes()).is_ok() {
                 ExitCode::SUCCESS
