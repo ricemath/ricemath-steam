@@ -952,7 +952,7 @@ console.log(steam.f64.surfaceTension(300));
 
 ### `dielectricConstant`
 
-- **In plain words:** Tells you how strongly water weakens an electric field, compared with a vacuum. You need the temperature and the density.
+- **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
 - **Call:** `steam.f64.dielectricConstant(t, rho)`. For single precision, use `steam.f32.dielectricConstant(...)`. TypeScript type: `dielectricConstant(t: number, rho: number): number`.
 - **Inputs:**
 
@@ -1038,7 +1038,7 @@ console.log(state.rho, state.h, state.w);
 
 ### `thermalConductivityRhoT`
 
-- **In plain words:** Tells you how well water or steam carries heat near the critical point, when you know its density and temperature. The value includes the critical enhancement.
+- **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
 - **Call:** `steam.f64.thermalConductivityRhoT(rho, t)`. For single precision, use `steam.f32.thermalConductivityRhoT(...)`. TypeScript type: `thermalConductivityRhoT(rho: number, t: number): number`.
 - **Inputs:**
 
