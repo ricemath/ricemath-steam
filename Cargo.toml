@@ -77,3 +77,7 @@ unwrap_used = "deny"
 [[bench]]
 name = "batch"
 harness = false
+
+[[bench]]
+name = "plain_calls"
+harness = false

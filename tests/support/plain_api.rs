@@ -1,0 +1,148 @@
+//! Shared read-only snapshot used by the compatibility test and explicit generator.
+use core::fmt::Write as _;
+use std::collections::BTreeMap;
+use std::path::Path;
+use ricemath_steam::{Error, Float, State};
+
+type Snapshot = BTreeMap<String, String>;
+
+pub(crate) fn differences(pinned: &Snapshot, current: &Snapshot) -> Vec<String> {
+    pinned.iter().filter(|(key, value)| current.get(*key) != Some(*value)).map(|(key, _)| key.clone()).collect()
+}
+
+pub(crate) fn signatures() -> std::io::Result<Snapshot> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut out = Snapshot::new();
+    for entry in std::fs::read_dir(root.join("src"))? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "rs") { continue; }
+        let source = std::fs::read_to_string(&path)?;
+        let module = path.file_stem().unwrap_or_default().to_string_lossy();
+        let mut lines = source.lines();
+        while let Some(line) = lines.next() {
+            let line = line.trim();
+            let public = line.starts_with("pub fn ") || line.starts_with("pub const fn ");
+            let trait_method = module == "float" && line.starts_with("fn ") && line.ends_with(';');
+            if public || trait_method {
+                let mut signature = line.to_owned();
+                while !signature.contains('{') && !signature.ends_with(';') {
+                    let Some(next) = lines.next() else { break; };
+                    signature.push(' ');
+                    signature.push_str(next.trim());
+                }
+                let signature = signature.split('{').next().unwrap_or_default().trim().trim_end_matches(';');
+                let name = signature.split("fn ").nth(1).unwrap_or_default().split(['<', '(']).next().unwrap_or_default();
+                out.insert(format!("rust {module}::{name}"), signature.split_whitespace().collect::<Vec<_>>().join(" "));
+            } else if line.starts_with("pub use ") {
+                let mut export = line.to_owned();
+                while !export.ends_with(';') {
+                    let Some(next) = lines.next() else { break; };
+                    export.push_str(next.trim());
+                }
+                let module = export.split("::").next().unwrap_or_default();
+                out.insert(format!("export {module}"), export);
+            }
+        }
+    }
+    let header = std::fs::read_to_string(root.join("capi/include/ricemath_steam.h"))?;
+    for line in header.lines().filter(|line| line.contains("rm_steam_") && line.ends_with(");")) {
+        let before = line.split('(').next().unwrap_or_default();
+        let name = before.split_whitespace().last().unwrap_or_default().trim_start_matches('*');
+        out.insert(format!("c {name}"), line.split_whitespace().collect::<Vec<_>>().join(" "));
+    }
+    Ok(out)
+}
+
+pub(crate) trait Bits: Float {
+    fn bits(self) -> String;
+}
+impl Bits for f64 {
+    fn bits(self) -> String { format!("{:016x}", self.to_bits()) }
+}
+impl Bits for f32 {
+    fn bits(self) -> String { format!("{:08x}", self.to_bits()) }
+}
+trait Output {
+    fn encode(self) -> String;
+}
+impl<T: Bits> Output for T {
+    fn encode(self) -> String { self.bits() }
+}
+impl<T: Bits> Output for State<T> {
+    fn encode(self) -> String {
+        [self.p, self.t, self.rho, self.v, self.u, self.h, self.s, self.cp, self.cv, self.w].map(Bits::bits).join(" ")
+    }
+}
+impl<T: Bits, const N: usize> Output for [T; N] {
+    fn encode(self) -> String { self.map(Bits::bits).join(" ") }
+}
+impl Output for ricemath_steam::Region {
+    fn encode(self) -> String { format!("{self:?}") }
+}
+fn record<O: Output>(out: &mut Snapshot, name: &str, typ: &str, index: usize, value: Result<O, Error>) -> Result<(), Error> {
+    out.insert(format!("bits {name} {typ} {index}"), value?.encode());
+    Ok(())
+}
+
+fn calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
+    macro_rules! call {
+        ($function:path; $(($($x:expr),+)),+ $(,)?) => {{
+            for (index, value) in [$($function($(T::from_f64($x)),+)),+].into_iter().enumerate() {
+                record(out, stringify!($function), typ, index, value)?;
+            }
+        }};
+    }
+    use ricemath_steam::{b23, conductivity, conductivity_critical, dielectric, refractive, region1, region2, region2_metastable, region3, region4, region5, select, surface, viscosity};
+    call!(region1::region1; (3.0,300.0),(10.0,400.0),(20.0,500.0));
+    call!(region2::region2; (0.1,500.0),(1.0,700.0),(10.0,900.0));
+    call!(region2_metastable::region2_metastable; (1.0,450.0),(1.0,440.0),(1.5,450.0));
+    call!(region3::region3; (500.0,650.0),(200.0,650.0),(500.0,750.0));
+    call!(region3::region3_pt; (25.0,650.0),(30.0,700.0),(50.0,750.0));
+    call!(region3::saturated_liquid_region3; (630.0),(640.0),(645.0));
+    call!(region3::saturated_vapor_region3; (630.0),(640.0),(645.0));
+    call!(region5::region5; (0.5,1500.0),(10.0,1800.0),(30.0,2000.0));
+    call!(region5::region5_thermal_coefficients; (0.5,1500.0),(10.0,1800.0),(30.0,2000.0));
+    call!(region5::region5_ph; (0.5,5000.0),(10.0,6000.0),(30.0,7000.0));
+    call!(region5::region5_ps; (0.5,9.0),(10.0,8.0),(30.0,7.5));
+    call!(region4::saturation_pressure; (300.0),(450.0),(600.0));
+    call!(region4::saturation_temperature; (0.1),(1.0),(10.0));
+    call!(region4::saturation_pressure_slope; (300.0),(450.0),(600.0));
+    call!(region4::saturation_temperature_slope; (0.1),(1.0),(10.0));
+    call!(region4::vaporization_enthalpy; (300.0),(450.0),(600.0));
+    call!(b23::b23_pressure; (650.0),(700.0),(800.0));
+    call!(b23::b23_temperature; (20.0),(40.0),(80.0));
+    call!(surface::surface_tension; (300.0),(450.0),(600.0));
+    call!(viscosity::viscosity; (1.0,300.0),(100.0,500.0),(500.0,650.0));
+    call!(conductivity::thermal_conductivity_background; (1.0,300.0),(100.0,500.0),(500.0,650.0));
+    call!(conductivity_critical::thermal_conductivity; (3.0,300.0),(1.0,700.0),(25.0,650.0));
+    call!(conductivity_critical::thermal_conductivity_rho_t; (500.0,650.0),(200.0,650.0),(500.0,750.0));
+    call!(dielectric::dielectric_constant; (300.0,1000.0),(500.0,800.0),(700.0,100.0));
+    call!(refractive::refractive_index; (300.0,1000.0,0.589),(500.0,800.0,0.5),(700.0,100.0,0.8));
+    call!(select::region_of; (3.0,300.0),(0.1,500.0),(0.5,1500.0));
+    call!(select::state_pt; (3.0,300.0),(0.1,500.0),(0.5,1500.0));
+    call!(select::saturated_liquid; (300.0),(450.0),(600.0));
+    call!(select::saturated_vapor; (300.0),(450.0),(600.0));
+    call!(select::state_ph; (3.0,100.0),(1.0,3000.0),(10.0,3500.0));
+    call!(select::state_ps; (3.0,0.5),(1.0,7.0),(10.0,7.0));
+    call!(select::thermal_coefficients_pt; (3.0,300.0),(0.1,500.0),(1.0,700.0));
+    call!(select::quality_ph; (0.1,1500.0),(1.0,2000.0),(10.0,2000.0));
+    call!(select::quality_ps; (0.1,4.0),(1.0,5.0),(10.0,4.5));
+    call!(select::wet_properties_px; (0.1,0.25),(1.0,0.5),(10.0,0.75));
+    Ok(())
+}
+
+pub(crate) fn snapshot() -> Result<Snapshot, Box<dyn std::error::Error>> {
+    let mut out = signatures()?;
+    calls::<f64>(&mut out, "f64")?;
+    calls::<f32>(&mut out, "f32")?;
+    Ok(out)
+}
+
+pub(crate) fn render() -> Result<String, Box<dyn std::error::Error>> {
+    let mut text = String::from("# Generated by tools/oracle/gen_plain_api.py 1.0; compatibility bits, not an accuracy oracle.\n");
+    let current = snapshot()?;
+    // Exercise the subset comparator in the generator as well as the tests.
+    if !differences(&current, &current).is_empty() { return Err("snapshot mismatch".into()); }
+    for (key, value) in current { writeln!(text, "{key}\t{value}")?; }
+    Ok(text)
+}
