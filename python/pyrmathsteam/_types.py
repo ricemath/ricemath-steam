@@ -69,6 +69,10 @@ TABLE = (
     ("wet_properties_px", ("p", "x")),
     ("surface_tension", ("t",)),
     ("viscosity", ("rho", "t")),
+    ("thermal_conductivity_rho_t", ("rho", "t")),
+    ("region2_metastable", ("p", "t")),
+    ("dielectric_constant", ("t", "rho")),
+    ("refractive_index", ("t", "rho", "wavelength")),
 )
 
 # The public function names, in the order of `TABLE`: each name, then its `_f32` twin.
