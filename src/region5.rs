@@ -60,6 +60,7 @@ use crate::error::{Error, check, value};
 use crate::float::Float;
 use crate::series::{Term, series, sums};
 use crate::state::{Gibbs, State, from_gibbs};
+pub use crate::steam_u::{region5_ph_propagate, region5_ph_u, region5_ps_propagate, region5_ps_u};
 use crate::uncertain::{
     Measured, Propagated, Uncertain, UncertainError, check_inputs, finish, near_limit,
 };

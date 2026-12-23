@@ -105,7 +105,7 @@ fn gamma(reg: Reg, a: i32, b: i32, pi: f64, tau: f64) -> f64 {
 fn gibbs6<const N: usize>(reg: Reg, p: Dual<N>, t: Dual<N>) -> (Dual<N>, Dual<N>, [Dual<N>; 6]) {
     let (pdiv, ctau) = match reg {
         Reg::One => (16.53, 1386.0),
-        Reg::Two => (540.0 * 0.0 + 1.0, 540.0),
+        Reg::Two => (1.0, 540.0),
         Reg::Five => (1.0, 1000.0),
     };
     let pi = p / Dual::c(pdiv);
@@ -315,7 +315,7 @@ fn state_pt_core<T: Float>(
     let (pv, tv) = (Dual::<2>::var(p, 0), Dual::<2>::var(t, 1));
     let nom = state_duals(reg, pv, tv);
     let other = seam_pt(reg, p, t, &u, corr).map(|(oreg, sp, st)| {
-        let (a, b) = (Dual::c(sp), Dual::c(st));
+        let (a, b) = (Dual::<2>::c(sp), Dual::<2>::c(st));
         let (na, ob) = (state_duals(reg, a, b), state_duals(oreg, a, b));
         let mut step = [0.0; 10];
         for ((s, x), y) in step.iter_mut().zip(na).zip(ob) {
@@ -423,7 +423,7 @@ fn coef_core<T: Float>(
     let other = seam_pt(reg, p, t, &u, corr)
         .filter(|(o, _, _)| *o != Reg::Five)
         .map(|(oreg, sp, st)| {
-            let (a, b) = (Dual::c(sp), Dual::c(st));
+            let (a, b) = (Dual::<2>::c(sp), Dual::<2>::c(st));
             let (na, ob) = (coef_duals(reg, a, b), coef_duals(oreg, a, b));
             let mut step = [0.0; 3];
             for ((s, x), y) in step.iter_mut().zip(na).zip(ob) {

@@ -41,6 +41,12 @@ use crate::error::{Error, check, value};
 use crate::float::Float;
 use crate::state::State;
 
+pub use crate::steam_u::{
+    PropField, UncertainState, saturated_liquid_propagate, saturated_liquid_u, saturated_vapor_propagate,
+    saturated_vapor_u, state_pt_propagate, state_pt_u, thermal_coefficients_pt_propagate,
+    thermal_coefficients_pt_u,
+};
+
 /// The IAPWS-IF97 region of a pressure and a temperature.
 ///
 /// Region 4 is the saturation line, not a state region, so it is not a variant. Region 3
@@ -79,7 +85,7 @@ fn checked_pt<T: Float>(p: T, t: T) -> Result<(f64, f64), Error> {
 /// The `f64` literal 1073.15 is about 9e-14 above the exact decimal. The fixture oracle
 /// compares with that decimal, so `t == 1073.15` is region 5. The literals 623.15 and
 /// 863.15 round the other way, and `<=` matches the oracle there.
-fn region_at(p: f64, t: f64) -> Region {
+pub(crate) fn region_at(p: f64, t: f64) -> Region {
     if t <= 623.15 {
         if p >= crate::region4::pressure(t) {
             Region::One
