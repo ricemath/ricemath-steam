@@ -104,6 +104,8 @@ var pendingGo = map[string]bool{
 	"thermal_coefficients_pt_u": true, "thermal_coefficients_pt_propagate": true,
 	"region5_ph_u": true, "region5_ph_propagate": true,
 	"region5_ps_u": true, "region5_ps_propagate": true,
+	"quality_ph_u": true, "quality_ph_propagate": true, "quality_ps_u": true, "quality_ps_propagate": true,
+	"wet_properties_px_u": true, "wet_properties_px_propagate": true,
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -131,7 +133,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)\b`)
 	seen := make(map[string]bool, len(ports))
 	pending := make(map[string]bool, len(pendingGo))
-	for _, module := range []string{"b23", "conductivity_critical", "region2_metastable", "dielectric", "refractive", "conductivity", "region1", "region2", "region3", "region4", "region5", "select", "steam_u", "steam_u/inverse", "surface", "viscosity"} {
+	for _, module := range []string{"b23", "conductivity_critical", "region2_metastable", "dielectric", "refractive", "conductivity", "region1", "region2", "region3", "region4", "region5", "select", "steam_u", "steam_u/inverse", "steam_u/wet", "surface", "viscosity"} {
 		source, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		expect(t, err == nil, module, err)
 		production, _, _ := strings.Cut(string(source), "#[cfg(test)]")
