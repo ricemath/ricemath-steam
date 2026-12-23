@@ -1,5 +1,3 @@
-package main;
-
 use strict;
 use warnings;
 use Test2::V0;
@@ -16,7 +14,9 @@ my $eps = 2.220446049250313e-16;
 sub rows {
     my ($name) = @_;
     open my $fh, '<', "$root/tests/data/$name" or croak "$name: $!";
-    my @lines = grep { length && !/\A\#/xms } map { chomp; $_ } <$fh>;
+    my @lines = <$fh>;
+    chomp @lines;
+    @lines = grep { length && !/\A\#/xms } @lines;
     close $fh or croak "$name: $!";
     shift @lines;
     return map { [ split /\t/xms ] } @lines;
