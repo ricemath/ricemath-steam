@@ -211,7 +211,7 @@ fn bad_inputs_are_errors() {
     ));
 }
 
-/// The std_dev follows the formula of the owner, with and without correlation.
+/// The `std_dev` follows the formula of the owner, with and without correlation.
 #[test]
 fn correlation_changes_the_std_dev_as_the_formula_says() {
     let v = [298.15_f64, 997.0];
@@ -228,18 +228,18 @@ fn correlation_changes_the_std_dev_as_the_formula_says() {
     assert!((lin.output.std_dev - want).abs() <= 1e-12 * want);
 }
 
-/// A fixed-seed Monte Carlo run through the plain function: the linear std_dev agrees within 3%.
+/// A fixed-seed Monte Carlo run through the plain function: the linear `std_dev` agrees within 3%.
 fn monte_carlo(mean: &[f64], sd: &[f64], corr_ab: Option<f64>, f: &dyn Fn(&[f64]) -> f64) -> f64 {
     let mut state = 0x2545_F491_4F6C_DD1D_u64;
     let mut uniform = move || {
         state ^= state << 13;
         state ^= state >> 7;
         state ^= state << 17;
-        ((state >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(state >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     };
     let mut normal = move || {
         let (a, b) = (uniform(), uniform());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     };
     let n = 20_000;
     let (mut sum, mut sum2) = (0.0, 0.0);
