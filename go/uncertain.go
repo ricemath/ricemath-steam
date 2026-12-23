@@ -5,11 +5,14 @@ import (
 	"math"
 )
 
+// Numeric is the constraint of the uncertainty functions; it is the same set as Float.
+type Numeric interface{ Float }
+
 // Measured is one measured number: a value and its standard deviation.
 type Measured[T Float] struct{ Value, StdDev T }
 
 // NewMeasured checks stdDev; the value is checked by the function that receives it.
-func NewMeasured[T Float](value, stdDev T) (Measured[T], error) {
+func NewMeasured[T Numeric](value, stdDev T) (Measured[T], error) {
 	if !validStdDev(toF64(stdDev)) {
 		return Measured[T]{}, &BadStdDevError{}
 	}
@@ -17,7 +20,7 @@ func NewMeasured[T Float](value, stdDev T) (Measured[T], error) {
 }
 
 // Exact is a measured number with standard deviation 0.
-func Exact[T Float](value T) Measured[T] { return Measured[T]{Value: value} }
+func Exact[T Numeric](value T) Measured[T] { return Measured[T]{Value: value} }
 
 func validStdDev(s float64) bool { return !math.IsNaN(s) && !math.IsInf(s, 0) && s >= 0 }
 
@@ -229,7 +232,7 @@ type sideSet struct {
 // PropagateAll propagates the inputs through f for every output. A nil corr is the identity.
 // An output that has no correct standard deviation has NaN and Err; the call returns an error
 // when no output is usable. Plain errors (range, invalid value) are returned as in a plain call.
-func PropagateAll[T Float](f Formula, in []Measured[T], corr [][]float64) ([]Propagated[T], error) {
+func PropagateAll[T Numeric](f Formula, in []Measured[T], corr [][]float64) ([]Propagated[T], error) {
 	n := len(f.Inputs)
 	if len(in) != n {
 		return nil, &InvalidInputError{Name: "inputs", Reason: "wrong number of inputs"}
@@ -370,7 +373,7 @@ func oneOutput[T Float](k int, v float64, g0 []float64, sets []sideSet, u []floa
 }
 
 // Propagate1 is PropagateAll for a formula with one output; an unusable output is an error.
-func Propagate1[T Float](f Formula, in []Measured[T], corr [][]float64) (Propagated[T], error) {
+func Propagate1[T Numeric](f Formula, in []Measured[T], corr [][]float64) (Propagated[T], error) {
 	out, err := PropagateAll(f, in, corr)
 	if err != nil {
 		return Propagated[T]{}, err
