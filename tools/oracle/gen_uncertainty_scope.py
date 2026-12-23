@@ -117,10 +117,28 @@ def inventory() -> list[str]:
     return rows
 
 
+def c_inventory() -> list[str]:
+    """Read every C function declaration and map its decision to the plain Rust API."""
+    header = (ROOT / "capi/include/ricemath_steam.h").read_text()
+    rows = []
+    for name in re.findall(r"\b(rm_steam_\w+)\(", header):
+        function = name.removeprefix("rm_steam_").removesuffix("_f32")
+        if function in LIMITS:
+            decision = "in scope"
+            detail = LIMITS[function] + "; " + SEAMS.get(function, "E, F; no interior formula seam")
+        else:
+            decision = "out of scope: exact enum, batch array, or metadata helper"
+            detail = "No uncertainty propagation"
+        rows.append(f"| `{name}` | {decision} | {detail} |")
+    return rows
+
+
 def state(region: int, p: mp.mpf, t: mp.mpf) -> dict:
     """Return an independent oracle state with all ten output fields."""
     if region == 3:
-        rho = mp.findroot(lambda r: F.region3(r, t, route="O")["p"] - p, (M(100), M(700)))
+        rho = mp.findroot(
+            lambda r: F.region3(r, t, route="O")["p"] - p, M(650) if t < M("647.096") else M(200)
+        )
         result = F.region3(rho, t, route="O")
         result["rho"] = rho
     else:
@@ -279,6 +297,10 @@ def main() -> None:
         "\n| Public Rust function | Decision | Input limits | Seams |\n|---|---|---|---|\n"
     )
     text += "\n".join(inventory())
+    text += "\n\n## C functions\n\n"
+    text += "Both precisions use the same limits and seams as the corresponding Rust row.\n"
+    text += "\n| Public C function | Decision | Limits and seams |\n|---|---|---|\n"
+    text += "\n".join(c_inventory())
     text += (
         "\n\n## Calculated seam slices\n\nAll calculations use mpmath at "
         "50 decimal digits; displayed values have 18 significant digits.\n"

@@ -81,9 +81,9 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | Public Rust function | Decision | Input limits | Seams |
 |---|---|---|---|
 | `b23::b23_pressure` | in scope | 623.15 <= t <= 863.15 | No interior branch; domain edges E and float rounding F |
-| `b23::b23_temperature` | in scope | 16.5291642526 <= p <= 100 | No interior branch; domain edges E and float rounding F |
-| `batch::batch_kernel` | out of scope: helper (kernel control or exact region enum) | — | — |
-| `batch::force_scalar_kernel` | out of scope: helper (kernel control or exact region enum) | — | — |
+| `b23::b23_temperature` | in scope | 16.5291643 <= p <= 100 | No interior branch; domain edges E and float rounding F |
+| `batch::batch_kernel` | out of scope: helper or exact region enum | — | — |
+| `batch::force_scalar_kernel` | out of scope: helper or exact region enum | — | — |
 | `batch::b23_pressure_batch` | out of scope: batch array input | — | — |
 | `batch::b23_temperature_batch` | out of scope: batch array input | — | — |
 | `batch::saturation_pressure_batch` | out of scope: batch array input | — | — |
@@ -109,7 +109,7 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `region5::region5_thermal_coefficients` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15 | No interior branch; domain edges E and float rounding F |
 | `region5::region5_ph` | in scope | 0 < p <= 50; h between region5(p,1073.15).h and region5(p,2273.15).h | S10 exact endpoint returns and bisection termination |
 | `region5::region5_ps` | in scope | 0 < p <= 50; s between region5(p,1073.15).s and region5(p,2273.15).s | S10 exact endpoint returns and bisection termination |
-| `select::region_of` | out of scope: helper (kernel control or exact region enum) | — | — |
+| `select::region_of` | out of scope: helper or exact region enum | — | — |
 | `select::state_pt` | in scope | 0 < p <= 100; 273.15 <= t <= 2273.15; p <= 50 above 1073.15; region 3 rejected | S3 saturation; S4 at t=1073.15; region 3 error edges at 623.15 and B23(t) |
 | `select::saturated_liquid` | in scope | 273.15 <= t <= 623.15 | No interior branch; domain edges E and float rounding F |
 | `select::saturated_vapor` | in scope | 273.15 <= t <= 623.15 | No interior branch; domain edges E and float rounding F |
@@ -123,6 +123,76 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `viscosity::viscosity` | in scope | rho >= 0; 273.15 <= t <= 1173.15 | No interior branch; domain edges E and float rounding F |
 | `float::from_f64` | out of scope: representation conversion helper | — | — |
 | `float::to_f64` | out of scope: representation conversion helper | — | — |
+
+## C functions
+
+Both precisions use the same limits and seams as the corresponding Rust row.
+
+| Public C function | Decision | Limits and seams |
+|---|---|---|
+| `rm_steam_region1` | in scope | 0 < p <= 100; 273.15 <= t <= 623.15; E, F; no interior formula seam |
+| `rm_steam_region1_f32` | in scope | 0 < p <= 100; 273.15 <= t <= 623.15; E, F; no interior formula seam |
+| `rm_steam_region2` | in scope | 0 < p <= 100; 273.15 <= t <= 1073.15; E, F; no interior formula seam |
+| `rm_steam_region2_f32` | in scope | 0 < p <= 100; 273.15 <= t <= 1073.15; E, F; no interior formula seam |
+| `rm_steam_region3` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; E, F; no interior formula seam |
+| `rm_steam_region3_f32` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; E, F; no interior formula seam |
+| `rm_steam_region5` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; E, F; no interior formula seam |
+| `rm_steam_region5_f32` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; E, F; no interior formula seam |
+| `rm_steam_state_pt` | in scope | 0 < p <= 100; 273.15 <= t <= 2273.15; p <= 50 above 1073.15; region 3 rejected; S3 saturation; S4 at t=1073.15; region 3 error edges at 623.15 and B23(t) |
+| `rm_steam_state_pt_f32` | in scope | 0 < p <= 100; 273.15 <= t <= 2273.15; p <= 50 above 1073.15; region 3 rejected; S3 saturation; S4 at t=1073.15; region 3 error edges at 623.15 and B23(t) |
+| `rm_steam_saturated_liquid` | in scope | 273.15 <= t <= 623.15; E, F; no interior formula seam |
+| `rm_steam_saturated_liquid_f32` | in scope | 273.15 <= t <= 623.15; E, F; no interior formula seam |
+| `rm_steam_saturated_vapor` | in scope | 273.15 <= t <= 623.15; E, F; no interior formula seam |
+| `rm_steam_saturated_vapor_f32` | in scope | 273.15 <= t <= 623.15; E, F; no interior formula seam |
+| `rm_steam_saturation_pressure` | in scope | 273.15 <= t <= 647.096; E, F; no interior formula seam |
+| `rm_steam_saturation_pressure_f32` | in scope | 273.15 <= t <= 647.096; E, F; no interior formula seam |
+| `rm_steam_saturation_temperature` | in scope | 0.000611212 <= p <= 22.064; E, F; no interior formula seam |
+| `rm_steam_saturation_temperature_f32` | in scope | 0.000611212 <= p <= 22.064; E, F; no interior formula seam |
+| `rm_steam_b23_pressure` | in scope | 623.15 <= t <= 863.15; E, F; no interior formula seam |
+| `rm_steam_b23_pressure_f32` | in scope | 623.15 <= t <= 863.15; E, F; no interior formula seam |
+| `rm_steam_b23_temperature` | in scope | 16.5291643 <= p <= 100; E, F; no interior formula seam |
+| `rm_steam_b23_temperature_f32` | in scope | 16.5291643 <= p <= 100; E, F; no interior formula seam |
+| `rm_steam_surface_tension` | in scope | 273.15 <= t <= 647.096; S2: tau <= 0 clamp at t=647.096; upper domain edge |
+| `rm_steam_surface_tension_f32` | in scope | 273.15 <= t <= 647.096; S2: tau <= 0 clamp at t=647.096; upper domain edge |
+| `rm_steam_viscosity` | in scope | rho >= 0; 273.15 <= t <= 1173.15; E, F; no interior formula seam |
+| `rm_steam_viscosity_f32` | in scope | rho >= 0; 273.15 <= t <= 1173.15; E, F; no interior formula seam |
+| `rm_steam_thermal_conductivity_background` | in scope | rho >= 0; 273.15 <= t <= 1173.15; E, F; no interior formula seam |
+| `rm_steam_thermal_conductivity_background_f32` | in scope | rho >= 0; 273.15 <= t <= 1173.15; E, F; no interior formula seam |
+| `rm_steam_region_of` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
+| `rm_steam_region_of_f32` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
+| `rm_steam_saturation_pressure_slope` | in scope | 273.15 <= t <= 647.096; S1: arithmetic path at t=595 (same analytic equation) |
+| `rm_steam_saturation_pressure_slope_f32` | in scope | 273.15 <= t <= 647.096; S1: arithmetic path at t=595 (same analytic equation) |
+| `rm_steam_saturation_temperature_slope` | in scope | 0.000611212 <= p <= 22.064; No interior formula switch; always uses high precision pressure slope |
+| `rm_steam_saturation_temperature_slope_f32` | in scope | 0.000611212 <= p <= 22.064; No interior formula switch; always uses high precision pressure slope |
+| `rm_steam_vaporization_enthalpy` | in scope | 273.15 <= t <= 623.15; E, F; no interior formula seam |
+| `rm_steam_vaporization_enthalpy_f32` | in scope | 273.15 <= t <= 623.15; E, F; no interior formula seam |
+| `rm_steam_region3_pt` | in scope | 0 < p <= 100; 647.096 <= t <= 863.15; p >= B23(t); S9 bracket changes at rho=322*1.25^k; adjacent-float root termination |
+| `rm_steam_region3_pt_f32` | in scope | 0 < p <= 100; 647.096 <= t <= 863.15; p >= B23(t); S9 bracket changes at rho=322*1.25^k; adjacent-float root termination |
+| `rm_steam_saturated_liquid_region3` | in scope | 623.15 <= t <= 647.0; S9 brackets at rho=765-2k; adjacent-float root termination |
+| `rm_steam_saturated_liquid_region3_f32` | in scope | 623.15 <= t <= 647.0; S9 brackets at rho=765-2k; adjacent-float root termination |
+| `rm_steam_saturated_vapor_region3` | in scope | 623.15 <= t <= 647.0; S9 brackets at rho=40+k; adjacent-float root termination |
+| `rm_steam_saturated_vapor_region3_f32` | in scope | 623.15 <= t <= 647.0; S9 brackets at rho=40+k; adjacent-float root termination |
+| `rm_steam_region5_thermal_coefficients` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; E, F; no interior formula seam |
+| `rm_steam_region5_thermal_coefficients_f32` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; E, F; no interior formula seam |
+| `rm_steam_region5_ph` | in scope | 0 < p <= 50; h between region5(p,1073.15).h and region5(p,2273.15).h; S10 exact endpoint returns and bisection termination |
+| `rm_steam_region5_ph_f32` | in scope | 0 < p <= 50; h between region5(p,1073.15).h and region5(p,2273.15).h; S10 exact endpoint returns and bisection termination |
+| `rm_steam_region5_ps` | in scope | 0 < p <= 50; s between region5(p,1073.15).s and region5(p,2273.15).s; S10 exact endpoint returns and bisection termination |
+| `rm_steam_region5_ps_f32` | in scope | 0 < p <= 50; s between region5(p,1073.15).s and region5(p,2273.15).s; S10 exact endpoint returns and bisection termination |
+| `rm_steam_state_ph` | in scope | 0 < p <= 100; finite h in region 1 or 2, 273.15 <= t <= 1073.15; wet/region 3 gaps rejected; S8: p=Ps(273.15), Ps(623.15), phase h endpoints; error gap, not a numeric join |
+| `rm_steam_state_ph_f32` | in scope | 0 < p <= 100; finite h in region 1 or 2, 273.15 <= t <= 1073.15; wet/region 3 gaps rejected; S8: p=Ps(273.15), Ps(623.15), phase h endpoints; error gap, not a numeric join |
+| `rm_steam_state_ps` | in scope | 0 < p <= 100; finite s in region 1 or 2, 273.15 <= t <= 1073.15; wet/region 3 gaps rejected; S8: p=Ps(273.15), Ps(623.15), phase s endpoints; error gap, not a numeric join |
+| `rm_steam_state_ps_f32` | in scope | 0 < p <= 100; finite s in region 1 or 2, 273.15 <= t <= 1073.15; wet/region 3 gaps rejected; S8: p=Ps(273.15), Ps(623.15), phase s endpoints; error gap, not a numeric join |
+| `rm_steam_thermal_coefficients_pt` | in scope | state_pt limits; only regions 1 and 2; S3 saturation; region 3 and region 5 error edges |
+| `rm_steam_thermal_coefficients_pt_f32` | in scope | state_pt limits; only regions 1 and 2; S3 saturation; region 3 and region 5 error edges |
+| `rm_steam_quality_ph` | in scope | Ps(273.15) <= p <= Ps(623.15); h between saturated phases, rounded bounds plus 64 f64 ulp tolerance; S6 endpoint clamps; S7 inverse path at p=0.000611213 |
+| `rm_steam_quality_ph_f32` | in scope | Ps(273.15) <= p <= Ps(623.15); h between saturated phases, rounded bounds plus 64 f64 ulp tolerance; S6 endpoint clamps; S7 inverse path at p=0.000611213 |
+| `rm_steam_quality_ps` | in scope | Ps(273.15) <= p <= Ps(623.15); s between saturated phases, rounded bounds plus 64 f64 ulp tolerance; S6 endpoint clamps; S7 inverse path at p=0.000611213 |
+| `rm_steam_quality_ps_f32` | in scope | Ps(273.15) <= p <= Ps(623.15); s between saturated phases, rounded bounds plus 64 f64 ulp tolerance; S6 endpoint clamps; S7 inverse path at p=0.000611213 |
+| `rm_steam_wet_properties_px` | in scope | Ps(273.15) <= p <= Ps(623.15); 0 <= x <= 1; S7 inverse path at p=0.000611213; linear in x (no clamp) |
+| `rm_steam_wet_properties_px_f32` | in scope | Ps(273.15) <= p <= Ps(623.15); 0 <= x <= 1; S7 inverse path at p=0.000611213; linear in x (no clamp) |
+| `rm_steam_error_kind` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
+| `rm_steam_error_kind_name` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
+| `rm_steam_version` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
 
 ## Calculated seam slices
 
@@ -167,3 +237,6 @@ The signed step is right minus left at the same coordinate, not a finite-differe
 | S6 quality from h, upper, p=1 | 0 | 0.000496416692220481637 | 0.0 | 0.01 | corner |
 | S6 quality from s, lower, p=1 | 0 | 0.0 | 0.224893575811018631 | 0.01 | corner |
 | S6 quality from s, upper, p=1 | 0 | 0.224893575811018631 | 0.0 | 0.01 | corner |
+| S5 lambda; p=20; t=623.15; d/dt | 0.0000250464276418612503 | -0.00266152524429394432 | -0.00265919638146519644 | 0.005 | corner |
+| S5 lambda; t=700; p=B23(t); d/dp | 0.000111608822501492509 | 0.0142685568343151964 | 0.0141224793167246979 | 0.005 | jump |
+| S7 Ts(p); p=0.000611213; d/dp | 0.0 | 22513.4114707080087 | 22513.4114707080087 | 0.1 | corner |
