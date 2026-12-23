@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- C and Java: expose conductivity with the critical enhancement, metastable vapor, dielectric constant and refractive index for double and float inputs. The C and Java pages describe all five functions.
+- C, Java, MATLAB and Octave: expose conductivity with the critical enhancement, metastable vapor, dielectric constant and refractive index for double and float inputs. Their pages describe all five functions.
 
 - Rust: new `thermal_conductivity(p, t)` and `thermal_conductivity_rho_t(rho, t)` give the thermal conductivity with the critical enhancement (IAPWS R15-11); `thermal_conductivity_background` is unchanged.
 

@@ -1123,7 +1123,7 @@ code 0, 0.0716859625271626
   Single precision: `rm_steam_thermal_conductivity_f32` uses `float` inputs and a `float` output. Computation uses f64 and rounds once.
 - **Inputs:** `p` in MPa, greater than 0 and at most 100 through 1073.15 K, or at most 50 above it; `t` in K, from 273.15 to 1173.15. `out` points to one result and must not be null. `detail` may be null. The caller owns both buffers.
 - **Result:** A `double` in W/(m K). Status 0 means success. The function writes `out` only on success.
-- **Errors:** Nonfinite inputs, nonpositive temperature or pressure, and negative density or nonpositive wavelength where present give `RM_STEAM_INVALID_INPUT`. Inputs outside the stated domain give `RM_STEAM_OUT_OF_RANGE`; a nonfinite result gives `RM_STEAM_NO_VALUE`. A null `out` gives `RM_STEAM_NULL_POINTER`. The code gives the C argument position; `detail` names the core input. Checks follow input order.
+- **Errors:** Nonfinite inputs or nonpositive pressure or temperature give `RM_STEAM_INVALID_INPUT`. Inputs outside the stated domain give `RM_STEAM_OUT_OF_RANGE`; a nonfinite result gives `RM_STEAM_NO_VALUE`. A null `out` gives `RM_STEAM_NULL_POINTER`. The code gives the C argument position; `detail` names the core input. Checks follow input order.
 - **Example:**
 
 ```c
@@ -1145,7 +1145,7 @@ code 0, 0.481485195101999
   Single precision: `rm_steam_thermal_conductivity_rho_t_f32` uses `float` inputs and a `float` output. Computation uses f64 and rounds once.
 - **Inputs:** `rho` in kg/m³, greater than 0; `t` in K, from 623.15 to 863.15. The state must yield finite region 3 properties. `out` points to one result and must not be null. `detail` may be null. The caller owns both buffers.
 - **Result:** A `double` in W/(m K). Status 0 means success. The function writes `out` only on success.
-- **Errors:** Nonfinite inputs, nonpositive temperature or pressure, and nonpositive density give `RM_STEAM_INVALID_INPUT`. Inputs outside the stated domain give `RM_STEAM_OUT_OF_RANGE`; a nonfinite result gives `RM_STEAM_NO_VALUE`. A null `out` gives `RM_STEAM_NULL_POINTER`. The code gives the C argument position; `detail` names the core input. Checks follow input order.
+- **Errors:** Nonfinite inputs or nonpositive density or temperature give `RM_STEAM_INVALID_INPUT`. Inputs outside the stated domain give `RM_STEAM_OUT_OF_RANGE`; a nonfinite result gives `RM_STEAM_NO_VALUE`. A null `out` gives `RM_STEAM_NULL_POINTER`. The code gives the C argument position; `detail` names the core input. Checks follow input order.
 - **Example:**
 
 ```c
@@ -1167,7 +1167,7 @@ code 0, 0.366879411034815
   Single precision: `rm_steam_region2_metastable_f32` uses `float` inputs and `rm_steam_state_f32`. Computation uses f64 and rounds once.
 - **Inputs:** `p` in MPa, from 0.000611657 to 10; `t` in K, from the 5% equilibrium moisture line to saturation at that pressure. Bounds are inclusive. `out` points to one result and must not be null. `detail` may be null. The caller owns both buffers.
 - **Result:** An `rm_steam_state`, with the same fields and units as `region2`. The example prints enthalpy in kJ/kg. Status 0 means success. The function writes `out` only on success.
-- **Errors:** Nonfinite inputs, nonpositive temperature or pressure, and negative density or nonpositive wavelength where present give `RM_STEAM_INVALID_INPUT`. Inputs outside the stated domain give `RM_STEAM_OUT_OF_RANGE`; a nonfinite result gives `RM_STEAM_NO_VALUE`. A null `out` gives `RM_STEAM_NULL_POINTER`. The code gives the C argument position; `detail` names the core input. Checks follow input order.
+- **Errors:** Nonfinite inputs or nonpositive pressure or temperature give `RM_STEAM_INVALID_INPUT`. Inputs outside the stated domain give `RM_STEAM_OUT_OF_RANGE`; a nonfinite result gives `RM_STEAM_NO_VALUE`. A null `out` gives `RM_STEAM_NULL_POINTER`. The code gives the C argument position; `detail` names the core input. Checks follow input order.
 - **Example:**
 
 ```c
@@ -1189,7 +1189,7 @@ code 0, 2768.81115111692
   Single precision: `rm_steam_dielectric_constant_f32` uses `float` inputs and a `float` output. Computation uses f64 and rounds once.
 - **Inputs:** `t` in K, from 238 to 873; `rho` in kg/m³, from 0 to 1300. `out` points to one result and must not be null. `detail` may be null. The caller owns both buffers.
 - **Result:** A `double`: relative permittivity, without units. Status 0 means success. The function writes `out` only on success.
-- **Errors:** Nonfinite inputs, nonpositive temperature or pressure, and negative density or nonpositive wavelength where present give `RM_STEAM_INVALID_INPUT`. Inputs outside the stated domain give `RM_STEAM_OUT_OF_RANGE`; a nonfinite result gives `RM_STEAM_NO_VALUE`. A null `out` gives `RM_STEAM_NULL_POINTER`. The code gives the C argument position; `detail` names the core input. Checks follow input order.
+- **Errors:** Nonfinite inputs, nonpositive temperature or negative density give `RM_STEAM_INVALID_INPUT`. Inputs outside the stated domain give `RM_STEAM_OUT_OF_RANGE`; a nonfinite result gives `RM_STEAM_NO_VALUE`. A null `out` gives `RM_STEAM_NULL_POINTER`. The code gives the C argument position; `detail` names the core input. Checks follow input order.
 - **Example:**
 
 ```c
@@ -1211,7 +1211,7 @@ code 0, 77.7840616258177
   Single precision: `rm_steam_refractive_index_f32` uses `float` inputs and a `float` output. Computation uses f64 and rounds once.
 - **Inputs:** `t` in K, from 261.15 to 773.15; `rho` in kg/m³, from 0 to 1060; vacuum `wavelength` in micrometres, from 0.2 to 1.1. `out` points to one result and must not be null. `detail` may be null. The caller owns both buffers.
 - **Result:** A `double`: refractive index relative to vacuum, without units. Status 0 means success. The function writes `out` only on success.
-- **Errors:** Nonfinite inputs, nonpositive temperature or pressure, and negative density or nonpositive wavelength where present give `RM_STEAM_INVALID_INPUT`. Inputs outside the stated domain give `RM_STEAM_OUT_OF_RANGE`; a nonfinite result gives `RM_STEAM_NO_VALUE`. A null `out` gives `RM_STEAM_NULL_POINTER`. The code gives the C argument position; `detail` names the core input. Checks follow input order.
+- **Errors:** Nonfinite inputs, nonpositive temperature or wavelength, or negative density give `RM_STEAM_INVALID_INPUT`. Inputs outside the stated domain give `RM_STEAM_OUT_OF_RANGE`; a nonfinite result gives `RM_STEAM_NO_VALUE`. A null `out` gives `RM_STEAM_NULL_POINTER`. The code gives the C argument position; `detail` names the core input. Checks follow input order.
 - **Example:**
 
 ```c
