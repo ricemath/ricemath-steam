@@ -10,5 +10,18 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <Version>0.1.2</Version>
+    <PackageId>RiceMath.Steam</PackageId>
+    <Description>Properties of water and steam (IAPWS-IF97 and related releases) for .NET. The package holds the C library for each platform.</Description>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-steam</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <NativeStage Condition="'$(NativeStage)' == ''">$(MSBuildThisFileDirectory)../native-stage</NativeStage>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+  </ItemGroup>
 </Project>
