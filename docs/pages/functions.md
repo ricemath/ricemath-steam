@@ -80,7 +80,7 @@ All functions accept `f32` and `f64` numbers. Pass pressure in MPa and temperatu
 - **Near the critical point?** Region 3 has no pressure-and-temperature function at the crate root. Call [region3](#region3) with a density. The Rust module `region3` also holds `region3_pt`, which finds the density for you at 647.096 K and above.
 - **On the boiling line?** [saturation_pressure](#saturation_pressure) and [saturation_temperature](#saturation_temperature) turn one into the other. [saturated_liquid](#saturated_liquid) and [saturated_vapor](#saturated_vapor) give the full state of each side.
 - **Between steam and dense water?** [b23_pressure](#b23_pressure) and [b23_temperature](#b23_temperature) give the B23 line that [region_of](#region_of) uses.
-- **Steam that is cooler than its boiling point?** Use [region2_metastable](#region2_metastable) (Rust only).
+- **Steam that is cooler than its boiling point?** Use [region2_metastable](#region2_metastable) (Rust and native Go).
 - **Other properties:** [viscosity](#viscosity) and [thermal_conductivity_background](#thermal_conductivity_background) need a density, which `state_pt(p, t)?.rho` gives. [thermal_conductivity](#thermal_conductivity) takes pressure and temperature. [surface_tension](#surface_tension) takes a temperature. [dielectric_constant](#dielectric_constant) and [refractive_index](#refractive_index) take a density and a temperature.
 - **Lists of values (Rust):** the batch functions at the end run the saturation and B23 functions on slices.
 - **More Rust functions:** the module `select` also holds `state_ph`, `state_ps`, `quality_ph`, `quality_ps` and `wet_properties_px`. They find a state from enthalpy or entropy, or the mix of liquid and steam inside the dome.
@@ -133,7 +133,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 
 ### region2_metastable
 
-**Bindings:** Rust only.
+**Bindings:** Rust and native Go.
 
 **Call:** `ricemath_steam::region2_metastable(1.0_f64, 450.0)` gives enthalpy about 2768.81115 kJ/kg.
 

@@ -90,6 +90,8 @@ func TestViscosityInputChecksAndRoundedBounds(t *testing.T) {
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
+		"thermal_conductivity": ThermalConductivity[float64], "thermal_conductivity_rho_t": ThermalConductivityRhoT[float64],
+		"region2_metastable": Region2Metastable[float64], "dielectric_constant": DielectricConstant[float64], "refractive_index": RefractiveIndex[float64],
 		"b23_pressure": B23Pressure[float64], "b23_temperature": B23Temperature[float64],
 		"thermal_conductivity_background": ThermalConductivityBackground[float64],
 		"region1":                         Region1[float64], "region2": Region2[float64], "region3": Region3[float64],
@@ -110,7 +112,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)\b`)
 	seen := make(map[string]bool, len(ports))
-	for _, module := range []string{"b23", "conductivity", "region1", "region2", "region3", "region4", "region5", "select", "surface", "viscosity"} {
+	for _, module := range []string{"b23", "conductivity_critical", "region2_metastable", "dielectric", "refractive", "conductivity", "region1", "region2", "region3", "region4", "region5", "select", "surface", "viscosity"} {
 		source, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		expect(t, err == nil, module, err)
 		production, _, _ := strings.Cut(string(source), "#[cfg(test)]")
@@ -123,7 +125,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			expect(t, ports[name] != nil, "missing Go function", name)
 		}
 	}
-	expect(t, len(seen) == 30 && len(ports) == 30, len(seen), len(ports))
+	expect(t, len(seen) == 35 && len(ports) == 35, len(seen), len(ports))
 	for name := range ports {
 		expect(t, seen[name], "Go function has no Rust function", name)
 	}
