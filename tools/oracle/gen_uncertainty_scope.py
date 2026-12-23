@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import importlib
-from functools import partial
 import re
 import sys
+from functools import partial
 from pathlib import Path
 
 import mpmath as mp
