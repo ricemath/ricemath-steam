@@ -32,5 +32,6 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeBool = 4, xltypeErr = 16,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 #define TYPE_U1 "QB$"
 #define TYPE_U2 "QBB$"
+#define TYPE_U3 "QBBB$"
 #define TYPE_S2 "QBB$"
 #endif

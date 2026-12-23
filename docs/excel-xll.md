@@ -46,6 +46,12 @@ All inputs and results are double precision. The table lists arguments in call o
 | `STEAM.WET_PROPERTIES_PX` | `p`: Pressure in MPa, saturation at 273.15 K through 623.15 K; `x`: Dimensionless vapor mass fraction, 0 <= x <= 1. | `rm_steam_wet_properties_px` |
 | `STEAM.SURFACE_TENSION` | `t`: Temperature in K, 273.15 <= t <= 647.096. | `rm_steam_surface_tension` |
 | `STEAM.VISCOSITY` | `rho`: Finite density in kg/m^3, rho >= 0; `t`: Temperature in K, 273.15 <= t <= 1173.15. | `rm_steam_viscosity` |
+| `STEAM.THERMAL_CONDUCTIVITY` | `p`: MPa, 0 < p <= 100 through 1073.15 K or <= 50 above; `t`: K, 273.15 to 1173.15. Result: W/(m K), with critical enhancement. | `rm_steam_thermal_conductivity` |
+| `STEAM.THERMAL_CONDUCTIVITY_RHO_T` | `rho`: kg/m^3, > 0; `t`: K, 623.15 to 863.15; finite region 3 properties required. Result: W/(m K). | `rm_steam_thermal_conductivity_rho_t` |
+| `STEAM.REGION2_METASTABLE` | `p`: MPa, 0.000611657 to 10; `t`: K, from the 5% equilibrium moisture line through saturation. Result: a ten-cell state row in IF97 units. | `rm_steam_region2_metastable` |
+| `STEAM.DIELECTRIC_CONSTANT` | `t`: K, 238 to 873; `rho`: kg/m^3, 0 to 1300. Result: relative permittivity, without units. | `rm_steam_dielectric_constant` |
+| `STEAM.REFRACTIVE_INDEX` | `t`: K, 261.15 to 773.15; `rho`: kg/m^3, 0 to 1060; vacuum wavelength: micrometres, 0.2 to 1.1. Result: refractive index, without units. | `rm_steam_refractive_index` |
+
 The direct region functions do not check phase boundaries: region 1 does not check the saturation side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary. `STATE_PT` excludes region 3; use `REGION3` with density or `REGION3_PT` in its supercritical range. `STATE_PH`, `STATE_PS` and `THERMAL_COEFFICIENTS_PT` cover regions 1 and 2 only; the region 5 inverse functions have separate names. Quality and wet properties use saturation through 623.15 K. `VISCOSITY` uses the industrial form, with no critical enhancement. The background conductivity also omits critical enhancement; the caller must choose a physically valid density and temperature.
 
 ## Errors
@@ -96,3 +102,19 @@ STEAM.SURFACE_TENSION(300) = 0.0716859625272
 STEAM.VISCOSITY(1000, 300) = 0.00085313145248
 STEAM.SATURATION_PRESSURE(-1) = #NUM!
 ```
+
+## New property examples
+
+Enter the plain call first. These outputs are checked by the XLL harness.
+
+```text
+=STEAM.THERMAL_CONDUCTIVITY(20, 620) -> 0.481485195101999
+=STEAM.THERMAL_CONDUCTIVITY_RHO_T(222, 647.35) -> 0.366879411034815
+=STEAM.REGION2_METASTABLE(1, 450) -> enthalpy 2768.81115111692 kJ/kg in the sixth cell
+=STEAM.DIELECTRIC_CONSTANT(300, 997) -> 77.7840616258177
+=STEAM.REFRACTIVE_INDEX(273.15, 999.84, 0.589) -> 1.33434342009622
+```
+
+Each function returns `#NUM!` for nonfinite or invalid-sign inputs, and `#VALUE!`
+for an input outside its stated bounds. A nonfinite result gives `#NUM!`.
+Metastable vapor is an explicit equation choice; equilibrium calls keep their behavior.
