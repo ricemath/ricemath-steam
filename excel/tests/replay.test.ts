@@ -108,11 +108,16 @@ await test("Given fixture files, when replay labels are checked, then every sour
 
 await test("Given the release tables, when Excel replays them, then dielectric and refractive values match the Rust tolerance", (): void => {
   const diel = rust("dielectric.rs");
-  const rows4 = [...diel.matchAll(/^ {4}\(([\d_.]+), ([\d_.]+), ([\d_.]+)\),$/gm)].map((x) => x.slice(1).map((v) => num(v)));
+  const rows4 = [...diel.matchAll(/^ {4}\(([\d_.]+), ([\d_.]+), ([\d_.]+)\),$/gm)].map((x) =>
+    x.slice(1).map((v) => num(v)),
+  );
   const molar = num(diel.match(/const MOLAR_MASS: f64 = ([\d_.]+);/)?.[1] ?? "");
   assert.equal(rows4.length, 10);
   for (const [t = 0, rho = 0, eps = 0] of rows4) {
-    assert.ok(Math.abs(functions.dielectric_constant(t, rho * molar) - eps) <= 3e-5, `eps ${String(t)}`);
+    assert.ok(
+      Math.abs(functions.dielectric_constant(t, rho * molar) - eps) <= 3e-5,
+      `eps ${String(t)}`,
+    );
   }
   const refr = rust("refractive.rs");
   const start = refr.indexOf("const TABLE3");
