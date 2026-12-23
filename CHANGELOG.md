@@ -3,7 +3,6 @@
 ## Unreleased
 
 - Add native Go critical conductivity, metastable vapor, dielectric constant and refractive index functions, with reference replay and usage examples.
-
 - Rust: new `thermal_conductivity(p, t)` and `thermal_conductivity_rho_t(rho, t)` give the thermal conductivity with the critical enhancement (IAPWS R15-11); `thermal_conductivity_background` is unchanged.
 
 ## 0.1.2 (2026-12-14)

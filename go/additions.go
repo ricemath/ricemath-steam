@@ -126,7 +126,7 @@ func ThermalConductivity[T Float](p, t T) (T, error) {
 		s, err = region2Eval[float64](float64(p), float64(t))
 	case RegionThree:
 		s, err = Region3Pt(float64(p), float64(t))
-	default:
+	case RegionFive:
 		s, err = region5Eval[float64](float64(p), float64(t))
 		if err != nil {
 			return 0, err
@@ -214,7 +214,7 @@ func RefractiveIndex[T Float](t, rho, wavelength T) (T, error) {
 	l2 := lb * lb
 	sum := float64(0.244257733+float64(9.74634476e-3*rb)) + float64(-3.73234996e-3*tb)
 	sum = float64(sum+float64(2.68678472e-4*l2*tb)) + 1.58920570e-3/l2
-	sum = sum + 2.45934259e-3/(l2-0.2292020*0.2292020)
+	sum += 2.45934259e-3 / (l2 - 0.2292020*0.2292020)
 	sum = float64(sum+0.900704920/(l2-5.432937*5.432937)) + float64(-1.66626219e-2*rb*rb)
 	x := rb * sum
 	return value[T](math.Sqrt(float64(1+float64(2*x)) / (1 - x)))
