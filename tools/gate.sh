@@ -439,6 +439,14 @@ for t in CoverageTest ErrorTest ThreadTest ReplayTest LoaderTest; do
 done
 javadoc -Xdoclint:all -Xwerror -quiet -d target/java/doc java/src/main/java/com/ricemath/steam/*.java
 
+step "maven.yml: only a v* tag publishes, no reusable workflow of another repository"
+grep -q "tags: \['v\*'\]" .github/workflows/maven.yml || fail "maven.yml must trigger on v* tags"
+grep -q "environment: maven-central" .github/workflows/maven.yml || fail "maven.yml publish needs the environment maven-central"
+grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/maven.yml || fail "maven.yml publish must test for a v* tag"
+if grep -E 'uses:[[:space:]]+[^[:space:]]+/[^[:space:]]*\.ya?ml@' .github/workflows/maven.yml; then
+  fail "maven.yml uses a workflow of another repository"
+fi
+
 step "Java: jar with the C library, replay from the jar, pom.xml check (java/)"
 python3 -I - <<'GATEPY'
 import re

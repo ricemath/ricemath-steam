@@ -8,7 +8,27 @@ This package is the Java version, in the package `com.ricemath.steam`. It uses t
 
 ## Install
 
-Java has no registry release yet. Build the package from a checkout of the repository. You need Java 22 or later and the Rust tools.
+Add one dependency. The jar holds the C library for each platform, so you install no C library. You need Java 22 or later.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-steam</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-steam:0.1.2'
+```
+
+Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.steam.lib`.
+
+To build the package from a checkout instead, you need the Rust tools.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-steam.git
