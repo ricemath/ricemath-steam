@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust: add `_u` and `_propagate` forms of `region1`, `region2`, `region2_metastable`, the five `region4` functions, `refractive_index` and `dielectric_constant`, with mpmath reference derivatives and Monte Carlo tests. The plain calls do not change.
+
 - Rust: add `_u` and `_propagate` forms (numbers with an uncertainty) of `quality_ph`, `quality_ps` and `wet_properties_px`, with mpmath reference derivatives and Monte Carlo tests. The plain calls do not change.
 
 - COBOL: test `thermal_conductivity_rho_t`, `region2_metastable`, `dielectric_constant` and `refractive_index` through `CALL STATIC` of the C library (`cobol/tests/run_four.sh`); add `cobol/README.md`.
