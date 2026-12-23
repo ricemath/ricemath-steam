@@ -9,6 +9,9 @@ use core::ffi::CStr;
 use ricemath_steam::select::{self, Region};
 use ricemath_steam::{Error, Float, State};
 use ricemath_steam::{b23, conductivity, region1, region2, region3, region4, region5};
+use ricemath_steam::{
+    conductivity_critical, dielectric, refractive, region2_metastable as metastable,
+};
 use ricemath_steam::{surface, viscosity};
 use ricemath_steam_capi::{RmSteamErrorDetail, fault_of, region_code};
 
@@ -20,8 +23,8 @@ pub const MAX_VALUES: usize = 16_777_216;
 macro_rules! table {
     ($(($name:literal, [$($arg:literal),*])),+ $(,)?) => {
         /// The name of each function; the index is the function number.
-        pub const FUNCTION_NAMES: [&CStr; 30] = [$($name),+];
-        const INPUTS: [&[&str]; 30] = [$(&[$($arg),*]),+];
+        pub const FUNCTION_NAMES: [&CStr; 34] = [$($name),+];
+        const INPUTS: [&[&str]; 34] = [$(&[$($arg),*]),+];
     };
 }
 
@@ -56,6 +59,10 @@ table!(
     (c"wet_properties_px", ["p", "x"]),
     (c"surface_tension", ["t"]),
     (c"viscosity", ["rho", "t"]),
+    (c"dielectric_constant", ["t", "rho"]),
+    (c"refractive_index", ["t", "rho", "wavelength"]),
+    (c"region2_metastable", ["p", "t"]),
+    (c"thermal_conductivity_rho_t", ["rho", "t"]),
 );
 
 /// A failed call.
@@ -208,7 +215,15 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         26 => emit(one(select::quality_ps(a, b)), inputs, out),
         27 => emit(select::wet_properties_px(a, b), inputs, out),
         28 => emit(one(surface::surface_tension(a)), inputs, out),
-        _ => emit(one(viscosity(a, b)), inputs, out),
+        29 => emit(one(viscosity(a, b)), inputs, out),
+        30 => emit(one(dielectric::dielectric_constant(a, b)), inputs, out),
+        31 => emit(one(refractive::refractive_index(a, b, x(2))), inputs, out),
+        32 => emit(metastable::region2_metastable(a, b), inputs, out),
+        _ => emit(
+            one(conductivity_critical::thermal_conductivity_rho_t(a, b)),
+            inputs,
+            out,
+        ),
     };
     if r.is_err() {
         out.clear();
@@ -355,7 +370,7 @@ mod tests {
 
     fn first<T: Float + Values>() {
         let c = |v: f64| T::from_f64(v);
-        let cases: [(u32, &[f64], Vec<f64>); 15] = [
+        let cases: [(u32, &[f64], Vec<f64>); 19] = [
             (0, &[623.15], flat(b23::b23_pressure(c(623.15)))),
             (1, &[20.0], flat(b23::b23_temperature(c(20.0)))),
             (
@@ -409,7 +424,7 @@ mod tests {
         let h1 = region1(c(3.0), c(300.0)).unwrap().h.to_f64();
         let h5 = region5(c(0.5), c(1500.0)).unwrap();
         let (h5, s5) = (h5.h.to_f64(), h5.s.to_f64());
-        let cases: [(u32, &[f64], Vec<f64>); 15] = [
+        let cases: [(u32, &[f64], Vec<f64>); 19] = [
             (
                 15,
                 &[0.5, 1500.0],
@@ -441,6 +456,29 @@ mod tests {
             ),
             (28, &[300.0], flat(surface::surface_tension(c(300.0)))),
             (29, &[998.0, 300.0], flat(viscosity(c(998.0), c(300.0)))),
+            (
+                30,
+                &[300.0, 998.0],
+                flat(dielectric::dielectric_constant(c(300.0), c(998.0))),
+            ),
+            (
+                31,
+                &[300.0, 998.0, 0.589],
+                flat(refractive::refractive_index(c(300.0), c(998.0), c(0.589))),
+            ),
+            (
+                32,
+                &[0.1, 370.0],
+                flat(metastable::region2_metastable(c(0.1), c(370.0))),
+            ),
+            (
+                33,
+                &[998.0, 300.0],
+                flat(conductivity_critical::thermal_conductivity_rho_t(
+                    c(998.0),
+                    c(300.0),
+                )),
+            ),
         ];
         for (n, args, expected) in &cases {
             same::<T>(*n, args, expected);
@@ -471,13 +509,23 @@ mod tests {
         let want = surface::surface_tension(1.0_f64).unwrap_err();
         assert_eq!(f.code(), ricemath_steam_capi::error_code(&want, &["t"]));
         assert_ne!(f.code(), 0);
+        for (n, args) in [
+            (30_u32, &[300.0, -1.0][..]),
+            (31, &[300.0, 998.0, -1.0]),
+            (32, &[-1.0, 370.0]),
+            (33, &[-1.0, 300.0]),
+        ] {
+            let f = call::<f64>(n, args, &mut out).unwrap_err();
+            assert!(matches!(f, Fault::Core(_)));
+            assert_eq!(out.len(), 0);
+        }
         let f = call::<f64>(1, &[1e9], &mut out).unwrap_err();
         assert!(matches!(f, Fault::Core(_)));
     }
 
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_list() {
-        for (function, count) in [(3_u32, 1_usize), (3, 3), (30, 2), (u32::MAX, 0)] {
+        for (function, count) in [(3_u32, 1_usize), (3, 3), (34, 2), (u32::MAX, 0)] {
             let mut out = vec![1.0];
             let f = call::<f64>(function, &vec![1.0; count], &mut out).unwrap_err();
             assert!(matches!(f, Fault::BadCall(_)));
@@ -491,16 +539,16 @@ mod tests {
         // A native address may not fit in 32 bits, so the tests read the store, not the address.
         rm_steam_wasm_args(2);
         assert_eq!(with_store(|s| s.args.len()), 2);
-        assert_eq!(rm_steam_wasm_call(30), 100);
+        assert_eq!(rm_steam_wasm_call(34), 100);
         assert_eq!(rm_steam_wasm_call_f32(5), 100);
         assert_eq!(rm_steam_wasm_result_len(), 0);
     }
 
     #[test]
     fn names_count_and_state_exports() {
-        assert_eq!(FUNCTION_NAMES.len(), 30);
-        assert_eq!(rm_steam_wasm_function_count(), 30);
-        assert_eq!(rm_steam_wasm_function_name(30), 0);
+        assert_eq!(FUNCTION_NAMES.len(), 34);
+        assert_eq!(rm_steam_wasm_function_count(), 34);
+        assert_eq!(rm_steam_wasm_function_name(34), 0);
         rm_steam_wasm_args(1);
         with_store(|s| s.args = vec![300.0]);
         assert_eq!(rm_steam_wasm_call(5), 0);
