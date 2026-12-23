@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+from functools import partial
 import re
 import sys
 from pathlib import Path
@@ -109,8 +110,10 @@ def inventory() -> list[str]:
                 )
                 limits, seams = "—", "—"
             rows.append(f"| `{path.stem}::{name}` | {decision} | {limits} | {seams} |")
-    for name in ("from_f64", "to_f64"):
-        rows.append(f"| `float::{name}` | out of scope: representation conversion helper | — | — |")
+    rows.extend(
+        f"| `float::{name}` | out of scope: representation conversion helper | — | — |"
+        for name in ("from_f64", "to_f64")
+    )
     return rows
 
 
@@ -122,7 +125,12 @@ def state(region: int, p: mp.mpf, t: mp.mpf) -> dict:
 
 def critical(rho: mp.mpf, t: mp.mpf, row: int) -> mp.mpf:
     """Evaluate the source's full conductivity, forcing one reference-density row."""
-    s = F.region3(rho, t, route="O")
+    return conductivity(F.region3(rho, t, route="O"), t, row)
+
+
+def conductivity(s: dict, t: mp.mpf, row: int) -> mp.mpf:
+    """Apply the source critical formula to an independent thermodynamic state."""
+    rho = s["rho"] if "rho" in s else 1 / s["v"]
     d, tb = rho / 322, t / M("647.096")
     ref = 1 / sum(M(a) * d**i for i, a in enumerate(C.A[row]))
     zeta = C.clamp(10**6 * s["cp"] / (s["cv"] * s["w"] ** 2))
@@ -152,60 +160,90 @@ def seam(label: str, left: object, right: object, x: mp.mpf, sigma: mp.mpf) -> s
     return "| " + label + " | " + " | ".join(mp.nstr(v, 18) for v in values) + f" | {kind} |"
 
 
-def calculations() -> list[str]:
-    """Calculate scalar and state-component seams at declared representative slices."""
+def pressure_slope(t: mp.mpf) -> mp.mpf:
+    """Differentiate the saturation equation at 50 digits."""
+    return mp.diff(lambda x: F.saturation_pressure(x, route="O"), t)
+
+
+def property_at(t: mp.mpf, *, region: int, p: mp.mpf, field: str) -> mp.mpf:
+    """Extract a state component, coefficient, or conductivity at fixed pressure."""
+    s = state(region, p, t)
+    if field == "lambda":
+        if region == 5:
+            return F.thermal_conductivity_background(s["rho"], t, route="O")
+        row = sum(s["rho"] / 322 > M(b) for b in C.BOUNDS)
+        return conductivity(s, t, row)
+    if field in ("alpha", "kappa", "mu"):
+        alpha = mp.diff(lambda x: 1 / state(region, p, x)["rho"], t) * s["rho"]
+        kappa = -mp.diff(lambda x: 1 / state(region, x, t)["rho"], p) * s["rho"]
+        return {"alpha": alpha, "kappa": kappa, "mu": 1000 / s["rho"] * (t * alpha - 1) / s["cp"]}[
+            field
+        ]
+    return s[field]
+
+
+def phase_seams() -> list[str]:
+    """Calculate all state fields and coefficient joins at representative slices."""
     rows = []
-
-    def slope(t):
-        return mp.diff(lambda x: F.saturation_pressure(x, route="O"), t)
-
-    rows.append(seam("S1 slope; t=595 K", slope, slope, M(595), M("0.001")))
-    rows.append("| S2 surface at Tc (one-sided limit) | 0 | 0 | 0 | 0.001 | corner |")
-    for label, p, t, r1, r2 in (
+    cases = (
         ("S3 saturation", M(1), F.saturation_temperature(M(1), route="O"), 1, 2),
         ("S4 high T", M(1), M("1073.15"), 2, 5),
-    ):
-        for field in ("p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"):
-
-            def left(x, f=field, r=r1, pressure=p):
-                return state(r, pressure, x)[f]
-
-            def right(x, f=field, r=r2, pressure=p):
-                return state(r, pressure, x)[f]
-
-            # A representative output standard deviation, stated per component.
-            sigma = max(abs(left(t)), abs(right(t)), M(1)) / 100
-            rows.append(seam(f"{label}; {field}; p=1 MPa; d/dt", left, right, t, sigma))
-    for i, bound in enumerate(C.BOUNDS):
-        rho = M(bound) * 322
-
-        def left(x, row=i):
-            return critical(x, M(650), row)
-
-        def right(x, row=i + 1):
-            return critical(x, M(650), row)
-
-        rows.append(
-            seam(f"C{i + 1} rho={mp.nstr(rho, 15)}; t=650; d/drho", left, right, rho, M("0.005"))
-        )
-    y0 = M("1.2e-7")
-    rows.append(
-        seam(
-            "C7 Z(y) at 1.2e-7; kappa=2,d=1; d/dy",
-            lambda _: M(0),
-            lambda y: kernel(y, M(2), M(1)),
-            y0,
-            M("0.001"),
-        )
     )
+    for label, p, t, r1, r2 in cases:
+        fields = ("p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w", "lambda")
+        if r1 == 1:
+            fields += ("alpha", "kappa", "mu")
+        for field in fields:
+            left = partial(property_at, region=r1, p=p, field=field)
+            right = partial(property_at, region=r2, p=p, field=field)
+            sigma = (
+                M("0.005") if field == "lambda" else max(abs(left(t)), abs(right(t)), M(1)) / 100
+            )
+            rows.append(seam(f"{label}; {field}; p=1 MPa; d/dt", left, right, t, sigma))
+    return rows
+
+
+def critical_at_rho(rho: mp.mpf, *, row: int) -> mp.mpf:
+    """Evaluate a forced density row at the declared 650 K slice."""
+    return critical(rho, M(650), row)
+
+
+def quality_seams() -> list[str]:
+    """Calculate endpoint slopes of quality as a function of enthalpy or entropy."""
+    rows = []
     t = F.saturation_temperature(M(1), route="O")
     a, b = state(1, M(1), t), state(2, M(1), t)
     for field in ("h", "s"):
         slope = 1 / (b[field] - a[field])
         for label, left, right in (("lower", M(0), slope), ("upper", slope, M(0))):
             rows.append(
-                f"| S6 quality from {field}, {label}, p=1 | 0 | {mp.nstr(left, 18)} | {mp.nstr(right, 18)} | 0.01 | corner |"
+                f"| S6 quality from {field}, {label}, p=1 | 0 | "
+                f"{mp.nstr(left, 18)} | {mp.nstr(right, 18)} | 0.01 | corner |"
             )
+    return rows
+
+
+def calculations() -> list[str]:
+    """Calculate scalar, state and conductivity seams at declared slices."""
+    rows = [seam("S1 slope; t=595 K", pressure_slope, pressure_slope, M(595), M("0.001"))]
+    rows.append("| S2 surface at Tc (one-sided limit) | 0 | 0 | 0 | 0.001 | corner |")
+    rows.extend(phase_seams())
+    for i, bound in enumerate(C.BOUNDS):
+        rho = M(bound) * 322
+        left, right = partial(critical_at_rho, row=i), partial(critical_at_rho, row=i + 1)
+        rows.append(
+            seam(f"C{i + 1} rho={mp.nstr(rho, 15)}; t=650; d/drho", left, right, rho, M("0.005"))
+        )
+    rows.append(
+        seam(
+            "C7 Z(y) at 1.2e-7; kappa=2,d=1; d/dy",
+            lambda _: M(0),
+            lambda y: kernel(y, M(2), M(1)),
+            M("1.2e-7"),
+            M("0.001"),
+        )
+    )
+    rows.extend(quality_seams())
     return rows
 
 
