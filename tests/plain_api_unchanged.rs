@@ -66,9 +66,12 @@ fn every_public_function_has_a_scope_decision() {
     for key in plain_api::signatures()
         .unwrap()
         .keys()
-        .filter(|key| key.starts_with("rust "))
+        .filter(|key| key.starts_with("rust ") || key.starts_with("c "))
     {
-        let prefix = format!("| `{}` |", key.trim_start_matches("rust "));
+        let prefix = format!(
+            "| `{}` |",
+            key.trim_start_matches("rust ").trim_start_matches("c ")
+        );
         let row = doc
             .lines()
             .find(|line| line.starts_with(&prefix))
