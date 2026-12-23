@@ -1157,7 +1157,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### `thermal_conductivity_rho_t`
 
-- **In plain words:** Tells you how well water or steam carries heat at a given density and temperature, with the extra effect near the critical point (IAPWS R15-11).
+- **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
 - **Call:** `steam.thermal_conductivity_rho_t(rho: float, t: float)`. The single precision form is `steam.thermal_conductivity_rho_t_f32`.
 - **Inputs:** rho: kg/m^3, density, 0 or more; t: K, temperature, 623.15 to 863.15.
 - **Result:** the thermal conductivity in W/(m K).
@@ -1175,7 +1175,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### `dielectric_constant`
 
-- **In plain words:** Gives the static dielectric constant of water (IAPWS R8-97).
+- **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
 - **Call:** `steam.dielectric_constant(t: float, rho: float)`. The single precision form is `steam.dielectric_constant_f32`.
 - **Inputs:** t: K, temperature, 238 to 873; rho: kg/m^3, density, 0 to 1300.
 - **Result:** the dielectric constant (no unit).
@@ -1184,7 +1184,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### `refractive_index`
 
-- **In plain words:** Gives the refractive index of water (IAPWS R9-97).
+- **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
 - **Call:** `steam.refractive_index(t: float, rho: float, wavelength: float)`. The single precision form is `steam.refractive_index_f32`.
 - **Inputs:** t: K, 261.15 to 773.15; rho: kg/m^3, 0 to 1060; wavelength: um, 0.2 to 1.1.
 - **Result:** the refractive index (no unit).

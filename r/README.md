@@ -302,7 +302,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### thermal_conductivity_rho_t
 
-Tells you how well water or steam carries heat at a given density and temperature, with the extra effect near the critical point (IAPWS R15-11).
+**In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
 
 **Call:** `thermal_conductivity_rho_t(rho, t)`. The single precision form is `thermal_conductivity_rho_t_f32`.
 
@@ -330,7 +330,7 @@ Gives the state of metastable steam (steam that is cooler than its saturation te
 
 ### dielectric_constant
 
-Gives the static dielectric constant of water (IAPWS R8-97).
+**In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
 
 **Call:** `dielectric_constant(t, rho)`. The single precision form is `dielectric_constant_f32`.
 
@@ -344,7 +344,7 @@ Gives the static dielectric constant of water (IAPWS R8-97).
 
 ### refractive_index
 
-Gives the refractive index of water (IAPWS R9-97).
+**In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
 
 **Call:** `refractive_index(t, rho, wavelength)`. The single precision form is `refractive_index_f32`.
 
