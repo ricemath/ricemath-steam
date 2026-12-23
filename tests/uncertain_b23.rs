@@ -12,7 +12,7 @@ fn value_bits_equal_plain_and_exact_gives_zero() {
         assert_eq!(r.value.to_bits(), b23_pressure(t).unwrap().to_bits());
         assert_eq!(r.std_dev, 0.0);
     }
-    for p in [16.5291643_f64, 30.0, 100.0] {
+    for p in [16.529_164_3_f64, 30.0, 100.0] {
         let r = b23_temperature_u(Measured::exact(p)).unwrap();
         assert_eq!(r.value.to_bits(), b23_temperature(p).unwrap().to_bits());
         assert_eq!(r.std_dev, 0.0);
