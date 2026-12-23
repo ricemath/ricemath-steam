@@ -163,6 +163,12 @@ public static unsafe partial class Steam
     [LibraryImport(Lib, EntryPoint = "rm_steam_saturated_vapor_region3_f32")]
     private static partial int rm_steam_saturated_vapor_region3_f32(float t, out NativeStateF32 output, ref NativeDetail detail);
 
+    [LibraryImport(Lib, EntryPoint = "rm_steam_region5_thermal_coefficients")]
+    private static partial int rm_steam_region5_thermal_coefficients(double p, double t, double* output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_region5_thermal_coefficients_f32")]
+    private static partial int rm_steam_region5_thermal_coefficients_f32(float p, float t, float* output, ref NativeDetail detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_steam_region5_ph")]
     private static partial int rm_steam_region5_ph(double p, double h, out NativeState output, ref NativeDetail detail);
 
@@ -187,6 +193,12 @@ public static unsafe partial class Steam
     [LibraryImport(Lib, EntryPoint = "rm_steam_state_ps_f32")]
     private static partial int rm_steam_state_ps_f32(float p, float s, out NativeStateF32 output, ref NativeDetail detail);
 
+    [LibraryImport(Lib, EntryPoint = "rm_steam_thermal_coefficients_pt")]
+    private static partial int rm_steam_thermal_coefficients_pt(double p, double t, double* output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_thermal_coefficients_pt_f32")]
+    private static partial int rm_steam_thermal_coefficients_pt_f32(float p, float t, float* output, ref NativeDetail detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_steam_quality_ph")]
     private static partial int rm_steam_quality_ph(double p, double h, out double output, ref NativeDetail detail);
 
@@ -198,6 +210,12 @@ public static unsafe partial class Steam
 
     [LibraryImport(Lib, EntryPoint = "rm_steam_quality_ps_f32")]
     private static partial int rm_steam_quality_ps_f32(float p, float s, out float output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_wet_properties_px")]
+    private static partial int rm_steam_wet_properties_px(double p, double x, double* output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_wet_properties_px_f32")]
+    private static partial int rm_steam_wet_properties_px_f32(float p, float x, float* output, ref NativeDetail detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_steam_version")]
     private static partial IntPtr rm_steam_version();
@@ -694,6 +712,36 @@ public static unsafe partial class Steam
         return output.ToState();
     }
 
+    /// <summary>Calls <c>rm_steam_region5_thermal_coefficients</c>.</summary>
+    public static double[] Region5ThermalCoefficients(double p, double t)
+    {
+        Loader.Ensure();
+        double[] result = new double[3];
+        NativeDetail detail = default;
+        int code;
+        fixed (double* output = result)
+        {
+            code = rm_steam_region5_thermal_coefficients(p, t, output, ref detail);
+        }
+        Check(code, ref detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_steam_region5_thermal_coefficients_f32</c>.</summary>
+    public static float[] Region5ThermalCoefficients(float p, float t)
+    {
+        Loader.Ensure();
+        float[] result = new float[3];
+        NativeDetail detail = default;
+        int code;
+        fixed (float* output = result)
+        {
+            code = rm_steam_region5_thermal_coefficients_f32(p, t, output, ref detail);
+        }
+        Check(code, ref detail);
+        return result;
+    }
+
     /// <summary>Calls <c>rm_steam_region5_ph</c>.</summary>
     public static State Region5Ph(double p, double h)
     {
@@ -766,6 +814,36 @@ public static unsafe partial class Steam
         return output.ToState();
     }
 
+    /// <summary>Calls <c>rm_steam_thermal_coefficients_pt</c>.</summary>
+    public static double[] ThermalCoefficientsPt(double p, double t)
+    {
+        Loader.Ensure();
+        double[] result = new double[3];
+        NativeDetail detail = default;
+        int code;
+        fixed (double* output = result)
+        {
+            code = rm_steam_thermal_coefficients_pt(p, t, output, ref detail);
+        }
+        Check(code, ref detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_steam_thermal_coefficients_pt_f32</c>.</summary>
+    public static float[] ThermalCoefficientsPt(float p, float t)
+    {
+        Loader.Ensure();
+        float[] result = new float[3];
+        NativeDetail detail = default;
+        int code;
+        fixed (float* output = result)
+        {
+            code = rm_steam_thermal_coefficients_pt_f32(p, t, output, ref detail);
+        }
+        Check(code, ref detail);
+        return result;
+    }
+
     /// <summary>Calls <c>rm_steam_quality_ph</c>.</summary>
     public static double QualityPh(double p, double h)
     {
@@ -800,5 +878,35 @@ public static unsafe partial class Steam
         NativeDetail detail = default;
         Check(rm_steam_quality_ps_f32(p, s, out float output, ref detail), ref detail);
         return output;
+    }
+
+    /// <summary>Calls <c>rm_steam_wet_properties_px</c>.</summary>
+    public static double[] WetPropertiesPx(double p, double x)
+    {
+        Loader.Ensure();
+        double[] result = new double[4];
+        NativeDetail detail = default;
+        int code;
+        fixed (double* output = result)
+        {
+            code = rm_steam_wet_properties_px(p, x, output, ref detail);
+        }
+        Check(code, ref detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_steam_wet_properties_px_f32</c>.</summary>
+    public static float[] WetPropertiesPx(float p, float x)
+    {
+        Loader.Ensure();
+        float[] result = new float[4];
+        NativeDetail detail = default;
+        int code;
+        fixed (float* output = result)
+        {
+            code = rm_steam_wet_properties_px_f32(p, x, output, ref detail);
+        }
+        Check(code, ref detail);
+        return result;
     }
 }
