@@ -8,15 +8,18 @@ mod plain_api;
 use std::collections::BTreeMap;
 
 fn baseline() -> BTreeMap<String, String> {
-    std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/plain_api.txt"))
-        .expect("generate tests/data/plain_api.txt first")
-        .lines()
-        .filter(|line| !line.starts_with('#') && !line.is_empty())
-        .map(|line| {
-            let (key, value) = line.split_once('\t').expect("key and value");
-            (key.to_owned(), value.to_owned())
-        })
-        .collect()
+    std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/data/plain_api.txt"
+    ))
+    .expect("generate tests/data/plain_api.txt first")
+    .lines()
+    .filter(|line| !line.starts_with('#') && !line.is_empty())
+    .map(|line| {
+        let (key, value) = line.split_once('\t').expect("key and value");
+        (key.to_owned(), value.to_owned())
+    })
+    .collect()
 }
 
 #[test]
@@ -34,22 +37,45 @@ fn changed_missing_and_additional_entries_are_distinguished() {
     for (key, value) in baseline() {
         let mut changed = current.clone();
         changed.insert(key.clone(), format!("{value} changed"));
-        assert_eq!(plain_api::differences(&BTreeMap::from([(key.clone(), value.clone())]), &changed), core::slice::from_ref(&key));
+        assert_eq!(
+            plain_api::differences(&BTreeMap::from([(key.clone(), value.clone())]), &changed),
+            core::slice::from_ref(&key)
+        );
         changed.remove(&key);
-        assert_eq!(plain_api::differences(&BTreeMap::from([(key.clone(), value)]), &changed), [key]);
+        assert_eq!(
+            plain_api::differences(&BTreeMap::from([(key.clone(), value)]), &changed),
+            [key]
+        );
     }
     let mut extended = current.clone();
     extended.insert("new function".into(), "allowed".into());
-    assert_eq!(plain_api::differences(&current, &extended), Vec::<String>::new());
+    assert_eq!(
+        plain_api::differences(&current, &extended),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
 fn every_public_function_has_a_scope_decision() {
     // Given the scope table, when compared with src, then each public function has a decision.
-    let doc = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/uncertainty-scope.md")).unwrap();
-    for key in plain_api::signatures().unwrap().keys().filter(|key| key.starts_with("rust ")) {
+    let doc = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/uncertainty-scope.md"
+    ))
+    .unwrap();
+    for key in plain_api::signatures()
+        .unwrap()
+        .keys()
+        .filter(|key| key.starts_with("rust "))
+    {
         let prefix = format!("| `{}` |", key.trim_start_matches("rust "));
-        let row = doc.lines().find(|line| line.starts_with(&prefix)).unwrap_or_else(|| panic!("scope decision missing: {key}"));
-        assert!(row.contains("| in scope |") || row.contains("| out of scope:"), "{row}");
+        let row = doc
+            .lines()
+            .find(|line| line.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("scope decision missing: {key}"));
+        assert!(
+            row.contains("| in scope |") || row.contains("| out of scope:"),
+            "{row}"
+        );
     }
 }

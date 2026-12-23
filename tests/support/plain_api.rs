@@ -1,13 +1,17 @@
 //! Shared read-only snapshot used by the compatibility test and explicit generator.
 use core::fmt::Write as _;
+use ricemath_steam::{Error, Float, State};
 use std::collections::BTreeMap;
 use std::path::Path;
-use ricemath_steam::{Error, Float, State};
 
 type Snapshot = BTreeMap<String, String>;
 
 pub(crate) fn differences(pinned: &Snapshot, current: &Snapshot) -> Vec<String> {
-    pinned.iter().filter(|(key, value)| current.get(*key) != Some(*value)).map(|(key, _)| key.clone()).collect()
+    pinned
+        .iter()
+        .filter(|(key, value)| current.get(*key) != Some(*value))
+        .map(|(key, _)| key.clone())
+        .collect()
 }
 
 pub(crate) fn signatures() -> std::io::Result<Snapshot> {
@@ -15,7 +19,9 @@ pub(crate) fn signatures() -> std::io::Result<Snapshot> {
     let mut out = Snapshot::new();
     for entry in std::fs::read_dir(root.join("src"))? {
         let path = entry?.path();
-        if path.extension().is_none_or(|ext| ext != "rs") { continue; }
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
         let source = std::fs::read_to_string(&path)?;
         let module = path.file_stem().unwrap_or_default().to_string_lossy();
         let mut lines = source.lines();
@@ -26,31 +32,68 @@ pub(crate) fn signatures() -> std::io::Result<Snapshot> {
             if public || trait_method {
                 let mut signature = line.to_owned();
                 while !signature.contains('{') && !signature.ends_with(';') {
-                    let Some(next) = lines.next() else { break; };
+                    let Some(next) = lines.next() else {
+                        break;
+                    };
                     signature.push(' ');
                     signature.push_str(next.trim());
                 }
-                let signature = signature.split('{').next().unwrap_or_default().trim().trim_end_matches(';');
-                let name = signature.split("fn ").nth(1).unwrap_or_default().split(['<', '(']).next().unwrap_or_default();
-                out.insert(format!("rust {module}::{name}"), signature.split_whitespace().collect::<Vec<_>>().join(" "));
+                let signature = signature
+                    .split('{')
+                    .next()
+                    .unwrap_or_default()
+                    .trim()
+                    .trim_end_matches(';');
+                let name = signature
+                    .split("fn ")
+                    .nth(1)
+                    .unwrap_or_default()
+                    .split(['<', '('])
+                    .next()
+                    .unwrap_or_default();
+                out.insert(
+                    format!("rust {module}::{name}"),
+                    signature.split_whitespace().collect::<Vec<_>>().join(" "),
+                );
             } else if line.starts_with("pub use ") {
                 let mut export = line.to_owned();
                 while !export.ends_with(';') {
-                    let Some(next) = lines.next() else { break; };
+                    let Some(next) = lines.next() else {
+                        break;
+                    };
                     export.push_str(next.trim());
                 }
-                let (origin, items) = export.trim_start_matches("pub use ").trim_end_matches(';').split_once("::").unwrap_or(("", &export));
-                for item in items.trim_matches(['{', '}']).split(',').map(str::trim).filter(|item| !item.is_empty()) {
+                let (origin, items) = export
+                    .trim_start_matches("pub use ")
+                    .trim_end_matches(';')
+                    .split_once("::")
+                    .unwrap_or(("", &export));
+                for item in items
+                    .trim_matches(['{', '}'])
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|item| !item.is_empty())
+                {
                     out.insert(format!("export {item}"), origin.to_owned());
                 }
             }
         }
     }
     let header = std::fs::read_to_string(root.join("capi/include/ricemath_steam.h"))?;
-    for line in header.lines().filter(|line| line.contains("rm_steam_") && line.ends_with(");")) {
+    for line in header
+        .lines()
+        .filter(|line| line.contains("rm_steam_") && line.ends_with(");"))
+    {
         let before = line.split('(').next().unwrap_or_default();
-        let name = before.split_whitespace().last().unwrap_or_default().trim_start_matches('*');
-        out.insert(format!("c {name}"), line.split_whitespace().collect::<Vec<_>>().join(" "));
+        let name = before
+            .split_whitespace()
+            .last()
+            .unwrap_or_default()
+            .trim_start_matches('*');
+        out.insert(
+            format!("c {name}"),
+            line.split_whitespace().collect::<Vec<_>>().join(" "),
+        );
     }
     Ok(out)
 }
@@ -59,35 +102,62 @@ pub(crate) trait Bits: Float {
     fn bits(self) -> String;
 }
 impl Bits for f64 {
-    fn bits(self) -> String { format!("{:016x}", self.to_bits()) }
+    fn bits(self) -> String {
+        format!("{:016x}", self.to_bits())
+    }
 }
 impl Bits for f32 {
-    fn bits(self) -> String { format!("{:08x}", self.to_bits()) }
+    fn bits(self) -> String {
+        format!("{:08x}", self.to_bits())
+    }
 }
 trait Output {
     fn encode(self) -> String;
 }
 impl<T: Bits> Output for T {
-    fn encode(self) -> String { self.bits() }
+    fn encode(self) -> String {
+        self.bits()
+    }
 }
 impl<T: Bits> Output for State<T> {
     fn encode(self) -> String {
-        [self.p, self.t, self.rho, self.v, self.u, self.h, self.s, self.cp, self.cv, self.w].map(Bits::bits).join(" ")
+        [
+            self.p, self.t, self.rho, self.v, self.u, self.h, self.s, self.cp, self.cv, self.w,
+        ]
+        .map(Bits::bits)
+        .join(" ")
     }
 }
 impl<T: Bits, const N: usize> Output for [T; N] {
-    fn encode(self) -> String { self.map(Bits::bits).join(" ") }
+    fn encode(self) -> String {
+        self.map(Bits::bits).join(" ")
+    }
 }
 impl Output for ricemath_steam::Region {
-    fn encode(self) -> String { format!("{self:?}") }
+    fn encode(self) -> String {
+        format!("{self:?}")
+    }
 }
-fn record<O: Output>(out: &mut Snapshot, name: &str, typ: &str, index: usize, value: Result<O, Error>) -> Result<(), Error> {
+fn record<O: Output>(
+    out: &mut Snapshot,
+    name: &str,
+    typ: &str,
+    index: usize,
+    value: Result<O, Error>,
+) -> Result<(), Error> {
     out.insert(format!("bits {name} {typ} {index}"), value?.encode());
     Ok(())
 }
 
-fn record_many<O: Output, const N: usize>(out: &mut Snapshot, name: &str, typ: &str, values: [Result<O, Error>; N]) -> Result<(), Error> {
-    for (index, value) in values.into_iter().enumerate() { record(out, name, typ, index, value)?; }
+fn record_many<O: Output, const N: usize>(
+    out: &mut Snapshot,
+    name: &str,
+    typ: &str,
+    values: [Result<O, Error>; N],
+) -> Result<(), Error> {
+    for (index, value) in values.into_iter().enumerate() {
+        record(out, name, typ, index, value)?;
+    }
     Ok(())
 }
 
@@ -97,7 +167,10 @@ fn calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
             record_many(out, stringify!($function), typ, [$($function($(T::from_f64($x)),+)),+])?;
         }};
     }
-    use ricemath_steam::{b23, conductivity, conductivity_critical, dielectric, refractive, region1, region2, region2_metastable, region3, region4, region5, select, surface, viscosity};
+    use ricemath_steam::{
+        b23, conductivity, conductivity_critical, dielectric, refractive, region1, region2,
+        region2_metastable, region3, region4, region5, select, surface, viscosity,
+    };
     call!(region1; (3.0,300.0),(10.0,400.0),(20.0,500.0));
     call!(region2; (0.1,500.0),(1.0,700.0),(10.0,900.0));
     call!(region2_metastable; (1.0,450.0),(1.0,440.0),(1.5,450.0));
@@ -144,10 +217,16 @@ pub(crate) fn snapshot() -> Result<Snapshot, Box<dyn core::error::Error>> {
 }
 
 pub(crate) fn render() -> Result<String, Box<dyn core::error::Error>> {
-    let mut text = String::from("# Generated by tools/oracle/gen_plain_api.py 1.0; compatibility bits, not an accuracy oracle.\n");
+    let mut text = String::from(
+        "# Generated by tools/oracle/gen_plain_api.py 1.0; compatibility bits, not an accuracy oracle.\n",
+    );
     let current = snapshot()?;
     // Exercise the subset comparator in the generator as well as the tests.
-    if !differences(&current, &current).is_empty() { return Err("snapshot mismatch".into()); }
-    for (key, value) in current { writeln!(text, "{key}\t{value}")?; }
+    if !differences(&current, &current).is_empty() {
+        return Err("snapshot mismatch".into());
+    }
+    for (key, value) in current {
+        writeln!(text, "{key}\t{value}")?;
+    }
     Ok(text)
 }
