@@ -163,4 +163,6 @@ fn background(rho: f64, t: f64) -> f64 {
         .fold(0.0, |acc, row| acc * dt + horner(row, dm));
     1e-3 * zero * libm::exp(d * s)
 }
-pub use crate::conductivity_u::{thermal_conductivity_background_propagate, thermal_conductivity_background_u};
+pub use crate::conductivity_u::{
+    thermal_conductivity_background_propagate, thermal_conductivity_background_u,
+};

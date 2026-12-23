@@ -83,14 +83,12 @@ fn propagate(name: &str, x: &[f64]) -> Vec<Row> {
         )),
         "region3" => pack_all(region3::region3_propagate(&two, &z2, None)),
         "region3_pt" => pack_all(region3::region3_pt_propagate(&two, &z2, None)),
-        "saturated_liquid_region3" => pack_all(region3::saturated_liquid_region3_propagate(
-            &[x[0]],
-            &[0.0],
-        )),
-        "saturated_vapor_region3" => pack_all(region3::saturated_vapor_region3_propagate(
-            &[x[0]],
-            &[0.0],
-        )),
+        "saturated_liquid_region3" => {
+            pack_all(region3::saturated_liquid_region3_propagate(&[x[0]], &[0.0]))
+        }
+        "saturated_vapor_region3" => {
+            pack_all(region3::saturated_vapor_region3_propagate(&[x[0]], &[0.0]))
+        }
         "region5" => pack_all(region5::region5_propagate(&two, &z2, None)),
         "conductivity_background" => pack(conductivity::thermal_conductivity_background_propagate(
             &two, &z2, None,

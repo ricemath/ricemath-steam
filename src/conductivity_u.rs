@@ -9,10 +9,10 @@
 //! the corner or jump rule applies. The clamps and cut-offs C5 to C8 are followed on the branch
 //! of the nominal point (the value and the slope of that branch).
 
-use crate::dual::Dual;
-use crate::float::Float;
 use crate::conductivity::{L0, L1};
 use crate::conductivity_critical::{A, CLAMP, R_RELEASE, RANGE};
+use crate::dual::Dual;
+use crate::float::Float;
 use crate::select::{Region, region_at};
 use crate::steam_u::{Reg, one_output, rd, reg_of, seam_pt, seam_warning, state_duals};
 use crate::uncertain::{
@@ -114,13 +114,7 @@ fn mu_d(st: &[D2; 10]) -> Result<D2, UncertainError> {
     let (rho, t) = (st[2], st[1]);
     let r = crate::viscosity::viscosity_propagate::<f64>(&[rho.v, t.v], &[0.0; 2], None)?;
     let (g0, g1) = (r.gradient[0], r.gradient[1]);
-    Ok(D2::chain2(
-        r.output.value * 1e6,
-        g0 * 1e6,
-        rho,
-        g1 * 1e6,
-        t,
-    ))
+    Ok(D2::chain2(r.output.value * 1e6, g0 * 1e6, rho, g1 * 1e6, t))
 }
 
 /// The total conductivity: background plus enhancement.
@@ -141,20 +135,21 @@ fn density_seam(
     let rho = st[2];
     let sd = std_dev_of(&rho.d, u, corr) / 322.0;
     let d = rho.v / 322.0;
-    if !(sd > 0.0) {
+    if sd.is_nan() || sd <= 0.0 {
         return (None, None);
     }
-    let is_near = |k: usize| (d - RANGE[k]).abs() <= 2.0 * sd;
+    let near: [bool; 4] = RANGE.map(|b| (d - b).abs() <= 2.0 * sd);
+    let at = |k: usize| near.get(k).copied().unwrap_or(false);
     let (Some(lo), Some(hi)) = (
-        (0..4).find(|&k| is_near(k)),
-        (0..4).rev().find(|&k| is_near(k)),
+        (0..4).find(|&k| at(k)),
+        (0..4).rev().find(|&k| at(k)),
     ) else {
         return (None, None);
     };
     let mut step = 0.0;
-    for k in (0..4).filter(|&k| is_near(k)) {
-        let a = total_d(st, mu, Some(k), Some(RANGE[k])).v;
-        let b = total_d(st, mu, Some(k + 1), Some(RANGE[k])).v;
+    for (k, &bound) in RANGE.iter().enumerate().filter(|(k, _)| at(*k)) {
+        let a = total_d(st, mu, Some(k), Some(bound)).v;
+        let b = total_d(st, mu, Some(k + 1), Some(bound)).v;
         step += (a - b).abs();
     }
     let nominal = RANGE.iter().take_while(|&&b| d > b).count();
@@ -169,13 +164,15 @@ fn density_seam(
             best = Some((g, s));
         }
     }
-    let input = if (rho.d[0] * u[0]).abs() >= (rho.d[1] * u[1]).abs() {
-        0
-    } else {
-        1
-    };
+    let input = usize::from((rho.d[0] * u[0]).abs() < (rho.d[1] * u[1]).abs());
     (
-        best.map(|(g, _)| (g, step, "jump at a density row of the reference susceptibility")),
+        best.map(|(g, _)| {
+            (
+                g,
+                step,
+                "jump at a density row of the reference susceptibility",
+            )
+        }),
         Some(input),
     )
 }
@@ -210,7 +207,7 @@ fn finish_cond<T: Float>(
         if let (Some(_), Some(i)) = (&side, input) {
             warning = warning.or(Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: names[i],
+                input: if i == 0 { names[0] } else { names[1] },
             }));
         }
         other = side;
@@ -234,7 +231,19 @@ fn background_core<T: Float>(
     let mut st = [D2::c(0.0); 10];
     st[1] = tv;
     st[2] = rv;
-    finish_cond(&st, plain, &Call { u, corr, names: ["rho", "t"], strict }, w, None, false)
+    finish_cond(
+        &st,
+        plain,
+        &Call {
+            u,
+            corr,
+            names: ["rho", "t"],
+            strict,
+        },
+        w,
+        None,
+        false,
+    )
 }
 
 fn rho_t_core<T: Float>(
@@ -250,7 +259,19 @@ fn rho_t_core<T: Float>(
     let w = near_limit("rho", rho, u[0], 0.0, f64::INFINITY)
         .or_else(|| near_limit("t", t, u[1], rd::<T>(623.15), rd::<T>(863.15)));
     let st = crate::region3_5_u::region3_duals(D2::var(rho, 0), D2::var(t, 1));
-    finish_cond(&st, plain, &Call { u, corr, names: ["rho", "t"], strict }, w, None, true)
+    finish_cond(
+        &st,
+        plain,
+        &Call {
+            u,
+            corr,
+            names: ["rho", "t"],
+            strict,
+        },
+        w,
+        None,
+        true,
+    )
 }
 
 /// The conductivity of the formula of region `reg` at the pressure and temperature given.
@@ -284,7 +305,19 @@ fn pt_core<T: Float>(
         if let Some(lw) = near_limit("p", p, u[0], crate::b23::pressure(t), 100.0) {
             w = w.or(Some(lw));
         }
-        return finish_cond(&st, plain, &Call { u, corr, names: ["p", "t"], strict }, w, None, true);
+        return finish_cond(
+            &st,
+            plain,
+            &Call {
+                u,
+                corr,
+                names: ["p", "t"],
+                strict,
+            },
+            w,
+            None,
+            true,
+        );
     }
     let reg = reg_of(region)?;
     let st = state_duals(reg, pv, tv);
