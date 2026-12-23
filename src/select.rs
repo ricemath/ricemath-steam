@@ -42,12 +42,11 @@ use crate::float::Float;
 use crate::state::State;
 
 pub use crate::steam_u::{
-    PropField, UncertainState, saturated_liquid_propagate, saturated_liquid_u,
-    saturated_vapor_propagate, saturated_vapor_u, state_ph_propagate, state_ph_u,
-    state_ps_propagate, state_ps_u, state_pt_propagate, state_pt_u,
-    thermal_coefficients_pt_propagate, thermal_coefficients_pt_u, quality_ph_propagate,
-    quality_ph_u, quality_ps_propagate, quality_ps_u, wet_properties_px_propagate,
-    wet_properties_px_u,
+    PropField, UncertainState, quality_ph_propagate, quality_ph_u, quality_ps_propagate,
+    quality_ps_u, saturated_liquid_propagate, saturated_liquid_u, saturated_vapor_propagate,
+    saturated_vapor_u, state_ph_propagate, state_ph_u, state_ps_propagate, state_ps_u,
+    state_pt_propagate, state_pt_u, thermal_coefficients_pt_propagate, thermal_coefficients_pt_u,
+    wet_properties_px_propagate, wet_properties_px_u,
 };
 
 /// The IAPWS-IF97 region of a pressure and a temperature.
