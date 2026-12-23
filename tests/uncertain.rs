@@ -117,3 +117,49 @@ fn surface_clamp_corner_has_slope_zero_and_no_step() {
     assert_eq!(r.output.value, 0.0);
     assert!(r.output.warning.is_some());
 }
+
+#[test]
+fn region5_coefficients_exact_value_and_gradient() {
+    use ricemath_steam::region5::{
+        region5_thermal_coefficients, region5_thermal_coefficients_propagate,
+        region5_thermal_coefficients_u,
+    };
+    for (p, t) in [(0.5_f64, 1500.0), (10.0, 1200.0), (40.0, 2000.0)] {
+        let plain = region5_thermal_coefficients(p, t).unwrap();
+        let u = region5_thermal_coefficients_u(Measured::exact(p), Measured::exact(t)).unwrap();
+        for k in 0..3 {
+            assert_eq!(u[k].value.to_bits(), plain[k].to_bits());
+            assert_eq!(u[k].std_dev, 0.0);
+        }
+        let r = region5_thermal_coefficients_propagate(&[p, t], &[0.0, 0.0], None).unwrap();
+        let (hp, ht) = (1e-5 * p, 1e-5 * t);
+        let (pp, pm) = (
+            region5_thermal_coefficients(p + hp, t).unwrap(),
+            region5_thermal_coefficients(p - hp, t).unwrap(),
+        );
+        let (tp, tm) = (
+            region5_thermal_coefficients(p, t + ht).unwrap(),
+            region5_thermal_coefficients(p, t - ht).unwrap(),
+        );
+        for k in 0..3 {
+            let dp = (pp[k] - pm[k]) / (2.0 * hp);
+            let dt = (tp[k] - tm[k]) / (2.0 * ht);
+            assert!(
+                (r[k].gradient[0] - dp).abs() <= 1e-4 * dp.abs().max(1e-12),
+                "{k} p {} {dp}",
+                r[k].gradient[0]
+            );
+            assert!(
+                (r[k].gradient[1] - dt).abs() <= 1e-4 * dt.abs().max(1e-12),
+                "{k} t {} {dt}",
+                r[k].gradient[1]
+            );
+        }
+    }
+    let w = region5_thermal_coefficients_u(
+        Measured::new(0.5_f64, 0.01).unwrap(),
+        Measured::new(1074.0, 2.0).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(w[0].warning.unwrap().input, "t");
+}
