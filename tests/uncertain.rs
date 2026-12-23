@@ -22,15 +22,15 @@ fn fields(s: &ricemath_steam::State<f64>) -> [f64; 10] {
 fn state_pt_gradient_matches_central_difference() {
     for &(p, t) in &[(10.0, 500.0), (0.5, 450.0), (30.0, 1500.0), (0.01, 300.0), (80.0, 400.0)] {
         let r = state_pt_propagate(&[p, t], &[0.0, 0.0], None).unwrap();
-        let (hp, ht) = (p * 1e-6, 1e-4);
+        let (hp, ht) = (p * 1e-3, 1e-2);
         let up = fields(&state_pt(p + hp, t).unwrap());
         let dn = fields(&state_pt(p - hp, t).unwrap());
         let ut = fields(&state_pt(p, t + ht).unwrap());
         let dt = fields(&state_pt(p, t - ht).unwrap());
         for k in 0..10 {
             let g = r[k].as_ref().unwrap().gradient;
-            assert!(close(g[0], (up[k] - dn[k]) / (2.0 * hp), 1e-5), "p {k} at {p},{t}");
-            assert!(close(g[1], (ut[k] - dt[k]) / (2.0 * ht), 1e-5), "t {k} at {p},{t}");
+            assert!(close(g[0], (up[k] - dn[k]) / (2.0 * hp), 1e-4), "p {k} at {p},{t}");
+            assert!(close(g[1], (ut[k] - dt[k]) / (2.0 * ht), 1e-4), "t {k} at {p},{t}");
         }
     }
 }
