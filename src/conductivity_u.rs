@@ -140,10 +140,7 @@ fn density_seam(
     }
     let near: [bool; 4] = RANGE.map(|b| (d - b).abs() <= 2.0 * sd);
     let at = |k: usize| near.get(k).copied().unwrap_or(false);
-    let (Some(lo), Some(hi)) = (
-        (0..4).find(|&k| at(k)),
-        (0..4).rev().find(|&k| at(k)),
-    ) else {
+    let (Some(lo), Some(hi)) = ((0..4).find(|&k| at(k)), (0..4).rev().find(|&k| at(k))) else {
         return (None, None);
     };
     let mut step = 0.0;

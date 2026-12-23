@@ -6,18 +6,14 @@ fn fd() {
     let h = 1e-5;
     let f = |rho: f64, t: f64| region3(rho, t).unwrap();
     let g = region3_propagate(&[500.0, 650.0], &[0.0; 2], None).unwrap();
-    for k in 0..10 {
-        let a = g[k].unwrap();
-        let d = (f(500.0 + h, 650.0).h - f(500.0 - h, 650.0).h) / (2.0 * h);
-        if k == 5 {
-            assert!(
-                (a.gradient[0] - d).abs() < 1e-6 * d.abs().max(1e-3),
-                "{} {}",
-                a.gradient[0],
-                d
-            );
-        }
-    }
+    let a = g[5].unwrap();
+    let d = (f(500.0 + h, 650.0).h - f(500.0 - h, 650.0).h) / (2.0 * h);
+    assert!(
+        (a.gradient[0] - d).abs() < 1e-6 * d.abs().max(1e-3),
+        "{} {}",
+        a.gradient[0],
+        d
+    );
     let g = region3_pt_propagate(&[40.0, 700.0], &[0.0; 2], None).unwrap();
     let f = |p: f64, t: f64| region3_pt(p, t).unwrap();
     let d = (f(40.0 + h, 700.0).h - f(40.0 - h, 700.0).h) / (2.0 * h);
@@ -164,7 +160,7 @@ fn near_limit_and_errors() {
     ));
 }
 
-/// A density seam: from both sides the corner or the jump rule gives a finite std_dev or an error.
+/// A density seam: from both sides the corner or the jump rule gives a finite `std_dev` or an error.
 #[test]
 fn density_seam_is_classified() {
     for rho in [0.776_397_516 * 322.0 - 0.01, 0.776_397_516 * 322.0 + 0.01] {
