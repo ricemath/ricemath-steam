@@ -201,6 +201,8 @@ Import `ricemath.com/steam/cgo` (package `steamcgo`) for Rust results through th
 
 ## Additional properties
 
+Functions: `ThermalConductivity`, `ThermalConductivityRhoT`, `Region2Metastable`, `DielectricConstant`, `RefractiveIndex`.
+
 `ThermalConductivity(p, t)` and `ThermalConductivityRhoT(rho, t)` include critical enhancement, in W/(m K).
 `Region2Metastable(p, t)` returns `State[T]` with the usual IF97 units.
 `DielectricConstant(t, rho)` and `RefractiveIndex(t, rho, wavelength)` return dimensionless values.
