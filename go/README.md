@@ -965,6 +965,56 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
 
+### `ThermalConductivity`
+
+- **In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
+- **Call:** `func ThermalConductivity[T Float](p, t T) (T, error)`
+- **Inputs:** p in MPa; t in K. Use 273.15..1173.15 K and the IF97 pressure limits.
+- **Result:** T, conductivity in W/(m K).
+- **Errors:** `ErrInvalidInput` for nonfinite or nonpositive temperature/pressure (negative density); `ErrOutOfRange` outside the stated bounds; `ErrNoValue` for a nonfinite result. Inputs are checked in call order. Bounds and results round to T.
+- **Example:** `v, err := steam.ThermalConductivity(20.0, 620.0)`; after checking `err`, `fmt.Printf("%.6f\n", v)` prints `0.481485`.
+- **Method:** IAPWS R15-11, with critical enhancement.
+
+### `ThermalConductivityRhoT`
+
+- **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
+- **Call:** `func ThermalConductivityRhoT[T Float](rho, t T) (T, error)`
+- **Inputs:** rho > 0 in kg/m³; t in 623.15..863.15 K, region 3.
+- **Result:** T, conductivity in W/(m K).
+- **Errors:** `ErrInvalidInput` for nonfinite or nonpositive temperature/pressure (negative density); `ErrOutOfRange` outside the stated bounds; `ErrNoValue` for a nonfinite result. Inputs are checked in call order. Bounds and results round to T.
+- **Example:** `v, err := steam.ThermalConductivityRhoT(222.0, 647.35)`; after checking `err`, `fmt.Printf("%.6f\n", v)` prints `0.366879`.
+- **Method:** IAPWS R15-11, with critical enhancement.
+
+### `Region2Metastable`
+
+- **In plain words:** Tells you the state of single-phase metastable vapor below saturation.
+- **Call:** `func Region2Metastable[T Float](p, t T) (State[T], error)`
+- **Inputs:** p in 0.000611657..10 MPa; t in K, between the 5% equilibrium moisture line and saturation.
+- **Result:** State[T]; field units match Region2.
+- **Errors:** `ErrInvalidInput` for nonfinite or nonpositive temperature/pressure (negative density); `ErrOutOfRange` outside the stated bounds; `ErrNoValue` for a nonfinite result. Inputs are checked in call order. Bounds and results round to T.
+- **Example:** `s, err := steam.Region2Metastable(1.0, 450.0)`; after checking `err`, `fmt.Printf("%.6f\n", s.H)` prints `2768.811151`.
+- **Method:** IF97 metastable Gibbs equation; equilibrium selection is unchanged.
+
+### `DielectricConstant`
+
+- **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
+- **Call:** `func DielectricConstant[T Float](t, rho T) (T, error)`
+- **Inputs:** t in 238..873 K; rho in 0..1300 kg/m³.
+- **Result:** T, dimensionless relative permittivity.
+- **Errors:** `ErrInvalidInput` for nonfinite or nonpositive temperature/pressure (negative density); `ErrOutOfRange` outside the stated bounds; `ErrNoValue` for a nonfinite result. Inputs are checked in call order. Bounds and results round to T.
+- **Example:** `v, err := steam.DielectricConstant(300.0, 55.31735*18.015268)`; after checking `err`, `fmt.Printf("%.5f\n", v)` prints `77.74735`.
+- **Method:** IAPWS R8-97.
+
+### `RefractiveIndex`
+
+- **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
+- **Call:** `func RefractiveIndex[T Float](t, rho, wavelength T) (T, error)`
+- **Inputs:** t in 261.15..773.15 K; rho in 0..1060 kg/m³; wavelength in 0.2..1.1 µm.
+- **Result:** T, dimensionless refractive index.
+- **Errors:** `ErrInvalidInput` for nonfinite or nonpositive temperature/pressure (negative density); `ErrOutOfRange` outside the stated bounds; `ErrNoValue` for a nonfinite result. Inputs are checked in call order. Bounds and results round to T.
+- **Example:** `v, err := steam.RefractiveIndex(273.15, 999.84, 0.589)`; after checking `err`, `fmt.Printf("%.6f\n", v)` prints `1.334343`.
+- **Method:** IAPWS R9-97.
+
 ## Errors
 
 Each function returns a value and an `error`. The error is `nil` when the call works.
@@ -988,13 +1038,10 @@ Each function returns a value and an `error`. The error is `nil` when the call w
 The Go results can differ from the Rust results in the last bits. They are not bit-identical, because Go does not use the same math routines. The tests compare every result with the Rust result for many test points, and each result stays within the tolerance of its test row. The test points do not cover every possible input, so the tests do not prove a bound for all inputs. The measured error of each function is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, thermal_conductivity_rho_t
-Not in this language yet: `thermal_conductivity`.
-Not in this language yet: `thermal_conductivity_rho_t`.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
 
-Not in this language: dielectric_constant, refractive_index
 
-These electrical and optical functions are available through the Rust API. This binding does not expose them.
+The five additions above use native Go code. The optional cgo package has the older C API and does not expose them.
 
 ## Release notes
 

@@ -38,3 +38,5 @@ Java, Ada, Perl, MATLAB/Octave, Office.js, R or Excel XLL binding is added: thos
 are separate tasks and can use the signature above. The existing validation report
 continues to cover its original functions; the new function has separate fixtures
 and tests as named above.
+
+Native Go now exposes the functions in this note; see `go/README.md` and `go/additions_test.go`. Ada, WebAssembly and Excel additions remain pending.

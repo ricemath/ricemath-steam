@@ -26,3 +26,5 @@ is unchanged; use it without lambda2 or for a density in any region.
 ## Evidence
 
 Tables 7, 8 and 9 of the release agree within 2e-8 (relative); see `tests/conductivity_critical.rs`.
+
+Native Go now exposes the functions in this note; see `go/README.md` and `go/additions_test.go`. Ada, WebAssembly and Excel additions remain pending.

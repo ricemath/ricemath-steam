@@ -27,3 +27,5 @@ check values (the refractive test bound is 2e-5 for this reason).
 - Oracle data (route O, mpmath) needs a generator in `tools/oracle`; a function row may not edit it.
 - `README.md` and `docs/pages/functions.md` document both Rust functions. The other language pages
   state that their bindings do not expose these functions.
+
+Native Go now exposes the functions in this note; see `go/README.md` and `go/additions_test.go`. Ada, WebAssembly and Excel additions remain pending.

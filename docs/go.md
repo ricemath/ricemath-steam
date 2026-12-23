@@ -160,7 +160,7 @@ Run the full project check from the repository root with `nice -n 10 tools/gate.
 
 Import `errors`, `fmt`, `math` and `"ricemath.com/steam"` (package `steam`). `go/example_test.go` checks five
 examples with fixed output and 10 significant digits. These inputs are the first good B23 row and first saturation error row in
-`values.tsv`. `TestDocsGoHoldsTheExample` checks the shown code and output; `TestDocsGoNamesEveryFunction` checks all 30 mapped names.
+`values.tsv`. `TestDocsGoHoldsTheExample` checks the shown code and output; `TestDocsGoNamesEveryFunction` checks all 35 mapped names.
 
 ```go
 p, err := steam.B23Pressure(623.15)
@@ -198,3 +198,11 @@ Import `ricemath.com/steam/cgo` (package `steamcgo`) for Rust results through th
 | SurfaceTensionCgo | 463.9 |
 | B23PressureGo | 10.73 |
 | B23PressureCgo | 462.2 |
+
+## Additional properties
+
+`ThermalConductivity(p, t)` and `ThermalConductivityRhoT(rho, t)` include critical enhancement, in W/(m K).
+`Region2Metastable(p, t)` returns `State[T]` with the usual IF97 units.
+`DielectricConstant(t, rho)` and `RefractiveIndex(t, rho, wavelength)` return dimensionless values.
+Pressure is in MPa, temperature in K, density in kg/m³ and wavelength in µm.
+The [Go function reference](../go/README.md#thermalconductivity) gives plain calls, ranges, named errors and checked example outputs for all five functions. Each accepts float32 or float64 and rounds once. The optional cgo package retains its existing C API.
