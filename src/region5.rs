@@ -60,9 +60,13 @@ use crate::error::{Error, check, value};
 use crate::float::Float;
 use crate::series::{Term, series, sums};
 use crate::state::{Gibbs, State, from_gibbs};
+pub use crate::steam_u::{region5_ph_propagate, region5_ph_u, region5_ps_propagate, region5_ps_u};
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, check_inputs, finish, near_limit,
+};
 
 /// Ideal-gas terms `(0, J, n)` of the 2007 region 5 equation, in release order.
-const IDEAL: [Term; 6] = [
+pub(crate) const IDEAL: [Term; 6] = [
     (0, 0, -0.131_799_836_742_01e2),
     (0, 1, 0.685_408_416_344_34e1),
     (0, -3, -0.248_051_489_334_66e-1),
@@ -72,7 +76,7 @@ const IDEAL: [Term; 6] = [
 ];
 
 /// Residual terms `(I, J, n)` of the 2007 region 5 equation, sorted by `I`.
-const RESIDUAL: [Term; 6] = [
+pub(crate) const RESIDUAL: [Term; 6] = [
     (1, 1, 0.157_364_048_552_59e-2),
     (1, 2, 0.901_537_616_739_44e-3),
     (1, 3, -0.502_700_776_776_48e-2),
@@ -347,4 +351,179 @@ fn inverse<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, Error> 
     Err(Error::NoValue {
         reason: "temperature root did not converge",
     })
+}
+
+/// Value with its partial derivatives for `p` and `t` (private forward-mode type).
+#[derive(Clone, Copy)]
+struct Dual {
+    v: f64,
+    d: [f64; 2],
+}
+
+impl Dual {
+    fn c(v: f64) -> Self {
+        Self { v, d: [0.0; 2] }
+    }
+    fn sub(self, o: Self) -> Self {
+        Self {
+            v: self.v - o.v,
+            d: [self.d[0] - o.d[0], self.d[1] - o.d[1]],
+        }
+    }
+    fn mul(self, o: Self) -> Self {
+        Self {
+            v: self.v * o.v,
+            d: [
+                self.d[0] * o.v + self.v * o.d[0],
+                self.d[1] * o.v + self.v * o.d[1],
+            ],
+        }
+    }
+    fn div(self, o: Self) -> Self {
+        let q = self.v / o.v;
+        Self {
+            v: q,
+            d: [
+                (self.d[0] - q * o.d[0]) / o.v,
+                (self.d[1] - q * o.d[1]) / o.v,
+            ],
+        }
+    }
+}
+
+/// Falling factorial `x (x-1) ... (x-k+1)`.
+pub(crate) fn falling(x: i32, k: i32) -> f64 {
+    (0..k).fold(1.0, |a, i| a * f64::from(x - i))
+}
+
+/// `d^a/dpi^a d^b/dtau^b` of the dimensionless Gibbs energy, for `a + b <= 3`.
+pub(crate) fn gamma_derivative(a: i32, b: i32, pi: f64, tau: f64) -> f64 {
+    let mut sum = 0.0;
+    if a == 0 {
+        for &(_, j, n) in &IDEAL {
+            sum += n * falling(j, b) * crate::series::powi(tau, j - b);
+        }
+        if b == 0 {
+            sum += libm::log(pi);
+        }
+    } else if b == 0 {
+        // d^a/dpi^a ln(pi) = (-1)^(a-1) (a-1)! / pi^a
+        let sign = if a % 2 == 1 { 1.0 } else { -1.0 };
+        sum += sign * falling(a - 1, a - 1) / crate::series::powi(pi, a);
+    }
+    for &(i, j, n) in &RESIDUAL {
+        sum += n
+            * falling(i, a)
+            * falling(j, b)
+            * crate::series::powi(pi, i - a)
+            * crate::series::powi(tau, j - b);
+    }
+    sum
+}
+
+/// Thermal coefficients of region 5 with the uncertainty of `p` (`MPa`) and `t` (K).
+///
+/// Gives the three outputs `[alpha, kappa, mu]` of [`region5_thermal_coefficients`], each with
+/// its standard deviation. The values have the same bits as the plain call; the derivatives
+/// are exact (forward mode through the Gibbs derivatives). A nominal point within 2 standard
+/// deviations of a range limit gives the `near_limit` warning.
+///
+/// # Usage
+///
+/// Use this when `p` or `t` has an uncertainty; call [`region5_thermal_coefficients`] when not.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for the plain errors, [`UncertainError::BadStdDev`] or
+/// [`UncertainError::BadCorrelation`].
+///
+/// # See also
+///
+/// [`region5_thermal_coefficients`] is the plain call; [`Measured`] holds an input.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region5::region5_thermal_coefficients_u;
+/// use ricemath_steam::uncertain::Measured;
+/// let r = region5_thermal_coefficients_u(Measured::new(0.5_f64, 0.01)?, Measured::new(1500.0, 2.0)?)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
+/// ```
+pub fn region5_thermal_coefficients_u<T: Float>(
+    p: Measured<T>,
+    t: Measured<T>,
+) -> Result<[Uncertain<T>; 3], UncertainError> {
+    let r = region5_thermal_coefficients_propagate(
+        &[p.value(), t.value()],
+        &[p.std_dev(), t.std_dev()],
+        None,
+    )?;
+    Ok([r[0].output, r[1].output, r[2].output])
+}
+
+/// Thermal coefficients of region 5 from arrays of values and standard deviations, with the
+/// gradient of each output with respect to `[p, t]` (also for an exact input).
+///
+/// # Usage
+///
+/// Use this when `p` or `t` has an uncertainty; call [`region5_thermal_coefficients`] when not.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # See also
+///
+/// [`region5_thermal_coefficients`] is the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::region5::region5_thermal_coefficients_propagate;
+/// let r = region5_thermal_coefficients_propagate(&[0.5_f64, 1500.0], &[0.0, 0.0], None)?;
+/// assert!(r[0].gradient[1] != 0.0 && r[0].output.std_dev == 0.0);
+/// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
+/// ```
+pub fn region5_thermal_coefficients_propagate<T: Float>(
+    value: &[T; 2],
+    std_dev: &[T; 2],
+    corr: Option<&[[f64; 2]; 2]>,
+) -> Result<[Propagated<T, 2>; 3], UncertainError> {
+    let u = [std_dev[0].to_f64(), std_dev[1].to_f64()];
+    check_inputs(&u, &["p", "t"], corr)?;
+    let plain = region5_thermal_coefficients(value[0], value[1])?;
+    let (p, t) = (value[0].to_f64(), value[1].to_f64());
+    let warning = near_limit("p", p, u[0], 0.0, 50.0)
+        .or_else(|| near_limit("t", t, u[1], 1073.15, T::from_f64(2273.15).to_f64()));
+    let pi = p;
+    let tau = 1000.0 / t;
+    let pv = Dual {
+        v: p,
+        d: [1.0, 0.0],
+    };
+    let tv = Dual {
+        v: t,
+        d: [0.0, 1.0],
+    };
+    // g(a, b): Gibbs derivative as a function of (p, t); pi = p, tau = 1000 / t.
+    let g = |a: i32, b: i32| Dual {
+        v: gamma_derivative(a, b, pi, tau),
+        d: [
+            gamma_derivative(a + 1, b, pi, tau),
+            -gamma_derivative(a, b + 1, pi, tau) * 1000.0 / (t * t),
+        ],
+    };
+    let one = Dual::c(1.0);
+    let tau_d = Dual::c(1000.0).div(tv);
+    let (g1, g2, g4, g5) = (g(1, 0), g(2, 0), g(0, 2), g(1, 1));
+    let pi_d = pv;
+    let alpha = one.sub(tau_d.mul(g5).div(g1)).div(tv);
+    let kappa = Dual::c(0.0).sub(pi_d.mul(g2).div(g1)).div(pv);
+    let r = Dual::c(crate::state::R);
+    let v = r.mul(tv).mul(pi_d.mul(g1)).div(pv.mul(Dual::c(1000.0)));
+    let cp = Dual::c(0.0).sub(r.mul(tau_d.mul(tau_d).mul(g4)));
+    let mu = Dual::c(1000.0).mul(v).mul(tv.mul(alpha).sub(one)).div(cp);
+    let mk = |x: Dual, plain: T| finish(plain, x.d, &u, corr, warning);
+    Ok([mk(alpha, plain[0]), mk(kappa, plain[1]), mk(mu, plain[2])])
 }

@@ -84,14 +84,10 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 |---|---|---|---|
 | `b23::b23_pressure` | in scope | 623.15 <= t <= 863.15 | No interior branch; domain edges E and float rounding F |
 | `b23::b23_temperature` | in scope | 16.5291643 <= p <= 100 | No interior branch; domain edges E and float rounding F |
-| `uncertain::new` | out of scope: constructor of the uncertain types | — | — |
-| `uncertain::exact` | out of scope: constructor of the uncertain types | — | — |
-| `uncertain::value` | out of scope: accessor of the uncertain types | — | — |
-| `uncertain::std_dev` | out of scope: accessor of the uncertain types | — | — |
 | `b23::b23_pressure_u` | in scope | 623.15 <= t <= 863.15; uncertain form of `b23::b23_pressure` | Same as the plain function |
-| `b23::b23_pressure_propagate` | in scope | 623.15 <= t <= 863.15; gradient form | Same as the plain function |
+| `b23::b23_pressure_propagate` | in scope | 623.15 <= t <= 863.15; gradient form of `b23::b23_pressure` | Same as the plain function |
 | `b23::b23_temperature_u` | in scope | 16.5291643 <= p <= 100; uncertain form of `b23::b23_temperature` | Same as the plain function |
-| `b23::b23_temperature_propagate` | in scope | 16.5291643 <= p <= 100; gradient form | Same as the plain function |
+| `b23::b23_temperature_propagate` | in scope | 16.5291643 <= p <= 100; gradient form of `b23::b23_temperature` | Same as the plain function |
 | `batch::batch_kernel` | out of scope: helper or exact region enum | — | — |
 | `batch::force_scalar_kernel` | out of scope: helper or exact region enum | — | — |
 | `batch::b23_pressure_batch` | out of scope: batch array input | — | — |
@@ -119,6 +115,8 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `region5::region5_thermal_coefficients` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15 | No interior branch; domain edges E and float rounding F |
 | `region5::region5_ph` | in scope | 0 < p <= 50; h between region5(p,1073.15).h and region5(p,2273.15).h | S10 exact endpoint returns and bisection termination |
 | `region5::region5_ps` | in scope | 0 < p <= 50; s between region5(p,1073.15).s and region5(p,2273.15).s | S10 exact endpoint returns and bisection termination |
+| `region5::region5_thermal_coefficients_u` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; uncertain form of `region5::region5_thermal_coefficients` | Same as the plain function |
+| `region5::region5_thermal_coefficients_propagate` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; gradient form of `region5::region5_thermal_coefficients` | Same as the plain function |
 | `select::region_of` | out of scope: helper or exact region enum | — | — |
 | `select::state_pt` | in scope | 0 < p <= 100; 273.15 <= t <= 2273.15; p <= 50 above 1073.15; region 3 rejected | S3 saturation; S4 at t=1073.15; region 3 error edges at 623.15 and B23(t) |
 | `select::saturated_liquid` | in scope | 273.15 <= t <= 623.15 | No interior branch; domain edges E and float rounding F |
@@ -129,8 +127,28 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `select::quality_ph` | in scope | Ps(273.15) <= p <= Ps(623.15); h between saturated phases, rounded bounds plus 64 f64 ulp tolerance | S6 endpoint clamps; S7 inverse path at p=0.000611213 |
 | `select::quality_ps` | in scope | Ps(273.15) <= p <= Ps(623.15); s between saturated phases, rounded bounds plus 64 f64 ulp tolerance | S6 endpoint clamps; S7 inverse path at p=0.000611213 |
 | `select::wet_properties_px` | in scope | Ps(273.15) <= p <= Ps(623.15); 0 <= x <= 1 | S7 inverse path at p=0.000611213; linear in x (no clamp) |
+| `steam_u::state_pt_u` | in scope | 0 < p <= 100; 273.15 <= t <= 2273.15; p <= 50 above 1073.15; region 3 rejected; uncertain form of `steam_u::state_pt` | Same as the plain function |
+| `steam_u::state_pt_propagate` | in scope | 0 < p <= 100; 273.15 <= t <= 2273.15; p <= 50 above 1073.15; region 3 rejected; gradient form of `steam_u::state_pt` | Same as the plain function |
+| `steam_u::thermal_coefficients_pt_u` | in scope | state_pt limits; only regions 1 and 2; uncertain form of `steam_u::thermal_coefficients_pt` | Same as the plain function |
+| `steam_u::thermal_coefficients_pt_propagate` | in scope | state_pt limits; only regions 1 and 2; gradient form of `steam_u::thermal_coefficients_pt` | Same as the plain function |
+| `steam_u::saturated_liquid_u` | in scope | 273.15 <= t <= 623.15; uncertain form of `steam_u::saturated_liquid` | Same as the plain function |
+| `steam_u::saturated_liquid_propagate` | in scope | 273.15 <= t <= 623.15; gradient form of `steam_u::saturated_liquid` | Same as the plain function |
+| `steam_u::saturated_vapor_u` | in scope | 273.15 <= t <= 623.15; uncertain form of `steam_u::saturated_vapor` | Same as the plain function |
+| `steam_u::saturated_vapor_propagate` | in scope | 273.15 <= t <= 623.15; gradient form of `steam_u::saturated_vapor` | Same as the plain function |
+| `steam_u::region5_ph_u` | in scope | 0 < p <= 50; h between region5(p,1073.15).h and region5(p,2273.15).h; uncertain form of `steam_u::region5_ph` | Same as the plain function |
+| `steam_u::region5_ph_propagate` | in scope | 0 < p <= 50; h between region5(p,1073.15).h and region5(p,2273.15).h; gradient form of `steam_u::region5_ph` | Same as the plain function |
+| `steam_u::region5_ps_u` | in scope | 0 < p <= 50; s between region5(p,1073.15).s and region5(p,2273.15).s; uncertain form of `steam_u::region5_ps` | Same as the plain function |
+| `steam_u::region5_ps_propagate` | in scope | 0 < p <= 50; s between region5(p,1073.15).s and region5(p,2273.15).s; gradient form of `steam_u::region5_ps` | Same as the plain function |
 | `surface::surface_tension` | in scope | 273.15 <= t <= 647.096 | S2: tau <= 0 clamp at t=647.096; upper domain edge |
+| `surface::surface_tension_u` | in scope | 273.15 <= t <= 647.096; uncertain form of `surface::surface_tension` | Same as the plain function |
+| `surface::surface_tension_propagate` | in scope | 273.15 <= t <= 647.096; gradient form of `surface::surface_tension` | Same as the plain function |
 | `viscosity::viscosity` | in scope | rho >= 0; 273.15 <= t <= 1173.15 | No interior branch; domain edges E and float rounding F |
+| `viscosity::viscosity_u` | in scope | rho >= 0; 273.15 <= t <= 1173.15; uncertain form of `viscosity::viscosity` | Same as the plain function |
+| `viscosity::viscosity_propagate` | in scope | rho >= 0; 273.15 <= t <= 1173.15; gradient form of `viscosity::viscosity` | Same as the plain function |
+| `uncertain::new` | out of scope: constructor or accessor of the uncertain number type | — | — |
+| `uncertain::exact` | out of scope: constructor or accessor of the uncertain number type | — | — |
+| `uncertain::value` | out of scope: constructor or accessor of the uncertain number type | — | — |
+| `uncertain::std_dev` | out of scope: constructor or accessor of the uncertain number type | — | — |
 | `float::from_f64` | out of scope: representation conversion helper | — | — |
 | `float::to_f64` | out of scope: representation conversion helper | — | — |
 
@@ -168,10 +186,10 @@ Both precisions use the same limits and seams as the corresponding Rust row.
 | `rm_steam_viscosity_f32` | in scope | rho >= 0; 273.15 <= t <= 1173.15; E, F; no interior formula seam |
 | `rm_steam_thermal_conductivity_background` | in scope | rho >= 0; 273.15 <= t <= 1173.15; E, F; no interior formula seam |
 | `rm_steam_thermal_conductivity_background_f32` | in scope | rho >= 0; 273.15 <= t <= 1173.15; E, F; no interior formula seam |
-| `rm_steam_thermal_conductivity` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3; S3, S4, S5 region transitions; C1-C8 |
-| `rm_steam_thermal_conductivity_f32` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3; S3, S4, S5 region transitions; C1-C8 |
-| `rm_steam_thermal_conductivity_rho_t` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; C1-C8 |
-| `rm_steam_thermal_conductivity_rho_t_f32` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; C1-C8 |
+| `rm_steam_thermal_conductivity` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3; S3, S4, S5 region transitions; C1-C4 density rows; C5-C8 clamps/cutoffs |
+| `rm_steam_thermal_conductivity_f32` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3; S3, S4, S5 region transitions; C1-C4 density rows; C5-C8 clamps/cutoffs |
+| `rm_steam_thermal_conductivity_rho_t` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; C1-C4 density rows; C5-C8 clamps/cutoffs |
+| `rm_steam_thermal_conductivity_rho_t_f32` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; C1-C4 density rows; C5-C8 clamps/cutoffs |
 | `rm_steam_region2_metastable` | in scope | 0.000611657 <= p <= 10; moisture-5% temperature <= t <= Ts(p); E, F; no interior formula seam |
 | `rm_steam_region2_metastable_f32` | in scope | 0.000611657 <= p <= 10; moisture-5% temperature <= t <= Ts(p); E, F; no interior formula seam |
 | `rm_steam_dielectric_constant` | in scope | 238 <= t <= 873; 0 <= rho <= 1300; E, F; no interior formula seam |
