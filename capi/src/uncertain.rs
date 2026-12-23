@@ -1,7 +1,7 @@
 //! Optional uncertainty part of the C interface (header `ricemath_steam_uncertain.h`).
 //! The plain header does not declare anything from this module.
 
-use core::ffi::{c_char, CStr};
+use core::ffi::{CStr, c_char};
 
 /// Status kind: a standard deviation is negative or NaN.
 pub const RM_STEAM_INVALID_STD_DEV: i32 = 7;

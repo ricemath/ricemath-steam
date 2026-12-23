@@ -42,13 +42,19 @@ mod tests {
     #[test]
     fn shared_measured_types_have_stable_layouts() {
         assert_eq!(
-            (size_of::<c::RmMeasured>(), offset_of!(c::RmMeasured, std_dev)),
+            (
+                size_of::<c::RmMeasured>(),
+                offset_of!(c::RmMeasured, std_dev)
+            ),
             (16, 8)
         );
         assert_eq!(size_of::<c::RmMeasuredOut>(), 24);
         assert_eq!(offset_of!(c::RmMeasuredOut, note), 16);
         assert_eq!(
-            (size_of::<c::RmMeasuredF32>(), offset_of!(c::RmMeasuredF32, std_dev)),
+            (
+                size_of::<c::RmMeasuredF32>(),
+                offset_of!(c::RmMeasuredF32, std_dev)
+            ),
             (8, 4)
         );
         assert_eq!(size_of::<c::RmMeasuredOutF32>(), 12);
@@ -102,7 +108,8 @@ mod tests {
         assert!(text(1 + 256).starts_with("near_limit") && text(1 + 256).ends_with("position 0"));
         assert!(text(1 + 256 * 3).ends_with("position 2"));
         assert!(
-            text(2 + 256 * 2).starts_with("unavailable") && text(2 + 256 * 2).ends_with("position 1")
+            text(2 + 256 * 2).starts_with("unavailable")
+                && text(2 + 256 * 2).ends_with("position 1")
         );
         assert_eq!(text(1), "near_limit: no named input");
         assert_eq!(text(2), "unavailable: no named input");
@@ -123,7 +130,10 @@ mod tests {
         ];
         assert_eq!(kinds, [0, 1, 2, 3, 4, 5, 6]);
         assert_eq!(
-            (c::RM_STEAM_INVALID_STD_DEV, c::RM_STEAM_UNCERTAIN_UNSUPPORTED),
+            (
+                c::RM_STEAM_INVALID_STD_DEV,
+                c::RM_STEAM_UNCERTAIN_UNSUPPORTED
+            ),
             (7, 8)
         );
         let name = |k: i32| {
