@@ -1,5 +1,5 @@
 //! Plain API compatibility. Regenerate explicitly with:
-//! `python3 tools/oracle/gen_plain_api.py`
+//! `cargo bench --offline --locked -j 2 --bench plain_calls -- --snapshot | python3 tools/oracle/gen_plain_api.py`
 //! Tests read the baseline and never write it.
 
 #[path = "support/plain_api.rs"]
@@ -23,6 +23,7 @@ fn baseline() -> BTreeMap<String, String> {
 fn pinned_signatures_and_result_bits_are_unchanged() {
     // Given pinned calls, when replayed, then changed or missing entries name the function.
     let current = plain_api::snapshot().unwrap();
+    assert!(plain_api::render().unwrap().contains("# Generated"));
     let faults = plain_api::differences(&baseline(), &current);
     assert!(faults.is_empty(), "{}", faults.join("\n"));
 }

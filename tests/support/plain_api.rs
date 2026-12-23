@@ -39,8 +39,10 @@ pub(crate) fn signatures() -> std::io::Result<Snapshot> {
                     let Some(next) = lines.next() else { break; };
                     export.push_str(next.trim());
                 }
-                let module = export.split("::").next().unwrap_or_default();
-                out.insert(format!("export {module}"), export);
+                let (origin, items) = export.trim_start_matches("pub use ").trim_end_matches(';').split_once("::").unwrap_or(("", &export));
+                for item in items.trim_matches(['{', '}']).split(',').map(str::trim).filter(|item| !item.is_empty()) {
+                    out.insert(format!("export {item}"), origin.to_owned());
+                }
             }
         }
     }
@@ -93,14 +95,14 @@ fn calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
         }};
     }
     use ricemath_steam::{b23, conductivity, conductivity_critical, dielectric, refractive, region1, region2, region2_metastable, region3, region4, region5, select, surface, viscosity};
-    call!(region1::region1; (3.0,300.0),(10.0,400.0),(20.0,500.0));
-    call!(region2::region2; (0.1,500.0),(1.0,700.0),(10.0,900.0));
-    call!(region2_metastable::region2_metastable; (1.0,450.0),(1.0,440.0),(1.5,450.0));
-    call!(region3::region3; (500.0,650.0),(200.0,650.0),(500.0,750.0));
+    call!(region1; (3.0,300.0),(10.0,400.0),(20.0,500.0));
+    call!(region2; (0.1,500.0),(1.0,700.0),(10.0,900.0));
+    call!(region2_metastable; (1.0,450.0),(1.0,440.0),(1.5,450.0));
+    call!(region3; (500.0,650.0),(200.0,650.0),(500.0,750.0));
     call!(region3::region3_pt; (25.0,650.0),(30.0,700.0),(50.0,750.0));
     call!(region3::saturated_liquid_region3; (630.0),(640.0),(645.0));
     call!(region3::saturated_vapor_region3; (630.0),(640.0),(645.0));
-    call!(region5::region5; (0.5,1500.0),(10.0,1800.0),(30.0,2000.0));
+    call!(region5; (0.5,1500.0),(10.0,1800.0),(30.0,2000.0));
     call!(region5::region5_thermal_coefficients; (0.5,1500.0),(10.0,1800.0),(30.0,2000.0));
     call!(region5::region5_ph; (0.5,5000.0),(10.0,6000.0),(30.0,7000.0));
     call!(region5::region5_ps; (0.5,9.0),(10.0,8.0),(30.0,7.5));
@@ -112,7 +114,7 @@ fn calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
     call!(b23::b23_pressure; (650.0),(700.0),(800.0));
     call!(b23::b23_temperature; (20.0),(40.0),(80.0));
     call!(surface::surface_tension; (300.0),(450.0),(600.0));
-    call!(viscosity::viscosity; (1.0,300.0),(100.0,500.0),(500.0,650.0));
+    call!(viscosity; (1.0,300.0),(100.0,500.0),(500.0,650.0));
     call!(conductivity::thermal_conductivity_background; (1.0,300.0),(100.0,500.0),(500.0,650.0));
     call!(conductivity_critical::thermal_conductivity; (3.0,300.0),(1.0,700.0),(25.0,650.0));
     call!(conductivity_critical::thermal_conductivity_rho_t; (500.0,650.0),(200.0,650.0),(500.0,750.0));
