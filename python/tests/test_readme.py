@@ -38,7 +38,7 @@ def test_every_public_function_has_its_section() -> None:
     """Each function of the type stubs has a section with the seven parts."""
     stub = (PYTHON / "pyrmathsteam" / "__init__.pyi").read_text(encoding="utf-8")
     names = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
-    assert len(names) == 30
+    assert len(names) == 34
     for name in names:
         section = README.split(f"\n### `{name}`\n", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
         for part in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
