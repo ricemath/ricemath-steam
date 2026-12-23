@@ -1,0 +1,27 @@
+# Draft of spec/refractive.yaml. See docs/spec-drafts/dielectric.yaml for why it is not in spec/.
+name: refractive
+module: refractive
+status: implemented
+row: STEAM-DIELECTRIC-REFRACTIVE-FUNCTIONS-RS
+functions: [refractive_index]
+signatures: |
+  pub fn refractive_index<T: Float>(t: T, rho: T, wavelength: T) -> Result<T, Error>
+summary: "the refractive index of water and steam with respect to vacuum, IAPWS R9-97"
+fixture: values.tsv refractive_index
+formula: "Lorentz-Lorenz function of Eq. (1) with Table 1 (module doc of src/refractive.rs)"
+range_note: "261.15 <= t <= 773.15 K (-12 to 500 C), 0 <= rho <= 1060 kg/m^3, 0.2 <= wavelength <= 1.1 um"
+citations:
+  - source: "IAPWS R9-97, Release on the Refractive Index of Ordinary Water Substance (docs/sources/iapws-r9-97-refractive.pdf, sha256 in PROVENANCE.md)"
+    locator: "Eq. (1), Table 1, section 4, Table 3"
+    read: direct
+validation:
+  - route: O
+    what: "not made yet: an mpmath generator in tools/oracle is outside the file set of the row"
+    test: tests/refractive.rs
+  - route: T
+    what: "45 of the 48 points of Table 3 (the 500 C, 100 MPa cell is region 3, which state_pt cannot do without a density); density from IF97, bound 2e-5 because the release uses IAPWS-95"
+    test: tests/refractive.rs
+  - route: P
+    what: "1 at zero density, normal dispersion, rises with density"
+    test: tests/refractive.rs
+types: [f32, f64]

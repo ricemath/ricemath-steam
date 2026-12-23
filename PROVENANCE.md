@@ -40,6 +40,8 @@ The seed read state of each release. `none` means that the release document was 
 | IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance | Background thermal conductivity | `none` | `missing` |
 | IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance | Water–vapor surface tension | `none` | `missing` |
 | IAPWS R15-11 (docs/sources/iapws-thcond.pdf) | Critical enhancement lambda2: Eq. 15, 18 to 26, Table 3, Table 6; checks Tables 7 to 9 | `direct` | Eq. (15), (18) to (26), Tables 3, 6, 7, 8, 9 |
+| IAPWS R8-97 (docs/sources/iapws-r8-97-dielectric.pdf) | Static dielectric constant: Eq. 3, 4, 5, 7, Tables 1, 2, 4 | `direct` | Eq. (3), (4), (5), (7), Tables 1, 2, 4 |
+| IAPWS R9-97 (docs/sources/iapws-r9-97-refractive.pdf) | Refractive index: Eq. 1, Table 1, section 4, Table 3 | `direct` | Eq. (1), Table 1, section 4, Table 3 |
 
 The NOTICE file also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 | https://iapws.org/documents/release/Dielec.download | 2026-12-22 | 7bdbfca0c607f1ccab17ef02feae91aece85fe100aefcec554d5669f17613c12 | docs/sources/iapws-r8-97-dielectric.pdf |

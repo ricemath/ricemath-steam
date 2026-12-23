@@ -64,6 +64,8 @@ pub mod b23;
 pub mod batch;
 pub mod conductivity;
 pub mod conductivity_critical;
+pub mod dielectric;
+pub mod refractive;
 pub mod region1;
 pub mod region2;
 pub mod region2_metastable;
@@ -86,6 +88,8 @@ pub use batch::{
 };
 pub use conductivity::thermal_conductivity_background;
 pub use conductivity_critical::{thermal_conductivity, thermal_conductivity_rho_t};
+pub use dielectric::dielectric_constant;
+pub use refractive::refractive_index;
 pub use region1::region1;
 pub use region2::region2;
 pub use region2_metastable::region2_metastable;
