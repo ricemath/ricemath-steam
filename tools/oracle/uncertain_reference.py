@@ -312,8 +312,7 @@ def region3_rows(points: list) -> list[str]:
         rho, t = mpf(r0), mpf(t0)
         pf = region3_fn("p")
         outs = [(pf(rho, t), [partial(pf, (rho, t), 0), partial(pf, (rho, t), 1)])]
-        outs.append((t, [mpf(0), mpf(1)]))
-        outs.append((rho, [mpf(1), mpf(0)]))
+        outs.extend(((t, [mpf(0), mpf(1)]), (rho, [mpf(1), mpf(0)])))
         for f in STATE[1:]:
             fn = region3_fn(f)
             outs.append(
