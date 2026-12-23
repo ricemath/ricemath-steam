@@ -220,7 +220,7 @@ func TestMultipleSeamCombinations(t *testing.T) {
 }
 
 func TestPropagationGuardrails(t *testing.T) {
-	var _ = Measured[float32]{}
+	_ = Measured[float32]{}
 	if _, ok := any(&BadStdDevError{}).(interface{ Is(error) bool }); !ok {
 		t.Fatal("typed error lacks Is")
 	}
