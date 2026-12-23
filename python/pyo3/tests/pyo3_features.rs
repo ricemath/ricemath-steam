@@ -213,7 +213,7 @@ VALUES = (math.nan, math.inf, -1.0, 0.0, 0.5, 3.0, 22.064, 300.0, 500.0, 650.0, 
 fn every_public_name_has_the_same_signature() {
     python(&format!(
         r"{PARITY}
-assert sorted(f.FUNCTIONS) == sorted(ty.NAMES) and len(ty.NAMES) == 60
+assert sorted(f.FUNCTIONS) == sorted(ty.NAMES) and len(ty.NAMES) == 68
 key = lambda s: [(p.name, p.kind, p.default) for p in s.parameters.values()]
 for name, a in f.FUNCTIONS.items():
     assert key(inspect.signature(a)) == key(inspect.signature(getattr(n, name))), name
@@ -239,7 +239,7 @@ for name, a in f.FUNCTIONS.items():
             kinds.add(x[2] & 255)
         else:
             oks += 1
-    kw = dict(zip(params, (3.0, 300.0)))
+    kw = dict(zip(params, (3.0, 300.0, 0.5)))
     assert outcome(a, **kw) == outcome(b, **kw), name
     assert outcome(a)[:2] == outcome(b)[:2] == ("error", "TypeError"), name
 assert {{1, 2}} <= kinds and oks > 100, (kinds, oks)
