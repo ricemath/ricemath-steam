@@ -25,7 +25,7 @@ check values (the refractive test bound is 2e-5 for this reason).
 - Spec files: drafts are in `docs/spec-drafts/`. `tools/check_specs.py` lists the function modules in
   `MODULES`, and a function row may not edit `tools/`.
 - Oracle data (route O, mpmath) needs a generator in `tools/oracle`; a function row may not edit it.
-- `README.md` and `docs/pages/functions.md` document both Rust functions. C, Java, MATLAB, Octave and the Excel XLL now expose both functions for double and float inputs. Other bindings
+- `README.md` and `docs/pages/functions.md` document both Rust functions. C, Java, MATLAB, Octave and the Excel XLL now expose both functions with the binding precisions listed below. Other bindings
   remain separate work.
 
 Binding precision: C and Java provide double and float; MATLAB and Octave provide double and single; the Excel XLL provides double only.

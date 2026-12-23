@@ -21,7 +21,7 @@ is unchanged; use it without lambda2 or for a density in any region.
   industrial form; `thermal_conductivity` covers those regions by pressure.
 - The general and scientific form (IAPWS-95 for cp, cv and zeta): IAPWS-95 is not in the crate (scope cut 1).
 - Region 4 (two-phase) input: not a single-phase state.
-- Other language bindings: separate work. C, Java, MATLAB, Octave and the Excel XLL now expose both conductivity functions for double and float inputs.
+- Other language bindings: separate work. C, Java, MATLAB, Octave and the Excel XLL now expose both conductivity functions with the binding precisions listed below.
 
 ## Evidence
 
