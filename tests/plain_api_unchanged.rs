@@ -112,10 +112,10 @@ fn seam_classifications_follow_the_stated_standard_deviation_rule() {
     .unwrap();
     let table = doc.split("## Calculated seam slices").nth(1).unwrap();
     let mut count = 0;
-    for row in table
-        .lines()
-        .filter(|row| row.starts_with("| S") || row.starts_with("| C"))
-    {
+    for row in table.lines().filter(|row| {
+        (row.starts_with("| S") || row.starts_with("| C"))
+            && row.chars().nth(3).is_some_and(|c| c.is_ascii_digit())
+    }) {
         let cells: Vec<_> = row.trim_matches('|').split('|').map(str::trim).collect();
         assert_eq!(cells.len(), 6, "{row}");
         let step: f64 = cells[1].parse().unwrap();
