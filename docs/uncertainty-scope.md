@@ -95,39 +95,39 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `batch::saturation_pressure_batch` | out of scope: batch array input | — | — |
 | `batch::saturation_temperature_batch` | out of scope: batch array input | — | — |
 | `conductivity::thermal_conductivity_background` | in scope | rho >= 0; 273.15 <= t <= 1173.15 | No interior branch; domain edges E and float rounding F |
-| `conductivity::thermal_conductivity_background_u` | in scope | rho >= 0; 273.15 <= t <= 1173.15; uncertain form of `conductivity::thermal_conductivity_background` | Same as the plain function |
-| `conductivity::thermal_conductivity_background_propagate` | in scope | rho >= 0; 273.15 <= t <= 1173.15; gradient form of `conductivity::thermal_conductivity_background` | Same as the plain function |
+| `conductivity_u::thermal_conductivity_background_u` | in scope | rho >= 0; 273.15 <= t <= 1173.15; uncertain form of `conductivity::thermal_conductivity_background` | Same as the plain function |
+| `conductivity_u::thermal_conductivity_background_propagate` | in scope | rho >= 0; 273.15 <= t <= 1173.15; gradient form of `conductivity::thermal_conductivity_background` | Same as the plain function |
 | `conductivity_critical::thermal_conductivity` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3 | S3, S4, S5 region transitions; C1-C4 density rows; C5-C8 clamps/cutoffs |
-| `conductivity_critical::thermal_conductivity_u` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3; uncertain form of `conductivity_critical::thermal_conductivity` | Same as the plain function |
-| `conductivity_critical::thermal_conductivity_propagate` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3; gradient form of `conductivity_critical::thermal_conductivity` | Same as the plain function |
+| `conductivity_u::thermal_conductivity_u` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3; uncertain form of `conductivity_critical::thermal_conductivity` | Same as the plain function |
+| `conductivity_u::thermal_conductivity_propagate` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3; gradient form of `conductivity_critical::thermal_conductivity` | Same as the plain function |
 | `conductivity_critical::thermal_conductivity_rho_t` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required | C1-C4 density rows; C5-C8 clamps/cutoffs |
-| `conductivity_critical::thermal_conductivity_rho_t_u` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; uncertain form of `conductivity_critical::thermal_conductivity_rho_t` | Same as the plain function |
-| `conductivity_critical::thermal_conductivity_rho_t_propagate` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; gradient form of `conductivity_critical::thermal_conductivity_rho_t` | Same as the plain function |
+| `conductivity_u::thermal_conductivity_rho_t_u` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; uncertain form of `conductivity_critical::thermal_conductivity_rho_t` | Same as the plain function |
+| `conductivity_u::thermal_conductivity_rho_t_propagate` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; gradient form of `conductivity_critical::thermal_conductivity_rho_t` | Same as the plain function |
 | `dielectric::dielectric_constant` | in scope | 238 <= t <= 873; 0 <= rho <= 1300 | No interior branch; domain edges E and float rounding F |
 | `refractive::refractive_index` | in scope | 261.15 <= t <= 773.15; 0 <= rho <= 1060; 0.2 <= wavelength <= 1.1 um | No interior branch; domain edges E and float rounding F |
 | `region1::region1` | in scope | 0 < p <= 100; 273.15 <= t <= 623.15 | No interior branch; domain edges E and float rounding F |
 | `region2::region2` | in scope | 0 < p <= 100; 273.15 <= t <= 1073.15 | No interior branch; domain edges E and float rounding F |
 | `region2_metastable::region2_metastable` | in scope | 0.000611657 <= p <= 10; moisture-5% temperature <= t <= Ts(p) | No interior branch; domain edges E and float rounding F |
 | `region3::region3` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required | No interior branch; domain edges E and float rounding F |
-| `region3::region3_u` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; uncertain form of `region3::region3` | Same as the plain function |
-| `region3::region3_propagate` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; gradient form of `region3::region3` | Same as the plain function |
+| `region3_5_u::region3_u` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; uncertain form of `region3::region3` | Same as the plain function |
+| `region3_5_u::region3_propagate` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; gradient form of `region3::region3` | Same as the plain function |
 | `region3::region3_pt` | in scope | 0 < p <= 100; 647.096 <= t <= 863.15; p >= B23(t) | S9 bracket changes at rho=322*1.25^k; adjacent-float root termination |
-| `region3::region3_pt_u` | in scope | 0 < p <= 100; 647.096 <= t <= 863.15; p >= B23(t); uncertain form of `region3::region3_pt` | Same as the plain function |
-| `region3::region3_pt_propagate` | in scope | 0 < p <= 100; 647.096 <= t <= 863.15; p >= B23(t); gradient form of `region3::region3_pt` | Same as the plain function |
+| `region3_5_u::region3_pt_u` | in scope | 0 < p <= 100; 647.096 <= t <= 863.15; p >= B23(t); uncertain form of `region3::region3_pt` | Same as the plain function |
+| `region3_5_u::region3_pt_propagate` | in scope | 0 < p <= 100; 647.096 <= t <= 863.15; p >= B23(t); gradient form of `region3::region3_pt` | Same as the plain function |
 | `region3::saturated_liquid_region3` | in scope | 623.15 <= t <= 647.0 | S9 brackets at rho=765-2k; adjacent-float root termination |
-| `region3::saturated_liquid_region3_u` | in scope | 623.15 <= t <= 647.0; uncertain form of `region3::saturated_liquid_region3` | Same as the plain function |
-| `region3::saturated_liquid_region3_propagate` | in scope | 623.15 <= t <= 647.0; gradient form of `region3::saturated_liquid_region3` | Same as the plain function |
+| `region3_5_u::saturated_liquid_region3_u` | in scope | 623.15 <= t <= 647.0; uncertain form of `region3::saturated_liquid_region3` | Same as the plain function |
+| `region3_5_u::saturated_liquid_region3_propagate` | in scope | 623.15 <= t <= 647.0; gradient form of `region3::saturated_liquid_region3` | Same as the plain function |
 | `region3::saturated_vapor_region3` | in scope | 623.15 <= t <= 647.0 | S9 brackets at rho=40+k; adjacent-float root termination |
-| `region3::saturated_vapor_region3_u` | in scope | 623.15 <= t <= 647.0; uncertain form of `region3::saturated_vapor_region3` | Same as the plain function |
-| `region3::saturated_vapor_region3_propagate` | in scope | 623.15 <= t <= 647.0; gradient form of `region3::saturated_vapor_region3` | Same as the plain function |
+| `region3_5_u::saturated_vapor_region3_u` | in scope | 623.15 <= t <= 647.0; uncertain form of `region3::saturated_vapor_region3` | Same as the plain function |
+| `region3_5_u::saturated_vapor_region3_propagate` | in scope | 623.15 <= t <= 647.0; gradient form of `region3::saturated_vapor_region3` | Same as the plain function |
 | `region4::saturation_pressure` | in scope | 273.15 <= t <= 647.096 | No interior branch; domain edges E and float rounding F |
 | `region4::saturation_pressure_slope` | in scope | 273.15 <= t <= 647.096 | S1: arithmetic path at t=595 (same analytic equation) |
 | `region4::saturation_temperature_slope` | in scope | 0.000611212 <= p <= 22.064 | No interior formula switch; always uses high precision pressure slope |
 | `region4::vaporization_enthalpy` | in scope | 273.15 <= t <= 623.15 | No interior branch; domain edges E and float rounding F |
 | `region4::saturation_temperature` | in scope | 0.000611212 <= p <= 22.064 | No interior branch; domain edges E and float rounding F |
 | `region5::region5` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15 | No interior branch; domain edges E and float rounding F |
-| `region5::region5_u` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; uncertain form of `region5::region5` | Same as the plain function |
-| `region5::region5_propagate` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; gradient form of `region5::region5` | Same as the plain function |
+| `region3_5_u::region5_u` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; uncertain form of `region5::region5` | Same as the plain function |
+| `region3_5_u::region5_propagate` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; gradient form of `region5::region5` | Same as the plain function |
 | `region5::region5_thermal_coefficients` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15 | No interior branch; domain edges E and float rounding F |
 | `region5::region5_ph` | in scope | 0 < p <= 50; h between region5(p,1073.15).h and region5(p,2273.15).h | S10 exact endpoint returns and bisection termination |
 | `region5::region5_ps` | in scope | 0 < p <= 50; s between region5(p,1073.15).s and region5(p,2273.15).s | S10 exact endpoint returns and bisection termination |
