@@ -59,7 +59,7 @@ fn implied_g_factor_is_physical() {
 /// Given rising density at fixed T, when called, then the constant rises; it is 1 at rho = 0.
 #[test]
 fn rises_with_density_and_is_one_in_vacuum() {
-    assert_eq!(dielectric_constant(500.0, 0.0).unwrap(), 1.0);
+    assert!((dielectric_constant(500.0, 0.0).unwrap() - 1.0_f64).abs() < 1e-15);
     let mut prev = 1.0;
     for i in 1..=13 {
         let eps = dielectric_constant(500.0, 100.0 * f64::from(i)).unwrap();

@@ -45,7 +45,7 @@ const N12: f64 = 0.196_096_504_426e-2;
 ///
 /// `t` is in K and `rho` is the mass density in kg/m^3. The valid range of this function is
 /// `238 <= t <= 873` K and `0 <= rho <= 1300` kg/m^3. The release is valid from 238 K to 873 K and
-/// up to 1000 MPa; the density limit of 1300 kg/m^3 is the crate bound that covers that
+/// up to 1000 `MPa`; the density limit of 1300 kg/m^3 is the crate bound that covers that
 /// pressure range (the densest state in the release tables is 1258 kg/m^3).
 ///
 /// # Usage

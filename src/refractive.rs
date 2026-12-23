@@ -7,8 +7,8 @@
 //! `t` is in K, `rho` in kg/m^3 and `wavelength` in micrometres. Method (release equation 1 and
 //! Table 1, read directly from `docs/sources/iapws-r9-97-refractive.pdf`), with
 //! `Tb = t/273.15`, `rb = rho/1000`, `Lb = wavelength/0.589`:
-//! `X = rb (a0 + a1 rb + a2 Tb + a3 Lb^2 Tb + a4/Lb^2 + a5/(Lb^2 - 0.2292020^2)
-//!  + a6/(Lb^2 - 5.432937^2) + a7 rb^2)` and `n = sqrt((1 + 2X) / (1 - X))`.
+//! `X = rb (a0 + a1 rb + a2 Tb + a3 Lb^2 Tb + a4/Lb^2 + a5/(Lb^2 - 0.2292020^2) + a6/(Lb^2 - 5.432937^2) + a7 rb^2)`
+//! and `n = sqrt((1 + 2X) / (1 - X))`.
 
 use crate::{Error, Float};
 
@@ -44,7 +44,7 @@ const L_IR: f64 = 5.432_937;
 ///
 /// # Examples
 ///
-/// Release Table 3 at 0.58900 um, 0 C and 0.1 MPa (about 999.84 kg/m^3) gives 1.334344.
+/// Release Table 3 at 0.58900 um, 0 C and 0.1 `MPa` (about 999.84 kg/m^3) gives 1.334344.
 ///
 /// ```
 /// use ricemath_steam::refractive_index;

@@ -6,7 +6,7 @@
 
 use ricemath_steam::{Error, Float, refractive_index, state_pt};
 
-/// (wavelength/um, t/C, [n at 0.1, 1, 10, 100 MPa]) of Table 3 as printed.
+/// (wavelength/um, t/C, [n at 0.1, 1, 10, 100 `MPa`]) of Table 3 as printed.
 const TABLE3: [(f64, f64, [f64; 4]); 12] = [
     (0.226_50, 0.0, [1.394_527, 1.394_711, 1.396_526, 1.412_733]),
     (
@@ -63,10 +63,10 @@ const TABLE3: [(f64, f64, [f64; 4]); 12] = [
 fn table_3_values() {
     let mut n_checked = 0;
     for (lambda, tc, row) in TABLE3 {
-        for (p, expected) in [0.1, 1.0, 10.0, 100.0].into_iter().zip(row) {
+        for (k, (p, expected)) in [0.1, 1.0, 10.0, 100.0].into_iter().zip(row).enumerate() {
             let t = tc + 273.15;
             // 500 C and 100 MPa is region 3: `state_pt` needs a density there, so it is skipped.
-            if tc == 500.0 && p == 100.0 {
+            if tc > 400.0 && k == 3 {
                 continue;
             }
             let rho = state_pt(p, t).unwrap().rho;
@@ -84,7 +84,7 @@ fn table_3_values() {
 /// Given zero density, when called, then n is exactly 1.
 #[test]
 fn vacuum_is_one() {
-    assert_eq!(refractive_index(300.0, 0.0, 0.589).unwrap(), 1.0);
+    assert!((refractive_index(300.0, 0.0, 0.589).unwrap() - 1.0_f64).abs() < 1e-15);
 }
 
 /// Given n, when put into the Lorentz-Lorenz function, then it equals rho times the sum of Eq. (1).
