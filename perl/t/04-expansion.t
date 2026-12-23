@@ -53,6 +53,7 @@ my @table = map {
     }
     map { [/([\d._]+)/xmsg] } $block =~ /\( ([^)]*) \)/xmsg;
 is( scalar @table, 10, 'ten rows in Table 4' );
+
 for my $r (@table) {
     ok( abs( dielectric_constant( $r->[0], $r->[1] * 18.015268 ) - $r->[2] ) <= 3e-5,
         "dielectric $r->[0] $r->[1]" );
