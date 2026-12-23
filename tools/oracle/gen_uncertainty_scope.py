@@ -174,9 +174,8 @@ def conductivity(s: dict, t: _mpf, row: int) -> _mpf:
 
 def kernel(y: _mpf, kappa: _mpf, d: _mpf) -> _mpf:
     """Evaluate the analytic side of the critical kernel's small-y cut."""
-    y, kappa, d = M(y), M(kappa), M(d)
-    inner = (1 - 1 / kappa) * mp.atan(y) + y / kappa
-    cut = 1 - mp.exp(-1 / (1 / y + y * y / (3 * d * d)))
+    inner = (1 - mp.fdiv(1, kappa)) * mp.atan(y) + mp.fdiv(y, kappa)
+    cut = 1 - mp.exp(-1 / (mp.fdiv(1, y) + mp.fdiv(mp.fmul(y, y), mp.fmul(mp.fmul(3, d), d))))
     return 2 / (mp.pi * y) * (inner - cut)
 
 
@@ -186,7 +185,7 @@ def seam(
     """Format the value step and analytic one-sided slopes at the same seam coordinate."""
     step = right(x) - left(x)
     dl, dr = mp.diff(left, x), mp.diff(right, x)
-    kind = "corner" if abs(step) <= M(sigma) / 100 else "jump"
+    kind = "corner" if abs(step) <= mp.fdiv(sigma, 100) else "jump"
     values = (step, dl, dr, sigma)
     return "| " + label + " | " + " | ".join(str(mp.nstr(v, 18)) for v in values) + f" | {kind} |"
 
