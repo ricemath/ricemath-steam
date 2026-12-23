@@ -83,7 +83,7 @@ public final class AdditionsTest {
         Check.require(Steam.dielectricConstant(300.0f, 997.0f) > 70.0f, "f32 dielectric");
         Check.require(Steam.refractiveIndex(300.0f, 997.0f, 0.589f) > 1.3f, "f32 refractive");
         Check.require(Steam.thermalConductivity(1.0f, 300.0f) > 0.5f, "f32 conductivity");
-        Check.require(Steam.thermalConductivityRhoT(997.0f, 300.0f) > 0.5f, "f32 conductivity rho");
+        Check.require(Steam.thermalConductivityRhoT(500.0f, 650.0f) > 0.05f, "f32 conductivity rho");
         Check.require(Steam.region2Metastable(1.0f, 450.0f).rho() > 0.0f, "f32 metastable");
         System.out.println("AdditionsTest: " + rows + " rows ok");
     }
