@@ -98,10 +98,10 @@ use crate::series::{Term, series};
 use crate::state::{R, State};
 
 /// Leading coefficient `n1` of `ln(delta)` in the region 3 Helmholtz function.
-const N1: f64 = 0.106_580_700_285_13e1;
+pub(crate) const N1: f64 = 0.106_580_700_285_13e1;
 
 /// The terms `(I, J, n)` of the region 3 Helmholtz function, sorted by `I` (39 terms).
-const TABLE: [Term; 39] = [
+pub(crate) const TABLE: [Term; 39] = [
     (0, 0, -0.157_328_452_902_39e2),
     (0, 1, 0.209_443_969_743_07e2),
     (0, 2, -0.768_677_078_787_16e1),
@@ -468,6 +468,12 @@ fn saturation_root<T: Float>(mut lo: f64, mut hi: f64, t: f64, ps: f64) -> Resul
     }
     Err(NO_ROOT)
 }
+
+pub use crate::region3_5_u::{
+    region3_propagate, region3_pt_propagate, region3_pt_u, region3_u,
+    saturated_liquid_region3_propagate, saturated_liquid_region3_u,
+    saturated_vapor_region3_propagate, saturated_vapor_region3_u,
+};
 
 #[cfg(test)]
 mod tests {

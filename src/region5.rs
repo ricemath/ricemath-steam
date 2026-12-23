@@ -527,3 +527,4 @@ pub fn region5_thermal_coefficients_propagate<T: Float>(
     let mk = |x: Dual, plain: T| finish(plain, x.d, &u, corr, warning);
     Ok([mk(alpha, plain[0]), mk(kappa, plain[1]), mk(mu, plain[2])])
 }
+pub use crate::region3_5_u::{region5_propagate, region5_u};

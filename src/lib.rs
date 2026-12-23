@@ -46,9 +46,11 @@
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
+mod conductivity_u;
 mod dual;
 mod error;
 mod float;
+mod region3_5_u;
 mod region_u;
 mod series;
 #[cfg(feature = "simd")]

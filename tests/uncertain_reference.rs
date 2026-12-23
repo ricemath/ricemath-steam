@@ -5,8 +5,8 @@
 use ricemath_steam::select::PropField;
 use ricemath_steam::uncertain::{Propagated, UncertainError};
 use ricemath_steam::{
-    dielectric, refractive, region1, region2, region2_metastable, region4, region5, select,
-    surface, viscosity,
+    conductivity, dielectric, refractive, region1, region2, region2_metastable, region3, region4,
+    region5, select, surface, viscosity,
 };
 
 /// A value and its gradient, or `None` when the output is unavailable.
@@ -80,6 +80,18 @@ fn propagate(name: &str, x: &[f64]) -> Vec<Row> {
             &[x[0], x[1], x[2]],
             &[0.0; 3],
             None,
+        )),
+        "region3" => pack_all(region3::region3_propagate(&two, &z2, None)),
+        "region3_pt" => pack_all(region3::region3_pt_propagate(&two, &z2, None)),
+        "saturated_liquid_region3" => {
+            pack_all(region3::saturated_liquid_region3_propagate(&[x[0]], &[0.0]))
+        }
+        "saturated_vapor_region3" => {
+            pack_all(region3::saturated_vapor_region3_propagate(&[x[0]], &[0.0]))
+        }
+        "region5" => pack_all(region5::region5_propagate(&two, &z2, None)),
+        "conductivity_background" => pack(conductivity::thermal_conductivity_background_propagate(
+            &two, &z2, None,
         )),
         _ => panic!("unknown function {name}"),
     }

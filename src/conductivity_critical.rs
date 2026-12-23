@@ -28,9 +28,9 @@ use crate::select::{Region, region_of};
 use crate::state::State;
 
 /// Specific gas constant of the release (Eq. 6), kJ/(kg K).
-const R_RELEASE: f64 = 0.461_518_05;
+pub(crate) const R_RELEASE: f64 = 0.461_518_05;
 /// Coefficients `A_ij` of Eq. 25 (Table 6): row `j` (density range), column `i` (power).
-const A: [[f64; 6]; 5] = [
+pub(crate) const A: [[f64; 6]; 5] = [
     [
         6.537_868_071_995_16,
         -5.611_499_549_233_48,
@@ -73,9 +73,9 @@ const A: [[f64; 6]; 5] = [
     ],
 ];
 /// Upper bounds of the density ranges `j = 0..3` of Eq. 26 (dimensionless density).
-const RANGE: [f64; 4] = [0.310_559_006, 0.776_397_516, 1.242_236_025, 1.863_354_037];
+pub(crate) const RANGE: [f64; 4] = [0.310_559_006, 0.776_397_516, 1.242_236_025, 1.863_354_037];
 /// Limit of the footnote clamp.
-const CLAMP: f64 = 1e13;
+pub(crate) const CLAMP: f64 = 1e13;
 
 /// Dimensionless `zeta(TR, rho)` of Eq. 25 for the dimensionless density `d`.
 fn zeta_ref(d: f64) -> f64 {
@@ -239,3 +239,7 @@ pub fn thermal_conductivity_rho_t<T: Float>(rho: T, t: T) -> Result<T, Error> {
     let s: State<f64> = crate::region3::eval(rho, t)?;
     value(total(&s)?)
 }
+pub use crate::conductivity_u::{
+    thermal_conductivity_propagate, thermal_conductivity_rho_t_propagate,
+    thermal_conductivity_rho_t_u, thermal_conductivity_u,
+};
