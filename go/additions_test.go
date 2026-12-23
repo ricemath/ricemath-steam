@@ -2,7 +2,6 @@ package steam
 
 import (
 	"math"
-	"os"
 	"strings"
 	"testing"
 
@@ -12,10 +11,7 @@ import (
 // Given generated reference rows, when the additions run, then their values and named errors match Rust's bounds.
 func TestAdditionsReferenceFiles(t *testing.T) {
 	for _, name := range []string{"conductivity_critical.tsv", "region2_metastable.tsv", "region2_metastable_f32.tsv"} {
-		if _, err := os.Stat("../tests/data/" + name); os.IsNotExist(err) && os.Getenv("RICEMATH_REPO_TESTS") == "" {
-			t.Skip("reference files belong to the repository")
-		}
-		table, err := fixture.Read("../tests/data/" + name)
+		table, err := fixture.Read(repoPath(t, "tests/data/"+name))
 		if err != nil {
 			t.Fatal(err)
 		}
