@@ -121,7 +121,8 @@ def inventory() -> list[str]:
                 sys.exit(f"scope decision needed for {path.stem}::{name}")
             rows.append(f"| `{path.stem}::{name}` | {decision} | {limits} | {seams} |")
     rows.extend(
-        f"| `uncertain::{name}` | out of scope: constructor or accessor of the uncertain number type | — | — |"
+        f"| `uncertain::{name}` | out of scope: constructor or accessor "
+        "of the uncertain number type | — | — |"
         for name in ("new", "exact", "value", "std_dev")
     )
     rows.extend(
