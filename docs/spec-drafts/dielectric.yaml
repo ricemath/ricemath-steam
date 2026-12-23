@@ -1,0 +1,29 @@
+# Draft of spec/dielectric.yaml. It is not in spec/ because tools/check_specs.py lists the function
+# modules in MODULES (tools/ is outside the file set of a function row). Move it to spec/ and add
+# "dielectric" to MODULES, and a fixture key from tools/oracle, in the same change.
+name: dielectric
+module: dielectric
+status: implemented
+row: STEAM-DIELECTRIC-REFRACTIVE-FUNCTIONS-RS
+functions: [dielectric_constant]
+signatures: |
+  pub fn dielectric_constant<T: Float>(t: T, rho: T) -> Result<T, Error>
+summary: "the static dielectric constant of water and steam (dimensionless), IAPWS R8-97"
+fixture: values.tsv dielectric_constant
+formula: "eps from A, B (Eq. 3, 4, 5) and the g factor (Eq. 7), Tables 1 and 2 (module doc of src/dielectric.rs)"
+range_note: "238 <= t <= 873 K, 0 <= rho <= 1300 kg/m^3 (the density bound is a crate bound that covers 1000 MPa)"
+citations:
+  - source: "IAPWS R8-97, Release on the Static Dielectric Constant of Ordinary Water Substance (docs/sources/iapws-r8-97-dielectric.pdf, sha256 in PROVENANCE.md)"
+    locator: "Eq. (3), (4), (5), (7); Tables 1, 2 and 4; section 4"
+    read: direct
+validation:
+  - route: O
+    what: "not made yet: an mpmath generator in tools/oracle is outside the file set of the row"
+    test: tests/dielectric.rs
+  - route: T
+    what: "the ten (T, rho) points of Table 4 of the release, bound 3e-5"
+    test: tests/dielectric.rs
+  - route: P
+    what: "rises with density, 1 at zero density, the implied g factor is between 1.5 and 3.5"
+    test: tests/dielectric.rs
+types: [f32, f64]
