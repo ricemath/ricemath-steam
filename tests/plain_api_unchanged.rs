@@ -34,13 +34,13 @@ fn changed_missing_and_additional_entries_are_distinguished() {
     for (key, value) in baseline() {
         let mut changed = current.clone();
         changed.insert(key.clone(), format!("{value} changed"));
-        assert_eq!(plain_api::differences(&BTreeMap::from([(key.clone(), value.clone())]), &changed), [key.clone()]);
+        assert_eq!(plain_api::differences(&BTreeMap::from([(key.clone(), value.clone())]), &changed), core::slice::from_ref(&key));
         changed.remove(&key);
         assert_eq!(plain_api::differences(&BTreeMap::from([(key.clone(), value)]), &changed), [key]);
     }
     let mut extended = current.clone();
     extended.insert("new function".into(), "allowed".into());
-    assert!(plain_api::differences(&current, &extended).is_empty());
+    assert_eq!(plain_api::differences(&current, &extended), Vec::<String>::new());
 }
 
 #[test]

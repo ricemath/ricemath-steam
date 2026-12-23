@@ -15,7 +15,7 @@ fn measure(mut call: impl FnMut()) -> f64 {
     best
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = std::io::stdout().lock();
     if std::env::args().any(|arg| arg == "--snapshot") {
         out.write_all(plain_api::render()?.as_bytes())?;
