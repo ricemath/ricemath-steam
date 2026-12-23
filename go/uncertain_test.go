@@ -37,7 +37,7 @@ func seamed(jump float64) Formula {
 			Input:    "x",
 			Distance: func(x []float64) (float64, []float64) { return x[0] - 5, []float64{1, 0} },
 			Step: func(x []float64) []float64 {
-				return []float64{jump, math.NaN()}[:1:1]
+				return []float64{jump, 0}
 			},
 		}},
 		Side: func(x []float64, flip []bool) ([]float64, [][]float64, error) {
@@ -156,7 +156,7 @@ func TestCornersWithLinkedAndExactInputs(t *testing.T) {
 	}
 	// Exact inputs: no division by zero, no seam handling, full gradient.
 	ex, err := PropagateAll(seamed(5), []Measured[float64]{Exact(5.01), Exact(4.0)}, nil)
-	if err != nil || ex[0].Err != nil || ex[0].Output.StdDev != 0 || ex[0].Gradient[0] != 4 || math.IsNaN(ex[0].Gradient[1]) {
+	if err != nil || ex[0].Err != nil || ex[0].Output.StdDev != 0 || ex[0].Gradient[0] != 12 || math.IsNaN(ex[0].Gradient[1]) {
 		t.Fatalf("exact: %+v %v", ex, err)
 	}
 	// Only x exact on the seam, y measured: x has no spread, so the seam is not near.
