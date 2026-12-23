@@ -14,6 +14,7 @@
 //! `A = N_A mu^2 rho g / (eps_0 k T)`, `B = N_A alpha rho / (3 eps_0)` and
 //! `eps = (1 + A + 5B + sqrt(9 + 2A + 18B + A^2 + 10AB + 9B^2)) / (4 - 4B)`.
 
+use crate::dual::Dual;
 use crate::{Error, Float};
 
 const T_C: f64 = 647.096;
@@ -105,3 +106,39 @@ pub fn dielectric_constant<T: Float>(t: T, rho: T) -> Result<T, Error> {
     let root = libm::sqrt(9.0 + 2.0 * a + 18.0 * b + a * a + 10.0 * a * b + 9.0 * b * b);
     crate::error::value((1.0 + a + 5.0 * b + root) / (4.0 - 4.0 * b))
 }
+
+/// The dielectric constant with derivatives for `(t, rho)` (crate-internal; the `_u` forms
+/// use it). The formula is the one of [`dielectric_constant`].
+pub(crate) fn eps_dual<const K: usize>(t: Dual<K>, rho: Dual<K>) -> Dual<K> {
+    let c = Dual::<K>::c;
+    let eps0 = 1.0 / (4.0e-7 * PI * C_LIGHT * C_LIGHT);
+    let rho_c = 322.0 / MOLAR_MASS;
+    let molar = rho / c(MOLAR_MASS);
+    let delta = molar / c(rho_c);
+    let tau = c(T_C) / t;
+    let mut g = c(1.0);
+    for (n, i, j) in TABLE {
+        g = g + c(n) * pow_d(delta, i) * pow_d(tau, j);
+    }
+    g = g + c(N12) * delta * pow_d(t / c(228.0) - c(1.0), -1.2);
+    let a = c(AVOGADRO * MU * MU / (eps0 * BOLTZMANN)) * molar * g / t;
+    let b = c(AVOGADRO * ALPHA / (3.0 * eps0)) * molar;
+    let root =
+        (c(9.0) + c(2.0) * a + c(18.0) * b + a * a + c(10.0) * a * b + c(9.0) * b * b).sqrt();
+    (c(1.0) + a + c(5.0) * b + root) / (c(4.0) - c(4.0) * b)
+}
+
+/// `x^e` with its derivative for a constant exponent.
+fn pow_d<const K: usize>(x: Dual<K>, e: f64) -> Dual<K> {
+    let k = e * libm::pow(x.v, e - 1.0);
+    let mut d = x.d;
+    for y in &mut d {
+        *y *= k;
+    }
+    Dual {
+        v: libm::pow(x.v, e),
+        d,
+    }
+}
+
+pub use crate::region_u::{dielectric_constant_propagate, dielectric_constant_u};

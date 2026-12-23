@@ -10,6 +10,7 @@
 //! `X = rb (a0 + a1 rb + a2 Tb + a3 Lb^2 Tb + a4/Lb^2 + a5/(Lb^2 - 0.2292020^2) + a6/(Lb^2 - 5.432937^2) + a7 rb^2)`
 //! and `n = sqrt((1 + 2X) / (1 - X))`.
 
+use crate::dual::Dual;
 use crate::{Error, Float};
 
 const A: [f64; 8] = [
@@ -94,3 +95,25 @@ pub fn refractive_index<T: Float>(t: T, rho: T, wavelength: T) -> Result<T, Erro
     let x = rb * sum;
     crate::error::value(libm::sqrt((1.0 + 2.0 * x) / (1.0 - x)))
 }
+
+/// The refractive index with derivatives for `(t, rho, wavelength)` (crate-internal; the `_u`
+/// forms use it). The formula is the one of [`refractive_index`].
+pub(crate) fn n_dual<const K: usize>(t: Dual<K>, rho: Dual<K>, lam: Dual<K>) -> Dual<K> {
+    let c = Dual::<K>::c;
+    let tb = t / c(273.15);
+    let rb = rho / c(1000.0);
+    let lb = lam / c(0.589);
+    let l2 = lb * lb;
+    let sum = c(A[0])
+        + c(A[1]) * rb
+        + c(A[2]) * tb
+        + c(A[3]) * l2 * tb
+        + c(A[4]) / l2
+        + c(A[5]) / (l2 - c(L_UV * L_UV))
+        + c(A[6]) / (l2 - c(L_IR * L_IR))
+        + c(A[7]) * rb * rb;
+    let x = rb * sum;
+    ((c(1.0) + c(2.0) * x) / (c(1.0) - x)).sqrt()
+}
+
+pub use crate::region_u::{refractive_index_propagate, refractive_index_u};

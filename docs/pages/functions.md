@@ -470,6 +470,9 @@ Plain call: `let h = state_pt(10.0, 500.0)?.h;`. Uncertain call: `let h = state_
 - `thermal_coefficients_pt_u` and `region5_thermal_coefficients_u`: the coefficients with a standard deviation.
 - `quality_ph_u` and `quality_ps_u`: the vapor quality with a standard deviation. `wet_properties_px_u`: volume, internal energy, enthalpy and entropy of wet steam.
 - `surface_tension_u` and `viscosity_u`: the value with a standard deviation.
+- `region1_u`, `region2_u`, `region2_metastable_u`: the ten fields of a state with a standard deviation. These calls have no formula seam; only a range limit gives the `near_limit` warning. For `region2_metastable_u` the limits of `t` are those at the nominal pressure (the 5 % moisture line and saturation).
+- `saturation_pressure_u`, `saturation_pressure_slope_u`, `saturation_temperature_u`, `saturation_temperature_slope_u`, `vaporization_enthalpy_u`: the value with a standard deviation. The slope of `saturation_temperature_u` is the implicit one, `1 / (dp/dT)`. There is no seam at 595 K: both sides are the same equation.
+- `refractive_index_u` and `dielectric_constant_u`: the value with a standard deviation. A density of 0 is the edge of the range and gives the `near_limit` warning when its standard deviation is above 0.
 
 A warning `near_limit` comes with the result when the number, plus or minus 2 standard deviations, leaves the range of an input. Near the saturation line (`state_pt_u` in regions 1 and 2) or near 1073.15 K (regions 2 and 5) the formula changes. When the output changes by at most 1 % of its standard deviation (a corner) the result comes with the warning. When it changes by more (a jump) that output is unavailable, with a reason, and the other outputs stay normal. The table of these places is in `docs/uncertainty-scope.md`. `region_of` has no `_u` form: its result is a region name, not a number. `thermal_conductivity` and `thermal_conductivity_rho_t` have no `_u` form yet.
 

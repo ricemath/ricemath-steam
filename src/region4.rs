@@ -33,7 +33,7 @@ use crate::error::{Error, check, value};
 use crate::float::Float;
 
 /// The coefficients `n1` to `n10` of the saturation equation (IAPWS-IF97).
-const N: [f64; 10] = [
+pub(crate) const N: [f64; 10] = [
     0.116_705_214_527_67e4,
     -0.724_213_167_032_06e6,
     -0.170_738_469_400_92e2,
@@ -405,6 +405,13 @@ pub fn saturation_temperature<T: Float>(p: T) -> Result<T, Error> {
     let small = n9 + n10 * d;
     value(2.0 * small / (big + libm::sqrt(big * big - 4.0 * small)))
 }
+
+pub use crate::region_u::{
+    saturation_pressure_propagate, saturation_pressure_slope_propagate,
+    saturation_pressure_slope_u, saturation_pressure_u, saturation_temperature_propagate,
+    saturation_temperature_slope_propagate, saturation_temperature_slope_u,
+    saturation_temperature_u, vaporization_enthalpy_propagate, vaporization_enthalpy_u,
+};
 
 #[cfg(test)]
 mod tests {

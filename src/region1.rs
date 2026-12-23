@@ -131,3 +131,5 @@ pub(crate) fn gibbs(p: f64, t: f64) -> (f64, f64, Gibbs) {
     let d = series(&TABLE, 7.1 - pi, tau - 1.222);
     (pi, tau, (d.f, -d.fx, d.fxx, d.fy, d.fyy, -d.fxy))
 }
+
+pub use crate::region_u::{region1_propagate, region1_u};

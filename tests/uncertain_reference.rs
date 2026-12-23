@@ -4,7 +4,10 @@
 
 use ricemath_steam::select::PropField;
 use ricemath_steam::uncertain::{Propagated, UncertainError};
-use ricemath_steam::{region5, select, surface, viscosity};
+use ricemath_steam::{
+    dielectric, refractive, region1, region2, region2_metastable, region4, region5, select,
+    surface, viscosity,
+};
 
 /// A value and its gradient, or `None` when the output is unavailable.
 type Row = Option<(f64, Vec<f64>)>;
@@ -42,6 +45,42 @@ fn propagate(name: &str, x: &[f64]) -> Vec<Row> {
         "wet_properties_px" => pack_all(select::wet_properties_px_propagate(&two, &z2, None)),
         "surface_tension" => pack(surface::surface_tension_propagate(&[x[0]], &[0.0], None)),
         "viscosity" => pack(viscosity::viscosity_propagate(&two, &z2, None)),
+        "region1" => pack_all(region1::region1_propagate(&two, &z2, None)),
+        "region2" => pack_all(region2::region2_propagate(&two, &z2, None)),
+        "region2_metastable" => pack_all(region2_metastable::region2_metastable_propagate(
+            &two, &z2, None,
+        )),
+        "saturation_pressure" => pack(region4::saturation_pressure_propagate(
+            &[x[0]],
+            &[0.0],
+            None,
+        )),
+        "saturation_pressure_slope" => pack(region4::saturation_pressure_slope_propagate(
+            &[x[0]],
+            &[0.0],
+            None,
+        )),
+        "saturation_temperature" => pack(region4::saturation_temperature_propagate(
+            &[x[0]],
+            &[0.0],
+            None,
+        )),
+        "saturation_temperature_slope" => pack(region4::saturation_temperature_slope_propagate(
+            &[x[0]],
+            &[0.0],
+            None,
+        )),
+        "vaporization_enthalpy" => pack(region4::vaporization_enthalpy_propagate(
+            &[x[0]],
+            &[0.0],
+            None,
+        )),
+        "dielectric_constant" => pack(dielectric::dielectric_constant_propagate(&two, &z2, None)),
+        "refractive_index" => pack(refractive::refractive_index_propagate(
+            &[x[0], x[1], x[2]],
+            &[0.0; 3],
+            None,
+        )),
         _ => panic!("unknown function {name}"),
     }
 }
@@ -74,5 +113,5 @@ fn reference_derivatives_agree_with_mpmath() {
         }
         rows += 1;
     }
-    assert!(rows > 150, "{rows} rows");
+    assert!(rows > 250, "{rows} rows");
 }
