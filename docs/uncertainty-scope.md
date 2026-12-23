@@ -84,6 +84,10 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 |---|---|---|---|
 | `b23::b23_pressure` | in scope | 623.15 <= t <= 863.15 | No interior branch; domain edges E and float rounding F |
 | `b23::b23_temperature` | in scope | 16.5291643 <= p <= 100 | No interior branch; domain edges E and float rounding F |
+| `b23::b23_pressure_u` | in scope | 623.15 <= t <= 863.15; uncertain form of `b23::b23_pressure` | Same as the plain function |
+| `b23::b23_pressure_propagate` | in scope | 623.15 <= t <= 863.15; gradient form | Same as the plain function |
+| `b23::b23_temperature_u` | in scope | 16.5291643 <= p <= 100; uncertain form of `b23::b23_temperature` | Same as the plain function |
+| `b23::b23_temperature_propagate` | in scope | 16.5291643 <= p <= 100; gradient form | Same as the plain function |
 | `batch::batch_kernel` | out of scope: helper or exact region enum | — | — |
 | `batch::force_scalar_kernel` | out of scope: helper or exact region enum | — | — |
 | `batch::b23_pressure_batch` | out of scope: batch array input | — | — |
