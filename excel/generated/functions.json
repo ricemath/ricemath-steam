@@ -617,6 +617,104 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "DIELECTRIC_CONSTANT",
+      "name": "DIELECTRIC_CONSTANT",
+      "description": "Static dielectric constant of water (IAPWS R8-97).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REFRACTIVE_INDEX",
+      "name": "REFRACTIVE_INDEX",
+      "description": "Refractive index of water and steam (IAPWS R9-97).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Wavelength in micrometres, 0.2 <= wavelength <= 1.1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REGION2_METASTABLE",
+      "name": "REGION2_METASTABLE",
+      "description": "Metastable steam in region 2 below the saturation line.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0.000611657 <= p <= 10.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THERMAL_CONDUCTIVITY_RHO_T",
+      "name": "THERMAL_CONDUCTIVITY_RHO_T",
+      "description": "Thermal conductivity with the critical enhancement from density and temperature.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 623.15 <= t <= 863.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

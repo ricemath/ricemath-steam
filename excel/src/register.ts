@@ -40,6 +40,10 @@ export const associations = {
   WET_PROPERTIES_PX: functions.wet_properties_px,
   SURFACE_TENSION: functions.surface_tension,
   VISCOSITY: functions.viscosity,
+  DIELECTRIC_CONSTANT: functions.dielectric_constant,
+  REFRACTIVE_INDEX: functions.refractive_index,
+  REGION2_METASTABLE: functions.region2_metastable,
+  THERMAL_CONDUCTIVITY_RHO_T: functions.thermal_conductivity_rho_t,
 };
 
 Office.onReady(async (): Promise<void> => {
