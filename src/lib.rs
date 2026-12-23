@@ -74,6 +74,7 @@ pub mod region4;
 pub mod region5;
 pub mod select;
 pub mod surface;
+pub mod uncertain;
 pub mod viscosity;
 
 pub use error::Error;
