@@ -260,7 +260,7 @@ pub fn viscosity_propagate<T: Float>(
     }
     let ex = libm::exp(d * s);
     let mu = 1e-4 * zero * ex;
-    let g_rho = mu * (s + d * s_dm) / 322.0;
-    let g_t = 1e-4 * ex * (dzero + zero * d * s_dt * (-tc / (t * t)));
+    let g_rho = mu * (s + d * slope_m) / 322.0;
+    let g_t = 1e-4 * ex * (dzero + zero * d * slope_t * (-tc / (t * t)));
     Ok(finish(v, [g_rho, g_t], &u, corr, warning))
 }

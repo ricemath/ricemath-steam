@@ -107,6 +107,11 @@ def inventory() -> list[str]:
             if name in LIMITS:
                 decision, limits = "in scope", LIMITS[name]
                 seams = SEAMS.get(name, "No interior branch; domain edges E and float rounding F")
+            elif name.endswith(("_u", "_propagate")) and name.rsplit("_", 1)[0] in LIMITS:
+                base = name.rsplit("_", 1)[0]
+                kind = "uncertain form of" if name.endswith("_u") else "gradient form of"
+                decision, limits = "in scope", f"{LIMITS[base]}; {kind} `{path.stem}::{base}`"
+                seams = "Same as the plain function"
             elif name.endswith("_batch"):
                 decision, limits, seams = "out of scope: batch array input", "—", "—"
             elif name in ("batch_kernel", "force_scalar_kernel", "region_of"):
