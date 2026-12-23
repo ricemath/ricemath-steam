@@ -272,7 +272,7 @@ pub fn region3_propagate<T: Float>(
 /// ```
 /// use ricemath_steam::region3::region3_pt_u;
 /// use ricemath_steam::uncertain::Measured;
-/// let s = region3_pt_u(Measured::new(25.0_f64, 0.1)?, Measured::new(700.0, 1.0)?)?;
+/// let s = region3_pt_u(Measured::new(100.0_f64, 0.1)?, Measured::new(700.0, 1.0)?)?;
 /// assert!(s.rho.is_ok_and(|x| x.std_dev > 0.0));
 /// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
 /// ```
@@ -308,7 +308,7 @@ pub fn region3_pt_u<T: Float>(
 ///
 /// ```
 /// use ricemath_steam::region3::region3_pt_propagate;
-/// let r = region3_pt_propagate(&[25.0_f64, 700.0], &[0.0, 0.0], None)?;
+/// let r = region3_pt_propagate(&[100.0_f64, 700.0], &[0.0, 0.0], None)?;
 /// assert!(r[2].as_ref().is_ok_and(|x| x.gradient[0] != 0.0));
 /// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
 /// ```
