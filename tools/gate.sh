@@ -439,6 +439,15 @@ for t in CoverageTest ErrorTest ThreadTest ReplayTest AdditionsTest LoaderTest; 
 done
 javadoc -Xdoclint:all -Xwerror -quiet -d target/java/doc java/src/main/java/com/ricemath/steam/*.java
 
+step "C#: dotnet build with no package source, dotnet format, console tests (csharp/)"
+require_tool dotnet
+for proj in csharp/src/RiceMath.Steam.csproj csharp/tests/RiceMath.Steam.Tests.csproj; do
+  dotnet build "$proj" -c Release -p:RestoreSources=/nonexistent-package-source -nologo -v q
+  dotnet format "$proj" --verify-no-changes --no-restore
+done
+RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" \
+  dotnet run --no-build -c Release --project csharp/tests/RiceMath.Steam.Tests.csproj
+
 step "maven.yml: only a v* tag publishes, no reusable workflow of another repository"
 grep -q "tags: \['v\*'\]" .github/workflows/maven.yml || fail "maven.yml must trigger on v* tags"
 grep -q "environment: maven-central" .github/workflows/maven.yml || fail "maven.yml publish needs the environment maven-central"

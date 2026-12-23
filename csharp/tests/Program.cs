@@ -1,0 +1,269 @@
+using System.Globalization;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using RiceMath.Steam;
+
+// A console test program: it prints each failure and returns a non-zero exit code when any test fails.
+List<string> failures = new();
+
+void Require(bool ok, string message)
+{
+    if (!ok)
+    {
+        failures.Add(message);
+    }
+}
+
+string Root()
+{
+    DirectoryInfo? dir = new(AppContext.BaseDirectory);
+    while (dir != null && !File.Exists(Path.Combine(dir.FullName, "capi/include/ricemath_steam.h")))
+    {
+        dir = dir.Parent;
+    }
+
+    return dir?.FullName ?? throw new InvalidOperationException("repository root not found");
+}
+
+string Pascal(string snake) => string.Concat(snake.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+
+double Num(string s) => s switch
+{
+    "nan" => double.NaN,
+    "inf" => double.PositiveInfinity,
+    "-inf" => double.NegativeInfinity,
+    _ => double.Parse(s, CultureInfo.InvariantCulture),
+};
+
+string root = Root();
+
+// Coverage: each function of the header has a method, or a named reason in csharp/README.md.
+void Coverage()
+{
+    string header = File.ReadAllText(Path.Combine(root, "capi/include/ricemath_steam.h"));
+    string readme = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
+    string[] excused = { "rm_steam_error_kind", "rm_steam_error_kind_name" };
+    MatchCollection found = Regex.Matches(header, @"^(?:const char \*|int32_t )(rm_steam_\w+)\(", RegexOptions.Multiline);
+    Require(found.Count > 60, "too few functions in the header: " + found.Count);
+    foreach (Match m in found)
+    {
+        string name = m.Groups[1].Value;
+        bool f32 = name.EndsWith("_f32", StringComparison.Ordinal);
+        string baseName = (f32 ? name[..^4] : name)["rm_steam_".Length..];
+        if (excused.Contains(name))
+        {
+            Require(readme.Contains($"`{name}`", StringComparison.Ordinal), $"{name} has no reason in csharp/README.md");
+            continue;
+        }
+
+        MethodInfo[] methods = typeof(Steam).GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Where(x => x.Name == Pascal(baseName)).ToArray();
+        Type want = f32 ? typeof(float) : typeof(double);
+        bool any = methods.Any(x => x.GetParameters().Length == 0 || x.GetParameters().All(p => p.ParameterType == want));
+        Require(any, $"{name} has no C# method {Pascal(baseName)}");
+    }
+}
+
+// Replay: the fixtures of tests/fixtures, at the bound of each row.
+int Replay(string file, bool f32)
+{
+    double eps = Math.Pow(2, f32 ? -23 : -52);
+    Dictionary<string, (double, double)> last = new();
+    int rows = 0;
+    int errors = 0;
+    int before = failures.Count;
+    foreach (string line in File.ReadLines(Path.Combine(root, "tests/fixtures", file)))
+    {
+        if (line.StartsWith('#') || line.StartsWith("function\t", StringComparison.Ordinal))
+        {
+            continue;
+        }
+
+        string[] r = line.Split('\t');
+        string[] key = r[0].Split('.', 2);
+        int argc = r[2] == "-" ? 1 : 2;
+        object[] args = new object[argc];
+        for (int i = 0; i < argc; i++)
+        {
+            double v = Num(r[1 + i]);
+            args[i] = f32 ? (object)(float)v : (object)v;
+        }
+
+        Type type = f32 ? typeof(float) : typeof(double);
+        MethodInfo? method = typeof(Steam).GetMethod(Pascal(key[0]), Enumerable.Repeat(type, argc).ToArray());
+        string at = $"{file} {r[0]}({string.Join(",", args)})";
+        if (method == null)
+        {
+            failures.Add(at + ": no method");
+            continue;
+        }
+
+        rows++;
+        object? got = null;
+        SteamException? error = null;
+        try
+        {
+            got = method.Invoke(null, args);
+        }
+        catch (TargetInvocationException e) when (e.InnerException is SteamException se)
+        {
+            error = se;
+        }
+
+        if (r[3] != "-")
+        {
+            errors++;
+            string[] want = r[3].Split(':', 2);
+            ErrorKind kind = Enum.Parse<ErrorKind>(want[0]);
+            if (error == null || error.Kind != kind || (want.Length > 1 && want[1] != error.Field))
+            {
+                failures.Add($"{at}: expected {r[3]}, got {error?.ToString() ?? "no error"}");
+            }
+
+            continue;
+        }
+
+        if (error != null)
+        {
+            failures.Add($"{at}: unexpected {error.Message}");
+            continue;
+        }
+
+        double y;
+        if (got is Region region)
+        {
+            y = (int)region;
+        }
+        else if (key.Length > 1)
+        {
+            object field = got!.GetType().GetProperty(Pascal(key[1]))!.GetValue(got)!;
+            y = Convert.ToDouble(field, CultureInfo.InvariantCulture);
+        }
+        else
+        {
+            y = Convert.ToDouble(got, CultureInfo.InvariantCulture);
+        }
+
+        double o = Num(r[4]);
+        double bound = Num(r[6]) * eps * Num(r[5]);
+        if (!(Math.Abs(y - o) <= bound))
+        {
+            failures.Add($"{at}: route O: got {y} oracle {o} bound {bound}");
+        }
+
+        if (r[7] != "-" && r[8] != "-" && !(Math.Abs(y - Num(r[7])) <= bound + Num(r[8])))
+        {
+            failures.Add($"{at}: route T");
+        }
+
+        if (r[9] != "-")
+        {
+            bool had = last.TryGetValue(r[10], out (double, double) prev);
+            last[r[10]] = (y, bound);
+            double step = !had ? 0 : r[9] == "up" ? y - prev.Item1 : prev.Item1 - y;
+            if (had && -step > 2 * Math.Max(bound, prev.Item2))
+            {
+                failures.Add($"{at}: route P");
+            }
+        }
+    }
+
+    Require(rows > 5000 && errors > 100, $"too few rows in {file}: {rows} {errors}");
+    Console.WriteLine($"replay {file}: {rows} rows, {failures.Count - before} failures");
+    return rows;
+}
+
+// Errors: a rejected input throws SteamException with its kind and fields; the process goes on.
+void Errors()
+{
+    SteamException e = Assert(() => Steam.Region1(-1.0, 300.0));
+    Require(e.Kind == ErrorKind.InvalidInput, "kind of Region1(-1, 300): " + e.Kind);
+    Require(e.ArgumentPosition == 0, "position " + e.ArgumentPosition);
+    Require(e.Field.Length > 0 && e.Reason.Length > 0, "field and reason are empty");
+    SteamException r = Assert(() => Steam.Region1(1.0, 2000.0));
+    Require(r.Kind == ErrorKind.OutOfRange && r.ArgumentPosition == 1, "range error: " + r.Message);
+    Require((r.Set & SteamException.HasExpectedValue) != 0 || (r.Set & SteamException.HasFoundValue) != 0 || r.Set == 0,
+        "set bits");
+    SteamException f = Assert(() => Steam.Region1(float.NaN, 300f));
+    Require(f.Kind == ErrorKind.InvalidInput, "f32 NaN: " + f.Kind);
+    Require(Steam.Version().Length > 0, "version is empty");
+}
+
+SteamException Assert(Action action)
+{
+    try
+    {
+        action();
+    }
+    catch (SteamException e)
+    {
+        return e;
+    }
+
+    failures.Add("no exception");
+    return new SteamException(ErrorKind.UnknownError, -1, string.Empty);
+}
+
+// Threads: 4 threads call the library at once.
+void Threads()
+{
+    State expected = Steam.Region1(3.0, 300.0);
+    int bad = 0;
+    Thread[] threads = new Thread[4];
+    for (int i = 0; i < threads.Length; i++)
+    {
+        threads[i] = new Thread(() =>
+        {
+            for (int n = 0; n < 2000; n++)
+            {
+                if (Steam.Region1(3.0, 300.0) != expected)
+                {
+                    Interlocked.Increment(ref bad);
+                }
+
+                try
+                {
+                    Steam.Region1(-1.0, 300.0);
+                    Interlocked.Increment(ref bad);
+                }
+                catch (SteamException)
+                {
+                }
+            }
+        });
+        threads[i].Start();
+    }
+
+    foreach (Thread t in threads)
+    {
+        t.Join();
+    }
+
+    Require(bad == 0, "thread results differ: " + bad);
+}
+
+// Arrays and the f32 form.
+void Shapes()
+{
+    Require(Steam.WetPropertiesPx(1.0, 0.5).Length == 4, "wet properties length");
+    Require(Steam.Region5ThermalCoefficients(1.0, 1500.0).Length == 3, "coefficients length");
+    Require(Steam.RegionOf(3.0, 300.0) == Region.Liquid, "region of 3 MPa, 300 K");
+    StateF32 s = Steam.Region1(3.0f, 300.0f);
+    Require(Math.Abs(s.Rho - Steam.Region1(3.0, 300.0).Rho) < 1e-3 * s.Rho, "f32 density");
+}
+
+foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes })
+{
+    test();
+}
+
+Replay("values.tsv", false);
+Replay("values_f32.tsv", true);
+
+foreach (string f in failures.Take(30))
+{
+    Console.Error.WriteLine("FAIL: " + f);
+}
+
+Console.WriteLine(failures.Count == 0 ? "csharp tests ok" : $"csharp tests: {failures.Count} failures");
+return failures.Count == 0 ? 0 : 1;
