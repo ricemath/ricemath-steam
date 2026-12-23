@@ -107,8 +107,11 @@ package body Fluid_Tests is
 
       procedure Conductivity_Rows;
       procedure Conductivity_Rows is
-         Data : constant Fixture_Reader.Table :=
-           Fixture_Reader.Read ("tests/data/conductivity_critical.tsv");
+         --  The Float test reads the rows of the f32 inputs (see the generator).
+         Data : constant Fixture_Reader.Table := Fixture_Reader.Read
+           (if Real'Machine_Mantissa = 53
+            then "tests/data/conductivity_critical.tsv"
+            else "tests/data/conductivity_critical_f32.tsv");
          Count : Natural := 0;
          Rel : constant Long_Float :=
            (if Real'Machine_Mantissa = 53 then 1.0e-8 else 1.0e-5);
