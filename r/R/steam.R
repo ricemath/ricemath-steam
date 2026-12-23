@@ -156,3 +156,19 @@ quality_ps_f32 <- function(p, s) call_steam("quality_ps_f32", p, s)
 wet_properties_px <- function(p, x) call_steam("wet_properties_px", p, x)
 
 wet_properties_px_f32 <- function(p, x) call_steam("wet_properties_px_f32", p, x)
+
+thermal_conductivity_rho_t <- function(rho, t) call_steam("thermal_conductivity_rho_t", rho, t)
+
+thermal_conductivity_rho_t_f32 <- function(rho, t) call_steam("thermal_conductivity_rho_t_f32", rho, t)
+
+region2_metastable <- function(p, t) with_state_names(call_steam("region2_metastable", p, t))
+
+region2_metastable_f32 <- function(p, t) with_state_names(call_steam("region2_metastable_f32", p, t))
+
+dielectric_constant <- function(t, rho) call_steam("dielectric_constant", t, rho)
+
+dielectric_constant_f32 <- function(t, rho) call_steam("dielectric_constant_f32", t, rho)
+
+refractive_index <- function(t, rho, wavelength) call_steam("refractive_index", t, rho, wavelength)
+
+refractive_index_f32 <- function(t, rho, wavelength) call_steam("refractive_index_f32", t, rho, wavelength)
