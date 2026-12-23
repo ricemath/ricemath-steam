@@ -94,6 +94,9 @@ No function of the C library takes a callback, so no function needs the special 
 - `rm_steam_error_kind`: the package reads the status of each call itself and gives you `ErrorKind`, never a number.
 - `rm_steam_error_kind_name`: `ErrorKind` is an enum and has its own name.
 
+The batch functions and `batch_kernel` are in the Rust library only.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
+
 ### `Region1`
 
 - **In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
