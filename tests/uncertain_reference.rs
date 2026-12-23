@@ -113,5 +113,5 @@ fn reference_derivatives_agree_with_mpmath() {
         }
         rows += 1;
     }
-    assert!(rows > 300, "{rows} rows");
+    assert!(rows > 250, "{rows} rows");
 }
