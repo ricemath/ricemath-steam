@@ -1,5 +1,6 @@
       * Calls four C functions through CALL STATIC and checks the result.
-      * Command line: FUNC A1 A2 A3 MODE EXPECTED
+      * Command line: FUNC A1 A2 A3 MODE EXPECTED. Each argument A is
+      * the bit pattern of the double as an unsigned decimal.
       *   FUNC: DIEL, REFR, RHOT, META.  MODE B: EXPECTED is the result
       *   bit pattern as an unsigned decimal. MODE D: EXPECTED is a
       *   decimal, compared at relative 1e-8 (META compares field V).
@@ -17,9 +18,12 @@
        01 S3 PIC X(40).
        01 MD PIC X.
        01 SEXP PIC X(40).
-       01 A1 USAGE COMP-2.
-       01 A2 USAGE COMP-2.
-       01 A3 USAGE COMP-2.
+       01 I1 USAGE BINARY-DOUBLE UNSIGNED.
+       01 A1 REDEFINES I1 USAGE COMP-2.
+       01 I2 USAGE BINARY-DOUBLE UNSIGNED.
+       01 A2 REDEFINES I2 USAGE COMP-2.
+       01 I3 USAGE BINARY-DOUBLE UNSIGNED.
+       01 A3 REDEFINES I3 USAGE COMP-2.
        01 RC USAGE BINARY-LONG.
        01 OUT1 USAGE COMP-2.
        01 OUT1-BITS REDEFINES OUT1 USAGE BINARY-DOUBLE UNSIGNED.
@@ -30,9 +34,9 @@
            ACCEPT CMD FROM COMMAND-LINE
            UNSTRING CMD DELIMITED BY ALL SPACE INTO
                 FUNC S1 S2 S3 MD SEXP
-           COMPUTE A1 = FUNCTION NUMVAL(S1)
-           COMPUTE A2 = FUNCTION NUMVAL(S2)
-           COMPUTE A3 = FUNCTION NUMVAL(S3)
+           COMPUTE I1 = FUNCTION NUMVAL(S1)
+           COMPUTE I2 = FUNCTION NUMVAL(S2)
+           COMPUTE I3 = FUNCTION NUMVAL(S3)
            EVALUATE FUNC
              WHEN "DIEL"
                CALL STATIC "rm_steam_dielectric_constant"
