@@ -433,11 +433,56 @@ done
 mkdir -p target/java/main target/java/test target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/main java/src/main/java/com/ricemath/steam/*.java
 javac --release 22 -Xlint:all -Werror -cp target/java/main -d target/java/test java/src/test/java/com/ricemath/steam/*.java
-for t in CoverageTest ErrorTest ThreadTest ReplayTest; do
+for t in CoverageTest ErrorTest ThreadTest ReplayTest LoaderTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
     -cp target/java/main:target/java/test "com.ricemath.steam.$t"
 done
 javadoc -Xdoclint:all -Xwerror -quiet -d target/java/doc java/src/main/java/com/ricemath/steam/*.java
+
+step "Java: jar with the C library, replay from the jar, pom.xml check (java/)"
+python3 -I - <<'GATEPY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+cargo = re.search(r'^version = "([^"]+)"', Path("Cargo.toml").read_text(encoding="utf-8"), re.M)
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+try:
+    root = ET.parse("java/pom.xml").getroot()
+except ET.ParseError as error:
+    sys.exit(f"gate: ERROR: java/pom.xml is not well formed: {error}")
+for field in ("groupId", "artifactId", "version", "name", "description", "url"):
+    if root.find(f"m:{field}", ns) is None or not (root.find(f"m:{field}", ns).text or "").strip():
+        sys.exit(f"gate: ERROR: java/pom.xml has no {field}")
+if root.find("m:groupId", ns).text != "com.ricemath" or root.find("m:artifactId", ns).text != "ricemath-steam":
+    sys.exit("gate: ERROR: java/pom.xml has the wrong coordinates")
+if root.find("m:version", ns).text != cargo.group(1):
+    sys.exit("gate: ERROR: java/pom.xml version differs from Cargo.toml")
+if len(root.findall("m:licenses/m:license", ns)) < 2:
+    sys.exit("gate: ERROR: java/pom.xml needs both licences")
+for path in ("m:developers/m:developer", "m:scm/m:url"):
+    if root.find(path, ns) is None:
+        sys.exit(f"gate: ERROR: java/pom.xml has no {path}")
+if root.find("m:dependencies", ns) is not None:
+    sys.exit("gate: ERROR: java/pom.xml must have no dependency")
+text = Path("java/pom.xml").read_text(encoding="utf-8")
+if "maven-source-plugin" not in text or "maven-javadoc-plugin" not in text:
+    sys.exit("gate: ERROR: java/pom.xml needs the source and javadoc jars")
+GATEPY
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) jar_key=linux-x86_64; jar_file=libricemath_steam_capi.so ;;
+  Linux-aarch64) jar_key=linux-aarch64; jar_file=libricemath_steam_capi.so ;;
+  *) fail "no jar platform for $(uname -s)-$(uname -m)" ;;
+esac
+rm -rf target/jar
+mkdir -p "target/jar/stage/native/$jar_key"
+cp "target/release/$jar_file" "target/jar/stage/native/$jar_key/"
+jar --create --file target/jar/ricemath-steam.jar -C target/java/main . -C target/jar/stage native
+for t in LoaderTest ReplayTest; do
+  env -u RICEMATH_STEAM_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
+    -cp "target/jar/ricemath-steam.jar:target/java/test" "com.ricemath.steam.$t"
+done
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
