@@ -370,7 +370,7 @@ mod tests {
 
     fn first<T: Float + Values>() {
         let c = |v: f64| T::from_f64(v);
-        let cases: [(u32, &[f64], Vec<f64>); 19] = [
+        let cases: [(u32, &[f64], Vec<f64>); 15] = [
             (0, &[623.15], flat(b23::b23_pressure(c(623.15)))),
             (1, &[20.0], flat(b23::b23_temperature(c(20.0)))),
             (
