@@ -86,7 +86,7 @@ int Replay(string file, bool f32)
         for (int i = 0; i < argc; i++)
         {
             double v = Num(r[1 + i]);
-            args[i] = f32 ? (float)v : v;
+            args[i] = f32 ? (object)(float)v : (object)v;
         }
 
         Type type = f32 ? typeof(float) : typeof(double);
