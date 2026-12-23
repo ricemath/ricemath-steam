@@ -1,1 +1,2 @@
 Fix failing doctests region3_pt_u/propagate in src/region3_5_u.rs; run cargo test --doc.
+- 2026-12-23T20:22:34Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, csharp/.gitignore, csharp/Directory.Build.props, csharp/README.md, csharp/src/Loader.cs, csharp/src/RiceMath.Steam.csproj, csharp/src/Steam.cs, csharp/src/Types.cs, csharp/tests/Program.cs, csharp/tests/RiceMath.Steam.Tests.csproj, docs/c-api.md, docs/excel.md.
