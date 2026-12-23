@@ -36,7 +36,7 @@ func seamed(jump float64) Formula {
 		Seams: []Seam{{
 			Input:    "x",
 			Distance: func(x []float64) (float64, []float64) { return x[0] - 5, []float64{1, 0} },
-			Step: func(x []float64) []float64 {
+			Step: func(_ []float64) []float64 {
 				return []float64{jump, 0}
 			},
 		}},
@@ -193,7 +193,7 @@ func TestJumpsAndUnavailableOutputs(t *testing.T) {
 		t.Fatalf("single: %v", err)
 	}
 	f.Seams[0].Step = func([]float64) []float64 { return []float64{1, 1} }
-	f.Side = func(x []float64, flip []bool) ([]float64, [][]float64, error) {
+	f.Side = func(_ []float64, flip []bool) ([]float64, [][]float64, error) {
 		return nil, nil, errors.New("no value")
 	}
 	if _, err := PropagateAll(f, in, nil); !errors.As(err, &ue) || !errors.Is(err, ErrNoValue) {
@@ -209,7 +209,7 @@ func TestMultipleSeamCombinations(t *testing.T) {
 		{"x", func(x []float64) (float64, []float64) { return x[0] - 5, []float64{1, 0} }, func([]float64) []float64 { return []float64{0} }},
 		{"y", func(x []float64) (float64, []float64) { return x[1] - 4, []float64{0, 1} }, func([]float64) []float64 { return []float64{0} }},
 	}
-	f.Side = func(x []float64, flip []bool) ([]float64, [][]float64, error) {
+	f.Side = func(_ []float64, flip []bool) ([]float64, [][]float64, error) {
 		seen[[2]bool{flip[0], flip[1]}] = true
 		return []float64{0}, [][]float64{{1, 1}}, nil
 	}

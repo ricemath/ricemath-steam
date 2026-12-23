@@ -56,7 +56,7 @@ func (e *UnavailableError) Is(target error) bool { return target == ErrNoValue }
 // WarningKind is the kind of a Warning.
 type WarningKind int
 
-// NearLimit: the value plus or minus 2 standard deviations leaves a range or is near a seam.
+// NearLimit marks that the value plus or minus 2 standard deviations leaves a range or is near a seam.
 const NearLimit WarningKind = iota + 1
 
 // Warning names the input that causes it.
@@ -141,7 +141,10 @@ func CheckInputs(stdDev []float64, names []string, corr [][]float64) error {
 	if corr == nil {
 		return nil
 	}
-	n := len(stdDev)
+	return checkCorrelation(corr, len(stdDev))
+}
+
+func checkCorrelation(corr [][]float64, n int) error {
 	if len(corr) != n {
 		return &BadCorrelationError{Reason: "has the wrong size"}
 	}
