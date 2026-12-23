@@ -79,3 +79,23 @@ fn every_public_function_has_a_scope_decision() {
         );
     }
 }
+
+#[test]
+fn baseline_covers_both_types_and_three_points_for_each_plain_call() {
+    let pinned = baseline();
+    assert!(!pinned.is_empty(), "the baseline must not be empty");
+    for (key, signature) in &pinned {
+        if !key.starts_with("rust ") || !signature.contains("Result<") || signature.contains("&[") {
+            continue;
+        }
+        for typ in ["f32", "f64"] {
+            for point in 0..3 {
+                let key = format!("bits {} {typ} {point}", key.trim_start_matches("rust "));
+                let result = pinned
+                    .get(&key)
+                    .unwrap_or_else(|| panic!("missing normal point: {key}"));
+                assert!(!result.starts_with("Err:"), "{key}: {result}");
+            }
+        }
+    }
+}

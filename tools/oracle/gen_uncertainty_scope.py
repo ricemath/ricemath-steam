@@ -36,7 +36,7 @@ LIMITS = {
     "saturation_temperature_slope": "0.000611212 <= p <= 22.064",
     "vaporization_enthalpy": "273.15 <= t <= 623.15",
     "b23_pressure": "623.15 <= t <= 863.15",
-    "b23_temperature": "16.5291642526 <= p <= 100",
+    "b23_temperature": "16.5291643 <= p <= 100",
     "surface_tension": "273.15 <= t <= 647.096",
     "viscosity": "rho >= 0; 273.15 <= t <= 1173.15",
     "thermal_conductivity_background": "rho >= 0; 273.15 <= t <= 1173.15",
@@ -102,13 +102,13 @@ def inventory() -> list[str]:
             if name in LIMITS:
                 decision, limits = "in scope", LIMITS[name]
                 seams = SEAMS.get(name, "No interior branch; domain edges E and float rounding F")
-            else:
-                decision = (
-                    "out of scope: batch array input"
-                    if name.endswith("_batch")
-                    else "out of scope: helper (kernel control or exact region enum)"
-                )
+            elif name.endswith("_batch"):
+                decision, limits, seams = "out of scope: batch array input", "—", "—"
+            elif name in ("batch_kernel", "force_scalar_kernel", "region_of"):
+                decision = "out of scope: helper or exact region enum"
                 limits, seams = "—", "—"
+            else:
+                sys.exit(f"scope decision needed for {path.stem}::{name}")
             rows.append(f"| `{path.stem}::{name}` | {decision} | {limits} | {seams} |")
     rows.extend(
         f"| `float::{name}` | out of scope: representation conversion helper | — | — |"
@@ -119,7 +119,12 @@ def inventory() -> list[str]:
 
 def state(region: int, p: mp.mpf, t: mp.mpf) -> dict:
     """Return an independent oracle state with all ten output fields."""
-    result = getattr(F, f"region{region}")(p, t, route="O")
+    if region == 3:
+        rho = mp.findroot(lambda r: F.region3(r, t, route="O")["p"] - p, (M(100), M(700)))
+        result = F.region3(rho, t, route="O")
+        result["rho"] = rho
+    else:
+        result = getattr(F, f"region{region}")(p, t, route="O")
     return {"p": p, "t": t, **result}
 
 
@@ -223,6 +228,25 @@ def quality_seams() -> list[str]:
     return rows
 
 
+def boundary_conductivity(p: mp.mpf, *, region: int, t: mp.mpf) -> mp.mpf:
+    """Evaluate conductivity on either side of B23 at constant temperature."""
+    return property_at(t, region=region, p=p, field="lambda")
+
+
+def additional_seams() -> list[str]:
+    """Calculate region-3 joins and the tiny wet inverse algorithm switch."""
+    left = partial(property_at, region=1, p=M(20), field="lambda")
+    right = partial(property_at, region=3, p=M(20), field="lambda")
+    rows = [seam("S5 lambda; p=20; t=623.15; d/dt", left, right, M("623.15"), M("0.005"))]
+    p = F.b23_pressure(M(700), route="O")
+    left = partial(boundary_conductivity, region=2, t=M(700))
+    right = partial(boundary_conductivity, region=3, t=M(700))
+    rows.append(seam("S5 lambda; t=700; p=B23(t); d/dp", left, right, p, M("0.005")))
+    inverse = partial(F.saturation_temperature, route="O")
+    rows.append(seam("S7 Ts(p); p=0.000611213; d/dp", inverse, inverse, M("0.000611213"), M("0.1")))
+    return rows
+
+
 def calculations() -> list[str]:
     """Calculate scalar, state and conductivity seams at declared slices."""
     rows = [seam("S1 slope; t=595 K", pressure_slope, pressure_slope, M(595), M("0.001"))]
@@ -244,6 +268,7 @@ def calculations() -> list[str]:
         )
     )
     rows.extend(quality_seams())
+    rows.extend(additional_seams())
     return rows
 
 
