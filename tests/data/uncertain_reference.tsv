@@ -1,5 +1,5 @@
 # generator: tools/oracle/uncertain_reference.py; mpmath, 50 digits; numerical derivatives of the formulas of formulas.py
-# function<TAB>inputs<TAB>output index<TAB>value<TAB>gradient (one column per input); relative tolerance 1e-9
+# function, inputs, output index, value, gradient (one column per input); relative tolerance 1e-9
 state_pt	10.0,500.0	0	10.0	1.0	0.0
 state_pt	10.0,500.0	1	500.0	0.0	1.0
 state_pt	10.0,500.0	2	838.0335743356892	0.8842696145700406	-1.3099193551231516
