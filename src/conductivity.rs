@@ -31,7 +31,7 @@ use crate::error::{Error, check, value};
 use crate::float::Float;
 
 /// Dilute-gas coefficients `L0`, lowest power of `647.096 / t` first.
-const L0: [f64; 5] = [
+pub(crate) const L0: [f64; 5] = [
     2.443_221e-3,
     1.323_095e-2,
     6.770_357e-3,
@@ -40,7 +40,7 @@ const L0: [f64; 5] = [
 ];
 
 /// Density coefficients `L1` (row `i`, column `j`), including the zero entries.
-const L1: [[f64; 6]; 5] = [
+pub(crate) const L1: [[f64; 6]; 5] = [
     [
         1.603_973_57,
         -0.646_013_523,
