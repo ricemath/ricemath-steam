@@ -70,6 +70,16 @@ int32_t rm_steam_viscosity(double rho, double t, double *out, rm_steam_error_det
 int32_t rm_steam_viscosity_f32(float rho, float t, float *out, rm_steam_error_detail *detail);
 int32_t rm_steam_thermal_conductivity_background(double rho, double t, double *out, rm_steam_error_detail *detail);
 int32_t rm_steam_thermal_conductivity_background_f32(float rho, float t, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_conductivity(double p, double t, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_conductivity_f32(float p, float t, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_conductivity_rho_t(double rho, double t, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_conductivity_rho_t_f32(float rho, float t, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_region2_metastable(double p, double t, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_region2_metastable_f32(float p, float t, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
+int32_t rm_steam_dielectric_constant(double t, double rho, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_dielectric_constant_f32(float t, float rho, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_refractive_index(double t, double rho, double wavelength, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_refractive_index_f32(float t, float rho, float wavelength, float *out, rm_steam_error_detail *detail);
 /* Region selection: dimensionless IF97 region code. */
 int32_t rm_steam_region_of(double p, double t, int32_t *out, rm_steam_error_detail *detail);
 int32_t rm_steam_region_of_f32(float p, float t, int32_t *out, rm_steam_error_detail *detail);

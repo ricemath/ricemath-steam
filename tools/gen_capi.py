@@ -107,9 +107,9 @@ def declarations(source: str) -> dict[int, list[str]]:
 
 def check_templates(source: str) -> None:
     """Reject changed forwarding macros before generating their declarations."""
-    for macro in ("state1", "state2", "value1", "value2", "array2"):
+    for macro in ("state1", "state2", "value1", "value2", "value3", "array2"):
         body = re.search(r"macro_rules! " + macro + r" \{(.*?)\n\}", source, re.DOTALL)
-        inputs = "$a, $b" if macro.endswith("2") else "$a"
+        inputs = {"2": "$a, $b", "3": "$a, $b, $c"}.get(macro[-1], "$a")
         for name, typ in (("$f64n", "f64"), ("$f32n", "f32")):
             args = f"$doc, {name}, {typ}, $core, {inputs}"
             if macro.startswith(("value", "array")):
@@ -139,7 +139,7 @@ def invocations(source: str) -> dict[int, list[str]]:
     for raw in exports.splitlines()[2:-1]:
         line = source[: source.index(raw)].count("\n") + 1
         m = re.fullmatch(
-            r'\s*(state[12]|value[12]|array2|export_value)!\("(?:[^"\\]|\\.)*", (.*)\);', raw
+            r'\s*(state[12]|value[123]|array2|export_value)!\("(?:[^"\\]|\\.)*", (.*)\);', raw
         )
         if not m:
             reject(line, raw)
