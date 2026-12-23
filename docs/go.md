@@ -66,6 +66,11 @@ returns `State[float32]`. Bounds round to the input type. `Version` identifies t
 | `wet_properties_px` | `WetPropertiesPx` | p, x | [v, u, h, s] |
 | `surface_tension` | `SurfaceTension` | t | N/m |
 | `viscosity` | `Viscosity` | rho, t | Pa s |
+| `thermal_conductivity` | `ThermalConductivity` | p, t | W/(m K) |
+| `thermal_conductivity_rho_t` | `ThermalConductivityRhoT` | rho, t | W/(m K) |
+| `region2_metastable` | `Region2Metastable` | p, t | State |
+| `dielectric_constant` | `DielectricConstant` | t, rho | dimensionless |
+| `refractive_index` | `RefractiveIndex` | t, rho, wavelength | dimensionless |
 | `thermal_conductivity_background` | `ThermalConductivityBackground` | rho, t | W/(m K) |
 
 | Rust type or variant | Go name |
@@ -160,7 +165,7 @@ Run the full project check from the repository root with `nice -n 10 tools/gate.
 
 Import `errors`, `fmt`, `math` and `"ricemath.com/steam"` (package `steam`). `go/example_test.go` checks five
 examples with fixed output and 10 significant digits. These inputs are the first good B23 row and first saturation error row in
-`values.tsv`. `TestDocsGoHoldsTheExample` checks the shown code and output; `TestDocsGoNamesEveryFunction` checks all 30 mapped names.
+`values.tsv`. `TestDocsGoHoldsTheExample` checks the shown code and output; `TestDocsGoNamesEveryFunction` checks all 35 mapped names.
 
 ```go
 p, err := steam.B23Pressure(623.15)
@@ -198,3 +203,6 @@ Import `ricemath.com/steam/cgo` (package `steamcgo`) for Rust results through th
 | SurfaceTensionCgo | 463.9 |
 | B23PressureGo | 10.73 |
 | B23PressureCgo | 462.2 |
+
+
+The [Go function reference](../go/README.md#thermalconductivity) gives calls, ranges, errors and checked examples for the additions. The optional cgo package retains its existing C API.

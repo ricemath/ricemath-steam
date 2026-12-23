@@ -28,3 +28,5 @@ is unchanged; use it without lambda2 or for a density in any region.
 Tables 7, 8 and 9 of the release agree within 2e-8 (relative); see `tests/conductivity_critical.rs`.
 
 Binding precision: C and Java provide double and float; MATLAB and Octave provide double and single; the Excel XLL provides double only.
+
+Native Go now exposes the functions in this note; see `go/README.md` and `go/additions_test.go`. Ada and WebAssembly additions remain pending.

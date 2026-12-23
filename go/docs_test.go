@@ -116,8 +116,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			return true
 		})
 	}
-	if count != 30 {
-		t.Fatalf("want 30 mapped Go functions, got %d", count)
+	if count != 35 {
+		t.Fatalf("want 35 mapped Go functions, got %d", count)
 	}
 }
 

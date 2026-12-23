@@ -40,3 +40,5 @@ continues to cover its original functions; the new function has separate fixture
 and tests as named above.
 
 Binding precision: C and Java provide double and float; MATLAB and Octave provide double and single; the Excel XLL provides double only.
+
+Native Go now exposes the functions in this note; see `go/README.md` and `go/additions_test.go`. Ada and WebAssembly additions remain pending.
