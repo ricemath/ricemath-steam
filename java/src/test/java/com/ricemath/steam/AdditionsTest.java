@@ -40,6 +40,17 @@ public final class AdditionsTest {
             String[] r = line.split("\t", -1);
             double a = Double.parseDouble(r[1]);
             double b = Double.parseDouble(r[2]);
+            if (!r[3].equals("-")) {
+                final double x = a;
+                final double y = b;
+                final boolean p = r[0].equals("thermal_conductivity");
+                rejects(() -> {
+                    double ignored = p ? Steam.thermalConductivity(x, y) : Steam.thermalConductivityRhoT(x, y);
+                    Check.require(Double.isNaN(ignored), "unreachable");
+                }, line);
+                rows++;
+                continue;
+            }
             double o = Double.parseDouble(r[4]);
             double rel = Double.parseDouble(r[5]);
             double got = r[0].equals("thermal_conductivity") ? Steam.thermalConductivity(a, b)

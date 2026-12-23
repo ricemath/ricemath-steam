@@ -298,6 +298,82 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **Errors:** `INVALID_INPUT` if `rho` is NaN, infinite or negative, or `t` is NaN, infinite or not more than 0. `OUT_OF_RANGE` if `t` is outside its limits. `NO_VALUE` if the result is not finite.
 - **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
 
+### `thermalConductivity`
+
+- **In plain words:** Tells you how well water or steam carries heat at a given pressure and temperature, also near the critical point.
+- **Call:** `double thermalConductivity(double p, double t)` and `float thermalConductivity(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | see the Rust page |
+  | `t` | `double` or `float` | K | Temperature | see the Rust page |
+
+- **Result:** `double` (`float` for `float` input`, the thermal conductivity in W/(m K), with the critical enhancement.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or negative input. `OUT_OF_RANGE` outside the limits. `NO_VALUE` if the result is not finite. A `SteamException` carries the kind.
+- **Method:** IAPWS R15-11, industrial form.
+
+### `thermalConductivityRhoT`
+
+- **In plain words:** Same as `thermalConductivity`, but you give the density instead of the pressure (region 3).
+- **Call:** `double thermalConductivityRhoT(double rho, double t)` and `float thermalConductivityRhoT(float rho, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `double` or `float` | kg/m³ | Density | see the Rust page |
+  | `t` | `double` or `float` | K | Temperature | see the Rust page |
+
+- **Result:** `double` (`float` for `float` input`, the thermal conductivity in W/(m K), with the critical enhancement.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or negative input. `OUT_OF_RANGE` outside the limits. `NO_VALUE` if the result is not finite. A `SteamException` carries the kind.
+- **Method:** IAPWS R15-11, industrial form.
+
+### `region2Metastable`
+
+- **In plain words:** Gives the state of metastable (subcooled) steam in region 2.
+- **Call:** `State region2Metastable(double p, double t)` and `StateF32 region2Metastable(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | see the Rust page |
+  | `t` | `double` or `float` | K | Temperature | see the Rust page |
+
+- **Result:** `State` (`StateF32` for `float` input`, the state, with the units of `region2`.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or negative input. `OUT_OF_RANGE` outside the limits. `NO_VALUE` if the result is not finite. A `SteamException` carries the kind.
+- **Method:** IAPWS R7-97, section 6.2.
+
+### `dielectricConstant`
+
+- **In plain words:** Gives the static dielectric constant of water for a temperature and a density.
+- **Call:** `double dielectricConstant(double t, double rho)` and `float dielectricConstant(float t, float rho)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | see the Rust page |
+  | `rho` | `double` or `float` | kg/m³ | Density | see the Rust page |
+
+- **Result:** `double` (`float` for `float` input`, the static dielectric constant (no unit).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or negative input. `OUT_OF_RANGE` outside the limits. `NO_VALUE` if the result is not finite. A `SteamException` carries the kind.
+- **Method:** IAPWS R8-97.
+
+### `refractiveIndex`
+
+- **In plain words:** Gives the refractive index of water for a temperature, a density and a wavelength.
+- **Call:** `double refractiveIndex(double t, double rho, double wavelength)` and `float refractiveIndex(float t, float rho, float wavelength)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | see the Rust page |
+  | `rho` | `double` or `float` | kg/m³ | Density | see the Rust page |
+  | `wavelength` | `double` or `float` | µm | Wavelength | 0.2 to 1.1 |
+
+- **Result:** `double` (`float` for `float` input`, the refractive index (no unit).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or negative input. `OUT_OF_RANGE` outside the limits. `NO_VALUE` if the result is not finite. A `SteamException` carries the kind.
+- **Method:** IAPWS R9-97.
+
 ### `regionOf`
 
 - **In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
