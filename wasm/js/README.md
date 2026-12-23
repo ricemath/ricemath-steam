@@ -982,6 +982,10 @@ Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pres
 Not in this language yet: `thermal_conductivity`.
 Not in this language yet: `thermal_conductivity_rho_t`.
 
+Not in this language: dielectric_constant, refractive_index
+
+These electrical and optical functions are available through the Rust API. This binding does not expose them.
+
 ## Release notes
 
 - **0.1.1 (2026-12-10 on npm):** first release of `@ricemath/steam`. It holds the WebAssembly module and the functions of this page.

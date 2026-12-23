@@ -1135,6 +1135,10 @@ Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pres
 Not in this language yet: `thermal_conductivity`.
 Not in this language yet: `thermal_conductivity_rho_t`.
 
+Not in this language: dielectric_constant, refractive_index
+
+These electrical and optical functions are available through the Rust API. This binding does not expose them.
+
 ## Release notes
 
 - **0.1.2** (2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.

@@ -813,6 +813,40 @@ They are not the IF97 backward equations.
 `saturated_liquid` and `saturated_vapor` stop at 623.15 K.
 `saturated_liquid_region3` and `saturated_vapor_region3` cover 623.15 K to the critical temperature.
 
+## Electrical and optical properties
+
+### dielectric_constant
+
+**In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
+
+**Call:** `ricemath_steam::dielectric_constant(300.0_f64, 55.317_35 * 18.015_268)` gives about 77.74735.
+
+**Inputs:** Temperature `t` in K, from 238 to 873, and mass density `rho` in kg/m³, from 0 to 1300. The density limit is a crate bound; the IAPWS release states a pressure limit of 1000 MPa. Density and temperature alone do not check that pressure limit.
+
+**Result:** The static dielectric constant (relative permittivity), without units. At zero density it is 1.
+
+**It fails when:** an input is NaN or infinite, `t` is not positive, or `rho` is negative (`InvalidInput`); an input is outside the stated bounds (`OutOfRange`); or the result is not finite (`NoValue`). Input errors name `t` or `rho`, checked in that order.
+
+**Method:** Evaluates the IAPWS R8-97 correlation factor and dielectric equation. Both `f32` and `f64` inputs are evaluated in `f64` and rounded once to the input type. It supports `no_std` and allocates nothing.
+
+**Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
+
+### refractive_index
+
+**In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
+
+**Call:** `ricemath_steam::refractive_index(273.15_f64, 999.84, 0.589)` gives about 1.334344.
+
+**Inputs:** Temperature `t` in K, from 261.15 to 773.15; mass density `rho` in kg/m³, from 0 to 1060; and vacuum wavelength `wavelength` in micrometres, from 0.2 to 1.1.
+
+**Result:** The refractive index relative to vacuum, without units. At zero density it is 1.
+
+**It fails when:** an input is NaN or infinite, `t` or `wavelength` is not positive, or `rho` is negative (`InvalidInput`); an input is outside the stated bounds (`OutOfRange`); or the result is not finite (`NoValue`). Input errors name `t`, `rho` or `wavelength`, checked in that order.
+
+**Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Both `f32` and `f64` inputs are evaluated in `f64` and rounded once to the input type. It supports `no_std` and allocates nothing.
+
+**Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
+
 ## Errors
 
 [`Error`](https://github.com/ricemath/ricemath-steam/blob/main/src/error.rs) is non-exhaustive. Functions check the arguments in signature order.
