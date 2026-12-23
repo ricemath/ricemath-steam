@@ -50,6 +50,10 @@ const members = [
   ['wetPropertiesPx', 'wet_properties_px', ['p', 'x']],
   ['surfaceTension', 'surface_tension', ['t']],
   ['viscosity', 'viscosity', ['rho', 't']],
+  ['dielectricConstant', 'dielectric_constant', ['t', 'rho']],
+  ['refractiveIndex', 'refractive_index', ['t', 'rho', 'wavelength']],
+  ['region2Metastable', 'region2_metastable', ['p', 't']],
+  ['thermalConductivityRhoT', 'thermal_conductivity_rho_t', ['rho', 't']],
 ];
 const stateFields = ['p', 't', 'rho', 'v', 'u', 'h', 's', 'cp', 'cv', 'w'];
 
