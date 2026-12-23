@@ -72,16 +72,15 @@ public final class Steam {
             tried.add("environment variable RICEMATH_STEAM_LIB=" + env);
             return named(Path.of(env), tried);
         }
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(' ', '-');
-        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
-        String resource = "/native/" + os + "-" + arch + "/" + file;
+        String key = platformKey(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+        String resource = "/native/" + key + "/" + file;
         try (InputStream in = Steam.class.getResourceAsStream(resource)) {
             if (in != null) {
                 Path dir = Files.createTempDirectory("ricemath-steam");
                 Path target = dir.resolve(file);
-                Files.copy(in, target);
-                target.toFile().deleteOnExit();
                 dir.toFile().deleteOnExit();
+                target.toFile().deleteOnExit();
+                Files.copy(in, target);
                 return SymbolLookup.libraryLookup(target, Arena.global());
             }
         } catch (IOException e) {
@@ -90,10 +89,51 @@ public final class Steam {
         try {
             return SymbolLookup.libraryLookup(file, Arena.global());
         } catch (IllegalArgumentException e) {
-            throw new UnsatisfiedLinkError("cannot load the C library " + file
-                    + ": set the system property ricemath.steam.lib or the environment variable"
-                    + " RICEMATH_STEAM_LIB to the file " + file + " (tried: " + tried + ", jar, system path)");
+            throw new UnsatisfiedLinkError(missingMessage(key, file, tried));
         }
+    }
+
+    /**
+     * Returns the folder name under {@code native/} for a platform.
+     *
+     * @param osName the value of the property {@code os.name}
+     * @param osArch the value of the property {@code os.arch}
+     * @return the name, such as {@code linux-x86_64}
+     */
+    static String platformKey(String osName, String osArch) {
+        String o = osName.toLowerCase(Locale.ROOT);
+        String os;
+        if (o.contains("win")) {
+            os = "windows";
+        } else if (o.contains("mac") || o.contains("darwin")) {
+            os = "macos";
+        } else if (o.contains("linux")) {
+            os = "linux";
+        } else {
+            os = o.replace(' ', '-');
+        }
+        String a = osArch.toLowerCase(Locale.ROOT);
+        String arch = a;
+        if (a.equals("amd64") || a.equals("x86_64") || a.equals("x64")) {
+            arch = "x86_64";
+        } else if (a.equals("aarch64") || a.equals("arm64")) {
+            arch = "aarch64";
+        }
+        return os + "-" + arch;
+    }
+
+    /**
+     * Builds the error text for a platform whose library is not found.
+     *
+     * @param key the platform name
+     * @param file the library file name
+     * @param tried the places that failed
+     * @return the message
+     */
+    static String missingMessage(String key, String file, List<String> tried) {
+        return "no C library for the platform " + key + ": the jar holds no native/" + key + "/" + file
+                + " and the system path has none; set the system property ricemath.steam.lib or the"
+                + " environment variable RICEMATH_STEAM_LIB to the file " + file + " (tried: " + tried + ")";
     }
 
     private static SymbolLookup named(Path path, List<String> tried) {
