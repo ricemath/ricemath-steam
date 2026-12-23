@@ -112,3 +112,49 @@ end
 %!     end
 %!     assert(caught);
 %! end
+
+% Given independent conductivity rows, both wrappers agree with their row tolerance.
+%!test
+%! lines = strsplit(fileread('tests/data/conductivity_critical.tsv'), sprintf('\n'));
+%! checked = 0;
+%! for k = 1:numel(lines)
+%!     if isempty(lines{k}) || lines{k}(1) == '#' || strncmp(lines{k}, 'function', 8)
+%!         continue
+%!     end
+%!     row = strsplit(lines{k}, sprintf('\t'));
+%!     call = str2func(['ricemath.steam.', row{1}]);
+%!     [got, err] = call(str2double(row{2}), str2double(row{3}));
+%!     if strcmp(row{4}, '-')
+%!         assert(isempty(err));
+%!         expected = str2double(row{5});
+%!         assert(abs(got - expected) <= str2double(row{6}) * abs(expected));
+%!     else
+%!         assert(~isempty(err));
+%!     end
+%!     checked = checked + 1;
+%! end
+%! assert(checked > 10);
+
+% Given independent metastable rows, both precisions meet the per-field bounds.
+%!test
+%! for tag = {'', '_f32'}
+%!     precision = 'double';
+%!     if ~isempty(tag{1})
+%!         precision = 'single';
+%!     end
+%!     lines = strsplit(fileread(['tests/data/region2_metastable', tag{1}, '.tsv']), sprintf('\n'));
+%!     checked = 0;
+%!     for k = 1:numel(lines)
+%!         if isempty(lines{k}) || lines{k}(1) == '#' || strncmp(lines{k}, 'function', 8)
+%!             continue
+%!         end
+%!         row = strsplit(lines{k}, sprintf('\t'));
+%!         r = ricemath.steam.region2_metastable(cast(str2double(row{2}), precision), ...
+%!                                             cast(str2double(row{3}), precision));
+%!         parts = strsplit(row{1}, '.');
+%!         bound = str2double(row{7}) * double(eps(precision)) * str2double(row{6});
+%!         assert(abs(double(r.(parts{2})) - str2double(row{5})) <= bound);
+%!         checked = checked + 1;
+%!     end
+%!     assert(checked > 10);
+%! end
