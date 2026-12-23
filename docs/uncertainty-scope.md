@@ -117,6 +117,26 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `region5::region5_ps` | in scope | 0 < p <= 50; s between region5(p,1073.15).s and region5(p,2273.15).s | S10 exact endpoint returns and bisection termination |
 | `region5::region5_thermal_coefficients_u` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; uncertain form of `region5::region5_thermal_coefficients` | Same as the plain function |
 | `region5::region5_thermal_coefficients_propagate` | in scope | 0 < p <= 50; 1073.15 <= t <= 2273.15; gradient form of `region5::region5_thermal_coefficients` | Same as the plain function |
+| `region_u::region1_u` | in scope | 0 < p <= 100; 273.15 <= t <= 623.15; uncertain form of `region_u::region1` | Same as the plain function |
+| `region_u::region1_propagate` | in scope | 0 < p <= 100; 273.15 <= t <= 623.15; gradient form of `region_u::region1` | Same as the plain function |
+| `region_u::region2_u` | in scope | 0 < p <= 100; 273.15 <= t <= 1073.15; uncertain form of `region_u::region2` | Same as the plain function |
+| `region_u::region2_propagate` | in scope | 0 < p <= 100; 273.15 <= t <= 1073.15; gradient form of `region_u::region2` | Same as the plain function |
+| `region_u::region2_metastable_u` | in scope | 0.000611657 <= p <= 10; moisture-5% temperature <= t <= Ts(p); uncertain form of `region_u::region2_metastable` | Same as the plain function |
+| `region_u::region2_metastable_propagate` | in scope | 0.000611657 <= p <= 10; moisture-5% temperature <= t <= Ts(p); gradient form of `region_u::region2_metastable` | Same as the plain function |
+| `region_u::saturation_pressure_u` | in scope | 273.15 <= t <= 647.096; uncertain form of `region_u::saturation_pressure` | Same as the plain function |
+| `region_u::saturation_pressure_propagate` | in scope | 273.15 <= t <= 647.096; gradient form of `region_u::saturation_pressure` | Same as the plain function |
+| `region_u::saturation_pressure_slope_u` | in scope | 273.15 <= t <= 647.096; uncertain form of `region_u::saturation_pressure_slope` | Same as the plain function |
+| `region_u::saturation_pressure_slope_propagate` | in scope | 273.15 <= t <= 647.096; gradient form of `region_u::saturation_pressure_slope` | Same as the plain function |
+| `region_u::saturation_temperature_u` | in scope | 0.000611212 <= p <= 22.064; uncertain form of `region_u::saturation_temperature` | Same as the plain function |
+| `region_u::saturation_temperature_propagate` | in scope | 0.000611212 <= p <= 22.064; gradient form of `region_u::saturation_temperature` | Same as the plain function |
+| `region_u::saturation_temperature_slope_u` | in scope | 0.000611212 <= p <= 22.064; uncertain form of `region_u::saturation_temperature_slope` | Same as the plain function |
+| `region_u::saturation_temperature_slope_propagate` | in scope | 0.000611212 <= p <= 22.064; gradient form of `region_u::saturation_temperature_slope` | Same as the plain function |
+| `region_u::vaporization_enthalpy_u` | in scope | 273.15 <= t <= 623.15; uncertain form of `region_u::vaporization_enthalpy` | Same as the plain function |
+| `region_u::vaporization_enthalpy_propagate` | in scope | 273.15 <= t <= 623.15; gradient form of `region_u::vaporization_enthalpy` | Same as the plain function |
+| `region_u::dielectric_constant_u` | in scope | 238 <= t <= 873; 0 <= rho <= 1300; uncertain form of `region_u::dielectric_constant` | Same as the plain function |
+| `region_u::dielectric_constant_propagate` | in scope | 238 <= t <= 873; 0 <= rho <= 1300; gradient form of `region_u::dielectric_constant` | Same as the plain function |
+| `region_u::refractive_index_u` | in scope | 261.15 <= t <= 773.15; 0 <= rho <= 1060; 0.2 <= wavelength <= 1.1 um; uncertain form of `region_u::refractive_index` | Same as the plain function |
+| `region_u::refractive_index_propagate` | in scope | 261.15 <= t <= 773.15; 0 <= rho <= 1060; 0.2 <= wavelength <= 1.1 um; gradient form of `region_u::refractive_index` | Same as the plain function |
 | `select::region_of` | out of scope: helper or exact region enum | — | — |
 | `select::state_pt` | in scope | 0 < p <= 100; 273.15 <= t <= 2273.15; p <= 50 above 1073.15; region 3 rejected | S3 saturation; S4 at t=1073.15; region 3 error edges at 623.15 and B23(t) |
 | `select::saturated_liquid` | in scope | 273.15 <= t <= 623.15 | No interior branch; domain edges E and float rounding F |
