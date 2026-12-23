@@ -43,6 +43,8 @@ const N: [f64; 5] = [
 ];
 
 /// B23 pressure in `MPa` at temperature `t` in K, for 623.15 <= t <= 863.15.
+/// Use it to find the border between steam (region 2) and dense water (region 3) at a
+/// temperature.
 ///
 /// Evaluates the quadratic `(n3 * t + n2) * t + n1` in `f64`, then rounds to `T`.
 ///
@@ -70,6 +72,13 @@ const N: [f64; 5] = [
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`crate::region_of`] to classify a point with this line. [`b23_temperature`] gives the
+/// same line from a pressure, and [`crate::saturation_pressure`] gives the boiling line that it
+/// meets at 623.15 K. The line is a quadratic; see [Quadratic
+/// function](https://en.wikipedia.org/wiki/Quadratic_function).
+///
 /// # See also
 ///
 /// [`b23_temperature`] inverts this boundary; [`crate::saturation_pressure`] gives
@@ -90,6 +99,8 @@ pub(crate) fn pressure(t: f64) -> f64 {
 }
 
 /// B23 temperature in K at pressure `p` in `MPa`, for 16.5291643 <= p <= 100.
+/// Use it to find the border between steam (region 2) and dense water (region 3) at a
+/// pressure.
 ///
 /// Evaluates `n4 + sqrt((p - n5) / n3)` in `f64` using [`libm::sqrt`], then
 /// rounds to `T`. The rounded coefficients limit agreement with the pressure inverse.
@@ -117,6 +128,12 @@ pub(crate) fn pressure(t: f64) -> f64 {
 /// assert!(t > 690.0 && t < 700.0);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Call [`crate::region_of`] to classify a point with this line. [`b23_pressure`] gives the
+/// same line from a temperature. The function inverts a quadratic equation with a square root;
+/// see [Quadratic equation](https://en.wikipedia.org/wiki/Quadratic_equation).
 ///
 /// # See also
 ///

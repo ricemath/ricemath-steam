@@ -35,6 +35,7 @@ const CRITICAL_TEMPERATURE: f64 = 647.096;
 const COEFFICIENTS: [f64; 3] = [0.2358, 1.256, 0.625];
 
 /// Returns the surface tension of water against its vapor in N/m.
+/// Use it to find the pull at the surface of liquid water, from a temperature.
 ///
 /// Uses `sigma = 0.2358 * tau^1.256 * (1 - 0.625 * tau)`, where
 /// `tau = (647.096 - t) / 647.096`. The temperature `t` is in K and must be
@@ -66,6 +67,12 @@ const COEFFICIENTS: [f64; 3] = [0.2358, 1.256, 0.625];
 /// assert!((sigma - 0.058_91).abs() <= 5e-6);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::saturation_pressure`] covers the same temperature range. [`crate::viscosity()`] is
+/// another transport property. See [Surface
+/// tension](https://en.wikipedia.org/wiki/Surface_tension).
 ///
 /// # See also
 ///

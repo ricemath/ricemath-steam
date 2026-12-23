@@ -89,6 +89,7 @@ fn horner(coeffs: &[f64], x: f64) -> f64 {
 }
 
 /// Thermal conductivity of ordinary water without the critical enhancement, in W/(m K).
+/// Use it to size a heat flow when the water is not near the critical point.
 ///
 /// IAPWS 2011 background part `lambda0(t) * lambda1(rho, t)`. `lambda0` is the dilute-gas
 /// factor: `sqrt(t / 647.096)` divided by a polynomial in `647.096 / t`, times `1e-3`.
@@ -124,6 +125,12 @@ fn horner(coeffs: &[f64], x: f64) -> f64 {
 /// let lambda = thermal_conductivity_background(0.0_f64, 298.15).unwrap();
 /// assert!((lambda - 0.018_434_188_3).abs() < 5e-11);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`crate::thermal_conductivity`] instead near 647 K and 22 `MPa`. [`crate::state_pt`]
+/// supplies the density. See [Thermal
+/// conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity) for the property.
 ///
 /// # See also
 ///

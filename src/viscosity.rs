@@ -87,6 +87,7 @@ const H1: [[f64; 7]; 6] = [
 ];
 
 /// The industrial viscosity of water and steam in Pa s (IAPWS 2008).
+/// Use it to find how thick water or steam is, from a density and a temperature.
 ///
 /// Uses the dilute-gas factor and the exponential density correction, evaluated
 /// by Horner's rule in reduced density and inverse temperature; `mu2 = 1`.
@@ -116,6 +117,11 @@ const H1: [[f64; 7]; 6] = [
 /// let mu = viscosity(998.0_f64, 298.15).unwrap();
 /// assert!((mu - 0.000_889_735).abs() < 1e-9); // Pa s
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::state_pt`] supplies the density, and [`crate::thermal_conductivity_background`]
+/// takes the same inputs. See [Viscosity](https://en.wikipedia.org/wiki/Viscosity).
 ///
 /// # See also
 ///

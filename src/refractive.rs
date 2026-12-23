@@ -26,6 +26,7 @@ const L_UV: f64 = 0.229_202_0;
 const L_IR: f64 = 5.432_937;
 
 /// Returns the refractive index of water and steam with respect to vacuum (dimensionless).
+/// Use it to find how much light slows down in water or steam, compared with a vacuum.
 ///
 /// `t` is in K, `rho` the mass density in kg/m^3 and `wavelength` in micrometres. The valid
 /// range of the release is `-12 C <= t <= 500 C` (261.15 K to 773.15 K), `0 <= rho <= 1060`
@@ -52,6 +53,13 @@ const L_IR: f64 = 5.432_937;
 /// assert!((n - 1.334_344).abs() <= 2e-5);
 /// # Ok::<(), ricemath_steam::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Get the density from [`crate::state_pt`] when the point is outside region 3, or from
+/// [`crate::region3()`]. [`crate::dielectric_constant`] gives the electric partner. The method
+/// is the [Lorentz-Lorenz
+/// equation](https://en.wikipedia.org/wiki/Lorentz%E2%80%93Lorenz_equation).
 ///
 /// # See also
 ///

@@ -96,6 +96,7 @@ fn region_at(p: f64, t: f64) -> Region {
 }
 
 /// The IAPWS-IF97 region of the point `(p, t)`.
+/// Use it to find which IF97 zone holds a point, so that you can choose the right equation.
 ///
 /// The saturation line divides regions 1 and 2 up to 623.15 K (`p` at least
 /// `crate::region4::pressure` is region 1). From there to 863.15 K, `p` at least
@@ -130,6 +131,12 @@ fn region_at(p: f64, t: f64) -> Region {
 /// assert_eq!(region, ricemath_steam::select::Region::One);
 /// ```
 ///
+/// # How it fits
+///
+/// [`state_pt`] calls it and then the function of the zone. The borders come from
+/// [`crate::saturation_pressure`] and [`crate::b23_pressure`]. See [Phase
+/// diagram](https://en.wikipedia.org/wiki/Phase_diagram).
+///
 /// # See also
 ///
 /// [`state_pt`] returns properties; [`crate::region3()`] uses density for region 3;
@@ -145,6 +152,7 @@ pub fn region_of<T: Float>(p: T, t: T) -> Result<Region, Error> {
 }
 
 /// The state at pressure `p` (`MPa`) and temperature `t` (K), outside region 3.
+/// Use it first when you know the pressure and the temperature: it picks the zone for you.
 ///
 /// The region comes from [`region_of`]. Regions 1, 2 and 5 are evaluated with
 /// `crate::region1::eval`, `crate::region2::eval` and `crate::region5::eval` at the
@@ -179,6 +187,12 @@ pub fn region_of<T: Float>(p: T, t: T) -> Result<Region, Error> {
 /// assert!((s.h - 115.331_273).abs() < 1e-6);
 /// ```
 ///
+/// # How it fits
+///
+/// It calls [`region_of`] and then [`crate::region1()`], [`crate::region2()`] or
+/// [`crate::region5()`]. Use [`crate::region3()`] for region 3. Its density can feed
+/// [`crate::viscosity()`] and [`crate::thermal_conductivity_background`].
+///
 /// # See also
 ///
 /// [`region_of`] returns only the region; [`crate::region3()`] evaluates from density;
@@ -202,6 +216,7 @@ pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
 }
 
 /// The saturated liquid at temperature `t` (K).
+/// Use it for the liquid side of boiling or condensing, from a temperature.
 ///
 /// The pressure is `crate::region4::pressure` in `f64`, not rounded to `T` before the
 /// state. The state is `crate::region1::eval` at that pressure and `t`. Pressure of the
@@ -234,6 +249,12 @@ pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error> {
 /// assert!((s.h - 112.6).abs() < 1.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`saturated_vapor`] gives the steam side at the same temperature. It uses
+/// [`crate::saturation_pressure`] and [`crate::region1()`]. See [Vapor-liquid
+/// equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
 /// # See also
 ///
 /// [`saturated_vapor`] gives the other phase; [`crate::saturation_pressure`] gives
@@ -249,6 +270,7 @@ pub fn saturated_liquid<T: Float>(t: T) -> Result<State<T>, Error> {
 }
 
 /// The saturated vapor at temperature `t` (K).
+/// Use it for the steam side of boiling or condensing, from a temperature.
 ///
 /// The pressure is `crate::region4::pressure` in `f64`, not rounded to `T` before the
 /// state. The state is `crate::region2::eval` at that pressure and `t`. Pressure of the
@@ -281,6 +303,12 @@ pub fn saturated_liquid<T: Float>(t: T) -> Result<State<T>, Error> {
 /// assert!((s.h - 2549.9).abs() < 1.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`saturated_liquid`] gives the liquid side at the same temperature. It uses
+/// [`crate::saturation_pressure`] and [`crate::region2()`]. See [Vapor-liquid
+/// equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
 /// # See also
 ///
 /// [`saturated_liquid`] gives the other phase; [`crate::saturation_pressure`] gives
@@ -296,6 +324,7 @@ pub fn saturated_vapor<T: Float>(t: T) -> Result<State<T>, Error> {
 }
 
 /// State from pressure (`MPa`) and enthalpy (kJ/kg), in regions 1 and 2.
+/// Use it to find a state when you know the pressure and the enthalpy.
 ///
 /// Bisects in `f64` to adjacent temperatures, returning the lower end.
 /// Range: `0 < p <= 100`, `273.15 <= t <= 1073.15` K; excludes region 3 and two-phase states.
@@ -319,6 +348,12 @@ pub fn saturated_vapor<T: Float>(t: T) -> Result<State<T>, Error> {
 /// assert!((b.t - a.t).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// It finds the temperature by [bisection](https://en.wikipedia.org/wiki/Bisection_method) on
+/// [`crate::region1()`] or [`crate::region2()`]. [`state_ps`] starts from entropy, and
+/// [`state_pt`] starts from temperature.
+///
 /// # See also
 ///
 /// [`state_ps`] starts from entropy; [`state_pt`] starts from temperature.
@@ -332,6 +367,7 @@ pub fn state_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
 }
 
 /// State from pressure (`MPa`) and entropy (kJ/(kg K)); same range and method as [`state_ph`].
+/// Use it to find a state when you know the pressure and the entropy.
 ///
 /// # Usage
 ///
@@ -351,6 +387,12 @@ pub fn state_ph<T: Float>(p: T, h: T) -> Result<State<T>, Error> {
 /// let b = ricemath_steam::select::state_ps(a.p, a.s).unwrap();
 /// assert!((b.t - a.t).abs() < 1e-9);
 /// ```
+///
+/// # How it fits
+///
+/// It finds the temperature by [bisection](https://en.wikipedia.org/wiki/Bisection_method) on
+/// [`crate::region1()`] or [`crate::region2()`]. [`state_ph`] starts from enthalpy, and
+/// [`state_pt`] starts from temperature.
 ///
 /// # See also
 ///
@@ -428,6 +470,7 @@ fn inverse_state<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, E
 
 /// Isobaric expansion (1/K), isothermal compressibility (1/MPa), and the
 /// Joule–Thomson coefficient (K/MPa), in that order, for regions 1 and 2.
+/// Use it to find how water or steam expands, compresses and cools when it is throttled.
 ///
 /// # Usage
 ///
@@ -449,6 +492,14 @@ fn inverse_state<T: Float>(p: T, x: T, name: &'static str) -> Result<State<T>, E
 ///     ricemath_steam::select::thermal_coefficients_pt(0.1_f64, 300.0).unwrap();
 /// assert!(alpha > 0.0 && kappa > 0.0 && mu.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// [`state_pt`] gives the state. The three values are the [thermal
+/// expansion](https://en.wikipedia.org/wiki/Thermal_expansion) coefficient, the
+/// [compressibility](https://en.wikipedia.org/wiki/Compressibility) and the [Joule-Thomson
+/// coefficient](https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect).
+/// [`crate::region5::region5_thermal_coefficients`] covers region 5.
 ///
 /// # See also
 ///
@@ -551,6 +602,8 @@ fn wet_quality<T: Float>(p: T, y: T, entropy: bool) -> Result<T, Error> {
 }
 
 /// Vapor mass fraction from pressure (`MPa`) and enthalpy (kJ/kg).
+/// Use it to find how much of a wet mix is steam, when you know the pressure and the
+/// enthalpy.
 /// # Usage
 /// Use within the saturation dome from 273.15 K through 623.15 K.
 /// Computes `(h - h_liquid) / (h_vapor - h_liquid)` in `f64`, then rounds.
@@ -564,6 +617,9 @@ fn wet_quality<T: Float>(p: T, y: T, entropy: bool) -> Result<T, Error> {
 /// let h = wet_properties_px(1.0_f64, 0.5).unwrap()[2];
 /// assert!((quality_ph(1.0, h).unwrap() - 0.5).abs() < 1e-9);
 /// ```
+/// # How it fits
+/// [`wet_properties_px`] runs the other way, from quality to properties. [`quality_ps`] starts
+/// from entropy. See [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality).
 /// # See also
 /// [`quality_ps`], [`wet_properties_px`], [`state_ph`].
 ///
@@ -576,6 +632,8 @@ pub fn quality_ph<T: Float>(p: T, h: T) -> Result<T, Error> {
 }
 
 /// Vapor mass fraction from pressure (`MPa`) and entropy (kJ/(kg K)).
+/// Use it to find how much of a wet mix is steam, when you know the pressure and the
+/// entropy.
 /// # Usage
 /// Use within the saturation dome from 273.15 K through 623.15 K.
 /// Computes `(s - s_liquid) / (s_vapor - s_liquid)` in `f64`, then rounds.
@@ -589,6 +647,9 @@ pub fn quality_ph<T: Float>(p: T, h: T) -> Result<T, Error> {
 /// let s = wet_properties_px(1.0_f64, 0.5).unwrap()[3];
 /// assert!((quality_ps(1.0, s).unwrap() - 0.5).abs() < 1e-9);
 /// ```
+/// # How it fits
+/// [`wet_properties_px`] runs the other way, from quality to properties. [`quality_ph`] starts
+/// from enthalpy. See [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality).
 /// # See also
 /// [`quality_ph`], [`wet_properties_px`], [`state_ps`].
 ///
@@ -601,6 +662,8 @@ pub fn quality_ps<T: Float>(p: T, s: T) -> Result<T, Error> {
 }
 
 /// Mixture `[v, u, h, s]` from pressure (`MPa`) and vapor mass fraction.
+/// Use it to find the volume, energy, enthalpy and entropy of a wet mix of liquid and
+/// steam.
 /// # Usage
 /// Use `0 <= x <= 1` and saturation pressures from 273.15 K through 623.15 K.
 /// Units are m³/kg, kJ/kg, kJ/kg and kJ/(kg K), respectively.
@@ -614,6 +677,10 @@ pub fn quality_ps<T: Float>(p: T, s: T) -> Result<T, Error> {
 /// let [v, u, h, s] = ricemath_steam::select::wet_properties_px(1.0_f64, 0.5).unwrap();
 /// assert!(v > 0.0 && h > u && s > 0.0);
 /// ```
+/// # How it fits
+/// It mixes [`saturated_liquid`] and [`saturated_vapor`] by the steam fraction `x`.
+/// [`quality_ph`] and [`quality_ps`] find `x` from enthalpy or entropy. See [Vapor
+/// quality](https://en.wikipedia.org/wiki/Vapor_quality).
 /// # See also
 /// [`quality_ph`], [`quality_ps`], [`saturated_liquid`], [`saturated_vapor`].
 ///
