@@ -13,6 +13,7 @@ function, inputs (comma list), output index, value, then the gradient with respe
 from __future__ import annotations
 
 import importlib
+import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -190,6 +191,96 @@ def viscosity(rho: Num, t: Num) -> Num:
     return F.viscosity(rho, t, route=ROUTE)
 
 
+def rust_numbers(source: str, name: str) -> list[str]:
+    """Return the float literals of the constant `name` in a Rust source (coefficients only)."""
+    text = (Path(__file__).resolve().parents[2] / "src" / source).read_text(encoding="utf-8")
+    start = text.index(f"const {name}:")
+    body = text[text.index("=", start) : text.index(";", text.index("=", start))]
+    return [x.replace("_", "") for x in re.findall(r"-?\d[\d_]*\.?[\d_]*(?:e-?\d+)?", body)]
+
+
+def metastable_fn(field: str) -> Fn:
+    """Return one field of the metastable steam as a function of (p, t)."""
+    oracle = importlib.import_module("gen_region2_metastable").ORACLE
+
+    def fn(p: Num, t: Num) -> Num:
+        return oracle(p, t, route="O")[field]
+
+    return fn
+
+
+def metastable_rows(points: list) -> list[str]:
+    """Return the rows of region2_metastable: `[p, t, rho, v, u, h, s, cp, cv, w]`."""
+    lines = []
+    for p0, t0 in points:
+        p, t = mpf(p0), mpf(t0)
+        outs = [(p, [mpf(1), mpf(0)]), (t, [mpf(0), mpf(1)])]
+        for f in STATE:
+            fn = metastable_fn(f)
+            outs.append((fn(p, t), [partial(fn, (p, t), 0), partial(fn, (p, t), 1)]))
+        lines += row("region2_metastable", (p0, t0), outs)
+    return lines
+
+
+def slope_of(t: Num) -> Num:
+    """Return the saturation pressure slope."""
+    return mp.diff(pressure_of, t)
+
+
+def temperature_of(p: Num) -> Num:
+    """Return the saturation temperature."""
+    return F.saturation_temperature(p, route=ROUTE)
+
+
+def vaporization(t: Num) -> Num:
+    """Return the vaporization enthalpy: the enthalpy of the vapor minus the liquid at ps(t)."""
+    p = pressure_of(t)
+    return F.region2(p, t, route=ROUTE)["h"] - F.region1(p, t, route=ROUTE)["h"]
+
+
+def temperature_slope(p: Num) -> Num:
+    """Return dT/dp of the saturation line as 1 / (dps/dT) at T(p)."""
+    return 1 / slope_of(temperature_of(p))
+
+
+def dielectric(t: Num, rho: Num) -> Num:
+    """Return the dielectric constant (IAPWS release on the static dielectric constant)."""
+    rows = rust_numbers("dielectric.rs", "TABLE")
+    table = [(mpf(rows[3 * k]), mpf(rows[3 * k + 1]), mpf(rows[3 * k + 2])) for k in range(11)]
+    n12 = mpf(rust_numbers("dielectric.rs", "N12")[0])
+    molar_mass, tc = mpf("0.018015268"), mpf("647.096")
+    n_a, k_b = mpf("6.0221367e23"), mpf("1.380658e-23")
+    alpha, mu = mpf("1.636e-40"), mpf("6.138e-30")
+    eps0 = 1 / (4 * mp.pi * mpf("1e-7") * mpf(299792458) ** 2)
+    molar = rho / molar_mass
+    delta, tau = molar / (mpf(322) / molar_mass), tc / t
+    g = 1 + sum(n * delta**i * tau**j for n, i, j in table)
+    g += n12 * delta * (t / 228 - 1) ** mpf("-1.2")
+    a = n_a * mu**2 * molar * g / (eps0 * k_b * t)
+    b = n_a * alpha * molar / (3 * eps0)
+    root = mp.sqrt(9 + 2 * a + 18 * b + a**2 + 10 * a * b + 9 * b**2)
+    return (1 + a + 5 * b + root) / (4 - 4 * b)
+
+
+def refractive(t: Num, rho: Num, wavelength: Num) -> Num:
+    """Return the refractive index (IAPWS release on the refractive index of water)."""
+    a = [mpf(x) for x in rust_numbers("refractive.rs", "A")]
+    l_uv, l_ir = mpf("0.2292020"), mpf("5.432937")
+    rb, tb, lb = rho / 1000, t / mpf("273.15"), wavelength / mpf("0.589")
+    s = (
+        a[0]
+        + a[1] * rb
+        + a[2] * tb
+        + a[3] * lb**2 * tb
+        + a[4] / lb**2
+        + a[5] / (lb**2 - l_uv**2)
+        + a[6] / (lb**2 - l_ir**2)
+        + a[7] * rb**2
+    )
+    x = rb * s
+    return mp.sqrt((1 + 2 * x) / (1 - x))
+
+
 def main() -> None:
     """Write tests/data/uncertain_reference.tsv."""
     out = [
@@ -219,6 +310,16 @@ def main() -> None:
     out += wet_rows([(1.0, 0.5), (5.0, 0.2)])
     out += plain_rows("surface_tension", surface, [(373.15,), (500.0,)])
     out += plain_rows("viscosity", viscosity, [(998.0, 300.0), (5.0, 500.0)])
+    out += state_rows("region1", F.region1, [(3.0, 300.0), (50.0, 600.0)])
+    out += state_rows("region2", F.region2, [(1.0, 500.0), (0.1, 900.0)])
+    out += metastable_rows([(1.0, 450.0), (0.1, 360.0)])
+    out += plain_rows("saturation_pressure", pressure_of, [(373.15,), (550.0,)])
+    out += plain_rows("saturation_pressure_slope", slope_of, [(373.15,), (600.0,)])
+    out += plain_rows("saturation_temperature", temperature_of, [(0.1,), (10.0,)])
+    out += plain_rows("saturation_temperature_slope", temperature_slope, [(0.1,), (10.0,)])
+    out += plain_rows("vaporization_enthalpy", vaporization, [(373.15,), (550.0,)])
+    out += plain_rows("dielectric_constant", dielectric, [(298.15, 997.0), (500.0, 100.0)])
+    out += plain_rows("refractive_index", refractive, [(298.15, 997.0, 0.589), (400.0, 900.0, 0.8)])
     path = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
     sys.stdout.write(f"wrote {len(out) - 2} rows\n")
