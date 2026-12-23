@@ -152,11 +152,11 @@ RT_INPUTS = (
 
 
 def f32(x: float) -> float:
-    """The float32 value nearest to x, returned as a double that holds it exactly."""
+    """Return the float32 value nearest to x, as a double that holds it exactly."""
     return struct.unpack("<f", struct.pack("<f", x))[0]
 
 
-def rows_for(round32: bool) -> list[str]:
+def rows_for(*, round32: bool) -> list[str]:
     """All data rows; with round32, the (rho, t) rows take float32 inputs (Float test)."""
     rows = ["function\ta1\ta2\terror\to\trel"]
     for p, t in (
