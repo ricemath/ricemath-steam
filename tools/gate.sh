@@ -478,7 +478,7 @@ with zipfile.ZipFile(package) as z:
     spec = z.read("RiceMath.Steam.nuspec").decode("utf-8")
 for field in ("<id>RiceMath.Steam</id>", f"<version>{cargo}</version>",
               '<license type="expression">MIT OR Apache-2.0</license>',
-              "<readme>README.md</readme>", "<projectUrl>https://ricemath.com</projectUrl>"):
+              "<readme>README.md</readme>", "<projectUrl>https://ricemath.com/</projectUrl>"):
     if field not in spec:
         sys.exit(f"gate: ERROR: nuspec lacks {field}")
 if not re.search(r'<repository [^>]*url="[^"]+"', spec):
