@@ -160,6 +160,14 @@ Both precisions use the same limits and seams as the corresponding Rust row.
 | `rm_steam_viscosity_f32` | in scope | rho >= 0; 273.15 <= t <= 1173.15; E, F; no interior formula seam |
 | `rm_steam_thermal_conductivity_background` | in scope | rho >= 0; 273.15 <= t <= 1173.15; E, F; no interior formula seam |
 | `rm_steam_thermal_conductivity_background_f32` | in scope | rho >= 0; 273.15 <= t <= 1173.15; E, F; no interior formula seam |
+| `rm_steam_thermal_conductivity` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3; S3, S4, S5 region transitions; C1-C8 |
+| `rm_steam_thermal_conductivity_f32` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3; S3, S4, S5 region transitions; C1-C8 |
+| `rm_steam_thermal_conductivity_rho_t` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; C1-C8 |
+| `rm_steam_thermal_conductivity_rho_t_f32` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required; C1-C8 |
+| `rm_steam_dielectric_constant` | in scope | 238 <= t <= 873; 0 <= rho <= 1300; E, F; no interior formula seam |
+| `rm_steam_dielectric_constant_f32` | in scope | 238 <= t <= 873; 0 <= rho <= 1300; E, F; no interior formula seam |
+| `rm_steam_refractive_index` | in scope | 261.15 <= t <= 773.15; 0 <= rho <= 1060; 0.2 <= wavelength <= 1.1 um; E, F; no interior formula seam |
+| `rm_steam_refractive_index_f32` | in scope | 261.15 <= t <= 773.15; 0 <= rho <= 1060; 0.2 <= wavelength <= 1.1 um; E, F; no interior formula seam |
 | `rm_steam_region_of` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
 | `rm_steam_region_of_f32` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
 | `rm_steam_saturation_pressure_slope` | in scope | 273.15 <= t <= 647.096; S1: arithmetic path at t=595 (same analytic equation) |
