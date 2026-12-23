@@ -85,7 +85,7 @@ fn inverse_core<T: Float>(
 /// ```
 /// use ricemath_steam::select::state_ph_u;
 /// use ricemath_steam::uncertain::Measured;
-/// let s = state_ph_u(Measured::new(10.0_f64, 0.01)?, Measured::new(2000.0, 5.0)?)?;
+/// let s = state_ph_u(Measured::new(10.0_f64, 0.01)?, Measured::new(3000.0, 5.0)?)?;
 /// assert!(s.t.is_ok_and(|x| x.std_dev > 0.0));
 /// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
 /// ```
@@ -116,7 +116,7 @@ pub fn state_ph_u<T: Float>(
 ///
 /// ```
 /// use ricemath_steam::select::state_ph_propagate;
-/// let r = state_ph_propagate(&[10.0_f64, 2000.0], &[0.0, 0.0], None)?;
+/// let r = state_ph_propagate(&[10.0_f64, 3000.0], &[0.0, 0.0], None)?;
 /// assert!(r[1].as_ref().is_ok_and(|x| x.gradient[1] > 0.0));
 /// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
 /// ```
@@ -149,7 +149,7 @@ pub fn state_ph_propagate<T: Float>(
 /// ```
 /// use ricemath_steam::select::state_ps_u;
 /// use ricemath_steam::uncertain::Measured;
-/// let s = state_ps_u(Measured::new(10.0_f64, 0.01)?, Measured::new(5.5, 0.01)?)?;
+/// let s = state_ps_u(Measured::new(10.0_f64, 0.01)?, Measured::new(6.5, 0.01)?)?;
 /// assert!(s.t.is_ok_and(|x| x.std_dev > 0.0));
 /// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
 /// ```
@@ -180,7 +180,7 @@ pub fn state_ps_u<T: Float>(
 ///
 /// ```
 /// use ricemath_steam::select::state_ps_propagate;
-/// let r = state_ps_propagate(&[10.0_f64, 5.5], &[0.0, 0.0], None)?;
+/// let r = state_ps_propagate(&[10.0_f64, 6.5], &[0.0, 0.0], None)?;
 /// assert!(r[1].as_ref().is_ok_and(|x| x.gradient[1] > 0.0));
 /// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
 /// ```
