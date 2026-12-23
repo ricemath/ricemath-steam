@@ -150,7 +150,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -181,6 +181,11 @@ pub struct Propagated<T, const N: usize> {
     pub gradient: [T; N],
 }
 
+/// Element `(i, j)` of a matrix, or 0 outside it (the callers stay inside).
+fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0)
+}
+
 /// Checks the standard deviations and the optional correlation matrix.
 pub(crate) fn check_inputs<const N: usize>(
     std_dev: &[f64; N],
@@ -194,14 +199,14 @@ pub(crate) fn check_inputs<const N: usize>(
     }
     let Some(r) = corr else { return Ok(()) };
     for i in 0..N {
-        if r[i][i] != 1.0 {
+        if (at(r, i, i) - 1.0).abs() > 0.0 {
             return Err(UncertainError::BadCorrelation {
                 reason: "has a diagonal other than 1",
             });
         }
         for j in 0..i {
-            let (a, b) = (r[i][j], r[j][i]);
-            if !(a.is_finite() && b.is_finite()) || a != b || a.abs() > 1.0 {
+            let (a, b) = (at(r, i, j), at(r, j, i));
+            if !(a.is_finite() && b.is_finite()) || (a - b).abs() > 0.0 || a.abs() > 1.0 {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not symmetric with entries in -1..1",
                 });
@@ -212,23 +217,29 @@ pub(crate) fn check_inputs<const N: usize>(
     let mut l = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..=i {
-            let mut s = r[i][j];
+            let mut s = at(r, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= at(&l, i, k) * at(&l, j, k);
             }
-            if i == j {
+            let d = at(&l, j, j);
+            let cell = if i == j {
                 if s < -1e-12 {
                     return Err(UncertainError::BadCorrelation {
                         reason: "is not positive semidefinite",
                     });
                 }
-                l[i][i] = if s > 0.0 { libm::sqrt(s) } else { 0.0 };
-            } else if l[j][j] > 1e-12 {
-                l[i][j] = s / l[j][j];
+                if s > 0.0 { libm::sqrt(s) } else { 0.0 }
+            } else if d > 1e-12 {
+                s / d
             } else if s.abs() > 1e-9 {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not positive semidefinite",
                 });
+            } else {
+                0.0
+            };
+            if let Some(c) = l.get_mut(i).and_then(|row| row.get_mut(j)) {
+                *c = cell;
             }
         }
     }
@@ -241,13 +252,16 @@ pub(crate) fn std_dev_of<const N: usize>(
     std_dev: &[f64; N],
     corr: Option<&[[f64; N]; N]>,
 ) -> f64 {
+    let mut a = [0.0_f64; N];
+    for ((o, g), u) in a.iter_mut().zip(grad).zip(std_dev) {
+        *o = g * u;
+    }
     let mut v = 0.0;
-    for i in 0..N {
-        let a = grad[i] * std_dev[i];
-        v += a * a;
+    for (i, ai) in a.iter().enumerate() {
+        v += ai * ai;
         if let Some(r) = corr {
-            for j in 0..i {
-                v += 2.0 * a * grad[j] * std_dev[j] * r[i][j];
+            for (j, aj) in a.iter().enumerate().take(i) {
+                v += 2.0 * ai * aj * at(r, i, j);
             }
         }
     }
@@ -291,17 +305,5 @@ pub(crate) fn finish<T: Float, const N: usize>(
             warning,
         },
         gradient: g,
-    }
-}
-
-/// Fails with `Unavailable` when a gradient entry that matters is not finite.
-pub(crate) fn require_finite<const N: usize>(
-    grad: &[f64; N],
-    reason: &'static str,
-) -> Result<(), UncertainError> {
-    if grad.iter().all(|g| g.is_finite()) {
-        Ok(())
-    } else {
-        Err(UncertainError::Unavailable(Unavailable { reason }))
     }
 }
