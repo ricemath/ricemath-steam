@@ -247,15 +247,15 @@ pub fn viscosity_propagate<T: Float>(
     let sq = libm::sqrt(tb);
     let zero = sq / den;
     let dzero = (den / (2.0 * tc * sq) - sq * slope_den * drinv) / (den * den);
-    let (mut s, mut s_dt, mut s_dm) = (0.0, 0.0, 0.0);
+    let (mut s, mut slope_t, mut slope_m) = (0.0, 0.0, 0.0);
     for row in H1.iter().rev() {
         let (mut res, mut slope_res) = (0.0, 0.0);
         for h in row.iter().rev() {
             slope_res = slope_res * dm + res;
             res = res * dm + h;
         }
-        s_dt = s_dt * dt + s;
-        s_dm = s_dm * dt + slope_res;
+        slope_t = slope_t * dt + s;
+        slope_m = slope_m * dt + slope_res;
         s = s * dt + res;
     }
     let ex = libm::exp(d * s);
