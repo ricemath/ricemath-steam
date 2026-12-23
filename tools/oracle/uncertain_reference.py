@@ -21,7 +21,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 F = importlib.import_module("formulas")
 mp, mpf = F.mp, F.mpf
-setattr(mp, "dps", 50)
+mp.dps = 50
 
 Num = Any  # an mpmath number
 Fn = Callable[..., Num]
