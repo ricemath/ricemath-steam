@@ -119,7 +119,11 @@ fn gibbs6<const N: usize>(reg: Reg, p: Dual<N>, t: Dual<N>) -> (Dual<N>, Dual<N>
             tau,
         )
     };
-    (pi, tau, [g(0, 0), g(1, 0), g(2, 0), g(0, 1), g(0, 2), g(1, 1)])
+    (
+        pi,
+        tau,
+        [g(0, 0), g(1, 0), g(2, 0), g(0, 1), g(0, 2), g(1, 1)],
+    )
 }
 
 /// The ten state fields `[p, t, rho, v, u, h, s, cp, cv, w]` with derivatives.
@@ -285,7 +289,11 @@ fn seam_pt(
             return Some((other, ps, t));
         }
     } else if p <= 50.0 && u[1] > 0.0 && (t - 1073.15).abs() <= 2.0 * u[1] {
-        let other = if reg == Reg::Five { Reg::Two } else { Reg::Five };
+        let other = if reg == Reg::Five {
+            Reg::Two
+        } else {
+            Reg::Five
+        };
         return Some((other, p, 1073.15));
     }
     None
@@ -328,7 +336,15 @@ fn state_pt_core<T: Float>(
             reason: "jump at a region seam: this output changes by more than 1% of its std_dev",
         }
     });
-    outputs(&nom, other.as_ref(), &state_array(&plain), &u, corr, warning, strict)
+    outputs(
+        &nom,
+        other.as_ref(),
+        &state_array(&plain),
+        &u,
+        corr,
+        warning,
+        strict,
+    )
 }
 
 /// The state at pressure `p` (`MPa`) and temperature `t` (K), with the uncertainty of both inputs.
@@ -693,8 +709,7 @@ fn region5_inv_core<T: Float>(
         Ok(if entropy { s.s } else { s.h })
     };
     let (lo, hi) = (prop(1073.15)?, prop(2273.15)?);
-    let warning =
-        near_limit("p", p, u[0], 0.0, 50.0).or_else(|| near_limit(name, x, u[1], lo, hi));
+    let warning = near_limit("p", p, u[0], 0.0, 50.0).or_else(|| near_limit(name, x, u[1], lo, hi));
     outputs(&nom, None, &state_array(&plain), &u, corr, warning, strict)
 }
 

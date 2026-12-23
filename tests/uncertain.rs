@@ -20,7 +20,13 @@ fn fields(s: &ricemath_steam::State<f64>) -> [f64; 10] {
 
 #[test]
 fn state_pt_gradient_matches_central_difference() {
-    for &(p, t) in &[(10.0, 500.0), (0.5, 450.0), (30.0, 1500.0), (0.01, 300.0), (80.0, 400.0)] {
+    for &(p, t) in &[
+        (10.0, 500.0),
+        (0.5, 450.0),
+        (30.0, 1500.0),
+        (0.01, 300.0),
+        (80.0, 400.0),
+    ] {
         let r = state_pt_propagate(&[p, t], &[0.0, 0.0], None).unwrap();
         let (hp, ht) = (p * 1e-3, 1e-2);
         let up = fields(&state_pt(p + hp, t).unwrap());
@@ -29,8 +35,14 @@ fn state_pt_gradient_matches_central_difference() {
         let dt = fields(&state_pt(p, t - ht).unwrap());
         for k in 0..10 {
             let g = r[k].as_ref().unwrap().gradient;
-            assert!(close(g[0], (up[k] - dn[k]) / (2.0 * hp), 1e-4), "p {k} at {p},{t}");
-            assert!(close(g[1], (ut[k] - dt[k]) / (2.0 * ht), 1e-4), "t {k} at {p},{t}");
+            assert!(
+                close(g[0], (up[k] - dn[k]) / (2.0 * hp), 1e-4),
+                "p {k} at {p},{t}"
+            );
+            assert!(
+                close(g[1], (ut[k] - dt[k]) / (2.0 * ht), 1e-4),
+                "t {k} at {p},{t}"
+            );
         }
     }
 }
@@ -69,7 +81,10 @@ fn saturated_gradient_is_total_derivative() {
         let (a, b) = (f(t + 1e-4), f(t - 1e-4));
         for k in 0..10 {
             let g = r[k].as_ref().unwrap().gradient[0];
-            assert!(close(g, (a[k] - b[k]) / 2e-4, 1e-5), "liquid {liquid} field {k}");
+            assert!(
+                close(g, (a[k] - b[k]) / 2e-4, 1e-5),
+                "liquid {liquid} field {k}"
+            );
         }
     }
 }
@@ -82,8 +97,16 @@ fn thermal_coefficients_gradient() {
     let f = |p: f64, t: f64| thermal_coefficients_pt(p, t).unwrap();
     for k in 0..3 {
         let g = r[k].as_ref().unwrap().gradient;
-        assert!(close(g[0], (f(p + hp, t)[k] - f(p - hp, t)[k]) / (2.0 * hp), 1e-5));
-        assert!(close(g[1], (f(p, t + ht)[k] - f(p, t - ht)[k]) / (2.0 * ht), 1e-5));
+        assert!(close(
+            g[0],
+            (f(p + hp, t)[k] - f(p - hp, t)[k]) / (2.0 * hp),
+            1e-5
+        ));
+        assert!(close(
+            g[1],
+            (f(p, t + ht)[k] - f(p, t - ht)[k]) / (2.0 * ht),
+            1e-5
+        ));
     }
 }
 
