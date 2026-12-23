@@ -334,7 +334,7 @@ def region3_pt_rows(points: list) -> list[str]:
     return lines
 
 
-def sat_density(t: Num, liquid: bool) -> Num:
+def sat_density(t: Num, *, liquid: bool) -> Num:
     """Return the density of the saturated phase in region 3 at t."""
     ps = pressure_of(t)
 
@@ -354,7 +354,7 @@ def sat_density(t: Num, liquid: bool) -> Num:
     return mp.findroot(g, (lo, hi), solver="anderson", tol=TINY)
 
 
-def saturated_region3_rows(name: str, liquid: bool, temps: list) -> list[str]:
+def saturated_region3_rows(name: str, temps: list, *, liquid: bool) -> list[str]:
     """Return the rows of a saturated phase of region 3, a function of t alone."""
     lines = []
     for t0 in temps:
@@ -363,7 +363,7 @@ def saturated_region3_rows(name: str, liquid: bool, temps: list) -> list[str]:
         for f in STATE:
 
             def along(tt: Num, f: str = f) -> Num:
-                rho = sat_density(tt, liquid)
+                rho = sat_density(tt, liquid=liquid)
                 return rho if f == "rho" else F.region3(rho, tt, route=ROUTE)[f]
 
             outs.append((along(t), [partial(along, (t,), 0)]))
@@ -417,8 +417,8 @@ def main() -> None:
     out += plain_rows("refractive_index", refractive, [(298.15, 997.0, 0.589), (400.0, 900.0, 0.8)])
     out += region3_rows([(500.0, 650.0), (200.0, 700.0)])
     out += region3_pt_rows([(40.0, 700.0), (95.0, 800.0)])
-    out += saturated_region3_rows("saturated_liquid_region3", True, [630.0, 640.0])
-    out += saturated_region3_rows("saturated_vapor_region3", False, [630.0, 640.0])
+    out += saturated_region3_rows("saturated_liquid_region3", [630.0, 640.0], liquid=True)
+    out += saturated_region3_rows("saturated_vapor_region3", [630.0, 640.0], liquid=False)
     out += state_rows("region5", F.region5, [(3.0, 1200.0), (0.5, 1500.0)])
     out += plain_rows("conductivity_background", background, [(998.0, 300.0), (5.0, 500.0)])
     path = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
