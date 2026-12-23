@@ -14,7 +14,7 @@ LANGS = [
     ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran (under construction)", UC + "fortran"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
-    ("C# and .NET (under construction)", UC + "csharp"), ("Excel", BASE + "docs/excel.md"),
+    ("C# and .NET", BASE + "csharp/README.md"), ("Excel", BASE + "docs/excel.md"),
     ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
     ("Visual Basic (under construction)", UC + "vb"),
 ]
@@ -148,7 +148,7 @@ def main(root: Path) -> int:
     }
     bad = [(page, f) for f in faults]
     top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-           "java/README.md")
+           "java/README.md", "csharp/README.md")
     files = [root / f for f in top]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in files:
