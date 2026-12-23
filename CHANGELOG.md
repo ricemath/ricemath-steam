@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pin plain Rust and C signatures and Rust result bits for both float types; add scalar timings and the uncertainty scope and seam inventory.
 - C, Java, MATLAB, Octave and the Excel XLL: expose conductivity with the critical enhancement, metastable vapor, dielectric constant and refractive index (double and float in C and Java, double and single in MATLAB and Octave, double in the XLL). Their pages describe all five functions.
 - Add native Go critical conductivity, metastable vapor, dielectric constant and refractive index functions, with reference replay and usage examples.
 - Rust: new `thermal_conductivity(p, t)` and `thermal_conductivity_rho_t(rho, t)` give the thermal conductivity with the critical enhancement (IAPWS R15-11); `thermal_conductivity_background` is unchanged.

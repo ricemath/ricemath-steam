@@ -35,3 +35,28 @@ Without the feature `simd`, the last two columns measure the scalar kernel.
 
 The times vary by a few nanoseconds from run to run. Treat a difference of less than 10 percent as noise.
 The NEON kernel is not measured here.
+
+
+## Plain scalar calls before uncertainty support
+
+The plain-call baseline uses `state_pt`, `saturation_pressure`, and
+`saturation_temperature` as representative common entry points. No usage telemetry
+is available to rank callers. Each measurement is the best of three runs of 100,000
+successful f64 calls, with black-boxed inputs and outputs and the release profile.
+The loop and result handling are included; compilation is excluded. There is no
+benchmark dependency. These results describe the library sources at the current
+plain API baseline (version 0.1.2); no library source was changed for the measurement.
+
+```text
+cargo bench --offline --locked -j 2 --bench plain_calls
+```
+
+Compiler: rustc 1.100.1 (20ddd0171 2026-11-25). Unit: nanoseconds per call.
+Inputs: state_pt(3 MPa, 300 K), saturation_pressure(450 K),
+saturation_temperature(1 MPa). Repeat on the same target when comparing changes.
+
+| function | ns/call |
+|---|---:|
+| state_pt | 870.3 |
+| saturation_pressure | 18.8 |
+| saturation_temperature | 27.4 |

@@ -16,7 +16,7 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/float.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
-    "!/tests/sverif.rs",
+    "!/tests/sverif.rs", "!/tests/plain_api_unchanged.rs", "!/tests/support/**",
 ]
 
 [lib]
@@ -76,4 +76,8 @@ unwrap_used = "deny"
 # Benchmark program without a harness and without a dependency.
 [[bench]]
 name = "batch"
+harness = false
+
+[[bench]]
+name = "plain_calls"
 harness = false
