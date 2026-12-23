@@ -475,8 +475,8 @@ mod tests {
                 33,
                 &[322.0, 650.0],
                 flat(conductivity_critical::thermal_conductivity_rho_t(
-                    c(998.0),
-                    c(300.0),
+                    c(322.0),
+                    c(650.0),
                 )),
             ),
         ];
