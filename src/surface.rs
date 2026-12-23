@@ -102,3 +102,86 @@ pub fn surface_tension<T: Float>(t: T) -> Result<T, Error> {
     };
     crate::error::value(sigma)
 }
+
+/// Surface tension with the uncertainty of the temperature `t` (K).
+///
+/// The value has the same bits as [`surface_tension`]. The slope is exact. At
+/// `t = 647.096` K the clamp joins with slope 0 (a corner with no step); a nominal point
+/// within 2 standard deviations of 273.15 K or 647.096 K gives the `near_limit` warning.
+///
+/// # Usage
+///
+/// Use this when `t` has an uncertainty; call [`surface_tension`] when it has none.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`surface_tension`] for the nominal value.
+///
+/// # See also
+///
+/// [`surface_tension`] is the plain call; [`Measured`] holds an input.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::surface::surface_tension_u;
+/// use ricemath_steam::uncertain::Measured;
+/// let s = surface_tension_u(Measured::new(373.15_f64, 0.5)?)?;
+/// assert!(s.std_dev > 0.0 && s.warning.is_none());
+/// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
+/// ```
+pub fn surface_tension_u<T: Float>(t: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let r = surface_tension_propagate(&[t.value()], &[t.std_dev()], None)?;
+    Ok(r.output)
+}
+
+/// Surface tension from arrays of values and standard deviations, with the gradient.
+///
+/// # Usage
+///
+/// Use this when `t` has an uncertainty; call [`surface_tension`] when it has none.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # See also
+///
+/// [`surface_tension`] is the plain call; [`Measured`] holds an input.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::surface::surface_tension_propagate;
+/// let r = surface_tension_propagate(&[373.15_f64], &[0.0], None)?;
+/// assert!(r.gradient[0] < 0.0 && r.output.std_dev == 0.0);
+/// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
+/// ```
+pub fn surface_tension_propagate<T: Float>(
+    value: &[T; 1],
+    std_dev: &[T; 1],
+    corr: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let u = [std_dev[0].to_f64()];
+    check_inputs(&u, &["t"], corr)?;
+    let v = surface_tension(value[0])?;
+    let t = value[0].to_f64();
+    let warning = near_limit(
+        "t",
+        t,
+        u[0],
+        T::from_f64(273.15).to_f64(),
+        T::from_f64(CRITICAL_TEMPERATURE).to_f64(),
+    );
+    let tau = (CRITICAL_TEMPERATURE - t) / CRITICAL_TEMPERATURE;
+    let [scale, exponent, correction] = COEFFICIENTS;
+    let g = if tau <= 0.0 {
+        0.0
+    } else {
+        -scale
+            * (exponent * libm::pow(tau, exponent - 1.0) * (1.0 - correction * tau)
+                - correction * libm::pow(tau, exponent))
+            / CRITICAL_TEMPERATURE
+    };
+    Ok(finish(v, [g], &u, corr, warning))
+}
