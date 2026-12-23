@@ -25,5 +25,5 @@ check values (the refractive test bound is 2e-5 for this reason).
 - Spec files: drafts are in `docs/spec-drafts/`. `tools/check_specs.py` lists the function modules in
   `MODULES`, and a function row may not edit `tools/`.
 - Oracle data (route O, mpmath) needs a generator in `tools/oracle`; a function row may not edit it.
-- `README.md` and `docs/pages/functions.md` document both Rust functions. The other language pages
-  state that their bindings do not expose these functions.
+- `README.md` and `docs/pages/functions.md` document both Rust functions. C and Java now expose both functions for double and float inputs. Other bindings
+  remain separate work.

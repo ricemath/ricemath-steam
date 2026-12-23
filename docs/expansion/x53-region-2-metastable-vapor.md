@@ -33,8 +33,8 @@ The original tests/fixtures files and oracle sources remain unchanged. Existing
 stable region 2 fixtures are replayed through tests/common as a regression check.
 
 Nothing from the requested Rust equation is left out. Automatic equilibrium region
-selection still uses the existing equations. No C ABI, WebAssembly, Go, Python,
-Java, Ada, Perl, MATLAB/Octave, Office.js, R or Excel XLL binding is added: those
-are separate tasks and can use the signature above. The existing validation report
+selection still uses the existing equations. C and Java now expose this function for double and float inputs. WebAssembly, Go,
+Python, Ada, Perl, MATLAB/Octave, Office.js, R and Excel XLL bindings are separate
+work and can use the signature above. The existing validation report
 continues to cover its original functions; the new function has separate fixtures
 and tests as named above.
