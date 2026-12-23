@@ -706,7 +706,7 @@ if [ ! -f excel/manifest.xml ]; then echo "SKIPPED: excel/manifest.xml is not pr
 else node excel/tools/addin.mjs check-manifest; fi
 
 step "Excel: custom functions under Node over the wasm module"
-RICEMATH_STEAM_WASM="$PWD/target/wasm/steam.wasm" RICEMATH_STEAM_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+RICEMATH_STEAM_WASM="$PWD/target/wasm/steam.wasm" RICEMATH_STEAM_RESULTS="$PWD/target/wasm/fixture_results_new.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
 if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
