@@ -88,6 +88,16 @@ func TestViscosityInputChecksAndRoundedBounds(t *testing.T) {
 	}
 }
 
+// pendingGo lists the full name of each Rust function of the uncertain numbers that Go does not
+// have yet. The Go row for uncertain numbers empties it. The test fails for a Rust function that
+// is missing in Go and not listed, and for a listed name that has a Go function or is not in Rust.
+var pendingGo = map[string]bool{
+	"b23_pressure_u": true, "b23_pressure_propagate": true,
+	"b23_temperature_u": true, "b23_temperature_propagate": true,
+	"surface_tension_u": true, "surface_tension_propagate": true,
+	"viscosity_u": true, "viscosity_propagate": true,
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"thermal_conductivity": ThermalConductivity[float64], "thermal_conductivity_rho_t": ThermalConductivityRhoT[float64],
@@ -112,6 +122,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)\b`)
 	seen := make(map[string]bool, len(ports))
+	pending := make(map[string]bool, len(pendingGo))
 	for _, module := range []string{"b23", "conductivity_critical", "region2_metastable", "dielectric", "refractive", "conductivity", "region1", "region2", "region3", "region4", "region5", "select", "surface", "viscosity"} {
 		source, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		expect(t, err == nil, module, err)
@@ -120,16 +131,22 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		expect(t, len(functions) > 0, "no public functions in", module)
 		for _, match := range functions {
 			name := match[1]
-			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_u_f32") || strings.HasSuffix(name, "_propagate") {
-				continue // uncertain forms: not in Go yet; a later row adds them
+			if pendingGo[name] {
+				expect(t, ports[name] == nil, "pendingGo name has a Go function", name)
+				pending[name] = true
+				seen[name] = true
+				continue
 			}
 			expect(t, !seen[name], "duplicate Rust function", name)
 			seen[name] = true
 			expect(t, ports[name] != nil, "missing Go function", name)
 		}
 	}
-	expect(t, len(seen) == 35 && len(ports) == 35, len(seen), len(ports))
+	expect(t, len(seen) == 35+len(pendingGo) && len(ports) == 35, len(seen), len(ports))
 	for name := range ports {
 		expect(t, seen[name], "Go function has no Rust function", name)
+	}
+	for name := range pendingGo {
+		expect(t, pending[name], "pendingGo name is no longer in Rust", name)
 	}
 }
