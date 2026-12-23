@@ -165,9 +165,17 @@ pub fn b23_temperature<T: Float>(p: T) -> Result<T, Error> {
 /// A warning `near_limit` names `t` when `t` plus or minus 2 standard deviations leaves
 /// 623.15 K to 863.15 K.
 ///
+/// # Usage
+///
+/// Use this when inputs have an uncertainty; call [`b23_pressure`] when they do not.
+///
 /// # Errors
 ///
 /// [`UncertainError::Plain`] with the error of [`b23_pressure`] for the nominal value.
+///
+/// # See also
+///
+/// [`b23_pressure`] is the plain call; [`crate::uncertain::Measured`] holds an input.
 ///
 /// # Examples
 ///
@@ -185,9 +193,17 @@ pub fn b23_pressure_u<T: Float>(t: Measured<T>) -> Result<Uncertain<T>, Uncertai
 
 /// B23 pressure from arrays of values and standard deviations, with the gradient.
 ///
+/// # Usage
+///
+/// Use this when inputs have an uncertainty; call [`b23_pressure`] when they do not.
+///
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # See also
+///
+/// [`b23_pressure`] is the plain call; [`crate::uncertain::Measured`] holds an input.
 ///
 /// # Examples
 ///
@@ -223,9 +239,17 @@ pub fn b23_pressure_propagate<T: Float>(
 /// The value has the same bits as [`b23_temperature`]. A warning `near_limit` names `p`
 /// when `p` plus or minus 2 standard deviations leaves 16.5291643 to 100 `MPa`.
 ///
+/// # Usage
+///
+/// Use this when inputs have an uncertainty; call [`b23_temperature`] when they do not.
+///
 /// # Errors
 ///
 /// [`UncertainError::Plain`] with the error of [`b23_temperature`].
+///
+/// # See also
+///
+/// [`b23_temperature`] is the plain call; [`crate::uncertain::Measured`] holds an input.
 ///
 /// # Examples
 ///
@@ -243,9 +267,17 @@ pub fn b23_temperature_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, Uncer
 
 /// B23 temperature from arrays of values and standard deviations, with the gradient.
 ///
+/// # Usage
+///
+/// Use this when inputs have an uncertainty; call [`b23_temperature`] when they do not.
+///
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # See also
+///
+/// [`b23_temperature`] is the plain call; [`crate::uncertain::Measured`] holds an input.
 ///
 /// # Examples
 ///

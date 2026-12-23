@@ -22,9 +22,17 @@ impl<T: Float> Measured<T> {
     ///
     /// The value is not checked here: the function that receives it checks the range.
     ///
+    /// # Usage
+    ///
+    /// Build one input of a `_u` call; use [`Measured::exact`] for a number without uncertainty.
+    ///
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`] makes an input with `std_dev` 0.
     ///
     /// # Examples
     ///
@@ -45,6 +53,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number: the standard deviation is 0.
+    ///
+    /// # Usage
+    ///
+    /// An exact number: the standard deviation is 0.
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`] makes a checked measured number.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_steam::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
+    /// ```
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -53,11 +76,41 @@ impl<T: Float> Measured<T> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// The value.
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`] makes a checked measured number.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_steam::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).value(), 1.0);
+    /// ```
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// The standard deviation.
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`] makes a checked measured number.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_steam::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
+    /// ```
     pub fn std_dev(&self) -> T {
         self.std_dev
     }
