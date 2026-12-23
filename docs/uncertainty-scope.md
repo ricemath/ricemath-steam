@@ -127,6 +127,18 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `select::quality_ph` | in scope | Ps(273.15) <= p <= Ps(623.15); h between saturated phases, rounded bounds plus 64 f64 ulp tolerance | S6 endpoint clamps; S7 inverse path at p=0.000611213 |
 | `select::quality_ps` | in scope | Ps(273.15) <= p <= Ps(623.15); s between saturated phases, rounded bounds plus 64 f64 ulp tolerance | S6 endpoint clamps; S7 inverse path at p=0.000611213 |
 | `select::wet_properties_px` | in scope | Ps(273.15) <= p <= Ps(623.15); 0 <= x <= 1 | S7 inverse path at p=0.000611213; linear in x (no clamp) |
+| `steam_u::state_pt_u` | in scope | 0 < p <= 100; 273.15 <= t <= 2273.15; p <= 50 above 1073.15; region 3 rejected; uncertain form of `steam_u::state_pt` | Same as the plain function |
+| `steam_u::state_pt_propagate` | in scope | 0 < p <= 100; 273.15 <= t <= 2273.15; p <= 50 above 1073.15; region 3 rejected; gradient form of `steam_u::state_pt` | Same as the plain function |
+| `steam_u::thermal_coefficients_pt_u` | in scope | state_pt limits; only regions 1 and 2; uncertain form of `steam_u::thermal_coefficients_pt` | Same as the plain function |
+| `steam_u::thermal_coefficients_pt_propagate` | in scope | state_pt limits; only regions 1 and 2; gradient form of `steam_u::thermal_coefficients_pt` | Same as the plain function |
+| `steam_u::saturated_liquid_u` | in scope | 273.15 <= t <= 623.15; uncertain form of `steam_u::saturated_liquid` | Same as the plain function |
+| `steam_u::saturated_liquid_propagate` | in scope | 273.15 <= t <= 623.15; gradient form of `steam_u::saturated_liquid` | Same as the plain function |
+| `steam_u::saturated_vapor_u` | in scope | 273.15 <= t <= 623.15; uncertain form of `steam_u::saturated_vapor` | Same as the plain function |
+| `steam_u::saturated_vapor_propagate` | in scope | 273.15 <= t <= 623.15; gradient form of `steam_u::saturated_vapor` | Same as the plain function |
+| `steam_u::region5_ph_u` | in scope | 0 < p <= 50; h between region5(p,1073.15).h and region5(p,2273.15).h; uncertain form of `steam_u::region5_ph` | Same as the plain function |
+| `steam_u::region5_ph_propagate` | in scope | 0 < p <= 50; h between region5(p,1073.15).h and region5(p,2273.15).h; gradient form of `steam_u::region5_ph` | Same as the plain function |
+| `steam_u::region5_ps_u` | in scope | 0 < p <= 50; s between region5(p,1073.15).s and region5(p,2273.15).s; uncertain form of `steam_u::region5_ps` | Same as the plain function |
+| `steam_u::region5_ps_propagate` | in scope | 0 < p <= 50; s between region5(p,1073.15).s and region5(p,2273.15).s; gradient form of `steam_u::region5_ps` | Same as the plain function |
 | `surface::surface_tension` | in scope | 273.15 <= t <= 647.096 | S2: tau <= 0 clamp at t=647.096; upper domain edge |
 | `surface::surface_tension_u` | in scope | 273.15 <= t <= 647.096; uncertain form of `surface::surface_tension` | Same as the plain function |
 | `surface::surface_tension_propagate` | in scope | 273.15 <= t <= 647.096; gradient form of `surface::surface_tension` | Same as the plain function |

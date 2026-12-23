@@ -182,7 +182,7 @@ fn one_output<T: Float, const N: usize>(
     if let Some((o, s, reason)) = other {
         let (sa, sb) = (std_dev_of(&nom.d, u, corr), std_dev_of(&o.d, u, corr));
         let (big, g) = if sb > sa { (sb, o.d) } else { (sa, nom.d) };
-        if !(s <= 0.01 * big) {
+        if s.is_nan() || s > 0.01 * big {
             return Err(Unavailable { reason });
         }
         gradient = g;
