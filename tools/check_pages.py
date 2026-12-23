@@ -143,7 +143,8 @@ def main(root: Path) -> int:
     canonical_sections = sections(canonical)
     rust_only = {
         n for n in names
-        if "**Bindings:** Rust" in canonical_sections.get(norm(n), "")
+        if any(mark in canonical_sections.get(norm(n), "") for mark in
+               ("**Bindings:** Rust only.", "**Bindings:** Rust and native Go."))
     }
     bad = [(page, f) for f in faults]
     top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
