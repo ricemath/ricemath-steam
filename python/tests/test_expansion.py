@@ -87,7 +87,8 @@ def test_refractive_table_3() -> None:
     rows = re.findall(r"\(\s*([\d._]+),\s*([\d._]+),\s*\[([^\]]*)\]", block)
     checked = 0
     for lam, tc, values in rows:
-        for k, (p, expected) in enumerate(zip([0.1, 1.0, 10.0, 100.0], values.split(","), strict=True)):
+        pairs = zip([0.1, 1.0, 10.0, 100.0], values.split(","), strict=True)
+        for k, (p, expected) in enumerate(pairs):
             if _num(tc) > 400.0 and k == 3:
                 continue
             t = _num(tc) + 273.15
