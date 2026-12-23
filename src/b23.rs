@@ -33,6 +33,9 @@
 
 use crate::error::{Error, check, value};
 use crate::float::Float;
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, check_inputs, finish, near_limit,
+};
 
 const N: [f64; 5] = [
     0.348_051_856_289_69e3,
@@ -154,4 +157,120 @@ pub fn b23_temperature<T: Float>(p: T) -> Result<T, Error> {
         "16.5291643 <= p <= 100 MPa",
     )?;
     value(N[3] + libm::sqrt((p - N[4]) / N[2]))
+}
+
+/// B23 pressure with the uncertainty of the temperature `t` (K).
+///
+/// The value has the same bits as [`b23_pressure`]. The slope is exact: `2 n3 t + n2`.
+/// A warning `near_limit` names `t` when `t` plus or minus 2 standard deviations leaves
+/// 623.15 K to 863.15 K.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`b23_pressure`] for the nominal value.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::b23::b23_pressure_u;
+/// use ricemath_steam::uncertain::Measured;
+/// let p = b23_pressure_u(Measured::new(700.0_f64, 1.0)?)?;
+/// assert!(p.std_dev > 0.0 && p.warning.is_none());
+/// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
+/// ```
+pub fn b23_pressure_u<T: Float>(t: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let r = b23_pressure_propagate(&[t.value()], &[t.std_dev()], None)?;
+    Ok(r.output)
+}
+
+/// B23 pressure from arrays of values and standard deviations, with the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::b23::b23_pressure_propagate;
+/// let r = b23_pressure_propagate(&[700.0_f64], &[0.0], None)?;
+/// assert_eq!(r.output.std_dev, 0.0);
+/// assert!(r.gradient[0] > 0.0);
+/// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
+/// ```
+pub fn b23_pressure_propagate<T: Float>(
+    value: &[T; 1],
+    std_dev: &[T; 1],
+    corr: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let u = [std_dev[0].to_f64()];
+    check_inputs(&u, &["t"], corr)?;
+    let v = b23_pressure(value[0])?;
+    let t = value[0].to_f64();
+    let warning = near_limit(
+        "t",
+        t,
+        u[0],
+        T::from_f64(623.15).to_f64(),
+        T::from_f64(863.15).to_f64(),
+    );
+    let g = [2.0 * N[2] * t + N[1]];
+    Ok(finish(v, g, &u, corr, warning))
+}
+
+/// B23 temperature with the uncertainty of the pressure `p` (`MPa`).
+///
+/// The value has the same bits as [`b23_temperature`]. A warning `near_limit` names `p`
+/// when `p` plus or minus 2 standard deviations leaves 16.5291643 to 100 `MPa`.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`b23_temperature`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::b23::b23_temperature_u;
+/// use ricemath_steam::uncertain::Measured;
+/// let t = b23_temperature_u(Measured::new(30.0_f64, 0.1)?)?;
+/// assert!(t.std_dev > 0.0);
+/// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
+/// ```
+pub fn b23_temperature_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let r = b23_temperature_propagate(&[p.value()], &[p.std_dev()], None)?;
+    Ok(r.output)
+}
+
+/// B23 temperature from arrays of values and standard deviations, with the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_steam::b23::b23_temperature_propagate;
+/// let r = b23_temperature_propagate(&[30.0_f64], &[0.0], None)?;
+/// assert!(r.gradient[0] > 0.0);
+/// # Ok::<(), ricemath_steam::uncertain::UncertainError>(())
+/// ```
+pub fn b23_temperature_propagate<T: Float>(
+    value: &[T; 1],
+    std_dev: &[T; 1],
+    corr: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let u = [std_dev[0].to_f64()];
+    check_inputs(&u, &["p"], corr)?;
+    let v = b23_temperature(value[0])?;
+    let p = value[0].to_f64();
+    let warning = near_limit(
+        "p",
+        p,
+        u[0],
+        T::from_f64(16.529_164_3).to_f64(),
+        T::from_f64(100.0).to_f64(),
+    );
+    let g = [0.5 / (N[2] * libm::sqrt((p - N[4]) / N[2]))];
+    Ok(finish(v, g, &u, corr, warning))
 }
