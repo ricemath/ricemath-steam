@@ -174,7 +174,7 @@ const DD_SLOPE_ABOVE: f64 = 595.0;
 /// coefficients and of the arithmetic then gives about 40 eps. Here each coefficient is the
 /// decimal value to about 106 bits (see [`Dd::decimal`]), `beta` is the root of the quadratic
 /// itself, and `2 A beta + B = -sqrt(B^2 - 4 A C)` is the divisor.
-fn pressure_slope(t: f64) -> f64 {
+pub(crate) fn pressure_slope(t: f64) -> f64 {
     let [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10] = N.map(Dd::decimal);
     let one = Dd(1.0, 0.0);
     let two = Dd(2.0, 0.0);

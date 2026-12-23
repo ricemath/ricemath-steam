@@ -27,7 +27,7 @@ use crate::series::{Term, series};
 use crate::state::{Gibbs, State, from_gibbs};
 
 /// The terms `(I, J, n)` of the Gibbs function of region 1 (IAPWS-IF97), sorted by `I`.
-const TABLE: [Term; 34] = [
+pub(crate) const TABLE: [Term; 34] = [
     (0, -2, 0.146_329_712_131_67),
     (0, -1, -0.845_481_871_691_14),
     (0, 0, -0.375_636_036_720_40e1),

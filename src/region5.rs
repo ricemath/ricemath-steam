@@ -65,7 +65,7 @@ use crate::uncertain::{
 };
 
 /// Ideal-gas terms `(0, J, n)` of the 2007 region 5 equation, in release order.
-const IDEAL: [Term; 6] = [
+pub(crate) const IDEAL: [Term; 6] = [
     (0, 0, -0.131_799_836_742_01e2),
     (0, 1, 0.685_408_416_344_34e1),
     (0, -3, -0.248_051_489_334_66e-1),
@@ -75,7 +75,7 @@ const IDEAL: [Term; 6] = [
 ];
 
 /// Residual terms `(I, J, n)` of the 2007 region 5 equation, sorted by `I`.
-const RESIDUAL: [Term; 6] = [
+pub(crate) const RESIDUAL: [Term; 6] = [
     (1, 1, 0.157_364_048_552_59e-2),
     (1, 2, 0.901_537_616_739_44e-3),
     (1, 3, -0.502_700_776_776_48e-2),
@@ -391,12 +391,12 @@ impl Dual {
 }
 
 /// Falling factorial `x (x-1) ... (x-k+1)`.
-fn falling(x: i32, k: i32) -> f64 {
+pub(crate) fn falling(x: i32, k: i32) -> f64 {
     (0..k).fold(1.0, |a, i| a * f64::from(x - i))
 }
 
 /// `d^a/dpi^a d^b/dtau^b` of the dimensionless Gibbs energy, for `a + b <= 3`.
-fn gamma_derivative(a: i32, b: i32, pi: f64, tau: f64) -> f64 {
+pub(crate) fn gamma_derivative(a: i32, b: i32, pi: f64, tau: f64) -> f64 {
     let mut sum = 0.0;
     if a == 0 {
         for &(_, j, n) in &IDEAL {

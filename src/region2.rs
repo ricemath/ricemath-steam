@@ -105,7 +105,7 @@ use crate::series::{Term, series, sums};
 use crate::state::{Gibbs, State, from_gibbs};
 
 /// Ideal-gas terms `(0, J, n)` in the documented summation order.
-const IDEAL: [Term; 9] = [
+pub(crate) const IDEAL: [Term; 9] = [
     (0, 0, -0.969_276_865_002_17e1),
     (0, 1, 0.100_866_559_680_18e2),
     (0, -5, -0.560_879_112_830_20e-2),
@@ -118,7 +118,7 @@ const IDEAL: [Term; 9] = [
 ];
 
 /// Residual terms `(I, J, n)`, sorted by `I`.
-const RESIDUAL: [Term; 43] = [
+pub(crate) const RESIDUAL: [Term; 43] = [
     (1, 0, -0.177_317_424_732_13e-2),
     (1, 1, -0.178_348_622_923_58e-1),
     (1, 2, -0.459_960_136_963_65e-1),
