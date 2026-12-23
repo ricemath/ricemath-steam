@@ -88,9 +88,27 @@ end
 %! [status, text] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(text), "\n");
-%! assert(numel(names), 30);
+%! assert(numel(names), 35);
 %! known = ricemath_steam_mex('functions');
 %! for k = 1:numel(names)
 %!   assert(isfile(fullfile('matlab', 'generated', '+ricemath', '+steam', [names{k} '.m'])));
 %!   assert(any(strcmp(known, names{k})));
+%! end
+
+% Given invalid inputs to the new wrappers, each call reports invalid_input.
+%!test
+%! calls = {@() ricemath.steam.thermal_conductivity(-1, 300), ...
+%!          @() ricemath.steam.thermal_conductivity_rho_t(-1, 650), ...
+%!          @() ricemath.steam.region2_metastable(-1, 450), ...
+%!          @() ricemath.steam.dielectric_constant(-1, 997), ...
+%!          @() ricemath.steam.refractive_index(300, 997, -1)};
+%! for k = 1:numel(calls)
+%!     caught = false;
+%!     try
+%!         calls{k}();
+%!     catch ex
+%!         caught = true;
+%!         assert(strcmp(ex.identifier, 'ricemath:steam:invalid_input'));
+%!     end
+%!     assert(caught);
 %! end

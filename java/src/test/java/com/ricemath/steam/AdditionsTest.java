@@ -85,6 +85,16 @@ public final class AdditionsTest {
         Check.require(Steam.thermalConductivity(1.0f, 300.0f) > 0.5f, "f32 conductivity");
         Check.require(Steam.thermalConductivityRhoT(500.0f, 650.0f) > 0.05f, "f32 conductivity rho");
         Check.require(Steam.region2Metastable(1.0f, 450.0f).rho() > 0.0f, "f32 metastable");
+        String readme = Check.text("java/README.md");
+        for (double value : new double[] {
+                Steam.thermalConductivity(20.0, 620.0),
+                Steam.thermalConductivityRhoT(222.0, 647.35),
+                Steam.region2Metastable(1.0, 450.0).h(),
+                Steam.dielectricConstant(300.0, 997.0),
+                Steam.refractiveIndex(273.15, 999.84, 0.589) }) {
+            String output = String.format(java.util.Locale.ROOT, "%.15g", value);
+            Check.require(readme.contains("```text\n" + output + "\n```"), "addition example output " + output);
+        }
         System.out.println("AdditionsTest: " + rows + " rows ok");
     }
 }
