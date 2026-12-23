@@ -121,6 +121,10 @@ def inventory() -> list[str]:
                 sys.exit(f"scope decision needed for {path.stem}::{name}")
             rows.append(f"| `{path.stem}::{name}` | {decision} | {limits} | {seams} |")
     rows.extend(
+        f"| `uncertain::{name}` | out of scope: constructor or accessor of the uncertain number type | — | — |"
+        for name in ("new", "exact", "value", "std_dev")
+    )
+    rows.extend(
         f"| `float::{name}` | out of scope: representation conversion helper | — | — |"
         for name in ("from_f64", "to_f64")
     )

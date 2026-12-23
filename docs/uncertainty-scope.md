@@ -145,6 +145,10 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `viscosity::viscosity` | in scope | rho >= 0; 273.15 <= t <= 1173.15 | No interior branch; domain edges E and float rounding F |
 | `viscosity::viscosity_u` | in scope | rho >= 0; 273.15 <= t <= 1173.15; uncertain form of `viscosity::viscosity` | Same as the plain function |
 | `viscosity::viscosity_propagate` | in scope | rho >= 0; 273.15 <= t <= 1173.15; gradient form of `viscosity::viscosity` | Same as the plain function |
+| `uncertain::new` | out of scope: constructor or accessor of the uncertain number type | — | — |
+| `uncertain::exact` | out of scope: constructor or accessor of the uncertain number type | — | — |
+| `uncertain::value` | out of scope: constructor or accessor of the uncertain number type | — | — |
+| `uncertain::std_dev` | out of scope: constructor or accessor of the uncertain number type | — | — |
 | `float::from_f64` | out of scope: representation conversion helper | — | — |
 | `float::to_f64` | out of scope: representation conversion helper | — | — |
 
