@@ -435,6 +435,129 @@ static int32_t rmx_thermal_conductivity_background(int single, const double *a, 
     }
 }
 
+static int32_t rmx_thermal_conductivity(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        float o = 0;
+        int32_t c = rm_steam_thermal_conductivity_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o;
+        }
+        return c;
+    }
+    {
+        double o = 0;
+        int32_t c = rm_steam_thermal_conductivity(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_thermal_conductivity_rho_t(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        float o = 0;
+        int32_t c = rm_steam_thermal_conductivity_rho_t_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o;
+        }
+        return c;
+    }
+    {
+        double o = 0;
+        int32_t c = rm_steam_thermal_conductivity_rho_t(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_region2_metastable(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        rm_steam_state_f32 o = {0};
+        int32_t c = rm_steam_region2_metastable_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o.p;
+            res[1] = (double)o.t;
+            res[2] = (double)o.rho;
+            res[3] = (double)o.v;
+            res[4] = (double)o.u;
+            res[5] = (double)o.h;
+            res[6] = (double)o.s;
+            res[7] = (double)o.cp;
+            res[8] = (double)o.cv;
+            res[9] = (double)o.w;
+        }
+        return c;
+    }
+    {
+        rm_steam_state o = {0};
+        int32_t c = rm_steam_region2_metastable(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o.p;
+            res[1] = o.t;
+            res[2] = o.rho;
+            res[3] = o.v;
+            res[4] = o.u;
+            res[5] = o.h;
+            res[6] = o.s;
+            res[7] = o.cp;
+            res[8] = o.cv;
+            res[9] = o.w;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_dielectric_constant(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        float o = 0;
+        int32_t c = rm_steam_dielectric_constant_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o;
+        }
+        return c;
+    }
+    {
+        double o = 0;
+        int32_t c = rm_steam_dielectric_constant(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_refractive_index(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        float o = 0;
+        int32_t c = rm_steam_refractive_index_f32((float)a[0], (float)a[1], (float)a[2], &o, d);
+        if (c == 0) {
+            res[0] = (double)o;
+        }
+        return c;
+    }
+    {
+        double o = 0;
+        int32_t c = rm_steam_refractive_index(a[0], a[1], a[2], &o, d);
+        if (c == 0) {
+            res[0] = o;
+        }
+        return c;
+    }
+}
+
 static int32_t rmx_region_of(int single, const double *a, double *res,
     rm_steam_error_detail *d)
 {
@@ -926,6 +1049,11 @@ static const rmx_entry rmx_table[] = {
     {"surface_tension", 1, 1, 0, rmx_surface_tension},
     {"viscosity", 2, 1, 0, rmx_viscosity},
     {"thermal_conductivity_background", 2, 1, 0, rmx_thermal_conductivity_background},
+    {"thermal_conductivity", 2, 1, 0, rmx_thermal_conductivity},
+    {"thermal_conductivity_rho_t", 2, 1, 0, rmx_thermal_conductivity_rho_t},
+    {"region2_metastable", 2, 10, 1, rmx_region2_metastable},
+    {"dielectric_constant", 2, 1, 0, rmx_dielectric_constant},
+    {"refractive_index", 3, 1, 0, rmx_refractive_index},
     {"region_of", 2, 1, 0, rmx_region_of},
     {"saturation_pressure_slope", 1, 1, 0, rmx_saturation_pressure_slope},
     {"saturation_temperature_slope", 1, 1, 0, rmx_saturation_temperature_slope},
@@ -943,5 +1071,5 @@ static const rmx_entry rmx_table[] = {
     {"quality_ps", 2, 1, 0, rmx_quality_ps},
     {"wet_properties_px", 2, 4, 0, rmx_wet_properties_px},
 };
-#define RMX_COUNT 30
+#define RMX_COUNT 35
 #endif

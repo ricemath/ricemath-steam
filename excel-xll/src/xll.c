@@ -29,6 +29,10 @@ static XLOPER12 *scalar2(int32_t (*fn)(double, double, double *, rm_steam_error_
     result.xltype = xltypeNum;
     return finish(fn(first, second, &result.val.num, NULL));
 }
+static XLOPER12 *scalar3(int32_t (*fn)(double, double, double, double *, rm_steam_error_detail *), double first, double second, double third) {
+    result.xltype = xltypeNum;
+    return finish(fn(first, second, third, &result.val.num, NULL));
+}
 static XLOPER12 *array_result(const double *values, int32_t count) {
     for (int32_t i = 0; i < count; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
     result.xltype = xltypeMulti;
@@ -68,6 +72,8 @@ ARRAY_HELPER(4)
     XLOPER12 *xll_##name(double first) { return scalar1(rm_steam_##name, first); }
 #define U2(name) __declspec(dllexport) XLOPER12 *xll_##name(double first, double second); \
     XLOPER12 *xll_##name(double first, double second) { return scalar2(rm_steam_##name, first, second); }
+#define U3(name) __declspec(dllexport) XLOPER12 *xll_##name(double first, double second, double third); \
+    XLOPER12 *xll_##name(double first, double second, double third) { return scalar3(rm_steam_##name, first, second, third); }
 #define S2(name) __declspec(dllexport) XLOPER12 *xll_##name(double first, double second); \
     XLOPER12 *xll_##name(double first, double second) { return state2(rm_steam_##name, first, second); }
 #define S1(name) __declspec(dllexport) XLOPER12 *xll_##name(double first); \

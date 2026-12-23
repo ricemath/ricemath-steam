@@ -34,3 +34,8 @@ UDF(quality_ps, QUALITY_PS, U2, "Vapor mass fraction. p: MPa; s: kJ/(kg K); resu
 UDF(wet_properties_px, WET_PROPERTIES_PX, A4, "Wet steam. p: MPa; x: mass fraction; row: v (m^3/kg), u,h (kJ/kg), s (kJ/(kg K)).")
 UDF(surface_tension, SURFACE_TENSION, U1, "Surface tension. t: K; result: N/m.")
 UDF(viscosity, VISCOSITY, U2, "Dynamic viscosity. rho: kg/m^3; t: K; result: Pa s.")
+UDF(thermal_conductivity, THERMAL_CONDUCTIVITY, U2, "Conductivity with critical enhancement. p: MPa; t: K; result: W/(m K).")
+UDF(thermal_conductivity_rho_t, THERMAL_CONDUCTIVITY_RHO_T, U2, "Region 3 conductivity with critical enhancement. rho: kg/m^3; t: K; result: W/(m K).")
+UDF(region2_metastable, REGION2_METASTABLE, S2, "Metastable vapor state below saturation. p: MPa; t: K; row: p,t,rho,v,u,h,s,cp,cv,w in IF97 units.")
+UDF(dielectric_constant, DIELECTRIC_CONSTANT, U2, "Relative permittivity. t: K; rho: kg/m^3; result: dimensionless.")
+UDF(refractive_index, REFRACTIVE_INDEX, U3, "Refractive index. t: K; rho: kg/m^3; wavelength: micrometres; result: dimensionless.")

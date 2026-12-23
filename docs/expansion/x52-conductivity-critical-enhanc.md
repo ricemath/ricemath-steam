@@ -21,10 +21,12 @@ is unchanged; use it without lambda2 or for a density in any region.
   industrial form; `thermal_conductivity` covers those regions by pressure.
 - The general and scientific form (IAPWS-95 for cp, cv and zeta): IAPWS-95 is not in the crate (scope cut 1).
 - Region 4 (two-phase) input: not a single-phase state.
-- The C header, Java and other language bindings: later tasks read the signatures above.
+- Other language bindings: separate work. C, Java, MATLAB, Octave and the Excel XLL now expose both conductivity functions with the binding precisions listed below.
 
 ## Evidence
 
 Tables 7, 8 and 9 of the release agree within 2e-8 (relative); see `tests/conductivity_critical.rs`.
 
-Native Go now exposes the functions in this note; see `go/README.md` and `go/additions_test.go`. Ada, WebAssembly and Excel additions remain pending.
+Binding precision: C and Java provide double and float; MATLAB and Octave provide double and single; the Excel XLL provides double only.
+
+Native Go now exposes the functions in this note; see `go/README.md` and `go/additions_test.go`. Ada and WebAssembly additions remain pending.

@@ -598,6 +598,128 @@ public final class Steam {
     }
 
     /**
+     * Calls the C function rm_steam_thermal_conductivity.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double thermalConductivity(double p, double t) {
+        return scalarF64("rm_steam_thermal_conductivity", p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_conductivity_f32.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float thermalConductivity(float p, float t) {
+        return scalarF32("rm_steam_thermal_conductivity_f32", p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_conductivity_rho_t.
+     *
+     * @param rho input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double thermalConductivityRhoT(double rho, double t) {
+        return scalarF64("rm_steam_thermal_conductivity_rho_t", rho, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_conductivity_rho_t_f32.
+     *
+     * @param rho input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float thermalConductivityRhoT(float rho, float t) {
+        return scalarF32("rm_steam_thermal_conductivity_rho_t_f32", rho, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_region2_metastable.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static State region2Metastable(double p, double t) {
+        return state("rm_steam_region2_metastable", p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_region2_metastable_f32.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static StateF32 region2Metastable(float p, float t) {
+        return stateF32("rm_steam_region2_metastable_f32", p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_dielectric_constant.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param rho input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double dielectricConstant(double t, double rho) {
+        return scalarF64("rm_steam_dielectric_constant", t, rho);
+    }
+
+    /**
+     * Calls the C function rm_steam_dielectric_constant_f32.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param rho input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float dielectricConstant(float t, float rho) {
+        return scalarF32("rm_steam_dielectric_constant_f32", t, rho);
+    }
+
+    /**
+     * Calls the C function rm_steam_refractive_index.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param rho input of the function (see java/README.md for the unit)
+     * @param wavelength input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double refractiveIndex(double t, double rho, double wavelength) {
+        return scalarF64("rm_steam_refractive_index", t, rho, wavelength);
+    }
+
+    /**
+     * Calls the C function rm_steam_refractive_index_f32.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param rho input of the function (see java/README.md for the unit)
+     * @param wavelength input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float refractiveIndex(float t, float rho, float wavelength) {
+        return scalarF32("rm_steam_refractive_index_f32", t, rho, wavelength);
+    }
+
+    /**
      * Calls the C function rm_steam_region_of.
      *
      * @param p input of the function (see java/README.md for the unit)

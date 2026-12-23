@@ -298,6 +298,82 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **Errors:** `INVALID_INPUT` if `rho` is NaN, infinite or negative, or `t` is NaN, infinite or not more than 0. `OUT_OF_RANGE` if `t` is outside its limits. `NO_VALUE` if the result is not finite.
 - **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
 
+### `thermalConductivity`
+
+- **In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
+- **Call:** `double thermalConductivity(double p, double t)` and `float thermalConductivity(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | see the Rust page |
+  | `t` | `double` or `float` | K | Temperature | see the Rust page |
+
+- **Result:** `double` (`float` for `float` input`, the thermal conductivity in W/(m K), with the critical enhancement.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or negative input. `OUT_OF_RANGE` outside the limits. `NO_VALUE` if the result is not finite. A `SteamException` carries the kind.
+- **Method:** IAPWS R15-11, industrial form.
+
+### `thermalConductivityRhoT`
+
+- **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
+- **Call:** `double thermalConductivityRhoT(double rho, double t)` and `float thermalConductivityRhoT(float rho, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `double` or `float` | kg/m³ | Density | see the Rust page |
+  | `t` | `double` or `float` | K | Temperature | see the Rust page |
+
+- **Result:** `double` (`float` for `float` input`, the thermal conductivity in W/(m K), with the critical enhancement.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or negative input. `OUT_OF_RANGE` outside the limits. `NO_VALUE` if the result is not finite. A `SteamException` carries the kind.
+- **Method:** IAPWS R15-11, industrial form.
+
+### `region2Metastable`
+
+- **In plain words:** Tells you the state of single-phase metastable vapor below saturation.
+- **Call:** `State region2Metastable(double p, double t)` and `StateF32 region2Metastable(float p, float t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double` or `float` | MPa | Pressure | see the Rust page |
+  | `t` | `double` or `float` | K | Temperature | see the Rust page |
+
+- **Result:** `State` (`StateF32` for `float` input`, the state, with the units of `region2`.
+- **Errors:** `INVALID_INPUT` for NaN, infinite or negative input. `OUT_OF_RANGE` outside the limits. `NO_VALUE` if the result is not finite. A `SteamException` carries the kind.
+- **Method:** IAPWS R7-97, section 6.2.
+
+### `dielectricConstant`
+
+- **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
+- **Call:** `double dielectricConstant(double t, double rho)` and `float dielectricConstant(float t, float rho)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | see the Rust page |
+  | `rho` | `double` or `float` | kg/m³ | Density | see the Rust page |
+
+- **Result:** `double` (`float` for `float` input`, the static dielectric constant (no unit).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or negative input. `OUT_OF_RANGE` outside the limits. `NO_VALUE` if the result is not finite. A `SteamException` carries the kind.
+- **Method:** IAPWS R8-97.
+
+### `refractiveIndex`
+
+- **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
+- **Call:** `double refractiveIndex(double t, double rho, double wavelength)` and `float refractiveIndex(float t, float rho, float wavelength)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` or `float` | K | Temperature | see the Rust page |
+  | `rho` | `double` or `float` | kg/m³ | Density | see the Rust page |
+  | `wavelength` | `double` or `float` | µm | Wavelength | 0.2 to 1.1 |
+
+- **Result:** `double` (`float` for `float` input`, the refractive index (no unit).
+- **Errors:** `INVALID_INPUT` for NaN, infinite or negative input. `OUT_OF_RANGE` outside the limits. `NO_VALUE` if the result is not finite. A `SteamException` carries the kind.
+- **Method:** IAPWS R9-97.
+
 ### `regionOf`
 
 - **In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
@@ -533,6 +609,101 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **Errors:** `INVALID_INPUT` for NaN, infinite or not more than 0 in `p`, or a non-finite `x`. `OUT_OF_RANGE` if `p` is outside its limits or `x` is outside 0 to 1.
 - **Method:** Mixes the saturated liquid and vapor values: liquid + x × (vapor − liquid).
 
+### `thermalConductivity`
+
+- **In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
+- **Call:** `Steam.thermalConductivity(20.0, 620.0)`. Float arguments select the float overload.
+- **Inputs:** `p` in MPa, greater than 0 and at most 100 through 1073.15 K, or at most 50 above it; `t` in K, from 273.15 to 1173.15.
+- **Result:** A `double` (`float` for float inputs) in W/(m K).
+- **Errors:** Throws `SteamException` with `INVALID_INPUT` for nonfinite inputs, nonpositive temperature or pressure, or invalid density or wavelength. `OUT_OF_RANGE` means a stated limit was exceeded; `NO_VALUE` means the result is not finite. Checks follow argument order.
+- **Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.15g%n", Steam.thermalConductivity(20.0, 620.0));
+```
+
+```text
+0.481485195101999
+```
+
+- **Method:** Evaluates the IAPWS R15-11 industrial equation, including the critical enhancement. Region 5 uses the background value.
+
+### `thermalConductivityRhoT`
+
+- **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
+- **Call:** `Steam.thermalConductivityRhoT(222.0, 647.35)`. Float arguments select the float overload.
+- **Inputs:** `rho` in kg/m³, greater than 0; `t` in K, from 623.15 to 863.15. The state must yield finite region 3 properties.
+- **Result:** A `double` (`float` for float inputs) in W/(m K).
+- **Errors:** Throws `SteamException` with `INVALID_INPUT` for nonfinite inputs, nonpositive temperature or pressure, or invalid density or wavelength. `OUT_OF_RANGE` means a stated limit was exceeded; `NO_VALUE` means the result is not finite. Checks follow argument order.
+- **Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.15g%n", Steam.thermalConductivityRhoT(222.0, 647.35));
+```
+
+```text
+0.366879411034815
+```
+
+- **Method:** Evaluates the IAPWS R15-11 industrial equation with a region 3 state from density and temperature.
+
+### `region2Metastable`
+
+- **In plain words:** Tells you the state of single-phase metastable vapor below saturation.
+- **Call:** `Steam.region2Metastable(1.0, 450.0)` returns a `State`. Float arguments select the float overload.
+- **Inputs:** `p` in MPa, from 0.000611657 to 10; `t` in K, from the 5% equilibrium moisture line to saturation at that pressure. Bounds are inclusive.
+- **Result:** An `State` (`StateF32` for float inputs), with the same fields and units as `region2`. The example prints enthalpy in kJ/kg.
+- **Errors:** Throws `SteamException` with `INVALID_INPUT` for nonfinite inputs, nonpositive temperature or pressure, or invalid density or wavelength. `OUT_OF_RANGE` means a stated limit was exceeded; `NO_VALUE` means the result is not finite. Checks follow argument order.
+- **Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.15g%n", Steam.region2Metastable(1.0, 450.0).h());
+```
+
+```text
+2768.81115111692
+```
+
+- **Method:** Evaluates the IF97 supplementary metastable vapor equation. Use `state_pt` for equilibrium states.
+
+### `dielectricConstant`
+
+- **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
+- **Call:** `Steam.dielectricConstant(300.0, 997.0)`. Float arguments select the float overload.
+- **Inputs:** `t` in K, from 238 to 873; `rho` in kg/m³, from 0 to 1300.
+- **Result:** A `double` (`float` for float inputs): relative permittivity, without units.
+- **Errors:** Throws `SteamException` with `INVALID_INPUT` for nonfinite inputs, nonpositive temperature or pressure, or invalid density or wavelength. `OUT_OF_RANGE` means a stated limit was exceeded; `NO_VALUE` means the result is not finite. Checks follow argument order.
+- **Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.15g%n", Steam.dielectricConstant(300.0, 997.0));
+```
+
+```text
+77.7840616258177
+```
+
+- **Method:** Evaluates the IAPWS R8-97 dielectric equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
+
+### `refractiveIndex`
+
+- **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
+- **Call:** `Steam.refractiveIndex(273.15, 999.84, 0.589)`. Float arguments select the float overload.
+- **Inputs:** `t` in K, from 261.15 to 773.15; `rho` in kg/m³, from 0 to 1060; vacuum `wavelength` in micrometres, from 0.2 to 1.1.
+- **Result:** A `double` (`float` for float inputs): refractive index relative to vacuum, without units.
+- **Errors:** Throws `SteamException` with `INVALID_INPUT` for nonfinite inputs, nonpositive temperature or pressure, or invalid density or wavelength. `OUT_OF_RANGE` means a stated limit was exceeded; `NO_VALUE` means the result is not finite. Checks follow argument order.
+- **Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.15g%n", Steam.refractiveIndex(273.15, 999.84, 0.589));
+```
+
+```text
+1.33434342009622
+```
+
+- **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
+
 ## Errors
 
 A function throws `SteamException` when the C library rejects the input. It is an unchecked exception. The program does not stop: catch the exception and go on.
@@ -551,13 +722,9 @@ Each call uses its own confined arena and keeps no memory after the call. You ca
 The tests compare every result with a table of reference values for many test points, for `double` and for `float`. Each result stays within the tolerance of its row. The test points do not cover every possible input, so the tests do not prove a bound for all inputs. The measured error of each function is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, thermal_conductivity_rho_t
-Not in this language yet: `thermal_conductivity`.
-Not in this language yet: `thermal_conductivity_rho_t`.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
 
-Not in this language: dielectric_constant, refractive_index
-
-These electrical and optical functions are available through the Rust API. This binding does not expose them.
+The conductivity, metastable vapor, dielectric and refractive functions are available for both `double` and `float`.
 
 ## Release notes
 

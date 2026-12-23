@@ -24,6 +24,7 @@ UNITS = {
     "h": "specific enthalpy in kJ/kg",
     "s": "specific entropy in kJ/(kg K)",
     "x": "vapor fraction (dimensionless)",
+    "wavelength": "vacuum wavelength in micrometres",
 }
 KINDS = "invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error"
 PATTERN = r"^int32_t rm_steam_(\w+)\(([^)]*(?:\)\[\d\][^)]*)?)\);$"
