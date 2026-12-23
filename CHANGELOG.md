@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust: add `_u` and `_propagate` forms (numbers with an uncertainty) of `quality_ph`, `quality_ps` and `wet_properties_px`, with mpmath reference derivatives and Monte Carlo tests. The plain calls do not change.
+
 - COBOL: test `thermal_conductivity_rho_t`, `region2_metastable`, `dielectric_constant` and `refractive_index` through `CALL STATIC` of the C library (`cobol/tests/run_four.sh`); add `cobol/README.md`.
 - Python, Perl and R: add `thermal_conductivity_rho_t`, `region2_metastable`, `dielectric_constant` and `refractive_index` (double and single precision), with tests against the reference data of `tests/data/`.
 - Pin plain Rust and C signatures and Rust result bits for both float types; add scalar timings and the uncertainty scope and seam inventory.
