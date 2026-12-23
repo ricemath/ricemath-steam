@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 use Test2::V0;
@@ -67,3 +69,5 @@ ok( dies { region2_metastable( 1, 'nan' ) },        'NaN temperature' );
 like( dies { refractive_index( 300, 1000, 0.1 ) }, qr/wavelength/xms, 'error names the argument' );
 
 done_testing;
+
+1;
