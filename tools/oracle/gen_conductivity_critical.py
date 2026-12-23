@@ -206,14 +206,16 @@ def main() -> None:
         "bound |y-o| <= rel |o|\n"
     )
     (ROOT / "tests" / "data" / "conductivity_critical.tsv").write_text(
-        generator + route + "\n".join(rows_for(False)) + "\n", encoding="utf-8"
+        generator + route + "\n".join(rows_for(round32=False)) + "\n", encoding="utf-8"
     )
     f32_note = (
-        "# rho and t of the thermal_conductivity_rho_t rows rounded to float32 and written exactly;\n"
-        "# o is computed at those inputs (near the critical point the input itself moves the value)\n"
+        "# rho and t of the thermal_conductivity_rho_t rows rounded to float32 and written "
+        "exactly;\n"
+        "# o is computed at those inputs (near the critical point the input itself moves "
+        "the value)\n"
     )
     (ROOT / "tests" / "data" / "conductivity_critical_f32.tsv").write_text(
-        generator + route + f32_note + "\n".join(rows_for(True)) + "\n", encoding="utf-8"
+        generator + route + f32_note + "\n".join(rows_for(round32=True)) + "\n", encoding="utf-8"
     )
 
 
