@@ -3,9 +3,9 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp       qw(croak);
-use FindBin    qw($Bin);
-use File::Spec ();
+use Carp                  qw(croak);
+use FindBin               qw($Bin);
+use File::Spec            ();
 use Math::RiceMath::Steam qw(thermal_conductivity_rho_t region2_metastable dielectric_constant
     refractive_index refractive_index_f32);
 
@@ -48,8 +48,10 @@ open my $fh, '<', "$root/tests/dielectric.rs" or croak "dielectric.rs: $!";
 my $text = do { local $/ = undef; <$fh> };
 close $fh or croak "dielectric.rs: $!";
 my ($block) = $text =~ /const \s TABLE4 .*? = \s* \[ (.*?) \]; /xms;
-my @table = map { [ map { s/_//xmsgr } @{$_} ] }
-    map { [ /([\d._]+)/xmsg ] } $block =~ /\( ([^)]*) \)/xmsg;
+my @table = map {
+    [ map {s/_//xmsgr} @{$_} ]
+    }
+    map { [/([\d._]+)/xmsg] } $block =~ /\( ([^)]*) \)/xmsg;
 is( scalar @table, 10, 'ten rows in Table 4' );
 for my $r (@table) {
     ok( abs( dielectric_constant( $r->[0], $r->[1] * 18.015268 ) - $r->[2] ) <= 3e-5,
@@ -62,7 +64,7 @@ ok( abs( refractive_index_f32( 300, 997, 0.589 ) - refractive_index( 300, 997, 0
     'f32 twin' );
 
 # Given an invalid input, when called, then the Perl error is thrown.
-ok( dies { refractive_index( 300, 1000, 0.1 ) }, 'wavelength out of range' );
+ok( dies { refractive_index( 300, 1000, 0.1 ) },    'wavelength out of range' );
 ok( dies { thermal_conductivity_rho_t( -1, 300 ) }, 'negative density' );
 ok( dies { dielectric_constant( 100, 1000 ) },      'temperature out of range' );
 ok( dies { region2_metastable( 1, 'nan' ) },        'NaN temperature' );
