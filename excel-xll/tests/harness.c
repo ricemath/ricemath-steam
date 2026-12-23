@@ -114,6 +114,7 @@ static void lifecycle(HMODULE module) {
 #include <limits.h>
 /* Each successful fixture call is also checked against the C ABI. */
 #define REF_U1(name) code = rm_steam_##name(args[0], values, NULL); *count = 1;
+#define REF_U3(name) code = rm_steam_##name(args[0], args[1], args[2], values, NULL); *count = 1;
 #define REF_U2(name) code = rm_steam_##name(args[0], args[1], values, NULL); *count = 1;
 #define REF_I2(name) int32_t region = 0; code = rm_steam_##name(args[0], args[1], &region, NULL); values[0] = (double)region; *count = 1;
 #define REF_S1(name) rm_steam_state state = {0}; code = rm_steam_##name(args[0], &state, NULL); REF_STATE
@@ -193,6 +194,8 @@ static const XLOPER12 *invoke(HMODULE module, const char *name, const double *ar
     if (address == NULL) { return NULL; }
     XLOPER12 *(*one)(double) = NULL;
     XLOPER12 *(*two)(double, double) = NULL;
+    XLOPER12 *(*three)(double, double, double) = NULL;
+    if (count == 3) { memcpy((void *)&three, (const void *)&address, sizeof three); return three(args[0], args[1], args[2]); }
     if (count == 1) { memcpy((void *)&one, (const void *)&address, sizeof one); return one(args[0]); }
     if (count == 2) { memcpy((void *)&two, (const void *)&address, sizeof two); return two(args[0], args[1]); }
     return NULL;
@@ -260,9 +263,9 @@ static void replay_line(HMODULE module, char *line, struct ReplayCounts *counts)
     if (strcmp(fields[1], "f64") != 0) { check(0, "bad precision"); return; }
     const char *name = functions[number];
     if (!registered(name)) { ++counts->skipped; return; }
-    double args[2] = {0};
+    double args[3] = {0};
     double values[10] = {0};
-    const int argc = hex_values(fields[4], args, 2);
+    const int argc = hex_values(fields[4], args, 3);
     const int count = hex_values(fields[5], values, 10);
     const int code = (int)status;
     const XLOPER12 *got = invoke(module, name, args, argc);
@@ -320,6 +323,9 @@ int main(int argc, char **argv) {
     for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1, "registered once"); }
     check(frees == 1, "name freed");
     docs(module);
+    additions(module);
+    addition_reference_rows(module, "tests/data/conductivity_critical.tsv", 0);
+    addition_reference_rows(module, "tests/data/region2_metastable.tsv", 1);
     coverage();
     replay(module, argc >= 3 ? argv[2] : NULL);
     double expected = 0;

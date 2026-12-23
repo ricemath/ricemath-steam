@@ -345,6 +345,13 @@ macro_rules! value2 {
     };
 }
 
+macro_rules! value3 {
+    ($doc:literal, $f64n:ident, $f32n:ident, $core:path, $a:ident, $b:ident, $c:ident) => {
+        export_value!($doc, $f64n, f64, f64, $core, Ok, $a, $b, $c);
+        export_value!($doc, $f32n, f32, f32, $core, Ok, $a, $b, $c);
+    };
+}
+
 macro_rules! export {
     ($doc:literal, $n:ident, $T:ty, $core:path, $($a:ident),+) => {
         #[doc = $doc]
@@ -402,6 +409,11 @@ mod exports {
     value1!("Surface tension in N/m at temperature `t` (K).", rm_steam_surface_tension, rm_steam_surface_tension_f32, ricemath_steam::surface::surface_tension, t);
     value2!("Viscosity in Pa s at density `rho` (kg/m^3) and temperature `t` (K).", rm_steam_viscosity, rm_steam_viscosity_f32, ricemath_steam::viscosity::viscosity, rho, t);
     value2!("Background thermal conductivity in W/(m K) at density `rho` (kg/m^3) and temperature `t` (K).", rm_steam_thermal_conductivity_background, rm_steam_thermal_conductivity_background_f32, ricemath_steam::conductivity::thermal_conductivity_background, rho, t);
+    value2!("Thermal conductivity with the critical enhancement in W/(m K) at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_thermal_conductivity, rm_steam_thermal_conductivity_f32, ricemath_steam::conductivity_critical::thermal_conductivity, p, t);
+    value2!("Thermal conductivity with the critical enhancement in W/(m K) at density `rho` (kg/m^3) and temperature `t` (K).", rm_steam_thermal_conductivity_rho_t, rm_steam_thermal_conductivity_rho_t_f32, ricemath_steam::conductivity_critical::thermal_conductivity_rho_t, rho, t);
+    state2!("Region 2 metastable vapor state at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region2_metastable, rm_steam_region2_metastable_f32, ricemath_steam::region2_metastable::region2_metastable, p, t);
+    value2!("Static dielectric constant (dimensionless) at temperature `t` (K) and density `rho` (kg/m^3).", rm_steam_dielectric_constant, rm_steam_dielectric_constant_f32, ricemath_steam::dielectric::dielectric_constant, t, rho);
+    value3!("Refractive index (dimensionless) at temperature `t` (K), density `rho` (kg/m^3) and wavelength `wavelength` (um).", rm_steam_refractive_index, rm_steam_refractive_index_f32, ricemath_steam::refractive::refractive_index, t, rho, wavelength);
     export_value!("IF97 region number (dimensionless) at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region_of, f64, i32, ricemath_steam::select::region_of, known_region, p, t);
     export_value!("IF97 region number (dimensionless) at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_region_of_f32, f32, i32, ricemath_steam::select::region_of, known_region, p, t);
     value1!("Slope of the saturation pressure in `MPa`/K at temperature `t` (K).", rm_steam_saturation_pressure_slope, rm_steam_saturation_pressure_slope_f32, ricemath_steam::region4::saturation_pressure_slope, t);

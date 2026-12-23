@@ -1404,6 +1404,111 @@ Printed result:
 
 **Method:** Returns the version text of the native C library.
 
+### `thermal_conductivity`
+
+- **In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
+- **Call:** `r = ricemath.steam.thermal_conductivity(20.0, 620.0)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `p` in MPa, greater than 0 and at most 100 through 1073.15 K, or at most 50 above it; `t` in K, from 273.15 to 1173.15.
+- **Result:** A double or single array in W/(m K).
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or invalid signs, `ricemath:steam:out_of_range` outside the stated bounds, and `ricemath:steam:no_value` for a nonfinite result.
+- **Example:**
+
+```matlab
+r = ricemath.steam.thermal_conductivity(20.0, 620.0);
+fprintf('%.15g\n', r);
+```
+
+Printed result:
+```text
+0.481485195101999
+```
+
+- **Method:** Evaluates the IAPWS R15-11 industrial equation, including the critical enhancement. Region 5 uses the background value.
+
+### `thermal_conductivity_rho_t`
+
+- **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
+- **Call:** `r = ricemath.steam.thermal_conductivity_rho_t(222.0, 647.35)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `rho` in kg/m³, greater than 0; `t` in K, from 623.15 to 863.15. The state must yield finite region 3 properties.
+- **Result:** A double or single array in W/(m K).
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or invalid signs, `ricemath:steam:out_of_range` outside the stated bounds, and `ricemath:steam:no_value` for a nonfinite result.
+- **Example:**
+
+```matlab
+r = ricemath.steam.thermal_conductivity_rho_t(222.0, 647.35);
+fprintf('%.15g\n', r);
+```
+
+Printed result:
+```text
+0.366879411034815
+```
+
+- **Method:** Evaluates the IAPWS R15-11 industrial equation with a region 3 state from density and temperature.
+
+### `region2_metastable`
+
+- **In plain words:** Tells you the state of single-phase metastable vapor below saturation.
+- **Call:** `r = ricemath.steam.region2_metastable(1.0, 450.0)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `p` in MPa, from 0.000611657 to 10; `t` in K, from the 5% equilibrium moisture line to saturation at that pressure. Bounds are inclusive.
+- **Result:** An struct, with the same fields and units as `region2`. The example prints enthalpy in kJ/kg.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or invalid signs, `ricemath:steam:out_of_range` outside the stated bounds, and `ricemath:steam:no_value` for a nonfinite result.
+- **Example:**
+
+```matlab
+r = ricemath.steam.region2_metastable(1.0, 450.0);
+fprintf('%.15g\n', r.h);
+```
+
+Printed result:
+```text
+2768.81115111692
+```
+
+- **Method:** Evaluates the IF97 supplementary metastable vapor equation. Use `state_pt` for equilibrium states.
+
+### `dielectric_constant`
+
+- **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
+- **Call:** `r = ricemath.steam.dielectric_constant(300.0, 997.0)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, from 238 to 873; `rho` in kg/m³, from 0 to 1300.
+- **Result:** A double or single array: relative permittivity, without units.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or invalid signs, `ricemath:steam:out_of_range` outside the stated bounds, and `ricemath:steam:no_value` for a nonfinite result.
+- **Example:**
+
+```matlab
+r = ricemath.steam.dielectric_constant(300.0, 997.0);
+fprintf('%.15g\n', r);
+```
+
+Printed result:
+```text
+77.7840616258177
+```
+
+- **Method:** Evaluates the IAPWS R8-97 dielectric equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
+
+### `refractive_index`
+
+- **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
+- **Call:** `r = ricemath.steam.refractive_index(273.15, 999.84, 0.589)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, from 261.15 to 773.15; `rho` in kg/m³, from 0 to 1060; vacuum `wavelength` in micrometres, from 0.2 to 1.1.
+- **Result:** A double or single array: refractive index relative to vacuum, without units.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or invalid signs, `ricemath:steam:out_of_range` outside the stated bounds, and `ricemath:steam:no_value` for a nonfinite result.
+- **Example:**
+
+```matlab
+r = ricemath.steam.refractive_index(273.15, 999.84, 0.589);
+fprintf('%.15g\n', r);
+```
+
+Printed result:
+```text
+1.33434342009622
+```
+
+- **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
+
 ## Errors
 
 - A call with one output (`r = ...`) throws a MATLAB error when the library reports an error. Catch it with `try` and `catch err`. The field `err.identifier` holds the identifier.
@@ -1425,13 +1530,9 @@ Printed result:
 The library compares its results with an independent calculation at 60 digits. It also checks the printed IAPWS verification values. The Rust core does all the work. The MATLAB layer only passes numbers and gives the same bits as the core. The largest compared error is 2.22e+6 for double numbers and 0.485 for single numbers. These numbers count units of the rounding step of the number type. They are not a relative error. The comparison does not cover 15 functions. Other tests of the core check them. Region 3 near the critical point is hard to calculate. See the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, thermal_conductivity_rho_t
-Not in this language yet: `thermal_conductivity`.
-Not in this language yet: `thermal_conductivity_rho_t`.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
 
-Not in this language: dielectric_constant, refractive_index
-
-These electrical and optical functions are available through the Rust API. This binding does not expose them.
+Conductivity with the critical enhancement, metastable vapor, dielectric constant and refractive index are available for double and single inputs.
 
 ## Release notes
 

@@ -88,9 +88,73 @@ end
 %! [status, text] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(text), "\n");
-%! assert(numel(names), 30);
+%! assert(numel(names), 35);
 %! known = ricemath_steam_mex('functions');
 %! for k = 1:numel(names)
 %!   assert(isfile(fullfile('matlab', 'generated', '+ricemath', '+steam', [names{k} '.m'])));
 %!   assert(any(strcmp(known, names{k})));
+%! end
+
+% Given invalid inputs to the new wrappers, each call reports invalid_input.
+%!test
+%! calls = {@() ricemath.steam.thermal_conductivity(-1, 300), ...
+%!          @() ricemath.steam.thermal_conductivity_rho_t(-1, 650), ...
+%!          @() ricemath.steam.region2_metastable(-1, 450), ...
+%!          @() ricemath.steam.dielectric_constant(-1, 997), ...
+%!          @() ricemath.steam.refractive_index(300, 997, -1)};
+%! for k = 1:numel(calls)
+%!     caught = false;
+%!     try
+%!         calls{k}();
+%!     catch ex
+%!         caught = true;
+%!         assert(strcmp(ex.identifier, 'ricemath:steam:invalid_input'));
+%!     end
+%!     assert(caught);
+%! end
+
+% Given independent conductivity rows, both wrappers agree with their row tolerance.
+%!test
+%! lines = strsplit(fileread('tests/data/conductivity_critical.tsv'), sprintf('\n'));
+%! checked = 0;
+%! for k = 1:numel(lines)
+%!     if isempty(lines{k}) || lines{k}(1) == '#' || strncmp(lines{k}, 'function', 8)
+%!         continue
+%!     end
+%!     row = strsplit(lines{k}, sprintf('\t'));
+%!     call = str2func(['ricemath.steam.', row{1}]);
+%!     [got, err] = call(str2double(row{2}), str2double(row{3}));
+%!     if strcmp(row{4}, '-')
+%!         assert(isempty(err));
+%!         expected = str2double(row{5});
+%!         assert(abs(got - expected) <= str2double(row{6}) * abs(expected));
+%!     else
+%!         assert(~isempty(err));
+%!     end
+%!     checked = checked + 1;
+%! end
+%! assert(checked > 10);
+
+% Given independent metastable rows, both precisions meet the per-field bounds.
+%!test
+%! for tag = {'', '_f32'}
+%!     precision = 'double';
+%!     if ~isempty(tag{1})
+%!         precision = 'single';
+%!     end
+%!     lines = strsplit(fileread(['tests/data/region2_metastable', tag{1}, '.tsv']), sprintf('\n'));
+%!     checked = 0;
+%!     for k = 1:numel(lines)
+%!         if isempty(lines{k}) || lines{k}(1) == '#' || strncmp(lines{k}, 'function', 8)
+%!             continue
+%!         end
+%!         row = strsplit(lines{k}, sprintf('\t'));
+%!         r = ricemath.steam.region2_metastable(cast(str2double(row{2}), precision), ...
+%!                                             cast(str2double(row{3}), precision));
+%!         parts = strsplit(row{1}, '.');
+%!         bound = str2double(row{7}) * double(eps(precision)) * str2double(row{6});
+%!         assert(abs(double(r.(parts{2})) - str2double(row{5})) <= bound);
+%!         checked = checked + 1;
+%!     end
+%!     assert(checked > 10);
 %! end
