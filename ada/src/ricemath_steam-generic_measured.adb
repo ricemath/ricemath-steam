@@ -1,11 +1,8 @@
+with Ricemath_Steam.Core_Texts;
 with Ricemath_Steam.Generic_Float;
 
 package body Ricemath_Steam.Generic_Measured is
    package Floats is new Ricemath_Steam.Generic_Float (Real);
-   Std_Name : aliased constant String := "std_dev";
-   Std_Reason : aliased constant String :=
-     "must be finite and at least 0";
-
    function Propagate
      (Inputs : Measured_Array; Limits : Limit_Array; Nominal : Real;
       Slope : Gradient) return Result
@@ -18,7 +15,7 @@ package body Ricemath_Steam.Generic_Measured is
            or else Inputs (I).Std_Dev < 0.0
          then
             return (Ok => False, Failure => Errors.Invalid_Input_Error
-              (Std_Name'Access, Std_Reason'Access));
+              (Core_Texts.Std_Name'Access, Core_Texts.Std_Reason'Access));
          end if;
       end loop;
       for I in Inputs'Range loop
