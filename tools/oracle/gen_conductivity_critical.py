@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import struct
 import sys
 from datetime import date
 from pathlib import Path
@@ -140,11 +141,23 @@ def row_rt(rho: float, t: float) -> str:
     )
 
 
-def main() -> None:
-    """Write the fixture file."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--date", type=date.fromisoformat, required=True)
-    args = parser.parse_args()
+RT_INPUTS = (
+    (222.0, 647.35),
+    (322.0, 647.35),
+    (400.0, 700.0),
+    (150.0, 700.0),
+    (500.0, 650.0),
+    (600.0, 630.0),
+)
+
+
+def f32(x: float) -> float:
+    """Return the float32 value nearest to x, as a double that holds it exactly."""
+    return struct.unpack("<f", struct.pack("<f", x))[0]
+
+
+def rows_for(*, round32: bool) -> list[str]:
+    """All data rows; with round32, the (rho, t) rows take float32 inputs (Float test)."""
     rows = ["function\ta1\ta2\terror\to\trel"]
     for p, t in (
         (0.1, 300.0),
@@ -164,30 +177,48 @@ def main() -> None:
         (30.0, 1000.0),
     ):
         rows.append(row_pt(2, p, t))
-    for rho, t in (
-        (222.0, 647.35),
-        (322.0, 647.35),
-        (400.0, 700.0),
-        (150.0, 700.0),
-        (500.0, 650.0),
-        (600.0, 630.0),
-    ):
-        rows.append(row_rt(rho, t))
+    for rho, t in RT_INPUTS:
+        if round32:
+            rows.append(row_rt(f32(rho), f32(t)))
+        else:
+            rows.append(row_rt(rho, t))
     rows += [
         "thermal_conductivity\t-1\t300\tInvalidInput:p\t-\t-",
         "thermal_conductivity\t0.1\t200\tOutOfRange:t\t-\t-",
         "thermal_conductivity\t200\t300\tOutOfRange:p\t-\t-",
         "thermal_conductivity_rho_t\t-1\t650\tInvalidInput:rho\t-\t-",
     ]
-    header = (
+    if round32:
+        # Owner decision 2026-12-23: the f32 file carries rel 1e-5 on every value row.
+        rows = [r.replace("\t1e-8", "\t1e-5") if r.endswith("\t1e-8") else r for r in rows]
+    return rows
+
+
+def main() -> None:
+    """Write the fixture files: f64 inputs, and f32 inputs for the Float test."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", type=date.fromisoformat, required=True)
+    args = parser.parse_args()
+    generator = (
         f"# generator: tools/oracle/gen_conductivity_critical.py 1.0; date {args.date}; "
         f"python {sys.version.split()[0]}; mpmath {mp.__version__}\n"
+    )
+    route = (
         f"# route O: mpmath at {mp.mp.dps} digits, formulas.py states, "
         "mpmath.diff for (d rho / d p); "
         "bound |y-o| <= rel |o|\n"
     )
     (ROOT / "tests" / "data" / "conductivity_critical.tsv").write_text(
-        header + "\n".join(rows) + "\n", encoding="utf-8"
+        generator + route + "\n".join(rows_for(round32=False)) + "\n", encoding="utf-8"
+    )
+    f32_note = (
+        "# rho and t of the thermal_conductivity_rho_t rows rounded to float32 and written "
+        "exactly;\n"
+        "# o is computed at those inputs (near the critical point the input itself moves "
+        "the value)\n"
+    )
+    (ROOT / "tests" / "data" / "conductivity_critical_f32.tsv").write_text(
+        generator + route + f32_note + "\n".join(rows_for(round32=True)) + "\n", encoding="utf-8"
     )
 
 

@@ -7,7 +7,6 @@ with Ricemath_Steam.Generic_Viscosity;
 
 package body Ricemath_Steam.Generic_Conductivity_Critical is
    use Core;
-   package Floats is new Ricemath_Steam.Generic_Float (Real);
    package Wide_R3 is new Ricemath_Steam.Generic_Region3 (Long_Float);
    package Wide_Mu is new Ricemath_Steam.Generic_Viscosity (Long_Float);
    package Wide_Bg is new Ricemath_Steam.Generic_Conductivity (Long_Float);

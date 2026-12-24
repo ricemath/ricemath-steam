@@ -38,14 +38,14 @@ package body Ricemath_Steam.Generic_Dielectric is
       Eps0  : constant Long_Float := 1.0 / (4.0e-7 * Pi * Light * Light);
       Rho_C : constant Long_Float := 322.0 / Molar;
       Mol   : constant Long_Float := Rho / Molar;
-      Delta : constant Long_Float := Mol / Rho_C;
+      Dlt   : constant Long_Float := Mol / Rho_C;
       Tau   : constant Long_Float := Tc / T;
       G     : Long_Float := 1.0;
    begin
       for R of Table loop
-         G := G + R.N * Floats.Pow (Delta, R.I) * Floats.Pow (Tau, R.J);
+         G := G + R.N * Floats.Pow (Dlt, R.I) * Floats.Pow (Tau, R.J);
       end loop;
-      G := G + N12 * Delta * Floats.Pow (T / 228.0 - 1.0, -1.2);
+      G := G + N12 * Dlt * Floats.Pow (T / 228.0 - 1.0, -1.2);
       declare
          A : constant Long_Float :=
            Avogadro * Mu * Mu * Mol * G / (Eps0 * Boltz * T);
