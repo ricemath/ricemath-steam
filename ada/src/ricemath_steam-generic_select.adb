@@ -85,7 +85,11 @@ package body Ricemath_Steam.Generic_Select is
          begin
             for K in 1 .. 50 loop
                Mid := Lo + (Hi - Lo) * 0.5;
-               if Sat.Pressure (Mid) < P then Lo := Mid; else Hi := Mid; end if;
+               if Sat.Pressure (Mid) < P then
+                  Lo := Mid;
+               else
+                  Hi := Mid;
+               end if;
             end loop;
             T := Lo + (Hi - Lo) * 0.5;
          end;
