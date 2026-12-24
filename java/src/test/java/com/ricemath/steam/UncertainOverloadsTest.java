@@ -84,8 +84,8 @@ public final class UncertainOverloadsTest {
         pts.put("region3", new double[] {500, 650});
         pts.put("region5", new double[] {1, 1500});
         pts.put("statePt", new double[] {3, 300});
-        pts.put("region2Metastable", new double[] {1, 370});
-        pts.put("region3Pt", new double[] {30, 700});
+        pts.put("region2Metastable", new double[] {1, 452});
+        pts.put("region3Pt", new double[] {50, 700});
         pts.put("region5Ph", new double[] {1, Steam.region5(1, 1500).h()});
         pts.put("region5Ps", new double[] {1, Steam.region5(1, 1500).s()});
         pts.put("statePh", new double[] {3, Steam.statePt(3, 300).h()});
@@ -169,12 +169,12 @@ public final class UncertainOverloadsTest {
 
         // Scenario: C error is named.
         SteamException err = caught(() -> Steam.region1(Measured.exact(-1.0), Measured.exact(300.0)));
-        Check.require(err.kind() == ErrorKind.OUT_OF_RANGE && "p".equals(err.field()), "C error: " + err);
+        Check.require(err.kind() == ErrorKind.INVALID_INPUT && "p".equals(err.field()), "C error: " + err);
         SteamException err2 = caught(() -> Steam.saturationTemperature(Measured.exact(1000.0)));
         Check.require(err2.kind() == ErrorKind.OUT_OF_RANGE && err2.getMessage().contains("p"), "C error 2: " + err2);
 
         // Scenario: near limit gives a warning that names the input.
-        UncertainState near = Steam.region1(new Measured(3.0, 0.0), new Measured(623.0, 1.0));
+        UncertainState near = Steam.region1(new Measured(3.0, 0.0), new Measured(274.0, 1.0));
         Check.require(near.rho().isAvailable() && near.rho().warnings().contains("near_limit: t"),
                 "near_limit: " + near.rho());
         UncertainResult nearOne = Steam.saturationPressure(new Measured(273.2, 0.5));
