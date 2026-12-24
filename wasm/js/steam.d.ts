@@ -1,6 +1,6 @@
 export const STATUS: Readonly<{
   OK: 0; INVALID_INPUT: 1; OUT_OF_RANGE: 2; NO_VALUE: 3;
-  NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100;
+  NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; INVALID_STD_DEV: 7; BAD_CALL: 100;
 }>;
 export class SteamError extends Error {
   constructor(status: number, code: string, input: string, reason: string);
@@ -23,56 +23,118 @@ export interface State {
 }
 export type ThermalCoefficients = readonly [alpha: number, kappa: number, mu: number];
 export type WetProperties = readonly [v: number, u: number, h: number, s: number];
+/** An input with a standard deviation. A plain number is exact (stdDev 0). */
+export interface Measured { readonly value: number; readonly stdDev: number }
+/** One output of an uncertain call: the plain value, its standard deviation and the gradient. */
+export interface UncertainOutput {
+  readonly value: number;
+  readonly stdDev: number;
+  /** Partial derivative of this output by each input, in argument order. */
+  readonly gradient: readonly number[];
+}
+export interface NearLimitWarning { readonly kind: 'near_limit'; readonly input: string; readonly output: string }
+export interface UncertainNotes {
+  readonly warnings: readonly NearLimitWarning[];
+  /** Maps an output name to the reason it is null. */
+  readonly unavailable: Readonly<Record<string, string>>;
+}
+export type UncertainValue = UncertainOutput & UncertainNotes;
+export type UncertainState = { readonly [K in keyof State]: UncertainOutput | null } & UncertainNotes;
+export type UncertainTuple = readonly (UncertainOutput | null)[] & UncertainNotes;
+export type Input = number | Measured;
 export type Result = number | State | ThermalCoefficients | WetProperties;
 export interface Functions {
   call(name: string, args: readonly number[]): Result;
   b23Pressure(t: number): number;
+  b23Pressure(t: Input): UncertainValue;
   b23Temperature(p: number): number;
+  b23Temperature(p: Input): UncertainValue;
   thermalConductivityBackground(rho: number, t: number): number;
+  thermalConductivityBackground(rho: Input, t: Input): UncertainValue;
   region1(p: number, t: number): State;
+  region1(p: Input, t: Input): UncertainState;
   region2(p: number, t: number): State;
+  region2(p: Input, t: Input): UncertainState;
   saturationPressure(t: number): number;
+  saturationPressure(t: Input): UncertainValue;
   saturationPressureSlope(t: number): number;
+  saturationPressureSlope(t: Input): UncertainValue;
   saturationTemperatureSlope(p: number): number;
+  saturationTemperatureSlope(p: Input): UncertainValue;
   vaporizationEnthalpy(t: number): number;
+  vaporizationEnthalpy(t: Input): UncertainValue;
   saturationTemperature(p: number): number;
+  saturationTemperature(p: Input): UncertainValue;
   region3(rho: number, t: number): State;
+  region3(rho: Input, t: Input): UncertainState;
   region3Pt(p: number, t: number): State;
+  region3Pt(p: Input, t: Input): UncertainState;
   saturatedLiquidRegion3(t: number): State;
+  saturatedLiquidRegion3(t: Input): UncertainState;
   saturatedVaporRegion3(t: number): State;
+  saturatedVaporRegion3(t: Input): UncertainState;
   region5(p: number, t: number): State;
+  region5(p: Input, t: Input): UncertainState;
   region5ThermalCoefficients(p: number, t: number): ThermalCoefficients;
+  region5ThermalCoefficients(p: Input, t: Input): UncertainTuple;
   region5Ph(p: number, h: number): State;
+  region5Ph(p: Input, h: Input): UncertainState;
   region5Ps(p: number, s: number): State;
+  region5Ps(p: Input, s: Input): UncertainState;
   regionOf(p: number, t: number): number;
   statePt(p: number, t: number): State;
+  statePt(p: Input, t: Input): UncertainState;
   saturatedLiquid(t: number): State;
+  saturatedLiquid(t: Input): UncertainState;
   saturatedVapor(t: number): State;
+  saturatedVapor(t: Input): UncertainState;
   statePh(p: number, h: number): State;
+  statePh(p: Input, h: Input): UncertainState;
   statePs(p: number, s: number): State;
+  statePs(p: Input, s: Input): UncertainState;
   thermalCoefficientsPt(p: number, t: number): ThermalCoefficients;
+  thermalCoefficientsPt(p: Input, t: Input): UncertainTuple;
   qualityPh(p: number, h: number): number;
+  qualityPh(p: Input, h: Input): UncertainValue;
   qualityPs(p: number, s: number): number;
+  qualityPs(p: Input, s: Input): UncertainValue;
   wetPropertiesPx(p: number, x: number): WetProperties;
+  wetPropertiesPx(p: Input, x: Input): UncertainTuple;
   surfaceTension(t: number): number;
+  surfaceTension(t: Input): UncertainValue;
   viscosity(rho: number, t: number): number;
+  viscosity(rho: Input, t: Input): UncertainValue;
   dielectricConstant(t: number, rho: number): number;
+  dielectricConstant(t: Input, rho: Input): UncertainValue;
   refractiveIndex(t: number, rho: number, wavelength: number): number;
+  refractiveIndex(t: Input, rho: Input, wavelength: Input): UncertainValue;
   region2Metastable(p: number, t: number): State;
+  region2Metastable(p: Input, t: Input): UncertainState;
   thermalConductivityRhoT(rho: number, t: number): number;
+  thermalConductivityRhoT(rho: Input, t: Input): UncertainValue;
 }
 export interface SteamExports extends WebAssembly.Exports {
   memory: WebAssembly.Memory;
   rm_steam_wasm_args(count: number): number;
+  rm_steam_wasm_args(count: Input): UncertainValue;
   rm_steam_wasm_call(fn: number): number;
+  rm_steam_wasm_call(fn: Input): UncertainValue;
   rm_steam_wasm_call_f32(fn: number): number;
+  rm_steam_wasm_call_f32(fn: Input): UncertainValue;
   rm_steam_wasm_result_ptr(): number;
+  rm_steam_wasm_result_ptr(): UncertainValue;
   rm_steam_wasm_result_len(): number;
+  rm_steam_wasm_result_len(): UncertainValue;
   rm_steam_wasm_error_ptr(): number;
+  rm_steam_wasm_error_ptr(): UncertainValue;
   rm_steam_wasm_function_count(): number;
+  rm_steam_wasm_function_count(): UncertainValue;
   rm_steam_wasm_function_name(fn: number): number;
+  rm_steam_wasm_function_name(fn: Input): UncertainValue;
   rm_steam_wasm_status_name(status: number): number;
+  rm_steam_wasm_status_name(status: Input): UncertainValue;
   rm_steam_wasm_version(): number;
+  rm_steam_wasm_version(): UncertainValue;
 }
 export interface Steam {
   readonly version: string;

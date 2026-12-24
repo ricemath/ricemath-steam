@@ -1,7 +1,7 @@
 /** Status kinds; argument positions are encoded in the full C status. */
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, OUT_OF_RANGE: 2, NO_VALUE: 3,
-  NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100,
+  NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, INVALID_STD_DEV: 7, BAD_CALL: 100,
 });
 
 /** An error from the module, or a refused wrapper call. */
@@ -56,6 +56,34 @@ const members = [
   ['thermalConductivityRhoT', 'thermal_conductivity_rho_t', ['rho', 't']],
 ];
 const stateFields = ['p', 't', 'rho', 'v', 'u', 'h', 's', 'cp', 'cv', 'w'];
+const coefficientFields = ['alpha', 'kappa', 'mu'];
+const wetFields = ['v', 'u', 'h', 's'];
+const stdDevReason = 'std_dev is negative, infinite or NaN';
+
+/**
+ * Turn one argument into a value and a standard deviation. Called only after the plain path found
+ * that the argument is not a number.
+ * @param {unknown} arg @param {string} input
+ * @returns {[number, number]}
+ */
+function measuredOf(arg, input) {
+  if (typeof arg === 'number') return [arg, 0];
+  if (arg !== null && typeof arg === 'object') {
+    const o = /** @type {Record<string, unknown>} */ (arg);
+    if (typeof o.value === 'number' && 'stdDev' in o) {
+      const u = o.stdDev;
+      if (typeof u !== 'number' || !(Number.isFinite(u) && u >= 0)) {
+        throw new SteamError(STATUS.INVALID_STD_DEV, 'invalid_std_dev', input, stdDevReason);
+      }
+      return [o.value, u];
+    }
+    if (arg.constructor && arg.constructor.name === 'Uncertain') {
+      throw new SteamError(STATUS.BAD_CALL, 'bad_call', input,
+        'an Uncertain object of the RiceMath uncertain library is refused because its correlations would be lost; pass { value, stdDev } and use the gradient');
+    }
+  }
+  throw new SteamError(STATUS.BAD_CALL, 'bad_call', input, 'expected a number or { value, stdDev }');
+}
 
 /** File name of the module that the npm package holds next to this file. */
 const packagedModule = 'steam.wasm';
@@ -134,6 +162,72 @@ export async function load(source) {
       return /** @type {import('./steam.d.ts').ThermalCoefficients | import('./steam.d.ts').WetProperties} */ (
         Object.freeze(values));
     };
+    /**
+     * The uncertain form of one function: inputs are numbers or { value, stdDev } records.
+     * @param {string} name @param {string[]} inputs @param {readonly unknown[]} args
+     */
+    const callU = (name, inputs, args) => {
+      const number = functionNames.indexOf(name);
+      if (number < 0) throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', 'unknown function name');
+      const n = inputs.length;
+      const list = new Array(2 * n);
+      for (let i = 0; i < n; i++) {
+        const [value, std] = measuredOf(args[i], inputs[i]);
+        list[i] = value;
+        list[n + i] = std;
+      }
+      const ptr = e.rm_steam_wasm_args(2 * n);
+      if (!ptr) throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', 'argument allocation failed');
+      new Float64Array(e.memory.buffer, ptr, 2 * n).set(list);
+      const status = narrow ? e.rm_steam_wasm_call_u_f32(number) : e.rm_steam_wasm_call_u(number);
+      if (status !== STATUS.OK) {
+        const detail = e.rm_steam_wasm_error_ptr();
+        const code = text(e.rm_steam_wasm_status_name(status));
+        throw new SteamError(status, code, text(detail + 48), text(detail + 80));
+      }
+      const length = e.rm_steam_wasm_result_len();
+      const raw = new Float64Array(e.memory.buffer, e.rm_steam_wasm_result_ptr(), length).slice();
+      const reasonBytes = new Uint8Array(e.memory.buffer, e.rm_steam_wasm_reasons_ptr(),
+        e.rm_steam_wasm_reasons_len()).slice();
+      const reasons = new TextDecoder().decode(reasonBytes).split('\0');
+      const stride = 4 + n;
+      const count = length / stride;
+      const names = count === 10 ? stateFields : count === 3 ? coefficientFields :
+        count === 4 ? wetFields : ['value'];
+      /** @type {any[]} */
+      const outputs = [];
+      /** @type {{kind: string, input: string, output: string}[]} */
+      const warnings = [];
+      /** @type {Record<string, string>} */
+      const unavailable = {};
+      let reason = 0;
+      for (let k = 0; k < count; k++) {
+        const at = k * stride;
+        if (raw[at + 3] === 1) {
+          outputs.push(null);
+          unavailable[names[k]] = reasons[reason++] ?? 'unavailable';
+          continue;
+        }
+        if (raw[at + 2] > 0) {
+          warnings.push({kind: 'near_limit', input: inputs[raw[at + 2] - 1], output: names[k]});
+        }
+        outputs.push(Object.freeze({value: raw[at], stdDev: raw[at + 1],
+          gradient: Object.freeze(Array.from(raw.subarray(at + 4, at + stride)))}));
+      }
+      for (const w of warnings) {
+        console.warn(`near_limit: input ${w.input} is within 2 standard deviations of its limit (${name}, output ${w.output})`);
+      }
+      Object.freeze(warnings);
+      Object.freeze(unavailable);
+      if (names.length === 1) {
+        return Object.freeze({...outputs[0], warnings, unavailable});
+      }
+      if (count === 10) {
+        return Object.freeze({...Object.fromEntries(names.map((f, k) => [f, outputs[k]])),
+          warnings, unavailable});
+      }
+      return Object.freeze(Object.assign(outputs, {warnings, unavailable}));
+    };
     const functions = {call};
     for (const [member, name, inputs] of members) {
       Object.defineProperty(functions, member, {enumerable: true,
@@ -141,6 +235,13 @@ export async function load(source) {
         value: (...args) => {
           if (args.length !== inputs.length) {
             throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', `expected arguments: ${inputs.join(', ')}`);
+          }
+          // The plain path first: a record is looked for only when an argument is not a number.
+          for (let i = 0; i < args.length; i++) {
+            if (typeof args[i] !== 'number') {
+              if (member === 'regionOf') break;
+              return callU(name, inputs, args);
+            }
           }
           return call(name, args);
         }});
