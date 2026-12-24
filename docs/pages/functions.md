@@ -460,6 +460,10 @@ The dome above shows what the saturated functions return. At one temperature, `s
 
 **How it fits:** [dielectric_constant](#dielectric_constant) is the electric partner of this value. Get the density from [state_pt](#state_pt) (see the Density note).
 
+## New in Ada: wet steam
+
+Ada now has `Quality_Ph`, `Quality_Ps` and `Wet_Properties_Px` (see [docs/ada.md](../ada.md)). Units are MPa, kJ/kg, kJ/(kg K) and m³/kg. Errors are `Invalid_Input`, `Out_Of_Range` and `No_Value`. Example: `Wet_Properties_Px (1.0, 0.5)` gives v = 0.0977380590363968, u = 1672.16313197364, h = 1769.90119101004 and s = 4.36170517362565. `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` are not yet in Ada.
+
 ## Numbers with an uncertainty (Ada, Fortran and COBOL)
 
 You can skip this section. The plain calls in Ada, Fortran and COBOL do not change. In Ada and Fortran, give each input as one measured number (value, standard deviation), in the order of the plain call, and the same function name gives a result with a standard deviation. In COBOL, call the `_propagate` function of the C library with the items whose names end in `-U` (copybook `RMUNCRT`). The value is the same as the plain call. A standard deviation of 0 means an exact input. A note says `near_limit` (with the input) or `unavailable` (with the reason); the status stays 0.
