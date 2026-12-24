@@ -20,7 +20,7 @@ fn plain_path_comes_first_and_the_record_path_only_for_references() {
     let hook = line_of(STEAM, "Uncertain::wanted");
     let plain = line_of(STEAM, "->function( \"rm_steam_$name\"");
     assert!(hook < plain);
-    assert!(UNCERTAIN.contains("grep { ref } @args"));
+    assert!(UNCERTAIN.contains("grep {ref} @args"));
     assert!(UNCERTAIN.contains("region_of"));
 }
 
