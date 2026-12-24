@@ -1,7 +1,5 @@
 package steam
 
-import "math"
-
 // UncertainState holds the ten fields of State, each with its standard deviation and gradient.
 // A field that has no correct standard deviation has NaN values and Err set (see Propagated).
 type UncertainState[T Float] struct {
@@ -180,5 +178,3 @@ func Region5U[T Numeric](p, t Measured[T]) (UncertainState[T], error) {
 func Region5Propagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
 	return propagateState(region5Formula(), func() error { _, e := Region5(value[0], value[1]); return e }, value, stdDev, corr)
 }
-
-var _ = math.Pi
