@@ -5,7 +5,7 @@ function varargout = dielectric_constant(t, rho)
 %   Inputs (real double or single arrays; scalars broadcast; single gives single):
 %     t  temperature in K
 %     rho  density in kg/m^3
-%   An input may be a scalar struct with fields value and std_dev (docs/matlab.md).
+%   An input may be a struct with fields value and std_dev (docs/matlab.md).
 %
 %   Output r: value, the input shape.
 %

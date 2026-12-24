@@ -4,7 +4,7 @@ function varargout = saturated_vapor_region3(t)
 %
 %   Inputs (real double or single arrays; scalars broadcast; single gives single):
 %     t  temperature in K
-%   An input may be a scalar struct with fields value and std_dev (docs/matlab.md).
+%   An input may be a struct with fields value and std_dev (docs/matlab.md).
 %
 %   Output r: struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
 %

@@ -2,6 +2,7 @@
  * Call: ricemath_steam_mex(name, arg1, ...), or the commands 'version' and 'functions'.
  * Real arrays in, broadcast, input shape kept; single input calls the _f32 export.
  */
+#include <float.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -277,8 +278,10 @@ static mxArray *shape_result(const rmx_entry *e, const rmx_propagated *p)
     mxArray *reasons = mxCreateStructMatrix(1, 1, 0, NULL);
     unsigned int warned = 0;
     int missing = 0;
+    const char *why = "no output is available";
     for (int k = 0; k < m; k++) {
         if (p->note[k] % 256 == RM_STEAM_NOTE_UNAVAILABLE) {
+            why = rm_steam_note_text(p->note[k]);
             (void)mxAddField(reasons, e->out[k]);
             mxSetField(reasons, 0, e->out[k], mxCreateString(rm_steam_note_text(p->note[k])));
             missing++;
@@ -289,9 +292,8 @@ static mxArray *shape_result(const rmx_entry *e, const rmx_propagated *p)
             mark_near_limit(e, p->note[k], outs[k], &warned);
         }
     }
-    if (m == 1 || missing == m) {
-        mexErrMsgIdAndTxt("ricemath:steam:no_value", "%s: unavailable: no output is available",
-            e->name);
+    if (missing == m) {
+        mexErrMsgIdAndTxt("ricemath:steam:no_value", "%s: unavailable: %s", e->name, why);
     }
     mxArray *s = mxCreateStructMatrix(1, 1, 0, NULL);
     for (int k = 0; k < m; k++) {
@@ -364,7 +366,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             return;
         }
         mxArray *err = NULL;
-        plhs[0] = evaluate(&rmx_table[i], &prhs[1], &err);
+        if (rmx_table[i].prop != NULL && has_struct(&rmx_table[i], &prhs[1])) {
+            plhs[0] = evaluate_uncertain(&rmx_table[i], &prhs[1], &err);
+        } else {
+            plhs[0] = evaluate(&rmx_table[i], &prhs[1], &err);
+        }
         if (nlhs > 1) {
             plhs[1] = err;
         } else {

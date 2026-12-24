@@ -5,7 +5,7 @@ function varargout = thermal_conductivity(p, t)
 %   Inputs (real double or single arrays; scalars broadcast; single gives single):
 %     p  pressure in MPa
 %     t  temperature in K
-%   An input may be a scalar struct with fields value and std_dev (docs/matlab.md).
+%   An input may be a struct with fields value and std_dev (docs/matlab.md).
 %
 %   Output r: value, the input shape.
 %

@@ -5,7 +5,7 @@ function varargout = quality_ph(p, h)
 %   Inputs (real double or single arrays; scalars broadcast; single gives single):
 %     p  pressure in MPa
 %     h  specific enthalpy in kJ/kg
-%   An input may be a scalar struct with fields value and std_dev (docs/matlab.md).
+%   An input may be a struct with fields value and std_dev (docs/matlab.md).
 %
 %   Output r: value, the input shape.
 %
