@@ -20,7 +20,8 @@ use crate::{
     fault_of, finish,
 };
 
-pub(crate) type Res<T, const N: usize, const M: usize> = Result<[PropField<T, N>; M], UncertainError>;
+pub(crate) type Res<T, const N: usize, const M: usize> =
+    Result<[PropField<T, N>; M], UncertainError>;
 
 /// One scalar result as a list of one field.
 fn one<T: Float, const N: usize>(r: Result<Propagated<T, N>, UncertainError>) -> Res<T, N, 1> {
