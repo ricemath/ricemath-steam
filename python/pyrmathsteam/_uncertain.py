@@ -31,6 +31,12 @@ class UncertainState(State):
     unavailable: dict[str, str] = dataclasses.field(default_factory=dict)
 
 
+def _cname(public: str) -> str:
+    """Return the C name of the propagate function of a public name (`_f32` goes last)."""
+    base, single, _ = public.partition("_f32")
+    return f"rm_steam_{base}_propagate" + ("_f32" if single else "")
+
+
 def _is_number(value: object) -> bool:
     return isinstance(value, (int, float))
 
@@ -128,7 +134,7 @@ def propagate(
             stds.append(0.0)
     corr = _correlation(params, values, stds)
     m = len(fields)
-    function = getattr(LIB, f"rm_steam_{public}_propagate")
+    function = getattr(LIB, _cname(public))
     function.restype = ctypes.c_int32
     dbl = ctypes.c_double
     function.argtypes = [

@@ -6,6 +6,7 @@ import inspect
 from collections.abc import Callable
 
 from ._errors import check
+from . import _uncertain
 from ._native import LIB, OUTPUTS, PROTOTYPES, STATE_FIELDS, Detail, StateF32, StateF64
 from ._types import TABLE, Region, State
 
@@ -52,11 +53,27 @@ def _make(
         return_annotation=result_type,
     )
 
+    if is_state:
+        fields: tuple[str, ...] = STATE_FIELDS
+    elif issubclass(out_type, ctypes.Array):
+        fields = tuple(f"value{k}" for k in range(out_type._length_))
+    else:
+        fields = ("value",)
+
+    def build(items: list[object]) -> object:
+        return tuple(items) if issubclass(out_type, ctypes.Array) else items[0]
+
     def call(*args: float, **kwargs: float) -> State | float | Region | tuple[float, ...]:
         values = signature.bind(*args, **kwargs).args
         out = out_type()
         detail = Detail()
-        check(function(*map(float, values), ctypes.byref(out), ctypes.byref(detail)), detail)
+        try:
+            numbers = [*map(float, values)]
+        except TypeError:
+            if name == "region_of" or not _uncertain.has_non_number(values):
+                raise
+            return _uncertain.propagate(public, params, values, fields, build)  # type: ignore[return-value]
+        check(function(*numbers, ctypes.byref(out), ctypes.byref(detail)), detail)
         if is_state:
             return State(**{field: getattr(out, field) for field in STATE_FIELDS})
         if isinstance(out, ctypes.Array):
