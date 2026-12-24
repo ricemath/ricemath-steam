@@ -147,7 +147,7 @@ func TestConcurrentCalls(t *testing.T) {
 		}()
 	}
 	wg.Wait()
-	for code, want := range map[int32]string{0: "-", 257: "InvalidInput:rho", 513: "InvalidInput:t", 258: "OutOfRange:rho", 3: "NoValue", 4: "null_pointer", 5: "panic", 6: "unknown_error", 99: "unknown"} {
+	for code, want := range map[int32]string{0: "-", 257: "InvalidInput:rho", 513: "InvalidInput:t", 258: "OutOfRange:rho", 3: "NoValue", 4: "null_pointer", 5: "panic", 6: "unknown_error", 7: "invalid_std_dev", 8: "uncertain_unsupported", 99: "unknown"} {
 		err := statusError(code, "", "reason", []string{"rho", "t"})
 		if !strings.Contains(errorKind(err), want) || (err != nil && !strings.Contains(err.Error(), "reason")) {
 			t.Errorf("code %d: got %v, want %s and reason", code, err, want)
