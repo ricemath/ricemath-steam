@@ -460,6 +460,10 @@ The dome above shows what the saturated functions return. At one temperature, `s
 
 **How it fits:** [dielectric_constant](#dielectric_constant) is the electric partner of this value. Get the density from [state_pt](#state_pt) (see the Density note).
 
+## Numbers with an uncertainty (Ada, Fortran and COBOL)
+
+You can skip this section. The plain calls in Ada, Fortran and COBOL do not change. In Ada and Fortran, give each input as one measured number (value, standard deviation), in the order of the plain call, and the same function name gives a result with a standard deviation. In COBOL, call the `_propagate` function of the C library with the items whose names end in `-U` (copybook `RMUNCRT`). The value is the same as the plain call. A standard deviation of 0 means an exact input. A note says `near_limit` (with the input) or `unavailable` (with the reason); the status stays 0.
+
 ## Numbers with an uncertainty (Rust)
 
 You can skip this section. The calls above need no uncertainty and do not change. A Rust program that has a measured number with a standard deviation can use the `_u` form of these functions. Give each input as `Measured::new(value, std_dev)`, in the order of the plain call. The result has the same value as the plain call, and a standard deviation for each output. The `_propagate` form takes arrays and returns the gradient too. A standard deviation of 0 means an exact input.
