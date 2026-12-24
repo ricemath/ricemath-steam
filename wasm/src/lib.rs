@@ -363,6 +363,22 @@ pub fn call_u<T: Float>(
             reasons,
             region3::region3_pt_propagate,
         ),
+        _ => call_u_b::<T>(function, args, out, reasons),
+    };
+    if r.is_err() {
+        out.clear();
+        reasons.clear();
+    }
+    r
+}
+
+fn call_u_b<T: Float>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+    reasons: &mut Vec<u8>,
+) -> Result<(), Fault> {
+    match function {
         12 => go::<T, 1, 10>(&["t"], args, out, reasons, |v, s, _c| {
             region3::saturated_liquid_region3_propagate(v, s)
         }),
@@ -403,6 +419,17 @@ pub fn call_u<T: Float>(
             reasons,
             select::thermal_coefficients_pt_propagate,
         ),
+        _ => call_u_c::<T>(function, args, out, reasons),
+    }
+}
+
+fn call_u_c<T: Float>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+    reasons: &mut Vec<u8>,
+) -> Result<(), Fault> {
+    match function {
         25 => go::<T, 2, 1>(&["p", "h"], args, out, reasons, |v, s, c| {
             lift(select::quality_ph_propagate(v, s, c))
         }),
@@ -445,12 +472,7 @@ pub fn call_u<T: Float>(
             ))
         }),
         _ => Err(Fault::BadCall("the function has no uncertain form")),
-    };
-    if r.is_err() {
-        out.clear();
-        reasons.clear();
     }
-    r
 }
 
 struct Store {
