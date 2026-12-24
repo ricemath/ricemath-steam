@@ -33,12 +33,15 @@ is( $exact->{value},   saturation_pressure(373.15), 'scalar record value equals 
 
 # Given the reference rows, when the uncertain calls run, then value and gradient agree.
 open my $fh, '<', "$root/tests/data/uncertain_reference.tsv" or croak "reference: $!";
+my @lines = <$fh>;
+close $fh or croak "reference: $!";
+my %covered = map { $_ => 1 } qw(state_pt region1 region2 region3 viscosity saturation_pressure);
 my $checked = 0;
-while ( my $line = <$fh> ) {
+for my $line (@lines) {
     chomp $line;
     next if $line =~ /\A\#/xms || !length $line;
     my ( $name, $inputs, $index, $value, @grad ) = split /\t/xms, $line;
-    next if $name !~ /\A(?:state_pt|region1|region2|region3|viscosity|saturation_pressure)\z/xms;
+    next if !$covered{$name};
     my @in  = map { { value => $_, std_dev => 0.001 } } split /,/xms, $inputs;
     my $res = Math::RiceMath::Steam->can($name)->(@in);
     my $rec
@@ -51,7 +54,6 @@ while ( my $line = <$fh> ) {
     }
     $checked++;
 }
-close $fh or croak "reference: $!";
 ok( $checked > 0, 'reference rows read' );
 
 # Given a bad std_dev, an Uncertain object or a nominal value out of range, when a function runs, then it dies.
@@ -79,3 +81,5 @@ my @warnings;
 like( "@warnings", qr/near_limit.*'t'/xms, 'carp names the input' );
 
 done_testing;
+
+1;
