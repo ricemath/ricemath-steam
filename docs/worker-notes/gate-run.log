@@ -3410,3 +3410,17 @@ installing to /home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d6
 ** building package indices
 ** checking absolute paths in shared objects and dynamic libraries
 * DONE (ricemathsteam)
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 15101 ]
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 9 file(s) analysed, everything seems fine; 36 file(s) excluded from analysis
+MISS_HIT Lint Summary: 9 file(s) analysed, everything seems fine; 36 file(s) excluded from analysis
+MISS_HIT Metric Summary: 9 file(s) analysed, everything seems fine; 36 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2020 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
