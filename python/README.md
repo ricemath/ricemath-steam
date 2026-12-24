@@ -1115,6 +1115,32 @@ sigma = 0.0589119 N/m
 - **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Both `f32` and `f64` inputs are evaluated in `f64` and rounded once to the input type. It supports `no_std` and allocates nothing.
 - **Example:** `print(f"{steam.refractive_index(293.15, 998.0, 0.589):.9f}")` prints `1.333290917` (the field `rho` for a state).
 
+## Measured inputs
+
+Plain calls do not change. A call with plain numbers has the same type and the same result bits as before, and the package does not load any uncertainty code for it.
+
+You can also pass a measured value in place of a number, under the same function name. A measured value is any object with the attributes `nominal` and `std_dev`. The call then gives a result that has a `nominal` and a `std_dev` for each output. No extra package is needed.
+
+```python
+import pyrmathsteam as steam
+
+
+class Measured:
+    def __init__(self, nominal, std_dev):
+        self.nominal = nominal
+        self.std_dev = std_dev
+
+
+plain = steam.state_pt(3.0, 300.0)
+measured = steam.state_pt(Measured(3.0, 0.01), Measured(300.0, 0.5))
+print(plain.rho)
+print(measured.rho.nominal, measured.rho.std_dev)
+```
+
+The variance of an output is the sum of `g[i] * g[j] * u[i] * u[j] * r[i][j]` over all pairs of inputs. Here `g` is the gradient, `u` the standard deviation and `r` the correlation. Without other information the correlation matrix is the identity. A temperature difference has the unit of a difference. If one measured value is used in two calls, the values of the two results are correlated, and the difference of the results has the standard deviation of the combined derivative.
+
+When a nominal value is inside its range but its interval of two standard deviations is not, the call gives the full result and a `NearLimitWarning` with the kind `near_limit`. The same holds near a corner or a jump of the formulas. When a nominal value is outside its range, the call raises the same error as a plain call. An output that cannot be given is `None`, and the reason is in `unavailable`.
+
 ## Errors
 
 All calculation errors are subclasses of `SteamError`. Catch it to catch them all:
