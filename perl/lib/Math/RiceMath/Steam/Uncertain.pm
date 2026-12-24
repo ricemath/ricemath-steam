@@ -38,7 +38,8 @@ sub _split {
             next;
         }
         if ( blessed($x) ) {
-            croak "UnsupportedUncertain input '$name': an Uncertain object would lose its correlations; "
+            croak
+                "UnsupportedUncertain input '$name': an Uncertain object would lose its correlations; "
                 . 'pass a record { value => ..., std_dev => ... } and the gradient of the result'
                 if ref($x) =~ /Uncertain/xms;
             croak "InvalidInput input '$name': expected a number or a record { value, std_dev }";
@@ -46,7 +47,7 @@ sub _split {
         croak "InvalidInput input '$name': expected a number or a record { value, std_dev }"
             if ref $x ne 'HASH' || !exists $x->{value};
         my $s = $x->{std_dev};
-        _fail_std_dev( $name, 'missing' ) if !defined $s;
+        _fail_std_dev( $name, 'missing' )      if !defined $s;
         _fail_std_dev( $name, 'not a number' ) if !looks_like_number($s);
         _fail_std_dev( $name, 'negative, infinite or NaN' )
             if !( $s >= 0 ) || $s == 9**9**9;
@@ -56,19 +57,10 @@ sub _split {
     return ( \@value, \@std );
 }
 
-sub _function {
-    my ( $name, $n, $m ) = @_;
-    return $functions{$name} //= Math::RiceMath::Steam::FFI::load()->function(
-        "rm_steam_${name}_propagate" . ( $name =~ /_f32\z/xms ? q{} : q{} ),
-        [ "double[$n]", "double[$n]", 'opaque', "double[$m]", "double[$m]", "sint32[$m]",
-            'double[' . ( $m * $n ) . ']', 'detail' ],
-        'sint32'
-    );
-}
-
 sub _note_text {
     my ($note) = @_;
-    $note_text //= Math::RiceMath::Steam::FFI::load()->function( 'rm_steam_note_text' => ['sint32'] => 'string' );
+    $note_text //= Math::RiceMath::Steam::FFI::load()
+        ->function( 'rm_steam_note_text' => ['sint32'] => 'string' );
     return $note_text->call($note);
 }
 
@@ -78,10 +70,12 @@ sub call {
     my ( $value, $std ) = _split( $names, @args );
     my @out_names = output_names( $base, $length );
     my ( $n, $m ) = ( scalar @{$names}, scalar @out_names );
-    ( my $symbol = $name ) =~ s/(_f32)?\z/_propagate$1/xms;
+    my $symbol   = $name =~ /\A(.*)_f32\z/xms ? "$1_propagate_f32" : "${name}_propagate";
     my $function = $functions{$symbol} //= Math::RiceMath::Steam::FFI::load()->function(
         "rm_steam_$symbol",
-        [   "double[$n]", "double[$n]", 'opaque', "double[$m]", "double[$m]", "sint32[$m]",
+        [   "double[$n]",                  "double[$n]",
+            'opaque',                      "double[$m]",
+            "double[$m]",                  "sint32[$m]",
             'double[' . ( $m * $n ) . ']', 'detail'
         ],
         'sint32'
@@ -90,14 +84,16 @@ sub call {
     @out_value = @out_std = @out_note = (0) x $m;
     @out_grad  = (0) x ( $m * $n );
     my $detail = Math::RiceMath::Steam::FFI::Detail->new;
-    my $status = $function->call( $value, $std, undef, \@out_value, \@out_std, \@out_note, \@out_grad, $detail );
+    my $status
+        = $function->call( $value, $std, undef, \@out_value, \@out_std, \@out_note, \@out_grad,
+        $detail );
     Math::RiceMath::Steam::Error->from_detail($detail) if $status;
 
     my ( %record, %unavailable, %warned );
     for my $k ( 0 .. $m - 1 ) {
-        my $note = $out_note[$k];
-        my $kind = $note % 256;
-        my $pos  = int( $note / 256 ) - 1;
+        my $note  = $out_note[$k];
+        my $kind  = $note % 256;
+        my $pos   = int( $note / 256 ) - 1;
         my $input = $pos >= 0 ? $names->[$pos] : undef;
         if ( $kind == 2 ) {
             $unavailable{ $out_names[$k] } = _note_text($note);
@@ -111,7 +107,9 @@ sub call {
         );
         if ( $kind == 1 ) {
             $rec{near_limit} = $input // q{};
-            carp "$name: near_limit: input '" . ( $input // 'an input' ) . "' is within 2 standard deviations of a limit"
+            carp "$name: near_limit: input '"
+                . ( $input // 'an input' )
+                . "' is within 2 standard deviations of a limit"
                 if !$warned{ $input // q{} }++;
         }
         $record{ $out_names[$k] } = \%rec;
@@ -120,7 +118,8 @@ sub call {
         croak "$name: unavailable: $unavailable{$base}" if %unavailable;
         return $record{$base};
     }
-    croak "$name: no output is available: " . join( '; ', map {"$_: $unavailable{$_}"} sort keys %unavailable )
+    croak "$name: no output is available: "
+        . join( '; ', map {"$_: $unavailable{$_}"} sort keys %unavailable )
         if keys %unavailable == $m;
     $record{unavailable} = \%unavailable if %unavailable;
     return \%record;

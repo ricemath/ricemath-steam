@@ -5,8 +5,10 @@ use warnings;
 use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
 
-our @KINDS = qw(UnknownError InvalidInput OutOfRange NoValue NullPointer Panic UnknownError);
-our @NAMES = qw(unknown invalid_input out_of_range no_value null_pointer panic unknown_error);
+our @KINDS = qw(UnknownError InvalidInput OutOfRange NoValue NullPointer Panic UnknownError
+    InvalidStdDev UnsupportedUncertain);
+our @NAMES = qw(unknown invalid_input out_of_range no_value null_pointer panic unknown_error
+    invalid_std_dev uncertain_unsupported);
 
 sub throw {
     my ( $class, %values ) = @_;
