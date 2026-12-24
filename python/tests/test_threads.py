@@ -5,9 +5,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from itertools import chain, repeat
 
-from test_replay import FUNCTIONS, ReplayRow, load_results, result_bits
-
 import pyrmathsteam as steam
+from test_replay import FUNCTIONS, ReplayRow, load_results, result_bits
 
 
 def outcome(row: ReplayRow) -> tuple[object, ...]:

@@ -4,9 +4,8 @@
 import ctypes
 import types
 
-import pytest
-
 import pyrmathsteam as steam
+import pytest
 from pyrmathsteam import _functions, _native
 
 # The C library writes this reason when its catch_unwind wrapper catches a panic (capi/src/lib.rs).

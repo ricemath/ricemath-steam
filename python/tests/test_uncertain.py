@@ -9,9 +9,8 @@ import time
 import warnings
 from typing import Any
 
-import pytest
-
 import pyrmathsteam as _pyrmathsteam
+import pytest
 from pyrmathsteam._uncertain import NearLimitWarning
 
 steam: Any = _pyrmathsteam
