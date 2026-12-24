@@ -3,6 +3,7 @@
 
 #[cfg(test)]
 mod tests {
+    use ricemath_steam::Float;
     use ricemath_steam_capi as c;
     use ricemath_steam_capi::{
         RmMeasured as M, RmMeasuredF32 as M32, RmMeasuredOut as O, RmMeasuredOutF32 as O32,
@@ -54,6 +55,15 @@ mod tests {
     }
 
     fn cases() -> Vec<Case> {
+        let mut all = cases_1();
+        all.extend(cases_2());
+        all.extend(cases_3());
+        all.extend(cases_4());
+        all.extend(cases_5());
+        all
+    }
+
+    fn cases_1() -> Vec<Case> {
         vec![
             case!(
                 "region1",
@@ -125,6 +135,11 @@ mod tests {
                 rm_steam_saturated_vapor_f32_u,
                 [0]
             ),
+        ]
+    }
+
+    fn cases_2() -> Vec<Case> {
+        vec![
             case!(
                 "saturation_pressure",
                 1,
@@ -195,6 +210,11 @@ mod tests {
                 rm_steam_thermal_conductivity_background_f32_u,
                 [0, 1]
             ),
+        ]
+    }
+
+    fn cases_3() -> Vec<Case> {
+        vec![
             case!(
                 "conductivity",
                 1,
@@ -265,6 +285,11 @@ mod tests {
                 rm_steam_saturation_temperature_slope_f32_u,
                 [0]
             ),
+        ]
+    }
+
+    fn cases_4() -> Vec<Case> {
+        vec![
             case!(
                 "vaporization_enthalpy",
                 1,
@@ -335,6 +360,11 @@ mod tests {
                 rm_steam_region5_ps_f32_u,
                 [0, 1]
             ),
+        ]
+    }
+
+    fn cases_5() -> Vec<Case> {
+        vec![
             case!(
                 "state_ph",
                 10,
@@ -447,15 +477,11 @@ mod tests {
             .collect()
     }
 
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the test builds f32 inputs"
-    )]
     fn inputs32(x: &[(f64, f64)]) -> Vec<M32> {
         x.iter()
             .map(|p| M32 {
-                value: p.0 as f32,
-                std_dev: p.1 as f32,
+                value: <f32 as Float>::from_f64(p.0),
+                std_dev: <f32 as Float>::from_f64(p.1),
             })
             .collect()
     }
@@ -633,7 +659,7 @@ mod tests {
                 assert!(same64(&out, &vec![sentinel(); k.m]), "{}", k.name);
                 assert!(!field(&d).is_empty(), "{}", k.name);
                 let mut x = inputs32(k.x);
-                x[i].std_dev = bad as f32;
+                x[i].std_dev = <f32 as Float>::from_f64(bad);
                 let (code, out, _) = run32(k, &x);
                 assert_eq!(
                     code,
@@ -642,7 +668,7 @@ mod tests {
                     k.name
                 );
                 assert!(
-                    out.iter().all(|o| o.value == 1234.5 && o.note == 77),
+                    out.iter().all(|o| o.value.to_bits() == 1234.5_f32.to_bits() && o.note == 77),
                     "{}",
                     k.name
                 );
@@ -689,7 +715,7 @@ mod tests {
                             bad[0].std_dev = -1.0;
                             let (code, _, d) = run64(k, &bad);
                             assert_eq!(code, 7 + 256);
-                            assert!(!field(&d).is_empty());
+                            assert_eq!(field(&d), k.first_name);
                         }
                     }
                 });
