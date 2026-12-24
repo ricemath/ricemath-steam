@@ -3035,3 +3035,21 @@ ReplayTest ok: 5960 f64 rows, 5960 f32 rows
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/steam	4.573s
+ok  	ricemath.com/steam/cgo	1.909s
+?   	ricemath.com/steam/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/steam	0.006s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/steam/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkSurfaceTensionGo-88     	       1	      2313 ns/op
+BenchmarkSurfaceTensionCgo-88    	       1	     29356 ns/op
+BenchmarkB23PressureGo-88        	       1	      1029 ns/op
+BenchmarkB23PressureCgo-88       	       1	      3433 ns/op
+PASS
+ok  	ricemath.com/steam/cgo	0.020s
+?   	ricemath.com/steam/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
