@@ -378,6 +378,24 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "Ada: AUnit tests of the library, clean build and run from the repository root (ada/)"
+require_tool gprbuild
+GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
+export GPR_PROJECT_PATH
+aunit_found=0
+IFS=: read -r -a ada_gpr_dirs <<< "$GPR_PROJECT_PATH"
+for ada_gpr_dir in "${ada_gpr_dirs[@]}"; do
+  if [ -n "$ada_gpr_dir" ] && [ -f "$ada_gpr_dir/aunit.gpr" ]; then aunit_found=1; fi
+done
+if [ "$aunit_found" -ne 1 ]; then fail "required Ada library AUnit (aunit.gpr) is not found in GPR_PROJECT_PATH=$GPR_PROJECT_PATH"; fi
+rm -rf target/ada-obj
+gprbuild -P ada/tests/ricemath_steam_tests.gpr -XRICEMATH_ADA_OBJ="$PWD/target/ada-obj" -j2 -q
+ada_status=0
+target/ada-obj/tests/test_runner > target/ada-run.txt 2>&1 || ada_status=$?
+cat target/ada-run.txt
+if [ "$ada_status" -ne 0 ]; then fail "Ada tests failed with exit status $ada_status"; fi
+echo "Ada tests: run and passed, exit status 0"
+
 step "validation report matches committed output"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp target/validation-report.json docs/validation-report.json
