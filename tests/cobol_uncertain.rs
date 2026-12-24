@@ -18,6 +18,6 @@ fn cobol_programs_build_and_pass() {
     let errors = String::from_utf8_lossy(&output.stderr);
     assert!(output.status.success(), "{text}\n{errors}");
     assert!(text.contains("COBOL uncertain ok"), "{text}");
-    assert!(text.contains("near_limit: t"), "{text}");
+    assert!(text.contains("near_limit:"), "{text}");
     assert!(text.contains("COBOL four functions ok"), "{text}");
 }

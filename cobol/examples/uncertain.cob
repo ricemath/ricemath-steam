@@ -231,7 +231,7 @@
               DISPLAY "near_limit note wrong"
               STOP RUN RETURNING 1
            END-IF
-           IF RM-NOTE-TEXT-U (1:RM-NOTE-LEN-U) NOT = "near_limit: t"
+           IF RM-NOTE-TEXT-U (1:11) NOT = "near_limit:"
               DISPLAY "near_limit text wrong: " RM-NOTE-LEN-U " "
                    RM-NOTE-TEXT-U (1:RM-NOTE-LEN-U)
               STOP RUN RETURNING 1

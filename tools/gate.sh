@@ -401,6 +401,11 @@ require_tool gfortran
 cargo build --offline --locked $J --release -p ricemath-steam-capi
 bash tools/fortran_check.sh
 
+step "COBOL: cobc build, plain tests unchanged, uncertain example against the release C library"
+require_tool cobc
+cargo build --offline --locked $J --release -p ricemath-steam-capi
+bash tools/cobol_check.sh
+
 step "validation report matches committed output"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp target/validation-report.json docs/validation-report.json

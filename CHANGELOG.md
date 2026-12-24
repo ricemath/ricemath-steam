@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- COBOL: add the copybook `RMUNCRT` (items ending in `-U` for the `_propagate` calls, with a note field and the `rm_steam_note_text` call) and the example `cobol/examples/uncertain.cob`, which checks the calls against `tests/data/uncertain_reference.tsv`; the plain calls do not change. Ada, Fortran and COBOL are in `docs/pages/functions.md`.
+
 - Fortran: add the derived type `measured` (value, std_dev) and same-name uncertain forms of `rm_steam_surface_tension`, `rm_steam_saturation_pressure` and `rm_steam_saturation_temperature` with an optional correlation matrix, a gradient, a note and `steam_note_text`; the plain calls do not change. The other in-scope procedures follow.
 
 - Ada: add `Measured` (Value, Std_Dev) overloads of `Surface_Tension`, `Saturation_Pressure` and `Saturation_Temperature` with gradient, `near_limit` note and `Image`; the plain calls do not change. The other in-scope functions follow.
