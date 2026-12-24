@@ -1,0 +1,7 @@
+STEAM-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS: lint fixes in the conductivity generator
+
+Fix the six ruff baseline findings of tools/oracle/gen_conductivity_critical.py:
+docstring mood, keyword-only round32 flag, and two long lines. The generated
+fixture text is unchanged (the f32 header is the same string split across lines).
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
