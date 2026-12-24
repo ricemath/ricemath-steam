@@ -16,8 +16,8 @@ use ricemath_steam::{
 
 use crate::{
     Fault, RM_STEAM_INVALID_INPUT, RM_STEAM_INVALID_STD_DEV, RM_STEAM_NO_VALUE,
-    RM_STEAM_NOTE_NEAR_LIMIT, RM_STEAM_NOTE_UNAVAILABLE, RM_STEAM_NULL_POINTER, RM_STEAM_PANIC,
-    RmSteamErrorDetail, fault_of, finish,
+    RM_STEAM_NOTE_NEAR_LIMIT, RM_STEAM_NOTE_UNAVAILABLE, RM_STEAM_NULL_POINTER, RmSteamErrorDetail,
+    fault_of, finish,
 };
 
 type Res<T, const N: usize, const M: usize> = Result<[PropField<T, N>; M], UncertainError>;
@@ -230,7 +230,7 @@ unsafe fn run<T: Float, const N: usize, const M: usize>(
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call(&tv, &ts, corr_arg)))
     else {
         return Err(Fault {
-            code: RM_STEAM_PANIC,
+            code: crate::RM_STEAM_PANIC,
             field: "",
             reason: "the library had an internal error",
         });
