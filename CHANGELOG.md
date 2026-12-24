@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- MATLAB: every in-scope function accepts a scalar struct `struct('value', v, 'std_dev', u)` for any argument under the same name, mixed with plain numbers, through the C `_propagate` exports. The result has `value`, `std_dev` and `gradient`; `near_limit` calls `warning` with the identifier `ricemath:steam:near_limit`; an `unavailable` output is left out with its reason in `unavailable`. Inputs count as independent. Plain calls do not change. `docs/matlab.md` has a new section.
+
 - Java: every in-scope method of `Steam` has a `Measured` overload (value with a standard deviation) that returns `UncertainResult` or `UncertainState` with the gradient, the `near_limit` warning and an optional correlation matrix. The plain calls do not change. New tests: `PlainCallsTest` (plain `double` and `float` calls compile with no cast and give the same bits) and `UncertainReferenceTest` (replay of `tests/data/uncertain_reference.tsv`); `java/README.md` and `docs/pages/functions.md` describe the calls.
 
 - R: every in-scope function accepts S3 uncertain objects (class `uncertain` or `measured`, accessors `nominal_value()`, `std_dev()`, optional `covariance()`) in any scalar position, through the C `_propagate` exports. Plain calls do not change. Not run on this machine: the R tests (`r/tests/testthat/test-uncertain.R`) need the gate.
