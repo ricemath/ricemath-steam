@@ -108,15 +108,16 @@ def _correlation(
 def _reject(name: str, value: object) -> None:
     if _is_number(value) or _is_measured(value):
         return
-    if isinstance(value, (list, tuple, set, dict, bytes, str)) or hasattr(
-        value, "shape"
-    ):
+    if isinstance(value, (list, tuple, set, dict, bytes, str)) or hasattr(value, "shape"):
         msg = (
             f"{name}: batch arrays are not supported with uncertain elements; "
             f"pass one scalar per call (got {type(value).__name__})"
         )
     else:
-        msg = f"{name}: expected a number or a measured object with nominal and std_dev, got {type(value).__name__}"
+        msg = (
+            f"{name}: expected a number or a measured object with nominal and std_dev, "
+            f"got {type(value).__name__}"
+        )
     raise TypeError(msg)
 
 
@@ -154,20 +155,17 @@ def propagate(
         ctypes.POINTER(dbl), ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(dbl),
         ctypes.POINTER(Detail),
     ]  # fmt: skip
-    in_value = (dbl * n)(*nominals)
-    in_std = (dbl * n)(*stds)
     in_corr = (dbl * (n * n))(*corr) if corr is not None else None
     out_value = (dbl * m)()
-    out_std = (dbl * m)()
     out_note = (ctypes.c_int32 * m)()
     out_grad = (dbl * (m * n))()
     detail = Detail()
     code = function(
-        in_value,
-        in_std,
+        (dbl * n)(*nominals),
+        (dbl * n)(*stds),
         in_corr,
         out_value,
-        out_std,
+        (dbl * m)(),
         out_note,
         out_grad,
         ctypes.byref(detail),
