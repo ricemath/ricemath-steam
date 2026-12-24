@@ -478,6 +478,10 @@ Plain call: `let h = state_pt(10.0, 500.0)?.h;`. Uncertain call: `let h = state_
 
 A warning `near_limit` comes with the result when the number, plus or minus 2 standard deviations, leaves the range of an input. Near the saturation line (`state_pt_u` in regions 1 and 2) or near 1073.15 K (regions 2 and 5) the formula changes. When the output changes by at most 1 % of its standard deviation (a corner) the result comes with the warning. When it changes by more (a jump) that output is unavailable, with a reason, and the other outputs stay normal. The table of these places is in `docs/uncertainty-scope.md`. `region_of` has no `_u` form: its result is a region name, not a number. `thermal_conductivity` and `thermal_conductivity_rho_t` have no `_u` form yet.
 
+### Numbers with an uncertainty in Java
+
+You can skip this part. The plain Java calls do not change. A Java program that has a measured number with a standard deviation can call the same method with `Measured` arguments. Plain call: `double h = Steam.region1(3.0, 300.0).h();`. Uncertain call: `UncertainResult h = Steam.region1(new Measured(3.0, 0.05), new Measured(300.0, 2.0)).h();`. The result has `value()`, `stdDev()` and `gradient()`. The `near_limit` warning and the unavailable output follow the rules above. The [Java README](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) has the full example.
+
 ## Rust batch functions
 
 Pass equally sized input and output slices. Empty slices are valid. Each output has the scalar bits or error. A `BatchError::LengthMismatch` leaves all outputs unchanged. Input rules and units match the scalar functions. Both `f32` and `f64` use scalar arithmetic.

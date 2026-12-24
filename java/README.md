@@ -726,6 +726,25 @@ Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pres
 
 The conductivity, metastable vapor, dielectric and refractive functions are available for both `double` and `float`.
 
+## Numbers with an uncertainty
+
+You can skip this section. The plain calls above do not change: they take the same arguments and give the same bits as before. A program that has a measured number with a standard deviation can use the `Measured` form of the same method. Give each input as `new Measured(value, stdDev)`, in the order of the plain call. A standard deviation of 0 means an exact input.
+
+The plain call and the uncertain call side by side:
+
+```java
+// Plain call
+double h = Steam.region1(3.0, 300.0).h();
+
+// Uncertain call: the same method name, with Measured arguments
+UncertainResult hu = Steam.region1(new Measured(3.0, 0.05), new Measured(300.0, 2.0)).h();
+double value = hu.value();      // the same number as h for the same inputs
+double stdDev = hu.stdDev();    // the standard deviation of the result
+double[] gradient = hu.gradient(); // the derivative with respect to each input
+```
+
+Plain calls do not change. A method with several outputs gives an `UncertainState` (or an array of `UncertainResult`). An optional last argument `double[][] corr` gives the correlation matrix of the inputs. When a result is within 2 standard deviations of an input limit, `warnings()` holds `near_limit: <input>`. When an output jumps at a seam, that output is unavailable and `reason()` says why; the other outputs stay normal. A call that the C library rejects throws a `SteamException` that names the reason and the input. The list of covered methods is in [docs/uncertainty-scope.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/uncertainty-scope.md).
+
 ## Release notes
 
 Newest first. The Java package uses the version of the Rust crate. Version 0 makes no stability promise.

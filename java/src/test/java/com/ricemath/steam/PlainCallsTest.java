@@ -66,6 +66,10 @@ public final class PlainCallsTest {
      * @throws Exception when a check fails
      */
     public static void main(String[] args) throws Exception {
+        final double h5 = Steam.region5(1.0, 1500.0).h();
+        final double s5 = Steam.region5(1.0, 1500.0).s();
+        final float h5f = (float) h5;
+        final float s5f = (float) s5;
         // Double arguments.
         same("region1", Steam.region1(3.0, 300.0), 3.0, 300.0);
         same("region2", Steam.region2(1.0, 500.0), 1.0, 500.0);
@@ -74,8 +78,8 @@ public final class PlainCallsTest {
         same("statePt", Steam.statePt(3.0, 300.0), 3.0, 300.0);
         same("region2Metastable", Steam.region2Metastable(1.0, 452.0), 1.0, 452.0);
         same("region3Pt", Steam.region3Pt(50.0, 700.0), 50.0, 700.0);
-        same("region5Ph", Steam.region5Ph(1.0, 5000.0), 1.0, 5000.0);
-        same("region5Ps", Steam.region5Ps(1.0, 8.0), 1.0, 8.0);
+        same("region5Ph", Steam.region5Ph(1.0, h5), 1.0, h5);
+        same("region5Ps", Steam.region5Ps(1.0, s5), 1.0, s5);
         same("statePh", Steam.statePh(3.0, 120.0), 3.0, 120.0);
         same("statePs", Steam.statePs(3.0, 0.4), 3.0, 0.4);
         same("saturatedLiquid", Steam.saturatedLiquid(400.0), 400.0);
@@ -110,8 +114,8 @@ public final class PlainCallsTest {
         same("statePt", Steam.statePt(3.0f, 300.0f), 3.0, 300.0);
         same("region2Metastable", Steam.region2Metastable(1.0f, 452.0f), 1.0, 452.0);
         same("region3Pt", Steam.region3Pt(50.0f, 700.0f), 50.0, 700.0);
-        same("region5Ph", Steam.region5Ph(1.0f, 5000.0f), 1.0, 5000.0);
-        same("region5Ps", Steam.region5Ps(1.0f, 8.0f), 1.0, 8.0);
+        same("region5Ph", Steam.region5Ph(1.0f, h5f), 1.0, h5f);
+        same("region5Ps", Steam.region5Ps(1.0f, s5f), 1.0, s5f);
         same("statePh", Steam.statePh(3.0f, 120.0f), 3.0, 120.0);
         same("statePs", Steam.statePs(3.0f, 0.5f), 3.0, 0.5);
         same("saturatedLiquid", Steam.saturatedLiquid(400.0f), 400.0);
