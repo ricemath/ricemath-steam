@@ -6,6 +6,7 @@ use warnings;
 use Exporter 'import';
 use Carp qw(croak);
 use Math::RiceMath::Steam::FFI;
+use Math::RiceMath::Steam::Uncertain;
 
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
@@ -67,6 +68,9 @@ for my $row (@functions) {
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table functions.
         *{$name} = sub {
             croak "$name expects (" . join( ', ', @args ) . ')' if @_ != @args;
+            return Math::RiceMath::Steam::Uncertain::call( $name, $base, \@args,
+                $state ? 10 : $length, @_ )
+                if Math::RiceMath::Steam::Uncertain::wanted( $base, @_ );
             $function
                 //= Math::RiceMath::Steam::FFI::load()
                 ->function( "rm_steam_$name",

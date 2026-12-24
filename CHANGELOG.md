@@ -5,6 +5,8 @@
 
 - Fortran: add the derived type `measured` (value, std_dev) and same-name uncertain forms of `rm_steam_surface_tension`, `rm_steam_saturation_pressure` and `rm_steam_saturation_temperature` with an optional correlation matrix, a gradient, a note and `steam_note_text`; the plain calls do not change. The other in-scope procedures follow.
 
+- Perl: every in-scope function accepts a record `{ value => ..., std_dev => ... }` for any argument under the same name and returns `value`, `std_dev` and `gradient`, with `near_limit` (`carp`) and `unavailable` notes; inputs count as independent. The plain calls do not change. New section in `docs/perl.md`.
+
 - Ada: add `Measured` (Value, Std_Dev) overloads of `Surface_Tension`, `Saturation_Pressure` and `Saturation_Temperature` with gradient, `near_limit` note and `Image`; the plain calls do not change. The other in-scope functions follow.
 
 - C library: _propagate and _propagate_f32 exports for every in-scope function (optional header ricemath_steam_uncertain.h), with correlations, gradients and seam notes.
