@@ -3109,3 +3109,81 @@ ok 5 - near limit and seams
 # duration_ms 225.445968
 wasm replay: 15288 fixture rows with equal bits
 TAP version 13
+# Subtest: the sections are in order and every link is https
+ok 1 - the sections are in order and every link is https
+  ---
+  duration_ms: 6.120016
+  type: 'test'
+  ...
+# Subtest: a line that names ricemath-steam-rust fails and is named
+ok 2 - a line that names ricemath-steam-rust fails and is named
+  ---
+  duration_ms: 3.097392
+  type: 'test'
+  ...
+# Subtest: a link without https fails
+ok 3 - a link without https fails
+  ---
+  duration_ms: 1.46365
+  type: 'test'
+  ...
+# Subtest: each example prints the text block after it
+ok 4 - each example prints the text block after it
+  ---
+  duration_ms: 2574.629415
+  type: 'test'
+  ...
+# Subtest: each function of the declarations has its own section
+ok 5 - each function of the declarations has its own section
+  ---
+  duration_ms: 2.126782
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2706.588905
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package lint and formatting
+All checks passed!
+21 files already formatted
+
+== Python: ctypes package tests against the release C library
+........................................................................ [ 34%]
+........................................................................ [ 69%]
+.........................sss....................................         [100%]
+205 passed, 3 skipped in 7.56s
+
+== Python: pyo3 module tests (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libm v0.2.16
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking ricemath-steam v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work)
+    Checking once_cell v1.21.4
+    Checking ricemath-steam-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/capi)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathsteam-native-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.44s
+   Compiling libm v0.2.16
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling ricemath-steam v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work)
+   Compiling once_cell v1.21.4
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-steam-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/capi)
