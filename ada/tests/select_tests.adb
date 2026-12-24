@@ -180,11 +180,16 @@ package body Select_Tests is
          procedure Check (Name : String; Cols : Strings.Vector);
          procedure Check (Name : String; Cols : Strings.Vector) is
             P : constant Real := Num (Cols (1));
-            Y : constant Real := Num (Cols (2));
+            Arg : constant Positive :=
+              (if Name /= "wet_properties_px" and then Natural (Cols.Length) /= 3
+               then 3 else 2);
+            Y : constant Real := Num (Cols (Arg));
             Q : Sel.Core.Values.Real_Result;
             M : Sel.Wet_Result;
          begin
-            Cases := Cases + 1;
+            if Natural (Cols.Length) /= 3 then
+               Cases := Cases + 1;
+            end if;
             if Name = "wet_properties_px" then
                M := Sel.Wet_Properties_Px (P, Y);
             elsif Name = "quality_ph" then
