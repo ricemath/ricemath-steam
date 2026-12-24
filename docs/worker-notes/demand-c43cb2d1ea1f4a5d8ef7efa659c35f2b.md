@@ -1,2 +1,0 @@
-- start: check branch vs findings (gate fail in go/cgo TestConcurrentCalls code 7 name; out-of-scope go/ and python/ changes)
-- go/cgo test: 7 and 8 are now known kinds; updated expected map
