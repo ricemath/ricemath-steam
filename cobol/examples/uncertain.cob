@@ -32,8 +32,8 @@
        01 DIFF USAGE COMP-2.
        01 TOL USAGE COMP-2.
        01 ROWS USAGE BINARY-LONG VALUE 0.
-       01 BIG USAGE COMP-2.
-       01 NAN-SD USAGE COMP-2.
+       01 SD-BITS USAGE BINARY-DOUBLE UNSIGNED.
+       01 SD-VALUE REDEFINES SD-BITS USAGE COMP-2.
        PROCEDURE DIVISION.
            ACCEPT REFPATH FROM COMMAND-LINE
            PERFORM CHECK-EXAMPLE
@@ -188,17 +188,17 @@
               STOP RUN RETURNING 1
            END-IF.
 
-      * Negative, infinite and NaN std_dev: an error status that names
-      * std_dev (the detail text names it).
+      * Negative, infinite and NaN std_dev (set by their bit patterns):
+      * an error status that names std_dev (the detail text names it).
        CHECK-BAD-STD-DEV.
            MOVE 400.0 TO RM-IN-VALUE-U (1)
            MOVE -1.0 TO RM-IN-STD-DEV-U (1)
            PERFORM BAD-ONE
-           MOVE 1.0E300 TO BIG
-           COMPUTE RM-IN-STD-DEV-U (1) = BIG * BIG
+           MOVE 9218868437227405312 TO SD-BITS
+           MOVE SD-VALUE TO RM-IN-STD-DEV-U (1)
            PERFORM BAD-ONE
-           MOVE RM-IN-STD-DEV-U (1) TO NAN-SD
-           COMPUTE RM-IN-STD-DEV-U (1) = NAN-SD - NAN-SD
+           MOVE 9221120237041090560 TO SD-BITS
+           MOVE SD-VALUE TO RM-IN-STD-DEV-U (1)
            PERFORM BAD-ONE.
 
        BAD-ONE.
@@ -232,7 +232,8 @@
               STOP RUN RETURNING 1
            END-IF
            IF RM-NOTE-TEXT-U (1:RM-NOTE-LEN-U) NOT = "near_limit: t"
-              DISPLAY "near_limit text wrong"
+              DISPLAY "near_limit text wrong: " RM-NOTE-LEN-U " "
+                   RM-NOTE-TEXT-U (1:RM-NOTE-LEN-U)
               STOP RUN RETURNING 1
            END-IF
            DISPLAY RM-NOTE-TEXT-U (1:RM-NOTE-LEN-U).
