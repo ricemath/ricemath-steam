@@ -14,7 +14,7 @@ fn pages_show_plain_call_before_measured_section() {
             .find("## Measured inputs")
             .unwrap_or_else(|| panic!("{path}: no section"));
         let before = text[..at].to_lowercase();
-        let quick = before.find("## quick start").map_or(0, |i| i);
+        let quick = before.find("## quick start").unwrap_or(0);
         assert!(
             !before[quick..].contains("uncertain"),
             "{path}: wording before the section"
