@@ -1,4 +1,6 @@
+with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
+with Ricemath_Steam.Errors;
 with Interfaces;
 with AUnit.Assertions;
 with Fixture_Reader;
@@ -141,6 +143,128 @@ package body Select_Tests is
            and Counts.T_Rows = 0, Keys.Element (Current) & " all rows");
          Current := Current + 1;
       end Standard;
+      procedure Wet;
+      procedure Wet is
+         --  Given tests/data/wet_steam*.tsv, when each case is evaluated,
+         --  then values meet k * eps * scale and errors match by name.
+         Path : constant String :=
+           (if Wide then "tests/data/wet_steam.tsv"
+            else "tests/data/wet_steam_f32.tsv");
+         Eps : constant Long_Float := 2.0 ** (1 - Real'Machine_Mantissa);
+         File : Ada.Text_IO.File_Type;
+         Cases : Natural := 0;
+         Fails : Natural := 0;
+         function Cut (Text : String; Sep : Character)
+           return Strings.Vector;
+         function Cut (Text : String; Sep : Character)
+           return Strings.Vector
+         is
+            Out_List : Strings.Vector;
+            First : Positive := Text'First;
+         begin
+            for I in Text'Range loop
+               if Text (I) = Sep then
+                  Out_List.Append (Text (First .. I - 1));
+                  First := I + 1;
+               end if;
+            end loop;
+            Out_List.Append (Text (First .. Text'Last));
+            return Out_List;
+         end Cut;
+         function Num (Text : String) return Real is
+           (Convert (Number (Text, 1), Nan, Pos_Inf, Neg_Inf));
+         function Code (E : Errors.Error) return String is
+           ((if E.Kind = Invalid_Input then "InvalidInput:"
+             elsif E.Kind = Out_Of_Range then "OutOfRange:" else "NoValue")
+            & (if E.Kind = No_Value then "" else E.Name.all));
+         procedure Check (Name : String; Cols : Strings.Vector);
+         procedure Check (Name : String; Cols : Strings.Vector) is
+            P : constant Real := Num (Cols (1));
+            Y : constant Real := Num (Cols (2));
+            Q : Sel.Core.Values.Real_Result;
+            M : Sel.Wet_Result;
+         begin
+            Cases := Cases + 1;
+            if Name = "wet_properties_px" then
+               M := Sel.Wet_Properties_Px (P, Y);
+            elsif Name = "quality_ph" then
+               Q := Sel.Quality_Ph (P, Y);
+            else
+               Q := Sel.Quality_Ps (P, Y);
+            end if;
+            if Natural (Cols.Length) = 3 then
+               if (if Name = "wet_properties_px" then M.Ok else Q.Ok)
+                 or else Code ((if Name = "wet_properties_px"
+                   then M.Failure else Q.Failure)) /= Cols (3)
+               then
+                  Fails := Fails + 1;
+               end if;
+               return;
+            end if;
+            for I in 0 .. 3 loop
+               declare
+                  Base : constant Positive := 3 + 4 * I;
+                  Want : constant Long_Float :=
+                    Long_Float'Value (Cols (Base + 1));
+                  K : constant Long_Float := Long_Float'Value
+                    (Cols (Base + 2));
+                  Scale : constant Long_Float := Long_Float'Value
+                    (Cols (Base + 3));
+                  Got : Long_Float := 0.0;
+               begin
+                  if Name = "wet_properties_px" then
+                     if M.Ok then Got := Long_Float (M.Value (I + 1));
+                     else Fails := Fails + 1; end if;
+                  elsif I = 0 then
+                     if Q.Ok then Got := Long_Float (Q.Value);
+                     else Fails := Fails + 1; end if;
+                  end if;
+                  if (Name = "wet_properties_px" or I = 0)
+                    and then abs (Got - Want) > K * Eps * Scale
+                  then
+                     Fails := Fails + 1;
+                  end if;
+                  exit when Name /= "wet_properties_px" and I = 0;
+               end;
+            end loop;
+         end Check;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
+               Tab : Natural := 0;
+            begin
+               if Line'Length > 0 and then Line (Line'First) /= '#' then
+                  for I in Line'Range loop
+                     if Line (I) = ASCII.HT then Tab := I; exit; end if;
+                  end loop;
+                  for Item of Cut (Line (Tab + 1 .. Line'Last), ';') loop
+                     Check (Line (Line'First .. Tab - 1), Cut (Item, ','));
+                  end loop;
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+         Assert (Cases = 90 and Fails = 0, "wet steam reference cases");
+      end Wet;
+      procedure Wet_Errors;
+      procedure Wet_Errors is
+         --  Given a quality pair, when p or the value is invalid, then the
+         --  first failing input is named and the quality ends hold.
+         L : constant Sel.Wet_Result := Sel.Wet_Properties_Px (1.0, 0.0);
+         G : constant Sel.Wet_Result := Sel.Wet_Properties_Px (1.0, 1.0);
+      begin
+         Assert (L.Ok and then G.Ok, "wet ends");
+         Assert (Sel.Quality_Ph (1.0, 1.0e6).Failure.Name.all = "h"
+           and Sel.Quality_Ps (1.0, -0.1).Failure.Name.all = "s"
+           and Sel.Wet_Properties_Px (1.0, 1.1).Failure.Name.all = "x"
+           and Sel.Wet_Properties_Px (0.0, 0.5).Failure.Name.all = "p",
+           "wet error names");
+         Assert (abs (Sel.Quality_Ph (1.0, 
+           (L.Value (3) + G.Value (3)) / 2.0).Value - 0.5) < 1.0e-6,
+           "mid quality");
+      end Wet_Errors;
       procedure Run (Nan, Pos_Inf, Neg_Inf : Real) is
       begin
          Checks.Nan := Nan;
@@ -153,6 +277,8 @@ package body Select_Tests is
          Standard (152, 56);
          Properties;
          Rust_Properties;
+         Wet;
+         Wet_Errors;
       end Run;
    end Checks;
    package Float_Checks is new Checks (Float);
