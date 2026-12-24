@@ -117,6 +117,8 @@ type Formula struct {
 	Eval   Eval
 	Seams  []Seam
 	Side   func(x []float64, flip []bool) (values []float64, grads [][]float64, err error)
+	// ZeroOK marks the inputs that accept zero (the plain function checks them with a lower limit of 0 inclusive).
+	ZeroOK []bool
 }
 
 func at(m [][]float64, i, j int) float64 {
@@ -254,7 +256,7 @@ func PropagateAll[T Numeric](f Formula, in []Measured[T], corr [][]float64) ([]P
 	}
 	var warn *Warning
 	for i, m := range in {
-		if _, err := check(names[i], m.Value, f.Inputs[i].Lo, f.Inputs[i].Hi, false, "outside the range"); err != nil {
+		if _, err := check(names[i], m.Value, f.Inputs[i].Lo, f.Inputs[i].Hi, i < len(f.ZeroOK) && f.ZeroOK[i], "outside the range"); err != nil {
 			return nil, err
 		}
 		lo, hi := float64(fromF64[T](f.Inputs[i].Lo)), float64(fromF64[T](f.Inputs[i].Hi))
