@@ -197,6 +197,28 @@ public final class Steam {
         return new SteamException(ErrorKind.of(kind), position, d.get(ValueLayout.JAVA_INT, 4), counts, values, field, reason);
     }
 
+    static int propagateCall(String name, Arena arena, MemorySegment[] args) {
+        MemoryLayout[] layouts = new MemoryLayout[args.length];
+        java.util.Arrays.fill(layouts, ValueLayout.ADDRESS);
+        MemorySegment sym = Native.LOOKUP.find(name).orElseThrow(() -> new UnsatisfiedLinkError("no symbol " + name));
+        MethodHandle h = Native.LINKER.downcallHandle(sym, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
+        try {
+            int status = (int) h.invokeWithArguments((Object[]) args);
+            if (status != 0) {
+                throw failure(arena, status, args[args.length - 1]);
+            }
+            return status;
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static MemorySegment newDetail(Arena arena) {
+        return detail(arena);
+    }
+
     private static MemorySegment detail(Arena arena) {
         return arena.allocate(DETAIL_SIZE, 8);
     }

@@ -451,7 +451,7 @@ done
 mkdir -p target/java/main target/java/test target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/main java/src/main/java/com/ricemath/steam/*.java
 javac --release 22 -Xlint:all -Werror -cp target/java/main -d target/java/test java/src/test/java/com/ricemath/steam/*.java
-for t in CoverageTest ErrorTest ThreadTest ReplayTest AdditionsTest LoaderTest; do
+for t in CoverageTest ErrorTest ThreadTest ReplayTest AdditionsTest LoaderTest UncertainTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
     -cp target/java/main:target/java/test "com.ricemath.steam.$t"
 done
@@ -627,6 +627,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 cp target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm target/wasm/steam.wasm
 node wasm/tests/check-types.mjs target/wasm/steam.wasm
 node wasm/tests/new_functions.mjs target/wasm/steam.wasm
+RICEMATH_STEAM_WASM=target/wasm/steam.wasm node --test wasm/tests/uncertain.mjs
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/wasm/fixture_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results -- --new > target/wasm/fixture_results_new.tsv
 node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results_new.tsv

@@ -6,7 +6,9 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 
+use ricemath_steam::select::PropField;
 use ricemath_steam::select::{self, Region};
+use ricemath_steam::uncertain::{Propagated, UncertainError};
 use ricemath_steam::{Error, Float, State};
 use ricemath_steam::{b23, conductivity, region1, region2, region3, region4, region5};
 use ricemath_steam::{
@@ -231,15 +233,258 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     r
 }
 
+/// The std-dev forms: the number of values per output in the result of `call_u` is `4 + inputs`:
+/// value, standard deviation, near-limit input position (0 none, else position + 1), 1 when the
+/// output is unavailable (value and standard deviation are NaN), then the gradient.
+fn go<T: Float, const N: usize, const M: usize>(
+    names: &[&str; N],
+    args: &[f64],
+    out: &mut Vec<f64>,
+    reasons: &mut Vec<u8>,
+    f: impl FnOnce(&[T; N], &[T; N], Option<&[[f64; N]; N]>) -> UncertainResult<T, N, M>,
+) -> Result<(), Fault> {
+    let at = |i: usize| args.get(i).copied().unwrap_or(0.0);
+    let v: [T; N] = core::array::from_fn(|i| T::from_f64(at(i)));
+    let s: [T; N] = core::array::from_fn(|i| T::from_f64(at(N + i)));
+    let fields = f(&v, &s, None).map_err(|e| {
+        let error = match e {
+            UncertainError::Plain(p) => p,
+            UncertainError::Unavailable(u) => Error::NoValue { reason: u.reason },
+            _ => Error::NoValue {
+                reason: "std_dev or correlation is not valid",
+            },
+        };
+        Fault::Core(fault_of(&error, names))
+    })?;
+    for field in &fields {
+        match field {
+            Ok(p) => {
+                let note = p.output.warning.map_or(0.0, |w| {
+                    names
+                        .iter()
+                        .position(|n| *n == w.input)
+                        .map_or(0.0, |k| f64::from(u32::try_from(k).unwrap_or(0)) + 1.0)
+                });
+                out.extend([
+                    p.output.value.to_f64(),
+                    p.output.std_dev.to_f64(),
+                    note,
+                    0.0,
+                ]);
+                put(out, &p.gradient);
+            }
+            Err(u) => {
+                out.extend([f64::NAN, f64::NAN, 0.0, 1.0]);
+                out.extend([f64::NAN; N]);
+                reasons.extend_from_slice(u.reason.as_bytes());
+                reasons.push(0);
+            }
+        }
+    }
+    Ok(())
+}
+
+type UncertainResult<T, const N: usize, const M: usize> =
+    Result<[PropField<T, N>; M], UncertainError>;
+
+fn lift<T: Float, const N: usize>(
+    r: Result<Propagated<T, N>, UncertainError>,
+) -> UncertainResult<T, N, 1> {
+    r.map(|p| [Ok(p)])
+}
+
+fn lift_many<T: Float, const N: usize, const M: usize>(
+    r: Result<[Propagated<T, N>; M], UncertainError>,
+) -> UncertainResult<T, N, M> {
+    r.map(|a| a.map(Ok))
+}
+
+/// Calls function number `function` with `n` values followed by `n` standard deviations (inputs
+/// independent) and writes the result list of `go`. The reasons of the unavailable outputs go to
+/// `reasons`, each ended by a zero byte.
+///
+/// # Errors
+/// `Fault::BadCall` for an unknown number, a function without an uncertain form or a wrong count;
+/// `Fault::Core` for an error of the core function.
+pub fn call_u<T: Float>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+    reasons: &mut Vec<u8>,
+) -> Result<(), Fault> {
+    out.clear();
+    reasons.clear();
+    let Some(inputs) = usize::try_from(function).ok().and_then(|i| INPUTS.get(i)) else {
+        return Err(Fault::BadCall("unknown function number"));
+    };
+    if args.len() != 2 * inputs.len() {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let r = match function {
+        0 => go::<T, 1, 1>(&["t"], args, out, reasons, |v, s, c| {
+            lift(b23::b23_pressure_propagate(v, s, c))
+        }),
+        1 => go::<T, 1, 1>(&["p"], args, out, reasons, |v, s, c| {
+            lift(b23::b23_temperature_propagate(v, s, c))
+        }),
+        2 => go::<T, 2, 1>(&["rho", "t"], args, out, reasons, |v, s, c| {
+            lift(conductivity::thermal_conductivity_background_propagate(
+                v, s, c,
+            ))
+        }),
+        3 => go::<T, 2, 10>(&["p", "t"], args, out, reasons, region1::region1_propagate),
+        4 => go::<T, 2, 10>(&["p", "t"], args, out, reasons, region2::region2_propagate),
+        5 => go::<T, 1, 1>(&["t"], args, out, reasons, |v, s, c| {
+            lift(region4::saturation_pressure_propagate(v, s, c))
+        }),
+        6 => go::<T, 1, 1>(&["t"], args, out, reasons, |v, s, c| {
+            lift(region4::saturation_pressure_slope_propagate(v, s, c))
+        }),
+        7 => go::<T, 1, 1>(&["p"], args, out, reasons, |v, s, c| {
+            lift(region4::saturation_temperature_slope_propagate(v, s, c))
+        }),
+        8 => go::<T, 1, 1>(&["t"], args, out, reasons, |v, s, c| {
+            lift(region4::vaporization_enthalpy_propagate(v, s, c))
+        }),
+        9 => go::<T, 1, 1>(&["p"], args, out, reasons, |v, s, c| {
+            lift(region4::saturation_temperature_propagate(v, s, c))
+        }),
+        10 => go::<T, 2, 10>(
+            &["rho", "t"],
+            args,
+            out,
+            reasons,
+            region3::region3_propagate,
+        ),
+        11 => go::<T, 2, 10>(
+            &["p", "t"],
+            args,
+            out,
+            reasons,
+            region3::region3_pt_propagate,
+        ),
+        _ => call_u_b::<T>(function, args, out, reasons),
+    };
+    if r.is_err() {
+        out.clear();
+        reasons.clear();
+    }
+    r
+}
+
+fn call_u_b<T: Float>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+    reasons: &mut Vec<u8>,
+) -> Result<(), Fault> {
+    match function {
+        12 => go::<T, 1, 10>(&["t"], args, out, reasons, |v, s, _c| {
+            region3::saturated_liquid_region3_propagate(v, s)
+        }),
+        13 => go::<T, 1, 10>(&["t"], args, out, reasons, |v, s, _c| {
+            region3::saturated_vapor_region3_propagate(v, s)
+        }),
+        14 => go::<T, 2, 10>(&["p", "t"], args, out, reasons, region5::region5_propagate),
+        15 => go::<T, 2, 3>(&["p", "t"], args, out, reasons, |v, s, c| {
+            lift_many(region5::region5_thermal_coefficients_propagate(v, s, c))
+        }),
+        16 => go::<T, 2, 10>(
+            &["p", "h"],
+            args,
+            out,
+            reasons,
+            region5::region5_ph_propagate,
+        ),
+        17 => go::<T, 2, 10>(
+            &["p", "s"],
+            args,
+            out,
+            reasons,
+            region5::region5_ps_propagate,
+        ),
+        19 => go::<T, 2, 10>(&["p", "t"], args, out, reasons, select::state_pt_propagate),
+        20 => go::<T, 1, 10>(&["t"], args, out, reasons, |v, s, _c| {
+            select::saturated_liquid_propagate(v, s)
+        }),
+        21 => go::<T, 1, 10>(&["t"], args, out, reasons, |v, s, _c| {
+            select::saturated_vapor_propagate(v, s)
+        }),
+        22 => go::<T, 2, 10>(&["p", "h"], args, out, reasons, select::state_ph_propagate),
+        23 => go::<T, 2, 10>(&["p", "s"], args, out, reasons, select::state_ps_propagate),
+        24 => go::<T, 2, 3>(
+            &["p", "t"],
+            args,
+            out,
+            reasons,
+            select::thermal_coefficients_pt_propagate,
+        ),
+        _ => call_u_c::<T>(function, args, out, reasons),
+    }
+}
+
+fn call_u_c<T: Float>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+    reasons: &mut Vec<u8>,
+) -> Result<(), Fault> {
+    match function {
+        25 => go::<T, 2, 1>(&["p", "h"], args, out, reasons, |v, s, c| {
+            lift(select::quality_ph_propagate(v, s, c))
+        }),
+        26 => go::<T, 2, 1>(&["p", "s"], args, out, reasons, |v, s, c| {
+            lift(select::quality_ps_propagate(v, s, c))
+        }),
+        27 => go::<T, 2, 4>(
+            &["p", "x"],
+            args,
+            out,
+            reasons,
+            select::wet_properties_px_propagate,
+        ),
+        28 => go::<T, 1, 1>(&["t"], args, out, reasons, |v, s, c| {
+            lift(surface::surface_tension_propagate(v, s, c))
+        }),
+        29 => go::<T, 2, 1>(&["rho", "t"], args, out, reasons, |v, s, c| {
+            lift(viscosity::viscosity_propagate(v, s, c))
+        }),
+        30 => go::<T, 2, 1>(&["t", "rho"], args, out, reasons, |v, s, c| {
+            lift(dielectric::dielectric_constant_propagate(v, s, c))
+        }),
+        31 => go::<T, 3, 1>(
+            &["t", "rho", "wavelength"],
+            args,
+            out,
+            reasons,
+            |v, s, c| lift(refractive::refractive_index_propagate(v, s, c)),
+        ),
+        32 => go::<T, 2, 10>(
+            &["p", "t"],
+            args,
+            out,
+            reasons,
+            metastable::region2_metastable_propagate,
+        ),
+        33 => go::<T, 2, 1>(&["rho", "t"], args, out, reasons, |v, s, c| {
+            lift(conductivity_critical::thermal_conductivity_rho_t_propagate(
+                v, s, c,
+            ))
+        }),
+        _ => Err(Fault::BadCall("the function has no uncertain form")),
+    }
+}
+
 struct Store {
     args: Vec<f64>,
     result: Vec<f64>,
+    reasons: Vec<u8>,
     detail: RmSteamErrorDetail,
 }
 
 thread_local! {
     static STORE: RefCell<Store> = const {
-        RefCell::new(Store { args: Vec::new(), result: Vec::new(), detail: RmSteamErrorDetail {
+        RefCell::new(Store { args: Vec::new(), result: Vec::new(), reasons: Vec::new(), detail: RmSteamErrorDetail {
             code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
             found_value: 0.0, field: [0; 32], reason: [0; 128],
         } })
@@ -275,6 +520,39 @@ pub extern "C" fn rm_steam_wasm_args(count: u32) -> u32 {
         s.args.resize(n, 0.0);
         address(s.args.as_ptr())
     })
+}
+
+fn run_u<T: Float>(function: u32) -> i32 {
+    with_store(|s| {
+        let r = call_u::<T>(function, &s.args, &mut s.result, &mut s.reasons);
+        s.detail = r.err().map_or_else(empty_detail, |f| f.detail());
+        s.detail.code
+    })
+}
+
+/// Runs function `function` with uncertain inputs in f64. The argument list holds the values
+/// and then the standard deviations. The result list has `4 + inputs` numbers per output.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_call_u(function: u32) -> i32 {
+    run_u::<f64>(function)
+}
+
+/// As `rm_steam_wasm_call_u`, with each argument rounded to f32.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_call_u_f32(function: u32) -> i32 {
+    run_u::<f32>(function)
+}
+
+/// The address of the reasons of the unavailable outputs (zero-ended texts, one after another).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_reasons_ptr() -> u32 {
+    with_store(|s| address(s.reasons.as_ptr()))
+}
+
+/// The number of bytes of the reasons.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_reasons_len() -> u32 {
+    with_store(|s| u32::try_from(s.reasons.len()).unwrap_or(0))
 }
 
 /// Runs function `function` in f64; returns the status (0, a C code or 100).
