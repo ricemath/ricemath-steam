@@ -1,6 +1,0 @@
-STEAM-UNCERTAIN-03-C-ABI-3: document measured calls, fix test lints
-
-Append "Numbers with an uncertainty" to docs/c-api.md and make the measured
-test pass clippy pedantic.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
