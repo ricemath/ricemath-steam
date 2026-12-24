@@ -20,7 +20,8 @@ use crate::{
     fault_of, finish,
 };
 
-type Res<T, const N: usize, const M: usize> = Result<[PropField<T, N>; M], UncertainError>;
+pub(crate) type Res<T, const N: usize, const M: usize> =
+    Result<[PropField<T, N>; M], UncertainError>;
 
 /// One scalar result as a list of one field.
 fn one<T: Float, const N: usize>(r: Result<Propagated<T, N>, UncertainError>) -> Res<T, N, 1> {
@@ -34,7 +35,7 @@ fn many<T: Float, const N: usize, const M: usize>(
     r.map(|a| a.map(Ok))
 }
 
-fn null_fault(name: &'static str, position: i32) -> Fault {
+pub(crate) fn null_fault(name: &'static str, position: i32) -> Fault {
     Fault {
         code: RM_STEAM_NULL_POINTER + 256 * (position + 1),
         field: name,
@@ -50,14 +51,14 @@ fn note_of(kind: i32, names: &[&str], input: &str) -> i32 {
 }
 
 /// The pointers of one call.
-struct Args {
-    value: *const f64,
-    std_dev: *const f64,
-    corr: *const f64,
-    out_value: *mut f64,
-    out_std_dev: *mut f64,
-    out_note: *mut i32,
-    out_grad: *mut f64,
+pub(crate) struct Args {
+    pub(crate) value: *const f64,
+    pub(crate) std_dev: *const f64,
+    pub(crate) corr: *const f64,
+    pub(crate) out_value: *mut f64,
+    pub(crate) out_std_dev: *mut f64,
+    pub(crate) out_note: *mut i32,
+    pub(crate) out_grad: *mut f64,
 }
 
 /// Runs one propagation; every output buffer stays unchanged unless the status is 0.
@@ -205,7 +206,7 @@ fn check_pointers(a: &Args) -> Result<(), Fault> {
 
 /// # Safety
 /// As `propagate`.
-unsafe fn run<T: Float, const N: usize, const M: usize>(
+pub(crate) unsafe fn run<T: Float, const N: usize, const M: usize>(
     names: &[&'static str; N],
     a: &Args,
     call: impl FnOnce(&[T; N], &[T; N], Option<&[[f64; N]; N]>) -> Res<T, N, M>,

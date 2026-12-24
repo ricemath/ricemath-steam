@@ -1422,6 +1422,42 @@ region1_f32(3, 300): code 0 h 115.331 kJ/kg
 state_pt(50, 700): code 258 kind out_of_range argument 0 field p
 ```
 
+## Numbers with an uncertainty
+
+The plain calls above are not changed. Use the calls in this section only when your inputs have a standard deviation. Include `ricemath_steam_uncertain.h`, which includes the plain header.
+
+Each in-scope plain function has two measured calls: `rm_steam_<name>_u` for double and `rm_steam_<name>_f32_u` for float. The argument order is the plain order. Each real input becomes an `rm_measured` (a `value` and a `std_dev`). The result is an `rm_measured_out` (`value`, `std_dev` and `note`). A state becomes an `rm_steam_state_measured` with one `rm_measured_out` for each field. The arrays of the thermal coefficients and the wet properties become arrays of `rm_measured_out`. The `detail` pointer stays last. The inputs are independent.
+
+| Plain call | Measured call |
+|---|---|
+| `rm_steam_viscosity(rho, t, &out, &detail)` | `rm_steam_viscosity_u(rho_m, t_m, &out_m, &detail)` |
+| `rm_steam_state_pt(p, t, &state, &detail)` | `rm_steam_state_pt_u(p_m, t_m, &state_m, &detail)` |
+| `rm_steam_region1_f32(p, t, &state, &detail)` | `rm_steam_region1_f32_u(p_m, t_m, &state_m, &detail)` |
+
+The nominal value of a measured call has the same bits as the plain call. A call writes its result only when the status is 0. A `std_dev` that is negative, infinite or NaN gives status 7 (`RM_STEAM_INVALID_STD_DEV`), and the `field` of the detail names the input.
+
+### Read the note
+
+Always read `note` after a call with status 0. A note of 0 means there is nothing to report. A note with kind 1 (`near_limit`) means that the input named by the position is within 2 standard deviations of a limit, and the result can be less reliable. A note with kind 2 (`unavailable`) means that one field has no value: its `value` and `std_dev` are NaN, and the other fields are valid. Use `rm_steam_note_text(note)` to show a note.
+
+```c
+#include <stdio.h>
+#include "ricemath_steam_uncertain.h"
+
+int main(void) {
+    rm_measured p = {3.0, 0.01}, t = {300.0, 0.5};
+    rm_steam_state_measured s;
+    rm_steam_error_detail detail;
+    if (rm_steam_state_pt_u(p, t, &s, &detail) != 0) return 1;
+    printf("h %g +- %g note %s\n", s.h.value, s.h.std_dev, rm_steam_note_text(s.h.note));
+    return s.h.note != 0;
+}
+```
+
+### The lower-level form
+
+`rm_steam_<name>_propagate` and `rm_steam_<name>_propagate_f32` take arrays, an optional correlation matrix and an optional gradient. Use them when inputs are correlated or when you need the gradient. See "Propagation calls" above. The measured calls give the same values, deviations and notes as the lower-level form with the identity correlation.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
