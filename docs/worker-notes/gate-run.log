@@ -2190,3 +2190,21 @@ all doctests ran in 0.95s; merged doctests compilation took 0.92s
      Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-steam/35db518b7aab7462/out/batch-35db518b7aab7462)
 
 running 1 test
+test fixture_bits_errors_and_lengths_both_kernels ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.57s
+
+    Checking ricemath-steam v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.00s
+   Compiling ricemath-steam v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.61s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-steam/5ff5279f4ccde8b8/out/batch-5ff5279f4ccde8b8)
+
+running 1 test
+test fixture_bits_errors_and_lengths_both_kernels ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.05s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-steam v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work)
