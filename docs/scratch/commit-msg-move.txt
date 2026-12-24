@@ -1,6 +1,0 @@
-STEAM-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS: move stray commit-message copy out of the root
-
-Copy target-commit-msg.txt into docs/scratch/ so new files stay out of the root.
-The root copies could not be removed from this session; the owner or launcher must delete them.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
