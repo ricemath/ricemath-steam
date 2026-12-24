@@ -261,7 +261,7 @@ package body Select_Tests is
            and Sel.Wet_Properties_Px (1.0, 1.1).Failure.Name.all = "x"
            and Sel.Wet_Properties_Px (0.0, 0.5).Failure.Name.all = "p",
            "wet error names");
-         Assert (abs (Sel.Quality_Ph (1.0, 
+         Assert (abs (Sel.Quality_Ph (1.0,
            (L.Value (3) + G.Value (3)) / 2.0).Value - 0.5) < 1.0e-6,
            "mid quality");
       end Wet_Errors;
