@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ada: add `Measured` (Value, Std_Dev) overloads of `Surface_Tension`, `Saturation_Pressure` and `Saturation_Temperature` with gradient, `near_limit` note and `Image`; the plain calls do not change. The other in-scope functions follow.
+
 - C library: _propagate and _propagate_f32 exports for every in-scope function (optional header ricemath_steam_uncertain.h), with correlations, gradients and seam notes.
 
 - Rust: add `_u` and `_propagate` forms of `region1`, `region2`, `region2_metastable`, the five `region4` functions, `refractive_index` and `dielectric_constant`, with mpmath reference derivatives and Monte Carlo tests. The plain calls do not change.

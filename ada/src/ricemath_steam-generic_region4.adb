@@ -198,4 +198,38 @@ package body Ricemath_Steam.Generic_Region4 is
       return (if L.Ok then Value (V.Value.H - L.Value.H)
               else (Ok => False, Failure => L.Failure));
    end Vaporization_Enthalpy;
+
+   T_Limit : constant Uncertain.Limit_Array :=
+     [(Name => T_Name'Access, Lo => 273.15, Hi => 647.096)];
+   P_Limit : constant Uncertain.Limit_Array :=
+     [(Name => P_Name'Access, Lo => 0.000_611_212, Hi => 22.064)];
+
+   function Saturation_Pressure (T : Uncertain.Measured)
+      return Uncertain.Result
+   is
+      Plain : constant Values.Real_Result :=
+        Saturation_Pressure (Uncertain.To_Real (T.Value));
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      return Uncertain.Propagate
+        ([T], T_Limit, Plain.Value,
+         [1 => Slope (T.Value), others => 0.0]);
+   end Saturation_Pressure;
+
+   function Saturation_Temperature (P : Uncertain.Measured)
+      return Uncertain.Result
+   is
+      Plain : constant Values.Real_Result :=
+        Saturation_Temperature (Uncertain.To_Real (P.Value));
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      return Uncertain.Propagate
+        ([P], P_Limit, Plain.Value,
+         [1 => 1.0 / Slope (Temperature (P.Value)),
+          others => 0.0]);
+   end Saturation_Temperature;
 end Ricemath_Steam.Generic_Region4;
