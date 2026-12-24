@@ -55,6 +55,7 @@ def test_readme_sections_are_in_order() -> None:
         "Install",
         "Quick start",
         "Functions",
+        "Measured inputs",
         "Errors",
         "Number types",
         "Accuracy",
