@@ -1,10 +1,13 @@
 # Changelog
 
 ## Unreleased
+- R: every in-scope function accepts S3 uncertain objects (class `uncertain` or `measured`, accessors `nominal_value()`, `std_dev()`, optional `covariance()`) in any scalar position, through the C `_propagate` exports. Plain calls do not change. Not run on this machine: the R tests (`r/tests/testthat/test-uncertain.R`) need the gate.
 
 - COBOL: add the copybook `RMUNCRT` (items ending in `-U` for the `_propagate` calls, with a note field and the `rm_steam_note_text` call) and the example `cobol/examples/uncertain.cob`, which checks the calls against `tests/data/uncertain_reference.tsv`; the plain calls do not change. Ada, Fortran and COBOL are in `docs/pages/functions.md`.
 
 - Fortran: add the derived type `measured` (value, std_dev) and same-name uncertain forms of `rm_steam_surface_tension`, `rm_steam_saturation_pressure` and `rm_steam_saturation_temperature` with an optional correlation matrix, a gradient, a note and `steam_note_text`; the plain calls do not change. The other in-scope procedures follow.
+
+- Perl: every in-scope function accepts a record `{ value => ..., std_dev => ... }` for any argument under the same name and returns `value`, `std_dev` and `gradient`, with `near_limit` (`carp`) and `unavailable` notes; inputs count as independent. The plain calls do not change. New section in `docs/perl.md`.
 
 - Ada: add `Measured` (Value, Std_Dev) overloads of `Surface_Tension`, `Saturation_Pressure` and `Saturation_Temperature` with gradient, `near_limit` note and `Image`; the plain calls do not change. The other in-scope functions follow.
 

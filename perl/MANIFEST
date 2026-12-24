@@ -9,11 +9,13 @@ examples/example.pl
 lib/Math/RiceMath/Steam.pm
 lib/Math/RiceMath/Steam/Error.pm
 lib/Math/RiceMath/Steam/FFI.pm
+lib/Math/RiceMath/Steam/Uncertain.pm
 t/00-dist.t
 t/01-smoke.t
 t/02-part2.t
 t/03-part3.t
 t/04-expansion.t
+t/05-uncertain.t
 t/10-replay.t
 t/20-docs.t
 t/21-dist.t

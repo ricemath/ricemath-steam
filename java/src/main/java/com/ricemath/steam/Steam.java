@@ -1114,4 +1114,699 @@ public final class Steam {
     public static float[] wetPropertiesPx(float p, float x) {
         return arrayF32("rm_steam_wet_properties_px_f32", 4, p, x);
     }
+
+    private static UncertainResult[] uncertain(String name, int outputs, double[][] corr, String[] names,
+            Measured... in) {
+        double[] v = new double[in.length];
+        double[] u = new double[in.length];
+        for (int i = 0; i < in.length; i++) {
+            v[i] = in[i].value();
+            u[i] = in[i].stdDev();
+        }
+        return Propagate.call(name, v, u, corr, outputs, names);
+    }
+
+    /**
+     * Calls the C function rm_steam_region1_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region1(Measured p, Measured t) {
+        return new UncertainState(uncertain("rm_steam_region1_propagate", 10, null, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region1_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region1(Measured p, Measured t, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_region1_propagate", 10, corr, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region2_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region2(Measured p, Measured t) {
+        return new UncertainState(uncertain("rm_steam_region2_propagate", 10, null, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region2_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region2(Measured p, Measured t, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_region2_propagate", 10, corr, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region3_propagate.
+     *
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region3(Measured rho, Measured t) {
+        return new UncertainState(uncertain("rm_steam_region3_propagate", 10, null, new String[] {"rho", "t"}, rho, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region3_propagate with a correlation matrix.
+     *
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region3(Measured rho, Measured t, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_region3_propagate", 10, corr, new String[] {"rho", "t"}, rho, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region5_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region5(Measured p, Measured t) {
+        return new UncertainState(uncertain("rm_steam_region5_propagate", 10, null, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region5_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region5(Measured p, Measured t, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_region5_propagate", 10, corr, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_state_pt_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState statePt(Measured p, Measured t) {
+        return new UncertainState(uncertain("rm_steam_state_pt_propagate", 10, null, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_state_pt_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState statePt(Measured p, Measured t, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_state_pt_propagate", 10, corr, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region2_metastable_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region2Metastable(Measured p, Measured t) {
+        return new UncertainState(uncertain("rm_steam_region2_metastable_propagate", 10, null, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region2_metastable_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region2Metastable(Measured p, Measured t, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_region2_metastable_propagate", 10, corr, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region3_pt_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region3Pt(Measured p, Measured t) {
+        return new UncertainState(uncertain("rm_steam_region3_pt_propagate", 10, null, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region3_pt_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region3Pt(Measured p, Measured t, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_region3_pt_propagate", 10, corr, new String[] {"p", "t"}, p, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_region5_ph_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param h the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region5Ph(Measured p, Measured h) {
+        return new UncertainState(uncertain("rm_steam_region5_ph_propagate", 10, null, new String[] {"p", "h"}, p, h));
+    }
+
+    /**
+     * Calls the C function rm_steam_region5_ph_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param h the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region5Ph(Measured p, Measured h, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_region5_ph_propagate", 10, corr, new String[] {"p", "h"}, p, h));
+    }
+
+    /**
+     * Calls the C function rm_steam_region5_ps_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param s the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region5Ps(Measured p, Measured s) {
+        return new UncertainState(uncertain("rm_steam_region5_ps_propagate", 10, null, new String[] {"p", "s"}, p, s));
+    }
+
+    /**
+     * Calls the C function rm_steam_region5_ps_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param s the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState region5Ps(Measured p, Measured s, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_region5_ps_propagate", 10, corr, new String[] {"p", "s"}, p, s));
+    }
+
+    /**
+     * Calls the C function rm_steam_state_ph_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param h the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState statePh(Measured p, Measured h) {
+        return new UncertainState(uncertain("rm_steam_state_ph_propagate", 10, null, new String[] {"p", "h"}, p, h));
+    }
+
+    /**
+     * Calls the C function rm_steam_state_ph_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param h the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState statePh(Measured p, Measured h, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_state_ph_propagate", 10, corr, new String[] {"p", "h"}, p, h));
+    }
+
+    /**
+     * Calls the C function rm_steam_state_ps_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param s the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState statePs(Measured p, Measured s) {
+        return new UncertainState(uncertain("rm_steam_state_ps_propagate", 10, null, new String[] {"p", "s"}, p, s));
+    }
+
+    /**
+     * Calls the C function rm_steam_state_ps_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param s the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState statePs(Measured p, Measured s, double[][] corr) {
+        return new UncertainState(uncertain("rm_steam_state_ps_propagate", 10, corr, new String[] {"p", "s"}, p, s));
+    }
+
+    /**
+     * Calls the C function rm_steam_saturated_liquid_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState saturatedLiquid(Measured t) {
+        return new UncertainState(uncertain("rm_steam_saturated_liquid_propagate", 10, null, new String[] {"t"}, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_saturated_vapor_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState saturatedVapor(Measured t) {
+        return new UncertainState(uncertain("rm_steam_saturated_vapor_propagate", 10, null, new String[] {"t"}, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_saturated_liquid_region3_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState saturatedLiquidRegion3(Measured t) {
+        return new UncertainState(uncertain("rm_steam_saturated_liquid_region3_propagate", 10, null, new String[] {"t"}, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_saturated_vapor_region3_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainState saturatedVaporRegion3(Measured t) {
+        return new UncertainState(uncertain("rm_steam_saturated_vapor_region3_propagate", 10, null, new String[] {"t"}, t));
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_coefficients_pt_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult[] thermalCoefficientsPt(Measured p, Measured t) {
+        return uncertain("rm_steam_thermal_coefficients_pt_propagate", 3, null, new String[] {"p", "t"}, p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_coefficients_pt_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult[] thermalCoefficientsPt(Measured p, Measured t, double[][] corr) {
+        return uncertain("rm_steam_thermal_coefficients_pt_propagate", 3, corr, new String[] {"p", "t"}, p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_region5_thermal_coefficients_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult[] region5ThermalCoefficients(Measured p, Measured t) {
+        return uncertain("rm_steam_region5_thermal_coefficients_propagate", 3, null, new String[] {"p", "t"}, p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_region5_thermal_coefficients_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult[] region5ThermalCoefficients(Measured p, Measured t, double[][] corr) {
+        return uncertain("rm_steam_region5_thermal_coefficients_propagate", 3, corr, new String[] {"p", "t"}, p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_wet_properties_px_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param x the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult[] wetPropertiesPx(Measured p, Measured x) {
+        return uncertain("rm_steam_wet_properties_px_propagate", 4, null, new String[] {"p", "x"}, p, x);
+    }
+
+    /**
+     * Calls the C function rm_steam_wet_properties_px_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param x the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult[] wetPropertiesPx(Measured p, Measured x, double[][] corr) {
+        return uncertain("rm_steam_wet_properties_px_propagate", 4, corr, new String[] {"p", "x"}, p, x);
+    }
+
+    /**
+     * Calls the C function rm_steam_saturation_pressure_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult saturationPressure(Measured t) {
+        return uncertain("rm_steam_saturation_pressure_propagate", 1, null, new String[] {"t"}, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_saturation_temperature_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult saturationTemperature(Measured p) {
+        return uncertain("rm_steam_saturation_temperature_propagate", 1, null, new String[] {"p"}, p)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_saturation_pressure_slope_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult saturationPressureSlope(Measured t) {
+        return uncertain("rm_steam_saturation_pressure_slope_propagate", 1, null, new String[] {"t"}, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_saturation_temperature_slope_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult saturationTemperatureSlope(Measured p) {
+        return uncertain("rm_steam_saturation_temperature_slope_propagate", 1, null, new String[] {"p"}, p)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_vaporization_enthalpy_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult vaporizationEnthalpy(Measured t) {
+        return uncertain("rm_steam_vaporization_enthalpy_propagate", 1, null, new String[] {"t"}, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_b23_pressure_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult b23Pressure(Measured t) {
+        return uncertain("rm_steam_b23_pressure_propagate", 1, null, new String[] {"t"}, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_b23_temperature_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult b23Temperature(Measured p) {
+        return uncertain("rm_steam_b23_temperature_propagate", 1, null, new String[] {"p"}, p)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_surface_tension_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult surfaceTension(Measured t) {
+        return uncertain("rm_steam_surface_tension_propagate", 1, null, new String[] {"t"}, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_viscosity_propagate.
+     *
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult viscosity(Measured rho, Measured t) {
+        return uncertain("rm_steam_viscosity_propagate", 1, null, new String[] {"rho", "t"}, rho, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_viscosity_propagate with a correlation matrix.
+     *
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult viscosity(Measured rho, Measured t, double[][] corr) {
+        return uncertain("rm_steam_viscosity_propagate", 1, corr, new String[] {"rho", "t"}, rho, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_conductivity_background_propagate.
+     *
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult thermalConductivityBackground(Measured rho, Measured t) {
+        return uncertain("rm_steam_thermal_conductivity_background_propagate", 1, null, new String[] {"rho", "t"}, rho, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_conductivity_background_propagate with a correlation matrix.
+     *
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult thermalConductivityBackground(Measured rho, Measured t, double[][] corr) {
+        return uncertain("rm_steam_thermal_conductivity_background_propagate", 1, corr, new String[] {"rho", "t"}, rho, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_conductivity_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult thermalConductivity(Measured p, Measured t) {
+        return uncertain("rm_steam_thermal_conductivity_propagate", 1, null, new String[] {"p", "t"}, p, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_conductivity_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult thermalConductivity(Measured p, Measured t, double[][] corr) {
+        return uncertain("rm_steam_thermal_conductivity_propagate", 1, corr, new String[] {"p", "t"}, p, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_conductivity_rho_t_propagate.
+     *
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult thermalConductivityRhoT(Measured rho, Measured t) {
+        return uncertain("rm_steam_thermal_conductivity_rho_t_propagate", 1, null, new String[] {"rho", "t"}, rho, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_thermal_conductivity_rho_t_propagate with a correlation matrix.
+     *
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult thermalConductivityRhoT(Measured rho, Measured t, double[][] corr) {
+        return uncertain("rm_steam_thermal_conductivity_rho_t_propagate", 1, corr, new String[] {"rho", "t"}, rho, t)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_dielectric_constant_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult dielectricConstant(Measured t, Measured rho) {
+        return uncertain("rm_steam_dielectric_constant_propagate", 1, null, new String[] {"t", "rho"}, t, rho)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_dielectric_constant_propagate with a correlation matrix.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult dielectricConstant(Measured t, Measured rho, double[][] corr) {
+        return uncertain("rm_steam_dielectric_constant_propagate", 1, corr, new String[] {"t", "rho"}, t, rho)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_refractive_index_propagate.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param wavelength the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult refractiveIndex(Measured t, Measured rho, Measured wavelength) {
+        return uncertain("rm_steam_refractive_index_propagate", 1, null, new String[] {"t", "rho", "wavelength"}, t, rho, wavelength)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_refractive_index_propagate with a correlation matrix.
+     *
+     * @param t the input with its std_dev, in the unit of the plain method
+     * @param rho the input with its std_dev, in the unit of the plain method
+     * @param wavelength the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult refractiveIndex(Measured t, Measured rho, Measured wavelength, double[][] corr) {
+        return uncertain("rm_steam_refractive_index_propagate", 1, corr, new String[] {"t", "rho", "wavelength"}, t, rho, wavelength)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_quality_ph_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param h the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult qualityPh(Measured p, Measured h) {
+        return uncertain("rm_steam_quality_ph_propagate", 1, null, new String[] {"p", "h"}, p, h)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_quality_ph_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param h the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult qualityPh(Measured p, Measured h, double[][] corr) {
+        return uncertain("rm_steam_quality_ph_propagate", 1, corr, new String[] {"p", "h"}, p, h)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_quality_ps_propagate.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param s the input with its std_dev, in the unit of the plain method
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult qualityPs(Measured p, Measured s) {
+        return uncertain("rm_steam_quality_ps_propagate", 1, null, new String[] {"p", "s"}, p, s)[0];
+    }
+
+    /**
+     * Calls the C function rm_steam_quality_ps_propagate with a correlation matrix.
+     *
+     * @param p the input with its std_dev, in the unit of the plain method
+     * @param s the input with its std_dev, in the unit of the plain method
+     * @param corr the correlation matrix of the inputs, n by n
+     * @return the result of each output, with its gradient
+     * @throws SteamException when the library rejects the input, or no output is available
+     */
+    public static UncertainResult qualityPs(Measured p, Measured s, double[][] corr) {
+        return uncertain("rm_steam_quality_ps_propagate", 1, corr, new String[] {"p", "s"}, p, s)[0];
+    }
 }
