@@ -25,13 +25,18 @@ package body Uncertain_Tests is
    function Near (A, B : Long_Float) return Boolean is
      (abs (A - B) <= 1.0e-9 * abs B + 1.0e-300);
 
+   type Summary is record
+      Ok : Boolean;
+      Value, Std, Slope : Long_Float;
+   end record;
+
    --  Rows "name <TAB> x <TAB> index <TAB> value <TAB> gradient" of one name.
    procedure Check_Reference
      (Name : String; Call : not null access function (X : Long_Float)
-      return M.Result);
+      return Summary);
    procedure Check_Reference
      (Name : String; Call : not null access function (X : Long_Float)
-      return M.Result)
+      return Summary)
    is
       File : Ada.Text_IO.File_Type;
       Seen : Natural := 0;
@@ -59,14 +64,12 @@ package body Uncertain_Tests is
                     Long_Float'Value (L (Cut (3) + 1 .. Cut (4) - 1));
                   G : constant Long_Float :=
                     Long_Float'Value (L (Cut (4) + 1 .. L'Last));
-                  R : constant M.Result := Call (X);
+                  R : constant Summary := Call (X);
                begin
                   Assert (R.Ok, Name & " ok");
-                  Assert (Near (Long_Float (M.Value (R.Item)), V),
-                          Name & " value");
-                  Assert (Near (M.Slope (R.Item, 1), G), Name & " gradient");
-                  Assert (Near (M.Std_Dev (R.Item), abs G),
-                          Name & " std_dev");
+                  Assert (Near (R.Value, V), Name & " value");
+                  Assert (Near (R.Slope, G), Name & " gradient");
+                  Assert (Near (R.Std, abs G), Name & " std_dev");
                   Seen := Seen + 1;
                end;
             end if;
@@ -76,12 +79,22 @@ package body Uncertain_Tests is
       Assert (Seen > 0, Name & " has reference rows");
    end Check_Reference;
 
-   function Tension (X : Long_Float) return M.Result is
-     (Surface.Surface_Tension (M.Measured'(Value => X, Std_Dev => 1.0)));
-   function Pressure (X : Long_Float) return M.Result is
-     (R4.Saturation_Pressure (M.Measured'(Value => X, Std_Dev => 1.0)));
-   function Temperature (X : Long_Float) return M.Result is
-     (R4.Saturation_Temperature (M.Measured'(Value => X, Std_Dev => 1.0)));
+   function Sum (R : M.Result) return Summary is
+     (if R.Ok then (True, Long_Float (M.Value (R.Item)),
+                    Long_Float (M.Std_Dev (R.Item)), M.Slope (R.Item, 1))
+      else (False, 0.0, 0.0, 0.0));
+   function Sum (R : R4.Uncertain.Result) return Summary is
+     (if R.Ok then (True, Long_Float (R4.Uncertain.Value (R.Item)),
+                    Long_Float (R4.Uncertain.Std_Dev (R.Item)),
+                    R4.Uncertain.Slope (R.Item, 1))
+      else (False, 0.0, 0.0, 0.0));
+
+   function Tension (X : Long_Float) return Summary is
+     (Sum (Surface.Surface_Tension ((Value => X, Std_Dev => 1.0))));
+   function Pressure (X : Long_Float) return Summary is
+     (Sum (R4.Saturation_Pressure ((Value => X, Std_Dev => 1.0))));
+   function Temperature (X : Long_Float) return Summary is
+     (Sum (R4.Saturation_Temperature ((Value => X, Std_Dev => 1.0))));
 
    procedure Reference_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Reference_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
