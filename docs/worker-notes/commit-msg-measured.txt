@@ -1,0 +1,7 @@
+STEAM-UNCERTAIN-03-C-ABI-3: measured C calls in both precisions
+
+Add rm_steam_<name>_u and rm_steam_<name>_f32_u for the 34 in-scope C functions
+(capi/src/measured.rs), declare them in the optional header, and test them in
+capi/tests/measured.rs. The plain header is unchanged.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
