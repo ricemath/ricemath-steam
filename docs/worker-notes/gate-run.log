@@ -3053,3 +3053,59 @@ ok  	ricemath.com/steam/cgo	0.020s
 ?   	ricemath.com/steam/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/steam	1.448s
+?   	ricemath.com/steam/cgo	[no test files]
+?   	ricemath.com/steam/internal/fixture	[no test files]
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-steam v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work)
+   Compiling ricemath-steam-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/capi)
+   Compiling ricemath-steam-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/wasm)
+    Finished `release` profile [optimized] target(s) in 11.79s
+types check: 3 value exports, 68 functions, package.json public with no dependency
+new functions: Table 4 (10 rows), Table 3 (45 points) and 4 invalid inputs pass
+TAP version 13
+# Subtest: plain call unchanged
+ok 1 - plain call unchanged
+  ---
+  duration_ms: 6.818525
+  type: 'test'
+  ...
+# Subtest: record input: value bits, variance formula
+ok 2 - record input: value bits, variance formula
+  ---
+  duration_ms: 5.876302
+  type: 'test'
+  ...
+# Subtest: reference agreement
+ok 3 - reference agreement
+  ---
+  duration_ms: 77.339326
+  type: 'test'
+  ...
+# Subtest: errors
+ok 4 - errors
+  ---
+  duration_ms: 0.933021
+  type: 'test'
+  ...
+# Subtest: near limit and seams
+ok 5 - near limit and seams
+  ---
+  duration_ms: 1.268978
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 225.445968
+wasm replay: 15288 fixture rows with equal bits
+TAP version 13
