@@ -26,7 +26,9 @@ rows() {
       key = $1; c[key]++
       if (c[key] % 4 != 1) next
       a2 = ($3 == "-") ? "0" : $3
-      print code[nm[1]], $2, a2, "T", idx, $5, $6, $7 }' "$@"
+      sc = $6
+      if (code[nm[1]] ~ /^(PSLO|TSLO|VAPH)$/) { sc = ($5 < 0 ? -$5 : $5); if (sc < 1) sc = 1 }
+      print code[nm[1]], $2, a2, "T", idx, $5, sc, $7 }' "$@"
 }
 satr3() { # name.field t error o scale k
   awk -F'\t' '
