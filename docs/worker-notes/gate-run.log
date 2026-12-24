@@ -1195,3 +1195,196 @@ test tests::each_function_of_the_header_has_its_own_section ... ok
    Compiling ricemath-steam v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work)
    Compiling ricemath-steam-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/capi)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.25s
+test tests::each_c_example_prints_the_text_block_after_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.64s
+
+     Running tests/propagate.rs (target/debug/build/ricemath-steam-capi/b296e5688a151e2f/out/propagate-b296e5688a151e2f)
+
+running 8 tests
+test tests::nominal_bits_equal_plain_calls ... ok
+test tests::warn_at_input_limits ... ok
+test tests::propagate_linked_and_exact_inputs ... ok
+test tests::select_a_corner_gradient_and_preserve_outputs_across_jumps ... ok
+test tests::reject_invalid_propagation_atomically ... ok
+test tests::verify_propagation_guardrails ... ok
+test tests::propagate_safely_on_four_threads ... ok
+test tests::replay_propagation_reference ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/replay.rs (target/debug/build/ricemath-steam-capi/fc669fd8b956a343/out/replay-fc669fd8b956a343)
+
+running 5 tests
+test tests::version_is_the_crate_version ... ok
+test tests::input_checks_f32 ... ok
+test tests::input_checks_f64 ... ok
+test tests::replay_f32 ... ok
+test tests::replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/threads.rs (target/debug/build/ricemath-steam-capi/64f4771327fcb3a3/out/threads-64f4771327fcb3a3)
+
+running 2 tests
+test tests::double::concurrent_matches_serial ... ok
+test tests::single::concurrent_matches_serial ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/uncertain_abi.rs (target/debug/build/ricemath-steam-capi/997ed0b450893f65/out/uncertain_abi-997ed0b450893f65)
+
+running 6 tests
+test tests::decode_uncertainty_notes ... ok
+test tests::existing_error_numbers_are_preserved ... ok
+test tests::package_and_verify_the_optional_abi ... ok
+test tests::abi_change_guardrails ... ok
+test tests::plain_header_remains_unchanged ... ok
+test tests::shared_measured_types_have_stable_layouts ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-steam-wasm/211451fd78d4a2d2/out/ricemath_steam_wasm-211451fd78d4a2d2)
+
+running 4 tests
+test tests::a_wrong_call_gives_100_and_an_empty_list ... ok
+test tests::core_errors_give_the_c_code_and_detail ... ok
+test tests::names_count_and_state_exports ... ok
+test tests::every_function_gives_the_core_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_steam
+
+running 113 tests
+test src/b23.rs - b23::b23_pressure_propagate (line 210) ... ok
+test src/b23.rs - b23::b23_pressure (line 71) ... ok
+test src/b23.rs - b23::b23_temperature_u (line 256) ... ok
+test src/b23.rs - b23::b23_temperature_propagate (line 284) ... ok
+test src/b23.rs - b23::b23_pressure_u (line 182) ... ok
+test src/b23.rs - b23::b23_temperature (line 128) ... ok
+test src/batch.rs - batch::b23_temperature_batch (line 113) ... ok
+test src/batch.rs - batch::saturation_temperature_batch (line 170) ... ok
+test src/batch.rs - batch::b23_pressure_batch (line 89) ... ok
+test src/batch.rs - batch::saturation_pressure_batch (line 141) ... ok
+test src/batch.rs - batch::batch_kernel (line 40) ... ok
+test src/conductivity_critical.rs - conductivity_critical::thermal_conductivity (line 157) ... ok
+test src/conductivity_critical.rs - conductivity_critical::thermal_conductivity_rho_t (line 215) ... ok
+test src/conductivity.rs - conductivity::thermal_conductivity_background (line 122) ... ok
+test src/conductivity_u.rs - conductivity_u::thermal_conductivity_background_propagate (line 419) ... ok
+test src/conductivity_u.rs - conductivity_u::thermal_conductivity_propagate (line 571) ... ok
+test src/conductivity_u.rs - conductivity_u::thermal_conductivity_background_u (line 381) ... ok
+test src/conductivity_u.rs - conductivity_u::thermal_conductivity_rho_t_propagate (line 495) ... ok
+test src/dielectric.rs - dielectric::dielectric_constant (line 69) ... ok
+test src/conductivity_u.rs - conductivity_u::thermal_conductivity_u (line 532) ... ok
+test src/refractive.rs - refractive::refractive_index (line 51) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/conductivity_u.rs - conductivity_u::thermal_conductivity_rho_t_u (line 456) ... ok
+test src/region2.rs - region2::region2 (line 194) ... ok
+test src/region1.rs - region1::region1 (line 92) ... ok
+test src/region3.rs - region3::region3 (line 175) ... ok
+test src/region2_metastable.rs - region2_metastable::region2_metastable (line 82) ... ok
+test src/region3.rs - region3::region3_pt (line 267) ... ok
+test src/region3_5_u.rs - region3_5_u::region3_propagate (line 236) ... ok
+test src/region3_5_u.rs - region3_5_u::region3_u (line 199) ... ok
+test src/region3.rs - region3::saturated_vapor_region3 (line 418) ... ok
+test src/region3_5_u.rs - region3_5_u::region5_propagate (line 508) ... ok
+test src/region3.rs - region3::saturated_liquid_region3 (line 360) ... ok
+test src/region3_5_u.rs - region3_5_u::region3_pt_propagate (line 309) ... ok
+test src/region3_5_u.rs - region3_5_u::region5_u (line 471) ... ok
+test src/region3_5_u.rs - region3_5_u::region3_pt_u (line 272) ... ok
+test src/region4.rs - region4::saturation_pressure (line 71) ... ok
+test src/region4.rs - region4::saturation_pressure_slope (line 126) ... ok
+test src/region4.rs - region4::saturation_temperature (line 368) ... ok
+test src/region4.rs - region4::saturation_temperature_slope (line 269) ... ok
+test src/region4.rs - region4::vaporization_enthalpy (line 317) ... ok
+test src/region5.rs - region5::region5_ph (line 250) ... ok
+test src/region5.rs - region5::region5 (line 113) ... ok
+test src/region3_5_u.rs - region3_5_u::saturated_liquid_region3_propagate (line 374) ... ok
+test src/region3_5_u.rs - region3_5_u::saturated_vapor_region3_u (line 407) ... ok
+test src/region3_5_u.rs - region3_5_u::saturated_liquid_region3_u (line 343) ... ok
+test src/region5.rs - region5::region5_ps (line 291) ... ok
+test src/region3_5_u.rs - region3_5_u::saturated_vapor_region3_propagate (line 438) ... ok
+test src/region5.rs - region5::region5_thermal_coefficients (line 190) ... ok
+test src/region5.rs - region5::region5_thermal_coefficients_u (line 446) ... ok
+test src/region_u.rs - region_u::dielectric_constant_propagate (line 859) ... ok
+test src/region5.rs - region5::region5_thermal_coefficients_propagate (line 482) ... ok
+test src/region_u.rs - region_u::refractive_index_propagate (line 930) ... ok
+test src/region_u.rs - region_u::dielectric_constant_u (line 822) ... ok
+test src/region_u.rs - region_u::refractive_index_u (line 892) ... ok
+test src/region_u.rs - region_u::region1_u (line 308) ... ok
+test src/region_u.rs - region_u::region1_propagate (line 345) ... ok
+test src/region_u.rs - region_u::region2_metastable_u (line 448) ... ok
+test src/region_u.rs - region_u::region2_metastable_propagate (line 485) ... ok
+test src/region_u.rs - region_u::region2_propagate (line 415) ... ok
+test src/region_u.rs - region_u::saturation_pressure_slope_propagate (line 607) ... ok
+test src/region_u.rs - region_u::saturation_pressure_propagate (line 545) ... ok
+test src/region_u.rs - region_u::region2_u (line 378) ... ok
+test src/region_u.rs - region_u::saturation_pressure_u (line 517) ... ok
+test src/region_u.rs - region_u::saturation_pressure_slope_u (line 577) ... ok
+test src/region_u.rs - region_u::saturation_temperature_propagate (line 667) ... ok
+test src/region_u.rs - region_u::saturation_temperature_slope_propagate (line 729) ... ok
+test src/region_u.rs - region_u::saturation_temperature_slope_u (line 699) ... ok
+test src/select.rs - select::quality_ph (line 623) ... ok
+test src/region_u.rs - region_u::saturation_temperature_u (line 639) ... ok
+test src/region_u.rs - region_u::vaporization_enthalpy_propagate (line 789) ... ok
+test src/select.rs - select::quality_ps (line 653) ... ok
+test src/region_u.rs - region_u::vaporization_enthalpy_u (line 761) ... ok
+test src/select.rs - select::region_of (line 136) ... ok
+test src/select.rs - select::saturated_vapor (line 308) ... ok
+test src/select.rs - select::saturated_liquid (line 254) ... ok
+test src/select.rs - select::state_pt (line 192) ... ok
+test src/select.rs - select::thermal_coefficients_pt (line 498) ... ok
+test src/select.rs - select::state_ps (line 393) ... ok
+test src/select.rs - select::wet_properties_px (line 684) ... ok
+test src/steam_u.rs - steam_u::region5_ph_propagate (line 794) ... ok
+test src/select.rs - select::state_ph (line 353) ... ok
+test src/steam_u.rs - steam_u::region5_ph_u (line 755) ... ok
+test src/steam_u.rs - steam_u::region5_ps_propagate (line 868) ... ok
+test src/steam_u.rs - steam_u::saturated_liquid_propagate (line 622) ... ok
+test src/steam_u.rs - steam_u::region5_ps_u (line 829) ... ok
+test src/steam_u.rs - steam_u::saturated_liquid_u (line 590) ... ok
+test src/steam_u.rs - steam_u::saturated_vapor_u (line 651) ... ok
+test src/steam_u.rs - steam_u::state_pt_propagate (line 429) ... ok
+test src/steam_u.rs - steam_u::thermal_coefficients_pt_propagate (line 534) ... ok
+test src/steam_u.rs - steam_u::state_pt_u (line 392) ... ok
+test src/steam_u.rs - steam_u::saturated_vapor_propagate (line 683) ... ok
+test src/steam_u.rs - steam_u::thermal_coefficients_pt_u (line 496) ... ok
+test src/steam_u/wet.rs - steam_u::wet::quality_ph_propagate (line 127) ... ok
+test src/steam_u/wet.rs - steam_u::wet::quality_ph_u (line 89) ... ok
+test src/steam_u/inverse.rs - steam_u::inverse::state_ph_u (line 85) ... ok
+test src/steam_u/wet.rs - steam_u::wet::quality_ps_propagate (line 198) ... ok
+test src/steam_u/inverse.rs - steam_u::inverse::state_ps_u (line 149) ... ok
+test src/steam_u/wet.rs - steam_u::wet::quality_ps_u (line 160) ... ok
+test src/steam_u/inverse.rs - steam_u::inverse::state_ps_propagate (line 181) ... ok
+test src/steam_u/wet.rs - steam_u::wet::wet_properties_px_propagate (line 293) ... ok
+test src/surface.rs - surface::surface_tension (line 67) ... ok
+test src/surface.rs - surface::surface_tension_propagate (line 157) ... ok
+test src/steam_u/wet.rs - steam_u::wet::wet_properties_px_u (line 256) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 67) ... ok
+test src/surface.rs - surface::surface_tension_u (line 129) ... ok
+test src/steam_u/inverse.rs - steam_u::inverse::state_ph_propagate (line 117) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 39) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 90) ... ok
+test src/viscosity.rs - viscosity::viscosity (line 118) ... ok
+test src/viscosity.rs - viscosity::viscosity_u (line 176) ... ok
+test src/viscosity.rs - viscosity::viscosity_propagate (line 211) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 110) ... ok
+
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 1.18s; merged doctests compilation took 1.15s
+   Doc-tests ricemath_steam_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_steam_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== Ada: AUnit tests of the library, clean build and run from the repository root (ada/)
