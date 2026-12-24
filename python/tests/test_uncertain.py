@@ -43,7 +43,7 @@ class M:
 def test_plain_is_unchanged():
     assert list(inspect.signature(pyrmathsteam.region1).parameters) == ["p", "t"]
     assert isinstance(pyrmathsteam.region1(3.0, 300.0).h, float)
-    with pytest.raises(TypeError):
+    with pytest.raises(ValueError):  # the plain error of float("a"), as before
         pyrmathsteam.region1("a", 300.0)
 
 
