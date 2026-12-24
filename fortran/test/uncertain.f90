@@ -125,7 +125,10 @@ contains
     do i = 1, 3
       status = rm_steam_surface_tension(measured(400.0_c_double, bad(i)), res, detail)
       call expect(status /= 0, "bad std_dev gives an error status")
-      call expect(steam_field_name(detail) == "std_dev", "the error names std_dev")
+      call expect(steam_kind(status) == RM_STEAM_INVALID_STD_DEV, "kind is invalid_std_dev")
+      call expect(index(steam_kind_name(status), "std_dev") > 0, "the kind name names std_dev")
+      call expect(index(steam_reason(detail), "std_dev") > 0, "the reason names std_dev")
+      call expect(steam_field_name(detail) == "t", "the field is the input t")
     end do
   end subroutine check_bad_std_dev
 

@@ -9,7 +9,7 @@ module ricemath_steam
   implicit none
   private
   public :: rm_steam_error_detail, rm_steam_state, rm_steam_state_f32
-  public :: steam_kind, steam_kind_name, steam_version, steam_field_name
+  public :: steam_kind, steam_kind_name, steam_version, steam_field_name, steam_reason
   public :: RM_STEAM_OK, RM_STEAM_INVALID_INPUT, RM_STEAM_OUT_OF_RANGE, RM_STEAM_NO_VALUE
   public :: measured, measured_out, steam_note_text, RM_STEAM_INVALID_STD_DEV
   public :: RM_STEAM_NOTE_NEAR_LIMIT, RM_STEAM_NOTE_UNAVAILABLE
@@ -893,6 +893,19 @@ contains
     end do
     if (len(name) == 0) name = "-"
   end function steam_field_name
+
+  !> The reason text of an error detail; "-" when none. A bad std_dev names std_dev here.
+  function steam_reason(detail) result(name)
+    type(rm_steam_error_detail), intent(in) :: detail
+    character(len=:), allocatable :: name
+    integer :: i
+    name = ""
+    do i = 1, size(detail%reason)
+      if (detail%reason(i) == c_null_char) exit
+      name = name // detail%reason(i)
+    end do
+    if (len(name) == 0) name = "-"
+  end function steam_reason
 
   function text_of(ptr) result(name)
     type(c_ptr), intent(in) :: ptr
