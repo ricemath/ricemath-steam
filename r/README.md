@@ -277,6 +277,24 @@ Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pres
 Not in this language yet: `thermal_conductivity`.
 
 
+## Measured inputs
+
+Plain calls do not change. A call with plain numbers has the same type and the same result bits as before.
+
+You can also pass a measured value in place of a number, under the same function name. The package uses the S3 functions `nominal_value`, `std_dev` and `covariance` of the object that you pass. The call then gives a result that has a nominal value and a standard deviation for each output.
+
+```r
+library(ricemathsteam)
+
+plain <- state_pt(3.0, 300.0)
+# `t` and `p` are measured objects of your own uncertainty package.
+measured <- state_pt(p, t)
+```
+
+The variance of an output is the sum of `g[i] * g[j] * u[i] * u[j] * r[i][j]` over all pairs of inputs. Here `g` is the gradient, `u` the standard deviation and `r` the correlation. A measured value used in two calls gives correlated results, so the difference of the results has the standard deviation of the combined derivative. A temperature difference has the unit of a difference.
+
+When a nominal value is inside its range but its interval of two standard deviations is not, the call gives the full result and a warning of class `near_limit`. The same holds near a corner or a jump of the formulas. When a nominal value is outside its range, the call stops with the same `ricemathsteam_error` as a plain call.
+
 ## Release notes
 
 - **0.1.1** (2026-12-17): the first release of `ricemathsteam`. It wraps the C library of the project.
