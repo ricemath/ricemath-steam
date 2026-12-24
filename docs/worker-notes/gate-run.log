@@ -3187,3 +3187,53 @@ All checks passed!
    Compiling once_cell v1.21.4
    Compiling pyo3 v0.30.1
    Compiling ricemath-steam-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/capi)
+   Compiling pyrmathsteam-native-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/python/pyo3)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.41s
+     Running unittests src/lib.rs (target/pyo3-dev/debug/build/pyrmathsteam-native-pyo3/ac326123180e096b/out/_native_pyo3-ac326123180e096b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pyo3_features.rs (target/pyo3-dev/debug/build/pyrmathsteam-native-pyo3/c1e938ff19bbd112/out/pyo3_features-c1e938ff19bbd112)
+
+running 13 tests
+test compiled_module_imports ... ok
+test each_status_maps_to_the_same_class ... ok
+test gil_is_released_around_pure_math ... ok
+test pyo3_manifest_is_pinned_and_linted ... ok
+test error_classes_match_the_ctypes_layer ... ok
+test buffer_inputs_are_handled_the_same_way ... ok
+test every_public_name_has_the_same_signature ... ok
+test pyo3_module_is_preferred ... ok
+test pyo3_package_is_excluded_from_the_root_workspace ... ok
+test fallback_to_ctypes ... ok
+test stubs_match_the_module ... ok
+test file_set_is_kept ... ok
+test same_input_raises_the_same_error_class ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.48s
+
+
+== Python: maturin wheel build, install in a fresh venv, compiled module and replay
+    Finished `release` profile [optimized] target(s) in 0.01s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, locked, bindings from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libm v0.2.16
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-steam v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-steam-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/capi)
+   Compiling pyo3-macros v0.30.1
