@@ -52,6 +52,36 @@ def parse(text: str) -> tuple[list[Func], list[str]]:
     return found, names
 
 
+def propagated(text: str) -> set[str]:
+    """Return the names of the functions that have a _propagate export."""
+    return set(re.findall(r"int32_t rm_steam_(\w+?)_propagate\s*\(", text))
+
+
+def output_names(func: Func, names: list[str]) -> list[str]:
+    """Return the output names of a propagated function (same as the Perl module)."""
+    name, _inputs, kind, count = func
+    if kind == "state":
+        return names
+    if name == "wet_properties_px":
+        return ["v", "u", "h", "s"]
+    return ["alpha", "kappa", "mu"] if count == 3 else [name]
+
+
+def propagate_caller(name: str) -> str:
+    """Write the C function that calls the _propagate export of one function."""
+    args = "v, s, NULL, ov, os, on, og, d"
+    lines = [f"static int32_t rmp_{name}(int single, const double *v, const double *s,"]
+    lines += ["    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)", "{"]
+    lines += ["    if (single) {", f"        return rm_steam_{name}_propagate_f32({args});", "    }"]
+    lines += [f"    return rm_steam_{name}_propagate({args});", "}"]
+    return "\n".join(lines)
+
+
+def quoted_list(items: list[str]) -> str:
+    """Write the items as a C initializer list of strings."""
+    return ", ".join(f'"{i}"' for i in items)
+
+
 def caller(func: Func, names: list[str]) -> str:
     """Write the C function that calls both exports and widens the result into doubles."""
     name, inputs, kind, count = func
