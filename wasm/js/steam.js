@@ -196,7 +196,7 @@ export async function load(source) {
         count === 4 ? wetFields : ['value'];
       /** @type {any[]} */
       const outputs = [];
-      /** @type {{kind: string, input: string, output: string}[]} */
+      /** @type {{kind: string, input: string, outputs: string[]}[]} */
       const warnings = [];
       /** @type {Record<string, string>} */
       const unavailable = {};
@@ -209,13 +209,16 @@ export async function load(source) {
           continue;
         }
         if (raw[at + 2] > 0) {
-          warnings.push({kind: 'near_limit', input: inputs[raw[at + 2] - 1], output: names[k]});
+          const input = inputs[raw[at + 2] - 1];
+          const known = warnings.find((w) => w.input === input);
+          if (known) known.outputs.push(names[k]);
+          else warnings.push({kind: 'near_limit', input, outputs: [names[k]]});
         }
         outputs.push(Object.freeze({value: raw[at], stdDev: raw[at + 1],
           gradient: Object.freeze(Array.from(raw.subarray(at + 4, at + stride)))}));
       }
       for (const w of warnings) {
-        console.warn(`near_limit: input ${w.input} is within 2 standard deviations of its limit (${name}, output ${w.output})`);
+        console.warn(`near_limit: input ${w.input} is within 2 standard deviations of its limit (${name})`);
       }
       Object.freeze(warnings);
       Object.freeze(unavailable);

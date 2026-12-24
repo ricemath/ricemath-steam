@@ -32,7 +32,7 @@ export interface UncertainOutput {
   /** Partial derivative of this output by each input, in argument order. */
   readonly gradient: readonly number[];
 }
-export interface NearLimitWarning { readonly kind: 'near_limit'; readonly input: string; readonly output: string }
+export interface NearLimitWarning { readonly kind: 'near_limit'; readonly input: string; readonly outputs: readonly string[] }
 export interface UncertainNotes {
   readonly warnings: readonly NearLimitWarning[];
   /** Maps an output name to the reason it is null. */
