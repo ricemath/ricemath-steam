@@ -51,6 +51,10 @@ public final class SteamException extends RuntimeException {
         this.reason = reason;
     }
 
+    SteamException(ErrorKind kind, String field, String reason) {
+        this(kind, -1, 0, new long[3], new double[2], field, reason);
+    }
+
     /**
      * Returns the kind of the error.
      *
