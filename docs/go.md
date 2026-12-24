@@ -193,6 +193,37 @@ Argument: t; reason: must be finite and greater than 0
 Error: invalid input t: must be finite and greater than 0
 ```
 
+## Uncertainty
+
+The plain calls above do not change: same signatures, same results, same errors. The uncertain calls are separate functions with the
+suffix `U`. They take `steam.Measured` values (a value and a standard deviation) and return `steam.Uncertain` with the propagated
+standard deviation. `go/example_u_test.go` checks this example; the plain and uncertain calls give the same value.
+
+```go
+p, err := steam.B23Pressure(623.15)
+if err != nil {
+	panic(err)
+}
+t, err := steam.NewMeasured(623.15, 0.5)
+if err != nil {
+	panic(err)
+}
+u, err := steam.B23PressureU(t)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain: %.10g MPa\n", p)
+fmt.Printf("uncertain: %.10g MPa, std_dev %.4g MPa\n", u.Value, u.StdDev)
+```
+
+```text
+plain: 16.52916425 MPa
+uncertain: 16.52916425 MPa, std_dev 0.05158 MPa
+```
+
+`tests/data/uncertain_reference.tsv` holds mpmath reference values and gradients. `TestUncertainReferenceReplay` replays every row that
+has a Go function at relative tolerance 1e-9, for the value and each gradient component. The original table is read; there is no copy.
+
 ## cgo package
 
 Import `ricemath.com/steam/cgo` (package `steamcgo`) for Rust results through the C library. First run `cargo build --release -p ricemath-steam-capi` from the repository root. Enable cgo and provide a C compiler; the package links `target/release/libricemath_steam_capi.a` with `dl`, `pthread` and `m`. Its 15 numeric functions return scalars, `steam.State`, or `steam.Region`, and the same concrete steam errors. Float64 calls use the API table names; float32 calls add `F32`. Each concurrent call owns its output and error detail. Package documentation lists functions without C entry points. With `CGO_ENABLED=0`, only documentation is built. One 100 ms benchmark run on Intel(R) Xeon(R) CPU @ 2.80GHz used each function's first good `values.tsv` row: Reproduce from `go/`: `go test -run '^$' -bench . -benchtime 100ms ./cgo/`. Times include wrapper costs and vary. Choose pure Go by default for its complete API and simple cross builds; choose cgo when exposed functions must return Rust results. Agreement replay found equal bits for 5,181/5,204 successful float64 rows and 5,161/5,161 float32 rows; all met both bounds.

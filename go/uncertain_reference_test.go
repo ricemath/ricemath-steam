@@ -104,3 +104,20 @@ func TestUncertainReferenceReplay(t *testing.T) {
 	}
 	t.Logf("replayed %d rows, skipped %d (no Go function)", rows, skipped)
 }
+
+func TestDocsGoUncertaintySectionFollowsPlainExample(t *testing.T) {
+	doc := string(repoFile(t, "docs/go.md"))
+	plain := strings.Index(doc, "## Example")
+	section := strings.Index(doc, "## Uncertainty")
+	if plain < 0 || section < plain {
+		t.Fatalf("section order: example %d, uncertainty %d", plain, section)
+	}
+	if strings.Contains(strings.ToLower(doc[:section]), "uncertain") {
+		t.Errorf("the text before the uncertainty section mentions uncertainty")
+	}
+	for _, want := range []string{"plain calls above do not change", "steam.B23Pressure(", "steam.B23PressureU("} {
+		if !strings.Contains(doc[section:], want) {
+			t.Errorf("uncertainty section lacks %q", want)
+		}
+	}
+}
