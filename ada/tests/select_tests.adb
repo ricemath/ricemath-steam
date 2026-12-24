@@ -246,7 +246,8 @@ package body Select_Tests is
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         Assert (Cases = 90 and Fails = 0, "wet steam reference cases");
+         Assert (Cases = 90 and Fails = 0, "wet steam reference cases"
+           & Cases'Image & Fails'Image);
       end Wet;
       procedure Wet_Errors;
       procedure Wet_Errors is
