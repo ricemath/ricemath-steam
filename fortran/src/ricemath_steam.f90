@@ -5,17 +5,21 @@
 !> viscosity Pa s, thermal conductivity W/(m K), surface tension N/m.
 module ricemath_steam
   use, intrinsic :: iso_c_binding, only: c_double, c_float, c_int32_t, c_int64_t, c_char, &
-       c_ptr, c_null_char, c_associated, c_f_pointer
+       c_ptr, c_null_char, c_associated, c_f_pointer, c_null_ptr, c_loc
   implicit none
   private
   public :: rm_steam_error_detail, rm_steam_state, rm_steam_state_f32
   public :: steam_kind, steam_kind_name, steam_version, steam_field_name
   public :: RM_STEAM_OK, RM_STEAM_INVALID_INPUT, RM_STEAM_OUT_OF_RANGE, RM_STEAM_NO_VALUE
+  public :: measured, measured_out, steam_note_text, RM_STEAM_INVALID_STD_DEV
+  public :: RM_STEAM_NOTE_NEAR_LIMIT, RM_STEAM_NOTE_UNAVAILABLE
   public :: RM_STEAM_NULL_POINTER, RM_STEAM_PANIC, RM_STEAM_UNKNOWN_ERROR
   public :: RM_STEAM_REGION_1, RM_STEAM_REGION_2, RM_STEAM_REGION_3, RM_STEAM_REGION_5
   integer(c_int32_t), parameter :: RM_STEAM_OK = 0, RM_STEAM_INVALID_INPUT = 1, &
        RM_STEAM_OUT_OF_RANGE = 2, RM_STEAM_NO_VALUE = 3, RM_STEAM_NULL_POINTER = 4, &
        RM_STEAM_PANIC = 5, RM_STEAM_UNKNOWN_ERROR = 6
+  integer(c_int32_t), parameter :: RM_STEAM_INVALID_STD_DEV = 7
+  integer(c_int32_t), parameter :: RM_STEAM_NOTE_NEAR_LIMIT = 1, RM_STEAM_NOTE_UNAVAILABLE = 2
   integer(c_int32_t), parameter :: RM_STEAM_REGION_1 = 1, RM_STEAM_REGION_2 = 2, &
        RM_STEAM_REGION_3 = 3, RM_STEAM_REGION_5 = 5
 
@@ -30,6 +34,22 @@ module ricemath_steam
     character(kind=c_char) :: field(32) = c_null_char
     character(kind=c_char) :: reason(128) = c_null_char
   end type rm_steam_error_detail
+
+  !> One input with an uncertainty: a value and its standard deviation (same unit; 0 is exact).
+  type :: measured
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+  end type measured
+
+  !> One output: value, std_dev, gradient by input, and a note (0, near_limit or unavailable).
+  !> note = kind + 256 * (input position + 1); input names the input of a near_limit note.
+  type :: measured_out
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+    real(c_double) :: gradient(3) = 0
+    integer(c_int32_t) :: note = 0
+    character(len=8) :: input = " "
+  end type measured_out
 
   type, bind(c) :: rm_steam_state
     real(c_double) :: p, t, rho, v, u, h, s, cp, cv, w
@@ -229,6 +249,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_vapor_f32
+  end interface
+  interface rm_steam_saturation_pressure
     function rm_steam_saturation_pressure(t, out, detail) &
          bind(c, name="rm_steam_saturation_pressure") result(status)
       import
@@ -237,6 +259,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_pressure
+    module procedure rm_steam_saturation_pressure_u
+  end interface
+  interface
     function rm_steam_saturation_pressure_f32(t, out, detail) &
          bind(c, name="rm_steam_saturation_pressure_f32") result(status)
       import
@@ -245,6 +270,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_pressure_f32
+  end interface
+  interface rm_steam_saturation_temperature
     function rm_steam_saturation_temperature(p, out, detail) &
          bind(c, name="rm_steam_saturation_temperature") result(status)
       import
@@ -253,6 +280,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_temperature
+    module procedure rm_steam_saturation_temperature_u
+  end interface
+  interface
     function rm_steam_saturation_temperature_f32(p, out, detail) &
          bind(c, name="rm_steam_saturation_temperature_f32") result(status)
       import
@@ -293,6 +323,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_b23_temperature_f32
+  end interface
+  interface rm_steam_surface_tension
     function rm_steam_surface_tension(t, out, detail) &
          bind(c, name="rm_steam_surface_tension") result(status)
       import
@@ -301,6 +333,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_surface_tension
+    module procedure rm_steam_surface_tension_u
+  end interface
+  interface
     function rm_steam_surface_tension_f32(t, out, detail) &
          bind(c, name="rm_steam_surface_tension_f32") result(status)
       import
@@ -697,6 +732,36 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_refractive_index_f32
+    function c_surface_tension_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+         out_grad, detail) bind(c, name="rm_steam_surface_tension_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_surface_tension_propagate
+    function c_saturation_pressure_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+         out_grad, detail) bind(c, name="rm_steam_saturation_pressure_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_saturation_pressure_propagate
+    function c_saturation_temperature_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+         out_grad, detail) bind(c, name="rm_steam_saturation_temperature_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_saturation_temperature_propagate
     function c_error_kind(code) bind(c, name="rm_steam_error_kind") result(kind)
       import :: c_int32_t
       integer(c_int32_t), value :: code
@@ -714,6 +779,87 @@ module ricemath_steam
   end interface
 
 contains
+
+  !> Surface tension with an uncertain temperature (plain: rm_steam_surface_tension).
+  function rm_steam_surface_tension_u(t, out, detail, corr) result(status)
+    type(measured), intent(in) :: t
+    type(measured_out), intent(out) :: out
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_one(1, t, out, detail, corr)
+  end function rm_steam_surface_tension_u
+
+  !> Saturation pressure with an uncertain temperature.
+  function rm_steam_saturation_pressure_u(t, out, detail, corr) result(status)
+    type(measured), intent(in) :: t
+    type(measured_out), intent(out) :: out
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_one(2, t, out, detail, corr)
+  end function rm_steam_saturation_pressure_u
+
+  !> Saturation temperature with an uncertain pressure.
+  function rm_steam_saturation_temperature_u(p, out, detail, corr) result(status)
+    type(measured), intent(in) :: p
+    type(measured_out), intent(out) :: out
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_one(3, p, out, detail, corr)
+  end function rm_steam_saturation_temperature_u
+
+  function propagate_one(which, x, out, detail, corr) result(status)
+    integer, intent(in) :: which
+    type(measured), intent(in) :: x
+    type(measured_out), intent(out) :: out
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: c(1, 1)
+    real(c_double) :: v(1), u(1), ov(1), ou(1), g(1)
+    integer(c_int32_t) :: note(1)
+    type(c_ptr) :: cp
+    cp = c_null_ptr
+    if (present(corr)) then
+      c(1, 1) = corr(1, 1)
+      cp = c_loc(c)
+    end if
+    v(1) = x%value
+    u(1) = x%std_dev
+    select case (which)
+    case (1)
+      status = c_surface_tension_propagate(v, u, cp, ov, ou, note, g, detail)
+      out%input = "t"
+    case (2)
+      status = c_saturation_pressure_propagate(v, u, cp, ov, ou, note, g, detail)
+      out%input = "t"
+    case default
+      status = c_saturation_temperature_propagate(v, u, cp, ov, ou, note, g, detail)
+      out%input = "p"
+    end select
+    if (status /= 0) return
+    out%value = ov(1)
+    out%std_dev = ou(1)
+    out%gradient(1) = g(1)
+    out%note = note(1)
+  end function propagate_one
+
+  !> The text of the note of an output: "" when all is normal, "near_limit: <input>" or
+  !> "unavailable: <reason>".
+  function steam_note_text(out) result(text)
+    type(measured_out), intent(in) :: out
+    character(len=:), allocatable :: text
+    select case (iand(out%note, 255_c_int32_t))
+    case (RM_STEAM_NOTE_NEAR_LIMIT)
+      text = "near_limit: " // trim(out%input)
+    case (RM_STEAM_NOTE_UNAVAILABLE)
+      text = "unavailable: the output jumps across a seam near input " // trim(out%input)
+    case default
+      text = ""
+    end select
+  end function steam_note_text
 
   !> The error kind (1 to 6) of a status; 0 for success.
   function steam_kind(status) result(kind)
