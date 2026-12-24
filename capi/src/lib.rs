@@ -10,6 +10,9 @@ use core::ffi::c_char;
 use ricemath_steam::select::Region;
 use ricemath_steam::{Error, State};
 
+mod uncertain;
+pub use uncertain::*;
+
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -451,6 +454,8 @@ pub extern "C" fn rm_steam_error_kind_name(code: i32) -> *const c_char {
         4 => c"null_pointer",
         5 => c"panic",
         6 => c"unknown_error",
+        7 => c"invalid_std_dev",
+        8 => c"uncertain_unsupported",
         _ => c"unknown",
     }
     .as_ptr()

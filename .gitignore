@@ -15,3 +15,6 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+
+# Folders that go/readme_examples_test.go makes for the time of a test
+/go/_docs_run_*/

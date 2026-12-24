@@ -120,13 +120,14 @@ def test_error_details(
         (4, steam.NullPointerError, "null_pointer"),
         (5, steam.PanicError, "panic"),
         (6, steam.UnknownError, "unknown_error"),
-        (7, steam.UnknownError, "unknown"),
+        (7, steam.UnknownError, "invalid_std_dev"),
+        (99, steam.UnknownError, "unknown"),
     ],
 )
 def test_other_status_codes_map_to_their_class(
     status: int, error: type[steam.SteamError], kind_name: str
 ) -> None:
-    """Given a status code 3 to 7, when it is checked, then its class and C kind name are raised."""
+    """Given status 3 to 7 or an unassigned one, when checked, then its class is raised."""
     with pytest.raises(error) as caught:
         _errors.check(status, _native.Detail())
     assert isinstance(caught.value, steam.SteamError)
