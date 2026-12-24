@@ -207,27 +207,27 @@ package body Ricemath_Steam.Generic_Region4 is
    function Saturation_Pressure (T : Uncertain.Measured)
       return Uncertain.Result
    is
-      Plain : constant Values.Real_Result := Saturation_Pressure (T.Value);
+      Plain : constant Values.Real_Result := Saturation_Pressure (Uncertain.To_Real (T.Value));
    begin
       if not Plain.Ok then
          return (Ok => False, Failure => Plain.Failure);
       end if;
       return Uncertain.Propagate
         ([T], T_Limit, Plain.Value,
-         [1 => Slope (Long_Float (T.Value)), others => 0.0]);
+         [1 => Slope (T.Value), others => 0.0]);
    end Saturation_Pressure;
 
    function Saturation_Temperature (P : Uncertain.Measured)
       return Uncertain.Result
    is
-      Plain : constant Values.Real_Result := Saturation_Temperature (P.Value);
+      Plain : constant Values.Real_Result := Saturation_Temperature (Uncertain.To_Real (P.Value));
    begin
       if not Plain.Ok then
          return (Ok => False, Failure => Plain.Failure);
       end if;
       return Uncertain.Propagate
         ([P], P_Limit, Plain.Value,
-         [1 => 1.0 / Slope (Temperature (Long_Float (P.Value))),
+         [1 => 1.0 / Slope (Temperature (P.Value)),
           others => 0.0]);
    end Saturation_Temperature;
 end Ricemath_Steam.Generic_Region4;

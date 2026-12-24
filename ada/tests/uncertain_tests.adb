@@ -15,8 +15,12 @@ package body Uncertain_Tests is
    use type M.Note_Kind;
    use type Errors.Text;
 
+   Why : aliased constant String := "jump seam";
+   Big : Long_Float := 2.0;
+   pragma Volatile (Big);
    Reference : constant String := "tests/data/uncertain_reference.tsv";
-   Nan : constant Long_Float := Long_Float'Last * 2.0 - Long_Float'Last * 2.0;
+   Inf : constant Long_Float := Long_Float'Last * Big;
+   Nan : constant Long_Float := Inf - Inf;
 
    function Near (A, B : Long_Float) return Boolean is
      (abs (A - B) <= 1.0e-9 * abs B + 1.0e-300);
@@ -118,7 +122,7 @@ package body Uncertain_Tests is
    procedure Bad_Std_Dev (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Bad : constant array (1 .. 3) of Long_Float :=
-        [-1.0, Long_Float'Last * 2.0, Nan];
+        [-1.0, Inf, Nan];
    begin
       for U of Bad loop
          declare
@@ -147,14 +151,13 @@ package body Uncertain_Tests is
       Assert (M.Kind (Near_Edge.Item) = M.Near_Limit, "near_limit kind");
       Assert (M.Image (Near_Edge.Item) = "near_limit: t", "names the input");
       Assert (not Outside.Ok and not Plain.Ok, "outside is an error");
-      Assert (Errors.Message (Outside.Failure) = Errors.Message (Plain.Failure),
-              "same error as the plain call");
+      Assert (Errors.Message (Outside.Failure)
+              = Errors.Message (Plain.Failure), "same error as plain");
    end Limits;
 
    procedure Unavailable (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Unavailable (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Why : aliased constant String := "jump seam";
       O : constant M.Output := M.Unavailable_Output (Why'Access);
       Raised : Boolean := False;
    begin

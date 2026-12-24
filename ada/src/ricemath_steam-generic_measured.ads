@@ -5,11 +5,10 @@ generic
 package Ricemath_Steam.Generic_Measured
   with SPARK_Mode => Off  --  Float arithmetic is outside SPARK proof.
 is
-   type Measured is record
-      Value   : Real;  --  Nominal value.
-      Std_Dev : Real;  --  Standard deviation; 0 is an exact input.
-   end record;
-   --  One input with an uncertainty. A plain call needs no Measured.
+   subtype Measured is Ricemath_Steam.Measured;
+
+   function To_Real (X : Long_Float) return Real;
+   --  X rounded to Real; an infinity or an overflow gives Real'Last.
 
    Max_Inputs : constant := 3;
    type Gradient is array (1 .. Max_Inputs) of Long_Float;

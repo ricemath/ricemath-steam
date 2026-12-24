@@ -22,6 +22,12 @@ is
    end record;
    --  Shared f64 derivatives avoid copies between generic instances.
 
+   type Measured is record
+      Value   : Long_Float;  --  Nominal value.
+      Std_Dev : Long_Float;  --  Standard deviation; 0 is an exact input.
+   end record;
+   --  One input with an uncertainty. Plain calls need no Measured.
+
    type Error_Kind is (Invalid_Input, Out_Of_Range, No_Value);
    --  The variants of the Rust Error enum.
 

@@ -30,14 +30,14 @@ package body Ricemath_Steam.Generic_Surface is
    function Surface_Tension (T : Uncertain.Measured)
       return Uncertain.Result
    is
-      Plain : constant Values.Real_Result := Surface_Tension (T.Value);
+      Plain : constant Values.Real_Result := Surface_Tension (Uncertain.To_Real (T.Value));
       Tau   : Long_Float;
       Slope : Uncertain.Gradient := [others => 0.0];
    begin
       if not Plain.Ok then
          return (Ok => False, Failure => Plain.Failure);
       end if;
-      Tau := (Critical_Temperature - Long_Float (T.Value))
+      Tau := (Critical_Temperature - T.Value)
         / Critical_Temperature;
       if Tau > 0.0 then
          Slope (1) := -0.2358 / Critical_Temperature
