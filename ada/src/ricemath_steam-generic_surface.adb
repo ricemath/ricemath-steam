@@ -22,4 +22,29 @@ package body Ricemath_Steam.Generic_Surface is
       end if;
       return Value (Sigma);
    end Surface_Tension;
+
+   T_Limit : constant Uncertain.Limit_Array :=
+     [(Name => Core_Texts.T_Name'Access, Lo => 273.15,
+        Hi => Critical_Temperature)];
+
+   function Surface_Tension (T : Uncertain.Measured)
+      return Uncertain.Result
+   is
+      Plain : constant Values.Real_Result := Surface_Tension (T.Value);
+      Tau   : Long_Float;
+      Slope : Uncertain.Gradient := [others => 0.0];
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      Tau := (Critical_Temperature - Long_Float (T.Value))
+        / Critical_Temperature;
+      if Tau > 0.0 then
+         Slope (1) := -0.2358 / Critical_Temperature
+           * (1.256 * Floats.Pow (Tau, 0.256) * (1.0 - 0.625 * Tau)
+              - 0.625 * Floats.Pow (Tau, 1.256));
+      end if;
+      return Uncertain.Propagate
+        ([T], T_Limit, Plain.Value, Slope);
+   end Surface_Tension;
 end Ricemath_Steam.Generic_Surface;

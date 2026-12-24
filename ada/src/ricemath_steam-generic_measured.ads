@@ -66,6 +66,6 @@ private
       Text    : Errors.Text := Errors.Default_Reason'Access;
       Nominal : Real := 0.0;
       Spread  : Real := 0.0;
-      Slopes  : Gradient := (others => 0.0);
+      Slopes  : Gradient := [others => 0.0];
    end record;
 end Ricemath_Steam.Generic_Measured;
