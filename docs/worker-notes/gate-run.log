@@ -2983,3 +2983,24 @@ all doctests ran in 1.11s; merged doctests compilation took 1.07s
    Compiling libm v0.2.16
    Compiling ricemath-steam v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work)
    Compiling ricemath-steam-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/capi)
+    Finished `release` profile [optimized] target(s) in 8.19s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Java: javac -Xlint:all -Werror, plain-program tests, javadoc -Xdoclint:all (java/)
+CoverageTest ok: 71 functions with a method, 2 listed
+ErrorTest ok
+ThreadTest ok: 4 threads
+ReplayTest ok: 5960 f64 rows, 5960 f32 rows
+AdditionsTest: 326 rows ok
+LoaderTest ok
+Dec 24, 2026 5:05:49 AM com.ricemath.steam.Propagate result
+WARNING: near_limit: t
+
+== C#: dotnet build with no package source, dotnet format, console tests (csharp/)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.60
