@@ -295,6 +295,10 @@ static mxArray *shape_result(const rmx_entry *e, const rmx_propagated *p)
     if (missing == m) {
         mexErrMsgIdAndTxt("ricemath:steam:no_value", "%s: unavailable: %s", e->name, why);
     }
+    if (m == 1) {
+        mxDestroyArray(reasons);
+        return outs[0];
+    }
     mxArray *s = mxCreateStructMatrix(1, 1, 0, NULL);
     for (int k = 0; k < m; k++) {
         if (outs[k] != NULL) {
