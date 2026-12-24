@@ -1,0 +1,6 @@
+STEAM-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3: MATLAB struct inputs with value and std_dev
+
+The MEX gateway takes a scalar struct for any argument of an in-scope function after the
+plain path finds a non-number. The generator emits the propagate table. Octave tests pass.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
