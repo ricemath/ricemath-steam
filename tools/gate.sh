@@ -456,7 +456,7 @@ done
 mkdir -p target/java/main target/java/test target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/main java/src/main/java/com/ricemath/steam/*.java
 javac --release 22 -Xlint:all -Werror -cp target/java/main -d target/java/test java/src/test/java/com/ricemath/steam/*.java
-for t in CoverageTest ErrorTest ThreadTest ReplayTest AdditionsTest LoaderTest UncertainTest; do
+for t in CoverageTest ErrorTest ThreadTest ReplayTest AdditionsTest LoaderTest UncertainTest UncertainOverloadsTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
     -cp target/java/main:target/java/test "com.ricemath.steam.$t"
 done
