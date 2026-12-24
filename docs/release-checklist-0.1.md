@@ -141,7 +141,7 @@ Owner steps for trusted publishing, after the first publish by hand:
 1. crates.io, crate `ricemath-steam`, Settings, Trusted Publishing: add repository
    `ricemath/ricemath-steam-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub, repository settings, Environments: add the environment `crates-io` with required reviewers.
-3. Later versions: push a tag `v<version>`; `.github/workflows/release.yml` checks and publishes.
+3. Later versions: a tag `v*` starts a light check in `.github/workflows/release.yml`, and trusted publishing sends the crate.
 
 Proof (run once, 2026-12-07; the packed folder was copied to a temporary folder outside the
 repository, and the temporary folder was removed after the run):
