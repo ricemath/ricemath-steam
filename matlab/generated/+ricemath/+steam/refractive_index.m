@@ -6,6 +6,7 @@ function varargout = refractive_index(t, rho, wavelength)
 %     t  temperature in K
 %     rho  density in kg/m^3
 %     wavelength  vacuum wavelength in micrometres
+%   An input may be a scalar struct with fields value and std_dev (docs/matlab.md).
 %
 %   Output r: value, the input shape.
 %
