@@ -14,9 +14,11 @@ assign("covariance.test_u", function(x, y) {
 }, envir = globalenv())
 withr_cleanup <- function() {
   rm(list = c("nominal_value", "nominal_value.test_u", "std_dev", "std_dev.test_u",
-              "covariance", "covariance.test_u"), envir = globalenv())
+              "covariance", "covariance.test_u", "+.test_u", "-.test_u", "*.test_u"), envir = globalenv())
 }
-`+.test_u` <- function(e1, e2) {
+# The package does its arithmetic from its own namespace, so S3 operator methods must be visible
+# from the global environment, as the accessors are.
+assign("+.test_u", function(e1, e2) {
   if (!inherits(e1, "test_u")) e1 <- make_u(e1, c(a = 0)[0])
   if (!inherits(e2, "test_u")) e2 <- make_u(e2, c(a = 0)[0])
   k <- union(names(e1$s), names(e2$s))
@@ -24,14 +26,14 @@ withr_cleanup <- function() {
   s[names(e1$s)] <- s[names(e1$s)] + e1$s
   s[names(e2$s)] <- s[names(e2$s)] + e2$s
   make_u(e1$n + e2$n, s)
-}
-`-.test_u` <- function(e1, e2) {
+}, envir = globalenv())
+assign("-.test_u", function(e1, e2) {
   if (!inherits(e2, "test_u")) return(e1 + (-e2))
   e1 + make_u(-e2$n, -e2$s)
-}
-`*.test_u` <- function(e1, e2) {
+}, envir = globalenv())
+assign("*.test_u", function(e1, e2) {
   if (inherits(e1, "test_u")) make_u(e1$n * e2, e1$s * e2) else make_u(e2$n * e1, e2$s * e1)
-}
+}, envir = globalenv())
 
 t0 <- make_u(300, c(tt = 0.5))
 p0 <- make_u(3, c(pp = 0.01))
