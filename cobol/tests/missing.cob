@@ -159,9 +159,8 @@
                MOVE 2 TO RETURN-CODE
                STOP RUN
            END-EVALUATE
-           IF FUNC (1:1) = "S" AND FUNC NOT = "SL3 " AND RC = 0
-              OR FUNC = "SL3" OR FUNC = "SV3" OR FUNC = "R3PT"
-              OR FUNC = "R5PH" OR FUNC = "R5PS"
+           IF RC = 0 AND (FUNC = "SPT" OR "SPH" OR "SPS" OR "SATL"
+              OR "SATV" OR "SL3" OR "SV3" OR "R3PT" OR "R5PH" OR "R5PS")
              EVALUATE IDX
                WHEN 1 MOVE RM-STATE-P TO OUT1
                WHEN 2 MOVE RM-STATE-T TO OUT1
