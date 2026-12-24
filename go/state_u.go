@@ -90,9 +90,11 @@ func stateDuals(p, t, pi, tau Dual, d gibbsDual) [10]Dual {
 	a := gp.Sub(tau.Mul(gpt))
 	w := rt.Scale(1000).Mul(gp.Mul(gp)).Div(a.Mul(a).Div(tt.Mul(gtt)).Sub(gpp)).Sqrt()
 	one := DualConst(1, len(p.D))
-	return [10]Dual{p, t, one.Div(v), v, rt.Mul(tau.Mul(gt).Sub(pi.Mul(gp))), rt.Mul(tau.Mul(gt)),
+	return [10]Dual{
+		p, t, one.Div(v), v, rt.Mul(tau.Mul(gt).Sub(pi.Mul(gp))), rt.Mul(tau.Mul(gt)),
 		tau.Mul(gt).Sub(g).Scale(gasConstant), tt.Mul(gtt).Scale(-gasConstant),
-		a.Mul(a).Div(gpp).Sub(tt.Mul(gtt)).Scale(gasConstant), w}
+		a.Mul(a).Div(gpp).Sub(tt.Mul(gtt)).Scale(gasConstant), w,
+	}
 }
 
 func stateFormula(in []Input, plain func(p, t float64) (State[float64], error), gd func(p, t Dual) (Dual, Dual, gibbsDual)) Formula {

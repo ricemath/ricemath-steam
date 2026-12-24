@@ -27,10 +27,18 @@ func TestDielectricRefractiveGradients(t *testing.T) {
 		f    func(x []float64) (float64, error)
 		prop func(v, s []float64, c [][]float64) (Propagated[float64], error)
 	}{
-		{"dielectric", []float64{400, 500}, []float64{1e-3, 1e-3},
-			func(x []float64) (float64, error) { return DielectricConstant(x[0], x[1]) }, DielectricConstantPropagate[float64]},
-		{"refractive", []float64{300, 900, 0.6}, []float64{1e-3, 1e-3, 1e-6},
-			func(x []float64) (float64, error) { return RefractiveIndex(x[0], x[1], x[2]) }, RefractiveIndexPropagate[float64]},
+		{
+			"dielectric",
+			[]float64{400, 500},
+			[]float64{1e-3, 1e-3},
+			func(x []float64) (float64, error) { return DielectricConstant(x[0], x[1]) }, DielectricConstantPropagate[float64],
+		},
+		{
+			"refractive",
+			[]float64{300, 900, 0.6},
+			[]float64{1e-3, 1e-3, 1e-6},
+			func(x []float64) (float64, error) { return RefractiveIndex(x[0], x[1], x[2]) }, RefractiveIndexPropagate[float64],
+		},
 	}
 	for _, c := range cases {
 		want, err := c.f(c.x)

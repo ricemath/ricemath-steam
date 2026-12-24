@@ -12,14 +12,30 @@ func TestTransportAndSurfaceGradients(t *testing.T) {
 		f    func(x []float64) (float64, error)
 		prop func(v, s []float64, c [][]float64) (Propagated[float64], error)
 	}{
-		{"surface", []float64{400}, []float64{1e-4},
-			func(x []float64) (float64, error) { return SurfaceTension(x[0]) }, SurfaceTensionPropagate[float64]},
-		{"viscosity", []float64{998, 300}, []float64{1e-3, 1e-4},
-			func(x []float64) (float64, error) { return Viscosity(x[0], x[1]) }, ViscosityPropagate[float64]},
-		{"background", []float64{800, 500}, []float64{1e-3, 1e-4},
-			func(x []float64) (float64, error) { return ThermalConductivityBackground(x[0], x[1]) }, ThermalConductivityBackgroundPropagate[float64]},
-		{"background rho 0", []float64{0.01, 900}, []float64{1e-6, 1e-4},
-			func(x []float64) (float64, error) { return ThermalConductivityBackground(x[0], x[1]) }, ThermalConductivityBackgroundPropagate[float64]},
+		{
+			"surface",
+			[]float64{400},
+			[]float64{1e-4},
+			func(x []float64) (float64, error) { return SurfaceTension(x[0]) }, SurfaceTensionPropagate[float64],
+		},
+		{
+			"viscosity",
+			[]float64{998, 300},
+			[]float64{1e-3, 1e-4},
+			func(x []float64) (float64, error) { return Viscosity(x[0], x[1]) }, ViscosityPropagate[float64],
+		},
+		{
+			"background",
+			[]float64{800, 500},
+			[]float64{1e-3, 1e-4},
+			func(x []float64) (float64, error) { return ThermalConductivityBackground(x[0], x[1]) }, ThermalConductivityBackgroundPropagate[float64],
+		},
+		{
+			"background rho 0",
+			[]float64{0.01, 900},
+			[]float64{1e-6, 1e-4},
+			func(x []float64) (float64, error) { return ThermalConductivityBackground(x[0], x[1]) }, ThermalConductivityBackgroundPropagate[float64],
+		},
 	}
 	for _, c := range cases {
 		want, err := c.f(c.x)
