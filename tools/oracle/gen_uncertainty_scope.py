@@ -317,6 +317,15 @@ def main() -> None:
     text += "\n| Public C function | Decision | Limits and seams |\n|---|---|---|\n"
     text += "\n".join(c_inventory())
     text += (
+        "\n\n## Perl status\n\n"
+        "The Perl module `Math::RiceMath::Steam` accepts a record `{ value => ..., std_dev => ... }` "
+        "for any argument of an in-scope function, under the same name. The record call runs the "
+        "`_propagate` function of the C library and returns `value`, `std_dev` and `gradient`. "
+        "`near_limit` calls `carp`; an `unavailable` output is `undef` with its reason in "
+        "`unavailable`. The batch and Fourier transform helpers do not exist in Perl, so none "
+        "has a `_u` form. See `docs/perl.md`.\n"
+    )
+    text += (
         "\n\n## Calculated seam slices\n\nAll calculations use mpmath at "
         "50 decimal digits; displayed values have 18 significant digits.\n"
     )
