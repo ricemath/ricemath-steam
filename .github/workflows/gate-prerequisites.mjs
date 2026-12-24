@@ -402,48 +402,57 @@ test('a failing cargo fails the crates.io step', () => {
   assert.match(result.stderr, /cargo package --list failed \(exit 1\)/);
 });
 
-// Returns the list of problems of the token form of a release workflow text.
-function releaseTokenProblems(release) {
+// Returns the list of problems of a release workflow text under the trusted publishing contract.
+function releaseProblems(release) {
   const problems = [];
-  if (release.includes('id-token')) problems.push('id-token present');
-  if (release.includes('crates-io-auth-action')) problems.push('crates-io-auth-action present');
-  const count = release.split('secrets.').length - 1;
-  if (count !== 1) problems.push('secrets. must occur exactly once, found ' + count);
-  const publishJob = release.slice(release.indexOf('\n  publish-crate:\n'));
-  const step = publishJob.match(/ {6}- name: Publish\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
-  if (!step) problems.push('token is not only in the env of the cargo publish step');
+  const split = release.indexOf('\n  publish-crate:\n');
+  const check = split >= 0 ? release.slice(0, split) : release;
+  const publish = split >= 0 ? release.slice(split) : '';
+  const secrets = release.split('secrets.').length - 1;
+  if (secrets !== 0) problems.push('secrets. must not occur, found ' + secrets);
+  const idToken = release.split('id-token: write').length - 1;
+  if (idToken !== 1 || !publish.includes('      id-token: write\n')) problems.push('id-token: write must be only in publish-crate');
+  if (!publish.includes('    environment: crates-io\n') || check.includes('environment:')) problems.push('environment crates-io must be only in publish-crate');
+  const tokenLines = release.split('\n').filter((line) => line.includes('CARGO_REGISTRY_TOKEN'));
+  if (tokenLines.length !== 1 || !tokenLines[0].includes('steps.auth.outputs.token')) problems.push('CARGO_REGISTRY_TOKEN must come only from steps.auth.outputs.token');
+  const step = publish.match(/ {6}- run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/);
+  if (!step) problems.push('the token is not only in the env of the cargo publish step');
+  if (check.includes('tools/gate.sh')) problems.push('check job runs tools/gate.sh');
+  for (const line of release.split('\n').filter((text) => text.includes('uses:'))) {
+    if (!/^ {6}- uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/.test(line)) problems.push('action is not pinned: ' + line);
+  }
   return problems;
 }
 
-test('release workflow publishes on a version tag with the organisation token only', () => {
+test('release workflow publishes on a version tag through trusted publishing', () => {
   const release = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
   assert.match(release, /^name: release$/m);
-  assert.match(release, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
-  assert.deepEqual(releaseTokenProblems(release), []);
+  assert.match(release, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n {2}workflow_dispatch:\n\npermissions:\n {2}contents: read\n/m);
+  assert.deepEqual(releaseProblems(release), []);
   const split = release.indexOf('\n  publish-crate:\n');
   const check = release.slice(release.indexOf('\n  check:\n'), split);
   const publish = release.slice(split);
   assert.ok(publish.includes('    needs: check\n'));
-  assert.ok(publish.includes('    environment: crates-io\n'));
+  assert.ok(publish.includes("    if: startsWith(github.ref, 'refs/tags/v')\n"));
   assert.ok(publish.includes('id: exists'));
-  assert.ok(publish.includes('curl -sf https://index.crates.io/ri/ce/ricemath-steam'));
-  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 1);
-  assert.ok(check.includes('bash .github/workflows/gate-setup.sh'));
-  assert.ok(check.includes('nice -n 10 tools/gate.sh'));
-  assert.ok(check.includes('test "$' + '{GITHUB_REF_NAME}" = "v$' + '{v}"'));
-  assert.ok(check.includes('cargo publish --dry-run --locked'));
-  const uses = release.split('\n').filter((line) => line.includes('uses:'));
-  assert.equal(uses.length, 6);
-  for (const line of uses) {
-    assert.match(line, /^ {6}- uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
-  }
+  assert.ok(publish.includes('curl -sf "https://index.crates.io/${LIB_CRATE_INDEX_PATH}"'));
+  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 2);
+  assert.ok(publish.includes('rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9'));
+  assert.ok(check.includes('cargo test --workspace --locked --release'));
+  assert.ok(check.includes('cargo package --locked'));
+  assert.equal(release.split('\n').filter((line) => line.includes('uses:')).length, 5);
 });
 
-test('a release workflow with the token at job level or in a second step fails the check', () => {
+test('a release workflow with a stored token, a token in check, id-token in check, no environment or the gate fails the check', () => {
   const release = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
-  const token = 'CARGO_REGISTRY_TOKEN: $' + '{{ secrets.CARGO_REGISTRY_TOKEN }}';
-  const jobLevel = release.replace('    environment: crates-io\n', '    environment: crates-io\n    env:\n      ' + token + '\n');
-  assert.notEqual(releaseTokenProblems(jobLevel).length, 0);
-  const second = release + '      - name: Again\n        run: echo\n        env:\n          ' + token + '\n';
-  assert.notEqual(releaseTokenProblems(second).length, 0);
+  const stored = release.replace('CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}', 'CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}');
+  assert.notEqual(releaseProblems(stored).length, 0);
+  const secretInCheck = release.replace('      - run: cargo fetch --locked\n', '      - run: cargo fetch --locked\n      - run: echo ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+  assert.notEqual(releaseProblems(secretInCheck).length, 0);
+  const idInCheck = release.replace('  check:\n    runs-on: ubuntu-24.04\n', '  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n').replace('      id-token: write\n', '');
+  assert.notEqual(releaseProblems(idInCheck).length, 0);
+  const noEnvironment = release.replace('    environment: crates-io\n', '');
+  assert.notEqual(releaseProblems(noEnvironment).length, 0);
+  const gateInCheck = release.replace('      - run: cargo package --locked\n', '      - run: cargo package --locked\n      - run: tools/gate.sh\n');
+  assert.notEqual(releaseProblems(gateInCheck).length, 0);
 });
