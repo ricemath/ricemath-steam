@@ -111,7 +111,7 @@ mod tests {
         let mut t: BTreeMap<&'static str, (usize, usize, F)> = BTreeMap::new();
         macro_rules! add {
             ($($k:literal, $n:literal, $m:literal, $f:ident;)+) => {
-                $( t.insert($k, ($n, $m, c::$f as F)); )+
+                $( t.insert($k, ($n, $m, c::$f)); )+
             };
         }
         add! {

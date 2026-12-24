@@ -1234,6 +1234,10 @@ A note is 0 (nothing to report) or `kind + 256 * (input position + 1)`: kind 1 `
 
 Binding inventories list `rm_steam_note_text` as excluded, reason "uncertain call, next rows".
 
+### Propagation calls
+
+Each in-scope function has `rm_steam_<name>_propagate` and `rm_steam_<name>_propagate_f32` in `ricemath_steam_uncertain.h`. The arguments are `const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail`. The inputs keep the plain order (also for `_f32`: the arrays are doubles, rounded to float once). `corr` is NULL (identity) or n by n row-major; `out_grad` is NULL or outputs by n row-major (output by input). A state has 10 outputs in the order of `rm_steam_state`, thermal coefficients 3, wet properties 4, other calls 1. Outputs are written only on status 0. A negative, infinite or NaN `std_dev` gives kind 7 with the input position and its name in the detail; a bad correlation matrix gives kind 1 at position 2 with field `corr`; a call that leaves no output gives kind 3; plain input errors are the plain codes. An unavailable output has note kind 2 and NaN value, `std_dev` and gradient.
+
 ## Errors
 
 Each function returns an `int32_t`. 0 is success. Any other value is `kind + 256 * (position + 1)`. The position is the zero-based position of the wrong argument. The code is the kind alone when no argument is at fault.

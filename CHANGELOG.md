@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C library: _propagate and _propagate_f32 exports for every in-scope function (optional header ricemath_steam_uncertain.h), with correlations, gradients and seam notes.
+
 - Rust: add `_u` and `_propagate` forms of `region1`, `region2`, `region2_metastable`, the five `region4` functions, `refractive_index` and `dielectric_constant`, with mpmath reference derivatives and Monte Carlo tests. The plain calls do not change.
 
 - Rust: add `_u` and `_propagate` forms (numbers with an uncertainty) of `quality_ph`, `quality_ps` and `wet_properties_px`, with mpmath reference derivatives and Monte Carlo tests. The plain calls do not change.
