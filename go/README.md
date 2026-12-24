@@ -10,7 +10,7 @@ This package is the Go version. It is pure Go. It needs no cgo and no other modu
 
 ## Install
 
-Go has no registry release yet, so `go get` does not work today. Build the package from a checkout of the repository:
+Install the package with `go get ricemath.com/steam@v0.1.2`. To build the package from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-steam.git
@@ -1051,7 +1051,7 @@ The five additions above use native Go code. The optional cgo package has the ol
 Newest first. The Go package uses the version of the Rust crate. Version 0 makes no stability promise.
 
 - **Unreleased:** Plain-language pages with a description of every function.
-- **0.1.1 (2026-12-13):** The Go package is in this repository. It is not in a package registry. Build it from a checkout.
+- **0.1.1 (2026-12-13):** The Go package is in this repository. Version 0.1.2 is on proxy.golang.org, so `go get ricemath.com/steam@v0.1.2` works. Build 0.1.1 from a checkout.
 - **0.1.0 (2026-12-08):** First release of the Rust crate. The Go package follows its functions.
 
 The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).

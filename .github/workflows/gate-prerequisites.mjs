@@ -419,7 +419,7 @@ function releaseProblems(release) {
   if (!step) problems.push('the token is not only in the env of the cargo publish step');
   if (check.includes('tools/gate.sh')) problems.push('check job runs tools/gate.sh');
   for (const line of release.split('\n').filter((text) => text.includes('uses:'))) {
-    if (!/^ {6}- uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/.test(line)) problems.push('action is not pinned: ' + line);
+    if (!/^ +(- )?uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/.test(line)) problems.push('action is not pinned: ' + line);
   }
   return problems;
 }
@@ -449,7 +449,7 @@ test('a release workflow with a stored token, a token in check, id-token in chec
   assert.notEqual(releaseProblems(stored).length, 0);
   const secretInCheck = release.replace('      - run: cargo fetch --locked\n', '      - run: cargo fetch --locked\n      - run: echo ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
   assert.notEqual(releaseProblems(secretInCheck).length, 0);
-  const idInCheck = release.replace('  check:\n    runs-on: ubuntu-24.04\n', '  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n').replace('      id-token: write\n', '');
+  const idInCheck = release.replace('  check:\n    runs-on: ubuntu-24.04\n', '  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n');
   assert.notEqual(releaseProblems(idInCheck).length, 0);
   const noEnvironment = release.replace('    environment: crates-io\n', '');
   assert.notEqual(releaseProblems(noEnvironment).length, 0);
