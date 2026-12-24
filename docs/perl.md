@@ -911,6 +911,27 @@ In the sections below, the error names `InvalidInput`, `OutOfRange` and `NoValue
 
 - **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
 
+## Numbers with an uncertainty
+
+Each function above also accepts a hash record `{ value => ..., std_dev => ... }` for any argument, mixed with plain numbers. The plain call does not change: same signature, same error messages, same return type and same result bits.
+
+| | Plain call | Call with an uncertain number |
+|---|---|---|
+| Call | `state_pt( 10, 500 )` | `state_pt( { value => 10, std_dev => 0.1 }, { value => 500, std_dev => 1 } )` |
+| `rho` | `838.033574` | `{ value => 838.033574, std_dev => 1.312901, gradient => [ 0.884270, -1.309919 ] }` |
+
+The inputs count as independent. The module takes the correlation as the identity matrix: the variance is the sum over `i` of `(gradient[i] * std_dev[i])**2`. When your inputs are not independent, use the `gradient` of the result and add the cross terms yourself: variance = sum over `i`, `j` of `gradient[i] * gradient[j] * std_dev[i] * std_dev[j] * r[i][j]`, where `r` is your correlation matrix.
+
+A function with one output returns the record `{ value, std_dev, gradient }`. A function with several outputs returns a hash reference of such records by output name (`p t rho v u h s cp cv w`, `alpha kappa mu` or `v u h s`). A `std_dev` of 0 is exact; when all inputs are exact the `std_dev` is 0.
+
+- A `std_dev` that is negative, infinite or NaN dies with an error that names `std_dev`.
+- An `Uncertain` object of the RiceMath uncertain library dies with an error: its correlations would be lost. Pass records and use the `gradient`.
+- A nominal value outside the input range dies as in the plain call.
+- `near_limit`: the nominal value plus or minus 2 standard deviations leaves the input range. The call gives the full result, adds the key `near_limit` (the input name) and calls `carp` with a message that names the input.
+- `unavailable`: when the formula jumps within 2 standard deviations, the output is `undef` and the key `unavailable` maps the output name to the reason. Other outputs are normal. A function with no output left dies.
+
+Plain calls do not change.
+
 ## Errors
 
 A failed call throws an object. It is derived from `Math::RiceMath::Steam::Error`. The classes are `InvalidInput`, `OutOfRange`, `NoValue`, `NullPointer`, `Panic` and `UnknownError`.
