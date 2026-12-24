@@ -92,7 +92,7 @@ mod tests {
             .iter()
             .chain(&o.std)
             .chain(&o.grad)
-            .all(|x| *x == SENTINEL)
+            .all(|x| x.to_bits() == SENTINEL.to_bits())
             && o.note.iter().all(|x| *x == 77)
     }
 
@@ -271,7 +271,7 @@ mod tests {
         let exact = call(f, 10, &v, &[0.0, 0.0], None, false);
         assert_eq!(exact.code, 0);
         assert!(exact.std.iter().all(|x| *x == 0.0));
-        assert_eq!(exact.grad[0], SENTINEL);
+        assert_eq!(exact.grad[0].to_bits(), SENTINEL.to_bits());
     }
 
     #[test]
@@ -287,7 +287,7 @@ mod tests {
         );
         assert_eq!(o.code, 0);
         assert!(o.value.iter().all(|x| x.is_finite()));
-        assert!(o.note.iter().any(|n| *n == 1 + 256 * 2), "{:?}", o.note);
+        assert!(o.note.contains(&(1 + 256 * 2)), "{:?}", o.note);
     }
 
     #[test]
@@ -376,7 +376,7 @@ mod tests {
             )
         };
         assert_eq!(code, 4 + 256);
-        assert!(x.iter().all(|v| *v == SENTINEL));
+        assert!(x.iter().all(|v| v.to_bits() == SENTINEL.to_bits()));
         // A jump that leaves no output.
         let mut ps = 0.0;
         // SAFETY: valid output.
@@ -412,9 +412,9 @@ mod tests {
                 )
             })
             .collect();
-        let handles: Vec<_> = (0..4)
+        let handles: Vec<_> = (0_u8..4)
             .map(|i| {
-                let want = serial[i as usize].clone();
+                let want = serial[usize::from(i)].clone();
                 std::thread::spawn(move || {
                     for _ in 0..200 {
                         let t = 300.0 + 10.0 * f64::from(i);
