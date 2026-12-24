@@ -103,7 +103,7 @@ test_that("R rejects invalid inputs", {
 test_that("R propagation diagnostics: near_limit warns, unavailable is NA with a reason", {
   warned <- NULL
   res <- withCallingHandlers(
-    state_pt(make_u(3, c(a = 0.01)), make_u(623.15, c(b = 0.5))),
+    state_pt(make_u(0.001, c(a = 0.01)), make_u(400, c(b = 1))),
     near_limit = function(w) {
       warned <<- w
       invokeRestart("muffleWarning")
