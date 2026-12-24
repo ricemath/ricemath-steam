@@ -70,7 +70,7 @@ for my $row (@functions) {
             croak "$name expects (" . join( ', ', @args ) . ')' if @_ != @args;
             return Math::RiceMath::Steam::Uncertain::call( $name, $base, \@args,
                 $state ? 10 : $length, @_ )
-                if $base ne 'region_of' && grep {ref} @_;
+                if Math::RiceMath::Steam::Uncertain::wanted( $base, @_ );
             $function
                 //= Math::RiceMath::Steam::FFI::load()
                 ->function( "rm_steam_$name",

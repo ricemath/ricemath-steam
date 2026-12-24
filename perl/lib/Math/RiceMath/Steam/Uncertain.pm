@@ -12,6 +12,12 @@ our $VERSION = 'v0.1.2';
 my %functions;
 my $note_text;
 
+# True when a function with propagation gets a reference argument (the plain path found a non-number).
+sub wanted {
+    my ( $base, @args ) = @_;
+    return $base ne 'region_of' && grep {ref} @args;
+}
+
 # Names of the outputs of the functions that do not return one number or a state.
 sub output_names {
     my ( $base, $length ) = @_;
@@ -89,7 +95,7 @@ sub call {
         $detail );
     Math::RiceMath::Steam::Error->from_detail($detail) if $status;
 
-    my ( %record, %unavailable, %warned );
+    my ( %by_name, %unavailable, %warned );
     for my $k ( 0 .. $m - 1 ) {
         my $note  = $out_note[$k];
         my $kind  = $note % 256;
@@ -97,7 +103,7 @@ sub call {
         my $input = $pos >= 0 ? $names->[$pos] : undef;
         if ( $kind == 2 ) {
             $unavailable{ $out_names[$k] } = _note_text($note);
-            $record{ $out_names[$k] }      = undef;
+            $by_name{ $out_names[$k] }     = undef;
             next;
         }
         my %rec = (
@@ -112,17 +118,17 @@ sub call {
                 . "' is within 2 standard deviations of a limit"
                 if !$warned{ $input // q{} }++;
         }
-        $record{ $out_names[$k] } = \%rec;
+        $by_name{ $out_names[$k] } = \%rec;
     }
     if ( $m == 1 ) {
         croak "$name: unavailable: $unavailable{$base}" if %unavailable;
-        return $record{$base};
+        return $by_name{$base};
     }
     croak "$name: no output is available: "
         . join( '; ', map {"$_: $unavailable{$_}"} sort keys %unavailable )
         if keys %unavailable == $m;
-    $record{unavailable} = \%unavailable if %unavailable;
-    return \%record;
+    $by_name{unavailable} = \%unavailable if %unavailable;
+    return \%by_name;
 }
 
 1;
