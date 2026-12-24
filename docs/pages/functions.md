@@ -464,6 +464,31 @@ The dome above shows what the saturated functions return. At one temperature, `s
 
 You can skip this section. The plain calls in Ada, Fortran and COBOL do not change. In Ada and Fortran, give each input as one measured number (value, standard deviation), in the order of the plain call, and the same function name gives a result with a standard deviation. In COBOL, call the `_propagate` function of the C library with the items whose names end in `-U` (copybook `RMUNCRT`). The value is the same as the plain call. A standard deviation of 0 means an exact input. A note says `near_limit` (with the input) or `unavailable` (with the reason); the status stays 0.
 
+### COBOL: 23 more C functions (call and test)
+
+COBOL has no wrapper layer: each function is the C function of `capi/include/ricemath_steam.h`, called with `CALL STATIC` and a status in `RETURNING` (0 is success; a bad input gives a non-zero status and fills `RM-STEAM-ERROR-DETAIL`, and no error crosses the call). The program `cobol/tests/missing.cob` calls all of them, and `sh cobol/tests/run_missing.sh` checks them against the reference files of the library at the bound of the Rust tests (`|y - o| <= k eps scale`) and with one invalid input for each. Units: pressure MPa, temperature K, density kg/m3, enthalpy kJ/kg, entropy kJ/(kg K), viscosity Pa s, conductivity W/(m K).
+
+| C function | Inputs (`BY VALUE`) | Result (`BY REFERENCE`) |
+| --- | --- | --- |
+| `rm_steam_b23_pressure`, `rm_steam_b23_temperature` | T (K) or p (MPa) | `COMP-2`, MPa or K |
+| `rm_steam_viscosity`, `rm_steam_thermal_conductivity_background` | rho (kg/m3), T (K) | `COMP-2`, Pa s or W/(m K) |
+| `rm_steam_saturation_pressure_slope`, `rm_steam_saturation_temperature_slope`, `rm_steam_vaporization_enthalpy` | T (K) or p (MPa) | `COMP-2`, MPa/K, K/MPa, kJ/kg |
+| `rm_steam_quality_ph`, `rm_steam_quality_ps` | p, then h or s | `COMP-2`, dryness 0 to 1 |
+| `rm_steam_region_of` | p, T | `BINARY-LONG`, region number 1, 2, 3 or 5 |
+| `rm_steam_state_pt`, `_state_ph`, `_state_ps`, `_region3_pt`, `_region5_ph`, `_region5_ps` | p and T, h or s | record `RM-STEAM-STATE` (copybook `RMSTATE`) |
+| `rm_steam_saturated_liquid`, `_saturated_vapor`, `_saturated_liquid_region3`, `_saturated_vapor_region3` | T (K) | record `RM-STEAM-STATE` |
+| `rm_steam_thermal_coefficients_pt`, `rm_steam_region5_thermal_coefficients` | p, T | table of 3 `COMP-2`: alpha (1/K), kappa (1/MPa), mu (K/MPa) |
+| `rm_steam_wet_properties_px` | p, x | table of 4 `COMP-2`: v, u, h, s |
+
+A call that gives a record or a table uses `BY REFERENCE` for the record or the table, then `BY REFERENCE RM-STEAM-ERROR-DETAIL`. The forms with an uncertainty are the `_propagate` calls described in the section on uncertain numbers below. The `_f32` forms need `COMP-1` items and are not tested here. No function of the list is left out.
+
+Example (output of `cobol/tests/missing.cob` with T = 373.15 K; the result is kJ/kg):
+
+    CALL STATIC "rm_steam_vaporization_enthalpy" USING BY VALUE T
+         BY REFERENCE OUT1 BY REFERENCE RM-STEAM-ERROR-DETAIL RETURNING RC
+
+gives `2256.472874223131`. With p = 1 MPa and h = 1500 kJ/kg, `rm_steam_quality_ph` gives `0.3660165435324292`. With T = 700 K, `rm_steam_b23_pressure` gives `30.4771966184141` MPa. With p = 1 MPa and T = 300 K, `rm_steam_state_pt` gives `RM-STATE-V` = `0.001003048947481398` m3/kg.
+
 ## Numbers with an uncertainty (Rust)
 
 You can skip this section. The calls above need no uncertainty and do not change. A Rust program that has a measured number with a standard deviation can use the `_u` form of these functions. Give each input as `Measured::new(value, std_dev)`, in the order of the plain call. The result has the same value as the plain call, and a standard deviation for each output. The `_propagate` form takes arrays and returns the gradient too. A standard deviation of 0 means an exact input.

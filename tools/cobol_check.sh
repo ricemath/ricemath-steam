@@ -10,3 +10,4 @@ mkdir -p "$out"
 cobc -x -I cobol/copy -o "$out/uncertain" cobol/examples/uncertain.cob "$lib" -lm -ldl -lpthread
 "$out/uncertain" tests/data/uncertain_reference.tsv
 sh cobol/tests/run_four.sh
+sh cobol/tests/run_missing.sh
