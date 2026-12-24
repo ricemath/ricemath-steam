@@ -5,6 +5,7 @@ with Ricemath_Steam.Generic_Region2;
 with Ricemath_Steam.Generic_Region4;
 with Ricemath_Steam.Generic_Region5;
 with Ricemath_Steam.Generic_B23;
+with Ricemath_Steam.Generic_Float;
 package body Ricemath_Steam.Generic_Select is
    use Core;
    use Errors;
@@ -15,6 +16,8 @@ package body Ricemath_Steam.Generic_Select is
    package R5 is new Generic_Region5 (Real);
    package Sat is new Generic_Region4 (Long_Float);
    package B23 is new Generic_B23 (Long_Float);
+   package Floats is new Generic_Float (Real);
+   package Wide is new Generic_Core (Long_Float);
    function Point_At (P, T : Long_Float; R : Region) return Point is
      (case R is when One => R1.Gibbs_At (P, T),
       when Two => R2.Gibbs_At (P, T),
@@ -63,4 +66,118 @@ package body Ricemath_Steam.Generic_Select is
      (Saturated (T, One));
    function Saturated_Vapor (T : Real) return Values.State_Result is
      (Saturated (T, Two));
+   type Phases (Ok : Boolean := False) is record
+      case Ok is
+         when True => Liquid, Vapor : Wide.Values.State;
+         when False => Failure : Errors.Error;
+      end case;
+   end record;
+   function Wet_Phases (P : Long_Float) return Phases;
+   function Wet_Phases (P : Long_Float) return Phases is
+      T : Long_Float;
+      L, V : Wide.Values.State_Result;
+   begin
+      if P < 0.000_611_213 then
+         declare
+            Lo : Long_Float := 273.0;
+            Hi : Long_Float := 274.0;
+            Mid : Long_Float;
+         begin
+            for K in 1 .. 50 loop
+               Mid := Lo + (Hi - Lo) * 0.5;
+               if Sat.Pressure (Mid) < P then Lo := Mid; else Hi := Mid; end if;
+            end loop;
+            T := Lo + (Hi - Lo) * 0.5;
+         end;
+      else
+         declare
+            S : constant Sat.Core.Values.Real_Result :=
+              Sat.Saturation_Temperature (P);
+         begin
+            if not S.Ok then return (False, S.Failure); end if;
+            T := S.Value;
+         end;
+      end if;
+      L := Wide.From_Gibbs (P, T, Point_At (P, T, One));
+      V := Wide.From_Gibbs (P, T, Point_At (P, T, Two));
+      if not L.Ok then return (False, L.Failure); end if;
+      if not V.Ok then return (False, V.Failure); end if;
+      return (True, L.Value, V.Value);
+   end Wet_Phases;
+   function Wet_Pressure (P : Real) return Values.Real_Result is
+     (Check (P_Name'Access, Positive_Reason'Access, Wet_P_Range'Access, P,
+             Sat.Pressure (273.15), Sat.Pressure (623.15), False));
+   function Quality (P, Y : Real; Entropy : Boolean)
+     return Values.Real_Result;
+   function Quality (P, Y : Real; Entropy : Boolean)
+     return Values.Real_Result
+   is
+      C : constant Values.Real_Result := Wet_Pressure (P);
+      Name : constant Errors.Text :=
+        (if Entropy then S_Name'Access else H_Name'Access);
+   begin
+      if not C.Ok then return C; end if;
+      if not Floats.Is_Finite (Y) then
+         return (False, Errors.Invalid_Input_Error
+           (Name, Finite_Reason'Access));
+      end if;
+      declare
+         W : constant Phases := Wet_Phases (Long_Float (P));
+         Yv : constant Long_Float := Long_Float (Y);
+      begin
+         if not W.Ok then return (False, W.Failure); end if;
+         declare
+            Lo : constant Long_Float :=
+              (if Entropy then W.Liquid.S else W.Liquid.H);
+            Hi : constant Long_Float :=
+              (if Entropy then W.Vapor.S else W.Vapor.H);
+            Tol : constant Long_Float :=
+              64.0 * Floats.Epsilon * Long_Float'Max (abs Lo, abs Hi);
+            Q : Long_Float;
+         begin
+            if Yv < Long_Float (Real (Lo)) - Tol
+              or else Yv > Long_Float (Real (Hi)) + Tol
+            then
+               return (False, Errors.Out_Of_Range_Error
+                 (Name, Dome'Access));
+            end if;
+            Q := (Yv - Lo) / (Hi - Lo);
+            return Value (Long_Float'Min (1.0, Long_Float'Max (0.0, Q)));
+         end;
+      end;
+   end Quality;
+   function Quality_Ph (P, H : Real) return Values.Real_Result is
+     (Quality (P, H, False));
+   function Quality_Ps (P, S : Real) return Values.Real_Result is
+     (Quality (P, S, True));
+   function Wet_Properties_Px (P, X : Real) return Wet_Result is
+      C : constant Values.Real_Result := Wet_Pressure (P);
+   begin
+      if not C.Ok then return (False, C.Failure); end if;
+      if not Floats.Is_Finite (X) then
+         return (False, Errors.Invalid_Input_Error
+           (X_Name'Access, Finite_Reason'Access));
+      end if;
+      if X < 0.0 or else X > 1.0 then
+         return (False, Errors.Out_Of_Range_Error
+           (X_Name'Access, X_Range'Access));
+      end if;
+      declare
+         W : constant Phases := Wet_Phases (Long_Float (P));
+         Xv : constant Long_Float := Long_Float (X);
+         Out_Values : Wet_Values := [others => 0.0];
+         function Mix (Lo, Hi : Long_Float) return Values.Real_Result is
+           (Value (if Xv >= 1.0 then Hi else Lo + Xv * (Hi - Lo)));
+         R : array (1 .. 4) of Values.Real_Result;
+      begin
+         if not W.Ok then return (False, W.Failure); end if;
+         R := [Mix (W.Liquid.V, W.Vapor.V), Mix (W.Liquid.U, W.Vapor.U),
+               Mix (W.Liquid.H, W.Vapor.H), Mix (W.Liquid.S, W.Vapor.S)];
+         for K in R'Range loop
+            if not R (K).Ok then return (False, R (K).Failure); end if;
+            Out_Values (K) := R (K).Value;
+         end loop;
+         return (True, Out_Values);
+      end;
+   end Wet_Properties_Px;
 end Ricemath_Steam.Generic_Select;
