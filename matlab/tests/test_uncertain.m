@@ -40,6 +40,7 @@ end
 
 %!test
 %! % Given tests/data/uncertain_reference.tsv, when the uncertain calls run, then they agree.
+%! warning('off', 'ricemath:steam:near_limit');
 %! rows = strsplit(strtrim(fileread('tests/data/uncertain_reference.tsv')), sprintf('\n'));
 %! checked = 0;
 %! for j = 1:numel(rows)
