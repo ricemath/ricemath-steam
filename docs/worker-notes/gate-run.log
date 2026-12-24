@@ -3004,3 +3004,27 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:03.60
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.39
+replay values.tsv: 5960 rows, 0 failures
+replay values_f32.tsv: 5960 rows, 0 failures
+csharp tests ok
+
+== C#: dotnet pack with the C library, replay from the local package only (csharp/)
+replay values.tsv: 5960 rows, 0 failures
+replay values_f32.tsv: 5960 rows, 0 failures
+csharp tests ok
+
+== nuget.yml: only a v* tag publishes, pinned actions, no reusable workflow of another repository
+
+== maven.yml: only a v* tag publishes, no reusable workflow of another repository
+
+== Java: jar with the C library, replay from the jar, pom.xml check (java/)
+LoaderTest ok
+ReplayTest ok: 5960 f64 rows, 5960 f32 rows
+
+== Go: build, vet, standard library only (go/)
