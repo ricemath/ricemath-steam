@@ -13,13 +13,12 @@ package body Uncertain_Tests is
    package R4 is new Generic_Region4 (Long_Float);
    package M renames Surface.Uncertain;
    use type M.Note_Kind;
-   use type Errors.Text;
 
    Why : aliased constant String := "jump seam";
-   Big : Long_Float := 2.0;
-   pragma Volatile (Big);
+   function Two return Long_Float is (2.0);
+   pragma No_Inline (Two);
    Reference : constant String := "tests/data/uncertain_reference.tsv";
-   Inf : constant Long_Float := Long_Float'Last * Big;
+   Inf : constant Long_Float := Long_Float'Last * Two;
    Nan : constant Long_Float := Inf - Inf;
 
    function Near (A, B : Long_Float) return Boolean is
