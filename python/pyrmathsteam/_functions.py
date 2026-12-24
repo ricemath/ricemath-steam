@@ -12,7 +12,12 @@ from ._types import TABLE, Region, State
 
 
 def _out_type(
-    name: str, params: tuple[str, ...], cname: str, function: Callable[..., int], *, single: bool
+    name: str,
+    params: tuple[str, ...],
+    cname: str,
+    function: Callable[..., int],
+    *,
+    single: bool,
 ) -> type:
     """Return the C output type of a function, and set its prototype the first time."""
     if cname not in OUTPUTS:
@@ -53,7 +58,9 @@ def _make(
         result_type = Region
     signature = inspect.Signature(
         [
-            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
+            inspect.Parameter(
+                p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=float
+            )
             for p in params
         ],
         return_annotation=result_type,
@@ -69,7 +76,9 @@ def _make(
     def build(items: list[object]) -> object:
         return tuple(items) if is_array else items[0]
 
-    def call(*args: float, **kwargs: float) -> State | float | Region | tuple[float, ...]:
+    def call(
+        *args: float, **kwargs: float
+    ) -> State | float | Region | tuple[float, ...]:
         values = signature.bind(*args, **kwargs).args
         out = out_type()
         detail = Detail()
@@ -87,9 +96,7 @@ def _make(
         return Region(out.value) if name == "region_of" else out.value
 
     call.__name__ = call.__qualname__ = public
-    call.__doc__ = (
-        f"Call `{cname}` and return its result; raise a `SteamError` when its status is not 0."
-    )
+    call.__doc__ = f"Call `{cname}` and return its result; raise a `SteamError` when its status is not 0."
     call.__signature__ = signature  # type: ignore[attr-defined]
     return call
 

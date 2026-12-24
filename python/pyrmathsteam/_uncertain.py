@@ -77,7 +77,9 @@ def _covariance(a: object, b: object) -> float | None:
     return None
 
 
-def _correlation(names: Sequence[str], inputs: Sequence[object], stds: Sequence[float]) -> list[float] | None:
+def _correlation(
+    names: Sequence[str], inputs: Sequence[object], stds: Sequence[float]
+) -> list[float] | None:
     """Return the n*n correlation matrix, or None for the identity."""
     n = len(inputs)
     matrix = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
@@ -106,7 +108,9 @@ def _correlation(names: Sequence[str], inputs: Sequence[object], stds: Sequence[
 def _reject(name: str, value: object) -> None:
     if _is_number(value) or _is_measured(value):
         return
-    if isinstance(value, (list, tuple, set, dict, bytes, str)) or hasattr(value, "shape"):
+    if isinstance(value, (list, tuple, set, dict, bytes, str)) or hasattr(
+        value, "shape"
+    ):
         msg = (
             f"{name}: batch arrays are not supported with uncertain elements; "
             f"pass one scalar per call (got {type(value).__name__})"
@@ -158,7 +162,16 @@ def propagate(
     out_note = (ctypes.c_int32 * m)()
     out_grad = (dbl * (m * n))()
     detail = Detail()
-    code = function(in_value, in_std, in_corr, out_value, out_std, out_note, out_grad, ctypes.byref(detail))
+    code = function(
+        in_value,
+        in_std,
+        in_corr,
+        out_value,
+        out_std,
+        out_note,
+        out_grad,
+        ctypes.byref(detail),
+    )
     if code:
         if code & 255 == _INVALID_STD_DEV:
             position = (code >> 8) - 1
@@ -179,7 +192,11 @@ def propagate(
             continue
         if kind == _KIND_NEAR_LIMIT:
             suffix = f" (input {named})" if named else ""
-            warnings.warn(f"{public}.{field}: {LIB_note_text(note)}{suffix}", NearLimitWarning, stacklevel=4)
+            warnings.warn(
+                f"{public}.{field}: {LIB_note_text(note)}{suffix}",
+                NearLimitWarning,
+                stacklevel=4,
+            )
         total: object = out_value[k]
         for i, x in enumerate(values):
             g = out_grad[k * n + i]
@@ -198,11 +215,21 @@ def LIB_note_text(note: int) -> str:  # noqa-free name kept for clarity of the C
 
 
 def build_result(
-    results: list[object], reasons: dict[str, str], fields: Sequence[str], build: Callable[[list[object]], object]
+    results: list[object],
+    reasons: dict[str, str],
+    fields: Sequence[str],
+    build: Callable[[list[object]], object],
 ) -> object:
     """Build the return value: a state, a tuple or a scalar."""
     if tuple(fields) == STATE_FIELDS:
-        return UncertainState(**cast("dict[str, Any]", dict(zip(fields, results, strict=True))), unavailable=reasons)
+        return UncertainState(
+            **cast("dict[str, Any]", dict(zip(fields, results, strict=True))),
+            unavailable=reasons,
+        )
     if reasons and len(results) == 1:
-        warnings.warn(f"unavailable: {next(iter(reasons.values()))}", NearLimitWarning, stacklevel=4)
+        warnings.warn(
+            f"unavailable: {next(iter(reasons.values()))}",
+            NearLimitWarning,
+            stacklevel=4,
+        )
     return build(results)

@@ -6,8 +6,9 @@ import math
 import time
 import warnings
 
-import pyrmathsteam
 import pytest
+
+import pyrmathsteam
 from pyrmathsteam._uncertain import NearLimitWarning
 
 
