@@ -171,6 +171,165 @@ static mxArray *evaluate(const rmx_entry *e, const mxArray *const *args, mxArray
     return s;
 }
 
+/* Uncertain path: only reached when the plain path finds an argument that is not a number
+ * and that argument is a struct. Inputs count as independent (identity correlation). */
+static int is_number(const mxArray *m)
+{
+    return mxIsNumeric(m) && !mxIsComplex(m) && (mxIsDouble(m) || mxIsSingle(m));
+}
+
+static int has_struct(const rmx_entry *e, const mxArray *const *args)
+{
+    for (int j = 0; j < e->nin; j++) {
+        if (!is_number(args[j]) && mxIsStruct(args[j])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void fail_input(const char *kind, const char *input, const char *text)
+{
+    char msg[160];
+    (void)snprintf(msg, sizeof msg, "%s of input '%s': %s", kind, input, text);
+    fail(strcmp(kind, "std_dev") == 0 ? "invalid_std_dev" : RMX_ID, msg);
+}
+
+static double scalar_field(const mxArray *s, const char *field, const char *input)
+{
+    const mxArray *f = mxGetField(s, 0, field);
+    if (f == NULL) {
+        fail_input(strcmp(field, "std_dev") == 0 ? "std_dev" : "value", input, "missing");
+    } else if (!is_number(f) || mxGetNumberOfElements(f) != 1) {
+        fail_input(strcmp(field, "std_dev") == 0 ? "std_dev" : "value", input,
+            "must be a real scalar number");
+    }
+    return element(f, 0);
+}
+
+/* Reads one argument: a plain scalar number (std_dev 0) or a struct with value and std_dev. */
+static void read_input(const mxArray *m, const char *input, double *value, double *std_dev,
+    int *single)
+{
+    if (is_number(m)) {
+        if (mxGetNumberOfElements(m) != 1) {
+            fail_input("value", input, "arrays are not allowed next to a struct input");
+        }
+        *value = element(m, 0);
+        *std_dev = 0.0;
+        *single = *single || mxIsSingle(m);
+        return;
+    }
+    if (!mxIsStruct(m)) {
+        fail(RMX_ID, "arguments must be real double or single arrays or a struct");
+    }
+    if (mxGetNumberOfElements(m) != 1) {
+        fail_input("std_dev", input, "an array of structs is not supported, use a scalar struct");
+    }
+    *value = scalar_field(m, "value", input);
+    *std_dev = scalar_field(m, "std_dev", input);
+    if (!(*std_dev >= 0.0) || *std_dev > DBL_MAX) {
+        fail_input("std_dev", input, "negative, infinite or NaN");
+    }
+    *single = *single || mxIsSingle(mxGetField(m, 0, "value"));
+}
+
+static mxArray *record(double value, double std_dev, const double *grad, int n)
+{
+    const char *names[] = {"value", "std_dev", "gradient"};
+    mxArray *s = mxCreateStructMatrix(1, 1, 3, names);
+    mxArray *g = mxCreateDoubleMatrix(1, (mwSize)n, mxREAL);
+    for (int i = 0; i < n; i++) {
+        mxGetPr(g)[i] = grad[i];
+    }
+    mxSetField(s, 0, "value", mxCreateDoubleScalar(value));
+    mxSetField(s, 0, "std_dev", mxCreateDoubleScalar(std_dev));
+    mxSetField(s, 0, "gradient", g);
+    return s;
+}
+
+typedef struct {
+    double value[RMX_MAXOUT];
+    double std_dev[RMX_MAXOUT];
+    double grad[RMX_MAXOUT * RMX_MAXIN];
+    int32_t note[RMX_MAXOUT];
+} rmx_propagated;
+
+/* Warns once per input for a near_limit note and adds the field near_limit to the record. */
+static void mark_near_limit(const rmx_entry *e, int32_t note, mxArray *rec, unsigned int *warned)
+{
+    const int pos = (int)(note / 256) - 1;
+    const char *input = (pos >= 0 && pos < e->nin) ? e->in[pos] : "";
+    (void)mxAddField(rec, "near_limit");
+    mxSetField(rec, 0, "near_limit", mxCreateString(input));
+    if (pos < 0 || (*warned & (1u << pos)) == 0) {
+        mexWarnMsgIdAndTxt("ricemath:steam:near_limit",
+            "%s: near_limit: input '%s' is within 2 standard deviations of a limit", e->name,
+            pos >= 0 ? input : "an input");
+        *warned |= pos >= 0 ? (1u << pos) : 0u;
+    }
+}
+
+static mxArray *shape_result(const rmx_entry *e, const rmx_propagated *p)
+{
+    const int m = e->nout;
+    mxArray *outs[RMX_MAXOUT] = {NULL};
+    mxArray *reasons = mxCreateStructMatrix(1, 1, 0, NULL);
+    unsigned int warned = 0;
+    int missing = 0;
+    for (int k = 0; k < m; k++) {
+        if (p->note[k] % 256 == RM_STEAM_NOTE_UNAVAILABLE) {
+            (void)mxAddField(reasons, e->out[k]);
+            mxSetField(reasons, 0, e->out[k], mxCreateString(rm_steam_note_text(p->note[k])));
+            missing++;
+            continue;
+        }
+        outs[k] = record(p->value[k], p->std_dev[k], &p->grad[k * e->nin], e->nin);
+        if (p->note[k] % 256 == RM_STEAM_NOTE_NEAR_LIMIT) {
+            mark_near_limit(e, p->note[k], outs[k], &warned);
+        }
+    }
+    if (m == 1 || missing == m) {
+        mexErrMsgIdAndTxt("ricemath:steam:no_value", "%s: unavailable: no output is available",
+            e->name);
+    }
+    mxArray *s = mxCreateStructMatrix(1, 1, 0, NULL);
+    for (int k = 0; k < m; k++) {
+        if (outs[k] != NULL) {
+            (void)mxAddField(s, e->out[k]);
+            mxSetField(s, 0, e->out[k], outs[k]);
+        }
+    }
+    if (missing > 0) {
+        (void)mxAddField(s, "unavailable");
+        mxSetField(s, 0, "unavailable", reasons);
+    } else {
+        mxDestroyArray(reasons);
+    }
+    return s;
+}
+
+static mxArray *evaluate_uncertain(const rmx_entry *e, const mxArray *const *args, mxArray **err)
+{
+    double value[RMX_MAXIN] = {0.0};
+    double std_dev[RMX_MAXIN] = {0.0};
+    int single = 0;
+    rmx_propagated p;
+    rm_steam_error_detail d;
+    (void)memset(&p, 0, sizeof p);
+    (void)memset(&d, 0, sizeof d);
+    for (int j = 0; j < e->nin; j++) {
+        read_input(args[j], e->in[j], &value[j], &std_dev[j], &single);
+    }
+    const int32_t code = e->prop(single, value, std_dev, p.value, p.std_dev, p.note, p.grad, &d);
+    if (code != 0) {
+        *err = error_detail(code, &d);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    *err = mxCreateDoubleMatrix(0, 0, mxREAL);
+    return shape_result(e, &p);
+}
+
 static mxArray *list_functions(void)
 {
     mxArray *c = mxCreateCellMatrix(1, RMX_COUNT);

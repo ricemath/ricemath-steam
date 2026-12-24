@@ -73,7 +73,8 @@ def propagate_caller(name: str) -> str:
     args = "v, s, NULL, ov, os, on, og, d"
     lines = [f"static int32_t rmp_{name}(int single, const double *v, const double *s,"]
     lines += ["    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)", "{"]
-    lines += ["    if (single) {", f"        return rm_steam_{name}_propagate_f32({args});", "    }"]
+    lines += ["    if (single) {"]
+    lines += [f"        return rm_steam_{name}_propagate_f32({args});", "    }"]
     lines += [f"    return rm_steam_{name}_propagate({args});", "}"]
     return "\n".join(lines)
 
@@ -160,7 +161,7 @@ def wrapper(func: Func, names: list[str], props: set[str]) -> str:
     lines += ["%   Inputs (real double or single arrays; scalars broadcast; single gives single):"]
     lines += [f"%     {a}  {UNITS[a]}" for a in inputs]
     if name in props:
-        lines += ["%   An input may be a scalar struct with fields value and std_dev (docs/matlab.md)."]
+        lines += ["%   An input may be a struct with fields value and std_dev (docs/matlab.md)."]
     lines += ["%", f"%   Output r: {outs}.", "%"]
     lines += [f"%   Errors: ricemath:steam:<kind> with kind one of {KINDS}.", "%", COPYRIGHT]
     lines += [f"    [varargout{{1:nargout}}] = ricemath_steam_call('{name}', {args});", "end", ""]
