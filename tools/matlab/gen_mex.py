@@ -133,8 +133,7 @@ def table(funcs: list[Func], names: list[str], props: set[str]) -> str:
         out.append(f"static const char *const rmx_in_{f[0]}[] = {{{quoted_list(f[1])}}};")
         if f[0] in props:
             outs = quoted_list(output_names(f, names))
-            out.append(f"static const char *const rmx_out_{f[0]}[] = {{{outs}}};")
-            out.append(propagate_caller(f[0]) + "\n")
+            out.extend((f"static const char *const rmx_out_{f[0]}[] = {{{outs}}};", propagate_caller(f[0]) + "\n"))
     out += ["", "static const rmx_entry rmx_table[] = {"]
     for name, inputs, kind, count in funcs:
         flag = int(kind == "state")
