@@ -11,7 +11,7 @@ import math
 import warnings
 from collections.abc import Callable, Sequence
 from itertools import chain
-from typing import Any, cast
+from typing import cast
 
 from ._errors import check
 from ._native import LIB, STATE_FIELDS, Detail
@@ -68,7 +68,7 @@ def _std_dev_of(name: str, value: object) -> float:
 
 def _covariance(a: object, b: object) -> float | None:
     """Return the covariance of two measured objects when they can give it, else None."""
-    function = cast("Any", getattr(a, "covariance", None))
+    function = cast("Callable[[object], float] | None", getattr(a, "covariance", None))
     if callable(function):
         try:
             return float(function(b))
@@ -223,7 +223,7 @@ def build_result(
     """Build the return value: a state, a tuple or a scalar."""
     if tuple(fields) == STATE_FIELDS:
         return UncertainState(
-            **cast("dict[str, Any]", dict(zip(fields, results, strict=True))),
+            **cast("dict[str, object]", dict(zip(fields, results, strict=True))),
             unavailable=reasons,
         )
     if reasons and len(results) == 1:

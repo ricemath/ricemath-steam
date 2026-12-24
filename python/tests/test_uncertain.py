@@ -5,11 +5,14 @@ import inspect
 import math
 import time
 import warnings
+from typing import Any
 
 import pytest
 
-import pyrmathsteam
+import pyrmathsteam as _pyrmathsteam
 from pyrmathsteam._uncertain import NearLimitWarning
+
+steam: Any = _pyrmathsteam
 
 
 class M:
@@ -42,49 +45,49 @@ class M:
 
 
 def test_plain_is_unchanged():
-    assert list(inspect.signature(pyrmathsteam.region1).parameters) == ["p", "t"]
-    assert isinstance(pyrmathsteam.region1(3.0, 300.0).h, float)
+    assert list(inspect.signature(steam.region1).parameters) == ["p", "t"]
+    assert isinstance(steam.region1(3.0, 300.0).h, float)
     with pytest.raises(ValueError):  # the plain error of float("a"), as before
-        pyrmathsteam.region1("a", 300.0)
+        steam.region1("a", 300.0)
 
 
 def test_mixed_inputs_keep_nominal_and_variance():
-    plain = pyrmathsteam.region1(3.0, 300.0)
-    r = pyrmathsteam.region1(3.0, M(300.0, 0.5))
+    plain = steam.region1(3.0, 300.0)
+    r = steam.region1(3.0, M(300.0, 0.5))
     assert r.h.nominal == plain.h
     assert r.h.std_dev > 0.0
-    assert pyrmathsteam.region1(3.0, M(300.0, 0.0)).h.std_dev == 0.0
+    assert steam.region1(3.0, M(300.0, 0.0)).h.std_dev == 0.0
 
 
 def test_reused_input_difference_is_zero():
     t = M(300.0, 0.5)
-    a, b = pyrmathsteam.saturation_pressure(t), pyrmathsteam.saturation_pressure(t)
+    a, b = steam.saturation_pressure(t), steam.saturation_pressure(t)
     assert (a - b).std_dev == 0.0
 
 
 @pytest.mark.parametrize("bad", [-1.0, math.inf, math.nan])
 def test_bad_std_dev_names_std_dev(bad):
     with pytest.raises(ValueError, match="std_dev"):
-        pyrmathsteam.region1(3.0, M(300.0, bad))
+        steam.region1(3.0, M(300.0, bad))
 
 
 def test_out_of_range_nominal_and_batch():
-    with pytest.raises(pyrmathsteam.OutOfRangeError):
-        pyrmathsteam.region1(3.0, M(5000.0, 1.0))
+    with pytest.raises(steam.OutOfRangeError):
+        steam.region1(3.0, M(5000.0, 1.0))
     with pytest.raises(TypeError, match="batch"):
-        pyrmathsteam.region1([M(3.0, 0.1)], 300.0)
+        steam.region1([M(3.0, 0.1)], 300.0)
 
 
 def test_warning_class_and_no_binding_error_near_seam():
     assert issubclass(NearLimitWarning, UserWarning)
     with warnings.catch_warnings(record=True) as seen:
         warnings.simplefilter("always")
-        pyrmathsteam.saturation_pressure(M(623.15, 1.0))
+        steam.saturation_pressure(M(623.15, 1.0))
     assert all(issubclass(w.category, NearLimitWarning) for w in seen)
 
 
 def test_duration():
     start = time.perf_counter()
     for _ in range(100):
-        pyrmathsteam.region1(3.0, M(300.0, 0.5))
+        steam.region1(3.0, M(300.0, 0.5))
     assert time.perf_counter() - start < 1.0

@@ -4,8 +4,9 @@
 import re
 from pathlib import Path
 
-import pyrmathsteam as steam
 import pytest
+
+import pyrmathsteam as steam
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "tests" / "data"

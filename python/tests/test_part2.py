@@ -4,10 +4,11 @@
 import ctypes
 import inspect
 
-import pyrmathsteam as steam
 import pytest
-from pyrmathsteam import _errors, _native
 from test_part1 import _bits
+
+import pyrmathsteam as steam
+from pyrmathsteam import _errors, _native
 
 # Bit patterns from one run of the Rust core through the C exports, not oracle fixtures.
 # Each line gives function/inputs, then f64 and f32 result bits separated by colons.

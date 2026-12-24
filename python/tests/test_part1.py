@@ -11,8 +11,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmathsteam
 import pytest
+
+import pyrmathsteam
 
 ROOT = Path(__file__).resolve().parents[2]
 STUB = ROOT / "python" / "pyrmathsteam" / "__init__.pyi"
