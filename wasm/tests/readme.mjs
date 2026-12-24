@@ -92,7 +92,7 @@ test('each example prints the text block after it', () => {
 
 test('each function of the declarations has its own section', () => {
   const declared = [...readFileSync(path.join(jsDir, 'steam.d.ts'), 'utf8').match(/export interface Functions \{([^}]+)\}/)[1]
-    .matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]).filter((n) => n !== 'call');
+    .matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]).filter((n, i, a) => n !== 'call' && a.indexOf(n) === i);
   const headers = new Set([...text.matchAll(/^### `(\w+)`$/gm)].map((m) => m[1]));
   assert.deepEqual([...headers].sort(), declared.sort());
   for (const n of declared) {
