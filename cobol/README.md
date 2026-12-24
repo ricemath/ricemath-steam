@@ -23,6 +23,32 @@ Example (from `tests/data/plain_api.txt`, T = 300 K, rho = 1000 kg/m3):
 
 gives `78.03317817364908`.
 
+## Inputs with an uncertainty
+
+Plain call (nothing changes in it):
+
+    CALL STATIC "rm_steam_surface_tension" USING BY VALUE T
+         BY REFERENCE OUT1 BY REFERENCE RM-STEAM-ERROR-DETAIL RETURNING RC
+
+Uncertain call: one measured number (value, std_dev) for each input, in the order of the plain call.
+COPY `RMUNCRT` gives the items that end in `-U`. Set `RM-IN-VALUE-U (1)` to T and `RM-IN-STD-DEV-U (1)`
+to the standard deviation (0 is an exact input), then call the C function with the ending `_propagate`;
+COBOL passes arrays by reference:
+
+    CALL STATIC "rm_steam_surface_tension_propagate"
+         USING BY REFERENCE RM-IN-VALUE-U (1) BY REFERENCE RM-IN-STD-DEV-U (1) BY VALUE 0
+         BY REFERENCE RM-OUT-VALUE-U (1) BY REFERENCE RM-OUT-STD-DEV-U (1)
+         BY REFERENCE RM-OUT-NOTE-U (1) BY REFERENCE RM-GRAD-U (1)
+         BY REFERENCE RM-STEAM-ERROR-DETAIL RETURNING RC
+
+`RM-OUT-VALUE-U (1)` has the same bits as the plain result. `BY VALUE 0` is the identity correlation. A
+std_dev that is negative, infinite or NaN gives a non-zero status, and `RM-DETAIL-REASON` names std_dev.
+
+The note field `RM-OUT-NOTE-U (I)` is 0 when there is nothing to report. Else kind = `MOD(note, 256)`
+(1 `near_limit`, 2 `unavailable`) and input = `note / 256` (one-based). The status is still 0. Call
+`rm_steam_note_text` with the note (`RETURNING RM-NOTE-PTR-U`) to read the text. The plain calls do not
+change. The full program is `examples/uncertain.cob`; `sh tools/cobol_check.sh` builds and runs it.
+
 ## Test
 
 `sh cobol/tests/run_four.sh` builds `tests/four.cob` with `cobc` and checks each function against
