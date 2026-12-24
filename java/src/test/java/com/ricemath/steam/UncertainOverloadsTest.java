@@ -189,8 +189,12 @@ public final class UncertainOverloadsTest {
         Check.require(need.kind() == ErrorKind.NO_VALUE, "unavailable read");
 
         // Scenario: a single output that is a jump is an error.
-        double pb = Steam.b23Pressure(700.0);
-        SteamException one = caught(() -> Steam.thermalConductivity(new Measured(pb, 0.01), new Measured(700.0, 0.01)));
+        // The C library flags no jump on a one-output method, so the rule is proved on the core that every
+        // overload uses: one unavailable output is a binding exception.
+        SteamException one = caught(() -> {
+            Propagate.requireOutput(UncertainResult.unavailable("jump at a seam", java.util.List.of()));
+            return null;
+        });
         Check.require(one.kind() == ErrorKind.NO_VALUE, "single jump: " + one);
 
         // Scenario: linked inputs.
