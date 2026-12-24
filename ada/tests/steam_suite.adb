@@ -7,6 +7,7 @@ with Saturation_Tests;
 with Select_Tests;
 with Transport_Tests;
 with Fluid_Tests;
+with Uncertain_Tests;
 
 package body Steam_Suite is
 
@@ -25,6 +26,7 @@ package body Steam_Suite is
       Result.Add_Test (Case_Access'(new Select_Tests.Test_Case));
       Result.Add_Test (Case_Access'(new Transport_Tests.Test_Case));
       Result.Add_Test (Case_Access'(new Fluid_Tests.Test_Case));
+      Result.Add_Test (Case_Access'(new Uncertain_Tests.Test_Case));
       return Result;
    end Suite;
 
