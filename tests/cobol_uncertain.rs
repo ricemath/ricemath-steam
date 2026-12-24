@@ -1,7 +1,7 @@
 //! COBOL binding: builds `cobol/examples/uncertain.cob` and the four-function test against the
 //! release C library with cobc and runs them. The example compares the -U calls with
-//! `tests/data/uncertain_reference.tsv` (value bits equal to the plain call, std_dev, gradient),
-//! and checks the bad std_dev errors, the near_limit note, the outside-range error and the note
+//! `tests/data/uncertain_reference.tsv` (value bits equal to the plain call, `std_dev`, gradient),
+//! and checks the bad `std_dev` errors, the `near_limit` note, the outside-range error and the note
 //! text call. The programs from before the change (`cobol/tests/four.cob`) must still pass.
 
 use std::process::Command;
