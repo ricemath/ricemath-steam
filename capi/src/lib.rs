@@ -10,7 +10,9 @@ use core::ffi::c_char;
 use ricemath_steam::select::Region;
 use ricemath_steam::{Error, State};
 
+mod propagate;
 mod uncertain;
+pub use propagate::*;
 pub use uncertain::*;
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.

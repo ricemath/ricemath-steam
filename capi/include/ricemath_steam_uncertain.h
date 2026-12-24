@@ -39,6 +39,214 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #define RM_STEAM_NOTE_NEAR_LIMIT 1
 #define RM_STEAM_NOTE_UNAVAILABLE 2
 const char *rm_steam_note_text(int32_t note);
+/* Propagation: one _propagate call per in-scope function (plain input order). value and std_dev
+ * hold the n inputs as doubles (also for _f32); corr is null (identity) or n*n row-major;
+ * out_value, out_std_dev, out_note hold one element per output; out_grad is null or
+ * outputs*n row-major (output by input). Outputs are written only on status 0. */
+int32_t rm_steam_b23_pressure_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_b23_pressure_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_b23_temperature_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_b23_temperature_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_dielectric_constant_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_dielectric_constant_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_quality_ph_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_quality_ph_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_quality_ps_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_quality_ps_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_refractive_index_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_refractive_index_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region1_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region1_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region2_metastable_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region2_metastable_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region2_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region2_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region3_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region3_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region3_pt_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region3_pt_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region5_ph_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region5_ph_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region5_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region5_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region5_ps_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region5_ps_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region5_thermal_coefficients_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_region5_thermal_coefficients_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_liquid_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_liquid_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_liquid_region3_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_liquid_region3_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_vapor_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_vapor_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_vapor_region3_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturated_vapor_region3_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_pressure_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_pressure_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_pressure_slope_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_pressure_slope_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_temperature_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_temperature_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_temperature_slope_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_saturation_temperature_slope_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_state_ph_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_state_ph_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_state_ps_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_state_ps_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_state_pt_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_state_pt_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_surface_tension_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_surface_tension_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_coefficients_pt_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_coefficients_pt_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_conductivity_background_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_conductivity_background_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_conductivity_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_conductivity_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_conductivity_rho_t_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_thermal_conductivity_rho_t_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_vaporization_enthalpy_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_vaporization_enthalpy_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_viscosity_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_viscosity_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_wet_properties_px_propagate
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
+int32_t rm_steam_wet_properties_px_propagate_f32
+    (const double *value, const double *std_dev, const double *corr, double *out_value,
+    double *out_std_dev, int32_t *out_note, double *out_grad, rm_steam_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
