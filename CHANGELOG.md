@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- R: every in-scope function accepts S3 uncertain objects (class `uncertain` or `measured`, accessors `nominal_value()`, `std_dev()`, optional `covariance()`) in any scalar position, through the C `_propagate` exports. Plain calls do not change. Not run on this machine: the R tests (`r/tests/testthat/test-uncertain.R`) need the gate.
 
 - Ada: add `Measured` (Value, Std_Dev) overloads of `Surface_Tension`, `Saturation_Pressure` and `Saturation_Temperature` with gradient, `near_limit` note and `Image`; the plain calls do not change. The other in-scope functions follow.
 
