@@ -16,6 +16,31 @@ R : constant Surface.Core.Values.Real_Result := Surface.Surface_Tension (373.15)
 `R.Ok` is true and `R.Value` is the surface tension in N/m. Run the tests with
 `gprbuild -P ada/tests/ricemath_steam_tests.gpr` and `test_runner`.
 
+## Wet steam: `Quality_Ph`, `Quality_Ps`, `Wet_Properties_Px`
+
+`Generic_Select` has three calls for the saturation dome from 273.15 K to 623.15 K. Pressure `P`
+is in MPa. `Quality_Ph (P, H)` takes enthalpy in kJ/kg, and `Quality_Ps (P, S)` takes entropy in
+kJ/(kg K). Each returns the vapor mass fraction (0 to 1) as a `Real_Result`.
+`Wet_Properties_Px (P, X)` takes the vapor fraction `X` and returns a `Wet_Result` whose
+`Value` is `[v, u, h, s]` in m^3/kg, kJ/kg, kJ/kg and kJ/(kg K).
+
+Errors: `Invalid_Input` for a nonfinite value or `P <= 0` (checked `p` first, then `h`, `s` or
+`x`); `Out_Of_Range` for `p` outside the saturation pressures of 273.15 K and 623.15 K, for
+`h` or `s` outside the dome, and for `x` outside 0 to 1; `No_Value` for a result that is not
+finite in `Real`. No call raises an exception.
+
+```ada
+package Sel is new Ricemath_Steam.Generic_Select (Long_Float);
+W : constant Sel.Wet_Result := Sel.Wet_Properties_Px (1.0, 0.5);
+Q : constant Sel.Core.Values.Real_Result := Sel.Quality_Ph (1.0, W.Value (3));
+```
+
+With `Long_Float`, `W.Value` is 0.0977380590363968, 1672.16313197364, 1769.90119101004 and
+4.36170517362565, and `Q.Value` is 0.5. The tests replay `tests/data/wet_steam.tsv` and
+`tests/data/wet_steam_f32.tsv` in `ada/tests/select_tests.adb`.
+
+Not yet in Ada: `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` (no other name exists).
+
 ## Inputs with an uncertainty
 
 Give each input as one `Ricemath_Steam.Measured` (`Value`, `Std_Dev`), in the order of the plain

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Ada: add `Quality_Ph`, `Quality_Ps` and `Wet_Properties_Px` to `Generic_Select`, tested against `tests/data/wet_steam*.tsv`. `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` are still open in Ada.
 - Java: every in-scope method of `Steam` has a `Measured` overload (value with a standard deviation) that returns `UncertainResult` or `UncertainState` with the gradient, the `near_limit` warning and an optional correlation matrix. The plain calls do not change. New tests: `PlainCallsTest` (plain `double` and `float` calls compile with no cast and give the same bits) and `UncertainReferenceTest` (replay of `tests/data/uncertain_reference.tsv`); `java/README.md` and `docs/pages/functions.md` describe the calls.
 
 - R: every in-scope function accepts S3 uncertain objects (class `uncertain` or `measured`, accessors `nominal_value()`, `std_dev()`, optional `covariance()`) in any scalar position, through the C `_propagate` exports. Plain calls do not change. Not run on this machine: the R tests (`r/tests/testthat/test-uncertain.R`) need the gate.
