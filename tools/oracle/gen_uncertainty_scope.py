@@ -318,7 +318,8 @@ def main() -> None:
     text += "\n".join(c_inventory())
     text += (
         "\n\n## Perl status\n\n"
-        "The Perl module `Math::RiceMath::Steam` accepts a record `{ value => ..., std_dev => ... }` "
+        "The Perl module `Math::RiceMath::Steam` accepts a record "
+        "`{ value => ..., std_dev => ... }` "
         "for any argument of an in-scope function, under the same name. The record call runs the "
         "`_propagate` function of the C library and returns `value`, `std_dev` and `gradient`. "
         "`near_limit` calls `carp`; an `unavailable` output is `undef` with its reason in "
