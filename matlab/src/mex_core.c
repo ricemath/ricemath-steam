@@ -287,7 +287,7 @@ static mxArray *shape_result(const rmx_entry *e, const rmx_propagated *p)
             missing++;
             continue;
         }
-        outs[k] = record(p->value[k], p->std_dev[k], &p->grad[k * e->nin], e->nin);
+        outs[k] = record(p->value[k], p->std_dev[k], p->grad + (ptrdiff_t)k * e->nin, e->nin);
         if (p->note[k] % 256 == RM_STEAM_NOTE_NEAR_LIMIT) {
             mark_near_limit(e, p->note[k], outs[k], &warned);
         }
