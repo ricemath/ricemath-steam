@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- R: every in-scope function accepts S3 uncertain objects (class `uncertain` or `measured`, accessors `nominal_value()`, `std_dev()`, optional `covariance()`) in any scalar position, through the C `_propagate` exports. Plain calls do not change. Not run on this machine: the R tests (`r/tests/testthat/test-uncertain.R`) need the gate.
 
 - Fortran: add the derived type `measured` (value, std_dev) and same-name uncertain forms of `rm_steam_surface_tension`, `rm_steam_saturation_pressure` and `rm_steam_saturation_temperature` with an optional correlation matrix, a gradient, a note and `steam_note_text`; the plain calls do not change. The other in-scope procedures follow.
 

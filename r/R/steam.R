@@ -18,7 +18,11 @@ steam_error <- function(res, name) {
 call_steam <- function(name, ...) {
   args <- list(...)
   for (a in args) {
+    if (is.object(a) || is.list(a)) {
+      if (has_measured(args)) return(call_uncertain(name, args))
+    }
     if (!is.numeric(a) || length(a) != 1L) {
+      if (has_measured(args)) return(call_uncertain(name, args))
       stop(name, ": every argument must be one number", call. = FALSE)
     }
   }

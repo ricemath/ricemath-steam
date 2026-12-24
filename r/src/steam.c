@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "ricemath_steam.h"
+#include "ricemath_steam_uncertain.h"
 
 enum kind { S1, S2, D1, D2, D3, I2, A3, A4 };
 
@@ -185,10 +186,150 @@ SEXP rm_call(SEXP name, SEXP args) {
   return res;
 }
 
+typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *, double *, int32_t *,
+                           double *, rm_steam_error_detail *);
+
+typedef struct prop_entry {
+  const char *name;
+  int inputs;
+  int outputs;
+  prop_fn f64;
+  prop_fn f32;
+} prop_entry;
+
+#define PROP(n, i, o) {#n, i, o, rm_steam_##n##_propagate, rm_steam_##n##_propagate_f32}
+
+static const prop_entry PROPS[] = {
+    PROP(region1, 2, 10),
+    PROP(region2, 2, 10),
+    PROP(region3, 2, 10),
+    PROP(region5, 2, 10),
+    PROP(state_pt, 2, 10),
+    PROP(saturated_liquid, 1, 10),
+    PROP(saturated_vapor, 1, 10),
+    PROP(saturation_pressure, 1, 1),
+    PROP(saturation_temperature, 1, 1),
+    PROP(b23_pressure, 1, 1),
+    PROP(b23_temperature, 1, 1),
+    PROP(surface_tension, 1, 1),
+    PROP(viscosity, 2, 1),
+    PROP(thermal_conductivity_background, 2, 1),
+    PROP(saturation_pressure_slope, 1, 1),
+    PROP(saturation_temperature_slope, 1, 1),
+    PROP(vaporization_enthalpy, 1, 1),
+    PROP(region3_pt, 2, 10),
+    PROP(saturated_liquid_region3, 1, 10),
+    PROP(saturated_vapor_region3, 1, 10),
+    PROP(region5_thermal_coefficients, 2, 3),
+    PROP(region5_ph, 2, 10),
+    PROP(region5_ps, 2, 10),
+    PROP(state_ph, 2, 10),
+    PROP(state_ps, 2, 10),
+    PROP(thermal_coefficients_pt, 2, 3),
+    PROP(quality_ph, 2, 1),
+    PROP(quality_ps, 2, 1),
+    PROP(wet_properties_px, 2, 4),
+    PROP(thermal_conductivity_rho_t, 2, 1),
+    PROP(region2_metastable, 2, 10),
+    PROP(dielectric_constant, 2, 1),
+    PROP(refractive_index, 3, 1),
+};
+
+static SEXP real_vector(const double *x, int n) {
+  SEXP v = PROTECT(Rf_allocVector(REALSXP, n));
+  int k;
+  for (k = 0; k < n; k++) {
+    REAL(v)[k] = x[k];
+  }
+  UNPROTECT(1);
+  return v;
+}
+
+/* rm_propagate(name, value, std_dev, corr): corr is NULL or the n*n row-major correlation.
+ * Returns list(status, field, kind, values, notes, texts, grad); grad is outputs*n row-major. */
+SEXP rm_propagate(SEXP name, SEXP value, SEXP std_dev, SEXP corr) {
+  const char *text;
+  size_t len, k, i;
+  int single = 0;
+  const prop_entry *e = NULL;
+  rm_steam_error_detail det;
+  double out_value[10], out_std[10], out_grad[30];
+  int32_t out_note[10], code;
+  SEXP res, names, notes, texts;
+  if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) {
+    Rf_error("name must be one string");
+  }
+  text = CHAR(STRING_ELT(name, 0));
+  len = strlen(text);
+  if (len > 4 && strcmp(text + len - 4, "_f32") == 0) {
+    single = 1;
+    len -= 4;
+  }
+  for (i = 0; i < sizeof PROPS / sizeof PROPS[0]; i++) {
+    if (strlen(PROPS[i].name) == len && strncmp(PROPS[i].name, text, len) == 0) {
+      e = &PROPS[i];
+    }
+  }
+  if (e == NULL) {
+    Rf_error("unknown function");
+  }
+  if (TYPEOF(value) != REALSXP || TYPEOF(std_dev) != REALSXP || XLENGTH(value) != e->inputs ||
+      XLENGTH(std_dev) != e->inputs) {
+    Rf_error("wrong number of arguments");
+  }
+  if (corr != R_NilValue && (TYPEOF(corr) != REALSXP || XLENGTH(corr) != e->inputs * e->inputs)) {
+    Rf_error("wrong size of the correlation matrix");
+  }
+  memset(&det, 0, sizeof det);
+  memset(out_value, 0, sizeof out_value);
+  memset(out_std, 0, sizeof out_std);
+  memset(out_grad, 0, sizeof out_grad);
+  memset(out_note, 0, sizeof out_note);
+  code = (single ? e->f32 : e->f64)(REAL(value), REAL(std_dev), corr == R_NilValue ? NULL : REAL(corr),
+                                    out_value, out_std, out_note, out_grad, &det);
+  det.field[sizeof det.field - 1] = '\0';
+  res = PROTECT(Rf_allocVector(VECSXP, 7));
+  names = PROTECT(Rf_allocVector(STRSXP, 7));
+  SET_STRING_ELT(names, 0, Rf_mkChar("status"));
+  SET_STRING_ELT(names, 1, Rf_mkChar("field"));
+  SET_STRING_ELT(names, 2, Rf_mkChar("kind"));
+  SET_STRING_ELT(names, 3, Rf_mkChar("values"));
+  SET_STRING_ELT(names, 4, Rf_mkChar("notes"));
+  SET_STRING_ELT(names, 5, Rf_mkChar("texts"));
+  SET_STRING_ELT(names, 6, Rf_mkChar("grad"));
+  Rf_setAttrib(res, R_NamesSymbol, names);
+  SET_VECTOR_ELT(res, 0, Rf_ScalarInteger(code));
+  SET_VECTOR_ELT(res, 1, Rf_mkString(code == 0 ? "" : det.field));
+  SET_VECTOR_ELT(res, 2, Rf_mkString(rm_steam_error_kind_name(code)));
+  if (code == 0) {
+    const int m = e->outputs;
+    notes = PROTECT(Rf_allocVector(INTSXP, m));
+    texts = PROTECT(Rf_allocVector(STRSXP, m));
+    for (k = 0; k < (size_t)m; k++) {
+      const char *t = out_note[k] != 0 ? rm_steam_note_text(out_note[k]) : "";
+      INTEGER(notes)[k] = (int)out_note[k];
+      SET_STRING_ELT(texts, (R_xlen_t)k, Rf_mkChar(t != NULL ? t : ""));
+    }
+    SET_VECTOR_ELT(res, 3, real_vector(out_value, m));
+    SET_VECTOR_ELT(res, 4, notes);
+    SET_VECTOR_ELT(res, 5, texts);
+    SET_VECTOR_ELT(res, 6, real_vector(out_grad, m * e->inputs));
+    UNPROTECT(2);
+  } else {
+    SET_VECTOR_ELT(res, 3, Rf_allocVector(REALSXP, 0));
+    SET_VECTOR_ELT(res, 4, Rf_allocVector(INTSXP, 0));
+    SET_VECTOR_ELT(res, 5, Rf_allocVector(STRSXP, 0));
+    SET_VECTOR_ELT(res, 6, Rf_allocVector(REALSXP, 0));
+  }
+  UNPROTECT(2);
+  return res;
+}
+
 SEXP rm_version(void) { return Rf_mkString(rm_steam_version()); }
 
 static const R_CallMethodDef CALLS[] = {
     {"rm_call", (DL_FUNC)&rm_call, 2},
+    {"rm_propagate", (DL_FUNC)&rm_propagate, 4},
     {"rm_version", (DL_FUNC)&rm_version, 0},
     {NULL, NULL, 0},
 };
