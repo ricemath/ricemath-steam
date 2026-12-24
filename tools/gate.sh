@@ -396,6 +396,11 @@ cat target/ada-run.txt
 if [ "$ada_status" -ne 0 ]; then fail "Ada tests failed with exit status $ada_status"; fi
 echo "Ada tests: run and passed, exit status 0"
 
+step "Fortran: gfortran build of fortran/, plain example unchanged, uncertain tests against the release C library"
+require_tool gfortran
+cargo build --offline --locked $J --release -p ricemath-steam-capi
+bash tools/fortran_check.sh
+
 step "validation report matches committed output"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp target/validation-report.json docs/validation-report.json
