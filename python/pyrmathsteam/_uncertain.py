@@ -206,7 +206,7 @@ def propagate(
     return build_result(results, reasons, fields, build)
 
 
-def LIB_note_text(note: int) -> str:  # noqa-free name kept for clarity of the C call
+def LIB_note_text(note: int) -> str:  # name kept for clarity of the C call
     """Return the static C text of a note."""
     LIB.rm_steam_note_text.restype = ctypes.c_char_p
     LIB.rm_steam_note_text.argtypes = [ctypes.c_int32]
