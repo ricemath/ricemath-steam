@@ -1,0 +1,6 @@
+STEAM-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2: Perl records with std_dev
+
+Perl functions accept { value, std_dev } records through the C _propagate calls.
+Docs, scope page (regenerated), changelog, Perl test and Rust structure test added.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
