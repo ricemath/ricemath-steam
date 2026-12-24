@@ -25,16 +25,24 @@ func transportDual(rho, t Dual, h0 []float64, h1 [][]float64, scale float64) Dua
 	return zero.Scale(scale).Mul(d.Mul(s).Exp())
 }
 
-func rows[A ~[7]float64 | ~[6]float64](m []A) [][]float64 {
-	out := make([][]float64, len(m))
-	for i := range m {
-		out[i] = m[i][:]
+func viscosityRows() [][]float64 {
+	out := make([][]float64, len(viscosityH1))
+	for i := range viscosityH1 {
+		out[i] = viscosityH1[i][:]
+	}
+	return out
+}
+
+func conductivityRows() [][]float64 {
+	out := make([][]float64, len(conductivityL1))
+	for i := range conductivityL1 {
+		out[i] = conductivityL1[i][:]
 	}
 	return out
 }
 
 func viscosityFormula() Formula {
-	h1 := rows(viscosityH1[:])
+	h1 := viscosityRows()
 	return Formula{
 		Inputs: []Input{{"rho", 0, math.Inf(1)}, {"t", 273.15, 1173.15}},
 		ZeroOK: []bool{true, false},
@@ -50,7 +58,7 @@ func viscosityFormula() Formula {
 }
 
 func backgroundFormula() Formula {
-	l1 := rows(conductivityL1[:])
+	l1 := conductivityRows()
 	return Formula{
 		Inputs: []Input{{"rho", 0, math.Inf(1)}, {"t", 273.15, 1173.15}},
 		ZeroOK: []bool{true, false},
