@@ -78,101 +78,59 @@ unsafe fn propagate<T: Float, const N: usize, const M: usize>(
     unsafe { finish(result, detail) }
 }
 
+/// The inputs of one call, copied to arrays.
+struct Inputs<const N: usize> {
+    v: [f64; N],
+    s: [f64; N],
+    r: [[f64; N]; N],
+}
+
+/// Copies the inputs; the correlation stays the identity when `corr` is null.
+///
 /// # Safety
 /// As `propagate`.
-unsafe fn run<T: Float, const N: usize, const M: usize>(
-    names: &[&'static str; N],
-    a: &Args,
-    call: impl FnOnce(&[T; N], &[T; N], Option<&[[f64; N]; N]>) -> Res<T, N, M>,
-) -> Result<(), Fault> {
-    if a.value.is_null() {
-        return Err(null_fault("value", 0));
-    }
-    if a.std_dev.is_null() {
-        return Err(null_fault("std_dev", 1));
-    }
-    if a.out_value.is_null() {
-        return Err(null_fault("out_value", 3));
-    }
-    if a.out_std_dev.is_null() {
-        return Err(null_fault("out_std_dev", 4));
-    }
-    if a.out_note.is_null() {
-        return Err(null_fault("out_note", 5));
-    }
-    let mut v = [0.0_f64; N];
-    let mut s = [0.0_f64; N];
-    let mut r = [[0.0_f64; N]; N];
-    for i in 0..N {
-        // SAFETY: the caller guarantees `N` readable doubles in each array.
-        unsafe {
-            v[i] = a.value.add(i).read();
-            s[i] = a.std_dev.add(i).read();
-        }
-    }
-    if !a.corr.is_null() {
-        for (i, row) in r.iter_mut().enumerate() {
-            for (j, cell) in row.iter_mut().enumerate() {
-                // SAFETY: the caller guarantees `N * N` readable doubles.
-                *cell = unsafe { a.corr.add(i * N + j).read() };
-            }
-        }
-    }
-    for (i, (u, name)) in s.iter().zip(names).enumerate() {
-        if !(u.is_finite() && *u >= 0.0) {
-            return Err(Fault {
-                code: RM_STEAM_INVALID_STD_DEV + 256 * (i32::try_from(i).unwrap_or(0) + 1),
-                field: name,
-                reason: "std_dev is negative, infinite or NaN",
-            });
-        }
-    }
-    let tv = v.map(T::from_f64);
-    let ts = s.map(T::from_f64);
-    let corr_arg = if a.corr.is_null() { None } else { Some(&r) };
-    #[cfg(feature = "std")]
-    let Ok(result) =
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call(&tv, &ts, corr_arg)))
-    else {
-        return Err(Fault {
-            code: RM_STEAM_PANIC,
-            field: "",
-            reason: "the library had an internal error",
-        });
+unsafe fn read_inputs<const N: usize>(a: &Args) -> Inputs<N> {
+    let mut x = Inputs {
+        v: [0.0; N],
+        s: [0.0; N],
+        r: [[0.0; N]; N],
     };
-    #[cfg(not(feature = "std"))]
-    let result = call(&tv, &ts, corr_arg);
-    let fields = match result {
-        Ok(f) => f,
-        Err(UncertainError::Plain(e)) => return Err(fault_of(&e, names)),
-        Err(UncertainError::BadStdDev { input }) => {
-            return Err(Fault {
-                code: note_of(RM_STEAM_INVALID_STD_DEV, names, input),
-                field: input,
-                reason: "std_dev is negative, infinite or NaN",
-            });
+    // SAFETY: the caller guarantees `N` readable doubles at `value`.
+    let value = unsafe { core::slice::from_raw_parts(a.value, N) };
+    // SAFETY: the caller guarantees `N` readable doubles at `std_dev`.
+    let std_dev = unsafe { core::slice::from_raw_parts(a.std_dev, N) };
+    x.v.iter_mut().zip(value).for_each(|(d, c)| *d = *c);
+    x.s.iter_mut().zip(std_dev).for_each(|(d, c)| *d = *c);
+    if !a.corr.is_null() {
+        // SAFETY: the caller guarantees `N * N` readable doubles at `corr`.
+        let corr = unsafe { core::slice::from_raw_parts(a.corr, N * N) };
+        for (row, src) in x.r.iter_mut().zip(corr.chunks(N)) {
+            row.iter_mut().zip(src).for_each(|(d, c)| *d = *c);
         }
-        Err(UncertainError::BadCorrelation { reason }) => {
-            return Err(Fault {
-                code: RM_STEAM_INVALID_INPUT + 256 * 3,
-                field: "corr",
-                reason,
-            });
-        }
-        Err(UncertainError::Unavailable(u)) => {
-            return Err(Fault {
-                code: RM_STEAM_NO_VALUE,
-                field: "",
-                reason: u.reason,
-            });
-        }
-        Err(_) => {
-            return Err(Fault {
-                code: crate::RM_STEAM_UNKNOWN_ERROR,
-                field: "",
-                reason: "the error is not known to this version",
-            });
-        }
+    }
+    x
+}
+
+/// Writes the results.
+///
+/// # Safety
+/// As `propagate`.
+unsafe fn write_outputs<T: Float, const N: usize, const M: usize>(
+    a: &Args,
+    names: &[&str; N],
+    fields: &[PropField<T, N>; M],
+) {
+    // SAFETY: the caller guarantees `M` writable doubles at `out_value`.
+    let out_value = unsafe { core::slice::from_raw_parts_mut(a.out_value, M) };
+    // SAFETY: the caller guarantees `M` writable doubles at `out_std_dev`.
+    let out_std = unsafe { core::slice::from_raw_parts_mut(a.out_std_dev, M) };
+    // SAFETY: the caller guarantees `M` writable integers at `out_note`.
+    let out_note = unsafe { core::slice::from_raw_parts_mut(a.out_note, M) };
+    let mut grad = if a.out_grad.is_null() {
+        None
+    } else {
+        // SAFETY: the caller guarantees `M * N` writable doubles at `out_grad`.
+        Some(unsafe { core::slice::from_raw_parts_mut(a.out_grad, M * N) })
     };
     for (k, f) in fields.iter().enumerate() {
         let (x, u, note, g) = match f {
@@ -190,19 +148,98 @@ unsafe fn run<T: Float, const N: usize, const M: usize>(
             }
             Err(_) => (f64::NAN, f64::NAN, RM_STEAM_NOTE_UNAVAILABLE, [f64::NAN; N]),
         };
-        // SAFETY: the caller guarantees `M` writable elements in each output array and
-        // `M * N` in the gradient array when it is not null.
-        unsafe {
-            a.out_value.add(k).write(x);
-            a.out_std_dev.add(k).write(u);
-            a.out_note.add(k).write(note);
-            if !a.out_grad.is_null() {
-                for (j, gj) in g.iter().enumerate() {
-                    a.out_grad.add(k * N + j).write(*gj);
-                }
-            }
+        if let Some(d) = out_value.get_mut(k) {
+            *d = x;
+        }
+        if let Some(d) = out_std.get_mut(k) {
+            *d = u;
+        }
+        if let Some(d) = out_note.get_mut(k) {
+            *d = note;
+        }
+        if let Some(row) = grad.as_mut().and_then(|g| g.chunks_mut(N).nth(k)) {
+            row.iter_mut().zip(g).for_each(|(d, c)| *d = c);
         }
     }
+}
+
+fn convert_error<const N: usize>(e: UncertainError, names: &[&'static str; N]) -> Fault {
+    match e {
+        UncertainError::Plain(e) => fault_of(&e, names),
+        UncertainError::BadStdDev { input } => Fault {
+            code: note_of(RM_STEAM_INVALID_STD_DEV, names, input),
+            field: input,
+            reason: "std_dev is negative, infinite or NaN",
+        },
+        UncertainError::BadCorrelation { reason } => Fault {
+            code: RM_STEAM_INVALID_INPUT + 256 * 3,
+            field: "corr",
+            reason,
+        },
+        UncertainError::Unavailable(u) => Fault {
+            code: RM_STEAM_NO_VALUE,
+            field: "",
+            reason: u.reason,
+        },
+        _ => Fault {
+            code: crate::RM_STEAM_UNKNOWN_ERROR,
+            field: "",
+            reason: "the error is not known to this version",
+        },
+    }
+}
+
+fn check_pointers(a: &Args) -> Result<(), Fault> {
+    let list = [
+        (a.value.is_null(), "value", 0),
+        (a.std_dev.is_null(), "std_dev", 1),
+        (a.out_value.is_null(), "out_value", 3),
+        (a.out_std_dev.is_null(), "out_std_dev", 4),
+        (a.out_note.is_null(), "out_note", 5),
+    ];
+    match list.iter().find(|x| x.0) {
+        Some(x) => Err(null_fault(x.1, x.2)),
+        None => Ok(()),
+    }
+}
+
+/// # Safety
+/// As `propagate`.
+unsafe fn run<T: Float, const N: usize, const M: usize>(
+    names: &[&'static str; N],
+    a: &Args,
+    call: impl FnOnce(&[T; N], &[T; N], Option<&[[f64; N]; N]>) -> Res<T, N, M>,
+) -> Result<(), Fault> {
+    check_pointers(a)?;
+    // SAFETY: the pointers are not null and the caller guarantees their extents.
+    let x = unsafe { read_inputs::<N>(a) };
+    for (i, (u, name)) in x.s.iter().zip(names).enumerate() {
+        if !(u.is_finite() && *u >= 0.0) {
+            return Err(Fault {
+                code: RM_STEAM_INVALID_STD_DEV + 256 * (i32::try_from(i).unwrap_or(0) + 1),
+                field: name,
+                reason: "std_dev is negative, infinite or NaN",
+            });
+        }
+    }
+    let tv = x.v.map(T::from_f64);
+    let ts = x.s.map(T::from_f64);
+    let corr_arg = if a.corr.is_null() { None } else { Some(&x.r) };
+    #[cfg(feature = "std")]
+    let Ok(result) =
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call(&tv, &ts, corr_arg)))
+    else {
+        return Err(Fault {
+            code: RM_STEAM_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
+    };
+    #[cfg(not(feature = "std"))]
+    let result = call(&tv, &ts, corr_arg);
+    let fields = result.map_err(|e| convert_error(e, names))?;
+    // SAFETY: the pointers are not null and the caller guarantees their extents.
+    unsafe { write_outputs(a, names, &fields) };
     Ok(())
 }
 
@@ -375,7 +412,7 @@ export_both!(
     ["p", "t"],
     2,
     3,
-    |v, s, c| select::thermal_coefficients_pt_propagate(v, s, c)
+    select::thermal_coefficients_pt_propagate
 );
 export_both!(
     "Propagates `rm_steam_region5_thermal_coefficients`.",
@@ -393,7 +430,7 @@ export_both!(
     ["p", "x"],
     2,
     4,
-    |v, s, c| select::wet_properties_px_propagate(v, s, c)
+    select::wet_properties_px_propagate
 );
 
 sc!(
