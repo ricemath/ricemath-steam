@@ -3488,3 +3488,131 @@ ok 5 - Given registration map, when compared, then ids and exports match metadat
   duration_ms: 4.471245
   type: 'test'
   ...
+# Subtest: Given build inputs, when built, then layout and wasm skip are correct
+ok 6 - Given build inputs, when built, then layout and wasm skip are correct
+  ---
+  duration_ms: 1912.823833
+  type: 'test'
+  ...
+# Subtest: Given no engine, when engine is read, then it throws
+ok 7 - Given no engine, when engine is read, then it throws
+  ---
+  duration_ms: 3.722188
+  type: 'test'
+  ...
+# Subtest: Given wasm, when scalar functions run, then f64 bits match
+ok 8 - Given wasm, when scalar functions run, then f64 bits match
+  ---
+  duration_ms: 2.559563
+  type: 'test'
+  ...
+# Subtest: Given region1, when called, then fields spill in documented order
+ok 9 - Given region1, when called, then fields spill in documented order
+  ---
+  duration_ms: 2.466399
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when called, then NUM names the input
+ok 10 - Given invalid input, when called, then NUM names the input
+  ---
+  duration_ms: 1.424448
+  type: 'test'
+  ...
+# Subtest: Given errors, when call maps them, then kinds and identity survive
+ok 11 - Given errors, when call maps them, then kinds and identity survive
+  ---
+  duration_ms: 1.397414
+  type: 'test'
+  ...
+# Subtest: Given Excel prerequisites, when Excel gate runs, then every check completes
+ok 12 - Given Excel prerequisites, when Excel gate runs, then every check completes
+  ---
+  duration_ms: 10.640577
+  type: 'test'
+  ...
+# Subtest: Given malformed lint exceptions, when gated, then file and line are named
+ok 13 - Given malformed lint exceptions, when gated, then file and line are named
+  ---
+  duration_ms: 52.434472
+  type: 'test'
+  ...
+# Subtest: Given the document, when the example runs, then its output and source match
+ok 14 - Given the document, when the example runs, then its output and source match
+  ---
+  duration_ms: 157.207356
+  type: 'test'
+  ...
+# Subtest: Given metadata, when the document is read, then every id and required section exists
+ok 15 - Given metadata, when the document is read, then every id and required section exists
+  ---
+  duration_ms: 7.429897
+  type: 'test'
+  ...
+# Subtest: Given a missing document block, when compared, then the marker is named
+ok 16 - Given a missing document block, when compared, then the marker is named
+  ---
+  duration_ms: 0.951026
+  type: 'test'
+  ...
+# Subtest: Given the page examples, when each formula is replayed, then the cell values match the page
+ok 17 - Given the page examples, when each formula is replayed, then the cell values match the page
+  ---
+  duration_ms: 11.538081
+  type: 'test'
+  ...
+# Subtest: Given a changed cell value, when replayed, then the example differs
+ok 18 - Given a changed cell value, when replayed, then the example differs
+  ---
+  duration_ms: 0.578651
+  type: 'test'
+  ...
+# Excel replay: 7649 f64 R lines; unbound: []
+# Subtest: Given wrapper members, when bindings are checked, then each member has a custom function
+ok 19 - Given wrapper members, when bindings are checked, then each member has a custom function
+  ---
+  duration_ms: 15.709706
+  type: 'test'
+  ...
+# Subtest: Given native results, when Excel functions replay every f64 R line, then bits and mapped errors match
+ok 20 - Given native results, when Excel functions replay every f64 R line, then bits and mapped errors match
+  ---
+  duration_ms: 359.49206
+  type: 'test'
+  ...
+# Subtest: Given fixture files, when replay labels are checked, then every source row is represented
+ok 21 - Given fixture files, when replay labels are checked, then every source row is represented
+  ---
+  duration_ms: 20.197744
+  type: 'test'
+  ...
+# Subtest: Given the release tables, when Excel replays them, then dielectric and refractive values match the Rust tolerance
+ok 22 - Given the release tables, when Excel replays them, then dielectric and refractive values match the Rust tolerance
+  ---
+  duration_ms: 2.4761
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2920.520792
+
+== Excel: add-in build
+Excel steps: 15 s
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-steam v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work)
+   Compiling ricemath-steam-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/capi)
+    Finished `release` profile [optimized] target(s) in 9.06s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156550-fa95279d9af14d69852dc1c5318f052f/demand-3c0163c0e97a45b6bd57999c05871e7e-20261224-045936/work/excel-xll/tests/harness.c.
