@@ -1,7 +1,5 @@
 package steam
 
-import "math"
-
 // satPressureDual is the saturation pressure of t with its derivative (analytic slope).
 func satPressureDual(t float64) Dual {
 	return Dual{V: satPressure64(t), D: []float64{satSlope64(t)}}
@@ -111,4 +109,33 @@ func SaturationTemperatureSlopePropagate[T Numeric](value, stdDev []T, corr [][]
 	}, value, stdDev, corr)
 }
 
-var _ = math.Pi
+func vaporizationFormula() Formula {
+	return Formula{
+		Inputs: []Input{{"t", 273.15, 623.15}},
+		Eval: func(x []float64) ([]float64, [][]float64, error) {
+			v, err := VaporizationEnthalpy(x[0])
+			if err != nil {
+				return nil, nil, err
+			}
+			p := satPressureDual(x[0])
+			t := DualVar(x[0], 0, 1)
+			pi1, tau1, g1 := region1GibbsDual(p, t)
+			pi2, tau2, g2 := region2GibbsDual(p, t)
+			h := stateDuals(p, t, pi2, tau2, g2)[5].Sub(stateDuals(p, t, pi1, tau1, g1)[5])
+			return []float64{v}, [][]float64{h.D}, nil
+		},
+	}
+}
+
+// VaporizationEnthalpyU is VaporizationEnthalpy with the uncertainty of t.
+func VaporizationEnthalpyU[T Numeric](t Measured[T]) (Uncertain[T], error) {
+	return uncertainOf(VaporizationEnthalpyPropagate([]T{t.Value}, []T{t.StdDev}, nil))
+}
+
+// VaporizationEnthalpyPropagate takes slices of values and standard deviations and an optional correlation matrix.
+func VaporizationEnthalpyPropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
+	return propagateOne(vaporizationFormula(), func() error {
+		_, e := VaporizationEnthalpy(value[0])
+		return e
+	}, value, stdDev, corr)
+}

@@ -29,6 +29,7 @@ func oneInputGroups() []group1 {
 		{"SaturationPressure", 400, 1e-3, SaturationPressure[float64], SaturationPressureU[float64], SaturationPressurePropagate[float64], 100},
 		{"SaturationPressureSlope", 400, 1e-3, SaturationPressureSlope[float64], SaturationPressureSlopeU[float64], SaturationPressureSlopePropagate[float64], 100},
 		{"SaturationTemperature", 1.5, 1e-5, SaturationTemperature[float64], SaturationTemperatureU[float64], SaturationTemperaturePropagate[float64], 30},
+		{"VaporizationEnthalpy", 400, 1e-3, VaporizationEnthalpy[float64], VaporizationEnthalpyU[float64], VaporizationEnthalpyPropagate[float64], 700},
 		{"SaturationTemperatureSlope", 1.5, 1e-5, SaturationTemperatureSlope[float64], SaturationTemperatureSlopeU[float64], SaturationTemperatureSlopePropagate[float64], 30},
 	}
 }
