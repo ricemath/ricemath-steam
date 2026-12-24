@@ -188,6 +188,9 @@ def rows_for(*, round32: bool) -> list[str]:
         "thermal_conductivity\t200\t300\tOutOfRange:p\t-\t-",
         "thermal_conductivity_rho_t\t-1\t650\tInvalidInput:rho\t-\t-",
     ]
+    if round32:
+        # Owner decision 2026-12-23: the f32 file carries rel 1e-5 on every value row.
+        rows = [r.replace("\t1e-8", "\t1e-5") if r.endswith("\t1e-8") else r for r in rows]
     return rows
 
 
