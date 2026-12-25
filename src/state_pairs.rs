@@ -170,10 +170,6 @@ fn geometric(lo: f64, hi: f64, n: usize) -> impl Fn(usize) -> f64 {
     }
 }
 
-fn linear(lo: f64, hi: f64, n: usize) -> impl Fn(usize) -> f64 {
-    move |i| lo + (hi - lo) * (i as f64 / n as f64)
-}
-
 /// The temperature grid: 0.5 K steps to 1073.15 K, then 5 K steps to 2273.15 K.
 fn t_grid(i: usize) -> f64 {
     if i <= 1600 {
