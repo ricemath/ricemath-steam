@@ -11,6 +11,7 @@ These pages follow the task groups in the [README](../../README.md).
 - [Compute dense water states from density and temperature](water-state-from-density-temperature.md): Evaluate the IF97 region 3 Helmholtz equation when density is known.
 - [Find an IF97 region and the B23 boundary](if97-region-and-b23-boundary.md): Classify a pressure–temperature pair or locate the regions 2–3 boundary.
 - [Compute water viscosity, thermal conductivity and surface tension](water-viscosity-conductivity-surface-tension.md): Use the industrial viscosity, background conductivity and water–vapor surface tension correlations.
+- [Run one function on a whole column of data](bulk-data.md): Make one call for many rows in Rust, C and Python, with failed rows, chunks and threads.
 
 ## Which function do I need?
 

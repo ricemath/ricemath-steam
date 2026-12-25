@@ -67,6 +67,16 @@ out of range: p
 found: None
 ```
 
+### Bulk call for a whole column
+
+`call_batch(function, inputs, outputs, status)` runs a function on a whole column of rows with one
+call into the library. It works on `array.array` and other buffers, and needs no other package.
+`call_array(function, inputs)` takes lists, NumPy arrays and pandas columns; it needs the extra
+`pip install "pyrmathsteam[numpy]"` and raises an `ImportError` that names the extra without it. A
+bad row gives NaN and a status that is not 0. In one test a loop of plain calls took about 7000 ns
+for each row and one bulk call about 100 ns for each row. See the guide
+[bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md).
+
 ## Functions
 
 Each function also has an `_f32` form, for example `state_pt_f32`. It takes and gives single precision numbers. Its inputs, limits and errors are the same.

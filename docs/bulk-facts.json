@@ -1,0 +1,13 @@
+{
+  "functions_with_bulk_call": 45,
+  "languages": ["rust", "c", "python"],
+  "unit": "ns for each row, best of five runs",
+  "commands": [
+    "cargo bench --offline --locked --bench bulk",
+    "python3 tools/bench/bench_bulk.py"
+  ],
+  "measurements": [
+    {"function": "saturation_pressure", "rows": 1000, "python_loop_ns": 6941.3, "python_bulk_ns": 101.8, "rust_loop_ns": 26.3, "rust_bulk_ns": 23.8},
+    {"function": "saturation_pressure", "rows": 100000, "python_loop_ns": 9279.0, "python_bulk_ns": 37.6, "rust_loop_ns": 15.7, "rust_bulk_ns": 21.4}
+  ]
+}
