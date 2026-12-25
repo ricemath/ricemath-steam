@@ -62,9 +62,15 @@ func propParse(name, which string) (Property, error) {
 }
 
 var propPairs = [][2]Property{
-	{PropPressure, PropTemperature}, {PropPressure, PropEnthalpy}, {PropPressure, PropEntropy},
-	{PropPressure, PropQuality}, {PropTemperature, PropQuality}, {PropTemperature, PropEntropy},
-	{PropTemperature, PropVolume}, {PropTemperature, PropDensity}, {PropPressure, PropVolume},
+	{PropPressure, PropTemperature},
+	{PropPressure, PropEnthalpy},
+	{PropPressure, PropEntropy},
+	{PropPressure, PropQuality},
+	{PropTemperature, PropQuality},
+	{PropTemperature, PropEntropy},
+	{PropTemperature, PropVolume},
+	{PropTemperature, PropDensity},
+	{PropPressure, PropVolume},
 	{PropEnthalpy, PropEntropy},
 }
 
@@ -148,8 +154,10 @@ func PropertyOf[T Float](output, input1 Property, value1 T, input2 Property, val
 		l, err := ThermalConductivityRhoT(st.Rho, st.T)
 		return float64(l), err
 	}
-	direct := map[Property]T{PropTemperature: st.T, PropPressure: st.P, PropEnthalpy: st.H, PropEntropy: st.S,
-		PropVolume: st.V, PropDensity: st.Rho, PropInternalEnergy: st.U, PropCp: st.Cp, PropCv: st.Cv, PropSpeedOfSound: st.W}
+	direct := map[Property]T{
+		PropTemperature: st.T, PropPressure: st.P, PropEnthalpy: st.H, PropEntropy: st.S,
+		PropVolume: st.V, PropDensity: st.Rho, PropInternalEnergy: st.U, PropCp: st.Cp, PropCv: st.Cv, PropSpeedOfSound: st.W,
+	}
 	if v, ok := direct[output]; ok {
 		return float64(v), nil
 	}
