@@ -1043,7 +1043,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   t = 453.0356 K, h = 1769.901191 kJ/kg
   ```
 
-- **Method:** Mixes the saturated liquid and vapor: liquid + x × (vapor − liquid). A value within 1e-12 of an end counts as that end.
 
 ### `StateTx`
 - **In plain words:** Tells you the state of wet steam, when you know its temperature and vapor fraction.
@@ -1067,7 +1066,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   p = 0.101418 MPa
   ```
 
-- **Method:** Takes the saturation pressure at `t` and mixes the saturated liquid and vapor.
 
 ### `StateTs`
 - **In plain words:** Tells you the state, when you know its temperature and entropy.
@@ -1095,7 +1093,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   p = 1.000000 MPa
   ```
 
-- **Method:** A wet state when `s` is between the saturated entropies at `t`. Else a scan and a Brent solve of `s(p, t) = s` for the pressure.
 
 ### `PressuresTs`
 - **In plain words:** Tells you the pressures of the single-phase states that have a given temperature and entropy. Use it when `StateTs` says `ambiguous`.
@@ -1123,7 +1120,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   p1 = 2.000000 MPa, p2 = 18.8866 MPa, two = true
   ```
 
-- **Method:** The same scan as `StateTs`. Two roots are the result, not an error.
 
 ### `StateTv`
 - **In plain words:** Tells you the state, when you know its temperature and specific volume.
@@ -1151,7 +1147,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   p = 1.000000 MPa
   ```
 
-- **Method:** A wet state when `v` is between the saturated volumes at `t`. Else a scan and a Brent solve for the pressure.
 
 ### `StateTrho`
 - **In plain words:** Tells you the state, when you know its temperature and density.
@@ -1179,7 +1174,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   p = 1.000000 MPa
   ```
 
-- **Method:** Calls `StateTv` with `v = 1/rho`.
 
 ### `StatePv`
 - **In plain words:** Tells you the state, when you know its pressure and specific volume.
@@ -1207,7 +1201,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   t = 700.000000 K
   ```
 
-- **Method:** A wet state when `v` is between the saturated volumes at `p`. Else a scan of the temperature (0.5 K steps) and a Brent solve.
 
 ### `StateHs`
 - **In plain words:** Tells you the state, when you know its enthalpy and entropy. Use it for a turbine or a compressor.
@@ -1235,7 +1228,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   p = 1.000000 MPa
   ```
 
-- **Method:** Finds the pressure on the line of constant entropy where the enthalpy matches (48 grid points and one Brent solve).
 
 ### `StateFrom`
 - **In plain words:** Tells you the state, when you give two known properties by their `Property` value, in either order.
@@ -1263,7 +1255,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   t = 700.000000 K
   ```
 
-- **Method:** Pairs: (P, T), (P, H), (P, S), (P, Q), (T, Q), (T, S), (T, V), (T, D), (P, V) and (H, S). It calls `StatePt`, `StatePh`, `StatePs`, `StatePx`, `StateTx`, `StateTs`, `StateTv`, `StateTrho`, `StatePv` or `StateHs`.
 
 ### `PropertyOf`
 - **In plain words:** Tells you one property of water, when you know two other properties.
@@ -1288,7 +1279,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   rho = 35.350700 kg/m3
   ```
 
-- **Method:** Builds the state with `StateFrom`, then reads the field. Values are IAPWS-IF97, not IAPWS-95 as in CoolProp.
 
 ### `PropertyText`
 - **In plain words:** Tells you one property of water by name, when you know two other properties by name. Names are not case sensitive.
@@ -1313,7 +1303,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   rho = 35.350700 kg/m3
   ```
 
-- **Method:** Names: temperature, pressure, enthalpy, entropy, volume, density, internal_energy, cp, cv, speed_of_sound, quality, viscosity, thermal_conductivity, surface_tension, prandtl; letters T, P, H, S, D, U, Q, C, O, A, V, L, I.
 
 ### `IonizationPkw`
 - **In plain words:** Tells you the ionization constant of water as pKw, when you know temperature and density.
@@ -1337,7 +1326,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   pKw = 13.906672
   ```
 
-- **Method:** IAPWS R11-24. Computes pKw from the temperature and the density of water.
 
 ### `IonizationPkwPt`
 - **In plain words:** Tells you pKw of water, when you know pressure and temperature.
@@ -1361,7 +1349,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   pKw = 11.850010
   ```
 
-- **Method:** Takes the density from `StatePt`, then as `IonizationPkw`.
 
 ### `IonizationPkwSaturatedLiquid`
 - **In plain words:** Tells you pKw of saturated liquid water, when you know the temperature.
@@ -1384,7 +1371,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   pKw = 13.933993
   ```
 
-- **Method:** Takes the density from `SaturatedLiquid`, then as `IonizationPkw`.
 
 ### `NeutralPh`
 - **In plain words:** Tells you the pH of neutral water, when you know pressure and temperature.
@@ -1408,7 +1394,6 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
   pH = 5.925005
   ```
 
-- **Method:** pKw / 2.
 
 ## Errors
 

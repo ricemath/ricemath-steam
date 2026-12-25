@@ -1100,7 +1100,6 @@ console.log(s.t, s.h);
 453.03563239146666 1769.9011910100367
 ```
 
-- **Method:** Mixes the saturated liquid and vapor: liquid + x × (vapor − liquid).
 
 ### `stateTx`
 - **In plain words:** Tells you the state of wet steam, when you know temperature and vapor fraction.
@@ -1123,7 +1122,6 @@ console.log(steam.f64.stateTx(373.15, 1).p);
 0.10141797792131028
 ```
 
-- **Method:** Takes the saturation pressure at `t` and mixes the saturated liquid and vapor.
 
 ### `stateTs`
 - **In plain words:** Tells you the state, when you know temperature and entropy.
@@ -1147,7 +1145,6 @@ console.log(steam.f64.stateTs(a.t, a.s).p);
 1
 ```
 
-- **Method:** Wet state when `s` is between the saturated entropies at `t`. Else a scan and a Brent solve of `s(p, t) = s` for the pressure. Two states with this entropy (liquid below 277.2 K) throw `OUT_OF_RANGE` with the reason `ambiguous`; use `pressuresTs` to get both pressures. Region 3 is not covered.
 
 ### `stateTv`
 - **In plain words:** Tells you the state, when you know temperature and specific volume.
@@ -1171,7 +1168,6 @@ console.log(steam.f64.stateTv(a.t, a.v).p);
 1
 ```
 
-- **Method:** Wet state when `v` is between the saturated volumes at `t`. Else a scan and a Brent solve for the pressure. Region 3 is not covered.
 
 ### `stateTrho`
 - **In plain words:** Tells you the state, when you know temperature and density.
@@ -1195,7 +1191,6 @@ console.log(steam.f64.stateTrho(a.t, a.rho).p);
 1
 ```
 
-- **Method:** The same as `stateTv` with `v = 1/rho`.
 
 ### `statePv`
 - **In plain words:** Tells you the state, when you know pressure and specific volume.
@@ -1219,7 +1214,6 @@ console.log(steam.f64.statePv(a.p, a.v).t);
 700
 ```
 
-- **Method:** Wet state when `v` is between the saturated volumes at `p`. Else a scan of the temperature (0.5 K steps) and a Brent solve. Two temperatures (near 4 °C) throw `OUT_OF_RANGE` with the reason `ambiguous`.
 
 ### `stateHs`
 - **In plain words:** Tells you the state, when you know enthalpy and entropy. Use it for a turbine or a compressor.
@@ -1243,7 +1237,6 @@ console.log(steam.f64.stateHs(a.h, a.s).p);
 1
 ```
 
-- **Method:** Finds the pressure on the line of constant entropy where the enthalpy matches (48 grid points and one Brent solve). Region 3 is not covered.
 
 ### `pressuresTs`
 - **In plain words:** Tells you the pressures of the states that have one temperature and one entropy. Use it when `stateTs` says `ambiguous`.
@@ -1267,7 +1260,6 @@ console.log(p1, p2);
 1.9999999999992064 18.88655275613995
 ```
 
-- **Method:** The same scan as `stateTs`. Two roots are the result, not an error.
 
 ### `ionizationPkw`
 - **In plain words:** Tells you the ionization constant of water as pKw, when you know temperature and density.
@@ -1290,7 +1282,6 @@ console.log(steam.f64.ionizationPkw(300, 1000));
 13.906672285187998
 ```
 
-- **Method:** IAPWS R11-24.
 
 ### `ionizationPkwPt`
 - **In plain words:** Tells you pKw of water, when you know pressure and temperature.
@@ -1313,7 +1304,6 @@ console.log(steam.f64.ionizationPkwPt(10, 400));
 11.85000961955274
 ```
 
-- **Method:** Takes the density from `statePt`, then as `ionizationPkw`.
 
 ### `ionizationPkwSaturatedLiquid`
 - **In plain words:** Tells you pKw of boiling liquid water, when you know the temperature.
@@ -1335,7 +1325,6 @@ console.log(steam.f64.ionizationPkwSaturatedLiquid(300));
 13.933992778033602
 ```
 
-- **Method:** Takes the density from `saturatedLiquid`, then as `ionizationPkw`.
 
 ### `neutralPh`
 - **In plain words:** Tells you the pH of neutral water, when you know pressure and temperature.
@@ -1358,7 +1347,6 @@ console.log(steam.f64.neutralPh(10, 400));
 5.92500480977637
 ```
 
-- **Method:** pKw / 2.
 
 ### `property`
 - **In plain words:** Tells you one property of water, when you know two other properties. The properties are given by integer code.
@@ -1384,7 +1372,6 @@ console.log(steam.f64.property(5, 1, 10, 0, 700));
 35.35069987497606
 ```
 
-- **Method:** Builds the state of the pair (P-T, P-H, P-S, P-quality, T-quality, T-S, T-V, T-density, P-V or H-S, in either order) and reads the property. Quality of a single-phase state, and viscosity, conductivity and Prandtl number of wet steam, throw `NO_VALUE`. A pair that is not supported throws `INVALID_INPUT` named `input`.
 
 ### `propertyText`
 - **In plain words:** Tells you one property of water by name, when you know two other properties by name. Names are not case sensitive.
@@ -1410,7 +1397,6 @@ console.log(steam.f64.propertyText('D', 'P', 10, 'T', 700));
 35.35069987497606
 ```
 
-- **Method:** Looks up the codes of the names and calls `property`. An unknown name throws `INVALID_INPUT` with the input `output`, `input1` or `input2`.
 
 ## Errors
 
