@@ -49,8 +49,22 @@ The note field `RM-OUT-NOTE-U (I)` is 0 when there is nothing to report. Else ki
 `rm_steam_note_text` with the note (`RETURNING RM-NOTE-PTR-U`) to read the text. The plain calls do not
 change. The full program is `examples/uncertain.cob`; `sh tools/cobol_check.sh` builds and runs it.
 
+## Other C functions (23)
+
+The 23 functions that had no COBOL test are called in the same way: `b23_pressure`, `b23_temperature`, `quality_ph`,
+`quality_ps`, `region3_pt`, `region5_ph`, `region5_ps`, `region5_thermal_coefficients`, `region_of`,
+`saturated_liquid`, `saturated_liquid_region3`, `saturated_vapor`, `saturated_vapor_region3`,
+`saturation_pressure_slope`, `saturation_temperature_slope`, `state_ph`, `state_ps`, `state_pt`,
+`thermal_coefficients_pt`, `thermal_conductivity_background`, `vaporization_enthalpy`, `viscosity` and
+`wet_properties_px` (each with the prefix `rm_steam_`). A result with several values is a record
+(`RM-STEAM-STATE`) or a table of `COMP-2`. `sh cobol/tests/run_missing.sh` checks them. See
+`docs/pages/functions.md`.
+
 ## Test
 
 `sh cobol/tests/run_four.sh` builds `tests/four.cob` with `cobc` and checks each function against
 `tests/data/` (read in place): bit equality for dielectric and refractive index, relative 1e-8 for the
 conductivity and the metastable volume, and the invalid-input rows.
+
+`sh cobol/tests/run_missing.sh` builds `tests/missing.cob` and checks every 4th reference row of the 23 functions
+above at `|y - o| <= k eps scale` (the bound of the Rust tests), plus one invalid input for each.
