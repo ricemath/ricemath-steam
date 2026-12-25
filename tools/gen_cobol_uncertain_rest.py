@@ -43,8 +43,7 @@ def fold(text: str) -> str:
     lines = []
     for line in text.split("\n"):
         if len(line) > 72 and "CALL STATIC" in line:
-            lines.append(line[:72])
-            lines.append("      -    " + '"' + line[72:])
+            lines.extend((line[:72], "      -    " + '"' + line[72:]))
         else:
             lines.append(line)
     return "\n".join(lines)
@@ -68,9 +67,10 @@ def main() -> None:
     names = "\n              OR ".join(
         f'"{n}"' for n in [f for f, _ in FUNCS] + list(ALIASES)
     )
-    template = (Path(__file__).parent / "cobol_uncertain_rest.tmpl").read_text()
     out = (
-        template.replace("@@PLAIN_DISPATCH@@", plain_disp)
+        (Path(__file__).parent / "cobol_uncertain_rest.tmpl")
+        .read_text()
+        .replace("@@PLAIN_DISPATCH@@", plain_disp)
         .replace("@@U_DISPATCH@@", u_disp)
         .replace("@@PARAGRAPHS@@", paras)
         .replace("@@NAMES@@", names)
