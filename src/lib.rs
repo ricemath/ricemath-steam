@@ -71,6 +71,7 @@ pub mod by_name;
 pub mod conductivity;
 pub mod conductivity_critical;
 pub mod dielectric;
+pub mod ionization;
 pub mod refractive;
 pub mod region1;
 pub mod region2;
