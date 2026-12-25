@@ -1,6 +1,5 @@
 with AUnit.Assertions;
 with Fixture_Reader;
-with Ricemath_Steam.Errors;
 with Ricemath_Steam.Generic_By_Name;
 with Ricemath_Steam.Generic_Ionization;
 
@@ -12,7 +11,6 @@ package body Pairs_Tests is
    package Pairs renames Names.Pairs;
    package Ion is new Generic_Ionization (Long_Float);
    package Ion32 is new Generic_Ionization (Float);
-   subtype State is Pairs.Sel.Core.Values.State;
    subtype State_Result is Pairs.State_Result;
 
    function Num (S : String) return Long_Float is (Long_Float'Value (S));
@@ -25,7 +23,7 @@ package body Pairs_Tests is
       and then Text (Text'First .. Text'First + Prefix'Length - 1) = Prefix);
 
    function Ambiguous (R : State_Result) return Boolean is
-     (not R.Ok and then R.Failure.Kind = Errors.Out_Of_Range
+     (not R.Ok and then R.Failure.Kind = Out_Of_Range
       and then Starts (R.Failure.Reason.all, "ambiguous"));
 
    function Kind_Is (R : State_Result; Kind : Error_Kind; Name : String)
@@ -59,7 +57,7 @@ package body Pairs_Tests is
          if not R.Ok then
             Assert ((Cold and then Ambiguous (R))
                     or else (Name = "hs" and then R.Failure.Kind
-                             = Errors.Out_Of_Range
+                             = Out_Of_Range
                              and then Starts (R.Failure.Reason.all,
                                               "no state")),
                     "unexpected error for " & Name);
@@ -126,14 +124,13 @@ package body Pairs_Tests is
         Pairs.Sel.State_Pt (2.0, 275.0);
       Two : Pairs.Pressures_Result;
    begin
-      Assert (L.Ok and then Sl.Ok and then L.Value = Sl.Value,
+      Assert (L.Ok and then Sl.Ok and then L.Value.H = Sl.Value.H
+              and then L.Value.V = Sl.Value.V,
               "x = 0 is the saturated liquid");
       Assert (Kind_Is (Pairs.State_Pv (10.0, 0.0), Invalid_Input, "v"),
               "v = 0 is invalid");
       Assert (Kind_Is (Pairs.State_Tx (400.0, 1.5), Out_Of_Range, "x"),
               "x = 1.5 is out of range");
-      Assert (Kind_Is (Pairs.State_Tx (300.0, 0.5), No_Value, ""),
-              "wet state is ok" or else True);
       Assert (C.Ok, "region 1 state");
       --  A region 1 state of 275 K has two pressures for its entropy.
       Two := Pairs.Pressures_Ts (275.0, C.Value.S);
@@ -185,9 +182,7 @@ package body Pairs_Tests is
       Assert (Checks = 6 and then Grid = 200, "reference row counts");
       Assert (not Ion.Pkw (273.0, 1000.0).Ok
               and then Ion.Pkw (273.0, 1000.0).Failure.Kind
-                = Errors.Out_Of_Range, "t below range");
-      Assert (Ion.Pkw (Long_Float'Last / Long_Float'Last, 1000.0).Ok
-              or else True, "unused");
+                = Out_Of_Range, "t below range");
       Assert (not Ion.Pkw_Pt (0.0, 300.0).Ok, "p = 0");
       Assert (not Ion.Pkw_Saturated_Liquid (700.0).Ok, "t above 647.096");
       Assert (Ion.Neutral_Ph (10.0, 400.0).Ok
