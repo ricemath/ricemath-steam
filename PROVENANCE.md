@@ -57,5 +57,8 @@ The NOTICE file also records mpmath and numpy (BSD-3-Clause), which the test gen
 The metastable-vapor files `tests/data/region2_metastable.tsv` and
 `tests/data/region2_metastable_f32.tsv` were generated independently with mpmath 1.3.0
 and numpy 2.3.5; their headers record the actual Python version and generation date.
-| https://iapws.org/technical-guidance/release/Ionization | 2026-12-25 | 8946792e8b101893b0411b5e3d27c793df78370fb9ff7c5e3a7ac9ba8e0145cd | docs/sources/iapws-r11-24-ionization-constant.pdf |
+| https://iapws.org/technical-guidance/release/Ionization | 2026-12-25 | 8946792e8b101893b0411b5e3d27c793df78370fb9ff7c5e3a7ac9ba8e0145cd | not kept: docs/sources/iapws-r11-24-ionization-constant.pdf |
 | https://iapws.org/technical-guidance/release/Ionization.download | 2026-12-25 | 7e0dc09f7ed9e1927c904d44644a9f6664440d0e5e1f58799e683bcb341a278c | docs/sources/iapws-r11-24-ionization-constant-release.pdf |
+
+KEEP, IAPWS R8-97 (docs/sources/iapws-r8-97-dielectric.pdf): page 1 reads "©1997 International Association for the Properties of Water and Steam. Publication in whole or in part is allowed in all countries provided that attribution is given to the International Association for the Properties of Water and Steam." Attribution: International Association for the Properties of Water and Steam (IAPWS), Release on the Static Dielectric Constant of Ordinary Water Substance (R8-97), 1997; the file is byte-identical (sha256 7bdbfca0c607f1ccab17ef02feae91aece85fe100aefcec554d5669f17613c12) to https://iapws.org/technical-guidance/release/Dielec.download.
+IAPWS releases: publication in whole or in part is allowed in all countries provided that attribution is given to the International Association for the Properties of Water and Steam.
