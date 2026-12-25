@@ -17,7 +17,8 @@ HEADER = ROOT / "capi" / "include" / "ricemath_steam.h"
 UNCERTAIN_HEADER = ROOT / "capi" / "include" / "ricemath_steam_uncertain.h"
 OUT = ROOT / "matlab" / "generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice"
-SKIP = ("error_kind", "error_kind_name", "version")
+SKIP = ("error_kind", "error_kind_name", "version", "property_text")
+CODES = ("output", "input1", "input2")
 UNITS = {
     "p": "pressure in MPa",
     "t": "temperature in K",
@@ -26,6 +27,9 @@ UNITS = {
     "s": "specific entropy in kJ/(kg K)",
     "v": "specific volume in m^3/kg",
     "x": "vapor fraction (dimensionless)",
+    "output": "property code of the result (integer, 0 T, 1 P, 2 h, 3 s, 4 v, 5 rho, 6 u, 7 cp, 8 cv, 9 w, 10 x, 11 mu, 12 lambda, 13 sigma, 14 Pr)",
+    "input1": "property code of the first input (integer, same codes)",
+    "input2": "property code of the second input (integer, same codes)",
     "value1": "first input value, in the unit of its input code",
     "value2": "second input value, in the unit of its input code",
     "wavelength": "vacuum wavelength in micrometres",
@@ -44,7 +48,11 @@ def parse(text: str) -> tuple[list[Func], list[str]]:
         if not m or m.group(1).endswith("_f32") or m.group(1) in SKIP:
             continue
         args = [a.strip() for a in m.group(2).split(",")]
-        inputs = [a.split()[-1] for a in args if a.startswith("double ") and "*" not in a]
+        inputs = [
+            a.split()[-1]
+            for a in args
+            if a.startswith(("double ", "int32_t ")) and "*" not in a
+        ]
         out = next(a for a in args if " *out" in a or "(*out)" in a)
         size = re.search(r"\[(\d)\]", out)
         if "rm_steam_state" in out:
@@ -94,7 +102,10 @@ def caller(func: Func, names: list[str]) -> str:
     lines += ["    rm_steam_error_detail *d)", "{"]
     for single in (True, False):
         suffix, ctype = ("_f32", "float") if single else ("", "double")
-        args = ", ".join(f"(float)a[{i}]" if single else f"a[{i}]" for i in range(len(inputs)))
+        args = ", ".join(
+            f"(int32_t)a[{i}]" if n in CODES else f"(float)a[{i}]" if single else f"a[{i}]"
+            for i, n in enumerate(inputs)
+        )
         decl = {
             "state": f"rm_steam_state{suffix} o = {{0}};",
             "array": f"{ctype} o[{count}] = {{0}};",
