@@ -13,7 +13,6 @@ with Ricemath_Steam.Generic_State;
 
 package body Ricemath_Steam.Generic_State_Uncertain is
    use Core_Texts;
-   use type Uncertain.Measured;
 
    H_Name : aliased constant String := "h";
    S_Name : aliased constant String := "s";
@@ -51,7 +50,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
             Failure : Errors.Error;
       end case;
    end record;
-   --  The outputs of one plain call as Long_Float; Real values keep their bits.
+   --  The outputs of one plain call as Long_Float; Real values keep bits.
 
    generic
       type Num is digits <>;
@@ -123,8 +122,11 @@ package body Ricemath_Steam.Generic_State_Uncertain is
         V => [S.Value (1), S.Value (2), S.Value (3), others => 0.0])
       else (Ok => False, Failure => S.Failure));
 
-   type Wide_Access is access function (X : In_Vec) return Flat;
-
+   function Run
+     (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
+      Plain : Flat;
+      Wide : not null access function (X : In_Vec) return Flat)
+      return Uncertain.Vector_Result;
    function Run
      (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
       Plain : Flat;
