@@ -89,7 +89,7 @@ Overloads exist today for `Surface_Tension`, `Saturation_Pressure`, `Saturation_
 `Region1`, `Region2`, `Region2_Metastable`, `Region3`, `Region3_Pt`, `Region5`, `Region5_Ph`,
 `Region5_Ps`, `Region5_Thermal_Coefficients`, `State_Pt`, `Saturated_Liquid`, `Saturated_Vapor`,
 `Saturated_Liquid_Region3`, `Saturated_Vapor_Region3`, `Wet_Properties_Px`, `Quality_Ph`,
-`Quality_Ps`, `Thermal_Conductivity_Background` and `Thermal_Conductivity_Rho_T`. A state call
+`Quality_Ps`, `Thermal_Conductivity_Background`, `Thermal_Conductivity_Rho_T`, `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt`. A state call
 returns a `Vector_Result`: `Items (1 .. Count)` are the outputs p, t, rho, v, u, h, s, cp, cv, w
 (`Wet_Properties_Px`: v, u, h, s; thermal coefficients: alpha, kappa, mu). Read each item with
 `Uncertain.Value`, `Std_Dev`, `Slope (Item, J)` and `Image`. The scalar calls return a `Result`.
@@ -99,9 +99,25 @@ a Romberg-extended five-point difference of the plain formula in `Long_Float`. F
 the smooth forward formula. The inputs are independent: the Ada forms take no correlation matrix.
 The tests replay `tests/data/uncertain_reference.tsv` in `ada/tests/state_uncertain_tests.adb`.
 
-Not in Ada: `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` (the plain calls do not exist yet,
-so no uncertain form can have the plain value) and the correlation matrix of every Ada form.
+`State_Ph` and `State_Ps` give the ten state outputs and `Thermal_Coefficients_Pt` gives alpha, kappa and mu. The gradient of `State_Ph` and `State_Ps` uses the implicit function rule on the forward state `State_Pt`.
+
+Plain call and call with an uncertainty, side by side:
+
+```ada
+package Unc is new Ricemath_Steam.Generic_State_Uncertain (Long_Float);
+A : constant Sel.Core.Values.State_Result := Sel.State_Ph (3.0, 1000.0);
+B : constant Unc.Vector_Result := Unc.State_Ph ((3.0, 0.01), (1000.0, 5.0));
+C : constant Sel.Thermal_Result := Sel.Thermal_Coefficients_Pt (0.1, 300.0);
+D : constant Unc.Vector_Result :=
+  Unc.Thermal_Coefficients_Pt ((0.1, 0.001), (300.0, 0.5));
+```
+
+`Unc.Uncertain.Value (B.Items (2))` has the bits of `A.Value.T`, and `Std_Dev` gives its standard deviation. Likewise item 1 of `D` has the bits of `C.Value (1)`.
+
+Not in Ada: `thermal_conductivity` of the C library (p, t). Ada has no plain call of (p, t); it has the parts `Thermal_Conductivity_Background` and `Thermal_Conductivity_Rho_T`, and both have a `Measured` form. The correlation matrix of every Ada form is also not in Ada.
+
+The test `tests/ada_uncertain_coverage.rs` (in the gate) reads `capi/include/ricemath_steam_uncertain.h` and fails when a function with a `_u` or `_propagate` form has no same-name `Measured` overload in `ada/src/` and is not in its short reasoned list.
 
 ## Release notes
 
-The uncertain overloads for `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` follow with their plain calls.
+`State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` have `Measured` overloads in `Generic_State_Uncertain`.

@@ -393,6 +393,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "Ada: every uncertainty form of the C header has an Ada overload or a reason"
+cargo test --offline --locked $J --test ada_uncertain_coverage
+
 step "Ada: AUnit tests of the library, clean build and run from the repository root (ada/)"
 require_tool gprbuild
 GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
