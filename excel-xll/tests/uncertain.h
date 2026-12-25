@@ -67,8 +67,8 @@ static void uncertain_checks(HMODULE module) {
     const XLOPER12 *got = call_u(module, "state_pt", exact, 2);
     check(got != NULL && got->val.array.rows == 10 && got->val.array.lparray[1].val.num == 0, "exact inputs");
     check(got != NULL && got->val.array.lparray[2].xltype == xltypeStr && got->val.array.lparray[2].val.str[0] == 0, "empty note");
-    const double near[] = {273.17, 0.1};
-    got = call_u(module, "saturation_pressure", near, 1);
+    const double edge[] = {273.17, 0.1};
+    got = call_u(module, "saturation_pressure", edge, 1);
     check(got != NULL && note_is(&got->val.array.lparray[2], "near_limit"), "near_limit note");
     const double jump[] = {10, 1073.15, 0, 0.5};
     got = call_u(module, "state_pt", jump, 2);
