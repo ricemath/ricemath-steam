@@ -1079,16 +1079,11 @@ console.log(steam.f64.thermalConductivityRhoT(222, 647.35));
 - **Method:** Evaluates the IAPWS conductivity equation with the critical enhancement.
 
 ### `statePx`
-
 - **In plain words:** Tells you the state of wet steam, when you know pressure and vapor fraction.
 - **Call:** `steam.f64.statePx(p, x)`. For single precision, use `steam.f32.statePx(...)`. TypeScript type: `statePx(p: number, x: number): State`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `p` | `number` | MPa | pressure | from the saturation pressure at 273.15 K to that at 623.15 K |
-| `x` | `number` | none | vapor mass fraction | from 0 to 1 |
-
+  - `p`: `number`; MPa; pressure; from the saturation pressure at 273.15 K to that at 623.15 K
+  - `x`: `number`; vapor mass fraction; from 0 to 1
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1108,16 +1103,11 @@ console.log(s.t, s.h);
 - **Method:** Mixes the saturated liquid and vapor: liquid + x × (vapor − liquid).
 
 ### `stateTx`
-
 - **In plain words:** Tells you the state of wet steam, when you know temperature and vapor fraction.
 - **Call:** `steam.f64.stateTx(t, x)`. For single precision, use `steam.f32.stateTx(...)`. TypeScript type: `stateTx(t: number, x: number): State`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | `number` | K | temperature | from 273.15 to 623.15 |
-| `x` | `number` | none | vapor mass fraction | from 0 to 1 |
-
+  - `t`: `number`; K; temperature; from 273.15 to 623.15
+  - `x`: `number`; vapor mass fraction; from 0 to 1
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1136,16 +1126,11 @@ console.log(steam.f64.stateTx(373.15, 1).p);
 - **Method:** Takes the saturation pressure at `t` and mixes the saturated liquid and vapor.
 
 ### `stateTs`
-
 - **In plain words:** Tells you the state, when you know temperature and entropy.
 - **Call:** `steam.f64.stateTs(t, s)`. For single precision, use `steam.f32.stateTs(...)`. TypeScript type: `stateTs(t: number, s: number): State`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | `number` | K | temperature | from 273.15 to 2273.15 |
-| `s` | `number` | kJ/(kg K) | entropy | finite |
-
+  - `t`: `number`; K; temperature; from 273.15 to 2273.15
+  - `s`: `number`; kJ/(kg K); entropy; finite
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1165,16 +1150,11 @@ console.log(steam.f64.stateTs(a.t, a.s).p);
 - **Method:** Wet state when `s` is between the saturated entropies at `t`. Else a scan and a Brent solve of `s(p, t) = s` for the pressure. Two states with this entropy (liquid below 277.2 K) throw `OUT_OF_RANGE` with the reason `ambiguous`; use `pressuresTs` to get both pressures. Region 3 is not covered.
 
 ### `stateTv`
-
 - **In plain words:** Tells you the state, when you know temperature and specific volume.
 - **Call:** `steam.f64.stateTv(t, v)`. For single precision, use `steam.f32.stateTv(...)`. TypeScript type: `stateTv(t: number, v: number): State`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | `number` | K | temperature | from 273.15 to 2273.15 |
-| `v` | `number` | m³/kg | specific volume | more than 0 |
-
+  - `t`: `number`; K; temperature; from 273.15 to 2273.15
+  - `v`: `number`; m³/kg; specific volume; more than 0
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1194,16 +1174,11 @@ console.log(steam.f64.stateTv(a.t, a.v).p);
 - **Method:** Wet state when `v` is between the saturated volumes at `t`. Else a scan and a Brent solve for the pressure. Region 3 is not covered.
 
 ### `stateTrho`
-
 - **In plain words:** Tells you the state, when you know temperature and density.
 - **Call:** `steam.f64.stateTrho(t, rho)`. For single precision, use `steam.f32.stateTrho(...)`. TypeScript type: `stateTrho(t: number, rho: number): State`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | `number` | K | temperature | from 273.15 to 2273.15 |
-| `rho` | `number` | kg/m³ | density | more than 0 |
-
+  - `t`: `number`; K; temperature; from 273.15 to 2273.15
+  - `rho`: `number`; kg/m³; density; more than 0
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1223,16 +1198,11 @@ console.log(steam.f64.stateTrho(a.t, a.rho).p);
 - **Method:** The same as `stateTv` with `v = 1/rho`.
 
 ### `statePv`
-
 - **In plain words:** Tells you the state, when you know pressure and specific volume.
 - **Call:** `steam.f64.statePv(p, v)`. For single precision, use `steam.f32.statePv(...)`. TypeScript type: `statePv(p: number, v: number): State`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `p` | `number` | MPa | pressure | more than 0, at most 100 |
-| `v` | `number` | m³/kg | specific volume | more than 0 |
-
+  - `p`: `number`; MPa; pressure; more than 0, at most 100
+  - `v`: `number`; m³/kg; specific volume; more than 0
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1252,16 +1222,11 @@ console.log(steam.f64.statePv(a.p, a.v).t);
 - **Method:** Wet state when `v` is between the saturated volumes at `p`. Else a scan of the temperature (0.5 K steps) and a Brent solve. Two temperatures (near 4 °C) throw `OUT_OF_RANGE` with the reason `ambiguous`.
 
 ### `stateHs`
-
 - **In plain words:** Tells you the state, when you know enthalpy and entropy. Use it for a turbine or a compressor.
 - **Call:** `steam.f64.stateHs(h, s)`. For single precision, use `steam.f32.stateHs(...)`. TypeScript type: `stateHs(h: number, s: number): State`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `h` | `number` | kJ/kg | enthalpy | finite |
-| `s` | `number` | kJ/(kg K) | entropy | finite |
-
+  - `h`: `number`; kJ/kg; enthalpy; finite
+  - `s`: `number`; kJ/(kg K); entropy; finite
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1281,16 +1246,11 @@ console.log(steam.f64.stateHs(a.h, a.s).p);
 - **Method:** Finds the pressure on the line of constant entropy where the enthalpy matches (48 grid points and one Brent solve). Region 3 is not covered.
 
 ### `pressuresTs`
-
 - **In plain words:** Tells you the pressures of the states that have one temperature and one entropy. Use it when `stateTs` says `ambiguous`.
 - **Call:** `steam.f64.pressuresTs(t, s)`. For single precision, use `steam.f32.pressuresTs(...)`. TypeScript type: `pressuresTs(t: number, s: number): readonly [number, number]`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | `number` | K | temperature | from 273.15 to 2273.15 |
-| `s` | `number` | kJ/(kg K) | entropy | finite |
-
+  - `t`: `number`; K; temperature; from 273.15 to 2273.15
+  - `s`: `number`; kJ/(kg K); entropy; finite
 - **Result:** A frozen array `[p1, p2]` in MPa. `p2` is NaN when only one state has this entropy.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1310,16 +1270,11 @@ console.log(p1, p2);
 - **Method:** The same scan as `stateTs`. Two roots are the result, not an error.
 
 ### `ionizationPkw`
-
 - **In plain words:** Tells you the ionization constant of water as pKw, when you know temperature and density.
 - **Call:** `steam.f64.ionizationPkw(t, rho)`. For single precision, use `steam.f32.ionizationPkw(...)`. TypeScript type: `ionizationPkw(t: number, rho: number): number`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | `number` | K | temperature | from 273.15 to 1273.15 |
-| `rho` | `number` | kg/m³ | density | from 0 to 1690 |
-
+  - `t`: `number`; K; temperature; from 273.15 to 1273.15
+  - `rho`: `number`; kg/m³; density; from 0 to 1690
 - **Result:** A `number`, pKw with no unit.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1338,16 +1293,11 @@ console.log(steam.f64.ionizationPkw(300, 1000));
 - **Method:** IAPWS R11-24.
 
 ### `ionizationPkwPt`
-
 - **In plain words:** Tells you pKw of water, when you know pressure and temperature.
 - **Call:** `steam.f64.ionizationPkwPt(p, t)`. For single precision, use `steam.f32.ionizationPkwPt(...)`. TypeScript type: `ionizationPkwPt(p: number, t: number): number`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `p` | `number` | MPa | pressure | more than 0, at most 1000 |
-| `t` | `number` | K | temperature | from 273.15 to 1273.15 |
-
+  - `p`: `number`; MPa; pressure; more than 0, at most 1000
+  - `t`: `number`; K; temperature; from 273.15 to 1273.15
 - **Result:** A `number`, pKw with no unit.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1366,15 +1316,10 @@ console.log(steam.f64.ionizationPkwPt(10, 400));
 - **Method:** Takes the density from `statePt`, then as `ionizationPkw`.
 
 ### `ionizationPkwSaturatedLiquid`
-
 - **In plain words:** Tells you pKw of boiling liquid water, when you know the temperature.
 - **Call:** `steam.f64.ionizationPkwSaturatedLiquid(t)`. For single precision, use `steam.f32.ionizationPkwSaturatedLiquid(...)`. TypeScript type: `ionizationPkwSaturatedLiquid(t: number): number`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | `number` | K | temperature | from 273.15 to 647.096 |
-
+  - `t`: `number`; K; temperature; from 273.15 to 647.096
 - **Result:** A `number`, pKw with no unit.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1393,16 +1338,11 @@ console.log(steam.f64.ionizationPkwSaturatedLiquid(300));
 - **Method:** Takes the density from `saturatedLiquid`, then as `ionizationPkw`.
 
 ### `neutralPh`
-
 - **In plain words:** Tells you the pH of neutral water, when you know pressure and temperature.
 - **Call:** `steam.f64.neutralPh(p, t)`. For single precision, use `steam.f32.neutralPh(...)`. TypeScript type: `neutralPh(p: number, t: number): number`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `p` | `number` | MPa | pressure | more than 0, at most 1000 |
-| `t` | `number` | K | temperature | from 273.15 to 1273.15 |
-
+  - `p`: `number`; MPa; pressure; more than 0, at most 1000
+  - `t`: `number`; K; temperature; from 273.15 to 1273.15
 - **Result:** A `number`, pH with no unit.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1421,19 +1361,14 @@ console.log(steam.f64.neutralPh(10, 400));
 - **Method:** pKw / 2.
 
 ### `property`
-
 - **In plain words:** Tells you one property of water, when you know two other properties. The properties are given by integer code.
 - **Call:** `steam.f64.property(output, input1, value1, input2, value2)`. For single precision, use `steam.f32.property(...)`. TypeScript type: `property(output: number, input1: number, value1: number, input2: number, value2: number): number`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `output` | `number` | none | code of the result | 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension, 14 Prandtl number |
-| `input1` | `number` | none | code of the first known property | as `output` |
-| `value1` | `number` | unit of the property | value of the first known property | as the state function of the pair |
-| `input2` | `number` | none | code of the second known property | as `output` |
-| `value2` | `number` | unit of the property | value of the second known property | as the state function of the pair |
-
+  - `output`: `number`; code of the result; 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension, 14 Prandtl number
+  - `input1`: `number`; code of the first known property; as `output`
+  - `value1`: `number`; unit of the property; value of the first known property; as the state function of the pair
+  - `input2`: `number`; code of the second known property; as `output`
+  - `value2`: `number`; unit of the property; value of the second known property; as the state function of the pair
 - **Result:** A `number`: K, MPa, kJ/kg, kJ/(kg K), m³/kg, kg/m³ or m/s for the state properties; viscosity in Pa s, conductivity in W/(m K), surface tension in N/m; quality and Prandtl number have no unit.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.
@@ -1452,19 +1387,14 @@ console.log(steam.f64.property(5, 1, 10, 0, 700));
 - **Method:** Builds the state of the pair (P-T, P-H, P-S, P-quality, T-quality, T-S, T-V, T-density, P-V or H-S, in either order) and reads the property. Quality of a single-phase state, and viscosity, conductivity and Prandtl number of wet steam, throw `NO_VALUE`. A pair that is not supported throws `INVALID_INPUT` named `input`.
 
 ### `propertyText`
-
 - **In plain words:** Tells you one property of water by name, when you know two other properties by name. Names are not case sensitive.
 - **Call:** `steam.f64.propertyText(output, input1, value1, input2, value2)`. For single precision, use `steam.f32.propertyText(...)`. TypeScript type: `propertyText(output: string, input1: string, value1: number, input2: string, value2: number): number`.
 - **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `output` | `string` | none | name of the result | temperature, pressure, enthalpy, entropy, volume, density, internal_energy, cp, cv, speed_of_sound, quality, viscosity, thermal_conductivity, surface_tension, prandtl, or the letters T, P, H, S, D, U, Q, C, O, A, V, L, I |
-| `input1` | `string` | none | name of the first known property | as `output` |
-| `value1` | `number` | unit of the property | value of the first known property | as the state function of the pair |
-| `input2` | `string` | none | name of the second known property | as `output` |
-| `value2` | `number` | unit of the property | value of the second known property | as the state function of the pair |
-
+  - `output`: `string`; name of the result; temperature, pressure, enthalpy, entropy, volume, density, internal_energy, cp, cv, speed_of_sound, quality, viscosity, thermal_conductivity, surface_tension, prandtl, or the letters T, P, H, S, D, U, Q, C, O, A, V, L, I
+  - `input1`: `string`; name of the first known property; as `output`
+  - `value1`: `number`; unit of the property; value of the first known property; as the state function of the pair
+  - `input2`: `string`; name of the second known property; as `output`
+  - `value2`: `number`; unit of the property; value of the second known property; as the state function of the pair
 - **Result:** A `number`, as `property`.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.

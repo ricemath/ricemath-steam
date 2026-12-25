@@ -1127,25 +1127,15 @@ Cell values:
 **Method:** Solves the IF97 region 1 or region 2 equation for the temperature that matches the entropy.
 
 ### `STATE_PX`
-
 **In plain words:** Tells you the full state of wet or saturated water, when you know its pressure and the share of steam by mass.
-
 - **Call:** `=STEAM.STATE_PX(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `p` | number (cell or typed value) | see meaning | Pressure in MPa, saturation at 273.15 K through 623.15 K | see meaning |
-| `x` | number (cell or typed value) | see meaning | Dimensionless vapor mass fraction, 0 <= x <= 1 | see meaning |
-
+  - `p`: number (cell or typed value); Pressure in MPa, saturation at 273.15 K through 623.15 K
+  - `x`: number (cell or typed value); Dimensionless vapor mass fraction, 0 <= x <= 1
 **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-
 **Example:**
 
 ```excel
@@ -1161,25 +1151,15 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `STATE_TX`
-
 **In plain words:** Tells you the full state of wet or saturated water, when you know its temperature and the share of steam by mass.
-
 - **Call:** `=STEAM.STATE_TX(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | number (cell or typed value) | see meaning | Temperature in K, 273.15 <= t <= 623.15 | see meaning |
-| `x` | number (cell or typed value) | see meaning | Dimensionless vapor mass fraction, 0 <= x <= 1 | see meaning |
-
+  - `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 623.15
+  - `x`: number (cell or typed value); Dimensionless vapor mass fraction, 0 <= x <= 1
 **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-
 **Example:**
 
 ```excel
@@ -1195,26 +1175,16 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `STATE_TS`
-
 **In plain words:** Tells you the full state of water, when you know its temperature and entropy.
-
 - **Call:** `=STEAM.STATE_TS(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | number (cell or typed value) | see meaning | Temperature in K, 273.15 <= t <= 1073.15 | see meaning |
-| `s` | number (cell or typed value) | see meaning | Finite entropy in kJ/(kg K) | see meaning |
-
+  - `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15
+  - `s`: number (cell or typed value); Finite entropy in kJ/(kg K)
 **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - Two states fit the pair: `#VALUE!` with the reason `ambiguous`. Use `PRESSURES_TS` or give a different pair.
-
 **Example:**
 
 ```excel
@@ -1230,26 +1200,16 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `STATE_TV`
-
 **In plain words:** Tells you the full state of water, when you know its temperature and the volume of one kilogram.
-
 - **Call:** `=STEAM.STATE_TV(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | number (cell or typed value) | see meaning | Temperature in K, 273.15 <= t <= 1073.15 | see meaning |
-| `v` | number (cell or typed value) | see meaning | Finite specific volume in m^3/kg, v > 0 | see meaning |
-
+  - `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15
+  - `v`: number (cell or typed value); Finite specific volume in m^3/kg, v > 0
 **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - Two states fit the pair: `#VALUE!` with the reason `ambiguous`. Use `PRESSURES_TS` or give a different pair.
-
 **Example:**
 
 ```excel
@@ -1265,26 +1225,16 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `STATE_TRHO`
-
 **In plain words:** Tells you the full state of water, when you know its temperature and density.
-
 - **Call:** `=STEAM.STATE_TRHO(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | number (cell or typed value) | see meaning | Temperature in K, 273.15 <= t <= 1073.15 | see meaning |
-| `rho` | number (cell or typed value) | see meaning | Finite density in kg/m^3, rho > 0 | see meaning |
-
+  - `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15
+  - `rho`: number (cell or typed value); Finite density in kg/m^3, rho > 0
 **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - Two states fit the pair: `#VALUE!` with the reason `ambiguous`. Use `PRESSURES_TS` or give a different pair.
-
 **Example:**
 
 ```excel
@@ -1300,26 +1250,16 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `STATE_PV`
-
 **In plain words:** Tells you the full state of water, when you know its pressure and the volume of one kilogram.
-
 - **Call:** `=STEAM.STATE_PV(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `p` | number (cell or typed value) | see meaning | Pressure in MPa, 0 < p <= 100 | see meaning |
-| `v` | number (cell or typed value) | see meaning | Finite specific volume in m^3/kg, v > 0 | see meaning |
-
+  - `p`: number (cell or typed value); Pressure in MPa, 0 < p <= 100
+  - `v`: number (cell or typed value); Finite specific volume in m^3/kg, v > 0
 **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - Two states fit the pair: `#VALUE!` with the reason `ambiguous`. Use `PRESSURES_TS` or give a different pair.
-
 **Example:**
 
 ```excel
@@ -1335,26 +1275,16 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `STATE_HS`
-
 **In plain words:** Tells you the full state of water, when you know its enthalpy and entropy.
-
 - **Call:** `=STEAM.STATE_HS(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `h` | number (cell or typed value) | see meaning | Finite enthalpy in kJ/kg | see meaning |
-| `s` | number (cell or typed value) | see meaning | Finite entropy in kJ/(kg K) | see meaning |
-
+  - `h`: number (cell or typed value); Finite enthalpy in kJ/kg
+  - `s`: number (cell or typed value); Finite entropy in kJ/(kg K)
 **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - Two states fit the pair: `#VALUE!` with the reason `ambiguous`. Use `PRESSURES_TS` or give a different pair.
-
 **Example:**
 
 ```excel
@@ -1370,26 +1300,16 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `PRESSURES_TS`
-
 **In plain words:** Tells you the pressures that fit one temperature and one entropy. Some pairs fit two states.
-
 - **Call:** `=STEAM.PRESSURES_TS(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | number (cell or typed value) | see meaning | Temperature in K, 273.15 <= t <= 1073.15 | see meaning |
-| `s` | number (cell or typed value) | see meaning | Finite entropy in kJ/(kg K) | see meaning |
-
+  - `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15
+  - `s`: number (cell or typed value); Finite entropy in kJ/(kg K)
 **Result:** One row of 2 cells: `p1` and `p2`, in MPa. When only one state fits, `p2` shows #NUM!.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - The pair fits more than two states or none: `#VALUE!`.
-
 **Example:**
 
 ```excel
@@ -1405,25 +1325,15 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `IONIZATION_PKW`
-
 **In plain words:** Tells you the ionization constant of water (pKw), when you know its temperature and density.
-
 - **Call:** `=STEAM.IONIZATION_PKW(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | number (cell or typed value) | see meaning | Temperature in K | see meaning |
-| `rho` | number (cell or typed value) | see meaning | Density in kg/m^3 | see meaning |
-
+  - `t`: number (cell or typed value); Temperature in K
+  - `rho`: number (cell or typed value); Density in kg/m^3
 **Result:** One number, dimensionless.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-
 **Example:**
 
 ```excel
@@ -1439,25 +1349,15 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `IONIZATION_PKW_PT`
-
 **In plain words:** Tells you the ionization constant of water (pKw), when you know its pressure and temperature.
-
 - **Call:** `=STEAM.IONIZATION_PKW_PT(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `p` | number (cell or typed value) | see meaning | Pressure in MPa | see meaning |
-| `t` | number (cell or typed value) | see meaning | Temperature in K | see meaning |
-
+  - `p`: number (cell or typed value); Pressure in MPa
+  - `t`: number (cell or typed value); Temperature in K
 **Result:** One number, dimensionless.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-
 **Example:**
 
 ```excel
@@ -1473,24 +1373,14 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `IONIZATION_PKW_SATURATED_LIQUID`
-
 **In plain words:** Tells you the ionization constant of water (pKw) on the line of saturated liquid, when you know the temperature.
-
 - **Call:** `=STEAM.IONIZATION_PKW_SATURATED_LIQUID(A1)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `t` | number (cell or typed value) | see meaning | Temperature in K | see meaning |
-
+  - `t`: number (cell or typed value); Temperature in K
 **Result:** One number, dimensionless.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-
 **Example:**
 
 ```excel
@@ -1506,25 +1396,15 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `NEUTRAL_PH`
-
 **In plain words:** Tells you the pH of neutral water, when you know its pressure and temperature.
-
 - **Call:** `=STEAM.NEUTRAL_PH(A1, A2)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `p` | number (cell or typed value) | see meaning | Pressure in MPa | see meaning |
-| `t` | number (cell or typed value) | see meaning | Temperature in K | see meaning |
-
+  - `p`: number (cell or typed value); Pressure in MPa
+  - `t`: number (cell or typed value); Temperature in K
 **Result:** One number, dimensionless.
-
 **Errors:**
-
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-
 **Example:**
 
 ```excel
@@ -1540,29 +1420,19 @@ Cell values:
 **Method:** The Rust function of the same name, built for WebAssembly and called from the add-in. The state pairs search for the state with the IF97 `(p, t)` equations; see `docs/expansion/states-from-other-pairs-rs.md`.
 
 ### `PROPERTY`
-
 **In plain words:** Tells you one property of water, when you give the name of the property you want and two other properties with their names.
-
 - **Call:** `=STEAM.PROPERTY(A1, A2, A3, A4, A5)`, with each input in its own cell.
-
 **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `output` | text (cell or typed value) | see meaning | Name of the property to return, such as D, H, S or density | see meaning |
-| `input1` | text (cell or typed value) | see meaning | Name of the first input property, such as P or T | see meaning |
-| `value1` | number (cell or typed value) | see meaning | Value of the first input, in the unit of its property | see meaning |
-| `input2` | text (cell or typed value) | see meaning | Name of the second input property, such as P or T | see meaning |
-| `value2` | number (cell or typed value) | see meaning | Value of the second input, in the unit of its property | see meaning |
-
+  - `output`: text (cell or typed value); Name of the property to return, such as D, H, S or density
+  - `input1`: text (cell or typed value); Name of the first input property, such as P or T
+  - `value1`: number (cell or typed value); Value of the first input, in the unit of its property
+  - `input2`: text (cell or typed value); Name of the second input property, such as P or T
+  - `value2`: number (cell or typed value); Value of the second input, in the unit of its property
 **Result:** One number, in the unit of the output property (units as in the `State` fields: MPa, K, kJ/kg, kJ/(kg K), kg/m³, m³/kg, m/s, Pa s, W/(m K), N/m).
-
 **Errors:**
-
 - A name is not a property name: `#NUM!` with the list of names. Names: temperature, pressure, enthalpy, entropy, volume, density, internal_energy, cp, cv, speed_of_sound, quality, viscosity, thermal_conductivity, surface_tension, prandtl, or the letters T, P, H, S, D, U, Q, C, O, A, V, L, I.
 - A value is NaN or infinite: `#NUM!`.
 - The pair fits no state, or the output has no value there (for example quality of a single-phase state): `#NUM!` or `#VALUE!` as the status says.
-
 **Example:**
 
 ```excel
