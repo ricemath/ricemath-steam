@@ -24,7 +24,11 @@ function check_states()
         wet = strcmp(f{1}, 'wet');
         x = str2double(f{2});
         v = cellfun(@str2double, f(3:8));
-        p = v(1); t = v(2); vol = v(3); h = v(5); s = v(6);
+        p = v(1);
+        t = v(2);
+        vol = v(3);
+        h = v(5);
+        s = v(6);
         if wet
             matched = matched + same_state(ricemath.steam.state_tx(t, x), p, t, 1e-8);
             matched = matched + same_state(ricemath.steam.state_px(p, x), p, t, 1e-8);
@@ -39,8 +43,9 @@ function check_states()
         end
         [r, err] = ricemath.steam.state_hs(h, s);
         if isempty(err)
-            assert(abs(r.h - h) <= 1e-7 * max(abs(h), 1) && abs(r.s - s) <= 1e-7 * max(abs(s), 1), ...
-                   'state_hs does not keep its pair');
+            ok = abs(r.h - h) <= 1e-7 * max(abs(h), 1);
+            ok = ok && abs(r.s - s) <= 1e-7 * max(abs(s), 1);
+            assert(ok, 'state_hs does not keep its pair');
         end
         [r, err] = ricemath.steam.state_pv(p, vol);
         if isempty(err)
