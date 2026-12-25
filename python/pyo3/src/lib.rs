@@ -258,8 +258,8 @@ fn bulk_shape(name: &str) -> PyResult<(u16, usize, usize)> {
 fn bulk_call_batch(
     py: Python<'_>,
     name: &str,
-    inputs: Vec<Bound<'_, PyAny>>,
-    outputs: Vec<Bound<'_, PyAny>>,
+    inputs: &[Bound<'_, PyAny>],
+    outputs: &[Bound<'_, PyAny>],
     status: &Bound<'_, PyAny>,
 ) -> PyResult<()> {
     let (id, _, _) = bulk_shape(name)?;
