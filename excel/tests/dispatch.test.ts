@@ -71,8 +71,8 @@ await test("Given the by-name call, when called, then it matches the code form a
     functions.property("d", "p", 10, "t", 700),
   );
   assert.throws((): number => functions.property("Z", "P", 10, "T", 700), /#NUM!.*output/);
-  assert.throws((): number => functions.state_px(3, 2), /#VALUE!.*x/);
-  assert.throws((): number => functions.state_px(NaN, 0.5), /#NUM!.*p/);
+  assert.throws((): unknown => functions.state_px(3, 2), /#VALUE!.*x/);
+  assert.throws((): unknown => functions.state_px(NaN, 0.5), /#NUM!.*p/);
 });
 await test("Given invalid input, when called, then NUM names the input", (): void => {
   for (const t of [NaN, Infinity, -1]) {

@@ -13,7 +13,8 @@ assert.ok(wasm, "RICEMATH_STEAM_WASM must name the wasm module");
 const steam = await load(readFileSync(wasm));
 setEngine(steam);
 setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
-const bound: Record<string, ((...args: number[]) => number | number[][]) | undefined> = functions;
+const bound: Record<string, ((...args: number[]) => number | number[][]) | undefined> =
+  functions as unknown as Record<string, ((...args: number[]) => number | number[][]) | undefined>;
 const snake = (member: string): string => member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 const rows = results(path);
 // The 13 names from state_px on are replayed by pairs.test.ts, from tests/data/state_pairs.tsv and ionization_reference.tsv.
