@@ -11,7 +11,11 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
         let found = ["release", "debug"]
             .iter()
-            .map(|d| root.join("target").join(d).join("libricemath_steam_capi.so"))
+            .map(|d| {
+                root.join("target")
+                    .join(d)
+                    .join("libricemath_steam_capi.so")
+            })
             .find(|p| p.is_file());
         let Some(lib) = found else {
             eprintln!("skipped: libricemath_steam_capi.so is not built");

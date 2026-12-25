@@ -25,7 +25,13 @@ fn copy_dir(from: &Path, to: &Path) {
 fn copy_tree(name: &str) -> PathBuf {
     let dest = root().join("target").join("bulk_docs_tests").join(name);
     let _ = fs::remove_dir_all(&dest);
-    for dir in ["src", "spec", "capi/include", "python/pyrmathsteam", "docs/pages"] {
+    for dir in [
+        "src",
+        "spec",
+        "capi/include",
+        "python/pyrmathsteam",
+        "docs/pages",
+    ] {
         copy_dir(&root().join(dir), &dest.join(dir));
     }
     for file in [
@@ -84,9 +90,7 @@ fn a_new_fitting_function_that_is_not_in_the_table_is_named() {
     let tree = copy_tree("newfn");
     let path = tree.join("src/b23.rs");
     let mut text = fs::read_to_string(&path).unwrap();
-    text.push_str(
-        "\npub fn brand_new_probe<T: Float>(t: T) -> Result<T, Error> {\n    Ok(t)\n}\n",
-    );
+    text.push_str("\npub fn brand_new_probe<T: Float>(t: T) -> Result<T, Error> {\n    Ok(t)\n}\n");
     fs::write(&path, text).unwrap();
     let (ok, out) = run_check(&tree);
     assert!(!ok && out.contains("brand_new_probe"), "{out}");
@@ -98,7 +102,11 @@ fn a_changed_sources_line_fails() {
     let tree = copy_tree("sources");
     let path = tree.join("docs/pages/functions.md");
     let text = fs::read_to_string(&path).unwrap();
-    fs::write(&path, text.replacen("**Sources:** IAPWS", "**Sources:** Other", 1)).unwrap();
+    fs::write(
+        &path,
+        text.replacen("**Sources:** IAPWS", "**Sources:** Other", 1),
+    )
+    .unwrap();
     let (ok, out) = run_check(&tree);
     assert!(!ok && out.contains("Sources line"), "{out}");
 }
