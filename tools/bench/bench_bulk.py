@@ -1,17 +1,14 @@
 """Measure the Python loop and the Python bulk call (standard library only).
 
-Run: RICEMATH_STEAM_LIB=target/release/libricemath_steam_capi.so python3 -I tools/bench/bench_bulk.py
+Run: PYTHONPATH=python RICEMATH_STEAM_LIB=target/release/libricemath_steam_capi.so python3 tools/bench/bench_bulk.py
 Prints one line for each case: function, rows, ns for each row of the loop and of the bulk call.
 """
 
 import array
 import sys
 import time
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
-
-import pyrmathsteam  # noqa: E402 - the path is set above
+import pyrmathsteam
 
 ROWS = (1000, 100000)
 WORK = 2_000_000
