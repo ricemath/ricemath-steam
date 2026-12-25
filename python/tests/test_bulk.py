@@ -1,15 +1,15 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Bulk call from Python: bits equal the plain call, no NumPy for call_batch, the extra for call_array."""
+"""Bulk call from Python: plain-call bits, no NumPy for call_batch, the extra for call_array."""
 
 import array
 import math
 import struct
 import sys
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
-import pytest
-
 import pyrmathsteam
+import pytest
 from pyrmathsteam import _bulk
 
 T = [300.0, 450.0, float("nan"), 650.0, -5.0, 373.15, 620.0, 280.0]
@@ -20,7 +20,11 @@ def bits(x: float) -> int:
     return struct.unpack("<Q", struct.pack("<d", x))[0]
 
 
-def run_batch(call, name: str, t: list[float]) -> tuple[array.array, array.array]:
+def run_batch(
+    call: Callable[..., None], name: str, t: list[float]
+) -> tuple[array.array, array.array]:
+    call: Callable[..., None], name: str, t: list[float]
+) -> tuple[array.array, array.array]:
     """Run a saturation_pressure column through a call_batch form on array.array data."""
     out, status = array.array("d", [0.0] * len(t)), array.array("i", [-1] * len(t))
     call(name, [array.array("d", t)], [out], status)
@@ -41,8 +45,8 @@ def check_rows(out: array.array, status: array.array, t: list[float]) -> None:
 
 
 @pytest.mark.parametrize("call", [_bulk.call_batch, _bulk.call_batch_ctypes])
-def test_call_batch_array_data_equals_plain_call(call) -> None:
-    """Given array.array data, when call_batch runs, then rows equal the plain call; bad row has NaN."""
+def test_call_batch_array_data_equals_plain_call(call: Callable[..., None]) -> None:
+    """Given array.array data, when call_batch runs, then rows equal the plain call."""
     out, status = run_batch(call, "saturation_pressure", T)
     check_rows(out, status, T)
     assert any(s != 0 for s in status)
@@ -85,7 +89,14 @@ def test_four_threads_equal_one_call() -> None:
     t = [280.0 + 3.0 * i for i in range(64)]
     whole, whole_status = run_batch(_bulk.call_batch, "saturation_pressure", t)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        parts = list(pool.map(lambda k: run_batch(_bulk.call_batch, "saturation_pressure", t[16 * k : 16 * k + 16]), range(4)))
+        parts = list(
+            pool.map(
+                lambda k: run_batch(
+                    _bulk.call_batch, "saturation_pressure", t[16 * k : 16 * k + 16]
+                ),
+                range(4),
+            )
+        )
     joined = [x for out, _ in parts for x in out]
     assert [bits(x) for x in joined] == [bits(x) for x in whole]
     assert [s for _, st in parts for s in st] == list(whole_status)
@@ -96,7 +107,7 @@ def test_call_errors_raise_before_a_write() -> None:
     out, status = array.array("d", [7.0] * 3), array.array("i", [-1] * 3)
     with pytest.raises(ValueError, match="unknown"):
         _bulk.call_batch("nope", [array.array("d", T[:3])], [out], status)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="length"):
         _bulk.call_batch("saturation_pressure", [array.array("d", T[:2])], [out], status)
     assert list(out) == [7.0] * 3
     assert list(status) == [-1] * 3
