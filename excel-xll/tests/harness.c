@@ -11,10 +11,13 @@
 #include <winnls.h>
 
 #define UDF(name, id, shape, help) {"xll_" #name, "STEAM." #id, TYPE_##shape, help},
+#define UDFU(name, id, n, m, help) {"xll_" #name "_u", "STEAM." #id "_U", TYPE_N##n##U, help},
 static const struct { const char *symbol, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
+#include "udf_u_list.h"
 };
 #undef UDF
+#undef UDFU
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static int failures, frees, reject_registration;
 static void check(int ok, const char *what) {
@@ -306,6 +309,7 @@ static void replay(HMODULE module, const char *filename) {
                  counts.replayed, counts.skipped, counts.differences, total);
 }
 #include "docs.h"
+#include "uncertain.h"
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
@@ -327,6 +331,7 @@ int main(int argc, char **argv) {
     addition_reference_rows(module, "tests/data/conductivity_critical.tsv", 0);
     addition_reference_rows(module, "tests/data/region2_metastable.tsv", 1);
     coverage();
+    uncertain_checks(module);
     replay(module, argc >= 3 ? argv[2] : NULL);
     double expected = 0;
     check(rm_steam_b23_pressure(700, &expected, NULL) == 0, "C pressure");

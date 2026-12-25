@@ -27,11 +27,14 @@ _Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 size");
 enum { xltypeNum = 1, xltypeStr = 2, xltypeBool = 4, xltypeErr = 16,
        xltypeMulti = 64, xltypeMissing = 128, xltypeNil = 256,
        xlbitXLFree = 0x1000, xlbitDLLFree = 0x4000,
-       xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
+       xlerrValue = 15, xlerrNum = 36, xlerrNA = 42, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 #define TYPE_U1 "QB$"
 #define TYPE_U2 "QBB$"
 #define TYPE_U3 "QBBB$"
 #define TYPE_S2 "QBB$"
+#define TYPE_N1U "QBB$"
+#define TYPE_N2U "QBBBB$"
+#define TYPE_N3U "QBBBBBB$"
 #endif

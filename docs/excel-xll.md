@@ -58,6 +58,58 @@ The direct region functions do not check phase boundaries: region 1 does not che
 
 `#NUM!` means invalid input (including NaN, infinity or an invalid sign) or no finite result. `#VALUE!` means out of range or another C boundary error. Excel performs numeric argument coercion before calling the UDFs; host conversion errors can occur before the XLL runs. The XLL returns an error cell rather than C error detail text. Direct region functions check their numeric bounds, not every physical phase boundary. Conductivity omits the critical enhancement; viscosity uses the industrial form. See the C library and core function documents for limits and error details.
 
+## Uncertainty
+
+Existing formulas do not change: the name, the arguments and the result of every function above stay as they are.
+
+A cell holds one number, so the same name cannot take a value and a standard deviation. Each function in the table below has the name of the plain function with `_U` at the end. The arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0 (an exact input). The result is a row of three cells for each output: value, std_dev and note. The value has the same bits as the plain result. The note cell is empty, or has the near_limit warning as text. An output that is unavailable has #N/A in the first two cells and the reason in the note cell. A standard deviation that is negative, infinite or not a number gives `#NUM!`, the error for bad input. An XLL error cell cannot hold text, so the reason of an error is in the [C library](c-api.md) detail only.
+
+Plain call and uncertain call, side by side:
+
+```excel
+=STEAM.SATURATION_PRESSURE(300)
+=STEAM.SATURATION_PRESSURE_U(300, 0.5)
+```
+
+The functions that have no uncertain form: `STEAM.REGION_OF` (it returns a region code).
+
+| Excel name | Arguments and result | C function |
+| --- | --- | --- |
+| `STEAM.B23_PRESSURE_U` | The inputs of `STEAM.B23_PRESSURE` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_b23_pressure_propagate` |
+| `STEAM.B23_TEMPERATURE_U` | The inputs of `STEAM.B23_TEMPERATURE` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_b23_temperature_propagate` |
+| `STEAM.THERMAL_CONDUCTIVITY_BACKGROUND_U` | The inputs of `STEAM.THERMAL_CONDUCTIVITY_BACKGROUND` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_thermal_conductivity_background_propagate` |
+| `STEAM.REGION1_U` | The inputs of `STEAM.REGION1` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_region1_propagate` |
+| `STEAM.REGION2_U` | The inputs of `STEAM.REGION2` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_region2_propagate` |
+| `STEAM.SATURATION_PRESSURE_U` | The inputs of `STEAM.SATURATION_PRESSURE` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_saturation_pressure_propagate` |
+| `STEAM.SATURATION_PRESSURE_SLOPE_U` | The inputs of `STEAM.SATURATION_PRESSURE_SLOPE` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_saturation_pressure_slope_propagate` |
+| `STEAM.SATURATION_TEMPERATURE_SLOPE_U` | The inputs of `STEAM.SATURATION_TEMPERATURE_SLOPE` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_saturation_temperature_slope_propagate` |
+| `STEAM.VAPORIZATION_ENTHALPY_U` | The inputs of `STEAM.VAPORIZATION_ENTHALPY` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_vaporization_enthalpy_propagate` |
+| `STEAM.SATURATION_TEMPERATURE_U` | The inputs of `STEAM.SATURATION_TEMPERATURE` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_saturation_temperature_propagate` |
+| `STEAM.REGION3_U` | The inputs of `STEAM.REGION3` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_region3_propagate` |
+| `STEAM.REGION3_PT_U` | The inputs of `STEAM.REGION3_PT` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_region3_pt_propagate` |
+| `STEAM.SATURATED_LIQUID_REGION3_U` | The inputs of `STEAM.SATURATED_LIQUID_REGION3` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_saturated_liquid_region3_propagate` |
+| `STEAM.SATURATED_VAPOR_REGION3_U` | The inputs of `STEAM.SATURATED_VAPOR_REGION3` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_saturated_vapor_region3_propagate` |
+| `STEAM.REGION5_U` | The inputs of `STEAM.REGION5` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_region5_propagate` |
+| `STEAM.REGION5_THERMAL_COEFFICIENTS_U` | The inputs of `STEAM.REGION5_THERMAL_COEFFICIENTS` in the same order, then one standard deviation for each input in the same order. Result: 3 rows of value, std_dev, note. | `rm_steam_region5_thermal_coefficients_propagate` |
+| `STEAM.REGION5_PH_U` | The inputs of `STEAM.REGION5_PH` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_region5_ph_propagate` |
+| `STEAM.REGION5_PS_U` | The inputs of `STEAM.REGION5_PS` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_region5_ps_propagate` |
+| `STEAM.STATE_PT_U` | The inputs of `STEAM.STATE_PT` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_state_pt_propagate` |
+| `STEAM.SATURATED_LIQUID_U` | The inputs of `STEAM.SATURATED_LIQUID` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_saturated_liquid_propagate` |
+| `STEAM.SATURATED_VAPOR_U` | The inputs of `STEAM.SATURATED_VAPOR` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_saturated_vapor_propagate` |
+| `STEAM.STATE_PH_U` | The inputs of `STEAM.STATE_PH` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_state_ph_propagate` |
+| `STEAM.STATE_PS_U` | The inputs of `STEAM.STATE_PS` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_state_ps_propagate` |
+| `STEAM.THERMAL_COEFFICIENTS_PT_U` | The inputs of `STEAM.THERMAL_COEFFICIENTS_PT` in the same order, then one standard deviation for each input in the same order. Result: 3 rows of value, std_dev, note. | `rm_steam_thermal_coefficients_pt_propagate` |
+| `STEAM.QUALITY_PH_U` | The inputs of `STEAM.QUALITY_PH` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_quality_ph_propagate` |
+| `STEAM.QUALITY_PS_U` | The inputs of `STEAM.QUALITY_PS` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_quality_ps_propagate` |
+| `STEAM.WET_PROPERTIES_PX_U` | The inputs of `STEAM.WET_PROPERTIES_PX` in the same order, then one standard deviation for each input in the same order. Result: 4 rows of value, std_dev, note. | `rm_steam_wet_properties_px_propagate` |
+| `STEAM.SURFACE_TENSION_U` | The inputs of `STEAM.SURFACE_TENSION` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_surface_tension_propagate` |
+| `STEAM.VISCOSITY_U` | The inputs of `STEAM.VISCOSITY` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_viscosity_propagate` |
+| `STEAM.THERMAL_CONDUCTIVITY_U` | The inputs of `STEAM.THERMAL_CONDUCTIVITY` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_thermal_conductivity_propagate` |
+| `STEAM.THERMAL_CONDUCTIVITY_RHO_T_U` | The inputs of `STEAM.THERMAL_CONDUCTIVITY_RHO_T` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_thermal_conductivity_rho_t_propagate` |
+| `STEAM.REGION2_METASTABLE_U` | The inputs of `STEAM.REGION2_METASTABLE` in the same order, then one standard deviation for each input in the same order. Result: 10 rows of value, std_dev, note. | `rm_steam_region2_metastable_propagate` |
+| `STEAM.DIELECTRIC_CONSTANT_U` | The inputs of `STEAM.DIELECTRIC_CONSTANT` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_dielectric_constant_propagate` |
+| `STEAM.REFRACTIVE_INDEX_U` | The inputs of `STEAM.REFRACTIVE_INDEX` in the same order, then one standard deviation for each input in the same order. Result: 1 row of value, std_dev, note. | `rm_steam_refractive_index_propagate` |
+
 ## Build
 
 Run from the repository root with Rust, mingw-w64 (`x86_64-w64-mingw32-gcc`), the `x86_64-pc-windows-gnu` Rust target, and Wine already installed. Run `nice -n 10 tools/gate.sh`. The gate uses offline, locked Cargo builds with `-j 2`, builds the C static library for `x86_64-pc-windows-gnu`, obtains native libraries with `cargo rustc -- --print native-static-libs`, then links with mingw-w64. Outputs are `target/xll/ricemath_steam.xll` and `target/xll/harness.exe`. Missing prerequisites print `SKIPPED`; this does not prove the XLL ran. A complete gate ends with `GATE GREEN`. There is no signing step or certificate placeholder.
