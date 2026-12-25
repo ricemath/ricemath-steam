@@ -266,6 +266,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
    end Region3;
 
    function Region3_Pt (P, T : Measured) return Vector_Result is
+      function Wide (X : In_Vec) return Flat;
       function Wide (X : In_Vec) return Flat is
          S : Flat := G3 (W3.Region3_Pt (X (1), X (2)));
       begin
