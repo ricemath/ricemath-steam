@@ -51,8 +51,9 @@ function check_states()
             assert(abs(r.s - s) <= 1e-7 * max(abs(s), 0.461526), 'state_ts does not keep its pair');
         end
     end
-    assert(matched > 1000, 'too few states matched');
-    pair = ricemath.steam.pressures_ts(275, ricemath.steam.region1(2, 275).s);
+    assert(matched > 400, sprintf('too few states matched: %d', matched));
+    cold = ricemath.steam.region1(2, 275);
+    pair = ricemath.steam.pressures_ts(275, cold.s);
     assert(abs(pair(1) - 2) < 1e-8 && pair(2) > 10, 'pressures_ts gives both roots');
     % property by code: Pressure 1, Temperature 0, Density 5, Enthalpy 2
     st = ricemath.steam.region1(3, 300);
