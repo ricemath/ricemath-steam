@@ -18,7 +18,7 @@ import ctypes
 import importlib
 from collections.abc import Sequence
 from types import ModuleType
-from typing import Any
+from typing import Any, cast
 
 EXTRA_MESSAGE = (
     "call_array needs NumPy, an optional extra of pyrmathsteam: "
@@ -29,9 +29,9 @@ _FLOAT64_FORMATS = ("d", "<d", "=d", "@d")
 _READY: set[int] = set()  # ids of the libraries that have the bulk prototypes
 
 
-def _view(obj: Any, formats: tuple[str, ...], itemsize: int) -> memoryview:
+def _view(obj: object, formats: tuple[str, ...], itemsize: int) -> memoryview:
     """Return a flat byte-cast view of a contiguous buffer with the wanted item type."""
-    view = memoryview(obj)
+    view = memoryview(cast("bytes", obj))  # any buffer-protocol object
     if view.format not in formats or view.itemsize != itemsize:
         msg = f"buffer item format {view.format!r} is not allowed here"
         raise TypeError(msg)
