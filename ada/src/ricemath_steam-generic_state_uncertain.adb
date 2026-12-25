@@ -182,7 +182,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       for I in Inputs'Range loop
          declare
             H : Long_Float :=
-              1.5e-3 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
+              2.0e-3 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
             Coarse, Mid, Fine : Long_Vector;
             Good : Boolean;
          begin
@@ -267,7 +267,16 @@ package body Ricemath_Steam.Generic_State_Uncertain is
 
    function Region3_Pt (P, T : Measured) return Vector_Result is
       function Wide (X : In_Vec) return Flat is
-        (G3 (W3.Region3_Pt (X (1), X (2))));
+         S : Flat := G3 (W3.Region3_Pt (X (1), X (2)));
+      begin
+         --  The bisection leaves a rounding error in p and t, which are
+         --  the inputs by definition.
+         if S.Ok then
+            S.V (1) := X (1);
+            S.V (2) := X (2);
+         end if;
+         return S;
+      end Wide;
    begin
       return Run ([P, T], [Lim (P_Name'Access, 0.0, 100.0),
                            Lim (T_Name'Access, 647.096, 863.15)],
