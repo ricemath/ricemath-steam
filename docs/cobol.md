@@ -10,3 +10,11 @@ A correlation matrix is passed as a pointer to `n * n` `COMP-2` items in row-maj
 null pointer is the identity). `cobol/examples/uncertain_half.cob` shows each call. The other 15 functions
 (`saturated_liquid_region3` to `wet_properties_px`) are called the same way; see
 `cobol/examples/uncertain_rest.cob`.
+
+## Coverage test
+
+`tests/cobol_uncertainty_coverage.rs` reads `capi/include/ricemath_steam_uncertain.h` and fails when a function with
+a `_propagate` form (the `_f32` form counts with its f64 form) has no `-U` call in `cobol/` and no entry with a
+reason in the list of the test. The list is empty: no function is excluded (see `docs/uncertainty-scope.md`). The
+gate runs it with `cargo test`. The functions, a plain call and a call with an uncertainty are on
+`docs/pages/functions.md`, section "COBOL: uncertainty forms".
