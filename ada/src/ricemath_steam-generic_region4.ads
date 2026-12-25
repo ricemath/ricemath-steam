@@ -30,6 +30,14 @@ is
       return Uncertain.Result;
    --  Measured forms: the Value is the plain result, the gradient is
    --  dp/dT and dT/dp = 1/(dp/dT); errors are those of the plain call.
+   function Saturation_Pressure_Slope (T : Uncertain.Measured)
+      return Uncertain.Result;
+   function Saturation_Temperature_Slope (P : Uncertain.Measured)
+      return Uncertain.Result;
+   function Vaporization_Enthalpy (T : Uncertain.Measured)
+      return Uncertain.Result;
+   --  Measured forms of the slope and enthalpy calls: the Value is the plain
+   --  result; the gradient is the central difference of the plain formula.
    function Pressure (T : Long_Float) return Long_Float;
    --  Unchecked pressure in MPa at T in K, for other region packages.
 end Ricemath_Steam.Generic_Region4;

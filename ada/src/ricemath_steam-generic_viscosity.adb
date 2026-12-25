@@ -64,4 +64,27 @@ package body Ricemath_Steam.Generic_Viscosity is
          return (Ok => False, Failure =>
            Errors.No_Value_Error (Core_Texts.No_Value_Reason'Access));
    end Viscosity;
+
+   Limits : constant Uncertain.Limit_Array :=
+     [(Name => Core_Texts.Rho_Name'Access, Lo => 0.0,
+       Hi => Long_Float (Real'Last)),
+      (Name => Core_Texts.T_Name'Access, Lo => 273.15, Hi => 1173.15)];
+
+   function Viscosity (Rho, T : Uncertain.Measured) return Uncertain.Result is
+      Plain : constant Values.Real_Result :=
+        Viscosity (Uncertain.To_Real (Rho.Value), Uncertain.To_Real (T.Value));
+      function By_Rho (X : Long_Float) return Long_Float is
+        (Evaluate (X, T.Value));
+      function By_T (X : Long_Float) return Long_Float is
+        (Evaluate (Rho.Value, X));
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      return Uncertain.Propagate
+        ([Rho, T], Limits, Plain.Value,
+         [1 => Uncertain.Derivative (By_Rho'Access, Rho.Value),
+          2 => Uncertain.Derivative (By_T'Access, T.Value),
+          others => 0.0]);
+   end Viscosity;
 end Ricemath_Steam.Generic_Viscosity;

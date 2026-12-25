@@ -81,8 +81,27 @@ when the output has no safe `Std_Dev`; reading `Value` of such an output raises 
 
 Plain calls do not change.
 
-Overloads exist today for `Surface_Tension`, `Saturation_Pressure`, `Saturation_Temperature`, `B23_Pressure` and `B23_Temperature`.
+Overloads exist today for `Surface_Tension`, `Saturation_Pressure`, `Saturation_Temperature`, `B23_Pressure`, `B23_Temperature`, `Saturation_Pressure_Slope`, `Saturation_Temperature_Slope`, `Vaporization_Enthalpy`, `Viscosity`, `Dielectric_Constant` and `Refractive_Index`. The gradient of the last six is a five-point central difference of the plain formula; the tests compare it with `tests/data/uncertain_reference.tsv` at 1e-9.
+
+### State, quality, wet, thermal-coefficient and conductivity forms
+
+`Ricemath_Steam.Generic_State_Uncertain (Real)` holds the same-name forms for `Measured` inputs of
+`Region1`, `Region2`, `Region2_Metastable`, `Region3`, `Region3_Pt`, `Region5`, `Region5_Ph`,
+`Region5_Ps`, `Region5_Thermal_Coefficients`, `State_Pt`, `Saturated_Liquid`, `Saturated_Vapor`,
+`Saturated_Liquid_Region3`, `Saturated_Vapor_Region3`, `Wet_Properties_Px`, `Quality_Ph`,
+`Quality_Ps`, `Thermal_Conductivity_Background` and `Thermal_Conductivity_Rho_T`. A state call
+returns a `Vector_Result`: `Items (1 .. Count)` are the outputs p, t, rho, v, u, h, s, cp, cv, w
+(`Wet_Properties_Px`: v, u, h, s; thermal coefficients: alpha, kappa, mu). Read each item with
+`Uncertain.Value`, `Std_Dev`, `Slope (Item, J)` and `Image`. The scalar calls return a `Result`.
+The value has the bits of the plain call and an error is the error of the plain call. The gradient is
+a Romberg-extended five-point difference of the plain formula in `Long_Float`. For `Region3_Pt`,
+`Region5_Ph`, `Region5_Ps` and the saturated region 3 calls the implicit function rule is applied to
+the smooth forward formula. The inputs are independent: the Ada forms take no correlation matrix.
+The tests replay `tests/data/uncertain_reference.tsv` in `ada/tests/state_uncertain_tests.adb`.
+
+Not in Ada: `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` (the plain calls do not exist yet,
+so no uncertain form can have the plain value) and the correlation matrix of every Ada form.
 
 ## Release notes
 
-The uncertain overloads for the other functions follow in later releases.
+The uncertain overloads for `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` follow with their plain calls.
