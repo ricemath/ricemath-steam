@@ -455,7 +455,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
 
 **More detail:** The [dielectric constant](https://en.wikipedia.org/wiki/Relative_permittivity) (relative permittivity) tells how much a material weakens an electric field, compared with a vacuum. Water is high because its molecules are [polar](https://en.wikipedia.org/wiki/Chemical_polarity) and turn in the field. The IAPWS R8-97 correlation uses a factor `g` for how the molecules line up. It then solves for the constant with the molecule's dipole moment and polarizability. The result is 1 at zero density. The temperature range is 238 K to 873 K.
-**Sources:** none is listed yet. The source is not yet read.
+**Sources:** IAPWS R8-97, Release on the Static Dielectric Constant of Ordinary Water Substance for Temperatures from 238 K to 873 K and Pressures up to 1000 MPa (docs/sources/iapws-r8-97-dielectric.pdf) (locator: Equations 3, 4, 5 and 7, Tables 1, 2 and 4, as named in the module doc of src/dielectric.rs; read: direct)
 
 **How it fits:** [refractive_index](#refractive_index) is the optical partner of this value. Get the density from [state_pt](#state_pt) (see the Density note).
 
@@ -476,7 +476,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
 
 **More detail:** The [refractive index](https://en.wikipedia.org/wiki/Refractive_index) tells how much light slows down in the material, compared with a vacuum. The IAPWS R9-97 equation uses the [Lorentz-Lorenz equation](https://en.wikipedia.org/wiki/Lorentz%E2%80%93Lorenz_equation), which links the index to the density. A sum `X` of terms in density, temperature and wavelength feeds `n = sqrt((1 + 2 X) / (1 - X))`. The result is 1 at zero density. The wavelength is in micrometres, from 0.2 to 1.1. For 273.15 K, 999.84 kg/m³ and 0.589 micrometres the result is about 1.334344.
-**Sources:** none is listed yet. The source is not yet read.
+**Sources:** IAPWS R9-97, Release on the Refractive Index of Ordinary Water Substance as a Function of Wavelength, Temperature and Pressure (docs/sources/iapws-r9-97-refractive.pdf) (locator: Equation 1 and Tables 1 and 3, as named in the module doc of src/refractive.rs; read: direct)
 
 **How it fits:** [dielectric_constant](#dielectric_constant) is the electric partner of this value. Get the density from [state_pt](#state_pt) (see the Density note).
 
