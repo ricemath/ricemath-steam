@@ -120,7 +120,7 @@ fn brent<F: FnMut(f64) -> Result<f64, Error>>(
     Err(out("solver", "no convergence in 100 steps"))
 }
 
-fn push(roots: &mut [f64; 2], count: &mut usize, r: f64) {
+fn push(roots: &mut [f64; 3], count: &mut usize, r: f64) {
     if let Some(slot) = roots.get_mut(*count) {
         *slot = r;
     }
@@ -128,13 +128,13 @@ fn push(roots: &mut [f64; 2], count: &mut usize, r: f64) {
 }
 
 /// Up to two roots of `f` on the grid `x(i)`, `i = 0..n`. Cells where `f` gives an error are
-/// skipped. Returns the roots and their number (3 means "three or more").
-fn scan<G, F>(x: G, n: u32, f: &mut F) -> Result<([f64; 2], usize), Error>
+/// skipped. Returns the roots and their number (4 means "four or more").
+fn scan<G, F>(x: G, n: u32, f: &mut F) -> Result<([f64; 3], usize), Error>
 where
     G: Fn(u32) -> f64,
     F: FnMut(f64) -> Result<f64, Error>,
 {
-    let mut roots = [0.0; 2];
+    let mut roots = [0.0; 3];
     let mut count = 0;
     let mut prev: Option<(f64, f64)> = None;
     let mut before: Option<(f64, f64)> = None;
@@ -183,10 +183,10 @@ where
         before = prev;
         prev = Some((xi, fi));
     }
-    Ok((roots, count.min(3)))
+    Ok((roots, count.min(4)))
 }
 
-fn one_root(name: &'static str, found: ([f64; 2], usize)) -> Result<f64, Error> {
+fn one_root(name: &'static str, found: ([f64; 3], usize)) -> Result<f64, Error> {
     match found.1 {
         0 => Err(out(
             name,
@@ -395,14 +395,14 @@ pub fn pressures_ts<T: Float>(t: T, s: T) -> Result<(T, Option<T>), Error> {
     let (found, n) = scan(geometric(P_MIN, p_top(t), 600), 600, &mut f)?;
     // The jump of the entropy at the saturation pressure is not a root.
     let ps = crate::region4::pressure(t);
-    let mut roots = [0.0; 2];
+    let mut roots = [0.0; 3];
     let mut n_ok = 0;
-    for r in found.iter().take(n.min(2)) {
+    for r in found.iter().take(n.min(3)) {
         if t > T_SAT_MAX || (r - ps).abs() > 1.0e-8 * ps {
             push(&mut roots, &mut n_ok, *r);
         }
     }
-    let n = if n > 2 { 3 } else { n_ok };
+    let n = if n > 3 { 3 } else { n_ok };
     match n {
         0 => Err(out(
             "s",

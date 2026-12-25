@@ -174,23 +174,18 @@ fn quality_ends_are_the_saturated_states() {
     );
 }
 
-/// Given liquid near 4 degrees Celsius, when the entropy has two pressures, then `state_ts`
-/// is ambiguous and `pressures_ts` gives both.
+/// Given liquid below 277.2 K, when the entropy has two pressures, then `pressures_ts` gives
+/// both, and `state_ts` returns the wet state (the entropy is above the saturated liquid).
 #[test]
 fn liquid_below_277k_entropy_has_two_pressures() {
-    let a = ricemath_steam::region1(0.5_f64, 274.0).unwrap();
-    let b = ricemath_steam::region1(90.0_f64, 274.0).unwrap();
-    // entropy at 274 K: rises with p up to a maximum, then falls; pick a value met twice
-    let mid = ricemath_steam::region1(45.0_f64, 274.0).unwrap();
-    let s = mid.s.min(a.s.max(b.s)) - 1e-9 * 0.0;
-    let r = pressures_ts(274.0_f64, s);
-    if let Ok((p1, Some(p2))) = r {
-        assert!(p1 < p2);
-        assert!(ambiguous(&state_ts(274.0_f64, s).unwrap_err()));
-    } else {
-        // one root: the entropy is monotone in this pick, state_ts then succeeds
-        assert!(state_ts(274.0_f64, s).is_ok() || r.is_err());
-    }
+    let st = ricemath_steam::region1(2.0_f64, 275.0).unwrap();
+    let (p1, p2) = pressures_ts(275.0_f64, st.s).unwrap();
+    let p2 = p2.unwrap();
+    assert!((p1 - 2.0).abs() < 1e-8 && p2 > 10.0);
+    let back = ricemath_steam::region1(p2, 275.0_f64).unwrap();
+    assert!((back.s - st.s).abs() < 1e-12);
+    let wet = state_ts(275.0_f64, st.s).unwrap();
+    assert!(wet.cp.is_nan() && wet.p < 0.001);
 }
 
 fn names(r: Result<State<f64>, Error>) -> Option<(&'static str, bool)> {
