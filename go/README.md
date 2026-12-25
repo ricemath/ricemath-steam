@@ -141,6 +141,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the IF97 B23 equation.
 
+- **Method:** Evaluates the IF97 B23 equation.
 ### `B23Temperature`
 
 - **In plain words:** Tells you the temperature on the line between steam and dense water, when you know the pressure. You need it to see which side of the line a point is on.
@@ -169,6 +170,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the inverse of the IF97 B23 equation.
 
+- **Method:** Evaluates the inverse of the IF97 B23 equation.
 ### `Region1`
 
 - **In plain words:** Tells you the full state of liquid water, when you know its pressure and temperature. You need it when you know that the water is liquid.
@@ -198,6 +200,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the IF97 region 1 equation and its derivatives.
 
+- **Method:** Evaluates the IF97 region 1 equation and its derivatives.
 ### `Region2`
 
 - **In plain words:** Tells you the full state of steam, when you know its pressure and temperature. You need it when you know that the water is steam.
@@ -227,6 +230,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the IF97 region 2 equation and its derivatives.
 
+- **Method:** Evaluates the IF97 region 2 equation and its derivatives.
 ### `Region3`
 
 - **In plain words:** Tells you the full state of dense water near the critical point, when you know its density and temperature. You need density here, because pressure alone does not give one answer in this zone.
@@ -256,6 +260,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the IF97 region 3 equation and its derivatives.
 
+- **Method:** Evaluates the IF97 region 3 equation and its derivatives.
 ### `Region3Pt`
 
 - **In plain words:** Tells you the full state of dense water near the critical point, when you know its pressure and temperature. The function finds the density for you.
@@ -285,6 +290,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Searches the density with bisection (halving an interval), then evaluates the region 3 equation.
 
+- **Method:** Searches the density with bisection (halving an interval), then evaluates the region 3 equation.
 ### `Region5`
 
 - **In plain words:** Tells you the full state of very hot steam, when you know its pressure and temperature. You need it for gas above 1073.15 K.
@@ -314,6 +320,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the IF97 region 5 equation and its derivatives.
 
+- **Method:** Evaluates the IF97 region 5 equation and its derivatives.
 ### `Region5Ph`
 
 - **In plain words:** Tells you the state of very hot steam, when you know its pressure and enthalpy. The function finds the temperature for you.
@@ -343,6 +350,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Solves the region 5 enthalpy equation for the temperature by bisection.
 
+- **Method:** Solves the region 5 enthalpy equation for the temperature by bisection.
 ### `Region5Ps`
 
 - **In plain words:** Tells you the state of very hot steam, when you know its pressure and entropy. The function finds the temperature for you.
@@ -372,6 +380,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Solves the region 5 entropy equation for the temperature by bisection.
 
+- **Method:** Solves the region 5 entropy equation for the temperature by bisection.
 ### `Region5ThermalCoefficients`
 
 - **In plain words:** Tells you how very hot steam reacts to heat and pressure changes, when you know its pressure and temperature. It gives the expansion, the compressibility and the Joule-Thomson coefficient.
@@ -401,6 +410,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Takes the derivatives of the IF97 region 5 equation.
 
+- **Method:** Takes the derivatives of the IF97 region 5 equation.
 ### `SaturatedLiquidRegion3`
 
 - **In plain words:** Tells you the state of liquid water at its boiling point near the critical point, when you know the temperature.
@@ -429,6 +439,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree.
 
+- **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree.
 ### `SaturatedVaporRegion3`
 
 - **In plain words:** Tells you the state of steam at its boiling point near the critical point, when you know the temperature.
@@ -457,6 +468,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree, on the steam side.
 
+- **Method:** Searches the density at which the saturation pressure and the region 3 pressure agree, on the steam side.
 ### `SaturationPressure`
 
 - **In plain words:** Tells you at which pressure water boils, when you know the temperature. You need it to know if water at a given temperature is liquid or steam.
@@ -485,6 +497,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the IF97 saturation equation.
 
+- **Method:** Evaluates the IF97 saturation equation.
 ### `SaturationTemperature`
 
 - **In plain words:** Tells you at which temperature water boils, when you know the pressure. You need it to set a boiler or to find the steam temperature.
@@ -513,6 +526,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Solves the IF97 saturation equation for the temperature.
 
+- **Method:** Solves the IF97 saturation equation for the temperature.
 ### `SaturationPressureSlope`
 
 - **In plain words:** Tells you how fast the boiling pressure rises with temperature, when you know the temperature.
@@ -541,6 +555,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Takes the derivative of the IF97 saturation equation.
 
+- **Method:** Takes the derivative of the IF97 saturation equation.
 ### `SaturationTemperatureSlope`
 
 - **In plain words:** Tells you how fast the boiling temperature rises with pressure, when you know the pressure.
@@ -569,6 +584,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Inverts the slope of the saturation line at the saturation temperature.
 
+- **Method:** Inverts the slope of the saturation line at the saturation temperature.
 ### `VaporizationEnthalpy`
 
 - **In plain words:** Tells you how much heat turns one kilogram of boiling water into steam, when you know the temperature.
@@ -597,6 +613,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Uses the Clapeyron relation: temperature times the slope of the saturation line times the volume change.
 
+- **Method:** Uses the Clapeyron relation: temperature times the slope of the saturation line times the volume change.
 ### `RegionOf`
 
 - **In plain words:** Tells you which IF97 zone holds a point, when you know its pressure and temperature. You need it to pick the right equation.
@@ -626,6 +643,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Compares the point with the saturation line, the B23 boundary and the temperature limits.
 
+- **Method:** Compares the point with the saturation line, the B23 boundary and the temperature limits.
 ### `StatePt`
 
 - **In plain words:** Tells you the state of water when you know only pressure and temperature. You do not need to know the zone first.
@@ -655,6 +673,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Finds the zone with `RegionOf`, then calls the function of that zone.
 
+- **Method:** Finds the zone with `RegionOf`, then calls the function of that zone.
 ### `StatePh`
 
 - **In plain words:** Tells you the state of single-phase water, when you know its pressure and enthalpy. The function finds the temperature for you.
@@ -684,6 +703,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Inverts the enthalpy equation of the zone by bisection.
 
+- **Method:** Inverts the enthalpy equation of the zone by bisection.
 ### `StatePs`
 
 - **In plain words:** Tells you the state of single-phase water, when you know its pressure and entropy. The function finds the temperature for you.
@@ -713,6 +733,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Inverts the entropy equation of the zone by bisection.
 
+- **Method:** Inverts the entropy equation of the zone by bisection.
 ### `SaturatedLiquid`
 
 - **In plain words:** Tells you the state of liquid water at its boiling point, when you know the temperature. You need it for the liquid side of a boiling or condensing process.
@@ -741,6 +762,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
 
+- **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
 ### `SaturatedVapor`
 
 - **In plain words:** Tells you the state of steam at its boiling point, when you know the temperature. You need it for the steam side of a boiling or condensing process.
@@ -769,6 +791,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
 
+- **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
 ### `ThermalCoefficientsPt`
 
 - **In plain words:** Tells you how liquid water or steam reacts to heat and pressure changes, when you know its pressure and temperature. It gives the expansion, the compressibility and the Joule-Thomson coefficient.
@@ -798,6 +821,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Takes the derivatives of the Gibbs equation of the zone.
 
+- **Method:** Takes the derivatives of the Gibbs equation of the zone.
 ### `QualityPh`
 
 - **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and enthalpy. The answer is a mass fraction from 0 to 1.
@@ -827,6 +851,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Computes (h − h_liquid) / (h_vapor − h_liquid) from the saturated states at `p`.
 
+- **Method:** Computes (h − h_liquid) / (h_vapor − h_liquid) from the saturated states at `p`.
 ### `QualityPs`
 
 - **In plain words:** Tells you how much of wet steam is vapor, when you know its pressure and entropy. The answer is a mass fraction from 0 to 1.
@@ -856,6 +881,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Computes (s − s_liquid) / (s_vapor − s_liquid) from the saturated states at `p`.
 
+- **Method:** Computes (s − s_liquid) / (s_vapor − s_liquid) from the saturated states at `p`.
 ### `WetPropertiesPx`
 
 - **In plain words:** Tells you the volume, energy, enthalpy and entropy of wet steam, when you know its pressure and vapor fraction.
@@ -885,6 +911,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Mixes the saturated liquid and vapor values: liquid + x × (vapor − liquid).
 
+- **Method:** Mixes the saturated liquid and vapor values: liquid + x × (vapor − liquid).
 ### `SurfaceTension`
 
 - **In plain words:** Tells you how strongly the surface of liquid water pulls, when you know the temperature. You need it for drops, bubbles and sprays.
@@ -913,6 +940,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the IAPWS surface tension equation.
 
+- **Method:** Evaluates the IAPWS surface tension equation.
 ### `Viscosity`
 
 - **In plain words:** Tells you how thick the water or steam is, when you know its density and temperature. You need it to calculate how fast water flows in a pipe.
@@ -942,6 +970,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the IAPWS 2008 viscosity equation.
 
+- **Method:** Evaluates the IAPWS 2008 viscosity equation.
 ### `ThermalConductivityBackground`
 
 - **In plain words:** Tells you how well water or steam carries heat, when you know its density and temperature. You need it to size a heat exchanger. The value leaves out the extra effect near the critical point.
@@ -971,6 +1000,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 
 - **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
 
+- **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
 ### `ThermalConductivity`
 
 - **In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
@@ -981,6 +1011,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:** `v, err := steam.ThermalConductivity(20.0, 620.0)`; after checking `err`, `fmt.Printf("%.6f\n", v)` prints `0.481485`.
 - **Method:** IAPWS R15-11, with critical enhancement.
 
+- **Method:** IAPWS R15-11, with critical enhancement.
 ### `ThermalConductivityRhoT`
 
 - **In plain words:** The same value as `thermal_conductivity`, when you know density and temperature in the region near the critical point (region 3).
@@ -991,6 +1022,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:** `v, err := steam.ThermalConductivityRhoT(222.0, 647.35)`; after checking `err`, `fmt.Printf("%.6f\n", v)` prints `0.366879`.
 - **Method:** IAPWS R15-11, with critical enhancement.
 
+- **Method:** IAPWS R15-11, with critical enhancement.
 ### `Region2Metastable`
 
 - **In plain words:** Tells you the state of single-phase metastable vapor below saturation.
@@ -1001,6 +1033,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:** `s, err := steam.Region2Metastable(1.0, 450.0)`; after checking `err`, `fmt.Printf("%.6f\n", s.H)` prints `2768.811151`.
 - **Method:** IF97 metastable Gibbs equation; equilibrium selection is unchanged.
 
+- **Method:** IF97 metastable Gibbs equation; equilibrium selection is unchanged.
 ### `DielectricConstant`
 
 - **In plain words:** Tells you how strongly water responds to a static electric field, compared with a vacuum.
@@ -1011,6 +1044,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:** `v, err := steam.DielectricConstant(300.0, 55.31735*18.015268)`; after checking `err`, `fmt.Printf("%.5f\n", v)` prints `77.74735`.
 - **Method:** IAPWS R8-97.
 
+- **Method:** IAPWS R8-97.
 ### `RefractiveIndex`
 
 - **In plain words:** Tells you how much light slows down in water or steam, compared with a vacuum.
@@ -1021,6 +1055,7 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Example:** `v, err := steam.RefractiveIndex(273.15, 999.84, 0.589)`; after checking `err`, `fmt.Printf("%.6f\n", v)` prints `1.334343`.
 - **Method:** IAPWS R9-97.
 
+- **Method:** IAPWS R9-97.
 ### `StatePx`
 - **In plain words:** Tells you the state of wet steam, when you know its pressure and vapor fraction.
 - **Call:** `func StatePx[T Float](p, x T) (State[T], error)`
