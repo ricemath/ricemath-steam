@@ -1,6 +1,6 @@
 //! One call for a whole column of data: the function table and `call_batch`.
 //!
-//! Row `STEAM-BULK-1-ARRAY-CALLS-RS-C-PYTHON-1`. Each public function whose inputs and results
+//! Each public function whose inputs and results
 //! are all real numbers has a row in [`FUNCTIONS`]: an id, a name, the input names and the
 //! result names. [`call_batch`] (and [`call_batch_f32`]) run one function on a column of rows.
 //! No allocation; no new numeric code: each row calls the plain function, so every value has
