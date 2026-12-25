@@ -106,6 +106,9 @@ Each function returns a value and an `error`. Check the error before you use the
 | `ThermalConductivity`, `ThermalConductivityRhoT` | Conductivity with critical enhancement |
 | `Region2Metastable` | Metastable vapor state |
 | `DielectricConstant`, `RefractiveIndex` | Electrical and optical properties |
+| [`StatePx`](#statepx), [`StateTx`](#statetx), [`StateTs`](#statets), [`PressuresTs`](#pressurests), [`StateTv`](#statetv), [`StateTrho`](#statetrho), [`StatePv`](#statepv), [`StateHs`](#statehs) | State from other pairs of inputs |
+| [`StateFrom`](#statefrom), [`PropertyOf`](#propertyof), [`PropertyText`](#propertytext) | Property by name |
+| [`IonizationPkw`](#ionizationpkw), [`IonizationPkwPt`](#ionizationpkwpt), [`IonizationPkwSaturatedLiquid`](#ionizationpkwsaturatedliquid), [`NeutralPh`](#neutralph) | Ionization constant of water |
 | [`SurfaceTension`](#surfacetension), [`Viscosity`](#viscosity), [`ThermalConductivityBackground`](#thermalconductivitybackground) | Transport properties |
 
 Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho` in kg/m³, enthalpy `h` in kJ/kg, entropy `s` in kJ/(kg K), vapor mass fraction `x` with no unit.
@@ -1017,6 +1020,470 @@ Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho
 - **Errors:** `ErrInvalidInput` for nonfinite or nonpositive temperature/pressure (negative density); `ErrOutOfRange` outside the stated bounds; `ErrNoValue` for a nonfinite result. Inputs are checked in call order. Bounds and results round to T.
 - **Example:** `v, err := steam.RefractiveIndex(273.15, 999.84, 0.589)`; after checking `err`, `fmt.Printf("%.6f\n", v)` prints `1.334343`.
 - **Method:** IAPWS R9-97.
+
+### `StatePx`
+
+- **In plain words:** Tells you the state of wet steam, when you know its pressure and vapor fraction.
+- **Call:** `func StatePx[T Float](p, x T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | from the saturation pressure at 273.15 K to the saturation pressure at 623.15 K |
+  | `x` | `T` | none | Vapor mass fraction | 0 to 1 |
+
+- **Result:** `State[T]` with `P` (MPa), `T` (K), `Rho` (kg/m³), `V` (m³/kg), `U`, `H` (kJ/kg), `S` (kJ/(kg K)), `Cp`, `Cv` (kJ/(kg K)) and `W` (m/s). A wet state has `Cp`, `Cv` and `W` as NaN.
+- **Errors:** `ErrInvalidInput` if `p` or `x` is not finite. `ErrOutOfRange` if `p` or `x` is outside its limits.
+- **Example:**
+
+  ```go
+  s, err := steam.StatePx(1.0, 0.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("t = %.4f K, h = %.6f kJ/kg\n", s.T, s.H)
+  ```
+
+  ```text
+  t = 453.0356 K, h = 1769.901191 kJ/kg
+  ```
+
+- **Method:** Mixes the saturated liquid and vapor: liquid + x × (vapor − liquid). A value within 1e-12 of an end counts as that end.
+
+### `StateTx`
+
+- **In plain words:** Tells you the state of wet steam, when you know its temperature and vapor fraction.
+- **Call:** `func StateTx[T Float](t, x T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 623.15 |
+  | `x` | `T` | none | Vapor mass fraction | 0 to 1 |
+
+- **Result:** `State[T]` with `P` (MPa), `T` (K), `Rho` (kg/m³), `V` (m³/kg), `U`, `H` (kJ/kg), `S` (kJ/(kg K)), `Cp`, `Cv` (kJ/(kg K)) and `W` (m/s). A wet state has `Cp`, `Cv` and `W` as NaN.
+- **Errors:** `ErrInvalidInput` if `t` or `x` is not finite. `ErrOutOfRange` if `t` or `x` is outside its limits.
+- **Example:**
+
+  ```go
+  s, err := steam.StateTx(373.15, 1.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa\n", s.P)
+  ```
+
+  ```text
+  p = 0.101418 MPa
+  ```
+
+- **Method:** Takes the saturation pressure at `t` and mixes the saturated liquid and vapor.
+
+### `StateTs`
+
+- **In plain words:** Tells you the state, when you know its temperature and entropy.
+- **Call:** `func StateTs[T Float](t, s T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 2273.15 |
+  | `s` | `T` | kJ/(kg K) | Entropy | finite |
+
+- **Result:** `State[T]` with `P` (MPa), `T` (K), `Rho` (kg/m³), `V` (m³/kg), `U`, `H` (kJ/kg), `S` (kJ/(kg K)), `Cp`, `Cv` (kJ/(kg K)) and `W` (m/s). A wet state has `Cp`, `Cv` and `W` as NaN.
+- **Errors:** `ErrInvalidInput` if `t` or `s` is not finite. `ErrOutOfRange` if `t` is outside its limits, if no state has this entropy, or if two states have it (the reason starts with `ambiguous`; liquid below 277.2 K). Region 3 is not covered.
+- **Example:**
+
+  ```go
+  r, err := steam.Region2(1.0, 700.0)
+  if err != nil {
+  	panic(err)
+  }
+  s, err := steam.StateTs(r.T, r.S)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa\n", s.P)
+  ```
+
+  ```text
+  p = 1.000000 MPa
+  ```
+
+- **Method:** A wet state when `s` is between the saturated entropies at `t`. Else a scan and a Brent solve of `s(p, t) = s` for the pressure.
+
+### `PressuresTs`
+
+- **In plain words:** Tells you the pressures of the single-phase states that have a given temperature and entropy. Use it when `StateTs` says `ambiguous`.
+- **Call:** `func PressuresTs[T Float](t, s T) (PressuresTsResult[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 2273.15 |
+  | `s` | `T` | kJ/(kg K) | Entropy | finite |
+
+- **Result:** `PressuresTsResult[T]` with `P1` (MPa), `P2` (MPa) and `Two`. `Two` is true when a second state exists; then `P2` is set.
+- **Errors:** `ErrInvalidInput` if `t` or `s` is not finite. `ErrOutOfRange` if `t` is outside its limits, if no state has this entropy, or if three or more have it.
+- **Example:**
+
+  ```go
+  c, err := steam.Region1(2.0, 275.0)
+  if err != nil {
+  	panic(err)
+  }
+  q, err := steam.PressuresTs(275.0, c.S)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p1 = %.6f MPa, p2 = %.4f MPa, two = %v\n", q.P1, q.P2, q.Two)
+  ```
+
+  ```text
+  p1 = 2.000000 MPa, p2 = 18.8866 MPa, two = true
+  ```
+
+- **Method:** The same scan as `StateTs`. Two roots are the result, not an error.
+
+### `StateTv`
+
+- **In plain words:** Tells you the state, when you know its temperature and specific volume.
+- **Call:** `func StateTv[T Float](t, v T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 2273.15 |
+  | `v` | `T` | m³/kg | Specific volume | finite and above 0 |
+
+- **Result:** `State[T]` with `P` (MPa), `T` (K), `Rho` (kg/m³), `V` (m³/kg), `U`, `H` (kJ/kg), `S` (kJ/(kg K)), `Cp`, `Cv` (kJ/(kg K)) and `W` (m/s). A wet state has `Cp`, `Cv` and `W` as NaN.
+- **Errors:** `ErrInvalidInput` if `t` or `v` is not finite or not above 0. `ErrOutOfRange` if `t` is outside its limits or no state has this volume. Region 3 is not covered.
+- **Example:**
+
+  ```go
+  r, err := steam.Region2(1.0, 700.0)
+  if err != nil {
+  	panic(err)
+  }
+  s, err := steam.StateTv(r.T, r.V)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa\n", s.P)
+  ```
+
+  ```text
+  p = 1.000000 MPa
+  ```
+
+- **Method:** A wet state when `v` is between the saturated volumes at `t`. Else a scan and a Brent solve for the pressure.
+
+### `StateTrho`
+
+- **In plain words:** Tells you the state, when you know its temperature and density.
+- **Call:** `func StateTrho[T Float](t, rho T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 2273.15 |
+  | `rho` | `T` | kg/m³ | Density | finite and above 0 |
+
+- **Result:** `State[T]` with `P` (MPa), `T` (K), `Rho` (kg/m³), `V` (m³/kg), `U`, `H` (kJ/kg), `S` (kJ/(kg K)), `Cp`, `Cv` (kJ/(kg K)) and `W` (m/s). A wet state has `Cp`, `Cv` and `W` as NaN.
+- **Errors:** `ErrInvalidInput` if `t` or `rho` is not finite or not above 0. Else as `StateTv`.
+- **Example:**
+
+  ```go
+  r, err := steam.Region2(1.0, 700.0)
+  if err != nil {
+  	panic(err)
+  }
+  s, err := steam.StateTrho(r.T, r.Rho)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa\n", s.P)
+  ```
+
+  ```text
+  p = 1.000000 MPa
+  ```
+
+- **Method:** Calls `StateTv` with `v = 1/rho`.
+
+### `StatePv`
+
+- **In plain words:** Tells you the state, when you know its pressure and specific volume.
+- **Call:** `func StatePv[T Float](p, v T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | above 0 and at most 100 |
+  | `v` | `T` | m³/kg | Specific volume | finite and above 0 |
+
+- **Result:** `State[T]` with `P` (MPa), `T` (K), `Rho` (kg/m³), `V` (m³/kg), `U`, `H` (kJ/kg), `S` (kJ/(kg K)), `Cp`, `Cv` (kJ/(kg K)) and `W` (m/s). A wet state has `Cp`, `Cv` and `W` as NaN.
+- **Errors:** `ErrInvalidInput` if `p` or `v` is not finite or not above 0. `ErrOutOfRange` if `p` is above 100 MPa, if no state has this volume, or if two do (`ambiguous`, near 4 °C). Region 3 is not covered.
+- **Example:**
+
+  ```go
+  r, err := steam.Region2(1.0, 700.0)
+  if err != nil {
+  	panic(err)
+  }
+  s, err := steam.StatePv(r.P, r.V)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("t = %.6f K\n", s.T)
+  ```
+
+  ```text
+  t = 700.000000 K
+  ```
+
+- **Method:** A wet state when `v` is between the saturated volumes at `p`. Else a scan of the temperature (0.5 K steps) and a Brent solve.
+
+### `StateHs`
+
+- **In plain words:** Tells you the state, when you know its enthalpy and entropy. Use it for a turbine or a compressor.
+- **Call:** `func StateHs[T Float](h, s T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `h` | `T` | kJ/kg | Enthalpy | finite |
+  | `s` | `T` | kJ/(kg K) | Entropy | finite |
+
+- **Result:** `State[T]` with `P` (MPa), `T` (K), `Rho` (kg/m³), `V` (m³/kg), `U`, `H` (kJ/kg), `S` (kJ/(kg K)), `Cp`, `Cv` (kJ/(kg K)) and `W` (m/s). A wet state has `Cp`, `Cv` and `W` as NaN.
+- **Errors:** `ErrInvalidInput` if `h` or `s` is not finite. `ErrOutOfRange` if no state in the supported regions has this pair (region 3 is not covered).
+- **Example:**
+
+  ```go
+  r, err := steam.Region2(1.0, 700.0)
+  if err != nil {
+  	panic(err)
+  }
+  s, err := steam.StateHs(r.H, r.S)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("p = %.6f MPa\n", s.P)
+  ```
+
+  ```text
+  p = 1.000000 MPa
+  ```
+
+- **Method:** Finds the pressure on the line of constant entropy where the enthalpy matches (48 grid points and one Brent solve).
+
+### `StateFrom`
+
+- **In plain words:** Tells you the state, when you give two known properties by their `Property` value, in either order.
+- **Call:** `func StateFrom[T Float](input1 Property, value1 T, input2 Property, value2 T) (State[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `input1, input2` | `Property` | none | The two known properties, in either order | one of the supported pairs |
+  | `value1, value2` | `T` | unit of the property | The two values | as the state function of the pair |
+
+- **Result:** `State[T]` with `P` (MPa), `T` (K), `Rho` (kg/m³), `V` (m³/kg), `U`, `H` (kJ/kg), `S` (kJ/(kg K)), `Cp`, `Cv` (kJ/(kg K)) and `W` (m/s). A wet state has `Cp`, `Cv` and `W` as NaN.
+- **Errors:** `ErrInvalidInput` named `input` for a pair that is not supported. Else the error of the function of the pair.
+- **Example:**
+
+  ```go
+  r, err := steam.Region2(1.0, 700.0)
+  if err != nil {
+  	panic(err)
+  }
+  s, err := steam.StateFrom(steam.PropEnthalpy, r.H, steam.PropEntropy, r.S)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("t = %.6f K\n", s.T)
+  ```
+
+  ```text
+  t = 700.000000 K
+  ```
+
+- **Method:** Pairs: (P, T), (P, H), (P, S), (P, Q), (T, Q), (T, S), (T, V), (T, D), (P, V) and (H, S). It calls `StatePt`, `StatePh`, `StatePs`, `StatePx`, `StateTx`, `StateTs`, `StateTv`, `StateTrho`, `StatePv` or `StateHs`.
+
+### `PropertyOf`
+
+- **In plain words:** Tells you one property of water, when you know two other properties.
+- **Call:** `func PropertyOf[T Float](output, input1 Property, value1 T, input2 Property, value2 T) (float64, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `output` | `Property` | none | Property to return | a `Prop…` constant |
+  | `input1, input2` | `Property` | none | The two known properties, in either order | one of the supported pairs |
+  | `value1, value2` | `T` | unit of the property | The two values | as the state function of the pair |
+
+- **Result:** `float64`: temperature K, pressure MPa, enthalpy and energy kJ/kg, entropy, `Cp` and `Cv` kJ/(kg K), volume m³/kg, density kg/m³, speed of sound m/s, quality and Prandtl number with no unit, viscosity Pa s, conductivity W/(m K), surface tension N/m.
+- **Errors:** `ErrInvalidInput` for a pair that is not supported. `ErrNoValue` for the quality of a single-phase state, and for viscosity, conductivity and Prandtl number of wet steam. Else the error of the state function.
+- **Example:**
+
+  ```go
+  d, err := steam.PropertyOf(steam.PropDensity, steam.PropPressure, 10.0, steam.PropTemperature, 700.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("rho = %.6f kg/m3\n", d)
+  ```
+
+  ```text
+  rho = 35.350700 kg/m3
+  ```
+
+- **Method:** Builds the state with `StateFrom`, then reads the field. Values are IAPWS-IF97, not IAPWS-95 as in CoolProp.
+
+### `PropertyText`
+
+- **In plain words:** Tells you one property of water by name, when you know two other properties by name. Names are not case sensitive.
+- **Call:** `func PropertyText[T Float](output, input1 string, value1 T, input2 string, value2 T) (float64, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `output` | `string` | none | Name of the result | a full name or a letter |
+  | `input1, input2` | `string` | none | Names of the known properties | a full name or a letter |
+  | `value1, value2` | `T` | unit of the property | The two values | as `PropertyOf` |
+
+- **Result:** `float64`, as `PropertyOf`.
+- **Errors:** `ErrInvalidInput` named `output`, `input1` or `input2` for an unknown name (the reason lists the valid names). Else as `PropertyOf`.
+- **Example:**
+
+  ```go
+  d, err := steam.PropertyText("D", "P", 10.0, "T", 700.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("rho = %.6f kg/m3\n", d)
+  ```
+
+  ```text
+  rho = 35.350700 kg/m3
+  ```
+
+- **Method:** Names: temperature, pressure, enthalpy, entropy, volume, density, internal_energy, cp, cv, speed_of_sound, quality, viscosity, thermal_conductivity, surface_tension, prandtl; letters T, P, H, S, D, U, Q, C, O, A, V, L, I.
+
+### `IonizationPkw`
+
+- **In plain words:** Tells you the ionization constant of water as pKw, when you know temperature and density.
+- **Call:** `func IonizationPkw[T Float](t, rho T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 1273.15 |
+  | `rho` | `T` | kg/m³ | Density | 0 to 1690 |
+
+- **Result:** `T`, pKw with no unit.
+- **Errors:** `ErrInvalidInput` if `t` or `rho` is not finite. `ErrOutOfRange` if one is outside its limits.
+- **Example:**
+
+  ```go
+  k, err := steam.IonizationPkw(300.0, 1000.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("pKw = %.6f\n", k)
+  ```
+
+  ```text
+  pKw = 13.906672
+  ```
+
+- **Method:** IAPWS R11-24. Computes pKw from the temperature and the density of water.
+
+### `IonizationPkwPt`
+
+- **In plain words:** Tells you pKw of water, when you know pressure and temperature.
+- **Call:** `func IonizationPkwPt[T Float](p, t T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | above 0 and at most 1000 |
+  | `t` | `T` | K | Temperature | 273.15 to 1273.15 |
+
+- **Result:** `T`, pKw with no unit.
+- **Errors:** `ErrInvalidInput` if `p` or `t` is not finite. `ErrOutOfRange` if one is outside its limits, or `StatePt` has no state there (region 3).
+- **Example:**
+
+  ```go
+  k, err := steam.IonizationPkwPt(10.0, 400.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("pKw = %.6f\n", k)
+  ```
+
+  ```text
+  pKw = 11.850010
+  ```
+
+- **Method:** Takes the density from `StatePt`, then as `IonizationPkw`.
+
+### `IonizationPkwSaturatedLiquid`
+
+- **In plain words:** Tells you pKw of saturated liquid water, when you know the temperature.
+- **Call:** `func IonizationPkwSaturatedLiquid[T Float](t T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `T` | K | Temperature | 273.15 to 647.096 |
+
+- **Result:** `T`, pKw with no unit.
+- **Errors:** `ErrInvalidInput` if `t` is not finite. `ErrOutOfRange` if `t` is outside its limits.
+- **Example:**
+
+  ```go
+  k, err := steam.IonizationPkwSaturatedLiquid(300.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("pKw = %.6f\n", k)
+  ```
+
+  ```text
+  pKw = 13.933993
+  ```
+
+- **Method:** Takes the density from `SaturatedLiquid`, then as `IonizationPkw`.
+
+### `NeutralPh`
+
+- **In plain words:** Tells you the pH of neutral water, when you know pressure and temperature.
+- **Call:** `func NeutralPh[T Float](p, t T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `T` | MPa | Pressure | above 0 and at most 1000 |
+  | `t` | `T` | K | Temperature | 273.15 to 1273.15 |
+
+- **Result:** `T`, pH with no unit.
+- **Errors:** As `IonizationPkwPt`.
+- **Example:**
+
+  ```go
+  h, err := steam.NeutralPh(10.0, 400.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("pH = %.6f\n", h)
+  ```
+
+  ```text
+  pH = 5.925005
+  ```
+
+- **Method:** pKw / 2.
 
 ## Errors
 
