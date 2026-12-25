@@ -2,6 +2,8 @@
 
 use std::io::Write;
 use std::process::{Command, Stdio};
+mod tool_present;
+use tool_present::tool_present;
 
 /// Checks Rust attributes without creating source files in the repository.
 fn exceptions(source: &str) -> String {
@@ -32,7 +34,6 @@ print("\n".join(faults), end="")
     String::from_utf8(output.stdout).unwrap()
 }
 
-#[cfg(unix)]
 #[test]
 fn reason_text_is_not_a_lint_directive() {
     if !tool_present("python3", "--version") {
@@ -45,7 +46,6 @@ fn reason_text_is_not_a_lint_directive() {
     );
 }
 
-#[cfg(unix)]
 #[test]
 fn conditional_exceptions_need_reasons_and_count_each_lint() {
     if !tool_present("python3", "--version") {
@@ -60,7 +60,6 @@ fn conditional_exceptions_need_reasons_and_count_each_lint() {
     assert!(exceptions("#[cfg_attr(test, allow(dead_code))]").contains("is forbidden"));
 }
 
-#[cfg(unix)]
 #[test]
 fn standard_and_mutation_checks_pass() {
     if !tool_present("python3", "--version") {
@@ -85,7 +84,6 @@ fn standard_and_mutation_checks_pass() {
     }
 }
 
-#[cfg(unix)]
 #[test]
 fn comments_cannot_supply_an_exception_reason() {
     if !tool_present("python3", "--version") {
@@ -105,7 +103,6 @@ fn comments_cannot_supply_an_exception_reason() {
     );
 }
 
-#[cfg(unix)]
 #[test]
 fn comment_delimiters_in_strings_preserve_active_attributes() {
     if !tool_present("python3", "--version") {

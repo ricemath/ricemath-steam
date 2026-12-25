@@ -2,6 +2,8 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+mod tool_present;
+use tool_present::tool_present;
 
 const COMPLETE: &str = "/// A.\n///\n/// # Usage\n///\n/// # Errors\n///\n/// # Examples\n///\n\
                         /// # See also\n#[must_use]\npub fn f() -> Result<(), ()> {\n    Ok(())\n}\n";
@@ -28,7 +30,6 @@ fn check(case: &str, source: &str) -> std::io::Result<(bool, String)> {
     run(&root)
 }
 
-#[cfg(unix)]
 #[test]
 fn the_crate_passes() {
     if !tool_present("python3", "--version") {
@@ -39,7 +40,6 @@ fn the_crate_passes() {
     assert!(passed, "{text}");
 }
 
-#[cfg(unix)]
 #[test]
 fn a_complete_function_passes() {
     if !tool_present("python3", "--version") {
@@ -50,7 +50,6 @@ fn a_complete_function_passes() {
     assert!(passed, "{text}");
 }
 
-#[cfg(unix)]
 #[test]
 fn each_missing_section_fails_with_file_and_line() {
     if !tool_present("python3", "--version") {
@@ -69,7 +68,6 @@ fn each_missing_section_fails_with_file_and_line() {
     }
 }
 
-#[cfg(unix)]
 #[test]
 fn errors_is_needed_only_for_a_result() {
     if !tool_present("python3", "--version") {
@@ -95,7 +93,6 @@ fn errors_is_needed_only_for_a_result() {
     assert!(text.contains("missing # Errors"), "{text}");
 }
 
-#[cfg(unix)]
 #[test]
 fn a_heading_inside_a_code_fence_does_not_count() {
     if !tool_present("python3", "--version") {
@@ -108,7 +105,6 @@ fn a_heading_inside_a_code_fence_does_not_count() {
     assert!(text.contains("f: missing # Usage"), "{text}");
 }
 
-#[cfg(unix)]
 #[test]
 fn docs_of_an_earlier_item_do_not_count() {
     if !tool_present("python3", "--version") {
@@ -125,7 +121,6 @@ fn docs_of_an_earlier_item_do_not_count() {
     );
 }
 
-#[cfg(unix)]
 #[test]
 fn a_tree_without_public_functions_fails() {
     if !tool_present("python3", "--version") {

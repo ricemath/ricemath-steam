@@ -5,11 +5,18 @@
 //! argument, the `std_dev` errors, the `near_limit` note and the note text function.
 
 use std::process::Command;
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 #[cfg(unix)]
 #[test]
 fn fortran_programs_build_and_pass() {
     if !tool_present("bash", "--version") {
+        return;
+    }
+    if !tool_present("gfortran", "--version") {
         return;
     }
     let root = env!("CARGO_MANIFEST_DIR");
