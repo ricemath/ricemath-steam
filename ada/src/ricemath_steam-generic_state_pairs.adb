@@ -82,11 +82,22 @@ package body Ricemath_Steam.Generic_State_Pairs is
 
    function Sign_Of (X : Long_Float) return Boolean is (X < 0.0);
 
+   function One_Root (Name : Text; R : Roots) return Brent_Result;
+   function One_Root (Name : Text; R : Roots) return Brent_Result is
+   begin
+      case R.N is
+         when 0 => return (False, Fail (Name, No_State'Access));
+         when 1 => return (True, R.V (1));
+         when others => return (False, Fail (Name, Ambiguous'Access));
+      end case;
+   end One_Root;
+
    generic
       with function F (X : Long_Float) return Ev;
    package Solver is
       function Brent (A0, B0, Fa0, Fb0 : Long_Float) return Brent_Result;
       function Scan (G : Grid) return Scan_Result;
+      function Find (G : Grid; Name : Text) return Brent_Result;
    end Solver;
 
    package body Solver is
@@ -299,17 +310,16 @@ package body Ricemath_Steam.Generic_State_Pairs is
          R.N := Natural'Min (R.N, 4);
          return (True, R);
       end Scan;
-   end Solver;
 
-   function One_Root (Name : Text; R : Roots) return Brent_Result;
-   function One_Root (Name : Text; R : Roots) return Brent_Result is
-   begin
-      case R.N is
-         when 0 => return (False, Fail (Name, No_State'Access));
-         when 1 => return (True, R.V (1));
-         when others => return (False, Fail (Name, Ambiguous'Access));
-      end case;
-   end One_Root;
+      function Find (G : Grid; Name : Text) return Brent_Result is
+         Scanned : constant Scan_Result := Scan (G);
+      begin
+         if not Scanned.Ok then
+            return (False, Scanned.Failure);
+         end if;
+         return One_Root (Name, Scanned.Found);
+      end Find;
+   end Solver;
 
    function P_Top (T : Long_Float) return Long_Float is
      (if T > 1073.15 then 50.0 else P_Max);
@@ -411,8 +421,7 @@ package body Ricemath_Steam.Generic_State_Pairs is
    function Check_X (X : Real) return Sel.Core.Values.Real_Result;
    function Check_X (X : Real) return Sel.Core.Values.Real_Result is
    begin
-      if not Sel.Core.Values.Real_Result'(True, X).Ok
-        or else Long_Float (X) /= Long_Float (X)
+      if Long_Float (X) /= Long_Float (X)
         or else abs Long_Float (X) > Long_Float'Last
       then
          return (False, Invalid_Input_Error
@@ -437,46 +446,68 @@ package body Ricemath_Steam.Generic_State_Pairs is
       return (True, X);
    end Check_Finite;
 
+   function Check_T (T : Real) return Sel.Core.Values.Real_Result is
+     (Sel.Core.Check (T_Name'Access, Positive_Reason'Access,
+                      Pt_Range'Access, T, T_Min, 2273.15, False));
+
+   function Check_V (V : Real) return Sel.Core.Values.Real_Result is
+     (Sel.Core.Check (V_Name'Access, Positive_Reason'Access,
+                      V_Range'Access, V, 0.0, Long_Float'Last, False));
+
+   function Mixed (Pair : Pair_Result; X : Real) return State_Result is
+     (if Pair.Ok then Round (Mix (Pair.L, Pair.G, Long_Float (X)))
+      else (False, Pair.Failure));
+
+   --  A mixture of the pair when Y (entropy if By_S, else volume) lies
+   --  between its saturated values; Hit tells that R is the answer.
+   procedure Mix_At (Pair : Pair_Result; Y, Floor : Long_Float;
+                     By_S : Boolean; Hit : out Boolean;
+                     R : out State_Result);
+   procedure Mix_At (Pair : Pair_Result; Y, Floor : Long_Float;
+                     By_S : Boolean; Hit : out Boolean;
+                     R : out State_Result) is
+      X : Long_Float;
+   begin
+      Hit := True;
+      if not Pair.Ok then
+         R := (False, Pair.Failure);
+         return;
+      elsif By_S then
+         Quality (Y, Pair.L.S, Pair.G.S, Floor, Hit, X);
+      else
+         Quality (Y, Pair.L.V, Pair.G.V, Floor, Hit, X);
+      end if;
+      if Hit then
+         R := Round (Mix (Pair.L, Pair.G, X));
+      end if;
+   end Mix_At;
+
    function State_Px (P, X : Real) return State_Result is
       C : constant Sel.Core.Values.Real_Result := Sel.Core.Check
         (P_Name'Access, Positive_Reason'Access, Wet_P_Range'Access, P,
          Sat.Pressure (T_Min), Sat.Pressure (T_Sat_Max), False);
-      Cx : Sel.Core.Values.Real_Result;
-      Pair : Pair_Result;
+      Cx : constant Sel.Core.Values.Real_Result := Check_X (X);
    begin
       if not C.Ok then
          return (False, C.Failure);
-      end if;
-      Cx := Check_X (X);
-      if not Cx.Ok then
+      elsif not Cx.Ok then
          return (False, Cx.Failure);
       end if;
-      Pair := Sat_P (Long_Float (P));
-      if not Pair.Ok then
-         return (False, Pair.Failure);
-      end if;
-      return Round (Mix (Pair.L, Pair.G, Long_Float (X)));
+      return Mixed (Sat_P (Long_Float (P)), X);
    end State_Px;
 
    function State_Tx (T, X : Real) return State_Result is
       C : constant Sel.Core.Values.Real_Result := Sel.Core.Check
         (T_Name'Access, Positive_Reason'Access, Tx_T_Range'Access, T,
          T_Min, T_Sat_Max, False);
-      Cx : Sel.Core.Values.Real_Result;
-      Pair : Pair_Result;
+      Cx : constant Sel.Core.Values.Real_Result := Check_X (X);
    begin
       if not C.Ok then
          return (False, C.Failure);
-      end if;
-      Cx := Check_X (X);
-      if not Cx.Ok then
+      elsif not Cx.Ok then
          return (False, Cx.Failure);
       end if;
-      Pair := Sat_T (Long_Float (T));
-      if not Pair.Ok then
-         return (False, Pair.Failure);
-      end if;
-      return Round (Mix (Pair.L, Pair.G, Long_Float (X)));
+      return Mixed (Sat_T (Long_Float (T)), X);
    end State_Tx;
 
    function Pt (P, T : Long_Float) return W.Core.Values.State_Result is
@@ -493,11 +524,14 @@ package body Ricemath_Steam.Generic_State_Pairs is
               / Long_Float'Max (abs S, Entropy_Floor));
    end Entropy_Residual;
 
+   function Volume_Residual (St : W.Core.Values.State_Result; V : Long_Float)
+     return Ev is
+     (if St.Ok then (True, St.Value.V / V - 1.0) else (False, St.Failure));
+
    function Pressures_Ts (T, S : Real) return Pressures_Result is
-      Ct : constant Sel.Core.Values.Real_Result := Sel.Core.Check
-        (T_Name'Access, Positive_Reason'Access, Pt_Range'Access, T,
-         T_Min, 2273.15, False);
-      Cs : Sel.Core.Values.Real_Result;
+      Ct : constant Sel.Core.Values.Real_Result := Check_T (T);
+      Cs : constant Sel.Core.Values.Real_Result :=
+        Check_Finite (S_Name'Access, S);
       Tk : constant Long_Float := Long_Float (T);
       Sv : constant Long_Float := Long_Float (S);
       function F (X : Long_Float) return Ev is
@@ -509,9 +543,7 @@ package body Ricemath_Steam.Generic_State_Pairs is
    begin
       if not Ct.Ok then
          return (False, Ct.Failure);
-      end if;
-      Cs := Check_Finite (S_Name'Access, S);
-      if not Cs.Ok then
+      elsif not Cs.Ok then
          return (False, Cs.Failure);
       end if;
       Found := Sol.Scan (Geometric (P_Min, P_Top (Tk), 600));
@@ -553,43 +585,30 @@ package body Ricemath_Steam.Generic_State_Pairs is
    end From_Root;
 
    function State_Ts (T, S : Real) return State_Result is
-      Ct : constant Sel.Core.Values.Real_Result := Sel.Core.Check
-        (T_Name'Access, Positive_Reason'Access, Pt_Range'Access, T,
-         T_Min, 2273.15, False);
-      Cs : Sel.Core.Values.Real_Result;
+      Ct : constant Sel.Core.Values.Real_Result := Check_T (T);
+      Cs : constant Sel.Core.Values.Real_Result :=
+        Check_Finite (S_Name'Access, S);
       Tk : constant Long_Float := Long_Float (T);
       Sv : constant Long_Float := Long_Float (S);
       function F (X : Long_Float) return Ev is
         (Entropy_Residual (Tk, Sv, X));
       package Sol is new Solver (F);
-      Pair : Pair_Result;
-      Found : Boolean := False;
-      X : Long_Float;
-      Scanned : Scan_Result;
+      Hit : Boolean := False;
+      Wet : State_Result;
       Root : Brent_Result;
    begin
       if not Ct.Ok then
          return (False, Ct.Failure);
-      end if;
-      Cs := Check_Finite (S_Name'Access, S);
-      if not Cs.Ok then
+      elsif not Cs.Ok then
          return (False, Cs.Failure);
       end if;
       if Tk <= T_Sat_Max then
-         Pair := Sat_T (Tk);
-         if not Pair.Ok then
-            return (False, Pair.Failure);
-         end if;
-         Quality (Sv, Pair.L.S, Pair.G.S, Entropy_Floor, Found, X);
-         if Found then
-            return Round (Mix (Pair.L, Pair.G, X));
+         Mix_At (Sat_T (Tk), Sv, Entropy_Floor, True, Hit, Wet);
+         if Hit then
+            return Wet;
          end if;
       end if;
-      Scanned := Sol.Scan (Geometric (P_Min, P_Top (Tk), 600));
-      if not Scanned.Ok then
-         return (False, Scanned.Failure);
-      end if;
-      Root := One_Root (S_Name'Access, Scanned.Found);
+      Root := Sol.Find (Geometric (P_Min, P_Top (Tk), 600), S_Name'Access);
       if not Root.Ok then
          return (False, Root.Failure);
       end if;
@@ -597,51 +616,29 @@ package body Ricemath_Steam.Generic_State_Pairs is
    end State_Ts;
 
    function State_Tv (T, V : Real) return State_Result is
-      Ct : constant Sel.Core.Values.Real_Result := Sel.Core.Check
-        (T_Name'Access, Positive_Reason'Access, Pt_Range'Access, T,
-         T_Min, 2273.15, False);
-      Cv : Sel.Core.Values.Real_Result;
+      Ct : constant Sel.Core.Values.Real_Result := Check_T (T);
+      Cv : constant Sel.Core.Values.Real_Result := Check_V (V);
       Tk : constant Long_Float := Long_Float (T);
       Vv : constant Long_Float := Long_Float (V);
-      function F (X : Long_Float) return Ev;
       function F (X : Long_Float) return Ev is
-         St : constant W.Core.Values.State_Result := Pt (X, Tk);
-      begin
-         if not St.Ok then
-            return (False, St.Failure);
-         end if;
-         return (True, St.Value.V / Vv - 1.0);
-      end F;
+        (Volume_Residual (Pt (X, Tk), Vv));
       package Sol is new Solver (F);
-      Pair : Pair_Result;
-      Found : Boolean := False;
-      X : Long_Float;
-      Scanned : Scan_Result;
+      Hit : Boolean := False;
+      Wet : State_Result;
       Root : Brent_Result;
    begin
       if not Ct.Ok then
          return (False, Ct.Failure);
-      end if;
-      Cv := Sel.Core.Check (V_Name'Access, Positive_Reason'Access,
-                            V_Range'Access, V, 0.0, Long_Float'Last, False);
-      if not Cv.Ok then
+      elsif not Cv.Ok then
          return (False, Cv.Failure);
       end if;
       if Tk <= T_Sat_Max then
-         Pair := Sat_T (Tk);
-         if not Pair.Ok then
-            return (False, Pair.Failure);
-         end if;
-         Quality (Vv, Pair.L.V, Pair.G.V, 0.0, Found, X);
-         if Found then
-            return Round (Mix (Pair.L, Pair.G, X));
+         Mix_At (Sat_T (Tk), Vv, 0.0, False, Hit, Wet);
+         if Hit then
+            return Wet;
          end if;
       end if;
-      Scanned := Sol.Scan (Geometric (P_Min, P_Top (Tk), 600));
-      if not Scanned.Ok then
-         return (False, Scanned.Failure);
-      end if;
-      Root := One_Root (V_Name'Access, Scanned.Found);
+      Root := Sol.Find (Geometric (P_Min, P_Top (Tk), 600), V_Name'Access);
       if not Root.Ok then
          return (False, Root.Failure);
       end if;
@@ -663,49 +660,29 @@ package body Ricemath_Steam.Generic_State_Pairs is
       Cp : constant Sel.Core.Values.Real_Result := Sel.Core.Check
         (P_Name'Access, Positive_Reason'Access, P_Max_Range'Access, P,
          0.0, P_Max, False);
-      Cv : Sel.Core.Values.Real_Result;
+      Cv : constant Sel.Core.Values.Real_Result := Check_V (V);
       Pk : constant Long_Float := Long_Float (P);
       Vv : constant Long_Float := Long_Float (V);
-      function F (X : Long_Float) return Ev;
       function F (X : Long_Float) return Ev is
-         St : constant W.Core.Values.State_Result := Pt (Pk, X);
-      begin
-         if not St.Ok then
-            return (False, St.Failure);
-         end if;
-         return (True, St.Value.V / Vv - 1.0);
-      end F;
+        (Volume_Residual (Pt (Pk, X), Vv));
       package Sol is new Solver (F);
-      Pair : Pair_Result;
-      Found : Boolean := False;
-      X : Long_Float;
-      Scanned : Scan_Result;
+      Hit : Boolean := False;
+      Wet : State_Result;
       Root : Brent_Result;
    begin
       if not Cp.Ok then
          return (False, Cp.Failure);
-      end if;
-      Cv := Sel.Core.Check (V_Name'Access, Positive_Reason'Access,
-                            V_Range'Access, V, 0.0, Long_Float'Last, False);
-      if not Cv.Ok then
+      elsif not Cv.Ok then
          return (False, Cv.Failure);
       end if;
       if Pk >= Sat.Pressure (T_Min) and then Pk <= Sat.Pressure (T_Sat_Max)
       then
-         Pair := Sat_P (Pk);
-         if not Pair.Ok then
-            return (False, Pair.Failure);
-         end if;
-         Quality (Vv, Pair.L.V, Pair.G.V, 0.0, Found, X);
-         if Found then
-            return Round (Mix (Pair.L, Pair.G, X));
+         Mix_At (Sat_P (Pk), Vv, 0.0, False, Hit, Wet);
+         if Hit then
+            return Wet;
          end if;
       end if;
-      Scanned := Sol.Scan (T_Grid);
-      if not Scanned.Ok then
-         return (False, Scanned.Failure);
-      end if;
-      Root := One_Root (V_Name'Access, Scanned.Found);
+      Root := Sol.Find (T_Grid, V_Name'Access);
       if not Root.Ok then
          return (False, Root.Failure);
       end if;
@@ -715,14 +692,15 @@ package body Ricemath_Steam.Generic_State_Pairs is
    function State_Hs (H, S : Real) return State_Result is
       Ch : constant Sel.Core.Values.Real_Result :=
         Check_Finite (H_Name'Access, H);
-      Cs : Sel.Core.Values.Real_Result;
+      Cs : constant Sel.Core.Values.Real_Result :=
+        Check_Finite (S_Name'Access, S);
       Hv : constant Long_Float := Long_Float (H);
       Sv : constant Long_Float := Long_Float (S);
       function Isentrope (P : Long_Float) return W.Core.Values.State_Result;
       function Isentrope (P : Long_Float) return W.Core.Values.State_Result
       is
          Pair : Pair_Result;
-         Found : Boolean := False;
+         Hit : Boolean := False;
          X : Long_Float;
       begin
          if P >= Sat.Pressure (T_Min) and then P <= Sat.Pressure (T_Sat_Max)
@@ -731,8 +709,8 @@ package body Ricemath_Steam.Generic_State_Pairs is
             if not Pair.Ok then
                return (False, Pair.Failure);
             end if;
-            Quality (Sv, Pair.L.S, Pair.G.S, Entropy_Floor, Found, X);
-            if Found then
+            Quality (Sv, Pair.L.S, Pair.G.S, Entropy_Floor, Hit, X);
+            if Hit then
                return (True, Mix (Pair.L, Pair.G, X));
             end if;
          end if;
@@ -748,26 +726,15 @@ package body Ricemath_Steam.Generic_State_Pairs is
          return (True, (St.Value.H - Hv) / Long_Float'Max (abs Hv, 126.0));
       end F;
       package Sol is new Solver (F);
-      Scanned : Scan_Result;
       Root : Brent_Result;
       St : W.Core.Values.State_Result;
    begin
       if not Ch.Ok then
          return (False, Ch.Failure);
-      end if;
-      Cs := Check_Finite (S_Name'Access, S);
-      if not Cs.Ok then
+      elsif not Cs.Ok then
          return (False, Cs.Failure);
       end if;
-      Scanned := Sol.Scan (Geometric (P_Min, P_Max, 48));
-      if not Scanned.Ok then
-         return (False, Scanned.Failure);
-      end if;
-      declare
-         H_Text : constant Text := H_Name'Access;
-      begin
-         Root := One_Root (H_Text, Scanned.Found);
-      end;
+      Root := Sol.Find (Geometric (P_Min, P_Max, 48), H_Name'Access);
       if not Root.Ok then
          return (False, Root.Failure);
       end if;
