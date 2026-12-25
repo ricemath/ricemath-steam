@@ -10,7 +10,6 @@ from pathlib import Path
 from test_replay import load_results
 from test_threads import outcome
 
-
 ROOT = Path(__file__).resolve().parents[2]
 
 
