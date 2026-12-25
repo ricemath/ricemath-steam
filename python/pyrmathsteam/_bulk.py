@@ -17,7 +17,7 @@ whole array and release the interpreter lock during it.
 import ctypes
 import importlib
 from collections.abc import Sequence
-from typing import Any
+from types import ModuleType
 
 EXTRA_MESSAGE = (
     "call_array needs NumPy, an optional extra of pyrmathsteam: "
@@ -28,7 +28,7 @@ _FLOAT64_FORMATS = ("d", "<d", "=d", "@d")
 _READY: set[int] = set()  # ids of the libraries that have the bulk prototypes
 
 
-def _view(obj: Any, formats: tuple[str, ...], itemsize: int) -> memoryview:
+def _view(obj: object, formats: tuple[str, ...], itemsize: int) -> memoryview:
     """Return a flat byte-cast view of a contiguous buffer with the wanted item type."""
     view = memoryview(obj)
     if view.format not in formats or view.itemsize != itemsize:
@@ -40,7 +40,7 @@ def _view(obj: Any, formats: tuple[str, ...], itemsize: int) -> memoryview:
     return view.cast("B")
 
 
-def _pointer(view: memoryview, ctype: type, *, writable: bool) -> tuple[Any, int]:
+def _pointer(view: memoryview, ctype: type, *, writable: bool) -> tuple[ctypes.Array, int]:
     """Return a ctypes array over the view (no copy when it is writable) and its length."""
     count = view.nbytes // ctypes.sizeof(ctype)
     array_type = ctype * count
@@ -88,7 +88,7 @@ def shape_ctypes(name: str) -> tuple[int, int, int]:
 
 
 def call_batch_ctypes(
-    function: str, inputs: Sequence[Any], outputs: Sequence[Any], status: Any
+    function: str, inputs: Sequence[object], outputs: Sequence[object], status: object
 ) -> None:
     """Run `function` on a column of rows through one C call (ctypes form).
 
@@ -101,7 +101,9 @@ def call_batch_ctypes(
         msg = f"{function} needs {n_in} inputs and {n_out} outputs"
         raise ValueError(msg)
     ins = [_pointer(_view(x, _FLOAT64_FORMATS, 8), ctypes.c_double, writable=False) for x in inputs]
-    outs = [_pointer(_view(x, _FLOAT64_FORMATS, 8), ctypes.c_double, writable=True) for x in outputs]
+    outs = [
+        _pointer(_view(x, _FLOAT64_FORMATS, 8), ctypes.c_double, writable=True) for x in outputs
+    ]
     code, rows = _pointer(_view(status, _INT32_FORMATS, 4), ctypes.c_int32, writable=True)
     in_ptrs = (ctypes.c_void_p * max(n_in, 1))(*[ctypes.addressof(a) for a, _ in ins])
     in_lens = (ctypes.c_size_t * max(n_in, 1))(*[n for _, n in ins])
@@ -112,7 +114,7 @@ def call_batch_ctypes(
         raise ValueError(msg)
 
 
-def _compiled() -> Any:
+def _compiled() -> ModuleType | None:
     """Return the compiled module, or None when the ctypes form is used."""
     try:
         return importlib.import_module("._native_pyo3", __package__)
@@ -120,7 +122,9 @@ def _compiled() -> Any:
         return None
 
 
-def call_batch(function: str, inputs: Sequence[Any], outputs: Sequence[Any], status: Any) -> None:
+def call_batch(
+    function: str, inputs: Sequence[object], outputs: Sequence[object], status: object
+) -> None:
     """Run `function` on a column of rows; one call into the library for the whole array.
 
     `inputs` holds one buffer of `float64` for each input of the function (length = rows, or 1 for
@@ -132,10 +136,10 @@ def call_batch(function: str, inputs: Sequence[Any], outputs: Sequence[Any], sta
     if module is None:
         call_batch_ctypes(function, inputs, outputs, status)
         return
-    module._bulk_call_batch(function, list(inputs), list(outputs), status)
+    module.bulk_call_batch(function, list(inputs), list(outputs), status)
 
 
-def call_array(function: str, inputs: Sequence[Any]) -> tuple[tuple[Any, ...], Any]:
+def call_array(function: str, inputs: Sequence[object]) -> tuple[tuple[object, ...], object]:
     """Run `function` on lists, NumPy arrays or pandas columns; return `(outputs, status)`.
 
     `outputs` is a tuple of NumPy arrays, one for each result of the function; `status` is an
@@ -146,12 +150,14 @@ def call_array(function: str, inputs: Sequence[Any]) -> tuple[tuple[Any, ...], A
     except ImportError as error:
         raise ImportError(EXTRA_MESSAGE) from error
     module = _compiled()
-    shape = shape_ctypes if module is None else module._bulk_shape
+    shape = shape_ctypes if module is None else module.bulk_shape
     _, n_in, n_out = shape(function)
     if len(inputs) != n_in:
         msg = f"{function} needs {n_in} inputs, {len(inputs)} given"
         raise ValueError(msg)
-    columns = [numpy.ascontiguousarray(numpy.asarray(x, dtype=numpy.float64)).reshape(-1) for x in inputs]
+    columns = [
+        numpy.ascontiguousarray(numpy.asarray(x, dtype=numpy.float64)).reshape(-1) for x in inputs
+    ]
     rows = max((len(c) for c in columns), default=1)
     outputs = tuple(numpy.empty(rows, dtype=numpy.float64) for _ in range(n_out))
     status = numpy.empty(rows, dtype=numpy.int32)

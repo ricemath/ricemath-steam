@@ -243,7 +243,7 @@ fn read_column(py: Python<'_>, object: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> 
 }
 
 /// `(number of inputs, number of results)` of the bulk function `name`.
-#[pyfunction(name = "_bulk_shape")]
+#[pyfunction(name = "bulk_shape")]
 fn bulk_shape(name: &str) -> PyResult<(u16, usize, usize)> {
     let f = ricemath_steam::bulk::find(name)
         .ok_or_else(|| PyValueError::new_err(format!("unknown function {name:?}")))?;
@@ -254,7 +254,7 @@ fn bulk_shape(name: &str) -> PyResult<(u16, usize, usize)> {
 /// results into `outputs` (writable buffers of `f64`) and `status` (a writable buffer of `i32`).
 /// The row count is the length of `status`. The core call runs without the GIL. An error of the
 /// call is found before a value is written and raises `ValueError`.
-#[pyfunction(name = "_bulk_call_batch")]
+#[pyfunction(name = "bulk_call_batch")]
 fn bulk_call_batch(
     py: Python<'_>,
     name: &str,
