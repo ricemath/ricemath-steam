@@ -157,12 +157,12 @@ package body Ricemath_Steam.Generic_State_Uncertain is
 
    procedure Jacobian
      (Wide : not null access function (X : In_Vec) return Flat;
-      X0 : In_Vec; N, Count : Natural; Slopes : out Uncertain.Slope_Table;
-      Good : out Boolean);
+      X0 : In_Vec; N, Count : Natural; Rel : Long_Float;
+      Slopes : out Uncertain.Slope_Table; Good : out Boolean);
    procedure Jacobian
      (Wide : not null access function (X : In_Vec) return Flat;
-      X0 : In_Vec; N, Count : Natural; Slopes : out Uncertain.Slope_Table;
-      Good : out Boolean)
+      X0 : In_Vec; N, Count : Natural; Rel : Long_Float;
+      Slopes : out Uncertain.Slope_Table; Good : out Boolean)
    is
    begin
       Slopes := [others => [others => 0.0]];
@@ -170,7 +170,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       for I in 1 .. N loop
          declare
             H : Long_Float :=
-              2.0e-3 * (if X0 (I) /= 0.0 then abs X0 (I) else 1.0);
+              Rel * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
             Coarse, Mid, Fine : Long_Vector;
             Step : Boolean;
          begin
@@ -224,13 +224,13 @@ package body Ricemath_Steam.Generic_State_Uncertain is
    function Run
      (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
       Plain : Flat;
-      Wide : not null access function (X : In_Vec) return Flat)
-      return Uncertain.Vector_Result;
+      Wide : not null access function (X : In_Vec) return Flat;
+      Rel : Long_Float := 3.0e-3) return Uncertain.Vector_Result;
    function Run
      (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
       Plain : Flat;
-      Wide : not null access function (X : In_Vec) return Flat)
-      return Uncertain.Vector_Result
+      Wide : not null access function (X : In_Vec) return Flat;
+      Rel : Long_Float := 3.0e-3) return Uncertain.Vector_Result
    is
       Slopes : Uncertain.Slope_Table;
       Good : Boolean;
@@ -238,7 +238,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       if not Plain.Ok then
          return (Ok => False, Failure => Plain.Failure);
       end if;
-      Jacobian (Wide, Values_Of (Inputs), Inputs'Length, Plain.Count,
+      Jacobian (Wide, Values_Of (Inputs), Inputs'Length, Plain.Count, Rel,
                 Slopes, Good);
       if not Good then
          return Uncertain.Unavailable_Vector
@@ -257,13 +257,13 @@ package body Ricemath_Steam.Generic_State_Uncertain is
      (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
       Plain : Flat;
       Forward : not null access function (X : In_Vec) return Flat;
-      X0 : In_Vec; Unknown, Con, Ci, Fi : Positive)
+      X0 : In_Vec; Unknown, Con, Ci, Fi : Positive; Rel : Long_Float)
       return Uncertain.Vector_Result;
    function Run_Implicit
      (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
       Plain : Flat;
       Forward : not null access function (X : In_Vec) return Flat;
-      X0 : In_Vec; Unknown, Con, Ci, Fi : Positive)
+      X0 : In_Vec; Unknown, Con, Ci, Fi : Positive; Rel : Long_Float)
       return Uncertain.Vector_Result
    is
       Slopes : Uncertain.Slope_Table := [others => [others => 0.0]];
@@ -275,13 +275,13 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       if not Plain.Ok then
          return (Ok => False, Failure => Plain.Failure);
       end if;
-      Jacobian (Forward, Xs, 2, Plain.Count, Jac, Good);
+      Jacobian (Forward, Xs, 2, Plain.Count, Rel, Jac, Good);
       --  One Newton step removes the rounding of the solver of the plain call.
       At_X := Forward (Xs);
       if Good and then At_X.Ok and then Jac (Con) (Unknown) /= 0.0 then
          Xs (Unknown) := Xs (Unknown)
            - (At_X.V (Con) - Inputs (Ci).Value) / Jac (Con) (Unknown);
-         Jacobian (Forward, Xs, 2, Plain.Count, Jac, Good);
+         Jacobian (Forward, Xs, 2, Plain.Count, Rel, Jac, Good);
       end if;
       if not Good or else Jac (Con) (Unknown) = 0.0 then
          return Uncertain.Unavailable_Vector
@@ -347,7 +347,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       return Run ([Rho, T], [Lim (Rho_Name'Access, 0.0, Big),
                              Lim (T_Name'Access, 623.15, 863.15)],
                   F3 (R3.Region3 (Uncertain.To_Real (Rho.Value),
-                                  Uncertain.To_Real (T.Value))), Wide'Access);
+                                  Uncertain.To_Real (T.Value))), Wide'Access, 1.0e-3);
    end Region3;
 
    function Region3_Pt (P, T : Measured) return Vector_Result is
@@ -363,7 +363,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
                   Lim (T_Name'Access, 647.096, 863.15)], Plain,
          Forward'Access, [(if Plain.Ok then Plain.V (3) else 0.0),
                           T.Value, 0.0], Unknown => 1, Con => 1,
-         Ci => 1, Fi => 2);
+         Ci => 1, Fi => 2, Rel => 1.0e-3);
    end Region3_Pt;
 
    function Region5 (P, T : Measured) return Vector_Result is
@@ -396,7 +396,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
                (if Hi.Ok then Hi.Value.H else Big))],
          Plain, Forward'Access,
          [P.Value, (if Plain.Ok then Plain.V (2) else 0.0), 0.0],
-         Unknown => 2, Con => 6, Ci => 2, Fi => 1);
+         Unknown => 2, Con => 6, Ci => 2, Fi => 1, Rel => 3.0e-3);
    end Region5_Ph;
 
    function Region5_Ps (P, S : Measured) return Vector_Result is
@@ -419,7 +419,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
                (if Hi.Ok then Hi.Value.S else Big))],
          Plain, Forward'Access,
          [P.Value, (if Plain.Ok then Plain.V (2) else 0.0), 0.0],
-         Unknown => 2, Con => 7, Ci => 2, Fi => 1);
+         Unknown => 2, Con => 7, Ci => 2, Fi => 1, Rel => 3.0e-3);
    end Region5_Ps;
 
    function Region5_Thermal_Coefficients (P, T : Measured)
@@ -469,7 +469,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
    begin
       return Run ([T], [Lim (T_Name'Access, 623.15, 647.0)],
                   F3 (R3.Saturated_Liquid_Region3
-                        (Uncertain.To_Real (T.Value))), Wide'Access);
+                        (Uncertain.To_Real (T.Value))), Wide'Access, 1.0e-3);
    end Saturated_Liquid_Region3;
 
    function Saturated_Vapor_Region3 (T : Measured) return Vector_Result is
@@ -478,7 +478,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
    begin
       return Run ([T], [Lim (T_Name'Access, 623.15, 647.0)],
                   F3 (R3.Saturated_Vapor_Region3
-                        (Uncertain.To_Real (T.Value))), Wide'Access);
+                        (Uncertain.To_Real (T.Value))), Wide'Access, 1.0e-3);
    end Saturated_Vapor_Region3;
 
    Dome_Lo : constant Long_Float := W4.Pressure (273.15);
