@@ -63,7 +63,7 @@ when the output has no safe `Std_Dev`; reading `Value` of such an output raises 
 
 Plain calls do not change.
 
-Overloads exist today for `Surface_Tension`, `Saturation_Pressure` and `Saturation_Temperature`.
+Overloads exist today for `Surface_Tension`, `Saturation_Pressure`, `Saturation_Temperature`, `B23_Pressure` and `B23_Temperature`.
 
 ## Release notes
 
