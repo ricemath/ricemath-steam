@@ -637,6 +637,13 @@ Python (ctypes layer, same names, with `_f32` twins) has all of them: `steam.sta
 
 Not yet available in C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: the bindings were not written in this change. The C functions exist, so those languages can call them.
 
+## Bulk functions in R, MATLAB and Fortran
+
+The 45 functions of the bulk table are available as one call for a whole column in R (`steam_bulk`),
+MATLAB (`ricemath_steam_bulk`) and Fortran (`steam_bulk`), as in Rust, C and Python. Each row uses the
+plain function of the same name, so the sources below are the sources of the row. Go, JavaScript,
+Java and C# do not have the bulk call yet.
+
 ## Sources of the other functions of the bulk table
 
 These functions have no section above. Each row of a bulk call uses the plain

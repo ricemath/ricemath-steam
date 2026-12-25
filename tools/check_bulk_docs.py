@@ -40,6 +40,9 @@ LANGUAGES = (
     ("rust", "src/bulk.rs", "pub fn call_batch("),
     ("c", "capi/include/ricemath_steam_bulk.h", "rm_steam_call_batch("),
     ("python", "python/pyrmathsteam/_bulk.py", "def call_batch("),
+    ("r", "r/R/steam.R", "steam_bulk <- function("),
+    ("matlab", "matlab/src/ricemath_steam_bulk.m", "function [outs, status] = ricemath_steam_bulk("),
+    ("fortran", "fortran/src/ricemath_steam.f90", "function steam_bulk("),
 )
 USER_DOCS = (
     "README.md",
@@ -48,6 +51,12 @@ USER_DOCS = (
     "docs/python.md",
     "CHANGELOG.md",
 )
+LANGUAGE_DOCS = (
+    ("r/README.md", "steam_bulk"),
+    ("docs/matlab.md", "ricemath_steam_bulk"),
+    ("fortran/README.md", "steam_bulk"),
+)
+GUIDE_TABS = ("R", "MATLAB", "Fortran")
 BENCH_COLUMNS = ("python_loop_ns", "python_bulk_ns", "rust_loop_ns", "rust_bulk_ns")
 MARK = "**Sources:**"
 NOT_READ = "The source is not yet read."
@@ -163,6 +172,16 @@ def doc_faults(root: pathlib.Path) -> list[str]:
         f"{rel}: must name call_batch and link to docs/guide/bulk-data.md"
         for rel, text in texts.items()
         if "call_batch" not in text or "guide/bulk-data.md" not in text
+    )
+    for rel, symbol in LANGUAGE_DOCS:
+        text = (root / rel).read_text(encoding="utf-8")
+        if symbol not in text or "guide/bulk-data.md" not in text:
+            faults.append(f"{rel}: must name {symbol} and link to docs/guide/bulk-data.md")
+    guide = (root / "docs/guide/bulk-data.md").read_text(encoding="utf-8")
+    faults.extend(
+        f"docs/guide/bulk-data.md: no section for {tab}"
+        for tab in GUIDE_TABS
+        if f"## {tab}\n" not in guide
     )
     return faults
 

@@ -1509,6 +1509,12 @@ Printed result:
 
 - **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
 
+## Bulk call for a column
+
+`[outs, status] = ricemath_steam_bulk('saturation_pressure', t)` runs a function on a whole column with
+one call into the C library; `outs` is a cell of column vectors and `status` an `int32` column (0 good,
+1, 2 or 3 for a failed row, which has NaN results). See [docs/guide/bulk-data.md](guide/bulk-data.md).
+
 ## Numbers with an uncertainty
 
 Each function above also accepts a scalar struct with the fields `value` and `std_dev` for any argument, mixed with plain numbers. The plain call does not change: same signature, same error messages, same return type and same result bits.
