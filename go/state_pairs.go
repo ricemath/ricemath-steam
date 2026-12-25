@@ -317,6 +317,32 @@ func pairsSatT(t float64) (l, v State[float64], ok bool, err error) {
 
 func pairsPt(p, t float64) (State[float64], error) { return StatePt(p, t) }
 
+// pairsSolve scans f on the grid, takes the one root and builds the rounded state from it.
+func pairsSolve[T Float](name string, x func(int) float64, n int, f pairsFn, build func(float64) (State[float64], error)) (State[T], error) {
+	found, err := pairsScan(x, n, f)
+	if err != nil {
+		return State[T]{}, err
+	}
+	r, err := pairsOneRoot(name, found)
+	if err != nil {
+		return State[T]{}, err
+	}
+	st, err := build(r)
+	if err != nil {
+		return State[T]{}, err
+	}
+	return pairsRound[T](st)
+}
+
+func pairsMixIn[T Float](y float64, l, g State[float64], yl, yg, floor float64) (State[T], bool, error) {
+	x, in := pairsQuality(y, yl, yg, floor)
+	if !in {
+		return State[T]{}, false, nil
+	}
+	st, err := pairsRound[T](pairsMix(l, g, x))
+	return st, true, err
+}
+
 // PressuresTsResult holds the pressures (MPa) of the single-phase states with one entropy at one
 // temperature. Two is true when a second state exists (liquid below 277.2 K); then P2 is set.
 type PressuresTsResult[T Float] struct {
@@ -383,27 +409,15 @@ func StateTs[T Float](t, s T) (State[T], error) {
 		return State[T]{}, err
 	}
 	if ok {
-		if x, in := pairsQuality(sv, l.S, v.S, 0.461526); in {
-			return pairsRound[T](pairsMix(l, v, x))
+		if st, in, err := pairsMixIn[T](sv, l, v, l.S, v.S, 0.461526); in || err != nil {
+			return st, err
 		}
 	}
 	f := func(p float64) (float64, error) {
 		st, err := pairsPt(p, tv)
 		return (st.S - sv) / math.Max(math.Abs(sv), 0.461526), err
 	}
-	found, err := pairsScan(pairsGeometric(pairsPMin, pairsPTop(tv), 600), 600, f)
-	if err != nil {
-		return State[T]{}, err
-	}
-	p, err := pairsOneRoot("s", found)
-	if err != nil {
-		return State[T]{}, err
-	}
-	st, err := StatePt(p, tv)
-	if err != nil {
-		return State[T]{}, err
-	}
-	return pairsRound[T](st)
+	return pairsSolve[T]("s", pairsGeometric(pairsPMin, pairsPTop(tv), 600), 600, f, func(p float64) (State[float64], error) { return StatePt(p, tv) })
 }
 
 // StateTv returns the state at temperature t (K) and specific volume v (m³/kg). Wet state when
@@ -423,27 +437,15 @@ func StateTv[T Float](t, v T) (State[T], error) {
 		return State[T]{}, err
 	}
 	if ok {
-		if x, in := pairsQuality(vv, l.V, g.V, 0); in {
-			return pairsRound[T](pairsMix(l, g, x))
+		if st, in, err := pairsMixIn[T](vv, l, g, l.V, g.V, 0); in || err != nil {
+			return st, err
 		}
 	}
 	f := func(p float64) (float64, error) {
 		st, err := pairsPt(p, tv)
 		return st.V/vv - 1, err
 	}
-	found, err := pairsScan(pairsGeometric(pairsPMin, pairsPTop(tv), 600), 600, f)
-	if err != nil {
-		return State[T]{}, err
-	}
-	p, err := pairsOneRoot("v", found)
-	if err != nil {
-		return State[T]{}, err
-	}
-	st, err := StatePt(p, tv)
-	if err != nil {
-		return State[T]{}, err
-	}
-	return pairsRound[T](st)
+	return pairsSolve[T]("v", pairsGeometric(pairsPMin, pairsPTop(tv), 600), 600, f, func(p float64) (State[float64], error) { return StatePt(p, tv) })
 }
 
 // StateTrho returns the state at temperature t (K) and density rho (kg/m³); StateTv with v = 1/rho.
@@ -471,27 +473,15 @@ func StatePv[T Float](p, v T) (State[T], error) {
 		if err != nil {
 			return State[T]{}, err
 		}
-		if x, in := pairsQuality(vv, l.V, g.V, 0); in {
-			return pairsRound[T](pairsMix(l, g, x))
+		if st, in, err := pairsMixIn[T](vv, l, g, l.V, g.V, 0); in || err != nil {
+			return st, err
 		}
 	}
 	f := func(t float64) (float64, error) {
 		st, err := pairsPt(pv, t)
 		return st.V/vv - 1, err
 	}
-	found, err := pairsScan(pairsTGrid, pairsTGridN, f)
-	if err != nil {
-		return State[T]{}, err
-	}
-	t, err := pairsOneRoot("v", found)
-	if err != nil {
-		return State[T]{}, err
-	}
-	st, err := StatePt(pv, t)
-	if err != nil {
-		return State[T]{}, err
-	}
-	return pairsRound[T](st)
+	return pairsSolve[T]("v", pairsTGrid, pairsTGridN, f, func(t float64) (State[float64], error) { return StatePt(pv, t) })
 }
 
 // StateHs returns the state at enthalpy h (kJ/kg) and entropy s (kJ/(kg K)). The pressure is the
@@ -522,17 +512,5 @@ func StateHs[T Float](h, s T) (State[T], error) {
 		st, err := isentrope(p)
 		return (st.H - hv) / math.Max(math.Abs(hv), 126), err
 	}
-	found, err := pairsScan(pairsGeometric(pairsPMin, pairsPMax, 48), 48, f)
-	if err != nil {
-		return State[T]{}, err
-	}
-	p, err := pairsOneRoot("h", found)
-	if err != nil {
-		return State[T]{}, err
-	}
-	st, err := isentrope(p)
-	if err != nil {
-		return State[T]{}, err
-	}
-	return pairsRound[T](st)
+	return pairsSolve[T]("h", pairsGeometric(pairsPMin, pairsPMax, 48), 48, f, isentrope)
 }
