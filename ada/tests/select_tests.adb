@@ -272,6 +272,85 @@ package body Select_Tests is
            (L.Value (3) + G.Value (3)) / 2.0).Value - 0.5) < 1.0e-6,
            "mid quality");
       end Wet_Errors;
+      Inverse_Key : String (1 .. 8) := "state_ph";
+      function Evaluate_Inverse (Args : Replay.Arguments; Field : String)
+        return Replay.Values.Real_Result;
+      function Evaluate_Inverse (Args : Replay.Arguments; Field : String)
+        return Replay.Values.Real_Result
+      is
+         A : constant Real := Convert (Args (1), Nan, Pos_Inf, Neg_Inf);
+         B : constant Real := Convert (Args (2), Nan, Pos_Inf, Neg_Inf);
+         S : constant Sel.Core.Values.State_Result :=
+           (if Inverse_Key = "state_ph" then Sel.State_Ph (A, B)
+            else Sel.State_Ps (A, B));
+      begin
+         return (if not S.Ok then (False, S.Failure)
+           else (True,
+           (if Field = "t" or Field = "" then S.Value.T
+            elsif Field = "v" then S.Value.V
+            elsif Field = "h" then S.Value.H else S.Value.S)));
+      end Evaluate_Inverse;
+      procedure Inverse_Replay;
+      procedure Inverse_Replay is
+         --  Given tests/data/state_ph*.tsv, when both inverses replay, then
+         --  values meet k * eps * scale, errors match and t rises with y.
+         Data : constant Table := Read
+           (if Wide then "tests/data/state_ph.tsv"
+            else "tests/data/state_ph_f32.tsv");
+      begin
+         for Key of Strings.Vector'(Strings.To_Vector ("state_ph", 1)
+           & "state_ps")
+         loop
+            Inverse_Key := Key;
+            Replay.Run (Data, Key, Evaluate_Inverse'Access, Counts);
+            Assert (Counts.Rows = (if Wide then 321 else 321)
+              and then Counts.Error_Rows > 0, Key & " reference rows");
+         end loop;
+      end Inverse_Replay;
+      procedure Thermal_Replay;
+      procedure Thermal_Replay is
+         --  Given tests/data/thermal_coefficients*.tsv, when each row is
+         --  evaluated, then alpha, kappa and mu meet k * eps * scale.
+         Data : constant Table := Read
+           (if Wide then "tests/data/thermal_coefficients.tsv"
+            else "tests/data/thermal_coefficients_f32.tsv");
+         Eps : constant Long_Float := 2.0 ** (1 - Real'Machine_Mantissa);
+         Rows : Natural := 0;
+         Errs : Natural := 0;
+         procedure One_Row (Cols : Strings.Vector);
+         procedure One_Row (Cols : Strings.Vector) is
+            function N (I : Positive) return Real is
+              (Convert (Number (Cols (I), 1), Nan, Pos_Inf, Neg_Inf));
+            R : constant Sel.Thermal_Result :=
+              Sel.Thermal_Coefficients_Pt (N (2), N (3));
+         begin
+            Rows := Rows + 1;
+            if Cols (4) /= "-" then
+               Errs := Errs + 1;
+               Assert (not R.Ok and then (if R.Failure.Kind = Invalid_Input
+                 then "InvalidInput:" elsif R.Failure.Kind = Out_Of_Range
+                 then "OutOfRange:" else "NoValue")
+                 & R.Failure.Name.all = Cols (4), "thermal error row");
+               return;
+            end if;
+            Assert (R.Ok, "thermal ok row");
+            for I in 0 .. 2 loop
+               Assert (abs (Long_Float (R.Value (I + 1))
+                 - Long_Float'Value (Cols (5 + 3 * I))) <=
+                 Long_Float'Value (Cols (7 + 3 * I)) * Eps
+                 * Long_Float'Value (Cols (6 + 3 * I)),
+                 "thermal value" & Rows'Image);
+            end loop;
+         end One_Row;
+      begin
+         --  The file has no header line: the reader keeps row 1 as columns.
+         One_Row (Data.Columns);
+         for R of Data.Rows loop
+            One_Row (R.Fields);
+         end loop;
+         Assert (Rows = (if Wide then 42 else 39) and then Errs = 9,
+           "thermal rows");
+      end Thermal_Replay;
       procedure Run (Nan, Pos_Inf, Neg_Inf : Real) is
       begin
          Checks.Nan := Nan;
@@ -286,6 +365,8 @@ package body Select_Tests is
          Rust_Properties;
          Wet;
          Wet_Errors;
+         Inverse_Replay;
+         Thermal_Replay;
       end Run;
    end Checks;
    package Float_Checks is new Checks (Float);
