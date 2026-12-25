@@ -43,13 +43,48 @@ await test("Given region1, when called, then fields spill in documented order", 
 });
 await test("Given the new pair functions, when called, then bits match the engine", (): void => {
   const pairs = [
-    [functions.state_px, steam.f64.statePx, 3, 0.5],
-    [functions.state_tx, steam.f64.stateTx, 400, 0.5],
-    [functions.state_ts, steam.f64.stateTs, 300, 0.5],
-    [functions.state_tv, steam.f64.stateTv, 300, 0.001],
-    [functions.state_trho, steam.f64.stateTrho, 300, 998],
-    [functions.state_pv, steam.f64.statePv, 3, 0.001],
-    [functions.state_hs, steam.f64.stateHs, 2800, 6.5],
+    [
+      functions.state_px,
+      (a: number, b: number): ReturnType<typeof steam.f64.statePx> => steam.f64.statePx(a, b),
+      3,
+      0.5,
+    ],
+    [
+      functions.state_tx,
+      (a: number, b: number): ReturnType<typeof steam.f64.stateTx> => steam.f64.stateTx(a, b),
+      400,
+      0.5,
+    ],
+    [
+      functions.state_ts,
+      (a: number, b: number): ReturnType<typeof steam.f64.stateTs> => steam.f64.stateTs(a, b),
+      300,
+      0.5,
+    ],
+    [
+      functions.state_tv,
+      (a: number, b: number): ReturnType<typeof steam.f64.stateTv> => steam.f64.stateTv(a, b),
+      300,
+      0.001,
+    ],
+    [
+      functions.state_trho,
+      (a: number, b: number): ReturnType<typeof steam.f64.stateTrho> => steam.f64.stateTrho(a, b),
+      300,
+      998,
+    ],
+    [
+      functions.state_pv,
+      (a: number, b: number): ReturnType<typeof steam.f64.statePv> => steam.f64.statePv(a, b),
+      3,
+      0.001,
+    ],
+    [
+      functions.state_hs,
+      (a: number, b: number): ReturnType<typeof steam.f64.stateHs> => steam.f64.stateHs(a, b),
+      2800,
+      6.5,
+    ],
   ] as const;
   for (const [cell, direct, a, b] of pairs) {
     const s = direct(a, b);
