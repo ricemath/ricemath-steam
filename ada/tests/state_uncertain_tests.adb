@@ -12,7 +12,9 @@ package body State_Uncertain_Tests is
 
    package U is new Generic_State_Uncertain (Long_Float);
    package M renames U.Uncertain;
+   package UF is new Generic_State_Uncertain (Float);
    package R1 is new Generic_Region1 (Long_Float);
+   package R1F is new Generic_Region1 (Float);
    package Sel is new Generic_Select (Long_Float);
    use type M.Note_Kind;
 
@@ -174,6 +176,17 @@ package body State_Uncertain_Tests is
       Assert (M.Value (Unc.Items (6)) = Plain.Value.H, "h bits");
       Assert (M.Value (Unc.Items (10)) = Plain.Value.W, "w bits");
       Assert (M.Value (Qu.Item) = Q.Value, "quality bits");
+      declare
+         Fp : constant R1F.Core.Values.State_Result :=
+           R1F.Region1 (3.0, 300.0);
+         Fu : constant UF.Vector_Result :=
+           UF.Region1 ((3.0, 0.1), (300.0, 0.5));
+      begin
+         Assert (Fp.Ok and Fu.Ok, "f32 ok");
+         Assert (UF.Uncertain.Value (Fu.Items (6)) = Fp.Value.H,
+                 "f32 h bits");
+         Assert (UF.Uncertain.Std_Dev (Fu.Items (6)) > 0.0, "f32 std_dev");
+      end;
    end Plain_Bits;
 
    procedure Errors_And_Notes (T : in out AUnit.Test_Cases.Test_Case'Class);

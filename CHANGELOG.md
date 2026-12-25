@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Ada: new package `Generic_State_Uncertain` with `Measured` forms of the region 1, 2, 2 metastable, 3, 3 (p, t), 5 (also p-h and p-s), thermal-coefficient, state (p, t), saturated, wet-steam, quality and conductivity calls (ten outputs per state with gradient and near_limit note; plain bits kept); tested against `tests/data/uncertain_reference.tsv` in `ada/tests/state_uncertain_tests.adb`. `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` have no plain Ada call yet; correlations are not in the Ada forms.
 - Ada: add `Measured` overloads for `Saturation_Pressure_Slope`, `Saturation_Temperature_Slope`, `Vaporization_Enthalpy`, `Viscosity`, `Dielectric_Constant` and `Refractive_Index` (value with the plain bits, standard deviation, gradient, near_limit note); tested against `tests/data/uncertain_reference.tsv` in `ada/tests/uncertain_tests.adb`. The state, region, quality, wet, thermal-coefficient and conductivity forms remain.
 - Ada: add `B23_Pressure` and `B23_Temperature` overloads that take a `Measured` (value, standard deviation, gradient, near_limit note); tested in `ada/tests/uncertain_tests.adb`. The other missing functions follow.
 - Python: `wheels.yml` builds a source package (no built C library; the ctypes layer loads the exports from the pyo3 module) and free-threaded 3.14t wheels (feature `free-threaded`); artifacts `extra-sdist` and `extra-freethreaded-*`.
