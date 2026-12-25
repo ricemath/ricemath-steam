@@ -10,16 +10,27 @@ from pathlib import Path
 
 # (C name without prefix, inputs, extra point inputs for finite-difference check, outputs)
 FUNCS = [
-    ("b23_pressure", 1), ("b23_temperature", 1), ("dielectric_constant", 2),
-    ("quality_ph", 2), ("quality_ps", 2), ("refractive_index", 3), ("region1", 2),
-    ("region2", 2), ("region2_metastable", 2), ("region3", 2), ("region3_pt", 2),
-    ("region5", 2), ("region5_ph", 2), ("region5_ps", 2),
-    ("region5_thermal_coefficients", 2), ("saturated_liquid", 1),
+    ("b23_pressure", 1),
+    ("b23_temperature", 1),
+    ("dielectric_constant", 2),
+    ("quality_ph", 2),
+    ("quality_ps", 2),
+    ("refractive_index", 3),
+    ("region1", 2),
+    ("region2", 2),
+    ("region2_metastable", 2),
+    ("region3", 2),
+    ("region3_pt", 2),
+    ("region5", 2),
+    ("region5_ph", 2),
+    ("region5_ps", 2),
+    ("region5_thermal_coefficients", 2),
+    ("saturated_liquid", 1),
 ]
-ARGS = "RM-IN-VALUE-U ({})"
 
 
-def plain_call(name, n):
+def plain_call(name: str, n: int) -> str:
+    """Return the COBOL paragraph of the plain call."""
     by_val = "\n".join(f"                BY VALUE RM-IN-VALUE-U ({i + 1})" for i in range(n))
     return f"""       PLAIN-{name.upper().replace("_", "-")}.
            CALL STATIC "rm_steam_{name}"
@@ -29,7 +40,8 @@ def plain_call(name, n):
                 BY REFERENCE RM-STEAM-ERROR-DETAIL RETURNING RC."""
 
 
-def u_call(name):
+def u_call(name: str) -> str:
+    """Return the COBOL paragraph of the uncertain call."""
     return f"""       U-{name.upper().replace("_", "-")}.
            CALL STATIC "rm_steam_{name}_propagate"
                 USING BY REFERENCE RM-IN-VALUE-U (1)
@@ -42,7 +54,8 @@ def u_call(name):
                 BY REFERENCE RM-STEAM-ERROR-DETAIL RETURNING RC."""
 
 
-def main():
+def main() -> None:
+    """Write the COBOL program."""
     plain_disp = "\n".join(
         f"""              WHEN "{n}"
                  MOVE {k} TO NIN
