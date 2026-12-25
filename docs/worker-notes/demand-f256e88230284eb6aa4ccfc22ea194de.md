@@ -9,3 +9,4 @@ Plan: check src/by_name.rs state, tests/by_name.rs, gate. Finish missing items, 
 - 2026-12-25T02:41:05Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-f256e88230284eb6aa4ccfc22ea194de.md.
 - 2026-12-25T02:42:07Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-f256e88230284eb6aa4ccfc22ea194de.md.
 - 2026-12-25T02:43:07Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-f256e88230284eb6aa4ccfc22ea194de.md.
+- 2026-12-25T02:44:08Z launcher: no commit for 60 s; 637 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-f256e88230284eb6aa4ccfc22ea194de.md.
