@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Rust: `ionization_pkw`, `ionization_pkw_pt`, `ionization_pkw_saturated_liquid` and `neutral_ph`: the ionization constant of water pKw and the neutral pH by IAPWS R11-24 (2024).
 - MATLAB: every in-scope function accepts a scalar struct `struct('value', v, 'std_dev', u)` for any argument under the same name, mixed with plain numbers, through the C `_propagate` exports. The result has `value`, `std_dev` and `gradient`; `near_limit` calls `warning` with the identifier `ricemath:steam:near_limit`; an `unavailable` output is left out with its reason in `unavailable`. Inputs count as independent. Plain calls do not change. `docs/matlab.md` has a new section.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux, Windows; built with `-C target-feature=-fma`, replayed against the baseline results); the normal archive stays baseline.
 - COBOL: test the 23 C functions that had no COBOL test (`b23_*`, `quality_*`, `region_of`, `state_p*`, saturated states, slopes, `vaporization_enthalpy`, `viscosity`, background conductivity, thermal coefficients, `wet_properties_px`, region 3 and 5 forms) through `CALL STATIC` against `tests/data/` and `tests/fixtures/` (`cobol/tests/run_missing.sh`, in `tools/cobol_check.sh`); add them to `docs/pages/functions.md` and `cobol/README.md`.
