@@ -70,7 +70,7 @@ def test_ionization_rows() -> None:
 def test_by_name_equals_direct_call() -> None:
     """Given (p, t), when the property is asked by code and by text, then both equal state_pt."""
     rho = steam.state_pt(10.0, 700.0).rho
-    assert steam.property(5, 1, 10.0, 0, 700.0) == rho
+    assert steam.property_code(5, 1, 10.0, 0, 700.0) == rho
     assert steam.property_text("D", "P", 10.0, "T", 700.0) == rho
     assert steam.property_text("density", "pressure", 10.0, "temperature", 700.0) == rho
     assert steam.property_f32(5, 1, 10.0, 0, 700.0) == pytest.approx(rho, rel=1e-6)
@@ -85,7 +85,7 @@ def test_invalid_inputs_raise() -> None:
     with pytest.raises(steam.InvalidInputError):
         steam.property_text("bad", "P", 10.0, "T", 700.0)
     with pytest.raises(steam.SteamError):
-        steam.property(5, 1, 10.0, 1, 700.0)
+        steam.property_code(5, 1, 10.0, 1, 700.0)
 
 
 def _error_of(call: Callable[..., object], *args: float) -> steam.SteamError:

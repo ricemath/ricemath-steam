@@ -95,12 +95,12 @@ def _pressures_function(*, single: bool) -> Callable[[float, float], tuple[float
 
 
 def _property_function(*, single: bool) -> Callable[..., float]:
-    """Make `property`: the property `output` (integer code) from two inputs."""
+    """Make `property_code`: the property `output` (integer code) from two inputs."""
     scalar = ctypes.c_float if single else ctypes.c_double
-    public = "property" + ("_f32" if single else "")
+    public = "property_code" + ("_f32" if single else "")
     i32 = ctypes.c_int32
     function = _bind(
-        f"rm_steam_{public}",
+        f"rm_steam_{public.replace('_code', '')}",
         [i32, i32, scalar, i32, scalar, ctypes.POINTER(scalar), ctypes.POINTER(Detail)],
     )
 
@@ -156,7 +156,7 @@ for _single in (False, True):
     for _name, _count in _VALUES:
         PAIR_FUNCTIONS[_name + _tag] = _value_function(_name, _count, single=_single)
     PAIR_FUNCTIONS["pressures_ts" + _tag] = _pressures_function(single=_single)
-    PAIR_FUNCTIONS["property" + _tag] = _property_function(single=_single)
+    PAIR_FUNCTIONS["property_code" + _tag] = _property_function(single=_single)
     PAIR_FUNCTIONS["property_text" + _tag] = _property_text_function(single=_single)
 
 
@@ -166,7 +166,7 @@ _NAMES = dict(_STATE_PAIRS) | {
     "ionization_pkw_saturated_liquid": ("t",),
     "neutral_ph": ("p", "t"),
     "pressures_ts": ("t", "s"),
-    "property": ("output", "input1", "value1", "input2", "value2"),
+    "property_code": ("output", "input1", "value1", "input2", "value2"),
     "property_text": ("output", "input1", "value1", "input2", "value2"),
 }
 for _key, _function in PAIR_FUNCTIONS.items():
