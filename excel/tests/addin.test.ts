@@ -71,7 +71,7 @@ await test("Given manifest, when checked, then bad namespace, resource, version 
 });
 await test("Given registration map, when compared, then ids and exports match metadata exactly", async (): Promise<void> => {
   const register = await read("excel/src/register.ts");
-  const entries = [...register.matchAll(/^  ([A-Z0-9_]+): functions\.([a-z0-9_]+),$/gm)];
+  const entries = [...register.matchAll(/^  ([A-Z0-9_]+): functions(?:_u)?\.([a-z0-9_]+),$/gm)];
   const metadata = JSON.parse(await read("excel/generated/functions.json")) as {
     functions: { id: string }[];
   };
