@@ -359,9 +359,9 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     size_t n_in = 0;
     size_t n_out = 0;
     size_t rows = 1;
-    size_t lens[RMX_MAXCOL];
-    const double *in_ptr[RMX_MAXCOL];
-    double *out_ptr[RMX_MAXCOL];
+    size_t lens[RMX_MAXCOL] = {0};
+    const double *in_ptr[RMX_MAXCOL] = {NULL};
+    double *out_ptr[RMX_MAXCOL] = {NULL};
     static const double dummy_in = 0.0;
     static double dummy_out;
     static int32_t dummy_status;
