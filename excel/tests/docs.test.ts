@@ -77,8 +77,12 @@ await test("Given metadata, when the document is read, then every id and require
     functions: { id: string; parameters: { name: string; description: string }[] }[];
   };
   const rows = document.split("\n").filter((line): boolean => line.startsWith("| `STEAM."));
-  assert.equal(rows.length, metadata.functions.length, "one table row per function");
-  for (const { id, parameters } of metadata.functions) {
+  const plainFunctions = metadata.functions.filter((f): boolean => !f.id.endsWith("_U"));
+  assert.equal(rows.length, plainFunctions.length, "one table row per function");
+  for (const { id } of metadata.functions.filter((f): boolean => f.id.endsWith("_U"))) {
+    assert.ok(document.includes(`\x60STEAM.${id}\x60`), `docs/excel.md: missing ${id}`);
+  }
+  for (const { id, parameters } of plainFunctions) {
     const row = rows.find((line): boolean => line.startsWith(`| \x60STEAM.${id}\x60 |`));
     assert.ok(row, `docs/excel.md: missing table row for ${id}`);
     assert.ok(row.endsWith(`| \x60${id.toLowerCase()}\x60 |`), `${id}: Rust function`);
