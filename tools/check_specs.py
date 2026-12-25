@@ -27,6 +27,8 @@ MODULES = [
     "viscosity",
     "conductivity",
     "conductivity_critical",
+    "dielectric",
+    "refractive",
     "select",
 ]
 KEYS = [
@@ -84,6 +86,8 @@ class Specs:
     def fixture(self, where: pathlib.Path, value: str, listed: list[str]) -> None:
         """Check the fixture key of a spec."""
         parts = value.split()
+        if parts[:1] == ["none"]:
+            return
         if len(parts) != len(("file", "key")):
             self.errors.append(f"{where}: fixture must be '<file> <key>'")
             return

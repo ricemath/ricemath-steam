@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: refractive
+module: refractive
+status: implemented
+row: STEAM-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+functions: [refractive_index]
+signatures: |
+  pub fn refractive_index<T: Float>(t: T, rho: T, wavelength: T) -> Result<T, Error>
+summary: "the refractive index of water and steam (dimensionless), IAPWS R9-97; t in K, rho in kg/m^3, wavelength in micrometres"
+fixture: none (the release Table 3 values are constants of tests/refractive.rs, not a fixture file)
+formula: "n = sqrt((1 + 2X) / (1 - X)), X = rb (a0 + a1 rb + a2 Tb + ...) (module doc of src/refractive.rs)"
+range_note: "261.15 K <= t <= 773.15 K, 0 <= rho <= 1060 kg/m^3, 0.2 <= wavelength <= 1.1 um; other values give OutOfRange"
+citations:
+  - source: "IAPWS R9-97, Release on the Refractive Index of Ordinary Water Substance as a Function of Wavelength, Temperature and Pressure (docs/sources/iapws-r9-97-refractive.pdf)"
+    locator: "Equation 1 and Tables 1 and 3, as named in the module doc of src/refractive.rs"
+    read: direct
+validation:
+  - route: O
+    what: "no independent generator file yet; the named errors of the range checks are tested"
+    test: tests/refractive.rs
+  - route: T
+    what: "Table 3 of the release, with the density of state_pt and the bound 2e-5"
+    test: tests/refractive.rs
+  - route: P
+    what: "n is 1 at zero density, rises with density, and the Lorentz-Lorenz form inverts"
+    test: tests/refractive.rs
+types: [f32, f64]

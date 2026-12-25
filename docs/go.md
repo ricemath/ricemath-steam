@@ -58,6 +58,21 @@ returns `State[float32]`. Bounds round to the input type. `Version` identifies t
 | `state_pt` | `StatePt` | p, t | State |
 | `state_ph` | `StatePh` | p, h | State |
 | `state_ps` | `StatePs` | p, s | State |
+| `state_px` | `StatePx` | p, x | State |
+| `state_tx` | `StateTx` | t, x | State |
+| `state_ts` | `StateTs` | t, s | State |
+| `pressures_ts` | `PressuresTs` | t, s | PressuresTsResult (P1, P2, Two) |
+| `state_tv` | `StateTv` | t, v | State |
+| `state_trho` | `StateTrho` | t, rho | State |
+| `state_pv` | `StatePv` | p, v | State |
+| `state_hs` | `StateHs` | h, s | State |
+| `state_from` | `StateFrom` | two `Property` values and two numbers | State |
+| `property` | `PropertyOf` | output, two `Property` values and two numbers | float64 |
+| `property_text` | `PropertyText` | output name, two names and two numbers | float64 |
+| `ionization_pkw` | `IonizationPkw` | t, rho | pKw |
+| `ionization_pkw_pt` | `IonizationPkwPt` | p, t | pKw |
+| `ionization_pkw_saturated_liquid` | `IonizationPkwSaturatedLiquid` | t | pKw |
+| `neutral_ph` | `NeutralPh` | p, t | pH |
 | `saturated_liquid` | `SaturatedLiquid` | t | State |
 | `saturated_vapor` | `SaturatedVapor` | t | State |
 | `thermal_coefficients_pt` | `ThermalCoefficientsPt` | p, t | [alpha, kappa, mu] |
@@ -101,6 +116,10 @@ State fields and function arguments use IF97 units (MPa and kJ):
 
 Quality x is a unitless vapor mass fraction from 0 to 1. Thermal coefficient arrays give expansion alpha (1/K), isothermal compressibility
 kappa (1/MPa), and Joule-Thomson coefficient mu (K/MPa), in that order.
+
+### States from more input pairs, property by name, ionization constant
+
+These functions are native Go ports of the Rust code (no cgo). The pair functions, such as `StateHs(h, s)`, give a `State`; a wet state has `Cp`, `Cv` and `W` as NaN. `PressuresTs` gives both pressures in a `PressuresTsResult` when two states have one entropy. `PropertyText("D", "P", 10.0, "T", 700.0)` gives the density as a `float64`. Units, limits, errors and examples whose output the tests check are in `go/README.md`. Region 3 is not covered. The errors follow the common rules below.
 
 ## Errors
 
