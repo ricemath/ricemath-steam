@@ -11,12 +11,13 @@ LANGS = [
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
-    ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran (under construction)", UC + "fortran"),
+    ("Ada", BASE + "docs/ada.md"), ("Kotlin (under construction)", UC + "kotlin"),
+    ("Fortran", BASE + "fortran/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"), ("Excel", BASE + "docs/excel.md"),
     ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
     ("Visual Basic (under construction)", UC + "vb"),
+    ("COBOL", BASE + "cobol/README.md"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANGS)
 FOOTER = (
