@@ -27,5 +27,6 @@ func Example_uncertaintyThermalConductivity() {
 	fmt.Printf("plain: %.6g\n", k)
 	fmt.Printf("uncertain: %.6g, std_dev %.3g\n", u.Value, u.StdDev)
 	// Output:
-	// x
+	// plain: 0.0722471
+	// uncertain: 0.0722471, std_dev 0.000594
 }

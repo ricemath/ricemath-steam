@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Go: coverage test `tests/go_uncertain_coverage.rs` in the gate: each function with a `_u` or `_propagate` form in the C header has a `U` or `Propagate` form in `go/`, or is in a reasoned list (empty); a second test removes one form from a copy of the sources and checks that the check fails. `docs/go.md` has a plain and an uncertain example.
 - Go: uncertainty forms (`U` and `Propagate`) for `ThermalConductivity` and `ThermalConductivityRhoT` (part 2 of the missing list; with part 1 every C `_u` function has a Go form). Region seams and the four density rows of the reference susceptibility follow the seam rule; tested in `go/conductivity_u_test.go` against central differences of the plain calls, because `tests/data/uncertain_reference.tsv` has no row for these two functions (the oracle has no mpmath form of the critical enhancement).
 - Go: uncertainty forms (`U` and `Propagate`) for `Region3`, `Region3Pt`, `SaturatedLiquidRegion3`, `SaturatedVaporRegion3`, `Region2Metastable`, `Region5Ph`, `Region5Ps` and `Region5ThermalCoefficients`, tested against `tests/data/uncertain_reference.tsv` (part 1 of the missing list; part 2 is the next task).
 - Ada: add `B23_Pressure` and `B23_Temperature` overloads that take a `Measured` (value, standard deviation, gradient, near_limit note); tested in `ada/tests/uncertain_tests.adb`. The other missing functions follow.
