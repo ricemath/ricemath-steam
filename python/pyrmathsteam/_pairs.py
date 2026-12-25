@@ -85,7 +85,7 @@ def _pressures_function(*, single: bool) -> Callable[[float, float], tuple[float
     def call(t: float, s: float) -> tuple[float, ...]:
         out, detail = (scalar * 2)(), Detail()
         check(
-            function(float(t), float(s), ctypes.byref(out), ctypes.byref(detail)),
+            function(t, s, ctypes.byref(out), ctypes.byref(detail)),
             detail,
         )
         return tuple(v for v in out if not math.isnan(v))  # drop the NaN of one root
@@ -107,7 +107,7 @@ def _property_function(*, single: bool) -> Callable[..., float]:
     def call(output: int, input1: int, value1: float, input2: int, value2: float) -> float:
         out, detail = scalar(), Detail()
         status = function(
-            output, input1, float(value1), input2, float(value2),
+            output, input1, value1, input2, value2,
             ctypes.byref(out), ctypes.byref(detail),
         )  # fmt: skip
         check(status, detail)
@@ -138,7 +138,7 @@ def _property_text_function(*, single: bool) -> Callable[..., float]:
     def call(output: str, input1: str, value1: float, input2: str, value2: float) -> float:
         out, detail = scalar(), Detail()
         status = function(
-            output.encode(), input1.encode(), float(value1), input2.encode(), float(value2),
+            output.encode(), input1.encode(), value1, input2.encode(), value2,
             ctypes.byref(out), ctypes.byref(detail),
         )  # fmt: skip
         check(status, detail)
@@ -160,8 +160,7 @@ for _single in (False, True):
     PAIR_FUNCTIONS["property_text" + _tag] = _property_text_function(single=_single)
 
 
-_NAMES = {
-    **dict(_STATE_PAIRS),
+_NAMES = dict(_STATE_PAIRS) | {
     "ionization_pkw": ("t", "rho"),
     "ionization_pkw_pt": ("p", "t"),
     "ionization_pkw_saturated_liquid": ("t",),
