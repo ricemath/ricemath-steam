@@ -1,6 +1,8 @@
-"""Measure the Python loop and the Python bulk call (standard library only).
+r"""Measure the Python loop and the Python bulk call (standard library only).
 
-Run: PYTHONPATH=python RICEMATH_STEAM_LIB=target/release/libricemath_steam_capi.so python3 tools/bench/bench_bulk.py
+Run (from the repository root, after cargo build --release -p ricemath-steam-capi):
+PYTHONPATH=python RICEMATH_STEAM_LIB=target/release/libricemath_steam_capi.so \\
+python3 tools/bench/bench_bulk.py
 Prints one line for each case: function, rows, ns for each row of the loop and of the bulk call.
 """
 
@@ -42,8 +44,9 @@ def main() -> None:
         def bulk(t: array.array = t, out: array.array = out, status: array.array = status) -> None:
             pyrmathsteam.call_batch("saturation_pressure", [t], [out], status)
 
+        looped, bulked = best(n, loop), best(n, bulk)
         sys.stdout.write(
-            f"saturation_pressure {n} python_loop {best(n, loop):.1f} python_bulk {best(n, bulk):.1f}\n"
+            f"saturation_pressure {n} python_loop {looped:.1f} python_bulk {bulked:.1f}\n"
         )
 
 

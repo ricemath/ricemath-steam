@@ -114,11 +114,10 @@ def page_lines(text: str) -> dict[str, str]:
     return found
 
 
-def faults_of(root: pathlib.Path) -> list[str]:
-    """Return one line for each fault."""
-    faults: list[str] = []
-    names = check_bulk.table(root)
+def facts_faults(root: pathlib.Path, names: list[str]) -> list[str]:
+    """Return the faults of docs/bulk-facts.json."""
     facts = json.loads((root / "docs/bulk-facts.json").read_text(encoding="utf-8"))
+    faults: list[str] = []
     if facts.get("functions_with_bulk_call") != len(names):
         faults.append(
             f"bulk-facts.json: functions_with_bulk_call {facts.get('functions_with_bulk_call')}"
@@ -135,29 +134,46 @@ def faults_of(root: pathlib.Path) -> list[str]:
     for row in rows:
         if row.get("function") not in names or not isinstance(row.get("rows"), int):
             faults.append(f"bulk-facts.json: bad measurement {row}")
-        for key in BENCH_COLUMNS:
-            if not isinstance(row.get(key), (int, float)) or row[key] <= 0:
-                faults.append(f"bulk-facts.json: {key} is not a measured number in {row}")
-    if "machine" in json.dumps(facts).lower() or "cpu" in json.dumps(facts).lower():
+        faults.extend(
+            f"bulk-facts.json: {key} is not a measured number in {row}"
+            for key in BENCH_COLUMNS
+            if not isinstance(row.get(key), (int, float)) or row[key] <= 0
+        )
+    text = json.dumps(facts).lower()
+    if "machine" in text or "cpu" in text:
         faults.append("bulk-facts.json: names a machine")
-    faults += check_bulk.faults_of(root)
-    page = page_lines((root / "docs/pages/functions.md").read_text(encoding="utf-8"))
-    faults += [
-        f"{name}: the Sources line of docs/pages/functions.md is missing or differs from spec/"
-        for name in names
-        if page.get(name) != sources_line(root, name)
-    ]
+    return faults
+
+
+def doc_faults(root: pathlib.Path) -> list[str]:
+    """Return the faults of the benchmark page and the user pages."""
+    faults: list[str] = []
     bench = (root / "docs/benchmarks.md").read_text(encoding="utf-8")
     if "--bench bulk" not in bench or "tools/bench/bench_bulk.py" not in bench:
         faults.append("docs/benchmarks.md: the bulk commands are missing")
     for size in ("1000", "100000"):
         if not re.search(rf"^\| \w+ \| {size} \|", bench.split("## Bulk")[-1], re.MULTILINE):
             faults.append(f"docs/benchmarks.md: no bulk row for {size} rows")
-    for rel in USER_DOCS:
-        text = (root / rel).read_text(encoding="utf-8")
-        if "call_batch" not in text or "guide/bulk-data.md" not in text:
-            faults.append(f"{rel}: must name call_batch and link to docs/guide/bulk-data.md")
+    texts = {rel: (root / rel).read_text(encoding="utf-8") for rel in USER_DOCS}
+    faults.extend(
+        f"{rel}: must name call_batch and link to docs/guide/bulk-data.md"
+        for rel, text in texts.items()
+        if "call_batch" not in text or "guide/bulk-data.md" not in text
+    )
     return faults
+
+
+def faults_of(root: pathlib.Path) -> list[str]:
+    """Return one line for each fault."""
+    names = check_bulk.table(root)
+    faults = facts_faults(root, names) + check_bulk.faults_of(root)
+    page = page_lines((root / "docs/pages/functions.md").read_text(encoding="utf-8"))
+    faults += [
+        f"{name}: the Sources line of docs/pages/functions.md is missing or differs from spec/"
+        for name in names
+        if page.get(name) != sources_line(root, name)
+    ]
+    return faults + doc_faults(root)
 
 
 def write_sources(root: pathlib.Path) -> None:
@@ -179,7 +195,8 @@ def write_sources(root: pathlib.Path) -> None:
             )
     rest = [n for n in names if n not in heads]
     text += "\n## Sources of the other functions of the bulk table\n\n"
-    text += "These functions have no section above. Each row of a bulk call uses the plain function.\n\n"
+    text += "These functions have no section above. Each row of a bulk call uses the plain\n"
+    text += "function of the same name.\n\n"
     text += "".join(f"- `{n}`: {sources_line(root, n)}\n" for n in rest)
     path.write_text(text, encoding="utf-8")
 
