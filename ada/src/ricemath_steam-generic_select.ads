@@ -24,6 +24,27 @@ is
    --  Evaluate the selected Gibbs equation at P (MPa), T (K).
    --  State units: Core.Values. Errors: Region_Of errors, Out_Of_Range
    --  on p in region Three, and No_Value for nonfinite rounded output.
+   function State_Ph (P, H : Real) return Core.Values.State_Result;
+   --  State from P (MPa) and enthalpy H (kJ/kg) in regions 1 and 2.
+   --  Bisects in Long_Float to adjacent temperatures (lower end) inside
+   --  0 < p <= 100, 273.15 .. 1073.15 K; no region 3, no two-phase state.
+   --  Invalid_Input checks p then h (nonfinite). Out_Of_Range names p above
+   --  100 or h outside the supported regions. No_Value on a nonfinite field.
+   function State_Ps (P, S : Real) return Core.Values.State_Result;
+   --  As State_Ph from entropy S (kJ/(kg K)); the input name is s.
+   type Thermal_Values is array (1 .. 3) of Real;
+   --  Isobaric expansion (1/K), isothermal compressibility (1/MPa) and
+   --  Joule-Thomson coefficient (K/MPa), in order.
+   type Thermal_Result (Ok : Boolean := False) is record
+      case Ok is
+         when True => Value : Thermal_Values;
+         when False => Failure : Errors.Error;
+      end case;
+   end record;
+   function Thermal_Coefficients_Pt (P, T : Real) return Thermal_Result;
+   --  Coefficients at P (MPa), T (K) in region 1 or 2 (Gibbs derivatives).
+   --  Errors: Region_Of errors; Out_Of_Range on p in region 3 and on t in
+   --  region 5; No_Value for a nonfinite rounded result.
    function Saturated_Liquid (T : Real) return Core.Values.State_Result;
    --  Region One at unrounded p_sat(T), T in K; state units: Core.Values.
    --  Invalid_Input on t, Out_Of_Range outside 273.15 .. 623.15 K,
