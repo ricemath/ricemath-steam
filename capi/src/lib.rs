@@ -10,9 +10,11 @@ use core::ffi::c_char;
 use ricemath_steam::select::Region;
 use ricemath_steam::{Error, State};
 
+mod bulk;
 mod measured;
 mod propagate;
 mod uncertain;
+pub use bulk::*;
 pub use measured::*;
 pub use propagate::*;
 pub use uncertain::*;
