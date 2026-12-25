@@ -1509,6 +1509,30 @@ Printed result:
 
 - **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
 
+## Numbers with an uncertainty
+
+Each function above also accepts a scalar struct with the fields `value` and `std_dev` for any argument, mixed with plain numbers. The plain call does not change: same signature, same error messages, same return type and same result bits.
+
+| | Plain call | Call with an uncertain number |
+|---|---|---|
+| Call | `r = ricemath.steam.state_pt(10, 500)` | `r = ricemath.steam.state_pt(struct('value', 10, 'std_dev', 0.1), struct('value', 500, 'std_dev', 1))` |
+| `rho` | `r.rho` is the number `838.033574` | `r.rho` is a struct with `value` `838.033574`, `std_dev` `1.312901` and `gradient` `[0.884270 -1.309919]` |
+
+The inputs count as independent. The call takes the correlation as the identity matrix: the variance is the sum over `i` of `(gradient(i) * std_dev(i))^2`. When your inputs are not independent, use the `gradient` of the result and add the cross terms yourself: variance = sum over `i`, `j` of `gradient(i) * gradient(j) * std_dev(i) * std_dev(j) * r(i,j)`, where `r` is your correlation matrix.
+
+A function with one output returns the struct `value`, `std_dev`, `gradient`. A function with several outputs returns a struct of such structs by output name (`p t rho v u h s cp cv w`, `alpha kappa mu` or `v u h s`). A `std_dev` of 0 is exact; when all inputs are exact the `std_dev` is 0. The `value` has the same bits as the plain result. A plain number next to a struct must be a scalar. A single-precision input selects the single-precision calculation.
+
+- A `std_dev` that is negative, infinite or NaN gives an error with the identifier `ricemath:steam:invalid_std_dev` and a message that names `std_dev`.
+- An array of structs gives an error. Only a scalar struct is in scope.
+- A nominal value outside the input range gives the error of the plain call.
+- `near_limit`: the nominal value plus or minus 2 standard deviations leaves the input range. The call gives the full result, adds the field `near_limit` (the input name) and calls `warning` with the identifier `ricemath:steam:near_limit` and a message that names the input.
+- `unavailable`: when the formula jumps within 2 standard deviations, the output is left out and the field `unavailable` maps the output name to the reason. Other outputs are normal. A function with no output left gives an error.
+- An RiceMath `Uncertain` value is a handle stored in a plain `double`. MATLAB cannot tell it from a number, so these functions cannot recognize it. Pass a struct and use the `gradient`.
+
+The batch and Fourier transform helpers do not exist in MATLAB, so no function has a `_u` form.
+
+Plain calls do not change.
+
 ## Errors
 
 - A call with one output (`r = ...`) throws a MATLAB error when the library reports an error. Catch it with `try` and `catch err`. The field `err.identifier` holds the identifier.

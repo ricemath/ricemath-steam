@@ -280,6 +280,10 @@ Both precisions use the same limits and seams as the corresponding Rust row.
 
 The Perl module `Math::RiceMath::Steam` accepts a record `{ value => ..., std_dev => ... }` for any argument of an in-scope function, under the same name. The record call runs the `_propagate` function of the C library and returns `value`, `std_dev` and `gradient`. `near_limit` calls `carp`; an `unavailable` output is `undef` with its reason in `unavailable`. The batch and Fourier transform helpers do not exist in Perl, so none has a `_u` form. See `docs/perl.md`.
 
+## MATLAB status
+
+The MEX gateway of `ricemath.steam` accepts a scalar struct with the fields `value` and `std_dev` for any argument of an in-scope function, under the same name, mixed with plain numbers. The gateway looks for a struct only after the plain path finds that an argument is not a number. The struct call runs the `_propagate` function of the C library and returns `value`, `std_dev` and `gradient`. `near_limit` calls `warning` with the identifier `ricemath:steam:near_limit`; an `unavailable` output is left out and its reason is in the field `unavailable`. An array of structs is an error. An RiceMath `Uncertain` value is a handle in a plain `double` and cannot be recognized. The batch and Fourier transform helpers do not exist in MATLAB, so none has a `_u` form. See `docs/matlab.md`.
+
 
 ## Calculated seam slices
 
