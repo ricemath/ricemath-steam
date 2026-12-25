@@ -603,6 +603,9 @@ for t in LoaderTest ReplayTest; do
     -cp "target/jar/ricemath-steam.jar:target/java/test" "com.ricemath.steam.$t"
 done
 
+step "Go: every uncertainty form of the C header exists in go/ (coverage test)"
+cargo test --offline --locked --test go_uncertain_coverage
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
