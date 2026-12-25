@@ -1,6 +1,6 @@
 # steam, for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-steam/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-steam/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-steam/blob/main/cobol/README.md)
 
 This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K, and you learn its density and enthalpy.
 
@@ -8,7 +8,28 @@ This package is the Java version, in the package `com.ricemath.steam`. It uses t
 
 ## Install
 
-Add one dependency. The jar holds the C library for each platform, so you install no C library. You need Java 22 or later.
+You need Java 22 or later. The package is not on Maven Central yet. Until then, build it from the source. You need the Rust tools.
+
+```sh
+git clone https://github.com/ricemath/ricemath-steam.git
+cd ricemath-steam
+cargo build --release -p ricemath-steam-capi
+mkdir -p java/out
+javac --release 22 -d java/out java/src/main/java/com/ricemath/steam/*.java
+jar --create --file java/ricemath-steam.jar -C java/out .
+```
+
+Run your program with the jar, the C library and native access on:
+
+```sh
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
+  -cp java/ricemath-steam.jar:. YourProgram
+```
+
+The system property `ricemath.steam.lib` names the C library.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -26,25 +47,7 @@ Gradle:
 implementation 'com.ricemath:ricemath-steam:0.1.2'
 ```
 
-Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.steam.lib`.
-
-To build the package from a checkout instead, you need the Rust tools.
-
-```sh
-git clone https://github.com/ricemath/ricemath-steam.git
-cd ricemath-steam
-cargo build --release -p ricemath-steam-capi
-mkdir -p java/out
-javac --release 22 -d java/out java/src/main/java/com/ricemath/steam/*.java
-```
-
-Run your program with the C library and with native access on:
-
-```sh
-java --enable-native-access=ALL-UNNAMED \
-  -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
-  -cp java/out:. YourProgram
-```
+The jar will hold the C library for each platform, so you install no C library. Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.steam.lib`.
 
 The package looks for the C library in this order:
 

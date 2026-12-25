@@ -58,6 +58,7 @@ module ricemath_steam
   type, bind(c) :: rm_steam_state_f32
     real(c_float) :: p, t, rho, v, u, h, s, cp, cv, w
   end type rm_steam_state_f32
+  public :: rm_steam_thermal_conductivity, rm_steam_thermal_conductivity_f32
   public :: rm_steam_region1, &
        rm_steam_region1_f32, &
        rm_steam_region2, &
@@ -126,7 +127,7 @@ module ricemath_steam
        rm_steam_dielectric_constant_f32, &
        rm_steam_refractive_index, &
        rm_steam_refractive_index_f32
-  interface
+  interface rm_steam_region1
     function rm_steam_region1(p, t, out, detail) &
          bind(c, name="rm_steam_region1") result(status)
       import
@@ -136,6 +137,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region1
+    module procedure rm_steam_region1_u
+  end interface
+  interface
     function rm_steam_region1_f32(p, t, out, detail) &
          bind(c, name="rm_steam_region1_f32") result(status)
       import
@@ -145,6 +149,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region1_f32
+  end interface
+  interface rm_steam_region2
     function rm_steam_region2(p, t, out, detail) &
          bind(c, name="rm_steam_region2") result(status)
       import
@@ -154,6 +160,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region2
+    module procedure rm_steam_region2_u
+  end interface
+  interface
     function rm_steam_region2_f32(p, t, out, detail) &
          bind(c, name="rm_steam_region2_f32") result(status)
       import
@@ -163,6 +172,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region2_f32
+  end interface
+  interface rm_steam_region3
     function rm_steam_region3(rho, t, out, detail) &
          bind(c, name="rm_steam_region3") result(status)
       import
@@ -172,6 +183,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region3
+    module procedure rm_steam_region3_u
+  end interface
+  interface
     function rm_steam_region3_f32(rho, t, out, detail) &
          bind(c, name="rm_steam_region3_f32") result(status)
       import
@@ -181,6 +195,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region3_f32
+  end interface
+  interface rm_steam_region5
     function rm_steam_region5(p, t, out, detail) &
          bind(c, name="rm_steam_region5") result(status)
       import
@@ -190,6 +206,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5
+    module procedure rm_steam_region5_u
+  end interface
+  interface
     function rm_steam_region5_f32(p, t, out, detail) &
          bind(c, name="rm_steam_region5_f32") result(status)
       import
@@ -199,6 +218,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_f32
+  end interface
+  interface rm_steam_state_pt
     function rm_steam_state_pt(p, t, out, detail) &
          bind(c, name="rm_steam_state_pt") result(status)
       import
@@ -208,6 +229,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_pt
+    module procedure rm_steam_state_pt_u
+  end interface
+  interface
     function rm_steam_state_pt_f32(p, t, out, detail) &
          bind(c, name="rm_steam_state_pt_f32") result(status)
       import
@@ -217,6 +241,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_pt_f32
+  end interface
+  interface rm_steam_saturated_liquid
     function rm_steam_saturated_liquid(t, out, detail) &
          bind(c, name="rm_steam_saturated_liquid") result(status)
       import
@@ -225,6 +251,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_liquid
+    module procedure rm_steam_saturated_liquid_u
+  end interface
+  interface
     function rm_steam_saturated_liquid_f32(t, out, detail) &
          bind(c, name="rm_steam_saturated_liquid_f32") result(status)
       import
@@ -233,6 +262,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_liquid_f32
+  end interface
+  interface rm_steam_saturated_vapor
     function rm_steam_saturated_vapor(t, out, detail) &
          bind(c, name="rm_steam_saturated_vapor") result(status)
       import
@@ -241,6 +272,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_vapor
+    module procedure rm_steam_saturated_vapor_u
+  end interface
+  interface
     function rm_steam_saturated_vapor_f32(t, out, detail) &
          bind(c, name="rm_steam_saturated_vapor_f32") result(status)
       import
@@ -291,6 +325,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_temperature_f32
+  end interface
+  interface rm_steam_b23_pressure
     function rm_steam_b23_pressure(t, out, detail) &
          bind(c, name="rm_steam_b23_pressure") result(status)
       import
@@ -299,6 +335,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_b23_pressure
+    module procedure rm_steam_b23_pressure_u
+  end interface
+  interface
     function rm_steam_b23_pressure_f32(t, out, detail) &
          bind(c, name="rm_steam_b23_pressure_f32") result(status)
       import
@@ -307,6 +346,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_b23_pressure_f32
+  end interface
+  interface rm_steam_b23_temperature
     function rm_steam_b23_temperature(p, out, detail) &
          bind(c, name="rm_steam_b23_temperature") result(status)
       import
@@ -315,6 +356,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_b23_temperature
+    module procedure rm_steam_b23_temperature_u
+  end interface
+  interface
     function rm_steam_b23_temperature_f32(p, out, detail) &
          bind(c, name="rm_steam_b23_temperature_f32") result(status)
       import
@@ -323,6 +367,29 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_b23_temperature_f32
+  end interface
+  interface rm_steam_thermal_conductivity
+    function rm_steam_thermal_conductivity(p, t, out, detail) &
+         bind(c, name="rm_steam_thermal_conductivity") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: t
+      real(c_double), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_thermal_conductivity
+    module procedure rm_steam_thermal_conductivity_u
+  end interface
+  interface
+    function rm_steam_thermal_conductivity_f32(p, t, out, detail) &
+         bind(c, name="rm_steam_thermal_conductivity_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: t
+      real(c_float), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_thermal_conductivity_f32
   end interface
   interface rm_steam_surface_tension
     function rm_steam_surface_tension(t, out, detail) &
@@ -344,6 +411,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_surface_tension_f32
+  end interface
+  interface rm_steam_viscosity
     function rm_steam_viscosity(rho, t, out, detail) &
          bind(c, name="rm_steam_viscosity") result(status)
       import
@@ -353,6 +422,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_viscosity
+    module procedure rm_steam_viscosity_u
+  end interface
+  interface
     function rm_steam_viscosity_f32(rho, t, out, detail) &
          bind(c, name="rm_steam_viscosity_f32") result(status)
       import
@@ -362,6 +434,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_viscosity_f32
+  end interface
+  interface rm_steam_thermal_conductivity_background
     function rm_steam_thermal_conductivity_background(rho, t, out, detail) &
          bind(c, name="rm_steam_thermal_conductivity_background") result(status)
       import
@@ -371,6 +445,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_thermal_conductivity_background
+    module procedure rm_steam_thermal_conductivity_background_u
+  end interface
+  interface
     function rm_steam_thermal_conductivity_background_f32(rho, t, out, detail) &
          bind(c, name="rm_steam_thermal_conductivity_background_f32") result(status)
       import
@@ -398,6 +475,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region_of_f32
+  end interface
+  interface rm_steam_saturation_pressure_slope
     function rm_steam_saturation_pressure_slope(t, out, detail) &
          bind(c, name="rm_steam_saturation_pressure_slope") result(status)
       import
@@ -406,6 +485,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_pressure_slope
+    module procedure rm_steam_saturation_pressure_slope_u
+  end interface
+  interface
     function rm_steam_saturation_pressure_slope_f32(t, out, detail) &
          bind(c, name="rm_steam_saturation_pressure_slope_f32") result(status)
       import
@@ -414,6 +496,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_pressure_slope_f32
+  end interface
+  interface rm_steam_saturation_temperature_slope
     function rm_steam_saturation_temperature_slope(p, out, detail) &
          bind(c, name="rm_steam_saturation_temperature_slope") result(status)
       import
@@ -422,6 +506,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_temperature_slope
+    module procedure rm_steam_saturation_temperature_slope_u
+  end interface
+  interface
     function rm_steam_saturation_temperature_slope_f32(p, out, detail) &
          bind(c, name="rm_steam_saturation_temperature_slope_f32") result(status)
       import
@@ -430,6 +517,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturation_temperature_slope_f32
+  end interface
+  interface rm_steam_vaporization_enthalpy
     function rm_steam_vaporization_enthalpy(t, out, detail) &
          bind(c, name="rm_steam_vaporization_enthalpy") result(status)
       import
@@ -438,6 +527,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_vaporization_enthalpy
+    module procedure rm_steam_vaporization_enthalpy_u
+  end interface
+  interface
     function rm_steam_vaporization_enthalpy_f32(t, out, detail) &
          bind(c, name="rm_steam_vaporization_enthalpy_f32") result(status)
       import
@@ -446,6 +538,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_vaporization_enthalpy_f32
+  end interface
+  interface rm_steam_region3_pt
     function rm_steam_region3_pt(p, t, out, detail) &
          bind(c, name="rm_steam_region3_pt") result(status)
       import
@@ -455,6 +549,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region3_pt
+    module procedure rm_steam_region3_pt_u
+  end interface
+  interface
     function rm_steam_region3_pt_f32(p, t, out, detail) &
          bind(c, name="rm_steam_region3_pt_f32") result(status)
       import
@@ -464,6 +561,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region3_pt_f32
+  end interface
+  interface rm_steam_saturated_liquid_region3
     function rm_steam_saturated_liquid_region3(t, out, detail) &
          bind(c, name="rm_steam_saturated_liquid_region3") result(status)
       import
@@ -472,6 +571,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_liquid_region3
+    module procedure rm_steam_saturated_liquid_region3_u
+  end interface
+  interface
     function rm_steam_saturated_liquid_region3_f32(t, out, detail) &
          bind(c, name="rm_steam_saturated_liquid_region3_f32") result(status)
       import
@@ -480,6 +582,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_liquid_region3_f32
+  end interface
+  interface rm_steam_saturated_vapor_region3
     function rm_steam_saturated_vapor_region3(t, out, detail) &
          bind(c, name="rm_steam_saturated_vapor_region3") result(status)
       import
@@ -488,6 +592,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_vapor_region3
+    module procedure rm_steam_saturated_vapor_region3_u
+  end interface
+  interface
     function rm_steam_saturated_vapor_region3_f32(t, out, detail) &
          bind(c, name="rm_steam_saturated_vapor_region3_f32") result(status)
       import
@@ -496,6 +603,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_saturated_vapor_region3_f32
+  end interface
+  interface rm_steam_region5_thermal_coefficients
     function rm_steam_region5_thermal_coefficients(p, t, out, detail) &
          bind(c, name="rm_steam_region5_thermal_coefficients") result(status)
       import
@@ -505,6 +614,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_thermal_coefficients
+    module procedure rm_steam_region5_thermal_coefficients_u
+  end interface
+  interface
     function rm_steam_region5_thermal_coefficients_f32(p, t, out, detail) &
          bind(c, name="rm_steam_region5_thermal_coefficients_f32") result(status)
       import
@@ -514,6 +626,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_thermal_coefficients_f32
+  end interface
+  interface rm_steam_region5_ph
     function rm_steam_region5_ph(p, h, out, detail) &
          bind(c, name="rm_steam_region5_ph") result(status)
       import
@@ -523,6 +637,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_ph
+    module procedure rm_steam_region5_ph_u
+  end interface
+  interface
     function rm_steam_region5_ph_f32(p, h, out, detail) &
          bind(c, name="rm_steam_region5_ph_f32") result(status)
       import
@@ -532,6 +649,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_ph_f32
+  end interface
+  interface rm_steam_region5_ps
     function rm_steam_region5_ps(p, s, out, detail) &
          bind(c, name="rm_steam_region5_ps") result(status)
       import
@@ -541,6 +660,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_ps
+    module procedure rm_steam_region5_ps_u
+  end interface
+  interface
     function rm_steam_region5_ps_f32(p, s, out, detail) &
          bind(c, name="rm_steam_region5_ps_f32") result(status)
       import
@@ -550,6 +672,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region5_ps_f32
+  end interface
+  interface rm_steam_state_ph
     function rm_steam_state_ph(p, h, out, detail) &
          bind(c, name="rm_steam_state_ph") result(status)
       import
@@ -559,6 +683,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_ph
+    module procedure rm_steam_state_ph_u
+  end interface
+  interface
     function rm_steam_state_ph_f32(p, h, out, detail) &
          bind(c, name="rm_steam_state_ph_f32") result(status)
       import
@@ -568,6 +695,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_ph_f32
+  end interface
+  interface rm_steam_state_ps
     function rm_steam_state_ps(p, s, out, detail) &
          bind(c, name="rm_steam_state_ps") result(status)
       import
@@ -577,6 +706,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_ps
+    module procedure rm_steam_state_ps_u
+  end interface
+  interface
     function rm_steam_state_ps_f32(p, s, out, detail) &
          bind(c, name="rm_steam_state_ps_f32") result(status)
       import
@@ -586,6 +718,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_state_ps_f32
+  end interface
+  interface rm_steam_thermal_coefficients_pt
     function rm_steam_thermal_coefficients_pt(p, t, out, detail) &
          bind(c, name="rm_steam_thermal_coefficients_pt") result(status)
       import
@@ -595,6 +729,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_thermal_coefficients_pt
+    module procedure rm_steam_thermal_coefficients_pt_u
+  end interface
+  interface
     function rm_steam_thermal_coefficients_pt_f32(p, t, out, detail) &
          bind(c, name="rm_steam_thermal_coefficients_pt_f32") result(status)
       import
@@ -604,6 +741,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_thermal_coefficients_pt_f32
+  end interface
+  interface rm_steam_quality_ph
     function rm_steam_quality_ph(p, h, out, detail) &
          bind(c, name="rm_steam_quality_ph") result(status)
       import
@@ -613,6 +752,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_quality_ph
+    module procedure rm_steam_quality_ph_u
+  end interface
+  interface
     function rm_steam_quality_ph_f32(p, h, out, detail) &
          bind(c, name="rm_steam_quality_ph_f32") result(status)
       import
@@ -622,6 +764,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_quality_ph_f32
+  end interface
+  interface rm_steam_quality_ps
     function rm_steam_quality_ps(p, s, out, detail) &
          bind(c, name="rm_steam_quality_ps") result(status)
       import
@@ -631,6 +775,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_quality_ps
+    module procedure rm_steam_quality_ps_u
+  end interface
+  interface
     function rm_steam_quality_ps_f32(p, s, out, detail) &
          bind(c, name="rm_steam_quality_ps_f32") result(status)
       import
@@ -640,6 +787,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_quality_ps_f32
+  end interface
+  interface rm_steam_wet_properties_px
     function rm_steam_wet_properties_px(p, x, out, detail) &
          bind(c, name="rm_steam_wet_properties_px") result(status)
       import
@@ -649,6 +798,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_wet_properties_px
+    module procedure rm_steam_wet_properties_px_u
+  end interface
+  interface
     function rm_steam_wet_properties_px_f32(p, x, out, detail) &
          bind(c, name="rm_steam_wet_properties_px_f32") result(status)
       import
@@ -658,6 +810,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_wet_properties_px_f32
+  end interface
+  interface rm_steam_thermal_conductivity_rho_t
     function rm_steam_thermal_conductivity_rho_t(rho, t, out, detail) &
          bind(c, name="rm_steam_thermal_conductivity_rho_t") result(status)
       import
@@ -667,6 +821,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_thermal_conductivity_rho_t
+    module procedure rm_steam_thermal_conductivity_rho_t_u
+  end interface
+  interface
     function rm_steam_thermal_conductivity_rho_t_f32(rho, t, out, detail) &
          bind(c, name="rm_steam_thermal_conductivity_rho_t_f32") result(status)
       import
@@ -676,6 +833,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_thermal_conductivity_rho_t_f32
+  end interface
+  interface rm_steam_region2_metastable
     function rm_steam_region2_metastable(p, t, out, detail) &
          bind(c, name="rm_steam_region2_metastable") result(status)
       import
@@ -685,6 +844,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region2_metastable
+    module procedure rm_steam_region2_metastable_u
+  end interface
+  interface
     function rm_steam_region2_metastable_f32(p, t, out, detail) &
          bind(c, name="rm_steam_region2_metastable_f32") result(status)
       import
@@ -694,6 +856,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_region2_metastable_f32
+  end interface
+  interface rm_steam_dielectric_constant
     function rm_steam_dielectric_constant(t, rho, out, detail) &
          bind(c, name="rm_steam_dielectric_constant") result(status)
       import
@@ -703,6 +867,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_dielectric_constant
+    module procedure rm_steam_dielectric_constant_u
+  end interface
+  interface
     function rm_steam_dielectric_constant_f32(t, rho, out, detail) &
          bind(c, name="rm_steam_dielectric_constant_f32") result(status)
       import
@@ -712,6 +879,8 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_dielectric_constant_f32
+  end interface
+  interface rm_steam_refractive_index
     function rm_steam_refractive_index(t, rho, wavelength, out, detail) &
          bind(c, name="rm_steam_refractive_index") result(status)
       import
@@ -722,6 +891,9 @@ module ricemath_steam
       type(rm_steam_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_steam_refractive_index
+    module procedure rm_steam_refractive_index_u
+  end interface
+  interface
     function rm_steam_refractive_index_f32(t, rho, wavelength, out, detail) &
          bind(c, name="rm_steam_refractive_index_f32") result(status)
       import
@@ -777,6 +949,351 @@ module ricemath_steam
       type(c_ptr) :: text
     end function c_version
   end interface
+  ! BEGIN GENERATED c_interfaces (tools/fortran/gen_uncertain.py)
+  interface
+    function c_b23_pressure_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_b23_pressure_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_b23_pressure_propagate
+    function c_b23_temperature_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_b23_temperature_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_b23_temperature_propagate
+    function c_dielectric_constant_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_dielectric_constant_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_dielectric_constant_propagate
+    function c_refractive_index_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_refractive_index_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_refractive_index_propagate
+    function c_quality_ph_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_quality_ph_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_quality_ph_propagate
+    function c_quality_ps_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_quality_ps_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_quality_ps_propagate
+    function c_region1_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_region1_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_region1_propagate
+    function c_region2_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_region2_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_region2_propagate
+    function c_region3_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_region3_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_region3_propagate
+    function c_region2_metastable_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_region2_metastable_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_region2_metastable_propagate
+    function c_region3_pt_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_region3_pt_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_region3_pt_propagate
+    function c_region5_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_region5_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_region5_propagate
+    function c_region5_ph_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_region5_ph_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_region5_ph_propagate
+    function c_region5_ps_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_region5_ps_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_region5_ps_propagate
+    function c_region5_thermal_coefficients_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_region5_thermal_coefficients_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_region5_thermal_coefficients_propagate
+    function c_saturated_liquid_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_saturated_liquid_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_saturated_liquid_propagate
+    function c_saturated_liquid_region3_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_saturated_liquid_region3_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_saturated_liquid_region3_propagate
+    function c_saturated_vapor_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_saturated_vapor_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_saturated_vapor_propagate
+    function c_saturated_vapor_region3_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_saturated_vapor_region3_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_saturated_vapor_region3_propagate
+    function c_saturation_pressure_slope_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_saturation_pressure_slope_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_saturation_pressure_slope_propagate
+    function c_saturation_temperature_slope_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_saturation_temperature_slope_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_saturation_temperature_slope_propagate
+    function c_state_ph_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_state_ph_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_state_ph_propagate
+    function c_state_ps_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_state_ps_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_state_ps_propagate
+    function c_state_pt_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_state_pt_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_state_pt_propagate
+    function c_thermal_coefficients_pt_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_thermal_coefficients_pt_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_thermal_coefficients_pt_propagate
+    function c_thermal_conductivity_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_thermal_conductivity_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_thermal_conductivity_propagate
+    function c_thermal_conductivity_background_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_thermal_conductivity_background_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_thermal_conductivity_background_propagate
+    function c_thermal_conductivity_rho_t_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_thermal_conductivity_rho_t_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_thermal_conductivity_rho_t_propagate
+    function c_vaporization_enthalpy_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_vaporization_enthalpy_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_vaporization_enthalpy_propagate
+    function c_viscosity_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_viscosity_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_viscosity_propagate
+    function c_wet_properties_px_propagate(value, std_dev, corr, out_value, out_std_dev, &
+         out_note, out_grad, detail) &
+         bind(c, name="rm_steam_wet_properties_px_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_wet_properties_px_propagate
+  end interface
+  ! END GENERATED c_interfaces
 
 contains
 
@@ -809,6 +1326,54 @@ contains
     integer(c_int32_t) :: status
     status = propagate_one(3, p, out, detail, corr)
   end function rm_steam_saturation_temperature_u
+
+  !> The shared call of the uncertain forms: n inputs, m outputs, the row-major correlation matrix.
+  function propagate_n(which, m, names, x, out, detail, corr) result(status)
+    integer, intent(in) :: which, m
+    character(len=*), intent(in) :: names(:)
+    type(measured), intent(in) :: x(:)
+    type(measured_out), intent(inout) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: c(size(x) * size(x))
+    real(c_double) :: v(size(x)), u(size(x)), ov(10), ou(10), g(30)
+    integer(c_int32_t) :: note(10)
+    type(c_ptr) :: cp
+    integer :: n, i, j, k, pos
+    n = size(x)
+    if (size(out) < m) then
+      status = RM_STEAM_INVALID_INPUT
+      return
+    end if
+    cp = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
+        status = RM_STEAM_INVALID_INPUT
+        return
+      end if
+      do i = 1, n
+        do j = 1, n
+          c((i - 1) * n + j) = corr(i, j)
+        end do
+      end do
+      cp = c_loc(c)
+    end if
+    v = x%value
+    u = x%std_dev
+    status = call_propagate(which, v, u, cp, ov, ou, note, g, detail)
+    if (status /= 0) return
+    do k = 1, m
+      out(k)%value = ov(k)
+      out(k)%std_dev = ou(k)
+      out(k)%gradient = 0
+      out(k)%gradient(1:n) = g((k - 1) * n + 1:k * n)
+      out(k)%note = note(k)
+      pos = int(note(k) / 256_c_int32_t)
+      out(k)%input = names(1)
+      if (pos >= 1 .and. pos <= n) out(k)%input = names(pos)
+    end do
+  end function propagate_n
 
   function propagate_one(which, x, out, detail, corr) result(status)
     integer, intent(in) :: which
@@ -845,6 +1410,420 @@ contains
     out%gradient(1) = g(1)
     out%note = note(1)
   end function propagate_one
+  ! BEGIN GENERATED functions (tools/fortran/gen_uncertain.py)
+
+  !> b23_pressure with uncertain inputs (plain: rm_steam_b23_pressure); out has 1 element(s).
+  function rm_steam_b23_pressure_u(t, out, detail, corr) result(status)
+    type(measured), intent(in) :: t
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(1, 1, [character(len=8) :: "t"], [t], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_b23_pressure_u
+
+  !> b23_temperature with uncertain inputs (plain: rm_steam_b23_temperature); out has 1 element(s).
+  function rm_steam_b23_temperature_u(p, out, detail, corr) result(status)
+    type(measured), intent(in) :: p
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(2, 1, [character(len=8) :: "p"], [p], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_b23_temperature_u
+
+  !> dielectric_constant with uncertain inputs (plain: rm_steam_dielectric_constant); out has 1 element(s).
+  function rm_steam_dielectric_constant_u(t, rho, out, detail, corr) result(status)
+    type(measured), intent(in) :: t, rho
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(3, 1, [character(len=8) :: "t", "rho"], [t, rho], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_dielectric_constant_u
+
+  !> refractive_index with uncertain inputs (plain: rm_steam_refractive_index); out has 1 element(s).
+  function rm_steam_refractive_index_u(t, rho, wavelength, out, detail, corr) result(status)
+    type(measured), intent(in) :: t, rho, wavelength
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(4, 1, [character(len=8) :: "t", "rho", "wavelength"], [t, rho, wavelength], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_refractive_index_u
+
+  !> quality_ph with uncertain inputs (plain: rm_steam_quality_ph); out has 1 element(s).
+  function rm_steam_quality_ph_u(p, h, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, h
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(5, 1, [character(len=8) :: "p", "h"], [p, h], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_quality_ph_u
+
+  !> quality_ps with uncertain inputs (plain: rm_steam_quality_ps); out has 1 element(s).
+  function rm_steam_quality_ps_u(p, s, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, s
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(6, 1, [character(len=8) :: "p", "s"], [p, s], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_quality_ps_u
+
+  !> region1 with uncertain inputs (plain: rm_steam_region1); out has 10 element(s).
+  function rm_steam_region1_u(p, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(7, 10, [character(len=8) :: "p", "t"], [p, t], out, detail, corr)
+  end function rm_steam_region1_u
+
+  !> region2 with uncertain inputs (plain: rm_steam_region2); out has 10 element(s).
+  function rm_steam_region2_u(p, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(8, 10, [character(len=8) :: "p", "t"], [p, t], out, detail, corr)
+  end function rm_steam_region2_u
+
+  !> region3 with uncertain inputs (plain: rm_steam_region3); out has 10 element(s).
+  function rm_steam_region3_u(rho, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: rho, t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(9, 10, [character(len=8) :: "rho", "t"], [rho, t], out, detail, corr)
+  end function rm_steam_region3_u
+
+  !> region2_metastable with uncertain inputs (plain: rm_steam_region2_metastable); out has 10 element(s).
+  function rm_steam_region2_metastable_u(p, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(10, 10, [character(len=8) :: "p", "t"], [p, t], out, detail, corr)
+  end function rm_steam_region2_metastable_u
+
+  !> region3_pt with uncertain inputs (plain: rm_steam_region3_pt); out has 10 element(s).
+  function rm_steam_region3_pt_u(p, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(11, 10, [character(len=8) :: "p", "t"], [p, t], out, detail, corr)
+  end function rm_steam_region3_pt_u
+
+  !> region5 with uncertain inputs (plain: rm_steam_region5); out has 10 element(s).
+  function rm_steam_region5_u(p, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(12, 10, [character(len=8) :: "p", "t"], [p, t], out, detail, corr)
+  end function rm_steam_region5_u
+
+  !> region5_ph with uncertain inputs (plain: rm_steam_region5_ph); out has 10 element(s).
+  function rm_steam_region5_ph_u(p, h, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, h
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(13, 10, [character(len=8) :: "p", "h"], [p, h], out, detail, corr)
+  end function rm_steam_region5_ph_u
+
+  !> region5_ps with uncertain inputs (plain: rm_steam_region5_ps); out has 10 element(s).
+  function rm_steam_region5_ps_u(p, s, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, s
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(14, 10, [character(len=8) :: "p", "s"], [p, s], out, detail, corr)
+  end function rm_steam_region5_ps_u
+
+  !> region5_thermal_coefficients with uncertain inputs (plain: rm_steam_region5_thermal_coefficients); out has 3 element(s).
+  function rm_steam_region5_thermal_coefficients_u(p, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(15, 3, [character(len=8) :: "p", "t"], [p, t], out, detail, corr)
+  end function rm_steam_region5_thermal_coefficients_u
+
+  !> saturated_liquid with uncertain inputs (plain: rm_steam_saturated_liquid); out has 10 element(s).
+  function rm_steam_saturated_liquid_u(t, out, detail, corr) result(status)
+    type(measured), intent(in) :: t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(16, 10, [character(len=8) :: "t"], [t], out, detail, corr)
+  end function rm_steam_saturated_liquid_u
+
+  !> saturated_liquid_region3 with uncertain inputs (plain: rm_steam_saturated_liquid_region3); out has 10 element(s).
+  function rm_steam_saturated_liquid_region3_u(t, out, detail, corr) result(status)
+    type(measured), intent(in) :: t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(17, 10, [character(len=8) :: "t"], [t], out, detail, corr)
+  end function rm_steam_saturated_liquid_region3_u
+
+  !> saturated_vapor with uncertain inputs (plain: rm_steam_saturated_vapor); out has 10 element(s).
+  function rm_steam_saturated_vapor_u(t, out, detail, corr) result(status)
+    type(measured), intent(in) :: t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(18, 10, [character(len=8) :: "t"], [t], out, detail, corr)
+  end function rm_steam_saturated_vapor_u
+
+  !> saturated_vapor_region3 with uncertain inputs (plain: rm_steam_saturated_vapor_region3); out has 10 element(s).
+  function rm_steam_saturated_vapor_region3_u(t, out, detail, corr) result(status)
+    type(measured), intent(in) :: t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(19, 10, [character(len=8) :: "t"], [t], out, detail, corr)
+  end function rm_steam_saturated_vapor_region3_u
+
+  !> saturation_pressure_slope with uncertain inputs (plain: rm_steam_saturation_pressure_slope); out has 1 element(s).
+  function rm_steam_saturation_pressure_slope_u(t, out, detail, corr) result(status)
+    type(measured), intent(in) :: t
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(20, 1, [character(len=8) :: "t"], [t], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_saturation_pressure_slope_u
+
+  !> saturation_temperature_slope with uncertain inputs (plain: rm_steam_saturation_temperature_slope); out has 1 element(s).
+  function rm_steam_saturation_temperature_slope_u(p, out, detail, corr) result(status)
+    type(measured), intent(in) :: p
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(21, 1, [character(len=8) :: "p"], [p], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_saturation_temperature_slope_u
+
+  !> state_ph with uncertain inputs (plain: rm_steam_state_ph); out has 10 element(s).
+  function rm_steam_state_ph_u(p, h, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, h
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(22, 10, [character(len=8) :: "p", "h"], [p, h], out, detail, corr)
+  end function rm_steam_state_ph_u
+
+  !> state_ps with uncertain inputs (plain: rm_steam_state_ps); out has 10 element(s).
+  function rm_steam_state_ps_u(p, s, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, s
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(23, 10, [character(len=8) :: "p", "s"], [p, s], out, detail, corr)
+  end function rm_steam_state_ps_u
+
+  !> state_pt with uncertain inputs (plain: rm_steam_state_pt); out has 10 element(s).
+  function rm_steam_state_pt_u(p, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(24, 10, [character(len=8) :: "p", "t"], [p, t], out, detail, corr)
+  end function rm_steam_state_pt_u
+
+  !> thermal_coefficients_pt with uncertain inputs (plain: rm_steam_thermal_coefficients_pt); out has 3 element(s).
+  function rm_steam_thermal_coefficients_pt_u(p, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, t
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(25, 3, [character(len=8) :: "p", "t"], [p, t], out, detail, corr)
+  end function rm_steam_thermal_coefficients_pt_u
+
+  !> thermal_conductivity with uncertain inputs (plain: rm_steam_thermal_conductivity); out has 1 element(s).
+  function rm_steam_thermal_conductivity_u(p, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, t
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(26, 1, [character(len=8) :: "p", "t"], [p, t], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_thermal_conductivity_u
+
+  !> thermal_conductivity_background with uncertain inputs (plain: rm_steam_thermal_conductivity_background); out has 1 element(s).
+  function rm_steam_thermal_conductivity_background_u(rho, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: rho, t
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(27, 1, [character(len=8) :: "rho", "t"], [rho, t], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_thermal_conductivity_background_u
+
+  !> thermal_conductivity_rho_t with uncertain inputs (plain: rm_steam_thermal_conductivity_rho_t); out has 1 element(s).
+  function rm_steam_thermal_conductivity_rho_t_u(rho, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: rho, t
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(28, 1, [character(len=8) :: "rho", "t"], [rho, t], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_thermal_conductivity_rho_t_u
+
+  !> vaporization_enthalpy with uncertain inputs (plain: rm_steam_vaporization_enthalpy); out has 1 element(s).
+  function rm_steam_vaporization_enthalpy_u(t, out, detail, corr) result(status)
+    type(measured), intent(in) :: t
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(29, 1, [character(len=8) :: "t"], [t], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_vaporization_enthalpy_u
+
+  !> viscosity with uncertain inputs (plain: rm_steam_viscosity); out has 1 element(s).
+  function rm_steam_viscosity_u(rho, t, out, detail, corr) result(status)
+    type(measured), intent(in) :: rho, t
+    type(measured_out), intent(out) :: out
+    type(measured_out) :: tmp(1)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(30, 1, [character(len=8) :: "rho", "t"], [rho, t], tmp, detail, corr)
+    if (status == 0) out = tmp(1)
+  end function rm_steam_viscosity_u
+
+  !> wet_properties_px with uncertain inputs (plain: rm_steam_wet_properties_px); out has 4 element(s).
+  function rm_steam_wet_properties_px_u(p, x, out, detail, corr) result(status)
+    type(measured), intent(in) :: p, x
+    type(measured_out), intent(out) :: out(:)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    status = propagate_n(31, 4, [character(len=8) :: "p", "x"], [p, x], out, detail, corr)
+  end function rm_steam_wet_properties_px_u
+
+  function call_propagate(which, v, u, cp, ov, ou, note, g, detail) result(status)
+    integer, intent(in) :: which
+    real(c_double), intent(in) :: v(:), u(:)
+    type(c_ptr), intent(in) :: cp
+    real(c_double), intent(out) :: ov(10), ou(10), g(30)
+    integer(c_int32_t), intent(out) :: note(10)
+    type(rm_steam_error_detail), intent(inout) :: detail
+    integer(c_int32_t) :: status
+    select case (which)
+    case (1)
+      status = c_b23_pressure_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (2)
+      status = c_b23_temperature_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (3)
+      status = c_dielectric_constant_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (4)
+      status = c_refractive_index_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (5)
+      status = c_quality_ph_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (6)
+      status = c_quality_ps_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (7)
+      status = c_region1_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (8)
+      status = c_region2_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (9)
+      status = c_region3_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (10)
+      status = c_region2_metastable_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (11)
+      status = c_region3_pt_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (12)
+      status = c_region5_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (13)
+      status = c_region5_ph_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (14)
+      status = c_region5_ps_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (15)
+      status = c_region5_thermal_coefficients_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (16)
+      status = c_saturated_liquid_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (17)
+      status = c_saturated_liquid_region3_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (18)
+      status = c_saturated_vapor_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (19)
+      status = c_saturated_vapor_region3_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (20)
+      status = c_saturation_pressure_slope_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (21)
+      status = c_saturation_temperature_slope_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (22)
+      status = c_state_ph_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (23)
+      status = c_state_ps_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (24)
+      status = c_state_pt_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (25)
+      status = c_thermal_coefficients_pt_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (26)
+      status = c_thermal_conductivity_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (27)
+      status = c_thermal_conductivity_background_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (28)
+      status = c_thermal_conductivity_rho_t_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (29)
+      status = c_vaporization_enthalpy_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (30)
+      status = c_viscosity_propagate(v, u, cp, ov, ou, note, g, detail)
+    case (31)
+      status = c_wet_properties_px_propagate(v, u, cp, ov, ou, note, g, detail)
+    case default
+      status = RM_STEAM_INVALID_INPUT
+    end select
+  end function call_propagate
+  ! END GENERATED functions
 
   !> The text of the note of an output: "" when all is normal, "near_limit: <input>" or
   !> "unavailable: <reason>".
