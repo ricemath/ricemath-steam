@@ -57,4 +57,33 @@ package body Ricemath_Steam.Generic_Refractive is
       return Value (Index (Long_Float (Tk.Value), Long_Float (Rk.Value),
                            Long_Float (Wk.Value)));
    end Refractive_Index;
+
+   Limits : constant Uncertain.Limit_Array :=
+     [(Name => Core_Texts.T_Name'Access, Lo => 261.15, Hi => 773.15),
+      (Name => Core_Texts.Rho_Name'Access, Lo => 0.0, Hi => 1060.0),
+      (Name => Fluid_Texts.Wavelength_Name'Access, Lo => 0.2, Hi => 1.1)];
+
+   function Refractive_Index (T, Rho, Wavelength : Uncertain.Measured)
+     return Uncertain.Result
+   is
+      Plain : constant Values.Real_Result :=
+        Refractive_Index
+          (Uncertain.To_Real (T.Value), Uncertain.To_Real (Rho.Value),
+           Uncertain.To_Real (Wavelength.Value));
+      function By_T (X : Long_Float) return Long_Float is
+        (Index (X, Rho.Value, Wavelength.Value));
+      function By_Rho (X : Long_Float) return Long_Float is
+        (Index (T.Value, X, Wavelength.Value));
+      function By_Lambda (X : Long_Float) return Long_Float is
+        (Index (T.Value, Rho.Value, X));
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      return Uncertain.Propagate
+        ([T, Rho, Wavelength], Limits, Plain.Value,
+         [1 => Uncertain.Derivative (By_T'Access, T.Value),
+          2 => Uncertain.Derivative (By_Rho'Access, Rho.Value),
+          3 => Uncertain.Derivative (By_Lambda'Access, Wavelength.Value)]);
+   end Refractive_Index;
 end Ricemath_Steam.Generic_Refractive;
