@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Independent reference values for IAPWS R11-24 (ionization constant of H2O).
 
 Written from the equations (2), (3), (4) and Table 1 of the release in docs/sources/
@@ -40,8 +39,12 @@ TABLE2 = [
 
 def pkg(t):
     """Equation (4): ideal-gas pKw(T)."""
-    return (mp.mpf("0.61415") + mp.mpf("48251.33") / t - mp.mpf("67707.93") / t**2
-            + mp.mpf("10102100") / t**3)
+    return (
+        mp.mpf("0.61415")
+        + mp.mpf("48251.33") / t
+        - mp.mpf("67707.93") / t**2
+        + mp.mpf("10102100") / t**3
+    )
 
 
 def pkw(t, rho):
@@ -66,16 +69,18 @@ def grid_points():
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
-    out_path = os.path.join(here, "..", "..", "tests", "data", "ionization_reference.tsv")
+    out_path = os.path.join(
+        here, "..", "..", "tests", "data", "ionization_reference.tsv"
+    )
     lines = ["# kind\tT_K\trho_g_cm3\tpKw_printed_or_mpmath_50_digits"]
     for t, r, v in TABLE2:
-        lines.append("check\t%s\t%s\t%s" % (t, r, v))
+        lines.append(f"check\t{t}\t{r}\t{v}")
     for t, r in grid_points():
         val = pkw(mp.mpf(repr(t)), mp.mpf(repr(r)))
-        lines.append("grid\t%r\t%r\t%s" % (t, r, mp.nstr(val, 30)))
+        lines.append(f"grid\t{t!r}\t{r!r}\t{mp.nstr(val, 30)}")
     with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
-    print("wrote %d rows to %s" % (len(lines) - 1, os.path.normpath(out_path)))
+    print(f"wrote {len(lines) - 1} rows to {os.path.normpath(out_path)}")
 
 
 if __name__ == "__main__":
