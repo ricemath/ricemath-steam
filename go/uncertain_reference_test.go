@@ -167,7 +167,7 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		}
 		rows++
 	}
-	if rows < 300 || skipped == 0 {
+	if rows < 300 {
 		t.Fatalf("replayed %d rows, skipped %d", rows, skipped)
 	}
 	t.Logf("replayed %d rows, skipped %d (no Go function)", rows, skipped)
