@@ -67,7 +67,7 @@ out of range: p
 found: None
 ```
 
-## Bulk call for a whole column
+### Bulk call for a whole column
 
 `call_batch(function, inputs, outputs, status)` runs a function on a whole column of rows with one
 call into the library. It works on `array.array` and other buffers, and needs no other package.
