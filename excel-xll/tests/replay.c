@@ -12,6 +12,7 @@
 #define REF_S2(name) rm_steam_state state = {0}; code = rm_steam_##name(args[0], args[1], &state, NULL); REF_STATE
 #define REF_STATE const double flat[] = {state.p, state.t, state.rho, state.v, state.u, state.h, state.s, state.cp, state.cv, state.w}; memcpy(values, flat, sizeof flat); *count = 10;
 #define REF_A(name, size) double array[size] = {0}; code = rm_steam_##name(args[0], args[1], &array, NULL); memcpy(values, array, sizeof array); *count = size;
+#define REF_A2(name) REF_A(name, 2)
 #define REF_A3(name) REF_A(name, 3)
 #define REF_A4(name) REF_A(name, 4)
 #define UDF(name, id, shape, help) static int reference_##name(const double *args, double *values, int *count) { int code = 0; REF_##shape(name) return code; }

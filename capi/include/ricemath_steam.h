@@ -113,9 +113,42 @@ int32_t rm_steam_quality_ps(double p, double s, double *out, rm_steam_error_deta
 int32_t rm_steam_quality_ps_f32(float p, float s, float *out, rm_steam_error_detail *detail);
 int32_t rm_steam_wet_properties_px(double p, double x, double (*out)[4], rm_steam_error_detail *detail);
 int32_t rm_steam_wet_properties_px_f32(float p, float x, float (*out)[4], rm_steam_error_detail *detail);
+int32_t rm_steam_state_px(double p, double x, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_px_f32(float p, float x, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_tx(double t, double x, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_tx_f32(float t, float x, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_tv(double t, double v, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_tv_f32(float t, float v, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_trho(double t, double rho, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_trho_f32(float t, float rho, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_pv(double p, double v, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_pv_f32(float p, float v, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_hs(double h, double s, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_hs_f32(float h, float s, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
+int32_t rm_steam_ionization_pkw(double t, double rho, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_ionization_pkw_f32(float t, float rho, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_ionization_pkw_pt(double p, double t, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_ionization_pkw_pt_f32(float p, float t, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_ionization_pkw_saturated_liquid(double t, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_ionization_pkw_saturated_liquid_f32(float t, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_neutral_ph(double p, double t, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_neutral_ph_f32(float p, float t, float *out, rm_steam_error_detail *detail);
 int32_t rm_steam_error_kind(int32_t code);
 const char *rm_steam_error_kind_name(int32_t code);
 const char *rm_steam_version(void);
+/* Properties by code (0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density,
+ * 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity,
+ * 12 thermal conductivity, 13 surface tension, 14 Prandtl) or by text name. */
+int32_t rm_steam_property(int32_t output, int32_t input1, double value1, int32_t input2, double value2, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_property_f32(int32_t output, int32_t input1, float value1, int32_t input2, float value2, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_property_text(const char *output, const char *input1, double value1, const char *input2, double value2, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_property_text_f32(const char *output, const char *input1, float value1, const char *input2, float value2, float *out, rm_steam_error_detail *detail);
+/* Pressures at (t, s): out[1] is NaN when there is one root. state_ts on "ambiguous" puts both
+ * pressures in detail expected_value and found_value (flags 8 and 16). */
+int32_t rm_steam_pressures_ts(double t, double s, double (*out)[2], rm_steam_error_detail *detail);
+int32_t rm_steam_pressures_ts_f32(float t, float s, float (*out)[2], rm_steam_error_detail *detail);
+int32_t rm_steam_state_ts(double t, double s, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_ts_f32(float t, float s, rm_steam_state_f32 *out, rm_steam_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

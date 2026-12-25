@@ -38,6 +38,12 @@ else:
 globals().update({name: getattr(_error_module, name) for name in _ERRORS})
 globals().update(FUNCTIONS)
 
+try:  # these functions need the C library, also when the pyo3 module is present
+    PAIR_FUNCTIONS = importlib.import_module("._pairs", __name__).PAIR_FUNCTIONS
+except (ImportError, OSError):
+    PAIR_FUNCTIONS = {}
+globals().update(PAIR_FUNCTIONS)
+
 __all__ = [
     "InvalidInputError",
     "LibraryNotFoundError",
@@ -53,4 +59,4 @@ __all__ = [
     "call_array",
     "call_batch",
 ]
-__all__ += list(FUNCTIONS)
+__all__ += list({**FUNCTIONS, **PAIR_FUNCTIONS})

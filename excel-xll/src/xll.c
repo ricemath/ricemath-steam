@@ -68,6 +68,7 @@ static XLOPER12 *integer2(int32_t (*fn)(double, double, int32_t *, rm_steam_erro
         double values[count]; const int32_t code = fn(first, second, &values, NULL); \
         if (code != RM_STEAM_OK) { return finish(code); } \
         return array_result(values, count); }
+ARRAY_HELPER(2)
 ARRAY_HELPER(3)
 ARRAY_HELPER(4)
 #define U1(name) __declspec(dllexport) XLOPER12 *xll_##name(double first); \
@@ -84,6 +85,7 @@ ARRAY_HELPER(4)
     XLOPER12 *xll_##name(double first, double second) { return integer2(rm_steam_##name, first, second); }
 #define ARRAY_UDF(name, count) __declspec(dllexport) XLOPER12 *xll_##name(double first, double second); \
     XLOPER12 *xll_##name(double first, double second) { return array##count(rm_steam_##name, first, second); }
+#define A2(name) ARRAY_UDF(name, 2)
 #define A3(name) ARRAY_UDF(name, 3)
 #define A4(name) ARRAY_UDF(name, 4)
 #define UDF(name, id, shape, help) shape(name)

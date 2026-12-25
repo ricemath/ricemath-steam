@@ -109,6 +109,20 @@ to the two Python names in order. All computational functions can raise `SteamEr
 | `call_batch`, `call_array` | `rm_steam_call_batch`, `rm_steam_function_id` | function name, input columns | arrays and status |
 | `refractive_index`, `refractive_index_f32` | `rm_steam_refractive_index`, `rm_steam_refractive_index_f32` | t, rho, wavelength | float |
 | `thermal_conductivity_rho_t`, `thermal_conductivity_rho_t_f32` | `rm_steam_thermal_conductivity_rho_t`, `rm_steam_thermal_conductivity_rho_t_f32` | rho, t | float |
+| `state_px`, `state_px_f32` | `rm_steam_state_px`, `rm_steam_state_px_f32` | p (MPa), x | State |
+| `state_tx`, `state_tx_f32` | `rm_steam_state_tx`, `rm_steam_state_tx_f32` | t (K), x | State |
+| `state_tv`, `state_tv_f32` | `rm_steam_state_tv`, `rm_steam_state_tv_f32` | t (K), v (m³/kg) | State |
+| `state_trho`, `state_trho_f32` | `rm_steam_state_trho`, `rm_steam_state_trho_f32` | t (K), rho (kg/m³) | State |
+| `state_pv`, `state_pv_f32` | `rm_steam_state_pv`, `rm_steam_state_pv_f32` | p (MPa), v (m³/kg) | State |
+| `state_hs`, `state_hs_f32` | `rm_steam_state_hs`, `rm_steam_state_hs_f32` | h (kJ/kg), s (kJ/(kg K)) | State |
+| `state_ts`, `state_ts_f32` | `rm_steam_state_ts`, `rm_steam_state_ts_f32` | t (K), s (kJ/(kg K)) | State; error `ambiguous` carries both pressures in `expected_value` and `found_value` |
+| `pressures_ts`, `pressures_ts_f32` | `rm_steam_pressures_ts`, `rm_steam_pressures_ts_f32` | t (K), s | tuple of one or two pressures (MPa) |
+| `ionization_pkw`, `ionization_pkw_f32` | `rm_steam_ionization_pkw`, `rm_steam_ionization_pkw_f32` | t (K), rho (kg/m³) | float (pKw) |
+| `ionization_pkw_pt`, `ionization_pkw_pt_f32` | `rm_steam_ionization_pkw_pt`, `rm_steam_ionization_pkw_pt_f32` | p (MPa), t (K) | float (pKw) |
+| `ionization_pkw_saturated_liquid`, `ionization_pkw_saturated_liquid_f32` | `rm_steam_ionization_pkw_saturated_liquid`, `rm_steam_ionization_pkw_saturated_liquid_f32` | t (K) | float (pKw) |
+| `neutral_ph`, `neutral_ph_f32` | `rm_steam_neutral_ph`, `rm_steam_neutral_ph_f32` | p (MPa), t (K) | float (pH) |
+| `property_code`, `property_code_f32` | `rm_steam_property`, `rm_steam_property_f32` | output code, input1 code, value1, input2 code, value2 | float (SI units of the crate) |
+| `property_text`, `property_text_f32` | `rm_steam_property_text`, `rm_steam_property_text_f32` | output name, input1 name, value1, input2 name, value2 | float (names as text, for example `"D"`, `"P"`, `"T"`) |
 | `region5`, `region5_f32` | `rm_steam_region5`, `rm_steam_region5_f32` | p, t | State |
 | `saturation_pressure`, `saturation_pressure_f32` | `rm_steam_saturation_pressure`, `rm_steam_saturation_pressure_f32` | t | float (MPa) |
 | `saturation_temperature`, `saturation_temperature_f32` | `rm_steam_saturation_temperature`, `rm_steam_saturation_temperature_f32` | p | float (K) |

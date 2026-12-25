@@ -10,7 +10,7 @@
 #include "ricemath_steam_mex_table.h"
 
 #define RMX_MAXDIM 32
-#define RMX_MAXIN 4
+#define RMX_MAXIN 5
 #define RMX_MAXOUT 10
 #define RMX_ID "invalid_input"
 
