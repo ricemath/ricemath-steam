@@ -75,11 +75,11 @@ def functions():
         ]
         if m == 1:
             out += [
-                f"    status = propagate_n({k + 1}, 1, [{names}], [{args}], tmp, detail, corr)",
+                f"    status = propagate_n({k + 1}, 1, [character(len=8) :: {names}], [{args}], tmp, detail, corr)",
                 "    if (status == 0) out = tmp(1)",
             ]
         else:
-            out += [f"    status = propagate_n({k + 1}, {m}, [{names}], [{args}], out, detail, corr)"]
+            out += [f"    status = propagate_n({k + 1}, {m}, [character(len=8) :: {names}], [{args}], out, detail, corr)"]
         out += [f"  end function rm_steam_{n}_u"]
     out += ["", "  function call_propagate(which, v, u, cp, ov, ou, note, g, detail) result(status)",
             "    integer, intent(in) :: which",
