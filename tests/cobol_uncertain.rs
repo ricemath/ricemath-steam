@@ -34,8 +34,8 @@ fn every_propagate_function_has_a_cobol_entry() {
     let root = env!("CARGO_MANIFEST_DIR");
     let header = std::fs::read_to_string(format!("{root}/capi/include/ricemath_steam_uncertain.h"))
         .expect("header exists");
-    let scope = std::fs::read_to_string(format!("{root}/docs/uncertainty-scope.md"))
-        .expect("scope exists");
+    let scope =
+        std::fs::read_to_string(format!("{root}/docs/uncertainty-scope.md")).expect("scope exists");
     let mut cobol = String::new();
     for dir in ["cobol/examples", "cobol/tests"] {
         for entry in std::fs::read_dir(format!("{root}/{dir}")).expect("folder exists") {
