@@ -1486,7 +1486,7 @@ pH = 6.997176
 
 - **Method:** Half of `ionization_pkw_pt`.
 
-### `property`
+### `property_code`
 
 - **In plain words:** Gives any property from any supported pair of inputs, by integer code (0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension, 14 Prandtl).
 - **Call:** `steam.property_code(output: int, input1: int, value1: float, input2: int, value2: float) -> float`. The single precision form is `steam.property_code_f32`.

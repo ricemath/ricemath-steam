@@ -120,7 +120,7 @@ to the two Python names in order. All computational functions can raise `SteamEr
 | `ionization_pkw_pt`, `ionization_pkw_pt_f32` | `rm_steam_ionization_pkw_pt`, `rm_steam_ionization_pkw_pt_f32` | p (MPa), t (K) | float (pKw) |
 | `ionization_pkw_saturated_liquid`, `ionization_pkw_saturated_liquid_f32` | `rm_steam_ionization_pkw_saturated_liquid`, `rm_steam_ionization_pkw_saturated_liquid_f32` | t (K) | float (pKw) |
 | `neutral_ph`, `neutral_ph_f32` | `rm_steam_neutral_ph`, `rm_steam_neutral_ph_f32` | p (MPa), t (K) | float (pH) |
-| `property`, `property_f32` | `rm_steam_property`, `rm_steam_property_f32` | output code, input1 code, value1, input2 code, value2 | float (SI units of the crate) |
+| `property_code`, `property_code_f32` | `rm_steam_property`, `rm_steam_property_f32` | output code, input1 code, value1, input2 code, value2 | float (SI units of the crate) |
 | `property_text`, `property_text_f32` | `rm_steam_property_text`, `rm_steam_property_text_f32` | output name, input1 name, value1, input2 name, value2 | float (names as text, for example `"D"`, `"P"`, `"T"`) |
 | `region5`, `region5_f32` | `rm_steam_region5`, `rm_steam_region5_f32` | p, t | State |
 | `saturation_pressure`, `saturation_pressure_f32` | `rm_steam_saturation_pressure`, `rm_steam_saturation_pressure_f32` | t | float (MPa) |
