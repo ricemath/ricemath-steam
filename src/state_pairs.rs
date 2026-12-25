@@ -280,6 +280,10 @@ fn quality(y: f64, lo: f64, hi: f64, floor: f64) -> Option<f64> {
 ///
 /// Range: saturation pressure at 273.15 K to saturation pressure at 623.15 K, `0 <= x <= 1`.
 ///
+/// # Usage
+///
+/// Use it when a pressure and a quality on the saturation line are known. Units: `MPa`, K, m^3/kg, kJ/kg, kJ/(kg K).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite argument, `p` first; [`Error::OutOfRange`] for `p`
@@ -291,6 +295,10 @@ fn quality(y: f64, lo: f64, hi: f64, floor: f64) -> Option<f64> {
 /// let s = ricemath_steam::state_pairs::state_px(1.0_f64, 0.5).unwrap();
 /// assert!((s.t - 453.03).abs() < 0.01);
 /// ```
+///
+/// # See also
+///
+/// [`state_tx`], [`crate::select::wet_properties_px`].
 pub fn state_px<T: Float>(p: T, x: T) -> Result<State<T>, Error> {
     let p = check(
         "p",
@@ -312,6 +320,10 @@ pub fn state_px<T: Float>(p: T, x: T) -> Result<State<T>, Error> {
 ///
 /// Range: `273.15 <= t <= 623.15`, `0 <= x <= 1`.
 ///
+/// # Usage
+///
+/// Use it when a temperature and a quality on the saturation line are known. Units: `MPa`, K, m^3/kg, kJ/kg, kJ/(kg K).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite argument, `t` first; [`Error::OutOfRange`] for `t`
@@ -323,6 +335,10 @@ pub fn state_px<T: Float>(p: T, x: T) -> Result<State<T>, Error> {
 /// let s = ricemath_steam::state_pairs::state_tx(373.15_f64, 1.0).unwrap();
 /// assert!((s.p - 0.101_418).abs() < 1e-5);
 /// ```
+///
+/// # See also
+///
+/// [`state_px`], [`crate::select::saturated_liquid`].
 pub fn state_tx<T: Float>(t: T, x: T) -> Result<State<T>, Error> {
     let t = check("t", t, T_MIN, T_SAT_MAX, false, "273.15 K <= t <= 623.15 K")?;
     let x = finite("x", x)?;
@@ -353,6 +369,10 @@ fn sat_t(t: f64) -> Result<Option<Pair>, Error> {
 /// The pressures (`MPa`) of the single-phase states with entropy `s` at temperature `t`.
 /// The second is `None` when there is one state; two states occur for liquid below 277.2 K.
 ///
+/// # Usage
+///
+/// Use it to see both pressures when `state_ts` says "ambiguous". Units: `MPa`, K, m^3/kg, kJ/kg, kJ/(kg K).
+///
 /// # Errors
 ///
 /// As [`state_ts`], except that two roots are the result and not an error.
@@ -364,6 +384,10 @@ fn sat_t(t: f64) -> Result<Option<Pair>, Error> {
 /// let (a, b) = ricemath_steam::state_pairs::pressures_ts(275.0_f64, st.s).unwrap();
 /// assert!(a > 0.0 && b.is_some() || b.is_none());
 /// ```
+///
+/// # See also
+///
+/// [`state_ts`].
 pub fn pressures_ts<T: Float>(t: T, s: T) -> Result<(T, Option<T>), Error> {
     let t = check("t", t, T_MIN, 2273.15, false, "273.15 K <= t <= 2273.15 K")?;
     let s = finite("s", s)?;
@@ -389,6 +413,10 @@ pub fn pressures_ts<T: Float>(t: T, s: T) -> Result<(T, Option<T>), Error> {
 /// pressure is found from `s(p, t) = s`. Two roots (liquid below 277.2 K) give
 /// [`Error::OutOfRange`] with the reason "ambiguous"; [`pressures_ts`] gives both pressures.
 ///
+/// # Usage
+///
+/// Use it when a temperature and an entropy are known, for example in a cycle with a temperature limit. Units: `MPa`, K, m^3/kg, kJ/kg, kJ/(kg K).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite argument, `t` first; [`Error::OutOfRange`] for `t`
@@ -401,6 +429,10 @@ pub fn pressures_ts<T: Float>(t: T, s: T) -> Result<(T, Option<T>), Error> {
 /// let b = ricemath_steam::state_pairs::state_ts(a.t, a.s).unwrap();
 /// assert!((b.p - 1.0).abs() < 1e-8);
 /// ```
+///
+/// # See also
+///
+/// [`pressures_ts`], [`crate::select::state_ps`].
 pub fn state_ts<T: Float>(t: T, s: T) -> Result<State<T>, Error> {
     let t = check("t", t, T_MIN, 2273.15, false, "273.15 K <= t <= 2273.15 K")?;
     let s = finite("s", s)?;
@@ -420,6 +452,10 @@ pub fn state_ts<T: Float>(t: T, s: T) -> Result<State<T>, Error> {
 /// Wet state when `t <= 623.15` and `v` is between the saturated volumes at `t`; else the
 /// pressure is found from `v(p, t) = v`. Region 3 is not covered.
 ///
+/// # Usage
+///
+/// Use it when a temperature and a specific volume are known. Units: `MPa`, K, m^3/kg, kJ/kg, kJ/(kg K).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite or nonpositive argument, `t` first;
@@ -432,6 +468,10 @@ pub fn state_ts<T: Float>(t: T, s: T) -> Result<State<T>, Error> {
 /// let b = ricemath_steam::state_pairs::state_tv(a.t, a.v).unwrap();
 /// assert!((b.p - 10.0).abs() < 1e-7);
 /// ```
+///
+/// # See also
+///
+/// [`state_trho`], [`state_pv`].
 pub fn state_tv<T: Float>(t: T, v: T) -> Result<State<T>, Error> {
     let t = check("t", t, T_MIN, 2273.15, false, "273.15 K <= t <= 2273.15 K")?;
     let v = check("v", v, 0.0, f64::MAX, false, "v > 0")?;
@@ -448,6 +488,10 @@ pub fn state_tv<T: Float>(t: T, v: T) -> Result<State<T>, Error> {
 
 /// State from temperature (K) and density (kg/m^3); the same as [`state_tv`] with `v = 1/rho`.
 ///
+/// # Usage
+///
+/// Use it when a temperature and a density are known. Units: `MPa`, K, m^3/kg, kJ/kg, kJ/(kg K).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite or nonpositive argument, `t` first; else as
@@ -460,6 +504,10 @@ pub fn state_tv<T: Float>(t: T, v: T) -> Result<State<T>, Error> {
 /// let b = ricemath_steam::state_pairs::state_trho(a.t, a.rho).unwrap();
 /// assert!((b.p - 10.0).abs() < 1e-7);
 /// ```
+///
+/// # See also
+///
+/// [`state_tv`], [`state_pv`].
 pub fn state_trho<T: Float>(t: T, rho: T) -> Result<State<T>, Error> {
     let r = check("rho", rho, 0.0, f64::MAX, false, "rho > 0")?;
     state_tv(t, T::from_f64(1.0 / r))
@@ -471,6 +519,10 @@ pub fn state_trho<T: Float>(t: T, rho: T) -> Result<State<T>, Error> {
 /// `p`; else the temperature is found from `v(p, t) = v` for `273.15 <= t <= 2273.15`. Near 4
 /// degrees Celsius a liquid volume can have two temperatures: that is [`Error::OutOfRange`]
 /// ("ambiguous"). Region 3 is not covered.
+///
+/// # Usage
+///
+/// Use it when a pressure and a specific volume are known. Units: `MPa`, K, m^3/kg, kJ/kg, kJ/(kg K).
 ///
 /// # Errors
 ///
@@ -484,6 +536,10 @@ pub fn state_trho<T: Float>(t: T, rho: T) -> Result<State<T>, Error> {
 /// let b = ricemath_steam::state_pairs::state_pv(a.p, a.v).unwrap();
 /// assert!((b.t - 700.0).abs() < 1e-7);
 /// ```
+///
+/// # See also
+///
+/// [`state_tv`], [`crate::select::state_ph`].
 pub fn state_pv<T: Float>(p: T, v: T) -> Result<State<T>, Error> {
     let p = check("p", p, 0.0, P_MAX, false, "p <= 100 MPa")?;
     let v = check("v", v, 0.0, f64::MAX, false, "v > 0")?;
@@ -505,6 +561,10 @@ pub fn state_pv<T: Float>(p: T, v: T) -> Result<State<T>, Error> {
 /// root of `h(p, s) = h`. The two-phase part of the line is the mixture at the quality that
 /// gives `s`. Region 3 is not covered: a pair whose isentrope root lies there gives an error.
 ///
+/// # Usage
+///
+/// Use it for a turbine or compressor, when the enthalpy and the entropy are known. Units: `MPa`, K, m^3/kg, kJ/kg, kJ/(kg K).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite argument, `h` first; [`Error::OutOfRange`] when no
@@ -517,6 +577,10 @@ pub fn state_pv<T: Float>(p: T, v: T) -> Result<State<T>, Error> {
 /// let b = ricemath_steam::state_pairs::state_hs(a.h, a.s).unwrap();
 /// assert!((b.p - 1.0).abs() < 1e-8);
 /// ```
+///
+/// # See also
+///
+/// [`crate::select::state_ph`], [`crate::select::state_ps`].
 pub fn state_hs<T: Float>(h: T, s: T) -> Result<State<T>, Error> {
     let h = finite("h", h)?;
     let s = finite("s", s)?;
