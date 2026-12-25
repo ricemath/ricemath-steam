@@ -267,3 +267,11 @@ Import `ricemath.com/steam/cgo` (package `steamcgo`) for Rust results through th
 
 
 The [Go function reference](../go/README.md#thermalconductivity) gives calls, ranges, errors and checked examples for the additions. The optional cgo package retains its existing C API.
+
+### Bulk call for a whole column
+
+`steamcgo.Bulk(name, columns...)` runs one of the 45 functions of the bulk table on a whole column with
+one call into the C library (`rm_steam_call_batch`). Inputs are `[]float64`; an input of length 1 is used
+for every row. It returns `BulkResult` with `Outputs` (one `[]float64` for each result) and `Status`
+(one code for each row: 0, 1 invalid_input, 2 out_of_range, 3 no_value). A bad row has NaN results.
+See [docs/guide/bulk-data.md](guide/bulk-data.md). The pure Go package has no bulk call.

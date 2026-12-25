@@ -637,7 +637,10 @@ pub extern "C" fn rm_steam_wasm_bulk_count() -> u32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_steam_wasm_bulk_name(id: u32) -> u32 {
     with_store(|s| {
-        let Some(f) = usize::try_from(id).ok().and_then(|i| bulk::FUNCTIONS.get(i)) else {
+        let Some(f) = usize::try_from(id)
+            .ok()
+            .and_then(|i| bulk::FUNCTIONS.get(i))
+        else {
             return 0;
         };
         s.bulk_name.clear();
@@ -663,15 +666,27 @@ pub extern "C" fn rm_steam_wasm_bulk_shape(id: u32) -> u32 {
 /// results and the row status, and returns the address of the inputs; 0 for an unknown function
 /// or a size above `MAX_VALUES`. The addresses are valid until the next call of this function.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_steam_wasm_bulk_prepare(id: u32, rows: u32, len0: u32, len1: u32, len2: u32) -> u32 {
+pub extern "C" fn rm_steam_wasm_bulk_prepare(
+    id: u32,
+    rows: u32,
+    len0: u32,
+    len1: u32,
+    len2: u32,
+) -> u32 {
     with_store(|s| {
-        let Some(f) = usize::try_from(id).ok().and_then(|i| bulk::FUNCTIONS.get(i)) else {
+        let Some(f) = usize::try_from(id)
+            .ok()
+            .and_then(|i| bulk::FUNCTIONS.get(i))
+        else {
             return 0;
         };
         let rows = usize::try_from(rows).unwrap_or(usize::MAX);
         let lens = [len0, len1, len2].map(|n| usize::try_from(n).unwrap_or(usize::MAX));
         let used = f.inputs.len().min(3);
-        let total = lens.iter().take(used).fold(0_usize, |a, n| a.saturating_add(*n));
+        let total = lens
+            .iter()
+            .take(used)
+            .fold(0_usize, |a, n| a.saturating_add(*n));
         let out_total = rows.saturating_mul(f.outputs.len());
         if total > MAX_VALUES || out_total > MAX_VALUES || rows > MAX_VALUES {
             return 0;
@@ -695,7 +710,10 @@ pub extern "C" fn rm_steam_wasm_bulk_prepare(id: u32, rows: u32, len0: u32, len1
 pub extern "C" fn rm_steam_wasm_bulk_call(id: u32) -> i32 {
     with_store(|s| {
         s.calls = s.calls.wrapping_add(1);
-        let Some(f) = usize::try_from(id).ok().and_then(|i| bulk::FUNCTIONS.get(i)) else {
+        let Some(f) = usize::try_from(id)
+            .ok()
+            .and_then(|i| bulk::FUNCTIONS.get(i))
+        else {
             return -1;
         };
         let used = f.inputs.len().min(3);

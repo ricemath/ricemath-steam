@@ -47,6 +47,8 @@ LANGUAGES = (
         "function [outs, status] = ricemath_steam_bulk(",
     ),
     ("fortran", "fortran/src/ricemath_steam.f90", "function steam_bulk("),
+    ("go", "go/cgo/bulk.go", "func Bulk("),
+    ("javascript", "wasm/js/steam.js", "const bulk = ("),
 )
 USER_DOCS = (
     "README.md",
@@ -59,8 +61,10 @@ LANGUAGE_DOCS = (
     ("r/README.md", "steam_bulk"),
     ("docs/matlab.md", "ricemath_steam_bulk"),
     ("fortran/README.md", "steam_bulk"),
+    ("docs/go.md", "steamcgo.Bulk"),
+    ("docs/wasm.md", "steam.bulk"),
 )
-GUIDE_TABS = ("R", "MATLAB", "Fortran")
+GUIDE_TABS = ("R", "MATLAB", "Fortran", "Go", "JavaScript")
 BENCH_COLUMNS = ("python_loop_ns", "python_bulk_ns", "rust_loop_ns", "rust_bulk_ns")
 MARK = "**Sources:**"
 NOT_READ = "The source is not yet read."

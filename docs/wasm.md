@@ -271,6 +271,16 @@ console.log('errors and declaration parity: PASS');
 JS
 ```
 
+### Bulk call for a whole column
+
+`steam.bulk(name, ...columns)` runs one of the 45 functions of the bulk table on a whole `Float64Array`
+with one call into the module (`rm_steam_wasm_bulk_call`, which makes one call of the C library bulk
+call). An input of one element is used for every row. It returns `{outputs, status}`: one `Float64Array`
+for each result and an `Int32Array` with one code for each row (0, 1 invalid_input, 2 out_of_range,
+3 no_value). A bad row has NaN results. `steam.bulkNames` lists the names. A call error throws a
+`SteamError` with status 100. The module counts calculation calls: `rm_steam_wasm_calculation_calls()`.
+See [docs/guide/bulk-data.md](guide/bulk-data.md).
+
 ## Tests and proof of equal bits
 
 The gate step `WebAssembly: module builds; types check and fixture replay under Node, same bits as the
