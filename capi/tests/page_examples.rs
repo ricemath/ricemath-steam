@@ -120,7 +120,7 @@ mod tests {
             }
             names.push(name.to_string());
         }
-        assert_eq!(names.len(), 35);
+        assert_eq!(names.len(), 49);
         for name in names {
             let header = format!("\n### `{name}`\n");
             let start = PAGE
