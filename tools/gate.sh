@@ -110,7 +110,7 @@ def main():
     build_jobs = []
     extra_jobs = []
     for name, body in jobs.items():
-        artifacts = re.findall(r"^          name: ((?:wheels|extra)-\S+)\s*$", "\n".join(body), re.M)
+        artifacts = re.findall(r"^          name: ((?:wheels|extra)-.+?)\s*$", "\n".join(body), re.M)
         if name == "publish":
             continue
         if artifacts and all(a.startswith("extra-") for a in artifacts):

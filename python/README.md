@@ -1213,7 +1213,7 @@ The [full change log](https://github.com/ricemath/ricemath-steam/blob/main/CHANG
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-steam/issues).
 
 ---
-## Where the package is available
+**Where the package is available:**
 
 | Platform | Package | State |
 | --- | --- | --- |
