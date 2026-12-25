@@ -50,12 +50,19 @@ fn missing(needed: &BTreeSet<String>, have: &BTreeSet<String>) -> Vec<String> {
 #[test]
 fn each_header_function_has_an_xll_uncertain_form() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let header = fs::read_to_string(root.join("capi/include/ricemath_steam_uncertain.h")).expect("header");
+    let header =
+        fs::read_to_string(root.join("capi/include/ricemath_steam_uncertain.h")).expect("header");
     let source = fs::read_to_string(root.join("excel-xll/src/udf_u_list.h")).expect("list");
     let needed = header_functions(&header);
-    assert!(needed.len() >= 30, "the header has too few forms: {needed:?}");
+    assert!(
+        needed.len() >= 30,
+        "the header has too few forms: {needed:?}"
+    );
     let absent = missing(&needed, &xll_functions(&source));
-    assert!(absent.is_empty(), "excel-xll/ has no `UDFU` row for: {absent:?}");
+    assert!(
+        absent.is_empty(),
+        "excel-xll/ has no `UDFU` row for: {absent:?}"
+    );
     for (name, reason) in CANNOT_HAVE_FORM {
         assert!(reason.len() > 10, "{name} needs a real reason");
     }
@@ -64,7 +71,8 @@ fn each_header_function_has_an_xll_uncertain_form() {
 #[test]
 fn a_copy_of_the_source_without_one_function_fails_and_names_it() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let header = fs::read_to_string(root.join("capi/include/ricemath_steam_uncertain.h")).expect("header");
+    let header =
+        fs::read_to_string(root.join("capi/include/ricemath_steam_uncertain.h")).expect("header");
     let source = fs::read_to_string(root.join("excel-xll/src/udf_u_list.h")).expect("list");
     let cut = source.replace("UDFU(region5_ps,", "UDFU(removed_ps,");
     let absent = missing(&header_functions(&header), &xll_functions(&cut));

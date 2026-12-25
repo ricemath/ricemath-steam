@@ -53,12 +53,20 @@ fn missing(needed: &BTreeSet<String>, have: &BTreeSet<String>) -> Vec<String> {
 #[test]
 fn each_header_function_has_a_fortran_uncertain_form() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let header = fs::read_to_string(root.join("capi/include/ricemath_steam_uncertain.h")).expect("header");
-    let source = fs::read_to_string(root.join("fortran/src/ricemath_steam.f90")).expect("fortran source");
+    let header =
+        fs::read_to_string(root.join("capi/include/ricemath_steam_uncertain.h")).expect("header");
+    let source =
+        fs::read_to_string(root.join("fortran/src/ricemath_steam.f90")).expect("fortran source");
     let needed = header_functions(&header);
-    assert!(needed.len() >= 30, "the header has too few forms: {needed:?}");
+    assert!(
+        needed.len() >= 30,
+        "the header has too few forms: {needed:?}"
+    );
     let absent = missing(&needed, &fortran_functions(&source));
-    assert!(absent.is_empty(), "fortran/ has no `_u` form for: {absent:?}");
+    assert!(
+        absent.is_empty(),
+        "fortran/ has no `_u` form for: {absent:?}"
+    );
     for (name, reason) in CANNOT_HAVE_FORM {
         assert!(reason.len() > 10, "{name} needs a real reason");
     }
@@ -67,8 +75,10 @@ fn each_header_function_has_a_fortran_uncertain_form() {
 #[test]
 fn a_copy_of_the_source_without_one_function_fails_and_names_it() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let header = fs::read_to_string(root.join("capi/include/ricemath_steam_uncertain.h")).expect("header");
-    let source = fs::read_to_string(root.join("fortran/src/ricemath_steam.f90")).expect("fortran source");
+    let header =
+        fs::read_to_string(root.join("capi/include/ricemath_steam_uncertain.h")).expect("header");
+    let source =
+        fs::read_to_string(root.join("fortran/src/ricemath_steam.f90")).expect("fortran source");
     let cut = source.replace("function rm_steam_region5_ps_u(", "function removed_ps(");
     let absent = missing(&header_functions(&header), &fortran_functions(&cut));
     assert_eq!(absent, vec!["region5_ps".to_string()]);
