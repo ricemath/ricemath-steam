@@ -1,6 +1,7 @@
 # generator: tools/oracle/gen_state_pairs.py 1.0; date 2026-12-24; python 3.14.4; mpmath 1.3.0
-# route O: forward equations of formulas.py at 60 digits; p MPa, t K, v m^3/kg, u h kJ/kg, s kJ/(kg K)
-# wet rows: column region is the quality x; the state mixes the saturated liquid and vapor
+# route O: forward equations of formulas.py at 60 digits
+# units: p MPa, t K, v m^3/kg, u and h kJ/kg, s kJ/(kg K)
+# wet rows: column region is the quality x; the state mixes saturated liquid and vapor
 kind	region	p	t	v	u	h	s
 single	1	5.0e-1	2.735e+2	9.9993092326846941e-4	1.4429245309849875	1.9428899926192222	5.2787449248101085e-3
 single	1	2.0	2.735e+2	9.9917247874069862e-4	1.4672606701024486	3.4656056275838458	5.3642606564742456e-3
