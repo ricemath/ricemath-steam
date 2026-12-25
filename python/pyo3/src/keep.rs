@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each C function of the headers in `capi/include/`.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 145] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 146] = [
     AtomicPtr::new(ricemath_steam_capi::rm_steam_b23_pressure as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_b23_pressure_f32 as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_b23_pressure_f32_u as *mut ()),
@@ -24,6 +24,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 145] = [
     AtomicPtr::new(ricemath_steam_capi::rm_steam_error_kind_name as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_function_count as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_function_id as *mut ()),
+    AtomicPtr::new(ricemath_steam_capi::rm_steam_function_shape as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_note_text as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_quality_ph as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_quality_ph_f32 as *mut ()),

@@ -49,11 +49,7 @@ pub extern "C" fn rm_steam_function_count() -> i32 {
 
 /// # Safety
 /// `p` is valid for `len` reads at index `k`, as the caller of the export promises.
-unsafe fn input_at<'a>(
-    p: *const *const f64,
-    lens: *const usize,
-    k: usize,
-) -> Option<&'a [f64]> {
+unsafe fn input_at<'a>(p: *const *const f64, lens: *const usize, k: usize) -> Option<&'a [f64]> {
     // SAFETY: `lens` has one entry for each input of the function.
     let len = unsafe { *lens.wrapping_add(k) };
     // SAFETY: `p` has one pointer for each input of the function.
@@ -151,4 +147,33 @@ pub unsafe extern "C" fn rm_steam_call_batch(
         Err(CallError::UnknownFunction(_)) => RM_STEAM_BULK_UNKNOWN_FUNCTION,
         Err(_) => RM_STEAM_BULK_LENGTH_MISMATCH,
     }
+}
+
+/// Writes the number of inputs and the number of results of function `function`.
+///
+/// Returns 0, `RM_STEAM_BULK_UNKNOWN_FUNCTION` (nothing is written) or
+/// `RM_STEAM_BULK_NULL_POINTER` (a pointer is null).
+///
+/// # Safety
+/// `n_inputs` and `n_outputs` are null or valid for one write.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_steam_function_shape(
+    function: i32,
+    n_inputs: *mut usize,
+    n_outputs: *mut usize,
+) -> i32 {
+    let Some(f) = u16::try_from(function)
+        .ok()
+        .and_then(|id| FUNCTIONS.get(usize::from(id)))
+    else {
+        return RM_STEAM_BULK_UNKNOWN_FUNCTION;
+    };
+    if n_inputs.is_null() || n_outputs.is_null() {
+        return RM_STEAM_BULK_NULL_POINTER;
+    }
+    // SAFETY: `n_inputs` is not null and valid for one write by the contract.
+    unsafe { *n_inputs = f.inputs.len() };
+    // SAFETY: `n_outputs` is not null and valid for one write by the contract.
+    unsafe { *n_outputs = f.outputs.len() };
+    RM_STEAM_BULK_OK
 }

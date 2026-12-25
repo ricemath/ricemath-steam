@@ -5,6 +5,7 @@
  * rm_steam_function_id(name): the id (0 or more) of the function, -4 for an unknown name,
  *   -2 for a null name.
  * rm_steam_function_count(): the number of functions; the ids are 0 to count - 1.
+ * rm_steam_function_shape: writes the number of inputs and results; 0, or -1 unknown function.
  * rm_steam_call_batch: inputs holds one pointer for each input of the function, input_lens the
  *   length of each (rows, or 1 to use one value for every row); outputs holds one pointer for each
  *   result, each with room for rows doubles; row_status has room for rows codes (0 good, 1
@@ -23,6 +24,7 @@ extern "C" {
 #endif
 int32_t rm_steam_function_id(const char *name);
 int32_t rm_steam_function_count(void);
+int32_t rm_steam_function_shape(int32_t function, size_t *n_inputs, size_t *n_outputs);
 int32_t rm_steam_call_batch(int32_t function, size_t rows, const double *const *inputs, const size_t *input_lens, double *const *outputs, int32_t *row_status);
 #ifdef __cplusplus
 }
