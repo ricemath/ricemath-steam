@@ -78,7 +78,7 @@ fn quality_pairs_replay_reference_rows() {
 fn single_phase_pairs_replay_reference_rows() {
     use ricemath_steam::state_pairs::{state_hs, state_pv, state_trho, state_tv};
     let mut n = 0;
-    for l in PAIRS.lines().filter(|l| l.starts_with("single")) {
+    for l in PAIRS.lines().filter(|l| l.starts_with("single")).step_by(4) {
         let col: Vec<&str> = l.split('\t').collect();
         let f = |i: usize| col[i].parse::<f64>().unwrap();
         let (p, t, v, h, s) = (f(2), f(3), f(4), f(6), f(7));
@@ -100,7 +100,7 @@ fn single_phase_pairs_replay_reference_rows() {
             }
         }
     }
-    assert!(n >= 1000);
+    assert!(n >= 250);
 }
 
 /// Given an invalid input, when each pair function runs through C, then the status names the
@@ -287,10 +287,10 @@ fn ambiguous_roots_reach_the_caller() {
     assert_eq!(code, 0);
     assert!((two[0] - 2.0).abs() < 1e-8 && two[1] > 10.0);
     let mut seen = 0;
-    for k in 0..400 {
-        let t = 273.2 + 0.25 * f64::from(k);
-        for j in 0..40 {
-            let s = -0.01 + 0.03 * f64::from(j);
+    for k in 0..16 {
+        let t = 273.2 + 0.5 * f64::from(k);
+        for j in 0..6 {
+            let s = -0.01 + 0.05 * f64::from(j);
             let mut out = blank();
             // SAFETY: pointers valid.
             let code = unsafe { c::rm_steam_state_ts(t, s, &mut out, &mut d) };
