@@ -38,6 +38,18 @@ def upper(name: str) -> str:
     return name.upper().replace("_", "-")
 
 
+def fold(text: str) -> str:
+    """Continue a line longer than 72 columns with a COBOL continuation line."""
+    lines = []
+    for line in text.split("\n"):
+        if len(line) > 72 and "CALL STATIC" in line:
+            lines.append(line[:72])
+            lines.append("      -    " + '"' + line[72:])
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
+
 def main() -> None:
     """Write the COBOL program."""
     count = dict(FUNCS)
@@ -64,7 +76,7 @@ def main() -> None:
         .replace("@@NAMES@@", names)
     )
     root = Path(__file__).parent.parent
-    (root / "cobol/examples/uncertain_rest.cob").write_text(out)
+    (root / "cobol/examples/uncertain_rest.cob").write_text(fold(out))
 
 
 if __name__ == "__main__":
