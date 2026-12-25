@@ -2,6 +2,7 @@
 """State pairs, the property-by-name call and the ionization constant (ctypes layer only)."""
 
 import ctypes
+import inspect
 import math
 from collections.abc import Callable
 
@@ -167,3 +168,22 @@ for _single in (False, True):
     PAIR_FUNCTIONS["pressures_ts" + _tag] = _pressures_function(single=_single)
     PAIR_FUNCTIONS["property" + _tag] = _property_function(single=_single)
     PAIR_FUNCTIONS["property_text" + _tag] = _property_text_function(single=_single)
+
+
+_NAMES = {
+    **dict(_STATE_PAIRS),
+    "ionization_pkw": ("t", "rho"),
+    "ionization_pkw_pt": ("p", "t"),
+    "ionization_pkw_saturated_liquid": ("t",),
+    "neutral_ph": ("p", "t"),
+    "pressures_ts": ("t", "s"),
+    "property": ("output", "input1", "value1", "input2", "value2"),
+    "property_text": ("output", "input1", "value1", "input2", "value2"),
+}
+for _key, _function in PAIR_FUNCTIONS.items():
+    _function.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
+        [
+            inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            for n in _NAMES[_key.removesuffix("_f32")]
+        ]
+    )
