@@ -36,5 +36,8 @@ fn cobol_first_half_program_is_generated() {
         .expect("python3 runs the generator");
     assert!(status.success());
     let after = std::fs::read_to_string(&path).expect("program exists");
-    assert!(before == after, "uncertain_half.cob differs from its generator");
+    assert!(
+        before == after,
+        "uncertain_half.cob differs from its generator"
+    );
 }
