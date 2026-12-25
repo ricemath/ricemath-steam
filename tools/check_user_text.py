@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no internal words.
 
 Fails, with file and line, on:
@@ -19,8 +18,8 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
-# Work notes in docs/ that no page links to. Each entry is a file and the reason it is not
-# shown to a user. The check skips these files only.
+# Work notes in docs/ that no page links to. Each entry is a folder and the reason it is not
+# shown to a user. The check skips these folders only.
 WORK_NOTES = {
     "docs/worker-notes": "run notes of the factory; no page links to them",
 }
@@ -37,7 +36,7 @@ SPEC_KEYS = re.compile(r"^(\s*)(source|via|read|locator|note):")
 def check_line(path, lineno, text, out):
     for pattern, why in PATTERNS:
         if pattern.search(text):
-            out.append("%s:%d: %s: %s" % (path, lineno, why, text.strip()))
+            out.append(f"{path}:{lineno}: {why}: {text.strip()}")
 
 
 def scan_markdown(path, out):
@@ -54,8 +53,7 @@ def scan_markdown(path, out):
 def scan_rust(path, out):
     with open(path, encoding="utf-8") as handle:
         for lineno, text in enumerate(handle, 1):
-            stripped = text.lstrip()
-            if stripped.startswith("//!") or stripped.startswith("///"):
+            if text.lstrip().startswith(("//!", "///")):
                 check_line(path, lineno, text, out)
 
 
@@ -71,19 +69,18 @@ def scan_spec(path, out):
         # Continuation lines: more indented than the key line.
         for follow in range(index + 1, len(lines)):
             line = lines[follow]
-            if line.strip() and (len(line) - len(line.lstrip())) > indent:
-                check_line(path, follow + 1, line, out)
-            elif line.strip():
+            if not line.strip():
+                continue
+            if (len(line) - len(line.lstrip())) <= indent:
                 break
+            check_line(path, follow + 1, line, out)
 
 
 def files_in(folder, suffix):
     found = []
     for base, dirs, names in os.walk(folder):
         dirs[:] = [d for d in dirs if d not in ("target", ".git")]
-        for name in names:
-            if name.endswith(suffix):
-                found.append(os.path.join(base, name))
+        found.extend(os.path.join(base, name) for name in names if name.endswith(suffix))
     return sorted(found)
 
 
@@ -91,24 +88,29 @@ def repo_relative(path):
     return os.path.relpath(path, ROOT).replace(os.sep, "/")
 
 
-def collect(root):
-    out = []
-    targets = []
-    for name in ("README.md", "CHANGELOG.md"):
-        targets.append(os.path.join(root, name))
-    for name in sorted(os.listdir(root)):
-        candidate = os.path.join(root, name, "README.md")
-        if os.path.isfile(candidate):
-            targets.append(candidate)
+def markdown_targets(root):
+    targets = [os.path.join(root, name) for name in ("README.md", "CHANGELOG.md")]
+    targets += [
+        os.path.join(root, name, "README.md")
+        for name in sorted(os.listdir(root))
+        if os.path.isfile(os.path.join(root, name, "README.md"))
+    ]
     docs = os.path.join(root, "docs")
-    for name in sorted(os.listdir(docs)) if os.path.isdir(docs) else []:
-        if name.endswith(".md") and os.path.isfile(os.path.join(docs, name)):
-            targets.append(os.path.join(docs, name))
+    if os.path.isdir(docs):
+        targets += [
+            os.path.join(docs, name)
+            for name in sorted(os.listdir(docs))
+            if name.endswith(".md") and os.path.isfile(os.path.join(docs, name))
+        ]
     for sub in ("pages", "guide", "validation"):
         targets.extend(files_in(os.path.join(docs, sub), ".md"))
-    for path in targets:
-        if os.path.isfile(path):
-            scan_markdown(repo_relative(path), out)
+    return [path for path in targets if os.path.isfile(path)]
+
+
+def collect(root):
+    out = []
+    for path in markdown_targets(root):
+        scan_markdown(repo_relative(path), out)
     for path in files_in(os.path.join(root, "spec"), ".yaml"):
         scan_spec(repo_relative(path), out)
     for path in files_in(os.path.join(root, "src"), ".rs"):
@@ -127,7 +129,7 @@ def self_test():
         out = []
         check_line("self-test", 1, text, out)
         if bool(out) != should_fail:
-            failures.append("expected fail=%s on: %s" % (should_fail, text.strip()))
+            failures.append(f"expected fail={should_fail} on: {text.strip()}")
 
     expect("the plan row names it", True)
     expect("see the plan rows of the table", True)
@@ -154,7 +156,7 @@ def main(argv):
     for problem in problems:
         print(problem)
     if problems:
-        print("check_user_text: %d line(s) with internal words" % len(problems))
+        print(f"check_user_text: {len(problems)} line(s) with internal words")
         return 1
     print("check_user_text: user text is clean")
     return 0
