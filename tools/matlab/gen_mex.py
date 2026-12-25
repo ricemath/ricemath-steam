@@ -182,6 +182,49 @@ def wrapper(func: Func, names: list[str], props: set[str]) -> str:
     return "\n".join(lines)
 
 
+def text_wrapper() -> str:
+    """Write the wrapper of property_text: the names become codes, then property is called."""
+    names = [
+        "temperature t", "pressure p", "enthalpy h", "entropy s", "volume", "density d",
+        "internal_energy internalenergy u", "cp c", "cv o", "speed_of_sound speedofsound a",
+        "quality q", "viscosity v", "thermal_conductivity conductivity l",
+        "surface_tension surfacetension i", "prandtl prandtl_number",
+    ]
+    lines = [
+        "function varargout = property_text(output, input1, value1, input2, value2)",
+        "%PROPERTY_TEXT the property by name (C export rm_steam_property_text).",
+        "%   r = ricemath.steam.property_text('D', 'P', 10, 'T', 700)", "%",
+        "%   output, input1, input2  property names as text, case free (for example D, P, T)",
+        "%     value1, value2  the values, in the SI units of the crate", "%",
+        f"%   Errors: ricemath:steam:<kind> with kind one of {KINDS}.", "%", COPYRIGHT,
+        "    names = {",
+    ]
+    lines += [f"        '{n}'" for n in names]
+    lines += [
+        "    };",
+        "    codes = zeros(1, 3);",
+        "    given = {output, input1, input2};",
+        "    labels = {'output', 'input1', 'input2'};",
+        "    for k = 1:3",
+        "        codes(k) = -1;",
+        "        word = lower(strtrim(char(given{k})));",
+        "        for j = 1:numel(names)",
+        "            if any(strcmp(word, strsplit(names{j}, ' ')))",
+        "                codes(k) = j - 1;",
+        "            end",
+        "        end",
+        "        if codes(k) < 0",
+        "            error('ricemath:steam:invalid_input', ...",
+        "                'invalid_input, argument %s: unknown property name', labels{k});",
+        "        end",
+        "    end",
+        "    [varargout{1:nargout}] = ricemath_steam_call('property', codes(1), codes(2), ...",
+        "        value1, codes(3), value2);",
+        "end", "",
+    ]
+    return "\n".join(lines)
+
+
 def version_wrapper() -> str:
     """Write the wrapper of the version function."""
     lines = [
@@ -202,6 +245,7 @@ def generate() -> tuple[list[Func], dict[Path, str]]:
     for f in funcs:
         files[pkg / f"{f[0]}.m"] = wrapper(f, names, props)
     files[pkg / "version.m"] = version_wrapper()
+    files[pkg / "property_text.m"] = text_wrapper()
     return funcs, files
 
 

@@ -1363,7 +1363,7 @@ static int32_t rmx_property(int single, const double *a, double *res,
 {
     if (single) {
         float o = 0;
-        int32_t c = rm_steam_property_f32((float)a[0], (float)a[1], &o, d);
+        int32_t c = rm_steam_property_f32((int32_t)a[0], (int32_t)a[1], (float)a[2], (int32_t)a[3], (float)a[4], &o, d);
         if (c == 0) {
             res[0] = (double)o;
         }
@@ -1371,28 +1371,7 @@ static int32_t rmx_property(int single, const double *a, double *res,
     }
     {
         double o = 0;
-        int32_t c = rm_steam_property(a[0], a[1], &o, d);
-        if (c == 0) {
-            res[0] = o;
-        }
-        return c;
-    }
-}
-
-static int32_t rmx_property_text(int single, const double *a, double *res,
-    rm_steam_error_detail *d)
-{
-    if (single) {
-        float o = 0;
-        int32_t c = rm_steam_property_text_f32((float)a[0], (float)a[1], &o, d);
-        if (c == 0) {
-            res[0] = (double)o;
-        }
-        return c;
-    }
-    {
-        double o = 0;
-        int32_t c = rm_steam_property_text(a[0], a[1], &o, d);
+        int32_t c = rm_steam_property((int32_t)a[0], (int32_t)a[1], a[2], (int32_t)a[3], a[4], &o, d);
         if (c == 0) {
             res[0] = o;
         }
@@ -1847,8 +1826,7 @@ static const char *const rmx_in_ionization_pkw[] = {"t", "rho"};
 static const char *const rmx_in_ionization_pkw_pt[] = {"p", "t"};
 static const char *const rmx_in_ionization_pkw_saturated_liquid[] = {"t"};
 static const char *const rmx_in_neutral_ph[] = {"p", "t"};
-static const char *const rmx_in_property[] = {"value1", "value2"};
-static const char *const rmx_in_property_text[] = {"value1", "value2"};
+static const char *const rmx_in_property[] = {"output", "input1", "value1", "input2", "value2"};
 static const char *const rmx_in_pressures_ts[] = {"t", "s"};
 static const char *const rmx_in_state_ts[] = {"t", "s"};
 
@@ -1898,10 +1876,9 @@ static const rmx_entry rmx_table[] = {
     {"ionization_pkw_pt", 2, 1, 0, rmx_ionization_pkw_pt, NULL, rmx_in_ionization_pkw_pt, NULL},
     {"ionization_pkw_saturated_liquid", 1, 1, 0, rmx_ionization_pkw_saturated_liquid, NULL, rmx_in_ionization_pkw_saturated_liquid, NULL},
     {"neutral_ph", 2, 1, 0, rmx_neutral_ph, NULL, rmx_in_neutral_ph, NULL},
-    {"property", 2, 1, 0, rmx_property, NULL, rmx_in_property, NULL},
-    {"property_text", 2, 1, 0, rmx_property_text, NULL, rmx_in_property_text, NULL},
+    {"property", 5, 1, 0, rmx_property, NULL, rmx_in_property, NULL},
     {"pressures_ts", 2, 2, 0, rmx_pressures_ts, NULL, rmx_in_pressures_ts, NULL},
     {"state_ts", 2, 10, 1, rmx_state_ts, NULL, rmx_in_state_ts, NULL},
 };
-#define RMX_COUNT 49
+#define RMX_COUNT 48
 #endif
