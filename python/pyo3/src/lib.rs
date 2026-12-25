@@ -16,7 +16,7 @@ use std::ffi::CString;
 use pyo3::buffer::PyBuffer;
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyFloat, PyModule, PyTuple};
+use pyo3::types::{PyDict, PyFloat, PyList, PyModule, PyTuple};
 use ricemath_steam::select::Region;
 use ricemath_steam::{Error, State};
 use ricemath_steam_capi::{RM_STEAM_UNKNOWN_ERROR, RmSteamErrorDetail, fault_of, region_code};
@@ -258,19 +258,19 @@ fn bulk_shape(name: &str) -> PyResult<(u16, usize, usize)> {
 fn bulk_call_batch(
     py: Python<'_>,
     name: &str,
-    inputs: &[Bound<'_, PyAny>],
-    outputs: &[Bound<'_, PyAny>],
+    inputs: &Bound<'_, PyList>,
+    outputs: &Bound<'_, PyList>,
     status: &Bound<'_, PyAny>,
 ) -> PyResult<()> {
     let (id, _, _) = bulk_shape(name)?;
     let status_buffer = PyBuffer::<i32>::get(status)?;
     let columns = inputs
         .iter()
-        .map(|c| read_column(py, c))
+        .map(|c| read_column(py, &c))
         .collect::<PyResult<Vec<_>>>()?;
     let targets = outputs
         .iter()
-        .map(PyBuffer::<f64>::get)
+        .map(|c| PyBuffer::<f64>::get(&c))
         .collect::<PyResult<Vec<_>>>()?;
     if targets.iter().any(|b| b.readonly()) || status_buffer.readonly() {
         return Err(PyTypeError::new_err("an output buffer is read-only"));
