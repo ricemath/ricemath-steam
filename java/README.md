@@ -519,6 +519,85 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **Errors:** `INVALID_INPUT` if `p` is not finite and above 0, or `s` is not finite. `OUT_OF_RANGE` if `p` is above 50 or the entropy gives a temperature outside region 5: pass an entropy that fits. `NO_VALUE` if a field is not finite.
 - **Method:** Solves the region 5 entropy equation for the temperature by bisection.
 
+### `statePx`
+
+- **In plain words:** Tells you the state of water when you know its pressure and steam quality.
+- **Call:** `State statePx(double p, double x)` and `StateF32 statePx(float p, float x)`
+- **Inputs:** `p` in MPa, `x` in dimensionless.
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `stateTx`
+
+- **In plain words:** Tells you the state of water when you know its temperature and steam quality.
+- **Call:** `State stateTx(double t, double x)` and `StateF32 stateTx(float t, float x)`
+- **Inputs:** `t` in K, `x` in dimensionless.
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `stateTv`
+
+- **In plain words:** Tells you the state of water when you know its temperature and specific volume.
+- **Call:** `State stateTv(double t, double v)` and `StateF32 stateTv(float t, float v)`
+- **Inputs:** `t` in K, `v` in m3/kg.
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `stateTrho`
+
+- **In plain words:** Tells you the state of water when you know its temperature and density.
+- **Call:** `State stateTrho(double t, double rho)` and `StateF32 stateTrho(float t, float rho)`
+- **Inputs:** `t` in K, `rho` in kg/m3.
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `statePv`
+
+- **In plain words:** Tells you the state of water when you know its pressure and specific volume.
+- **Call:** `State statePv(double p, double v)` and `StateF32 statePv(float p, float v)`
+- **Inputs:** `p` in MPa, `v` in m3/kg.
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `stateHs`
+
+- **In plain words:** Tells you the state of water when you know its enthalpy and entropy.
+- **Call:** `State stateHs(double h, double s)` and `StateF32 stateHs(float h, float s)`
+- **Inputs:** `h` in kJ/kg, `s` in kJ/(kg K).
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `stateTs`
+
+- **In plain words:** Tells you the state of water when you know its temperature and entropy.
+- **Call:** `State stateTs(double t, double s)` and `StateF32 stateTs(float t, float s)`
+- **Inputs:** `t` in K, `s` in kJ/(kg K).
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `pressuresTs`
+
+- **In plain words:** Gives the pressures of liquid water that have a given temperature and entropy.
+- **Call:** `double[] pressuresTs(double t, double s)` and `float[] pressuresTs(float t, float s)`
+- **Inputs:** `t` in K, `s` in kJ/(kg K).
+- **Result:** an array of two values in MPa. The second is NaN when there is one root. When `stateTs` throws "ambiguous", `expectedValue()` and `foundValue()` of the `SteamException` hold the same two pressures.
+- **Errors:** `INVALID_INPUT` or `OUT_OF_RANGE` as for `stateTs`.
+
+### `ionizationPkw`, `ionizationPkwPt`, `ionizationPkwSaturatedLiquid`, `neutralPh`
+
+- **In plain words:** The ionization constant pKw of water, and the neutral pH, from the IAPWS release.
+- **Call:** `double ionizationPkw(double t, double rho)`, `double ionizationPkwPt(double p, double t)`, `double ionizationPkwSaturatedLiquid(double t)`, `double neutralPh(double p, double t)`, each also with `float`.
+- **Inputs:** `t` in K, `rho` in kg/m3, `p` in MPa.
+- **Result:** a number without unit.
+- **Errors:** `INVALID_INPUT` or `OUT_OF_RANGE` when the input is outside the limits of the release.
+
+### `property` and `propertyText`
+
+- **In plain words:** Gives any property from any supported pair of inputs. `property` takes integer codes, `propertyText` takes short names such as `"D"`, `"P"`, `"T"` or long names such as `"density"`.
+- **Call:** `double property(int output, int input1, double value1, int input2, double value2)` and `double propertyText(String output, String input1, double value1, String input2, double value2)`, each also with `float`.
+- **Result:** the property in the unit of the state fields.
+- **Errors:** `INVALID_INPUT` for an unknown name or code or a pair that is not supported.
+
 ### `statePh`
 
 - **In plain words:** Tells you the state of single-phase water, when you know its pressure and enthalpy. The function finds the temperature for you.
