@@ -5,10 +5,10 @@ use std::collections::HashMap;
 use std::{env, fs, io};
 
 use ricemath_steam::{
-    Error, Float, Region, b23_pressure, b23_temperature, region_of, region1, region2, region2_metastable,
-    region3, region5, saturated_liquid, saturated_vapor, saturation_pressure, saturation_temperature,
-    state_pt, surface_tension, thermal_conductivity, thermal_conductivity_background,
-    thermal_conductivity_rho_t, viscosity,
+    Error, Float, Region, b23_pressure, b23_temperature, region_of, region1, region2,
+    region2_metastable, region3, region5, saturated_liquid, saturated_vapor, saturation_pressure,
+    saturation_temperature, state_pt, surface_tension, thermal_conductivity,
+    thermal_conductivity_background, thermal_conductivity_rho_t, viscosity,
 };
 
 type Failure = Box<dyn core::error::Error>;
@@ -313,7 +313,10 @@ fn report() -> Result<String, Box<dyn core::error::Error>> {
             separator = ",\n";
         }
     }
-    for (stem, extra) in [("region2_metastable", true), ("conductivity_critical", false)] {
+    for (stem, extra) in [
+        ("region2_metastable", true),
+        ("conductivity_critical", false),
+    ] {
         let (double, single) = if extra {
             (data_rows::<f64>(stem)?, data_rows::<f32>(stem)?)
         } else {
