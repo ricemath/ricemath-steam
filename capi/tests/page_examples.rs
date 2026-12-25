@@ -1,9 +1,11 @@
 //! The C examples of `docs/c-api.md` compile, run and print the text block that follows each one.
 
-#[cfg(all(test, unix, not(target_env = "musl")))]
+#[cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
 mod tool_present;
 
-#[cfg(all(test, unix, not(target_env = "musl")))]
+#[cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
 mod tests {
     use super::tool_present::tool_present;
     use std::fs;
