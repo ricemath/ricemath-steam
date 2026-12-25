@@ -352,17 +352,38 @@ static mxArray *list_functions(void)
 
 static int bulk_calls;
 
+/* Read the input columns of a bulk call; return the number of rows, or -1 after a failure. */
+static long bulk_inputs(size_t n_in, const mxArray *prhs[], const double *in_ptr[], size_t lens[])
+{
+    static const double dummy_in = 0.0;
+    long rows = 1;
+    for (size_t i = 0; i < n_in; i++) {
+        const mxArray *col = prhs[i + 2];
+        if (!mxIsDouble(col) || mxIsComplex(col)) {
+            fail(RMX_ID, "each column must be a real double array");
+            return -1;
+        }
+        lens[i] = mxGetNumberOfElements(col);
+        in_ptr[i] = lens[i] == 0 ? &dummy_in : mxGetPr(col);
+    }
+    for (size_t i = 0; i < n_in; i++) {
+        if (lens[i] != 1) {
+            rows = (long)lens[i];
+            break;
+        }
+    }
+    return rows;
+}
+
 /* One call of the C library for a whole column: outs is a cell of column vectors, status an int32 column. */
 static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char fname[64];
     size_t n_in = 0;
     size_t n_out = 0;
-    size_t rows = 1;
     size_t lens[RMX_MAXCOL] = {0};
     const double *in_ptr[RMX_MAXCOL] = {NULL};
     double *out_ptr[RMX_MAXCOL] = {NULL};
-    static const double dummy_in = 0.0;
     static double dummy_out;
     static int32_t dummy_status;
     if (nrhs < 2 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], fname, sizeof fname) != 0) {
@@ -370,28 +391,14 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         return;
     }
     const int32_t id = rm_steam_function_id(fname);
-    if (id < 0 || rm_steam_function_shape(id, &n_in, &n_out) != 0 || n_in > RMX_MAXCOL || n_out > RMX_MAXCOL) {
-        fail(RMX_ID, "unknown function");
+    if (id < 0 || rm_steam_function_shape(id, &n_in, &n_out) != 0 || n_in > RMX_MAXCOL || n_out > RMX_MAXCOL ||
+        (size_t)(nrhs - 2) != n_in) {
+        fail(RMX_ID, "unknown function or wrong number of input arguments");
         return;
     }
-    if ((size_t)(nrhs - 2) != n_in) {
-        fail(RMX_ID, "wrong number of input arguments");
+    const long rows = bulk_inputs(n_in, prhs, in_ptr, lens);
+    if (rows < 0) {
         return;
-    }
-    for (size_t i = 0; i < n_in; i++) {
-        const mxArray *col = prhs[i + 2];
-        if (!mxIsDouble(col) || mxIsComplex(col)) {
-            fail(RMX_ID, "each column must be a real double array");
-            return;
-        }
-        lens[i] = mxGetNumberOfElements(col);
-        in_ptr[i] = lens[i] == 0 ? &dummy_in : mxGetPr(col);
-    }
-    for (size_t i = 0; i < n_in; i++) {
-        if (lens[i] != 1) {
-            rows = lens[i];
-            break;
-        }
     }
     mxArray *outs = mxCreateCellMatrix((mwSize)n_out, 1);
     for (size_t k = 0; k < n_out; k++) {
@@ -401,12 +408,12 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     mxArray *status = mxCreateNumericMatrix((mwSize)rows, 1, mxINT32_CLASS, mxREAL);
     bulk_calls++;
-    const int32_t code = rm_steam_call_batch(id, rows, in_ptr, lens, out_ptr,
+    const int32_t code = rm_steam_call_batch(id, (size_t)rows, in_ptr, lens, out_ptr,
                                              rows == 0 ? &dummy_status : (int32_t *)mxGetData(status));
     if (code != 0) {
         mxDestroyArray(outs);
         mxDestroyArray(status);
-        fail(RMX_ID, code == -3 ? "input lengths are not the rows and not 1" : "bulk call failed");
+        fail(RMX_ID, "input lengths are not the rows and not 1");
         return;
     }
     plhs[0] = outs;
