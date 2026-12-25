@@ -2,6 +2,7 @@
 """State pairs, the property-by-name call and the ionization constant (ctypes layer only)."""
 
 import ctypes
+import math
 from collections.abc import Callable
 
 from ._errors import check
@@ -46,7 +47,9 @@ def _state_function(name: str, count: int, *, single: bool) -> Callable[..., Sta
 
     def call(*args: float) -> State:
         out, detail = out_type(), Detail()
-        check(function(*map(float, args), ctypes.byref(out), ctypes.byref(detail)), detail)
+        check(
+            function(*map(float, args), ctypes.byref(out), ctypes.byref(detail)), detail
+        )
         return State(**{field: getattr(out, field) for field in _FIELDS})
 
     call.__name__ = call.__qualname__ = public
@@ -64,7 +67,9 @@ def _value_function(name: str, count: int, *, single: bool) -> Callable[..., flo
 
     def call(*args: float) -> float:
         out, detail = scalar(), Detail()
-        check(function(*map(float, args), ctypes.byref(out), ctypes.byref(detail)), detail)
+        check(
+            function(*map(float, args), ctypes.byref(out), ctypes.byref(detail)), detail
+        )
         return float(out.value)
 
     call.__name__ = call.__qualname__ = public
@@ -82,8 +87,11 @@ def _pressures_function(*, single: bool) -> Callable[[float, float], tuple[float
 
     def call(t: float, s: float) -> tuple[float, ...]:
         out, detail = (scalar * 2)(), Detail()
-        check(function(float(t), float(s), ctypes.byref(out), ctypes.byref(detail)), detail)
-        return tuple(v for v in out if v == v)  # drop the NaN of a single root
+        check(
+            function(float(t), float(s), ctypes.byref(out), ctypes.byref(detail)),
+            detail,
+        )
+        return tuple(v for v in out if not math.isnan(v))  # drop the NaN of one root
 
     call.__name__ = call.__qualname__ = public
     return call
@@ -99,7 +107,9 @@ def _property_function(*, single: bool) -> Callable[..., float]:
         [i32, i32, scalar, i32, scalar, ctypes.POINTER(scalar), ctypes.POINTER(Detail)],
     )
 
-    def call(output: int, input1: int, value1: float, input2: int, value2: float) -> float:
+    def call(
+        output: int, input1: int, value1: float, input2: int, value2: float
+    ) -> float:
         out, detail = scalar(), Detail()
         status = function(
             output, input1, float(value1), input2, float(value2),
@@ -119,10 +129,20 @@ def _property_text_function(*, single: bool) -> Callable[..., float]:
     text = ctypes.c_char_p
     function = _bind(
         f"rm_steam_{public}",
-        [text, text, scalar, text, scalar, ctypes.POINTER(scalar), ctypes.POINTER(Detail)],
+        [
+            text,
+            text,
+            scalar,
+            text,
+            scalar,
+            ctypes.POINTER(scalar),
+            ctypes.POINTER(Detail),
+        ],
     )
 
-    def call(output: str, input1: str, value1: float, input2: str, value2: float) -> float:
+    def call(
+        output: str, input1: str, value1: float, input2: str, value2: float
+    ) -> float:
         out, detail = scalar(), Detail()
         status = function(
             output.encode(), input1.encode(), float(value1), input2.encode(), float(value2),
@@ -139,7 +159,9 @@ PAIR_FUNCTIONS: dict[str, Callable[..., object]] = {}
 for _single in (False, True):
     _tag = "_f32" if _single else ""
     for _name, _params in _STATE_PAIRS:
-        PAIR_FUNCTIONS[_name + _tag] = _state_function(_name, len(_params), single=_single)
+        PAIR_FUNCTIONS[_name + _tag] = _state_function(
+            _name, len(_params), single=_single
+        )
     for _name, _count in _VALUES:
         PAIR_FUNCTIONS[_name + _tag] = _value_function(_name, _count, single=_single)
     PAIR_FUNCTIONS["pressures_ts" + _tag] = _pressures_function(single=_single)
