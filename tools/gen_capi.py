@@ -178,6 +178,21 @@ def invocations(source: str) -> dict[int, list[str]]:
     return result
 
 
+PAIRS = """/* Properties by code (0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density,
+ * 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity,
+ * 12 thermal conductivity, 13 surface tension, 14 Prandtl) or by text name. */
+int32_t rm_steam_property(int32_t output, int32_t input1, double value1, int32_t input2, double value2, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_property_f32(int32_t output, int32_t input1, float value1, int32_t input2, float value2, float *out, rm_steam_error_detail *detail);
+int32_t rm_steam_property_text(const char *output, const char *input1, double value1, const char *input2, double value2, double *out, rm_steam_error_detail *detail);
+int32_t rm_steam_property_text_f32(const char *output, const char *input1, float value1, const char *input2, float value2, float *out, rm_steam_error_detail *detail);
+/* Pressures at (t, s): out[1] is NaN when there is one root. state_ts on "ambiguous" puts both
+ * pressures in detail expected_value and found_value (flags 8 and 16). */
+int32_t rm_steam_pressures_ts(double t, double s, double (*out)[2], rm_steam_error_detail *detail);
+int32_t rm_steam_pressures_ts_f32(float t, float s, float (*out)[2], rm_steam_error_detail *detail);
+int32_t rm_steam_state_ts(double t, double s, rm_steam_state *out, rm_steam_error_detail *detail);
+int32_t rm_steam_state_ts_f32(float t, float s, rm_steam_state_f32 *out, rm_steam_error_detail *detail);""".splitlines()
+
+
 def generate(source: str) -> str:
     """Keep constants, structs and declarations in source order."""
     check_templates(source)
@@ -188,7 +203,7 @@ def generate(source: str) -> str:
             reject(source.count("\n", 0, m.start()) + 1, m.group())
         items[m.start()] = [f"#define {c[1]} {c[2]}"]
     lines = [line for _, lines in sorted(items.items()) for line in lines]
-    return "\n".join([PREAMBLE, *lines, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
+    return "\n".join([PREAMBLE, *lines, *PAIRS, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
 
