@@ -1694,6 +1694,13 @@ code 0, 534.835435975498
 
 - **Method:** Calls the Rust function of the same name; the results are the same.
 
+## Bulk call for a whole column
+
+`rm_steam_call_batch` (header `ricemath_steam_bulk.h`) runs one function on a whole column of
+rows. `rm_steam_function_id` gives the id of a function name (-4 for an unknown name),
+`rm_steam_function_shape` gives its number of inputs and results. The Rust form is `call_batch`.
+See the guide [bulk-data.md](guide/bulk-data.md).
+
 ## Optional uncertainty header
 
 `include/ricemath_steam_uncertain.h` is optional and includes the plain header, which is unchanged. It defines `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32`, each in its own guard (`RM_MEASURED_DEFINED` and the like), so a header of another ricemath library can define the same type in either order. Frozen sizes: 16, 24, 8 and 12 bytes; `note` is at offset 16 and 8.

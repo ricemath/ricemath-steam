@@ -60,3 +60,30 @@ saturation_temperature(1 MPa). Repeat on the same target when comparing changes.
 | state_pt | 870.3 |
 | saturation_pressure | 18.8 |
 | saturation_temperature | 27.4 |
+
+## Bulk call against a loop
+
+This table compares a loop of plain calls with one bulk call (`call_batch`) on a column of rows.
+The function is `saturation_pressure`. Unit: nanoseconds for each row, best of five runs. Lower is
+better. The times of one run vary by a few tens of percent: treat a small difference as noise. The
+Python loop calls the plain function from Python for each row, so the loop costs much more than the
+formula. The bulk call makes one call for the whole column.
+
+Commands to repeat (from the repository root):
+
+```text
+cargo build --offline --locked --release -p ricemath-steam-capi
+cargo bench --offline --locked --bench bulk
+PYTHONPATH=python RICEMATH_STEAM_LIB=target/release/libricemath_steam_capi.so \
+python3 tools/bench/bench_bulk.py
+```
+
+| function | rows | Python loop ns | Python bulk call ns | Rust loop ns | Rust bulk call ns |
+|---|---|---|---|---|---|
+| saturation_pressure | 1000 | 6941.3 | 101.8 | 26.3 | 23.8 |
+| saturation_pressure | 100000 | 9279.0 | 37.6 | 15.7 | 21.4 |
+
+In Rust the plain call is already fast: the bulk call gives no gain there, and for a large column
+it can be a little slower than the loop (it finds the function in a table for each call). The gain
+is in Python, where each call from a loop costs far more than the formula. The same numbers are in
+`docs/bulk-facts.json`. See [the guide](guide/bulk-data.md).
