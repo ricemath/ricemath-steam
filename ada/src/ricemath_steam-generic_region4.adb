@@ -269,6 +269,7 @@ package body Ricemath_Steam.Generic_Region4 is
    is
       Plain : constant Values.Real_Result :=
         Vaporization_Enthalpy (Uncertain.To_Real (T.Value));
+      function F (X : Long_Float) return Long_Float;
       function F (X : Long_Float) return Long_Float is
          P : constant Long_Float := Pressure (X);
          V : constant Wide2.Core.Values.State_Result :=
