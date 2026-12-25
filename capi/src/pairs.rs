@@ -96,13 +96,16 @@ unsafe fn property_text_generic<T: Float>(
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     let inputs = ["output", "input1", "value1", "input2", "value2"];
+    // SAFETY: the caller guarantees null or zero-ended strings.
+    let o = unsafe { text_of(names[0], 0) };
+    // SAFETY: as above.
+    let i1 = unsafe { text_of(names[1], 1) };
+    // SAFETY: as above.
+    let i2 = unsafe { text_of(names[2], 3) };
     // SAFETY: the caller upholds the contract of `out`.
     let result = unsafe {
         run_value(&inputs, out, || {
-            // The caller guarantees the strings (see the safety contract above).
-            let o = text_of(names[0], 0)?;
-            let i1 = text_of(names[1], 1)?;
-            let i2 = text_of(names[2], 3)?;
+            let (o, i1, i2) = (o?, i1?, i2?);
             by_name::property_text(o, i1, values[0], i2, values[1])
                 .map(T::from_f64)
                 .map_err(|e| fault_of(&e, &inputs))

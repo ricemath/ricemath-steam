@@ -37,7 +37,7 @@ fn call(f: StateFn, a: f64, b: f64) -> (i32, RmSteamState<f64>) {
     let mut out = blank();
     let mut d = detail();
     // SAFETY: both pointers are valid for one write.
-    let code = unsafe { f(a, b, &mut out, &mut d) };
+    let code = unsafe { f(a, b, &raw mut out, &raw mut d) };
     assert_eq!(code, d.code);
     (code, out)
 }
@@ -141,7 +141,7 @@ fn ionization_replays_reference_rows() {
         let mut out = f64::NAN;
         let mut d = detail();
         // SAFETY: pointers are valid for one write.
-        let code = unsafe { c::rm_steam_ionization_pkw(t, rho * 1000.0, &mut out, &mut d) };
+        let code = unsafe { c::rm_steam_ionization_pkw(t, rho * 1000.0, &raw mut out, &raw mut d) };
         assert_eq!(code, 0);
         if col[0] == "check" {
             let digits = i32::try_from(col[3].split('.').nth(1).map_or(0, str::len)).unwrap();
@@ -161,22 +161,25 @@ fn ionization_replays_reference_rows() {
     // SAFETY: pointers are valid for one write.
     unsafe {
         assert_eq!(
-            c::rm_steam_ionization_pkw_pt(10.0, 400.0, &mut pt, &mut d),
+            c::rm_steam_ionization_pkw_pt(10.0, 400.0, &raw mut pt, &raw mut d),
             0
         );
         assert_eq!(
-            c::rm_steam_ionization_pkw_saturated_liquid(400.0, &mut sat, &mut d),
+            c::rm_steam_ionization_pkw_saturated_liquid(400.0, &raw mut sat, &raw mut d),
             0
         );
-        assert_eq!(c::rm_steam_neutral_ph(10.0, 400.0, &mut ph, &mut d), 0);
         assert_eq!(
-            c::rm_steam_neutral_ph_f32(10.0, 400.0, &mut f32v, &mut d),
+            c::rm_steam_neutral_ph(10.0, 400.0, &raw mut ph, &raw mut d),
+            0
+        );
+        assert_eq!(
+            c::rm_steam_neutral_ph_f32(10.0, 400.0, &raw mut f32v, &raw mut d),
             0
         );
     }
     assert!((ph - pt / 2.0).abs() < 1e-15 && sat > 10.0 && (f64::from(f32v) - ph).abs() < 1e-5);
     // SAFETY: pointers are valid.
-    let code = unsafe { c::rm_steam_ionization_pkw(273.0, 1000.0, &mut pt, &mut d) };
+    let code = unsafe { c::rm_steam_ionization_pkw(273.0, 1000.0, &raw mut pt, &raw mut d) };
     assert_ne!(code, 0);
     assert_eq!(d.code, code);
 }
@@ -199,7 +202,7 @@ fn property_by_code_and_text() {
     // SAFETY: strings are zero-ended; pointers valid.
     unsafe {
         assert_eq!(
-            c::rm_steam_property(5, 1, 10.0, 0, 700.0, &mut a, &mut d),
+            c::rm_steam_property(5, 1, 10.0, 0, 700.0, &raw mut a, &raw mut d),
             0
         );
         assert_eq!(
@@ -209,8 +212,8 @@ fn property_by_code_and_text() {
                 10.0,
                 i2.as_ptr(),
                 700.0,
-                &mut b,
-                &mut d
+                &raw mut b,
+                &raw mut d
             ),
             0
         );
@@ -226,8 +229,8 @@ fn property_by_code_and_text() {
             10.0,
             i2.as_ptr(),
             700.0,
-            &mut f,
-            &mut d,
+            &raw mut f,
+            &raw mut d,
         )
     };
     assert_eq!(code, 0);
@@ -245,9 +248,9 @@ fn property_errors() {
     let p = cstr("P");
     // SAFETY: strings zero-ended; pointers valid.
     unsafe {
-        let code = c::rm_steam_property(99, 1, 10.0, 0, 700.0, &mut a, &mut d);
+        let code = c::rm_steam_property(99, 1, 10.0, 0, 700.0, &raw mut a, &raw mut d);
         assert_eq!(code, c::RM_STEAM_INVALID_INPUT + 256);
-        let code = c::rm_steam_property(5, 1, 10.0, 1, 700.0, &mut a, &mut d);
+        let code = c::rm_steam_property(5, 1, 10.0, 1, 700.0, &raw mut a, &raw mut d);
         assert_eq!(c::rm_steam_error_kind(code), c::RM_STEAM_INVALID_INPUT);
         let code = c::rm_steam_property_text(
             bad.as_ptr(),
@@ -255,8 +258,8 @@ fn property_errors() {
             10.0,
             t.as_ptr(),
             700.0,
-            &mut a,
-            &mut d,
+            &raw mut a,
+            &raw mut d,
         );
         assert_eq!(code, c::RM_STEAM_INVALID_INPUT + 256);
         let code = c::rm_steam_property_text(
@@ -265,8 +268,8 @@ fn property_errors() {
             10.0,
             t.as_ptr(),
             700.0,
-            &mut a,
-            &mut d,
+            &raw mut a,
+            &raw mut d,
         );
         assert_eq!(c::rm_steam_error_kind(code), c::RM_STEAM_NULL_POINTER);
         let code = c::rm_steam_property(5, 1, 10.0, 0, 700.0, ptr::null_mut(), ptr::null_mut());
@@ -283,7 +286,7 @@ fn ambiguous_roots_reach_the_caller() {
     let mut two = [0.0; 2];
     let mut d = detail();
     // SAFETY: pointers valid.
-    let code = unsafe { c::rm_steam_pressures_ts(275.0, st.s, &mut two, &mut d) };
+    let code = unsafe { c::rm_steam_pressures_ts(275.0, st.s, &raw mut two, &raw mut d) };
     assert_eq!(code, 0);
     assert!((two[0] - 2.0).abs() < 1e-8 && two[1] > 10.0);
     let mut seen = 0;
@@ -293,7 +296,7 @@ fn ambiguous_roots_reach_the_caller() {
             let s = -0.01 + 0.05 * f64::from(j);
             let mut out = blank();
             // SAFETY: pointers valid.
-            let code = unsafe { c::rm_steam_state_ts(t, s, &mut out, &mut d) };
+            let code = unsafe { c::rm_steam_state_ts(t, s, &raw mut out, &raw mut d) };
             if code != 0
                 && d.reason[..9]
                     .iter()
@@ -303,7 +306,7 @@ fn ambiguous_roots_reach_the_caller() {
                 assert_eq!(d.set & 24, 24);
                 let mut roots = [0.0; 2];
                 // SAFETY: pointers valid.
-                unsafe { c::rm_steam_pressures_ts(t, s, &mut roots, ptr::null_mut()) };
+                unsafe { c::rm_steam_pressures_ts(t, s, &raw mut roots, ptr::null_mut()) };
                 assert_eq!(d.expected_value, roots[0]);
                 assert!(d.found_value == roots[1] || d.found_value.is_nan() && roots[1].is_nan());
                 seen += 1;
