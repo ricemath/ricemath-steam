@@ -1,0 +1,80 @@
+/* The _U functions of the XLL: the reference table, the notes, the unavailable rows and the errors.
+ * Included by harness.c. */
+static const XLOPER12 *call_u(HMODULE module, const char *name, const double *args, int inputs) {
+    char symbol[128];
+    if (snprintf(symbol, sizeof symbol, "xll_%s_u", name) < 0) { return NULL; }
+    FARPROC address = GetProcAddress(module, symbol);
+    if (address == NULL) { return NULL; }
+    const double *a = args;
+    if (inputs == 1) {
+        XLOPER12 *(*f)(double, double) = NULL;
+        memcpy((void *)&f, (const void *)&address, sizeof f); return f(a[0], a[1]);
+    }
+    if (inputs == 2) {
+        XLOPER12 *(*f)(double, double, double, double) = NULL;
+        memcpy((void *)&f, (const void *)&address, sizeof f); return f(a[0], a[1], a[2], a[3]);
+    }
+    XLOPER12 *(*f)(double, double, double, double, double, double) = NULL;
+    memcpy((void *)&f, (const void *)&address, sizeof f); return f(a[0], a[1], a[2], a[3], a[4], a[5]);
+}
+static int note_is(const XLOPER12 *cell, const char *prefix) {
+    const uint64_t length = strlen(prefix);
+    if (cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] < length) { return 0; }
+    for (uint64_t i = 0; i < length; ++i) { if (cell->val.str[i + 1] != (unsigned char)prefix[i]) { return 0; } }
+    return 1;
+}
+static void reference_row(HMODULE module, char *line, unsigned *checked) {
+    char *fields[16] = {0};
+    int count = 0;
+    for (char *cursor = line; count < 16; ++count) {
+        fields[count] = cursor;
+        char *tab = strpbrk(cursor, "\t\r\n");
+        if (tab == NULL) { count++; break; }
+        const char end = *tab; *tab = '\0'; cursor = tab + 1;
+        if (end != '\t') { count++; break; }
+    }
+    if (count < 5) { check(0, "reference row"); return; }
+    const char *name = strcmp(fields[0], "conductivity_background") == 0 ? "thermal_conductivity_background" : fields[0];
+    double x[3] = {0}, args[6] = {0}, sum = 0;
+    int inputs = 0;
+    for (char *token = strtok(fields[1], ","); token != NULL && inputs < 3; token = strtok(NULL, ",")) { x[inputs++] = strtod(token, NULL); }
+    for (int i = 0; i < inputs; ++i) { args[i] = x[i]; args[inputs + i] = 1e-9 * fabs(x[i]); }
+    for (int i = 0; i < count - 4 && i < inputs; ++i) {
+        const double term = strtod(fields[4 + i], NULL) * args[inputs + i];
+        sum += term * term;
+    }
+    const double expected = sqrt(sum), value = strtod(fields[3], NULL);
+    const long index = strtol(fields[2], NULL, 10);
+    const XLOPER12 *got = call_u(module, name, args, inputs);
+    check(got != NULL && got->xltype == xltypeMulti && got->val.array.columns == 3 && index < got->val.array.rows, name);
+    if (got == NULL || got->xltype != xltypeMulti || index >= got->val.array.rows) { return; }
+    const XLOPER12 *row = &got->val.array.lparray[3 * index];
+    check(row[0].xltype == xltypeNum && fabs(row[0].val.num - value) <= 1e-9 * fabs(value), "reference value");
+    check(row[1].xltype == xltypeNum && fabs(row[1].val.num - expected) <= 1e-6 * expected + 1e-15, "reference std_dev");
+    ++*checked;
+}
+static void uncertain_checks(HMODULE module) {
+    FILE *input = fopen("tests/data/uncertain_reference.tsv", "r");
+    check(input != NULL, "uncertain reference table required");
+    unsigned checked = 0;
+    char line[512];
+    while (input != NULL && fgets(line, sizeof line, input) != NULL) {
+        if (line[0] != '#' && line[0] != '\n') { reference_row(module, line, &checked); }
+    }
+    if (input != NULL) { check(fclose(input) == 0, "close uncertain reference"); }
+    check(checked > 300, "uncertain reference rows");
+    const double exact[] = {10, 500, 0, 0};
+    const XLOPER12 *got = call_u(module, "state_pt", exact, 2);
+    check(got != NULL && got->val.array.rows == 10 && got->val.array.lparray[1].val.num == 0, "exact inputs");
+    check(got != NULL && got->val.array.lparray[2].xltype == xltypeStr && got->val.array.lparray[2].val.str[0] == 0, "empty note");
+    const double near[] = {273.17, 0.1};
+    got = call_u(module, "saturation_pressure", near, 1);
+    check(got != NULL && note_is(&got->val.array.lparray[2], "near_limit"), "near_limit note");
+    const double jump[] = {10, 1073.15, 0, 0.5};
+    got = call_u(module, "state_pt", jump, 2);
+    check(got != NULL && got->val.array.lparray[15].xltype == xltypeErr && got->val.array.lparray[15].val.err == xlerrNA &&
+          got->val.array.lparray[16].val.err == xlerrNA && note_is(&got->val.array.lparray[17], "unavailable"), "unavailable row");
+    const double bad[] = {300, -1};
+    got = call_u(module, "saturation_pressure", bad, 1);
+    check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum, "negative std_dev");
+}
