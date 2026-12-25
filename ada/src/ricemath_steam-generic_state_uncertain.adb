@@ -122,6 +122,39 @@ package body Ricemath_Steam.Generic_State_Uncertain is
         V => [S.Value (1), S.Value (2), S.Value (3), others => 0.0])
       else (Ok => False, Failure => S.Failure));
 
+   procedure Five
+     (Wide : not null access function (X : In_Vec) return Flat;
+      X0 : In_Vec; I : Positive; H : Long_Float; Count : Natural;
+      Slope : out Long_Vector; Good : out Boolean);
+   procedure Five
+     (Wide : not null access function (X : In_Vec) return Flat;
+      X0 : In_Vec; I : Positive; H : Long_Float; Count : Natural;
+      Slope : out Long_Vector; Good : out Boolean)
+   is
+      Off : constant array (1 .. 4) of Long_Float :=
+        [-2.0 * H, -H, H, 2.0 * H];
+      Pt : array (1 .. 4) of Flat;
+   begin
+      Slope := [others => 0.0];
+      Good := False;
+      for J in Pt'Range loop
+         declare
+            X : In_Vec := X0;
+         begin
+            X (I) := X0 (I) + Off (J);
+            Pt (J) := Wide (X);
+         end;
+         if not Pt (J).Ok then
+            return;
+         end if;
+      end loop;
+      for K in 1 .. Count loop
+         Slope (K) := (8.0 * (Pt (3).V (K) - Pt (2).V (K))
+                       - (Pt (4).V (K) - Pt (1).V (K))) / (12.0 * H);
+      end loop;
+      Good := True;
+   end Five;
+
    function Run
      (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
       Plain : Flat;
@@ -149,27 +182,21 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       for I in Inputs'Range loop
          declare
             H : constant Long_Float :=
-              1.0e-4 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
-            Off : constant array (1 .. 4) of Long_Float :=
-              [-2.0 * H, -H, H, 2.0 * H];
-            Pt : array (1 .. 4) of Flat;
+              1.0e-3 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
+            Coarse, Fine : Long_Vector;
+            Good : Boolean;
          begin
-            for J in Pt'Range loop
-               declare
-                  X : In_Vec := X0;
-               begin
-                  X (I) := X0 (I) + Off (J);
-                  Pt (J) := Wide (X);
-               end;
-               if not Pt (J).Ok then
-                  return Uncertain.Unavailable_Vector
-                    (Plain.Count, Gradient_Reason'Access);
-               end if;
-            end loop;
+            Five (Wide, X0, I, H, Plain.Count, Coarse, Good);
+            if Good then
+               Five (Wide, X0, I, H / 2.0, Plain.Count, Fine, Good);
+            end if;
+            if not Good then
+               return Uncertain.Unavailable_Vector
+                 (Plain.Count, Gradient_Reason'Access);
+            end if;
             for K in 1 .. Plain.Count loop
-               Slopes (K) (I) :=
-                 (8.0 * (Pt (3).V (K) - Pt (2).V (K))
-                  - (Pt (4).V (K) - Pt (1).V (K))) / (12.0 * H);
+               --  Richardson step: the error of the five-point rule is h**4.
+               Slopes (K) (I) := (16.0 * Fine (K) - Coarse (K)) / 15.0;
             end loop;
          end;
       end loop;
