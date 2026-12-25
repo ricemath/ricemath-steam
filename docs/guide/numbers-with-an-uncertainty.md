@@ -16,7 +16,7 @@ Use a number with an uncertainty when an input is measured and has a known sprea
 
 ## Without uncertainty nothing changes
 
-The plain call stays as it is. It has the same name, the same arguments, the same error messages and the same result type as before. It gives the same bits and it is not slower. There is no new argument and nothing more to install. A program that never uses a number with an uncertainty does not see this feature at all.
+The plain call stays as it is. It has the same name, the same arguments, the same error messages and the same result type as before. It gives the same bits, and its speed is the same. There is no new argument and nothing more to install. A program that never uses a number with an uncertainty does not see this feature at all.
 
 To change from the plain call to the uncertain call, replace each input by one pair (value, `std_dev`), in the order of the plain function.
 

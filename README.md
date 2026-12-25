@@ -884,7 +884,9 @@ You can skip this section. The plain calls above do not change. If an input is a
 use ricemath_steam::select::{state_pt, state_pt_u};
 use ricemath_steam::uncertain::{Measured, UncertainError};
 let plain = state_pt(10.0_f64, 500.0)?; // MPa, K
-let measured = state_pt_u(Measured::new(10.0_f64, 0.1)?, Measured::new(500.0, 1.0)?)?;
+let p = Measured::new(10.0_f64, 0.1)?; // value, std_dev
+let t = Measured::new(500.0, 1.0)?;
+let measured = state_pt_u(p, t)?;
 if let Ok(rho) = measured.rho {
     println!("plain rho = {:.6} kg/m³", plain.rho);
     println!("rho = {:.6} +/- {:.6} kg/m³", rho.value, rho.std_dev);

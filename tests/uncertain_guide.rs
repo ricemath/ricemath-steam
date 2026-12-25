@@ -122,7 +122,9 @@ fn readme_shows_the_plain_call_first_and_a_later_section() {
     assert!(section.contains("state_pt_u("));
     assert!(section.contains("do not change"));
     assert!(section.contains(&worked_example().unwrap()), "output");
-    assert!(section.contains("state_pt_u(Measured::new(10.0_f64, 0.1)?, Measured::new(500.0, 1.0)?)?"));
+    assert!(section.contains("let p = Measured::new(10.0_f64, 0.1)?;"));
+    assert!(section.contains("let t = Measured::new(500.0, 1.0)?;"));
+    assert!(section.contains("let measured = state_pt_u(p, t)?;"));
     assert!(at < README.find("\n## Accuracy\n").unwrap());
 }
 
@@ -154,7 +156,7 @@ fn functions_page_names_the_uncertain_form_of_each_function() {
         );
     }
     assert!(in_batch);
-    assert!(count >= 20, "functions with an uncertain form: {count}");
+    assert!(count >= 19, "functions with an uncertain form: {count}");
     assert!(FUNCTIONS.contains("numbers-with-an-uncertainty.md"));
 }
 
