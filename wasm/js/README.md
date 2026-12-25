@@ -1092,6 +1092,8 @@ console.log(s.t, s.h);
 ```text
 453.03563239146666 1769.9011910100367
 ```
+- **Method:** Calls the function `state_px` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `stateTx`
 - **In plain words:** Tells you the state of wet steam, when you know temperature and vapor fraction.
 - **Call:** `steam.f64.stateTx(t, x)`. For single precision, use `steam.f32.stateTx(...)`. TypeScript type: `stateTx(t: number, x: number): State`.
@@ -1105,6 +1107,8 @@ console.log(steam.f64.stateTx(373.15, 1).p);
 ```text
 0.10141797792131028
 ```
+- **Method:** Calls the function `state_tx` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `stateTs`
 - **In plain words:** Tells you the state, when you know temperature and entropy.
 - **Call:** `steam.f64.stateTs(t, s)`. For single precision, use `steam.f32.stateTs(...)`. TypeScript type: `stateTs(t: number, s: number): State`.
@@ -1119,6 +1123,8 @@ console.log(steam.f64.stateTs(a.t, a.s).p);
 ```text
 1
 ```
+- **Method:** Calls the function `state_ts` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `stateTv`
 - **In plain words:** Tells you the state, when you know temperature and specific volume.
 - **Call:** `steam.f64.stateTv(t, v)`. For single precision, use `steam.f32.stateTv(...)`. TypeScript type: `stateTv(t: number, v: number): State`.
@@ -1133,6 +1139,8 @@ console.log(steam.f64.stateTv(a.t, a.v).p);
 ```text
 1
 ```
+- **Method:** Calls the function `state_tv` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `stateTrho`
 - **In plain words:** Tells you the state, when you know temperature and density.
 - **Call:** `steam.f64.stateTrho(t, rho)`. For single precision, use `steam.f32.stateTrho(...)`. TypeScript type: `stateTrho(t: number, rho: number): State`.
@@ -1147,6 +1155,8 @@ console.log(steam.f64.stateTrho(a.t, a.rho).p);
 ```text
 1
 ```
+- **Method:** Calls the function `state_trho` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `statePv`
 - **In plain words:** Tells you the state, when you know pressure and specific volume.
 - **Call:** `steam.f64.statePv(p, v)`. For single precision, use `steam.f32.statePv(...)`. TypeScript type: `statePv(p: number, v: number): State`.
@@ -1161,6 +1171,8 @@ console.log(steam.f64.statePv(a.p, a.v).t);
 ```text
 700
 ```
+- **Method:** Calls the function `state_pv` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `stateHs`
 - **In plain words:** Tells you the state, when you know enthalpy and entropy. Use it for a turbine or a compressor.
 - **Call:** `steam.f64.stateHs(h, s)`. For single precision, use `steam.f32.stateHs(...)`. TypeScript type: `stateHs(h: number, s: number): State`.
@@ -1175,6 +1187,8 @@ console.log(steam.f64.stateHs(a.h, a.s).p);
 ```text
 1
 ```
+- **Method:** Calls the function `state_hs` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `pressuresTs`
 - **In plain words:** Tells you the pressures of the states that have one temperature and one entropy. Use it when `stateTs` says `ambiguous`.
 - **Call:** `steam.f64.pressuresTs(t, s)`. For single precision, use `steam.f32.pressuresTs(...)`. TypeScript type: `pressuresTs(t: number, s: number): readonly [number, number]`.
@@ -1189,6 +1203,8 @@ console.log(p1, p2);
 ```text
 1.9999999999992064 18.88655275613995
 ```
+- **Method:** Calls the function `pressures_ts` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `ionizationPkw`
 - **In plain words:** Tells you the ionization constant of water as pKw, when you know temperature and density.
 - **Call:** `steam.f64.ionizationPkw(t, rho)`. For single precision, use `steam.f32.ionizationPkw(...)`. TypeScript type: `ionizationPkw(t: number, rho: number): number`.
@@ -1202,6 +1218,8 @@ console.log(steam.f64.ionizationPkw(300, 1000));
 ```text
 13.906672285187998
 ```
+- **Method:** Calls the function `ionization_pkw` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `ionizationPkwPt`
 - **In plain words:** Tells you pKw of water, when you know pressure and temperature.
 - **Call:** `steam.f64.ionizationPkwPt(p, t)`. For single precision, use `steam.f32.ionizationPkwPt(...)`. TypeScript type: `ionizationPkwPt(p: number, t: number): number`.
@@ -1215,6 +1233,8 @@ console.log(steam.f64.ionizationPkwPt(10, 400));
 ```text
 11.85000961955274
 ```
+- **Method:** Calls the function `ionization_pkw_pt` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `ionizationPkwSaturatedLiquid`
 - **In plain words:** Tells you pKw of boiling liquid water, when you know the temperature.
 - **Call:** `steam.f64.ionizationPkwSaturatedLiquid(t)`. For single precision, use `steam.f32.ionizationPkwSaturatedLiquid(...)`. TypeScript type: `ionizationPkwSaturatedLiquid(t: number): number`.
@@ -1228,6 +1248,8 @@ console.log(steam.f64.ionizationPkwSaturatedLiquid(300));
 ```text
 13.933992778033602
 ```
+- **Method:** Calls the function `ionization_pkw_saturated_liquid` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `neutralPh`
 - **In plain words:** Tells you the pH of neutral water, when you know pressure and temperature.
 - **Call:** `steam.f64.neutralPh(p, t)`. For single precision, use `steam.f32.neutralPh(...)`. TypeScript type: `neutralPh(p: number, t: number): number`.
@@ -1241,6 +1263,8 @@ console.log(steam.f64.neutralPh(10, 400));
 ```text
 5.92500480977637
 ```
+- **Method:** Calls the function `neutral_ph` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `property`
 - **In plain words:** Tells you one property of water, when you know two other properties. The properties are given by integer code.
 - **Call:** `steam.f64.property(output, input1, value1, input2, value2)`. For single precision, use `steam.f32.property(...)`. TypeScript type: `property(output: number, input1: number, value1: number, input2: number, value2: number): number`.
@@ -1254,6 +1278,8 @@ console.log(steam.f64.property(5, 1, 10, 0, 700));
 ```text
 35.35069987497606
 ```
+- **Method:** Calls the function `property` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `propertyText`
 - **In plain words:** Tells you one property of water by name, when you know two other properties by name. Names are not case sensitive.
 - **Call:** `steam.f64.propertyText(output, input1, value1, input2, value2)`. For single precision, use `steam.f32.propertyText(...)`. TypeScript type: `propertyText(output: string, input1: string, value1: number, input2: string, value2: number): number`.
@@ -1326,4 +1352,4 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
+- **Method:** Calls the function `property_text` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
