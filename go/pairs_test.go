@@ -41,6 +41,14 @@ func isAmbiguous(err error) bool {
 	return ok && strings.HasPrefix(e.Reason, "ambiguous")
 }
 
+func pairsSkippable(name string, err error, coldLiquid bool) bool {
+	var oe *OutOfRangeError
+	if ok := errors.As(err, &oe); ok && name == "hs" && strings.HasPrefix(oe.Reason, "no state") {
+		return true
+	}
+	return coldLiquid && isAmbiguous(err)
+}
+
 // Given the reference states of tests/data/state_pairs.tsv, when each state is rebuilt from a pair,
 // then p, t (1e-8) and the properties (1e-7) agree, as in tests/state_pairs.rs.
 func TestStatePairsReplay(t *testing.T) {
@@ -50,12 +58,7 @@ func TestStatePairsReplay(t *testing.T) {
 	check := func(name string, row []string, st State[float64], err error, coldLiquid bool) {
 		p, tk, v, u, h, s := pairsNum(t, row[2]), pairsNum(t, row[3]), pairsNum(t, row[4]), pairsNum(t, row[5]), pairsNum(t, row[6]), pairsNum(t, row[7])
 		if err != nil {
-			skip := coldLiquid && isAmbiguous(err)
-			var oe *OutOfRangeError
-			if ok := errors.As(err, &oe); ok && name == "hs" && strings.HasPrefix(oe.Reason, "no state") {
-				skip = true
-			}
-			expect(t, skip, name, row, err)
+			expect(t, pairsSkippable(name, err, coldLiquid), name, row, err)
 			return
 		}
 		pt := math.Max(pairsRel(st.P, p, 0), pairsRel(st.T, tk, 0))
