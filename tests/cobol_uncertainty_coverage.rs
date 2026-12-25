@@ -118,7 +118,7 @@ fn exception_needs_a_real_reason() {
         );
     }
     let ok = [("viscosity", "the reason is in docs/uncertainty-scope.md")];
-    assert!(exception_faults(&ok).is_empty());
+    assert_eq!(exception_faults(&ok).len(), 0);
 }
 
 #[test]
@@ -132,7 +132,10 @@ fn user_page_lists_functions_and_examples() {
     for name in header_names(&header()) {
         assert!(section.contains(&format!("`{name}`")), "{name} not on page");
     }
-    assert!(section.contains("\"rm_steam_surface_tension\""), "plain call");
+    assert!(
+        section.contains("\"rm_steam_surface_tension\""),
+        "plain call"
+    );
     assert!(
         section.contains("\"rm_steam_surface_tension_propagate\""),
         "call with an uncertainty"
