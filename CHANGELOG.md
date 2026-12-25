@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- C and Python: exports and bindings (with `_f32` twins) for the state pairs `state_px`, `state_tx`, `state_tv`, `state_trho`, `state_pv`, `state_hs`, `state_ts`, `pressures_ts`, the by-name calls `property` and `property_text`, and the ionization functions; the `ambiguous` error of `state_ts` carries both pressures. Other languages are still open.
 - Rust: new module `by_name` with `Property`, `state_from`, `property` and `property_text`: one call for any property from any supported pair (by enum or by name, letters as in common use); test `tests/by_name.rs`; `property_u` left out, see `docs/expansion/property-by-name-rs.md`.
 - Rust: `ionization_pkw`, `ionization_pkw_pt`, `ionization_pkw_saturated_liquid` and `neutral_ph`: the ionization constant of water pKw and the neutral pH by IAPWS R11-24 (2024).
 - Rust: new module `state_pairs` with `state_px`, `state_tx`, `state_ts`, `state_tv`, `state_trho`, `state_pv`, `state_hs` and `pressures_ts` (states from other pairs, by iteration on the forward equations); test `tests/state_pairs.rs`, generator `tools/oracle/gen_state_pairs.py`.

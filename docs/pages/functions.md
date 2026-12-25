@@ -603,3 +603,13 @@ The ionization constant of water, pKw = -log10(Kw), and the neutral pH (pKw / 2)
   ```rust
   let ph = ricemath_steam::ionization::neutral_ph(0.1_f64, 298.15).unwrap();
   ```
+
+## State pairs, by-name call and ionization constant in C and Python
+
+The C library has all of these functions, each with an `_f32` twin: `rm_steam_state_px`, `rm_steam_state_tx`, `rm_steam_state_tv`, `rm_steam_state_trho`, `rm_steam_state_pv`, `rm_steam_state_hs`, `rm_steam_state_ts`, `rm_steam_pressures_ts`, `rm_steam_ionization_pkw`, `rm_steam_ionization_pkw_pt`, `rm_steam_ionization_pkw_saturated_liquid`, `rm_steam_neutral_ph`, `rm_steam_property` (property and inputs as integer codes 0 to 14) and `rm_steam_property_text` (the same with names as text). Units and ranges are those of the Rust functions above. Each call returns a status code, writes the result to a caller buffer and fills the error detail.
+
+When `state_ts` finds two pressures for one entropy, it returns the error `ambiguous`; the detail has both pressures in `expected_value` and `found_value` (flags 8 and 16 of `set`). `pressures_ts` gives both pressures directly.
+
+Python (ctypes layer, same names, with `_f32` twins) has all of them: `steam.state_px(1.0, 0.5)`, `steam.ionization_pkw_pt(0.1, 298.15)`, `steam.property_text("D", "P", 10.0, "T", 700.0)`. The Python page has the examples whose output the tests check. The pyo3 module does not have them: when the pyo3 module is used, these functions need the C library as well.
+
+Not yet available in C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: the bindings were not written in this change. The C functions exist, so those languages can call them.

@@ -1376,6 +1376,20 @@ Each function also exists as `_f32`. The result is in `out`.
 | `rm_steam_region5_ph` | `p, h` | same as Rust | `rm_steam_state` |
 | `rm_steam_region5_ps` | `p, s` | same as Rust | `rm_steam_state` |
 | `rm_steam_state_ph` | `p, h` | same as Rust | `rm_steam_state` |
+| `rm_steam_state_px` | `p, x` | same as Rust | `rm_steam_state` |
+| `rm_steam_state_tx` | `t, x` | same as Rust | `rm_steam_state` |
+| `rm_steam_state_tv` | `t, v` | same as Rust | `rm_steam_state` |
+| `rm_steam_state_trho` | `t, rho` | same as Rust | `rm_steam_state` |
+| `rm_steam_state_pv` | `p, v` | same as Rust | `rm_steam_state` |
+| `rm_steam_state_hs` | `h, s` | same as Rust | `rm_steam_state` |
+| `rm_steam_state_ts` | `t, s` | same as Rust | `rm_steam_state` |
+| `rm_steam_pressures_ts` | `t, s` | same as Rust | `double[2]`: both pressures, NaN in the second place when there is one root |
+| `rm_steam_ionization_pkw` | `t, rho` | same as Rust | `double` |
+| `rm_steam_ionization_pkw_pt` | `p, t` | same as Rust | `double` |
+| `rm_steam_ionization_pkw_saturated_liquid` | `t` | same as Rust | `double` |
+| `rm_steam_neutral_ph` | `p, t` | same as Rust | `double` |
+| `rm_steam_property` | `output, input1, value1, input2, value2 (codes 0 to 14)` | same as Rust | `double` |
+| `rm_steam_property_text` | `output, input1, value1, input2, value2 (names as text)` | same as Rust | `double` |
 | `rm_steam_state_ps` | `p, s` | same as Rust | `rm_steam_state` |
 | `rm_steam_thermal_coefficients_pt` | `p, t` | same as Rust | `double[3]`: alpha, kappa, mu |
 | `rm_steam_quality_ph` | `p, h` | same as Rust | vapor mass fraction |
