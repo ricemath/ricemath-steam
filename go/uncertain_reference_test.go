@@ -39,6 +39,50 @@ func uncertainStateRows(name string, x, z []float64) (out []Propagated[float64],
 	case "region5_ps":
 		return state(Region5PsPropagate(x, z, nil))
 	}
+	return uncertainStateRows2(name, x, z)
+}
+
+// rowsOf is the outputs of a call, or one failed output when the call failed.
+func rowsOf(r []Propagated[float64], err error) []Propagated[float64] {
+	if err != nil {
+		return []Propagated[float64]{{Err: err}}
+	}
+	return r
+}
+
+// uncertainStateRows2 calls the state functions of the second half of the missing list.
+func uncertainStateRows2(name string, x, z []float64) (out []Propagated[float64], found bool) {
+	state := func(s UncertainState[float64], err error) ([]Propagated[float64], bool) {
+		if err != nil {
+			return []Propagated[float64]{{Err: err}}, true
+		}
+		f := s.Fields()
+		return f[:], true
+	}
+	switch name {
+	case "state_pt":
+		return state(StatePtPropagate(x, z, nil))
+	case "state_ph":
+		return state(StatePhPropagate(x, z, nil))
+	case "state_ps":
+		return state(StatePsPropagate(x, z, nil))
+	case "saturated_liquid":
+		return state(SaturatedLiquidPropagate(x, z, nil))
+	case "saturated_vapor":
+		return state(SaturatedVaporPropagate(x, z, nil))
+	case "thermal_coefficients_pt":
+		r, err := ThermalCoefficientsPtPropagate(x, z, nil)
+		return rowsOf(r[:], err), true
+	case "wet_properties_px":
+		r, err := WetPropertiesPxPropagate(x, z, nil)
+		return rowsOf(r[:], err), true
+	case "quality_ph":
+		r, err := QualityPhPropagate(x, z, nil)
+		return rowsOf([]Propagated[float64]{r}, err), true
+	case "quality_ps":
+		r, err := QualityPsPropagate(x, z, nil)
+		return rowsOf([]Propagated[float64]{r}, err), true
+	}
 	return nil, false
 }
 
@@ -123,7 +167,7 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		}
 		rows++
 	}
-	if rows < 80 || skipped == 0 {
+	if rows < 300 || skipped == 0 {
 		t.Fatalf("replayed %d rows, skipped %d", rows, skipped)
 	}
 	t.Logf("replayed %d rows, skipped %d (no Go function)", rows, skipped)
