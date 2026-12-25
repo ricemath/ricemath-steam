@@ -130,12 +130,43 @@ where
     let mut roots = [0.0; 2];
     let mut count = 0;
     let mut prev: Option<(f64, f64)> = None;
+    let mut before: Option<(f64, f64)> = None;
     for i in 0..=n {
         let xi = x(i);
         let Ok(fi) = f(xi) else {
             prev = None;
+            before = None;
             continue;
         };
+        if let (Some((xb, fb)), Some((_, fp))) = (before, prev) {
+            let same = (fb < 0.0) == (fp < 0.0) && (fp < 0.0) == (fi < 0.0);
+            if same && fp.abs() < fb.abs() && fp.abs() < fi.abs() && fp.abs() < 1.0e-3 {
+                // A flat extremum of the residual that may cross zero between grid points:
+                // golden-section search for its point, then a root on each side.
+                let sign = if fp < 0.0 { -1.0 } else { 1.0 };
+                let (mut lo, mut hi) = (xb, xi);
+                let g = 0.381_966_011_250_105;
+                for _ in 0..60 {
+                    let (a, b) = (lo + g * (hi - lo), hi - g * (hi - lo));
+                    if sign * f(a)? < sign * f(b)? {
+                        hi = b;
+                    } else {
+                        lo = a;
+                    }
+                }
+                let xm = 0.5 * (lo + hi);
+                let fm = f(xm)?;
+                if (fm < 0.0) != (fp < 0.0) {
+                    for (a, fa, b, fbv) in [(xb, fb, xm, fm), (xm, fm, xi, fi)] {
+                        let r = brent(f, a, b, fa, fbv)?;
+                        if count < 2 {
+                            roots[count] = r;
+                        }
+                        count += 1;
+                    }
+                }
+            }
+        }
         let edge = (i == 0 || i == n) && fi.abs() <= EDGE_TOL;
         if edge && !prev.is_some_and(|(_, fp)| (fp < 0.0) != (fi < 0.0)) {
             if count < 2 {
@@ -151,6 +182,7 @@ where
                 count += 1;
             }
         }
+        before = prev;
         prev = Some((xi, fi));
     }
     Ok((roots, count.min(3)))
