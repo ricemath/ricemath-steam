@@ -914,6 +914,15 @@ Nobody read the release documents while writing the crate. The authors recalled 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-steam/blob/main/PROVENANCE.md) has the details and the table of citations.
 The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 
+## Bulk call for a whole column
+
+`ricemath_steam::bulk::call_batch` runs one of 45 functions on a whole column of rows with one
+call. An input of length 1 is used for every row. A bad row gives NaN and a status code; the other
+rows are good. Each value has the same bits as the plain call. The call is also in C
+(`rm_steam_call_batch`) and in Python (`call_batch` and `call_array`). See the guide
+[docs/guide/bulk-data.md](docs/guide/bulk-data.md) and the numbers in
+[docs/benchmarks.md](docs/benchmarks.md).
+
 ## Rust batch functions
 
 [b23_pressure_batch](#b23_pressure_batch) | [b23_temperature_batch](#b23_temperature_batch) | [saturation_pressure_batch](#saturation_pressure_batch) | [saturation_temperature_batch](#saturation_temperature_batch) | [batch_kernel](#batch_kernel)

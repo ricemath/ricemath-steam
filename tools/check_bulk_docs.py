@@ -151,9 +151,12 @@ def doc_faults(root: pathlib.Path) -> list[str]:
     bench = (root / "docs/benchmarks.md").read_text(encoding="utf-8")
     if "--bench bulk" not in bench or "tools/bench/bench_bulk.py" not in bench:
         faults.append("docs/benchmarks.md: the bulk commands are missing")
-    for size in ("1000", "100000"):
-        if not re.search(rf"^\| \w+ \| {size} \|", bench.split("## Bulk")[-1], re.MULTILINE):
-            faults.append(f"docs/benchmarks.md: no bulk row for {size} rows")
+    section = bench.split("## Bulk")[-1]
+    faults.extend(
+        f"docs/benchmarks.md: no bulk row for {size} rows"
+        for size in ("1000", "100000")
+        if not re.search(rf"^\| \w+ \| {size} \|", section, re.MULTILINE)
+    )
     texts = {rel: (root / rel).read_text(encoding="utf-8") for rel in USER_DOCS}
     faults.extend(
         f"{rel}: must name call_batch and link to docs/guide/bulk-data.md"
