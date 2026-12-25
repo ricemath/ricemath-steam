@@ -182,7 +182,7 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       for I in Inputs'Range loop
          declare
             H : constant Long_Float :=
-              1.0e-3 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
+              1.0e-2 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
             Coarse, Fine : Long_Vector;
             Good : Boolean;
          begin
