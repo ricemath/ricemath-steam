@@ -88,6 +88,9 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `b23::b23_pressure_propagate` | in scope | 623.15 <= t <= 863.15; gradient form of `b23::b23_pressure` | Same as the plain function |
 | `b23::b23_temperature_u` | in scope | 16.5291643 <= p <= 100; uncertain form of `b23::b23_temperature` | Same as the plain function |
 | `b23::b23_temperature_propagate` | in scope | 16.5291643 <= p <= 100; gradient form of `b23::b23_temperature` | Same as the plain function |
+| `by_name::state_from` | out of scope: no uncertainty form; `property_u` left out, see docs/expansion/property-by-name-rs.md | 1 <= p <= 100 MPa range of the pair | builds State from a pair by name |
+| `by_name::property` | out of scope: no uncertainty form; `property_u` left out, see docs/expansion/property-by-name-rs.md | per pair of state_from | one property from any supported pair |
+| `by_name::property_text` | out of scope: no uncertainty form; names as in docs/expansion/property-by-name-rs.md | per pair of state_from | names and letters, no case |
 | `batch::batch_kernel` | out of scope: helper or exact region enum | — | — |
 | `batch::force_scalar_kernel` | out of scope: helper or exact region enum | — | — |
 | `batch::b23_pressure_batch` | out of scope: batch array input | — | — |

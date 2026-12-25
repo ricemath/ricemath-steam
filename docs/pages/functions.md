@@ -567,6 +567,22 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+
+## by_name: one call by property name
+
+`ricemath_steam::by_name::property(output, input1, value1, input2, value2) -> Result<f64, Error>`
+gives any property from any supported pair (P,T), (P,H), (P,S), (P,Quality), (T,Quality), (T,S),
+(T,Volume), (T,Density), (P,Volume), (H,S), in either order. Units: SI of the crate (see
+`docs/expansion/property-by-name-rs.md`); values are IAPWS-IF97, not CoolProp.
+
+```rust
+use ricemath_steam::by_name::{Property, property};
+let rho = property(Property::Density, Property::Pressure, 10.0, Property::Temperature, 700.0)?;
+```
+
+`property_text(output, input1, value1, input2, value2)` takes names: `"density"` or `"D"`,
+`"P"`, `"T"`. Example: `property_text("D", "P", 10.0, "T", 700.0)?`.
+
 ## Ionization constant of water (Rust)
 
 The ionization constant of water, pKw = -log10(Kw), and the neutral pH (pKw / 2), by IAPWS R11-24 (2024). The molal standard state is used for the ions. Module `ricemath_steam::ionization`.
