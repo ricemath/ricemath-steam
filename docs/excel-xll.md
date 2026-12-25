@@ -57,7 +57,7 @@ All inputs and results are double precision. The table lists arguments in call o
 | `STEAM.STATE_TRHO` | `t`: Temperature in K; `rho`: density in kg/m^3. Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_trho` |
 | `STEAM.STATE_PV` | `p`: Pressure in MPa; `v`: specific volume in m^3/kg. Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_pv` |
 | `STEAM.STATE_HS` | `h`: enthalpy in kJ/kg; `s`: entropy in kJ/(kg K). Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_hs` |
-| `STEAM.STATE_TS` | `t`: Temperature in K; `s`: entropy in kJ/(kg K). A pair with two pressures gives `#VALUE!`; use `STEAM.PRESSURES_TS`. Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_ts` |
+| `STEAM.STATE_TS` | `t`: Temperature in K; `s`: entropy in kJ/(kg K). A pair with two pressures gives an error; use `STEAM.PRESSURES_TS`. Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_ts` |
 | `STEAM.PRESSURES_TS` | `t`: Temperature in K; `s`: entropy in kJ/(kg K). Result: two pressures in MPa; the second is NaN when there is one root. | `rm_steam_pressures_ts` |
 | `STEAM.IONIZATION_PKW` | `t`: Temperature in K; `rho`: density in kg/m^3. Result: pKw, dimensionless. | `rm_steam_ionization_pkw` |
 | `STEAM.IONIZATION_PKW_PT` | `p`: Pressure in MPa; `t`: Temperature in K. Result: pKw, dimensionless. | `rm_steam_ionization_pkw_pt` |
