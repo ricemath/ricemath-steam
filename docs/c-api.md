@@ -1243,6 +1243,457 @@ code 0, 1.33434342009622
 
 - **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
 
+### `state_px`
+
+- **In plain words:** Tells you the state of wet steam, when you know its pressure and its vapor mass fraction (quality).
+- **Call:** `int32_t rm_steam_state_px(double p, double x, rm_steam_state *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_state_px_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | `double` | MPa | pressure | more than 0 and at most the critical pressure |
+| `x` | `double` | 1 | vapor mass fraction | from 0 to 1 |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** `rm_steam_state` written to `out`: the fields `p`, `t`, `rho`, `v`, `u`, `h`, `s`, `cp`, `cv`, `w` as for `state_ps`. Single precision: `rm_steam_state_f32`. The function returns the status code (0 on success). `out` is written only on code 0.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+rm_steam_state s;
+int32_t code = rm_steam_state_px(1.0, 0.5, &s, NULL);
+printf("code %d, t %.15g, rho %.15g, h %.15g\n", (int)code, s.t, s.rho, s.h);
+```
+
+```text
+code 0, t 453.035632391467, rho 10.2314288810218, h 1769.90119101004
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `state_tx`
+
+- **In plain words:** Tells you the state of wet steam, when you know its temperature and its vapor mass fraction (quality).
+- **Call:** `int32_t rm_steam_state_tx(double t, double x, rm_steam_state *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_state_tx_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `double` | K | temperature | from 273.15 to the critical temperature |
+| `x` | `double` | 1 | vapor mass fraction | from 0 to 1 |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** `rm_steam_state` written to `out`: the fields `p`, `t`, `rho`, `v`, `u`, `h`, `s`, `cp`, `cv`, `w` as for `state_ps`. Single precision: `rm_steam_state_f32`. The function returns the status code (0 on success). `out` is written only on code 0.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+rm_steam_state s;
+int32_t code = rm_steam_state_tx(400.0, 0.5, &s, NULL);
+printf("code %d, t %.15g, rho %.15g, h %.15g\n", (int)code, s.t, s.rho, s.h);
+```
+
+```text
+code 0, t 400, rho 2.73450535333607, h 1624.3290377206
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `state_tv`
+
+- **In plain words:** Tells you the state of water, when you know its temperature and specific volume.
+- **Call:** `int32_t rm_steam_state_tv(double t, double v, rm_steam_state *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_state_tv_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `double` | K | temperature | inside the range of the release |
+| `v` | `double` | m³/kg | specific volume | more than 0 |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** `rm_steam_state` written to `out`: the fields `p`, `t`, `rho`, `v`, `u`, `h`, `s`, `cp`, `cv`, `w` as for `state_ps`. Single precision: `rm_steam_state_f32`. The function returns the status code (0 on success). `out` is written only on code 0.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+rm_steam_state s;
+int32_t code = rm_steam_state_tv(300.0, 0.001, &s, NULL);
+printf("code %d, t %.15g, rho %.15g, h %.15g\n", (int)code, s.t, s.rho, s.h);
+```
+
+```text
+code 0, t 300, rho 999.999999999918, h 119.772935482357
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `state_trho`
+
+- **In plain words:** Tells you the state of water, when you know its temperature and density.
+- **Call:** `int32_t rm_steam_state_trho(double t, double rho, rm_steam_state *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_state_trho_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `double` | K | temperature | inside the range of the release |
+| `rho` | `double` | kg/m³ | density | more than 0 |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** `rm_steam_state` written to `out`: the fields `p`, `t`, `rho`, `v`, `u`, `h`, `s`, `cp`, `cv`, `w` as for `state_ps`. Single precision: `rm_steam_state_f32`. The function returns the status code (0 on success). `out` is written only on code 0.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+rm_steam_state s;
+int32_t code = rm_steam_state_trho(300.0, 1000.0, &s, NULL);
+printf("code %d, t %.15g, rho %.15g, h %.15g\n", (int)code, s.t, s.rho, s.h);
+```
+
+```text
+code 0, t 300, rho 999.999999999918, h 119.772935482357
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `state_pv`
+
+- **In plain words:** Tells you the state of water, when you know its pressure and specific volume.
+- **Call:** `int32_t rm_steam_state_pv(double p, double v, rm_steam_state *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_state_pv_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | `double` | MPa | pressure | more than 0 and at most 100 |
+| `v` | `double` | m³/kg | specific volume | more than 0 |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** `rm_steam_state` written to `out`: the fields `p`, `t`, `rho`, `v`, `u`, `h`, `s`, `cp`, `cv`, `w` as for `state_ps`. Single precision: `rm_steam_state_f32`. The function returns the status code (0 on success). `out` is written only on code 0.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+rm_steam_state s;
+int32_t code = rm_steam_state_pv(1.0, 0.001, &s, NULL);
+printf("code %d, t %.15g, rho %.15g, h %.15g\n", (int)code, s.t, s.rho, s.h);
+```
+
+```text
+code 0, t 284.468099014877, rho 999.999999999981, h 48.5190807512154
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `state_hs`
+
+- **In plain words:** Tells you the state of water, when you know its specific enthalpy and specific entropy.
+- **Call:** `int32_t rm_steam_state_hs(double h, double s, rm_steam_state *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_state_hs_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | `double` | kJ/kg | specific enthalpy | inside the range of the release |
+| `s` | `double` | kJ/(kg K) | specific entropy | inside the range of the release |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** `rm_steam_state` written to `out`: the fields `p`, `t`, `rho`, `v`, `u`, `h`, `s`, `cp`, `cv`, `w` as for `state_ps`. Single precision: `rm_steam_state_f32`. The function returns the status code (0 on success). `out` is written only on code 0.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+rm_steam_state s;
+int32_t code = rm_steam_state_hs(2970.91840495456, 6.5, &s, NULL);
+printf("code %d, t %.15g, rho %.15g, h %.15g\n", (int)code, s.t, s.rho, s.h);
+```
+
+```text
+code 0, t 564.0369855439, rho 12.5993490110147, h 2970.91840495457
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `state_ts`
+
+- **In plain words:** Tells you the state of water, when you know its temperature and specific entropy. Two pressures can fit; then the call fails with the kind `ambiguous` and `detail` holds both pressures.
+- **Call:** `int32_t rm_steam_state_ts(double t, double s, rm_steam_state *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_state_ts_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `double` | K | temperature | inside the range of the release |
+| `s` | `double` | kJ/(kg K) | specific entropy | inside the range of the release |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** `rm_steam_state` written to `out`: the fields `p`, `t`, `rho`, `v`, `u`, `h`, `s`, `cp`, `cv`, `w` as for `state_ps`. Single precision: `rm_steam_state_f32`. The function returns the status code (0 on success). `out` is written only on code 0.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+  - "ambiguous" (the code of the fault, with flags 8 and 16 set in `detail`): two pressures fit. `expected_value` and `found_value` of `detail` hold both pressures. Use `pressures_ts` and choose one.
+- **Example:**
+
+```c
+rm_steam_state s;
+int32_t code = rm_steam_state_ts(500.0, 6.5, &s, NULL);
+printf("code %d, t %.15g, rho %.15g, h %.15g\n", (int)code, s.t, s.rho, s.h);
+```
+
+```text
+code 0, t 500, rho 8.40152938497962, h 2853.38583809966
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `pressures_ts`
+
+- **In plain words:** Tells you the pressures that fit a temperature and a specific entropy. The second place is NaN when there is one root.
+- **Call:** `int32_t rm_steam_pressures_ts(double t, double s, double (*out)[2], rm_steam_error_detail *detail);` Single precision: `rm_steam_pressures_ts_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `double` | K | temperature | inside the range of the release |
+| `s` | `double` | kJ/(kg K) | specific entropy | inside the range of the release |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** A `double[2]` written to `out`: both pressures in MPa. The second place is NaN when there is one root. The function returns the status code (0 on success).
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+  - "ambiguous" (the code of the fault, with flags 8 and 16 set in `detail`): two pressures fit. `expected_value` and `found_value` of `detail` hold both pressures. Use `pressures_ts` and choose one.
+- **Example:**
+
+```c
+double x[2];
+int32_t code = rm_steam_pressures_ts(500.0, 6.5, &x, NULL);
+printf("code %d, %.15g\n", (int)code, x[0]);
+```
+
+```text
+code 0, 1.77771523435052
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `ionization_pkw`
+
+- **In plain words:** Tells you the ionization constant of water as pKw, when you know temperature and density.
+- **Call:** `int32_t rm_steam_ionization_pkw(double t, double rho, double *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_ionization_pkw_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `double` | K | temperature | from 273.15 to 1273.15 |
+| `rho` | `double` | kg/m³ | density | inside the density limits of the release |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** A `double` written to `out`. Status 0 means success. The function writes `out` only on success.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+double x;
+int32_t code = rm_steam_ionization_pkw(300.0, 1000.0, &x, NULL);
+printf("code %d, %.15g\n", (int)code, x);
+```
+
+```text
+code 0, 13.906672285188
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `ionization_pkw_pt`
+
+- **In plain words:** Tells you the ionization constant of water as pKw, when you know pressure and temperature.
+- **Call:** `int32_t rm_steam_ionization_pkw_pt(double p, double t, double *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_ionization_pkw_pt_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | `double` | MPa | pressure | more than 0 and at most 1000 |
+| `t` | `double` | K | temperature | from 273.15 to 1273.15 |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** A `double` written to `out`. Status 0 means success. The function writes `out` only on success.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+double x;
+int32_t code = rm_steam_ionization_pkw_pt(0.1, 300.0, &x, NULL);
+printf("code %d, %.15g\n", (int)code, x);
+```
+
+```text
+code 0, 13.933654504594
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `ionization_pkw_saturated_liquid`
+
+- **In plain words:** Tells you the ionization constant of water as pKw, for saturated liquid at a temperature.
+- **Call:** `int32_t rm_steam_ionization_pkw_saturated_liquid(double t, double *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_ionization_pkw_saturated_liquid_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `double` | K | temperature | from 273.15 to the critical temperature |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** A `double` written to `out`. Status 0 means success. The function writes `out` only on success.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+double x;
+int32_t code = rm_steam_ionization_pkw_saturated_liquid(300.0, &x, NULL);
+printf("code %d, %.15g\n", (int)code, x);
+```
+
+```text
+code 0, 13.9339927780336
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `neutral_ph`
+
+- **In plain words:** Tells you the pH of neutral water, when you know pressure and temperature.
+- **Call:** `int32_t rm_steam_neutral_ph(double p, double t, double *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_neutral_ph_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | `double` | MPa | pressure | more than 0 and at most 1000 |
+| `t` | `double` | K | temperature | from 273.15 to 1273.15 |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** A `double` written to `out`. Status 0 means success. The function writes `out` only on success.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+double x;
+int32_t code = rm_steam_neutral_ph(0.1, 300.0, &x, NULL);
+printf("code %d, %.15g\n", (int)code, x);
+```
+
+```text
+code 0, 6.96682725229701
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `property`
+
+- **In plain words:** Gives any property of water from two inputs. Properties are integer codes: 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension, 14 Prandtl number.
+- **Call:** `int32_t rm_steam_property(int32_t output, int32_t input1, double value1, int32_t input2, double value2, double *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_property_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `output` | `int32_t` | 1 | code of the wanted property | 0 to 14 |
+| `input1, input2` | `int32_t` | 1 | codes of the two known properties | a pair that the library supports |
+| `value1, value2` | `double` | unit of the property | values of the two known properties | inside the limits of that pair |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** A `double` written to `out`. Status 0 means success. The function writes `out` only on success.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+double x;
+int32_t code = rm_steam_property(2, 1, 3.0, 0, 400.0, &x, NULL);
+printf("code %d, %.15g\n", (int)code, x);
+```
+
+```text
+code 0, 534.835435975498
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
+### `property_text`
+
+- **In plain words:** Gives any property of water from two inputs. Properties are given as text, for example `h`, `p`, `t`, `s` or a full name such as `enthalpy`. The case does not matter.
+- **Call:** `int32_t rm_steam_property_text(const char *output, const char *input1, double value1, const char *input2, double value2, double *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_property_text_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `output` | `const char *` | text | name of the wanted property | a valid name |
+| `input1, input2` | `const char *` | text | names of the two known properties | a pair that the library supports |
+| `value1, value2` | `double` | unit of the property | values of the two known properties | inside the limits of that pair |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. For `_f32`, the input type is `float`.
+
+- **Result:** A `double` written to `out`. Status 0 means success. The function writes `out` only on success.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite, not a valid code or name, or a pair that is not supported. Give a finite number and a valid pair.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` (or a text argument) is null. Give a valid pointer.
+- **Example:**
+
+```c
+double x;
+int32_t code = rm_steam_property_text("h", "p", 3.0, "t", 400.0, &x, NULL);
+printf("code %d, %.15g\n", (int)code, x);
+```
+
+```text
+code 0, 534.835435975498
+```
+
+- **Method:** Calls the Rust function of the same name; the results are the same.
+
 ## Optional uncertainty header
 
 `include/ricemath_steam_uncertain.h` is optional and includes the plain header, which is unchanged. It defines `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32`, each in its own guard (`RM_MEASURED_DEFINED` and the like), so a header of another ricemath library can define the same type in either order. Frozen sizes: 16, 24, 8 and 12 bytes; `note` is at offset 16 and 8.
