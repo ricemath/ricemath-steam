@@ -6,8 +6,12 @@
 
 use std::process::Command;
 
+#[cfg(unix)]
 #[test]
 fn fortran_programs_build_and_pass() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     let root = env!("CARGO_MANIFEST_DIR");
     let output = Command::new("bash")
         .arg(format!("{root}/tools/fortran_check.sh"))

@@ -334,14 +334,22 @@ fn scratch(
 const ALPHA: &str = "pub fn alpha<T: Float>(t: T) -> Result<T, Error> {\n}\n";
 const BETA: &str = "pub fn beta<T: Float>(p: T, t: T) -> Result<State<T>, Error> {\n}\n";
 
+#[cfg(unix)]
 #[test]
 fn the_gate_check_passes_on_the_repository() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let (ok, text) = run_check(std::path::Path::new(env!("CARGO_MANIFEST_DIR")));
     assert!(ok, "{text}");
 }
 
+#[cfg(unix)]
 #[test]
 fn the_gate_names_a_fitting_function_that_is_not_in_the_table() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given a public function that fits and is not in the table, then the check names it.
     let src = format!("{ALPHA}{BETA}");
     let root = scratch("fit", "name: \"alpha\"\n", &src, true, "");
@@ -360,8 +368,12 @@ fn the_gate_names_a_fitting_function_that_is_not_in_the_table() {
     assert!(run_check(&root).0);
 }
 
+#[cfg(unix)]
 #[test]
 fn the_gate_names_a_table_function_without_citation_or_listed_gap() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given a table function with no citation and not on the list, then the check names it.
     let root = scratch("cite", "name: \"alpha\"\n", ALPHA, false, "");
     let (ok, text) = run_check(&root);

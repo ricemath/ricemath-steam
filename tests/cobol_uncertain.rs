@@ -6,8 +6,12 @@
 
 use std::process::Command;
 
+#[cfg(unix)]
 #[test]
 fn cobol_programs_build_and_pass() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     let root = env!("CARGO_MANIFEST_DIR");
     let output = Command::new("bash")
         .arg(format!("{root}/tools/cobol_check.sh"))
@@ -66,8 +70,12 @@ fn every_propagate_function_has_a_cobol_entry() {
 }
 
 /// `cobol/examples/uncertain_rest.cob` is the output of its generator.
+#[cfg(unix)]
 #[test]
 fn cobol_rest_program_is_generated() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let root = env!("CARGO_MANIFEST_DIR");
     let path = format!("{root}/cobol/examples/uncertain_rest.cob");
     let before = std::fs::read_to_string(&path).expect("program exists");
@@ -85,8 +93,12 @@ fn cobol_rest_program_is_generated() {
 }
 
 /// `cobol/examples/uncertain_half.cob` is the output of its generator: a hand edit shows here.
+#[cfg(unix)]
 #[test]
 fn cobol_first_half_program_is_generated() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let root = env!("CARGO_MANIFEST_DIR");
     let path = format!("{root}/cobol/examples/uncertain_half.cob");
     let before = std::fs::read_to_string(&path).expect("program exists");
