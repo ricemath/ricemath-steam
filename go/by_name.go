@@ -72,45 +72,16 @@ var propPairs = [][2]Property{
 // (P, H), (P, S), (P, Q), (T, Q), (T, S), (T, V), (T, D), (P, V), (H, S). Any other pair is an
 // InvalidInputError named "input".
 func StateFrom[T Float](input1 Property, value1 T, input2 Property, value2 T) (State[T], error) {
-	a, va, b, vb := input1, value1, input2, value2
-	found := false
-	for _, pr := range propPairs {
+	calls := [...]func(a, b T) (State[T], error){StatePt[T], StatePh[T], StatePs[T], StatePx[T], StateTx[T], StateTs[T], StateTv[T], StateTrho[T], StatePv[T], StateHs[T]}
+	for i, pr := range propPairs {
 		if pr[0] == input1 && pr[1] == input2 {
-			found = true
+			return calls[i](value1, value2)
+		}
+		if pr[0] == input2 && pr[1] == input1 {
+			return calls[i](value2, value1)
 		}
 	}
-	if !found {
-		for _, pr := range propPairs {
-			if pr[0] == input2 && pr[1] == input1 {
-				a, va, b, vb = input2, value2, input1, value1
-				found = true
-			}
-		}
-	}
-	if !found {
-		return State[T]{}, &InvalidInputError{Name: "input", Reason: "pair not supported"}
-	}
-	switch [2]Property{a, b} {
-	case propPairs[0]:
-		return StatePt(va, vb)
-	case propPairs[1]:
-		return StatePh(va, vb)
-	case propPairs[2]:
-		return StatePs(va, vb)
-	case propPairs[3]:
-		return StatePx(va, vb)
-	case propPairs[4]:
-		return StateTx(va, vb)
-	case propPairs[5]:
-		return StateTs(va, vb)
-	case propPairs[6]:
-		return StateTv(va, vb)
-	case propPairs[7]:
-		return StateTrho(va, vb)
-	case propPairs[8]:
-		return StatePv(va, vb)
-	}
-	return StateHs(va, vb)
+	return State[T]{}, &InvalidInputError{Name: "input", Reason: "pair not supported"}
 }
 
 func propIs(a, b, x, y Property) bool { return a == x && b == y || a == y && b == x }
@@ -177,27 +148,12 @@ func PropertyOf[T Float](output, input1 Property, value1 T, input2 Property, val
 		l, err := ThermalConductivityRhoT(st.Rho, st.T)
 		return float64(l), err
 	}
+	direct := map[Property]T{PropTemperature: st.T, PropPressure: st.P, PropEnthalpy: st.H, PropEntropy: st.S,
+		PropVolume: st.V, PropDensity: st.Rho, PropInternalEnergy: st.U, PropCp: st.Cp, PropCv: st.Cv, PropSpeedOfSound: st.W}
+	if v, ok := direct[output]; ok {
+		return float64(v), nil
+	}
 	switch output {
-	case PropTemperature:
-		return float64(st.T), nil
-	case PropPressure:
-		return float64(st.P), nil
-	case PropEnthalpy:
-		return float64(st.H), nil
-	case PropEntropy:
-		return float64(st.S), nil
-	case PropVolume:
-		return float64(st.V), nil
-	case PropDensity:
-		return float64(st.Rho), nil
-	case PropInternalEnergy:
-		return float64(st.U), nil
-	case PropCp:
-		return float64(st.Cp), nil
-	case PropCv:
-		return float64(st.Cv), nil
-	case PropSpeedOfSound:
-		return float64(st.W), nil
 	case PropQuality:
 		return propQuality(input1, value1, input2, value2, st)
 	case PropViscosity:
