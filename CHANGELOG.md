@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Go: uncertainty forms (`U` and `Propagate`) for `Region3`, `Region3Pt`, `SaturatedLiquidRegion3`, `SaturatedVaporRegion3`, `Region2Metastable`, `Region5Ph`, `Region5Ps` and `Region5ThermalCoefficients`, tested against `tests/data/uncertain_reference.tsv` (part 1 of the missing list; part 2 is the next task).
 - Python: `wheels.yml` builds a source package (no built C library; the ctypes layer loads the exports from the pyo3 module) and free-threaded 3.14t wheels (feature `free-threaded`); artifacts `extra-sdist` and `extra-freethreaded-*`.
 - Rust: new module `by_name` with `Property`, `state_from`, `property` and `property_text`: one call for any property from any supported pair (by enum or by name, letters as in common use); test `tests/by_name.rs`; `property_u` left out, see `docs/expansion/property-by-name-rs.md`.
 - Rust: `ionization_pkw`, `ionization_pkw_pt`, `ionization_pkw_saturated_liquid` and `neutral_ph`: the ionization constant of water pKw and the neutral pH by IAPWS R11-24 (2024).

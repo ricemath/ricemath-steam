@@ -141,6 +141,16 @@ func SaturatedLiquidRegion3Propagate[T Numeric](value, stdDev []T, corr [][]floa
 	return stateOf(saturatedRegion3Formula(true), func() error { _, e := SaturatedLiquidRegion3(value[0]); return e }, value, stdDev, corr)
 }
 
+// SaturatedVaporRegion3U is SaturatedVaporRegion3 with the uncertainty of t.
+func SaturatedVaporRegion3U[T Numeric](t Measured[T]) (UncertainState[T], error) {
+	return SaturatedVaporRegion3Propagate([]T{t.Value}, []T{t.StdDev}, nil)
+}
+
+// SaturatedVaporRegion3Propagate takes slices of values and standard deviations and an optional correlation matrix.
+func SaturatedVaporRegion3Propagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
+	return stateOf(saturatedRegion3Formula(false), func() error { _, e := SaturatedVaporRegion3(value[0]); return e }, value, stdDev, corr)
+}
+
 // setWarning puts w on every usable output that has no warning.
 func setWarning[T Float](out []Propagated[T], w *Warning) {
 	if w == nil {
