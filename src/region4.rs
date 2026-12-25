@@ -1,6 +1,6 @@
 //! Region 4 of IAPWS-IF97: the saturation line of water.
 //!
-//! Status: implemented (seed). Spec: `spec/region4.yaml`. Design point G6 of `PLAN.md`.
+//! The specification is in spec/region4.yaml.
 //!
 //! Signatures (the `signatures` keys of `spec/region4.yaml` and, for the extra functions,
 //! `spec/saturation_slope.yaml`):
