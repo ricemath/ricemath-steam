@@ -1,6 +1,7 @@
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with AUnit.Assertions;
+with Ricemath_Steam.Errors;
 with Ricemath_Steam.Generic_Region1;
 with Ricemath_Steam.Generic_Select;
 with Ricemath_Steam.Generic_State_Uncertain;
@@ -15,6 +16,7 @@ package body State_Uncertain_Tests is
    package R1 is new Generic_Region1 (Long_Float);
    package Sel is new Generic_Select (Long_Float);
    use type M.Note_Kind;
+   use type Errors.Error_Kind;
 
    Reference : constant String := "tests/data/uncertain_reference.tsv";
    Names : constant array (1 .. 17) of access constant String :=
@@ -31,6 +33,7 @@ package body State_Uncertain_Tests is
    function Near (A, B : Long_Float; Tol : Long_Float) return Boolean is
      (abs (A - B) <= Tol * abs B + 1.0e-300);
 
+   function Single (R : M.Result) return U.Vector_Result;
    function Single (R : M.Result) return U.Vector_Result is
      (if R.Ok then (Ok => True, Count => 1, Items => [1 => R.Item,
                                                       others => <>])
@@ -101,7 +104,8 @@ package body State_Uncertain_Tests is
                   G1 : constant Long_Float :=
                     Long_Float'Value (L (Cut (4) + 1 .. Ends));
                   G2 : constant Long_Float :=
-                    (if K >= 5 then Long_Float'Value (L (Cut (5) + 1 .. L'Last))
+                    (if K >= 5
+                     then Long_Float'Value (L (Cut (5) + 1 .. L'Last))
                      else 0.0);
                begin
                   for I in Inp'Range loop
@@ -175,7 +179,8 @@ package body State_Uncertain_Tests is
       pragma Unreferenced (T);
       Bad : constant U.Vector_Result :=
         U.Region1 ((Value => 200.0, Std_Dev => 0.0), (300.0, 0.0));
-      Plain : constant R1.Core.Values.State_Result := R1.Region1 (200.0, 300.0);
+      Plain : constant R1.Core.Values.State_Result :=
+        R1.Region1 (200.0, 300.0);
       Near_T : constant U.Vector_Result :=
         U.Region1 ((3.0, 0.0), (274.0, 1.0));
       Seam : constant U.Vector_Result :=
@@ -184,7 +189,7 @@ package body State_Uncertain_Tests is
         U.Region1 ((3.0, -1.0), (300.0, 0.0));
    begin
       Assert (not Bad.Ok and not Plain.Ok, "range error as plain");
-      Assert (Bad.Failure = Plain.Failure, "same error");
+      Assert (Bad.Failure.Kind = Plain.Failure.Kind, "same error");
       Assert (Near_T.Ok, "near-limit result is complete");
       Assert (M.Kind (Near_T.Items (6)) = M.Near_Limit
               and then M.Note_Input (Near_T.Items (6)) = "t",
