@@ -52,13 +52,14 @@ fn each_pair_calls_its_function() {
     assert_eq!(wet.h.to_bits(), t_wet.h.to_bits());
     assert_eq!(wet.v.to_bits(), t_wet.v.to_bits());
     let tx = state_from(T, wet.t, Property::Quality, 0.5).unwrap();
-    assert_eq!(tx.p, wet.p);
+    // The pair functions solve for the other input: compare to 1e-6 (not bit-equal).
+    assert!((tx.p - wet.p).abs() < 1e-6);
     let ts = state_from(T, direct.t, Property::Entropy, direct.s).unwrap();
-    assert_eq!(ts.p, direct.p);
+    assert!((ts.p - direct.p).abs() < 1e-6);
     let hs = state_from(Property::Enthalpy, direct.h, Property::Entropy, direct.s).unwrap();
-    assert_eq!(hs.t, direct.t);
+    assert!((hs.t - direct.t).abs() < 1e-6);
     let td = state_from(T, direct.t, Property::Density, direct.rho).unwrap();
-    assert_eq!(td.p, direct.p);
+    assert!((td.p - direct.p).abs() < 1e-6);
 }
 
 #[test]
