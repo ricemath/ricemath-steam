@@ -39,6 +39,23 @@ Windows uses `ricemath-steam-capi-<version>-<target>.zip`.
 | `x86_64-apple-darwin` | macOS, Intel |
 | `aarch64-apple-darwin` | macOS, Apple silicon |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+| `aarch64-pc-windows-msvc` | Windows, Arm64, MSVC |
+
+### Archives for a fixed processor level
+
+The normal archive (`baseline`) is the recommended one. It runs on every processor of its target.
+The other archives are for Linux and Windows on x86-64 only. Their name ends with the level:
+`ricemath-steam-capi-<version>-<target>-<level>`. They are built without fused multiply-add, so the results have the same bits as the normal archive.
+
+| Level | Archive | Use |
+| --- | --- | --- |
+| `baseline` | `ricemath-steam-capi-<version>-<target>` | Normal, recommended, any processor |
+| `x86-64-v3` | `ricemath-steam-capi-<version>-<target>-x86-64-v3` | AVX2 class processors |
+| `x86-64-v4` | `ricemath-steam-capi-<version>-<target>-x86-64-v4` | AVX-512 class processors |
+
+On Linux, run `/lib64/ld-linux-x86-64.so.2 --help` and read the lines `x86-64-v3 (supported, searched)` and `x86-64-v4`.
+A program stops on a processor below the level of its archive.
+When a release runner has no x86-64-v4, the archive is built and not run; the release text says so.
 
 Each archive has `include/ricemath_steam.h` and the libraries in `lib/`.
 It also has `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
