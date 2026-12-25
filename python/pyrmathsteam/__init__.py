@@ -7,6 +7,7 @@ C library. Both give the same public names, signatures, results and error classe
 
 import importlib
 
+from ._bulk import call_array, call_batch
 from ._types import NAMES, LibraryNotFoundError, Region, State
 
 _ERRORS = (
@@ -50,4 +51,5 @@ __all__ = [
     "UnknownError",
     "__version__",
 ]
+__all__ += ["call_array", "call_batch"]
 __all__ += list(FUNCTIONS)

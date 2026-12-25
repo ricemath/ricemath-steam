@@ -1,8 +1,12 @@
 # Copyright (c) 2026 Kevin J. Rice
 import enum
+from collections.abc import Sequence
+from typing import Any
 from dataclasses import dataclass
 
 __all__ = [
+    "call_array",
+    "call_batch",
     "InvalidInputError",
     "LibraryNotFoundError",
     "NoValueError",
@@ -195,3 +199,6 @@ def dielectric_constant(t: float, rho: float) -> float: ...
 def dielectric_constant_f32(t: float, rho: float) -> float: ...
 def refractive_index(t: float, rho: float, wavelength: float) -> float: ...
 def refractive_index_f32(t: float, rho: float, wavelength: float) -> float: ...
+
+def call_batch(function: str, inputs: Sequence[Any], outputs: Sequence[Any], status: Any) -> None: ...
+def call_array(function: str, inputs: Sequence[Any]) -> tuple[tuple[Any, ...], Any]: ...
