@@ -97,6 +97,20 @@ const steam = await load(bytes);
 | [`vaporizationEnthalpy`](#vaporizationenthalpy) | Tells you how much heat turns one kilogram of boiling water into steam. |
 | [`b23Pressure`](#b23pressure) | Tells you the pressure on the line between steam and dense water. |
 | [`b23Temperature`](#b23temperature) | Tells you the temperature on the line between steam and dense water. |
+| [`statePx`](#statepx) | Tells you the state of wet steam, when you know pressure and vapor fraction. |
+| [`stateTx`](#statetx) | Tells you the state of wet steam, when you know temperature and vapor fraction. |
+| [`stateTs`](#statets) | Tells you the state, when you know temperature and entropy. |
+| [`stateTv`](#statetv) | Tells you the state, when you know temperature and specific volume. |
+| [`stateTrho`](#statetrho) | Tells you the state, when you know temperature and density. |
+| [`statePv`](#statepv) | Tells you the state, when you know pressure and specific volume. |
+| [`stateHs`](#statehs) | Tells you the state, when you know enthalpy and entropy. Use it for a turbine or a compressor. |
+| [`pressuresTs`](#pressurests) | Tells you the pressures of the states that have one temperature and one entropy. Use it when `stateTs` says `ambiguous`. |
+| [`ionizationPkw`](#ionizationpkw) | Tells you the ionization constant of water as pKw, when you know temperature and density. |
+| [`ionizationPkwPt`](#ionizationpkwpt) | Tells you pKw of water, when you know pressure and temperature. |
+| [`ionizationPkwSaturatedLiquid`](#ionizationpkwsaturatedliquid) | Tells you pKw of boiling liquid water, when you know the temperature. |
+| [`neutralPh`](#neutralph) | Tells you the pH of neutral water, when you know pressure and temperature. |
+| [`property`](#property) | Tells you one property of water, when you know two other properties. The properties are given by integer code. |
+| [`propertyText`](#propertytext) | Tells you one property of water by name, when you know two other properties by name. Names are not case sensitive. |
 | [`thermalCoefficientsPt`](#thermalcoefficientspt) | Tells you three thermal coefficients of water or steam. |
 | [`region5ThermalCoefficients`](#region5thermalcoefficients) | Tells you three thermal coefficients of very hot steam. |
 | [`qualityPh`](#qualityph) | Tells you the share of steam in a boiling mixture by mass. |
@@ -120,7 +134,7 @@ const steam = await load(bytes);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
   - In detail: an input is NaN, infinite or not more than 0 (`InvalidInput`), an input is outside its range (`OutOfRange`), or the result is not a finite number (`NoValue`). The function does not check that the water is really liquid.
 - **Example:**
@@ -150,7 +164,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
   - In detail: an input is NaN, infinite or not more than 0 (`InvalidInput`), an input is outside its range (`OutOfRange`), or the result is not a finite number (`NoValue`). The function does not check that the water is really steam.
 - **Example:**
@@ -180,7 +194,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
   - In detail: an input is NaN, infinite or not more than 0 (`InvalidInput`), an input is outside its range (`OutOfRange`), or the result is not a finite number (`NoValue`). The function does not check the zone boundaries.
 - **Example:**
@@ -210,7 +224,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -238,7 +252,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
   - In detail: an input is NaN, infinite or not more than 0 (`InvalidInput`), an input is outside its range (`OutOfRange`), or the result is not a finite number (`NoValue`).
 - **Example:**
@@ -268,7 +282,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -296,7 +310,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -324,7 +338,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A `number`: the region code, 1 (liquid), 2 (steam), 3 (dense fluid) or 5 (high-temperature steam).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - In detail: an input is NaN, infinite or not more than 0, or an input is outside its range.
 - **Example:**
 
@@ -352,7 +366,7 @@ console.log(steam.f64.regionOf(3, 300));
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - In detail: an input is NaN, infinite or not more than 0, an input is outside its range, or the point is in region 3. Region 3 needs the density, so use `region3` for it.
 - **Example:**
 
@@ -381,7 +395,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -409,7 +423,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -436,7 +450,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - In detail: `t` is NaN, infinite or not more than 0, or `t` is outside its range.
 - **Example:**
 
@@ -464,7 +478,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - In detail: `t` is NaN, infinite or not more than 0, or `t` is outside its range.
 - **Example:**
 
@@ -492,7 +506,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -519,7 +533,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -546,7 +560,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A `number` in MPa.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - In detail: `t` is NaN, infinite or not more than 0, or `t` is outside its range.
 - **Example:**
 
@@ -573,7 +587,7 @@ console.log(steam.f64.saturationPressure(373.15));
 - **Result:** A `number` in K.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - In detail: `p` is NaN, infinite or not more than 0, or `p` is outside its range.
 - **Example:**
 
@@ -600,7 +614,7 @@ console.log(steam.f64.saturationTemperature(0.1));
 - **Result:** A `number` in MPa/K.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -626,7 +640,7 @@ console.log(steam.f64.saturationPressureSlope(300));
 - **Result:** A `number` in K/MPa.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -652,7 +666,7 @@ console.log(steam.f64.saturationTemperatureSlope(1));
 - **Result:** A `number` in kJ/kg.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -678,7 +692,7 @@ console.log(steam.f64.vaporizationEnthalpy(300));
 - **Result:** A `number` in MPa.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
   - In detail: `t` is NaN, infinite or not more than 0, `t` is outside its range, or the result is not finite.
 - **Example:**
@@ -706,7 +720,7 @@ console.log(steam.f64.b23Pressure(623.15));
 - **Result:** A `number` in K.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
   - In detail: `p` is NaN, infinite or not more than 0, `p` is outside its range, or the result is not finite.
 - **Example:**
@@ -735,7 +749,7 @@ console.log(steam.f64.b23Temperature(25));
 - **Result:** A frozen array `[alpha, kappa, mu]` of three numbers: the three thermal coefficients.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -766,7 +780,7 @@ console.log(steam.f64.thermalCoefficientsPt(3, 300));
 - **Result:** A frozen array `[alpha, kappa, mu]` of three numbers: the three thermal coefficients.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -793,7 +807,7 @@ console.log(steam.f64.region5ThermalCoefficients(1, 1500));
 - **Result:** A `number` in kg/kg, from 0 to 1.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -820,7 +834,7 @@ console.log(steam.f64.qualityPh(1, 1500));
 - **Result:** A `number` in kg/kg, from 0 to 1.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -847,7 +861,7 @@ console.log(steam.f64.qualityPs(1, 5));
 - **Result:** A frozen array `[v, u, h, s]` of four numbers: volume (m³/kg), energy (kJ/kg), enthalpy (kJ/kg), entropy (kJ/(kg K)).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
 - **Example:**
 
 ```js
@@ -879,7 +893,7 @@ console.log(steam.f64.wetPropertiesPx(1, 0.5));
 - **Result:** A `number` in Pa s.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
   - In detail: `rho` is NaN, infinite or negative, `t` is NaN, infinite or not more than 0, `t` is outside its range, or the result is not finite.
 - **Example:**
@@ -908,7 +922,7 @@ console.log(steam.f64.viscosity(1000, 300));
 - **Result:** A `number` in W/(m K).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
   - In detail: `rho` is NaN, infinite or negative, `t` is NaN, infinite or not more than 0, `t` is outside its range, or the result is not finite.
 - **Example:**
@@ -936,7 +950,7 @@ console.log(steam.f64.thermalConductivityBackground(1000, 300));
 - **Result:** A `number` in N/m.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - In detail: `t` is NaN, infinite or not more than 0, or `t` is outside its range.
 - **Example:**
 
@@ -964,7 +978,7 @@ console.log(steam.f64.surfaceTension(300));
 - **Result:** A `number` without a unit (relative permittivity).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 (`rho`: negative). Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
 - **Example:**
 
@@ -993,7 +1007,7 @@ console.log(steam.f64.dielectricConstant(298.15, 997));
 - **Result:** A `number` without a unit.
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 (`rho`: negative). Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
 - **Example:**
 
@@ -1021,7 +1035,7 @@ console.log(steam.f64.refractiveIndex(298.15, 997, 0.589));
 - **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
 - **Example:**
 
@@ -1050,7 +1064,7 @@ console.log(state.rho, state.h, state.w);
 - **Result:** A `number` in W/(m K).
 - **Errors:** the function throws `SteamError`.
   - `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 (`rho`: negative). Give a finite number.
-  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the Inputs table.
+  - `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.
   - `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
 - **Example:**
 
@@ -1064,6 +1078,195 @@ console.log(steam.f64.thermalConductivityRhoT(222, 647.35));
 
 - **Method:** Evaluates the IAPWS conductivity equation with the critical enhancement.
 
+### `statePx`
+- **In plain words:** Tells you the state of wet steam, when you know pressure and vapor fraction.
+- **Call:** `steam.f64.statePx(p, x)`. For single precision, use `steam.f32.statePx(...)`. TypeScript type: `statePx(p: number, x: number): State`.
+- **Inputs:** `p`: `number`; MPa; pressure; from the saturation pressure at 273.15 K to that at 623.15 K; `x`: `number`; vapor mass fraction; from 0 to 1
+- **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+const s = steam.f64.statePx(1, 0.5);
+console.log(s.t, s.h);
+```
+```text
+453.03563239146666 1769.9011910100367
+```
+### `stateTx`
+- **In plain words:** Tells you the state of wet steam, when you know temperature and vapor fraction.
+- **Call:** `steam.f64.stateTx(t, x)`. For single precision, use `steam.f32.stateTx(...)`. TypeScript type: `stateTx(t: number, x: number): State`.
+- **Inputs:** `t`: `number`; K; temperature; from 273.15 to 623.15; `x`: `number`; vapor mass fraction; from 0 to 1
+- **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+console.log(steam.f64.stateTx(373.15, 1).p);
+```
+```text
+0.10141797792131028
+```
+### `stateTs`
+- **In plain words:** Tells you the state, when you know temperature and entropy.
+- **Call:** `steam.f64.stateTs(t, s)`. For single precision, use `steam.f32.stateTs(...)`. TypeScript type: `stateTs(t: number, s: number): State`.
+- **Inputs:** `t`: `number`; K; temperature; from 273.15 to 2273.15; `s`: `number`; kJ/(kg K); entropy; finite
+- **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+const a = steam.f64.region2(1, 700);
+console.log(steam.f64.stateTs(a.t, a.s).p);
+```
+```text
+1
+```
+### `stateTv`
+- **In plain words:** Tells you the state, when you know temperature and specific volume.
+- **Call:** `steam.f64.stateTv(t, v)`. For single precision, use `steam.f32.stateTv(...)`. TypeScript type: `stateTv(t: number, v: number): State`.
+- **Inputs:** `t`: `number`; K; temperature; from 273.15 to 2273.15; `v`: `number`; m³/kg; specific volume; more than 0
+- **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+const a = steam.f64.region2(1, 700);
+console.log(steam.f64.stateTv(a.t, a.v).p);
+```
+```text
+1
+```
+### `stateTrho`
+- **In plain words:** Tells you the state, when you know temperature and density.
+- **Call:** `steam.f64.stateTrho(t, rho)`. For single precision, use `steam.f32.stateTrho(...)`. TypeScript type: `stateTrho(t: number, rho: number): State`.
+- **Inputs:** `t`: `number`; K; temperature; from 273.15 to 2273.15; `rho`: `number`; kg/m³; density; more than 0
+- **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+const a = steam.f64.region2(1, 700);
+console.log(steam.f64.stateTrho(a.t, a.rho).p);
+```
+```text
+1
+```
+### `statePv`
+- **In plain words:** Tells you the state, when you know pressure and specific volume.
+- **Call:** `steam.f64.statePv(p, v)`. For single precision, use `steam.f32.statePv(...)`. TypeScript type: `statePv(p: number, v: number): State`.
+- **Inputs:** `p`: `number`; MPa; pressure; more than 0, at most 100; `v`: `number`; m³/kg; specific volume; more than 0
+- **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+const a = steam.f64.region2(1, 700);
+console.log(steam.f64.statePv(a.p, a.v).t);
+```
+```text
+700
+```
+### `stateHs`
+- **In plain words:** Tells you the state, when you know enthalpy and entropy. Use it for a turbine or a compressor.
+- **Call:** `steam.f64.stateHs(h, s)`. For single precision, use `steam.f32.stateHs(...)`. TypeScript type: `stateHs(h: number, s: number): State`.
+- **Inputs:** `h`: `number`; kJ/kg; enthalpy; finite; `s`: `number`; kJ/(kg K); entropy; finite
+- **Result:** A frozen `State` object with the number fields `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` (kJ/kg), `h` (kJ/kg), `s` (kJ/(kg K)), `cp` (kJ/(kg K)), `cv` (kJ/(kg K)), `w` (m/s). A wet state has `cp`, `cv` and `w` as NaN.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+const a = steam.f64.region2(1, 700);
+console.log(steam.f64.stateHs(a.h, a.s).p);
+```
+```text
+1
+```
+### `pressuresTs`
+- **In plain words:** Tells you the pressures of the states that have one temperature and one entropy. Use it when `stateTs` says `ambiguous`.
+- **Call:** `steam.f64.pressuresTs(t, s)`. For single precision, use `steam.f32.pressuresTs(...)`. TypeScript type: `pressuresTs(t: number, s: number): readonly [number, number]`.
+- **Inputs:** `t`: `number`; K; temperature; from 273.15 to 2273.15; `s`: `number`; kJ/(kg K); entropy; finite
+- **Result:** A frozen array `[p1, p2]` in MPa. `p2` is NaN when only one state has this entropy.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+const [p1, p2] = steam.f64.pressuresTs(275, steam.f64.region1(2, 275).s);
+console.log(p1, p2);
+```
+```text
+1.9999999999992064 18.88655275613995
+```
+### `ionizationPkw`
+- **In plain words:** Tells you the ionization constant of water as pKw, when you know temperature and density.
+- **Call:** `steam.f64.ionizationPkw(t, rho)`. For single precision, use `steam.f32.ionizationPkw(...)`. TypeScript type: `ionizationPkw(t: number, rho: number): number`.
+- **Inputs:** `t`: `number`; K; temperature; from 273.15 to 1273.15; `rho`: `number`; kg/m³; density; from 0 to 1690
+- **Result:** A `number`, pKw with no unit.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+console.log(steam.f64.ionizationPkw(300, 1000));
+```
+```text
+13.906672285187998
+```
+### `ionizationPkwPt`
+- **In plain words:** Tells you pKw of water, when you know pressure and temperature.
+- **Call:** `steam.f64.ionizationPkwPt(p, t)`. For single precision, use `steam.f32.ionizationPkwPt(...)`. TypeScript type: `ionizationPkwPt(p: number, t: number): number`.
+- **Inputs:** `p`: `number`; MPa; pressure; more than 0, at most 1000; `t`: `number`; K; temperature; from 273.15 to 1273.15
+- **Result:** A `number`, pKw with no unit.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+console.log(steam.f64.ionizationPkwPt(10, 400));
+```
+```text
+11.85000961955274
+```
+### `ionizationPkwSaturatedLiquid`
+- **In plain words:** Tells you pKw of boiling liquid water, when you know the temperature.
+- **Call:** `steam.f64.ionizationPkwSaturatedLiquid(t)`. For single precision, use `steam.f32.ionizationPkwSaturatedLiquid(...)`. TypeScript type: `ionizationPkwSaturatedLiquid(t: number): number`.
+- **Inputs:** `t`: `number`; K; temperature; from 273.15 to 647.096
+- **Result:** A `number`, pKw with no unit.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+console.log(steam.f64.ionizationPkwSaturatedLiquid(300));
+```
+```text
+13.933992778033602
+```
+### `neutralPh`
+- **In plain words:** Tells you the pH of neutral water, when you know pressure and temperature.
+- **Call:** `steam.f64.neutralPh(p, t)`. For single precision, use `steam.f32.neutralPh(...)`. TypeScript type: `neutralPh(p: number, t: number): number`.
+- **Inputs:** `p`: `number`; MPa; pressure; more than 0, at most 1000; `t`: `number`; K; temperature; from 273.15 to 1273.15
+- **Result:** A `number`, pH with no unit.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+console.log(steam.f64.neutralPh(10, 400));
+```
+```text
+5.92500480977637
+```
+### `property`
+- **In plain words:** Tells you one property of water, when you know two other properties. The properties are given by integer code.
+- **Call:** `steam.f64.property(output, input1, value1, input2, value2)`. For single precision, use `steam.f32.property(...)`. TypeScript type: `property(output: number, input1: number, value1: number, input2: number, value2: number): number`.
+- **Inputs:** `output`: `number`; code of the result; 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension, 14 Prandtl number; `input1`: `number`; code of the first known property; as `output`; `value1`: `number`; unit of the property; value of the first known property; as the state function of the pair; `input2`: `number`; code of the second known property; as `output`; `value2`: `number`; unit of the property; value of the second known property; as the state function of the pair
+- **Result:** A `number`: K, MPa, kJ/kg, kJ/(kg K), m³/kg, kg/m³ or m/s for the state properties; viscosity in Pa s, conductivity in W/(m K), surface tension in N/m; quality and Prandtl number have no unit.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+console.log(steam.f64.property(5, 1, 10, 0, 700));
+```
+```text
+35.35069987497606
+```
+### `propertyText`
+- **In plain words:** Tells you one property of water by name, when you know two other properties by name. Names are not case sensitive.
+- **Call:** `steam.f64.propertyText(output, input1, value1, input2, value2)`. For single precision, use `steam.f32.propertyText(...)`. TypeScript type: `propertyText(output: string, input1: string, value1: number, input2: string, value2: number): number`.
+- **Inputs:** `output`: `string`; name of the result; temperature, pressure, enthalpy, entropy, volume, density, internal_energy, cp, cv, speed_of_sound, quality, viscosity, thermal_conductivity, surface_tension, prandtl, or the letters T, P, H, S, D, U, Q, C, O, A, V, L, I; `input1`: `string`; name of the first known property; as `output`; `value1`: `number`; unit of the property; value of the first known property; as the state function of the pair; `input2`: `string`; name of the second known property; as `output`; `value2`: `number`; unit of the property; value of the second known property; as the state function of the pair
+- **Result:** A `number`, as `property`.
+- **Errors:** the function throws `SteamError`: `INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0 where it must be. Give a finite number.; `OUT_OF_RANGE` (kind 2): an input is outside its limits. Give a value inside the limits of the inputs.; `NO_VALUE` (kind 3): the result is not a finite number. Move the input away from the edge of its range.
+- **Example:**
+```js
+console.log(steam.f64.propertyText('D', 'P', 10, 'T', 700));
+```
+```text
+35.35069987497606
+```
 ## Errors
 
 A failed call throws `SteamError`. It extends `Error` and has these fields:
@@ -1123,3 +1326,4 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

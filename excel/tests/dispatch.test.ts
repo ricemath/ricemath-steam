@@ -41,6 +41,39 @@ await test("Given region1, when called, then fields spill in documented order", 
     ]);
   }
 });
+await test("Given the new pair functions, when called, then bits match the engine", (): void => {
+  const pairs = [
+    [functions.state_px, steam.f64.statePx, 3, 0.5],
+    [functions.state_tx, steam.f64.stateTx, 400, 0.5],
+    [functions.state_ts, steam.f64.stateTs, 300, 0.5],
+    [functions.state_tv, steam.f64.stateTv, 300, 0.001],
+    [functions.state_trho, steam.f64.stateTrho, 300, 998],
+    [functions.state_pv, steam.f64.statePv, 3, 0.001],
+    [functions.state_hs, steam.f64.stateHs, 2800, 6.5],
+  ] as const;
+  for (const [cell, direct, a, b] of pairs) {
+    const s = direct(a, b);
+    assert.deepEqual(cell(a, b), [[s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w]]);
+  }
+  assert.deepEqual(functions.pressures_ts(500, 7), [[...steam.f64.pressuresTs(500, 7)]]);
+  assert.equal(functions.ionization_pkw(300, 1000), steam.f64.ionizationPkw(300, 1000));
+  assert.equal(functions.ionization_pkw_pt(10, 300), steam.f64.ionizationPkwPt(10, 300));
+  assert.equal(
+    functions.ionization_pkw_saturated_liquid(300),
+    steam.f64.ionizationPkwSaturatedLiquid(300),
+  );
+  assert.equal(functions.neutral_ph(10, 300), steam.f64.neutralPh(10, 300));
+});
+await test("Given the by-name call, when called, then it matches the code form and bad names fail", (): void => {
+  assert.equal(functions.property("D", "P", 10, "T", 700), steam.f64.property(5, 1, 10, 0, 700));
+  assert.equal(
+    functions.property("density", "pressure", 10, "temperature", 700),
+    functions.property("d", "p", 10, "t", 700),
+  );
+  assert.throws((): number => functions.property("Z", "P", 10, "T", 700), /#NUM!.*output/);
+  assert.throws((): number => functions.state_px(3, 2), /#VALUE!.*x/);
+  assert.throws((): number => functions.state_px(NaN, 0.5), /#NUM!.*p/);
+});
 await test("Given invalid input, when called, then NUM names the input", (): void => {
   for (const t of [NaN, Infinity, -1]) {
     assert.throws((): number => functions.b23_pressure(t), /#NUM!.*t/);
