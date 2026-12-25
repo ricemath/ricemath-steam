@@ -380,9 +380,9 @@ fn sat_t(t: f64) -> Result<Option<Pair>, Error> {
 /// # Examples
 ///
 /// ```
-/// let st = ricemath_steam::region1(10.0_f64, 275.0).unwrap();
+/// let st = ricemath_steam::region1(2.0_f64, 275.0).unwrap();
 /// let (a, b) = ricemath_steam::state_pairs::pressures_ts(275.0_f64, st.s).unwrap();
-/// assert!(a > 0.0 && b.is_some() || b.is_none());
+/// assert!((a - 2.0).abs() < 1e-6 && b.is_some_and(|b| b > a));
 /// ```
 ///
 /// # See also
@@ -392,7 +392,17 @@ pub fn pressures_ts<T: Float>(t: T, s: T) -> Result<(T, Option<T>), Error> {
     let t = check("t", t, T_MIN, 2273.15, false, "273.15 K <= t <= 2273.15 K")?;
     let s = finite("s", s)?;
     let mut f = |p: f64| pt(p, t).map(|st| (st.s - s) / s.abs().max(0.461_526));
-    let (roots, n) = scan(geometric(P_MIN, p_top(t), 600), 600, &mut f)?;
+    let (found, n) = scan(geometric(P_MIN, p_top(t), 600), 600, &mut f)?;
+    // The jump of the entropy at the saturation pressure is not a root.
+    let ps = crate::region4::pressure(t);
+    let mut roots = [0.0; 2];
+    let mut n_ok = 0;
+    for r in found.iter().take(n.min(2)) {
+        if t > T_SAT_MAX || (r - ps).abs() > 1.0e-8 * ps {
+            push(&mut roots, &mut n_ok, *r);
+        }
+    }
+    let n = if n > 2 { 3 } else { n_ok };
     match n {
         0 => Err(out(
             "s",
