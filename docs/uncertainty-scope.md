@@ -157,6 +157,14 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `select::state_pt` | in scope | 0 < p <= 100; 273.15 <= t <= 2273.15; p <= 50 above 1073.15; region 3 rejected | S3 saturation; S4 at t=1073.15; region 3 error edges at 623.15 and B23(t) |
 | `select::saturated_liquid` | in scope | 273.15 <= t <= 623.15 | No interior branch; domain edges E and float rounding F |
 | `select::saturated_vapor` | in scope | 273.15 <= t <= 623.15 | No interior branch; domain edges E and float rounding F |
+| `state_pairs::state_px` | out of scope: solved state; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `state_pairs::state_tx` | out of scope: solved state; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `state_pairs::state_ts` | out of scope: solved state; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `state_pairs::state_tv` | out of scope: solved state; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `state_pairs::state_trho` | out of scope: solved state; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `state_pairs::state_pv` | out of scope: solved state; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `state_pairs::state_hs` | out of scope: solved state; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `state_pairs::pressures_ts` | out of scope: solved state; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
 | `select::state_ph` | in scope | 0 < p <= 100; finite h in region 1 or 2, 273.15 <= t <= 1073.15; wet/region 3 gaps rejected | S8: p=Ps(273.15), Ps(623.15), phase h endpoints; error gap, not a numeric join |
 | `select::state_ps` | in scope | 0 < p <= 100; finite s in region 1 or 2, 273.15 <= t <= 1073.15; wet/region 3 gaps rejected | S8: p=Ps(273.15), Ps(623.15), phase s endpoints; error gap, not a numeric join |
 | `select::thermal_coefficients_pt` | in scope | state_pt limits; only regions 1 and 2 | S3 saturation; region 3 and region 5 error edges |
