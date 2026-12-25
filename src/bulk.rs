@@ -37,7 +37,7 @@
 //!
 //! Functions: `b23_pressure`, `b23_temperature`, `saturation_pressure`, `saturation_temperature`, `saturation_pressure_slope`, `saturation_temperature_slope`, `vaporization_enthalpy`, `surface_tension`, `viscosity`, `thermal_conductivity_background`, `thermal_conductivity`, `thermal_conductivity_rho_t`, `dielectric_constant`, `refractive_index`, `ionization_pkw`, `ionization_pkw_pt`, `ionization_pkw_saturated_liquid`, `neutral_ph`, `region5_thermal_coefficients`, `thermal_coefficients_pt`, `quality_ph`, `quality_ps`, `wet_properties_px`, `region1`, `region2`, `region2_metastable`, `region3`, `region3_pt`, `region5`, `region5_ph`, `region5_ps`, `saturated_liquid_region3`, `saturated_vapor_region3`, `state_pt`, `saturated_liquid`, `saturated_vapor`, `state_ph`, `state_ps`, `state_px`, `state_tx`, `state_ts`, `state_tv`, `state_trho`, `state_pv`, `state_hs`.
 
-use crate::{Error, Float};
+use crate::{Error, Float, State};
 
 /// One row of the function table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -429,189 +429,78 @@ pub fn find(name: &str) -> Option<&'static Function> {
 
 const NO: usize = 10;
 
-fn row<T: Float>(id: u16, x: [T; 3]) -> Result<[T; NO], Error> {
-    let nan = T::from_f64(f64::NAN);
+fn pack<T: Float>(values: &[T]) -> [T; NO] {
+    let mut out = [T::from_f64(f64::NAN); NO];
+    for (slot, v) in out.iter_mut().zip(values) {
+        *slot = *v;
+    }
+    out
+}
+
+fn state<T: Float>(s: Result<State<T>, Error>) -> Result<[T; NO], Error> {
+    let s = s?;
+    Ok(pack(&[
+        s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w,
+    ]))
+}
+
+fn row_values<T: Float>(id: u16, x: [T; 3]) -> Result<[T; NO], Error> {
     match id {
-        0 => {
-            let v = crate::b23_pressure(x[0])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        1 => {
-            let v = crate::b23_temperature(x[0])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        2 => {
-            let v = crate::saturation_pressure(x[0])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        3 => {
-            let v = crate::saturation_temperature(x[0])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        4 => {
-            let v = crate::region4::saturation_pressure_slope(x[0])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        5 => {
-            let v = crate::region4::saturation_temperature_slope(x[0])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        6 => {
-            let v = crate::region4::vaporization_enthalpy(x[0])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        7 => {
-            let v = crate::surface_tension(x[0])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        8 => {
-            let v = crate::viscosity(x[0], x[1])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        9 => {
-            let v = crate::thermal_conductivity_background(x[0], x[1])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        10 => {
-            let v = crate::thermal_conductivity(x[0], x[1])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        11 => {
-            let v = crate::thermal_conductivity_rho_t(x[0], x[1])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        12 => {
-            let v = crate::dielectric_constant(x[0], x[1])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        13 => {
-            let v = crate::refractive_index(x[0], x[1], x[2])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        14 => {
-            let v = crate::ionization::ionization_pkw(x[0], x[1])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        15 => {
-            let v = crate::ionization::ionization_pkw_pt(x[0], x[1])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        16 => {
-            let v = crate::ionization::ionization_pkw_saturated_liquid(x[0])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        17 => {
-            let v = crate::ionization::neutral_ph(x[0], x[1])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        18 => {
-            let v = crate::region5::region5_thermal_coefficients(x[0], x[1])?;
-            Ok([v[0], v[1], v[2], nan, nan, nan, nan, nan, nan, nan])
-        }
-        19 => {
-            let v = crate::select::thermal_coefficients_pt(x[0], x[1])?;
-            Ok([v[0], v[1], v[2], nan, nan, nan, nan, nan, nan, nan])
-        }
-        20 => {
-            let v = crate::select::quality_ph(x[0], x[1])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        21 => {
-            let v = crate::select::quality_ps(x[0], x[1])?;
-            Ok([v, nan, nan, nan, nan, nan, nan, nan, nan, nan])
-        }
-        22 => {
-            let v = crate::select::wet_properties_px(x[0], x[1])?;
-            Ok([v[0], v[1], v[2], v[3], nan, nan, nan, nan, nan, nan])
-        }
-        23 => {
-            let s = crate::region1(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        24 => {
-            let s = crate::region2(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        25 => {
-            let s = crate::region2_metastable(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        26 => {
-            let s = crate::region3(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        27 => {
-            let s = crate::region3::region3_pt(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        28 => {
-            let s = crate::region5(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        29 => {
-            let s = crate::region5::region5_ph(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        30 => {
-            let s = crate::region5::region5_ps(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        31 => {
-            let s = crate::region3::saturated_liquid_region3(x[0])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        32 => {
-            let s = crate::region3::saturated_vapor_region3(x[0])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        33 => {
-            let s = crate::state_pt(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        34 => {
-            let s = crate::saturated_liquid(x[0])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        35 => {
-            let s = crate::saturated_vapor(x[0])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        36 => {
-            let s = crate::select::state_ph(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        37 => {
-            let s = crate::select::state_ps(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        38 => {
-            let s = crate::state_pairs::state_px(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        39 => {
-            let s = crate::state_pairs::state_tx(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        40 => {
-            let s = crate::state_pairs::state_ts(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        41 => {
-            let s = crate::state_pairs::state_tv(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        42 => {
-            let s = crate::state_pairs::state_trho(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        43 => {
-            let s = crate::state_pairs::state_pv(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
-        44 => {
-            let s = crate::state_pairs::state_hs(x[0], x[1])?;
-            Ok([s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w])
-        }
+        0 => Ok(pack(&[crate::b23_pressure(x[0])?])),
+        1 => Ok(pack(&[crate::b23_temperature(x[0])?])),
+        2 => Ok(pack(&[crate::saturation_pressure(x[0])?])),
+        3 => Ok(pack(&[crate::saturation_temperature(x[0])?])),
+        4 => Ok(pack(&[crate::region4::saturation_pressure_slope(x[0])?])),
+        5 => Ok(pack(&[crate::region4::saturation_temperature_slope(x[0])?])),
+        6 => Ok(pack(&[crate::region4::vaporization_enthalpy(x[0])?])),
+        7 => Ok(pack(&[crate::surface_tension(x[0])?])),
+        8 => Ok(pack(&[crate::viscosity(x[0], x[1])?])),
+        9 => Ok(pack(&[crate::thermal_conductivity_background(x[0], x[1])?])),
+        10 => Ok(pack(&[crate::thermal_conductivity(x[0], x[1])?])),
+        11 => Ok(pack(&[crate::thermal_conductivity_rho_t(x[0], x[1])?])),
+        12 => Ok(pack(&[crate::dielectric_constant(x[0], x[1])?])),
+        13 => Ok(pack(&[crate::refractive_index(x[0], x[1], x[2])?])),
+        14 => Ok(pack(&[crate::ionization::ionization_pkw(x[0], x[1])?])),
+        15 => Ok(pack(&[crate::ionization::ionization_pkw_pt(x[0], x[1])?])),
+        16 => Ok(pack(&[crate::ionization::ionization_pkw_saturated_liquid(
+            x[0],
+        )?])),
+        17 => Ok(pack(&[crate::ionization::neutral_ph(x[0], x[1])?])),
+        18 => Ok(pack(&crate::region5::region5_thermal_coefficients(
+            x[0], x[1],
+        )?)),
+        19 => Ok(pack(&crate::select::thermal_coefficients_pt(x[0], x[1])?)),
+        20 => Ok(pack(&[crate::select::quality_ph(x[0], x[1])?])),
+        21 => Ok(pack(&[crate::select::quality_ps(x[0], x[1])?])),
+        22 => Ok(pack(&crate::select::wet_properties_px(x[0], x[1])?)),
+        _ => row_states(id, x),
+    }
+}
+
+fn row_states<T: Float>(id: u16, x: [T; 3]) -> Result<[T; NO], Error> {
+    match id {
+        23 => state(crate::region1(x[0], x[1])),
+        24 => state(crate::region2(x[0], x[1])),
+        25 => state(crate::region2_metastable(x[0], x[1])),
+        26 => state(crate::region3(x[0], x[1])),
+        27 => state(crate::region3::region3_pt(x[0], x[1])),
+        28 => state(crate::region5(x[0], x[1])),
+        29 => state(crate::region5::region5_ph(x[0], x[1])),
+        30 => state(crate::region5::region5_ps(x[0], x[1])),
+        31 => state(crate::region3::saturated_liquid_region3(x[0])),
+        32 => state(crate::region3::saturated_vapor_region3(x[0])),
+        33 => state(crate::state_pt(x[0], x[1])),
+        34 => state(crate::saturated_liquid(x[0])),
+        35 => state(crate::saturated_vapor(x[0])),
+        36 => state(crate::select::state_ph(x[0], x[1])),
+        37 => state(crate::select::state_ps(x[0], x[1])),
+        38 => state(crate::state_pairs::state_px(x[0], x[1])),
+        39 => state(crate::state_pairs::state_tx(x[0], x[1])),
+        40 => state(crate::state_pairs::state_ts(x[0], x[1])),
+        41 => state(crate::state_pairs::state_tv(x[0], x[1])),
+        42 => state(crate::state_pairs::state_trho(x[0], x[1])),
+        43 => state(crate::state_pairs::state_pv(x[0], x[1])),
+        44 => state(crate::state_pairs::state_hs(x[0], x[1])),
         _ => Err(Error::NoValue {
             reason: "unknown function",
         }),
@@ -657,23 +546,28 @@ fn run<T: Float>(
         }
     }
     let nan = T::from_f64(f64::NAN);
-    for r in 0..n {
+    for (r, status) in row_status.iter_mut().enumerate() {
         let mut x = [nan; 3];
-        for (k, i) in inputs.iter().enumerate() {
-            x[k] = if i.len() == 1 { i[0] } else { i[r] };
+        for (slot, i) in x.iter_mut().zip(inputs) {
+            let at = if i.len() == 1 { 0 } else { r };
+            *slot = i.get(at).copied().unwrap_or(nan);
         }
-        match row(function, x) {
+        match row_values(function, x) {
             Ok(v) => {
-                for (k, o) in outputs.iter_mut().enumerate() {
-                    o[r] = v[k];
+                for (o, val) in outputs.iter_mut().zip(v) {
+                    if let Some(cell) = o.get_mut(r) {
+                        *cell = val;
+                    }
                 }
-                row_status[r] = 0;
+                *status = 0;
             }
             Err(e) => {
                 for o in outputs.iter_mut() {
-                    o[r] = nan;
+                    if let Some(cell) = o.get_mut(r) {
+                        *cell = nan;
+                    }
                 }
-                row_status[r] = status_code(&e);
+                *status = status_code(&e);
             }
         }
     }
