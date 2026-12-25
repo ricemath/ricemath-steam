@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_steam.h"
 #include "ricemath_steam_uncertain.h"
@@ -110,7 +111,8 @@ typedef int32_t (*propagate_fn)(const double *, const double *, const double *, 
                                 int32_t *, double *, rm_steam_error_detail *);
 static _Thread_local XCHAR note_text[10][256];
 static XLOPER12 *uncertain(propagate_fn fn, int32_t inputs, int32_t outputs, const double *args) {
-    double values[10] = {0}, deviations[10] = {0};
+    double values[10] = {0};
+    double deviations[10] = {0};
     int32_t notes[10] = {0};
     const int32_t code = fn(args, args + inputs, NULL, values, deviations, notes, NULL, NULL);
     if (code != RM_STEAM_OK) {
@@ -119,7 +121,7 @@ static XLOPER12 *uncertain(propagate_fn fn, int32_t inputs, int32_t outputs, con
         return &result;
     }
     for (int32_t k = 0; k < outputs; ++k) {
-        XLOPER12 *row = &cells[3 * k];
+        XLOPER12 *row = cells + (ptrdiff_t)3 * k;
         const int32_t note = notes[k];
         if ((note & 255) == RM_STEAM_NOTE_UNAVAILABLE) {
             row[0].xltype = xltypeErr; row[0].val.err = xlerrNA;

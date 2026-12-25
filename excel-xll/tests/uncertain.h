@@ -35,7 +35,9 @@ static void reference_row(HMODULE module, char *line, unsigned *checked) {
     }
     if (count < 5) { check(0, "reference row"); return; }
     const char *name = strcmp(fields[0], "conductivity_background") == 0 ? "thermal_conductivity_background" : fields[0];
-    double x[3] = {0}, args[6] = {0}, sum = 0;
+    double x[3] = {0};
+    double args[6] = {0};
+    double sum = 0;
     int inputs = 0;
     for (char *token = strtok(fields[1], ","); token != NULL && inputs < 3; token = strtok(NULL, ",")) { x[inputs++] = strtod(token, NULL); }
     for (int i = 0; i < inputs; ++i) { args[i] = x[i]; args[inputs + i] = 1e-9 * fabs(x[i]); }
@@ -43,12 +45,13 @@ static void reference_row(HMODULE module, char *line, unsigned *checked) {
         const double term = strtod(fields[4 + i], NULL) * args[inputs + i];
         sum += term * term;
     }
-    const double expected = sqrt(sum), value = strtod(fields[3], NULL);
+    const double expected = sqrt(sum);
+    const double value = strtod(fields[3], NULL);
     const long index = strtol(fields[2], NULL, 10);
     const XLOPER12 *got = call_u(module, name, args, inputs);
     check(got != NULL && got->xltype == xltypeMulti && got->val.array.columns == 3 && index < got->val.array.rows, name);
     if (got == NULL || got->xltype != xltypeMulti || index >= got->val.array.rows) { return; }
-    const XLOPER12 *row = &got->val.array.lparray[3 * index];
+    const XLOPER12 *row = got->val.array.lparray + (ptrdiff_t)3 * index;
     check(row[0].xltype == xltypeNum && fabs(row[0].val.num - value) <= 1e-9 * fabs(value), "reference value");
     check(row[1].xltype == xltypeNum && fabs(row[1].val.num - expected) <= 1e-6 * expected + 1e-15, "reference std_dev");
     ++*checked;
