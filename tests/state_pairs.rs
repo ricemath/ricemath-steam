@@ -193,70 +193,40 @@ fn liquid_below_277k_entropy_has_two_pressures() {
     }
 }
 
-/// Given an invalid argument, when a pair function runs, then it gives an error naming it.
+fn names(r: Result<State<f64>, Error>) -> Option<(&'static str, bool)> {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => Some((name, true)),
+        Err(Error::OutOfRange { name, .. }) => Some((name, false)),
+        _ => None,
+    }
+}
+
+/// Given an invalid argument, when a pair function runs, then it gives an error naming it:
+/// `true` is `InvalidInput`, `false` is `OutOfRange`.
 #[test]
 fn invalid_arguments_give_errors() {
-    assert!(matches!(
-        state_px(1.0_f64, 1.5),
-        Err(Error::OutOfRange { name: "x", .. })
-    ));
-    assert!(matches!(
-        state_px(1.0_f64, -0.1),
-        Err(Error::OutOfRange { name: "x", .. })
-    ));
-    assert!(matches!(
-        state_px(100.0_f64, 0.5),
-        Err(Error::OutOfRange { name: "p", .. })
-    ));
-    assert!(matches!(
-        state_px(f64::NAN, 0.5),
-        Err(Error::InvalidInput { name: "p", .. })
-    ));
-    assert!(matches!(
-        state_tx(200.0_f64, 0.5),
-        Err(Error::OutOfRange { name: "t", .. })
-    ));
-    assert!(matches!(
-        state_tx(630.0_f64, 0.5),
-        Err(Error::OutOfRange { name: "t", .. })
-    ));
-    assert!(matches!(
-        state_tx(400.0_f64, 2.0),
-        Err(Error::OutOfRange { name: "x", .. })
-    ));
-    assert!(matches!(
-        state_ts(f64::NAN, 1.0),
-        Err(Error::InvalidInput { name: "t", .. })
-    ));
-    assert!(matches!(
-        state_ts(300.0_f64, f64::INFINITY),
-        Err(Error::InvalidInput { name: "s", .. })
-    ));
-    assert!(state_ts(300.0_f64, -50.0).is_err());
-    assert!(matches!(
-        state_tv(300.0_f64, -1.0),
-        Err(Error::InvalidInput { name: "v", .. })
-    ));
-    assert!(matches!(
-        state_tv(100.0_f64, 1.0),
-        Err(Error::OutOfRange { name: "t", .. })
-    ));
-    assert!(matches!(
-        state_trho(300.0_f64, 0.0),
-        Err(Error::InvalidInput { name: "rho", .. })
-    ));
-    assert!(matches!(
-        state_pv(101.0_f64, 1.0),
-        Err(Error::OutOfRange { name: "p", .. })
-    ));
-    assert!(matches!(
-        state_pv(1.0_f64, 0.0),
-        Err(Error::InvalidInput { name: "v", .. })
-    ));
-    assert!(matches!(
-        state_hs(f64::NAN, 1.0),
-        Err(Error::InvalidInput { name: "h", .. })
-    ));
-    assert!(state_hs(1.0e6_f64, 1.0).is_err());
-    assert!(state_hs(-1.0e6_f64, 1.0).is_err());
+    let nan = f64::NAN;
+    let cases = [
+        (names(state_px(1.0, 1.5)), Some(("x", false))),
+        (names(state_px(1.0, -0.1)), Some(("x", false))),
+        (names(state_px(100.0, 0.5)), Some(("p", false))),
+        (names(state_px(nan, 0.5)), Some(("p", true))),
+        (names(state_tx(200.0, 0.5)), Some(("t", false))),
+        (names(state_tx(630.0, 0.5)), Some(("t", false))),
+        (names(state_tx(400.0, 2.0)), Some(("x", false))),
+        (names(state_ts(nan, 1.0)), Some(("t", true))),
+        (names(state_ts(300.0, f64::INFINITY)), Some(("s", true))),
+        (names(state_ts(300.0, -50.0)), Some(("s", false))),
+        (names(state_tv(300.0, -1.0)), Some(("v", true))),
+        (names(state_tv(100.0, 1.0)), Some(("t", false))),
+        (names(state_trho(300.0, 0.0)), Some(("rho", true))),
+        (names(state_pv(101.0, 1.0)), Some(("p", false))),
+        (names(state_pv(1.0, 0.0)), Some(("v", true))),
+        (names(state_hs(nan, 1.0)), Some(("h", true))),
+        (names(state_hs(1.0e6, 1.0)), Some(("h", false))),
+        (names(state_hs(-1.0e6, 1.0)), Some(("h", false))),
+    ];
+    for (got, want) in cases {
+        assert_eq!(got, want);
+    }
 }
