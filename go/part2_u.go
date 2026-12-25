@@ -378,14 +378,13 @@ func qualityOf[T Numeric](name string, value, stdDev []T, corr [][]float64) (Pro
 		return r, err
 	}
 	liquid, vapor, err := wetPhases(toF64(value[0]))
-	if err != nil {
-		return r, nil
+	if err == nil {
+		ya, yb := liquid.H, vapor.H
+		if name == "s" {
+			ya, yb = liquid.S, vapor.S
+		}
+		r.Output.Warning = nearRange(name, toF64(value[1]), toF64(stdDev[1]), ya, yb)
 	}
-	ya, yb := liquid.H, vapor.H
-	if name == "s" {
-		ya, yb = liquid.S, vapor.S
-	}
-	r.Output.Warning = nearRange(name, toF64(value[1]), toF64(stdDev[1]), ya, yb)
 	return r, nil
 }
 
