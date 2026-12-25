@@ -55,6 +55,5 @@ __all__ = [
     "SteamError",
     "UnknownError",
     "__version__",
-    *FUNCTIONS,
-    *PAIR_FUNCTIONS,
 ]
+__all__ += list({**FUNCTIONS, **PAIR_FUNCTIONS})
