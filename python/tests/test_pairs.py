@@ -4,9 +4,8 @@
 import math
 from pathlib import Path
 
-import pytest
-
 import pyrmathsteam as steam
+import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
 
