@@ -70,6 +70,7 @@ pub mod batch;
 pub mod conductivity;
 pub mod conductivity_critical;
 pub mod dielectric;
+pub mod ionization;
 pub mod refractive;
 pub mod region1;
 pub mod region2;
@@ -95,6 +96,7 @@ pub use batch::{
 pub use conductivity::thermal_conductivity_background;
 pub use conductivity_critical::{thermal_conductivity, thermal_conductivity_rho_t};
 pub use dielectric::dielectric_constant;
+pub use ionization::{ionization_pkw, ionization_pkw_pt, ionization_pkw_saturated_liquid, neutral_ph};
 pub use refractive::refractive_index;
 pub use region1::region1;
 pub use region2::region2;
