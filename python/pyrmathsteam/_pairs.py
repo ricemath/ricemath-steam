@@ -2,7 +2,6 @@
 """State pairs, the property-by-name call and the ionization constant (ctypes layer only)."""
 
 import ctypes
-import inspect
 import math
 from collections.abc import Callable
 
@@ -53,7 +52,7 @@ def _state_function(name: str, count: int, *, single: bool) -> Callable[..., Sta
         )
         return State(**{field: getattr(out, field) for field in _FIELDS})
 
-    call.__name__ = call.__qualname__ = public
+    call.__name__ = public
     return call
 
 
@@ -73,7 +72,7 @@ def _value_function(name: str, count: int, *, single: bool) -> Callable[..., flo
         )
         return float(out.value)
 
-    call.__name__ = call.__qualname__ = public
+    call.__name__ = public
     return call
 
 
@@ -94,7 +93,7 @@ def _pressures_function(*, single: bool) -> Callable[[float, float], tuple[float
         )
         return tuple(v for v in out if not math.isnan(v))  # drop the NaN of one root
 
-    call.__name__ = call.__qualname__ = public
+    call.__name__ = public
     return call
 
 
@@ -119,7 +118,7 @@ def _property_function(*, single: bool) -> Callable[..., float]:
         check(status, detail)
         return float(out.value)
 
-    call.__name__ = call.__qualname__ = public
+    call.__name__ = public
     return call
 
 
@@ -152,7 +151,7 @@ def _property_text_function(*, single: bool) -> Callable[..., float]:
         check(status, detail)
         return float(out.value)
 
-    call.__name__ = call.__qualname__ = public
+    call.__name__ = public
     return call
 
 
@@ -169,21 +168,3 @@ for _single in (False, True):
     PAIR_FUNCTIONS["property" + _tag] = _property_function(single=_single)
     PAIR_FUNCTIONS["property_text" + _tag] = _property_text_function(single=_single)
 
-
-_NAMES = {
-    **dict(_STATE_PAIRS),
-    "ionization_pkw": ("t", "rho"),
-    "ionization_pkw_pt": ("p", "t"),
-    "ionization_pkw_saturated_liquid": ("t",),
-    "neutral_ph": ("p", "t"),
-    "pressures_ts": ("t", "s"),
-    "property": ("output", "input1", "value1", "input2", "value2"),
-    "property_text": ("output", "input1", "value1", "input2", "value2"),
-}
-for _key, _function in PAIR_FUNCTIONS.items():
-    _function.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
-        [
-            inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD)
-            for n in _NAMES[_key.removesuffix("_f32")]
-        ]
-    )
