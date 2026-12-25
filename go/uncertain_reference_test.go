@@ -32,6 +32,10 @@ func uncertainReference(name string, x []float64) (out []Propagated[float64], ok
 		return state(Region2Propagate(x, z, nil))
 	case "region5":
 		return state(Region5Propagate(x, z, nil))
+	case "region5_ph":
+		return state(Region5PhPropagate(x, z, nil))
+	case "region5_ps":
+		return state(Region5PsPropagate(x, z, nil))
 	case "saturation_pressure":
 		return one(SaturationPressurePropagate(x, z, nil))
 	case "saturation_pressure_slope":
