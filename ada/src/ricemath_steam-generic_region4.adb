@@ -232,4 +232,58 @@ package body Ricemath_Steam.Generic_Region4 is
          [1 => 1.0 / Slope (Temperature (P.Value)),
           others => 0.0]);
    end Saturation_Temperature;
+
+   function Saturation_Pressure_Slope (T : Uncertain.Measured)
+      return Uncertain.Result
+   is
+      Plain : constant Values.Real_Result :=
+        Saturation_Pressure_Slope (Uncertain.To_Real (T.Value));
+      function F (X : Long_Float) return Long_Float is (Slope (X));
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      return Uncertain.Propagate
+        ([T], T_Limit, Plain.Value,
+         [1 => Uncertain.Derivative (F'Access, T.Value), others => 0.0]);
+   end Saturation_Pressure_Slope;
+
+   function Saturation_Temperature_Slope (P : Uncertain.Measured)
+      return Uncertain.Result
+   is
+      Plain : constant Values.Real_Result :=
+        Saturation_Temperature_Slope (Uncertain.To_Real (P.Value));
+      function F (X : Long_Float) return Long_Float is
+        (1.0 / Slope (Temperature (X)));
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      return Uncertain.Propagate
+        ([P], P_Limit, Plain.Value,
+         [1 => Uncertain.Derivative (F'Access, P.Value), others => 0.0]);
+   end Saturation_Temperature_Slope;
+
+   function Vaporization_Enthalpy (T : Uncertain.Measured)
+      return Uncertain.Result
+   is
+      Plain : constant Values.Real_Result :=
+        Vaporization_Enthalpy (Uncertain.To_Real (T.Value));
+      function F (X : Long_Float) return Long_Float is
+         P : constant Long_Float := Pressure (X);
+         V : constant Wide2.Core.Values.State_Result :=
+           Wide2.Core.From_Gibbs (P, X, Wide2.Gibbs_At (P, X));
+         L : constant Wide1.Core.Values.State_Result :=
+           Wide1.Core.From_Gibbs (P, X, Wide1.Gibbs_At (P, X));
+      begin
+         return V.Value.H - L.Value.H;
+      end F;
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      return Uncertain.Propagate
+        ([T], T_Limit, Plain.Value,
+         [1 => Uncertain.Derivative (F'Access, T.Value), others => 0.0]);
+   end Vaporization_Enthalpy;
 end Ricemath_Steam.Generic_Region4;

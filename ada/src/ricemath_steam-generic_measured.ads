@@ -46,6 +46,12 @@ is
    --  with r the identity, and the near_limit note. Nominal is the plain
    --  result and keeps its bits.
 
+   function Derivative
+     (F : not null access function (X : Long_Float) return Long_Float;
+      X : Long_Float) return Long_Float;
+   --  Five-point central difference of F at X with the step 1e-4 max (|X|, 1);
+   --  the error is far below 1e-9 of the slope for the smooth functions here.
+
    function Value (O : Output) return Real;
    --  Raises Constraint_Error when the output is unavailable.
    function Std_Dev (O : Output) return Real;

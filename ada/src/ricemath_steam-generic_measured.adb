@@ -55,6 +55,16 @@ package body Ricemath_Steam.Generic_Measured is
       elsif X < Long_Float (Real'First) then Real'First
       else Real (X));
 
+   function Derivative
+     (F : not null access function (X : Long_Float) return Long_Float;
+      X : Long_Float) return Long_Float
+   is
+      H : constant Long_Float := 1.0e-4 * (if abs X > 1.0 then abs X else 1.0);
+   begin
+      return (8.0 * (F (X + H) - F (X - H)) - (F (X + 2.0 * H) - F (X - 2.0 * H)))
+        / (12.0 * H);
+   end Derivative;
+
    function Value (O : Output) return Real is
    begin
       if O.Kind = Unavailable then

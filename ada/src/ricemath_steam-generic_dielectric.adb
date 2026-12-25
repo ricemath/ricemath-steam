@@ -78,4 +78,29 @@ package body Ricemath_Steam.Generic_Dielectric is
       end if;
       return Value (Epsilon (Long_Float (Tk.Value), Long_Float (Rk.Value)));
    end Dielectric_Constant;
+
+   Limits : constant Uncertain.Limit_Array :=
+     [(Name => Core_Texts.T_Name'Access, Lo => 238.0, Hi => 873.0),
+      (Name => Core_Texts.Rho_Name'Access, Lo => 0.0, Hi => 1300.0)];
+
+   function Dielectric_Constant (T, Rho : Uncertain.Measured)
+     return Uncertain.Result
+   is
+      Plain : constant Values.Real_Result :=
+        Dielectric_Constant
+          (Uncertain.To_Real (T.Value), Uncertain.To_Real (Rho.Value));
+      function By_T (X : Long_Float) return Long_Float is
+        (Epsilon (X, Rho.Value));
+      function By_Rho (X : Long_Float) return Long_Float is
+        (Epsilon (T.Value, X));
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      return Uncertain.Propagate
+        ([T, Rho], Limits, Plain.Value,
+         [1 => Uncertain.Derivative (By_T'Access, T.Value),
+          2 => Uncertain.Derivative (By_Rho'Access, Rho.Value),
+          others => 0.0]);
+   end Dielectric_Constant;
 end Ricemath_Steam.Generic_Dielectric;
