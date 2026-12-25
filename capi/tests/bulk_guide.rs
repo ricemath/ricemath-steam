@@ -9,13 +9,14 @@ mod tests {
     fn guide_examples_print_what_the_guide_shows() {
         // Given the guide and the C library of this build, when its Python examples run, then each prints the shown text.
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-        let exe = std::env::current_exe().unwrap();
-        let target = exe.parent().unwrap().parent().unwrap().to_path_buf();
-        let lib = target.join("libricemath_steam_capi.so");
-        if !lib.is_file() {
-            eprintln!("skipped: {} is missing", lib.display());
+        let found = ["release", "debug"]
+            .iter()
+            .map(|d| root.join("target").join(d).join("libricemath_steam_capi.so"))
+            .find(|p| p.is_file());
+        let Some(lib) = found else {
+            eprintln!("skipped: libricemath_steam_capi.so is not built");
             return;
-        }
+        };
         let done = Command::new("python3")
             .args(["tools/check_bulk_docs.py", "--examples"])
             .current_dir(&root)
