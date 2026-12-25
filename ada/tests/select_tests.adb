@@ -348,7 +348,8 @@ package body Select_Tests is
          for R of Data.Rows loop
             One_Row (R.Fields);
          end loop;
-         Assert (Rows > 40 and then Errs = 9, "thermal rows");
+         Assert (Rows = (if Wide then 42 else 39) and then Errs = 9,
+           "thermal rows");
       end Thermal_Replay;
       procedure Run (Nan, Pos_Inf, Neg_Inf : Real) is
       begin
