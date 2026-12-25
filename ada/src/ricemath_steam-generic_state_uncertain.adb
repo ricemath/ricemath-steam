@@ -248,6 +248,50 @@ package body Ricemath_Steam.Generic_State_Uncertain is
         (Inputs, Limits, Plain.Count, Nominals (Plain), Slopes);
    end Run;
 
+   --  Saturated region 3: rho solves p (rho, t) = p_sat (t), so the total
+   --  derivative in t uses the slope of p_sat and the (rho, t) form.
+   function Run_Sat
+     (T : Measured; Limits : Uncertain.Limit_Array; Plain : Flat)
+      return Uncertain.Vector_Result;
+   function Run_Sat
+     (T : Measured; Limits : Uncertain.Limit_Array; Plain : Flat)
+      return Uncertain.Vector_Result
+   is
+      function Forward (X : In_Vec) return Flat;
+      function Forward (X : In_Vec) return Flat is
+        (G3 (W3.Region3 (X (1), X (2))));
+      Jac : Uncertain.Slope_Table;
+      Good : Boolean;
+      Xs : In_Vec := [Plain.V (3), T.Value, 0.0];
+      Slopes : Uncertain.Slope_Table := [others => [others => 0.0]];
+      Dp : constant W4.Core.Values.Real_Result :=
+        W4.Saturation_Pressure_Slope (T.Value);
+      Rho_T : Long_Float;
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      Jacobian (Forward'Access, Xs, 2, Plain.Count, 1.0e-3, Jac, Good);
+      if Good and then Jac (1) (1) /= 0.0 then
+         --  One Newton step removes the rounding of the bisection.
+         Xs (1) := Xs (1) - (Forward (Xs).V (1) - W4.Pressure (T.Value))
+           / Jac (1) (1);
+         Jacobian (Forward'Access, Xs, 2, Plain.Count, 1.0e-3, Jac, Good);
+      end if;
+      if not Good or else not Dp.Ok or else Jac (1) (1) = 0.0 then
+         return Uncertain.Unavailable_Vector
+           (Plain.Count, Gradient_Reason'Access);
+      end if;
+      Rho_T := (Dp.Value - Jac (1) (2)) / Jac (1) (1);
+      for K in 1 .. Plain.Count loop
+         Slopes (K) (1) := Jac (K) (1) * Rho_T + Jac (K) (2);
+      end loop;
+      Slopes (1) (1) := Dp.Value;
+      Slopes (2) (1) := 1.0;
+      return Uncertain.Propagate_Vector
+        ([T], Limits, Plain.Count, Nominals (Plain), Slopes);
+   end Run_Sat;
+
    --  A call that solves for one forward variable (rho of region 3 from p
    --  and t, or t of region 5 from p and h or s): the gradient comes from
    --  the smooth forward form and the implicit function rule. Unknown is the
@@ -465,23 +509,17 @@ package body Ricemath_Steam.Generic_State_Uncertain is
    end Saturated_Vapor;
 
    function Saturated_Liquid_Region3 (T : Measured) return Vector_Result is
-      function Wide (X : In_Vec) return Flat is
-        (G3 (W3.Saturated_Liquid_Region3 (X (1))));
    begin
-      return Run ([T], [Lim (T_Name'Access, 623.15, 647.0)],
-                  F3 (R3.Saturated_Liquid_Region3
-                        (Uncertain.To_Real (T.Value))),
-                  Wide'Access, 1.0e-3);
+      return Run_Sat
+        (T, [Lim (T_Name'Access, 623.15, 647.0)],
+         F3 (R3.Saturated_Liquid_Region3 (Uncertain.To_Real (T.Value))));
    end Saturated_Liquid_Region3;
 
    function Saturated_Vapor_Region3 (T : Measured) return Vector_Result is
-      function Wide (X : In_Vec) return Flat is
-        (G3 (W3.Saturated_Vapor_Region3 (X (1))));
    begin
-      return Run ([T], [Lim (T_Name'Access, 623.15, 647.0)],
-                  F3 (R3.Saturated_Vapor_Region3
-                        (Uncertain.To_Real (T.Value))),
-                  Wide'Access, 1.0e-3);
+      return Run_Sat
+        (T, [Lim (T_Name'Access, 623.15, 647.0)],
+         F3 (R3.Saturated_Vapor_Region3 (Uncertain.To_Real (T.Value))));
    end Saturated_Vapor_Region3;
 
    Dome_Lo : constant Long_Float := W4.Pressure (273.15);
