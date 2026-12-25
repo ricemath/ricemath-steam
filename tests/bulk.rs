@@ -155,7 +155,12 @@ fn every_function_has_the_bits_of_the_plain_call_in_f32() {
         let cols: Vec<Vec<f32>> = f
             .inputs
             .iter()
-            .map(|n| column(n).into_iter().map(|v| v as f32).collect())
+            .map(|n| {
+                column(n)
+                    .into_iter()
+                    .map(<f32 as Float>::from_f64)
+                    .collect()
+            })
             .collect();
         let n = cols[0].len();
         let ins: Vec<&[f32]> = cols.iter().map(Vec::as_slice).collect();
