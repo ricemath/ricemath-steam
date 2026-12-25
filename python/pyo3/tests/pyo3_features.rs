@@ -117,6 +117,8 @@ own = git("log", "--no-merges", "--format=%H", *span, "--", "python/pyo3").split
 changed = [p for c in own for p in git("show", "--name-only", "--format=", c).split()]
 kept = ("src/", "capi/", "wasm/", "tests/fixtures/", "tools/oracle/")
 manifests = {"capi/Cargo.toml", "wasm/Cargo.toml", "wasm/js/package.json"}
+# The bulk C call and its header are the work of the bulk task, not of the pyo3 module.
+manifests |= {"capi/src/bulk.rs", "capi/include/ricemath_steam_bulk.h"}
 assert not [p for p in changed if p.startswith(kept) and p not in manifests], changed
 sources = [*pathlib.Path("python/pyo3/src").glob("*.rs"), *pathlib.Path("python/pyo3/src").glob("*.py")]
 assert sources and not [p for p in sources if re.search(r"\bunsafe\b(?!_)", p.read_text())]
@@ -362,6 +364,9 @@ fn stubs_match_the_module() {
 import pyrmathsteam._native_pyo3 as n
 from pyrmathsteam._types import NAMES
 defs = {{d.name: d for d in stub.body if isinstance(d, ast.FunctionDef)}}
+# The two bulk calls take whole columns; the module has bulk_call_batch for them.
+for bulk in ('call_batch', 'call_array'):
+    del defs[bulk]
 pairs = set(pyrmathsteam.PAIR_FUNCTIONS)
 assert sorted(set(defs) - pairs) == sorted(NAMES), set(defs) ^ set(NAMES)
 assert pairs <= set(defs) | {{'property_code', 'property_code_f32'}}

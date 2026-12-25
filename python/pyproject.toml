@@ -12,6 +12,7 @@ license = "MIT OR Apache-2.0"
 license-files = []
 requires-python = ">=3.11"
 dependencies = []
+
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Education",
@@ -29,6 +30,9 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
+
+[project.optional-dependencies]
+numpy = ["numpy"]
 
 [project.urls]
 Homepage = "https://github.com/ricemath/ricemath-steam"
