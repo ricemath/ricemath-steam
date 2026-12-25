@@ -19,9 +19,21 @@ const snake = (member: string): string => member.replace(/[A-Z]/g, (c) => `_${c.
 const rows = results(path);
 // The 13 names from state_px on are replayed by pairs.test.ts, from tests/data/state_pairs.tsv and ionization_reference.tsv.
 const tableChecked = new Set([
-  "dielectric_constant", "refractive_index", "state_px", "state_tx", "state_ts", "state_tv", "state_trho",
-  "state_pv", "state_hs", "pressures_ts", "ionization_pkw", "ionization_pkw_pt",
-  "ionization_pkw_saturated_liquid", "neutral_ph", "property",
+  "dielectric_constant",
+  "refractive_index",
+  "state_px",
+  "state_tx",
+  "state_ts",
+  "state_tv",
+  "state_trho",
+  "state_pv",
+  "state_hs",
+  "pressures_ts",
+  "ionization_pkw",
+  "ionization_pkw_pt",
+  "ionization_pkw_saturated_liquid",
+  "neutral_ph",
+  "property",
 ]);
 const num = (text: string): number => Number(text.replaceAll("_", ""));
 const rust = (name: string): string =>

@@ -27,7 +27,14 @@ await test("Given the state reference rows, when rebuilt by worksheet functions,
   assert.ok(rows.length >= 400);
   const counted: Record<string, number> = {};
   for (const r of rows) {
-    const [p, t, v, u, h, s] = r.slice(2).map(Number) as [number, number, number, number, number, number];
+    const [p, t, v, u, h, s] = r.slice(2).map(Number) as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
     const region = r[1] ?? "";
     const wet = r[0] === "wet";
     const cold = !wet && region === "1" && t < 285;
@@ -36,10 +43,19 @@ await test("Given the state reference rows, when rebuilt by worksheet functions,
       try {
         st = row(fn());
       } catch (e) {
-        if ((soft && /ambiguous/.test(String(e))) || (name === "hs" && /no state/.test(String(e)))) return;
+        if ((soft && /ambiguous/.test(String(e))) || (name === "hs" && /no state/.test(String(e))))
+          return;
         throw new Error(`${name} ${region} p=${p} t=${t}: ${String(e)}`, { cause: e });
       }
-      const [sp, st_, , sv, su, sh, ss] = st as [number, number, number, number, number, number, number];
+      const [sp, st_, , sv, su, sh, ss] = st as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
       const pt = Math.max(rel(sp, p, 0), rel(st_, t, 0));
       if (soft && pt > 1e-8) return;
       const rt = 0.461526 * t;
@@ -78,7 +94,9 @@ await test("Given the ionization reference, when pKw is computed in a cell, then
     }
   }
   assert.deepEqual([checks, grid], [6, 200]);
-  assert.ok(Math.abs(functions.neutral_ph(10, 400) - functions.ionization_pkw_pt(10, 400) / 2) < 1e-15);
+  assert.ok(
+    Math.abs(functions.neutral_ph(10, 400) - functions.ionization_pkw_pt(10, 400) / 2) < 1e-15,
+  );
 });
 
 await test("Given one invalid input for each new function, when called, then it throws", (): void => {
