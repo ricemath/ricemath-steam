@@ -330,78 +330,78 @@ package body Uncertain_Tests is
                   K := K + 1;
                   Cut (K) := I;
                end if;
-               end;
             end loop;
             for Index in 1 .. 6 loop
                declare
                   N : constant String := Name_Of (Index);
                begin
-               if K = 3 and then L (L'First) /= '#'
-                 and then L (L'First .. Cut (1) - 1) = N
-               then
-                  declare
-                     In_Text : constant String := L (Cut (1) + 1 .. Cut (2)
-                       - 1);
-                     Rest    : constant String := L (Cut (3) + 1 .. L'Last);
-                     X : Vector := [others => 0.0];
-                     G : Vector := [others => 0.0];
-                     Count : Natural := 1;
-                     Start : Natural := In_Text'First;
-                     Total : Long_Float := 0.0;
-                  begin
-                     for I in In_Text'Range loop
-                        if In_Text (I) = ',' then
-                           X (Count) := Long_Float'Value (In_Text (Start ..
-                             I - 1));
-                           Count := Count + 1;
-                           Start := I + 1;
-                        end if;
-                     end loop;
-                     X (Count) := Long_Float'Value (In_Text (Start ..
-                       In_Text'Last));
+                  if K = 3 and then L (L'First) /= '#'
+                    and then L (L'First .. Cut (1) - 1) = N
+                  then
                      declare
-                        Tab : Natural := 0;
-                        Gs  : Natural := 0;
-                        Nth : Natural := 0;
-                        Ref : Long_Float;
+                        In_Text : constant String := L (Cut (1) + 1 .. Cut (2)
+                          - 1);
+                        Rest    : constant String := L (Cut (3) + 1 .. L'Last);
+                        X : Vector := [others => 0.0];
+                        G : Vector := [others => 0.0];
+                        Count : Natural := 1;
+                        Start : Natural := In_Text'First;
+                        Total : Long_Float := 0.0;
                      begin
-                        for I in Rest'Range loop
-                           if Rest (I) = ASCII.HT then
-                              Nth := Nth + 1;
-                              if Nth = 1 then
-                                 Ref := Long_Float'Value (Rest (Rest'First
-                                   .. I - 1));
-                                 Tab := I;
-                              else
-                                 Gs := Gs + 1;
-                                 G (Gs) := Long_Float'Value (Rest (Tab + 1
-                                   .. I - 1));
-                                 Tab := I;
-                              end if;
+                        for I in In_Text'Range loop
+                           if In_Text (I) = ',' then
+                              X (Count) := Long_Float'Value (In_Text (Start ..
+                                I - 1));
+                              Count := Count + 1;
+                              Start := I + 1;
                            end if;
                         end loop;
-                        Gs := Gs + 1;
-                        G (Gs) := Long_Float'Value (Rest (Tab + 1 ..
-                          Rest'Last));
-                        Assert (Gs = Count, N & " gradient columns");
+                        X (Count) := Long_Float'Value (In_Text (Start ..
+                          In_Text'Last));
                         declare
-                           R : constant Many := Call (N, X);
+                           Tab : Natural := 0;
+                           Gs  : Natural := 0;
+                           Nth : Natural := 0;
+                           Ref : Long_Float;
                         begin
-                           Assert (R.Ok, N & " ok");
-                           Assert (R.Bits, N & " same bits as plain");
-                           Assert (Near (R.Value, Ref), N & " value");
-                           for I in 1 .. Count loop
-                              Assert (Near (R.Slope (I), G (I)),
-                                      N & " gradient" & I'Image);
-                              Total := Total + G (I) * G (I);
+                           for I in Rest'Range loop
+                              if Rest (I) = ASCII.HT then
+                                 Nth := Nth + 1;
+                                 if Nth = 1 then
+                                    Ref := Long_Float'Value (Rest (Rest'First
+                                      .. I - 1));
+                                    Tab := I;
+                                 else
+                                    Gs := Gs + 1;
+                                    G (Gs) := Long_Float'Value (Rest (Tab + 1
+                                      .. I - 1));
+                                    Tab := I;
+                                 end if;
+                              end if;
                            end loop;
-                           Assert (Near (R.Std, Sqrt (Total)),
-                                   N & " std_dev");
+                           Gs := Gs + 1;
+                           G (Gs) := Long_Float'Value (Rest (Tab + 1 ..
+                             Rest'Last));
+                           Assert (Gs = Count, N & " gradient columns");
+                           declare
+                              R : constant Many := Call (N, X);
+                           begin
+                              Assert (R.Ok, N & " ok");
+                              Assert (R.Bits, N & " same bits as plain");
+                              Assert (Near (R.Value, Ref), N & " value");
+                              for I in 1 .. Count loop
+                                 Assert (Near (R.Slope (I), G (I)),
+                                         N & " gradient" & I'Image);
+                                 Total := Total + G (I) * G (I);
+                              end loop;
+                              Assert (Near (R.Std, Sqrt (Total)),
+                                      N & " std_dev");
+                           end;
+                           Seen := Seen + 1;
                         end;
-                        Seen := Seen + 1;
                      end;
-                  end;
-               end if;
+                  end if;
+               end;
             end loop;
          end;
       end loop;
