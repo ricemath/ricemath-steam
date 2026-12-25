@@ -43,7 +43,9 @@ fn java_scenarios_pass() {
     // (bad row first and last, one C call for 1000 rows, constant input, edge lengths).
     let lib = root().join("target/release/libricemath_steam_capi.so");
     if !tool_exists("javac") || !tool_exists("java") || !lib.exists() {
-        println!("SKIPPED: Java (javac, java or target/release/libricemath_steam_capi.so is missing)");
+        println!(
+            "SKIPPED: Java (javac, java or target/release/libricemath_steam_capi.so is missing)"
+        );
         return;
     }
     let out_dir = root().join("target/java/bulk-test");
@@ -65,7 +67,11 @@ fn java_scenarios_pass() {
         .args(&sources)
         .output()
         .unwrap();
-    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
     let run = Command::new("java")
         .arg("--enable-native-access=ALL-UNNAMED")
         .arg(format!("-Dricemath.steam.lib={}", lib.display()))
@@ -130,7 +136,10 @@ fn missing_lists_are_correct() {
         assert!(line.contains("call_batch_f32"), "{page}");
     }
     for page in WITH_BULK {
-        for line in read(page).lines().filter(|l| l.starts_with("Not in this language")) {
+        for line in read(page)
+            .lines()
+            .filter(|l| l.starts_with("Not in this language"))
+        {
             assert!(
                 !line.contains("call_batch") && !line.contains("bulk"),
                 "{page} lists the bulk call as missing"
