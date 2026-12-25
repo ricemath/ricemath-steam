@@ -17,7 +17,8 @@ fn read(rel: &str) -> String {
 }
 
 fn tool_exists(name: &str) -> bool {
-    Command::new(name).arg("version").output().is_ok() || Command::new(name).arg("--version").output().is_ok()
+    Command::new(name).arg("version").output().is_ok()
+        || Command::new(name).arg("--version").output().is_ok()
 }
 
 #[test]
@@ -26,17 +27,31 @@ fn go_scenarios_pass() {
     // (bad row first and last, one C call for 1000 rows, constant input, edge lengths).
     let lib = root().join("target/release/libricemath_steam_capi.a");
     if !tool_exists("go") || !lib.exists() {
-        println!("SKIPPED: Go cgo (go or target/release/libricemath_steam_capi.a is not on this machine)");
+        println!(
+            "SKIPPED: Go cgo (go or target/release/libricemath_steam_capi.a is not on this machine)"
+        );
         return;
     }
     let out = Command::new("go")
-        .args(["test", "-tags", "ricemath_capi", "-count=1", "-run", "Bulk", "./cgo/"])
+        .args([
+            "test",
+            "-tags",
+            "ricemath_capi",
+            "-count=1",
+            "-run",
+            "Bulk",
+            "./cgo/",
+        ])
         .env("CGO_ENABLED", "1")
         .current_dir(root().join("go"))
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success() && text.contains("ok"), "{text}{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success() && text.contains("ok"),
+        "{text}{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
@@ -54,7 +69,11 @@ fn javascript_scenarios_pass() {
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success() && text.contains("wasm bulk ok"), "{text}{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success() && text.contains("wasm bulk ok"),
+        "{text}{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
@@ -78,7 +97,10 @@ fn language_tests_name_each_scenario() {
     ] {
         assert!(js.contains(name), "JavaScript test lacks: {name}");
     }
-    assert!(read("tools/gate.sh").contains("node wasm/tests/bulk.mjs"), "the gate lacks the wasm bulk test");
+    assert!(
+        read("tools/gate.sh").contains("node wasm/tests/bulk.mjs"),
+        "the gate lacks the wasm bulk test"
+    );
 }
 
 #[test]
