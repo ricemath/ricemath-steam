@@ -16,7 +16,7 @@
 //!     value2: T) -> Result<f64, Error>
 //! ```
 //!
-//! Units: the units of [`crate::State`] (IF97): pressure in MPa, temperature in K, enthalpy
+//! Units: the units of [`crate::State`] (IF97): pressure in `MPa`, temperature in K, enthalpy
 //! and internal energy in kJ/kg, entropy and heat capacities in kJ/(kg K), volume in m^3/kg,
 //! density in kg/m^3, speed of sound in m/s, viscosity in Pa s, thermal conductivity in
 //! W/(m K), surface tension in N/m, Prandtl number and quality dimensionless. Inputs use the
@@ -39,7 +39,7 @@ use crate::state_pairs::{state_hs, state_pv, state_px, state_trho, state_ts, sta
 pub enum Property {
     /// Temperature, K.
     Temperature,
-    /// Pressure, MPa.
+    /// Pressure, `MPa`.
     Pressure,
     /// Specific enthalpy, kJ/kg.
     Enthalpy,
@@ -334,7 +334,7 @@ pub fn property<T: Float>(
 
 /// The property of a name: `output`, `input1` and `input2` are names without case, full names
 /// or the letters of common use (T, P, H, S, D, U, Q, C, O, A, V, L, I; not checked against
-/// CoolProp). An unknown name gives [`Error::InvalidInput`] with the list of valid names.
+/// `CoolProp`). An unknown name gives [`Error::InvalidInput`] with the list of valid names.
 ///
 /// # Usage
 ///
