@@ -9,7 +9,7 @@ description = "Calculate the properties of water and steam, such as density and 
 keywords = ["steam", "water", "thermodynamics", "IAPWS", "IF97", "steam tables", "engineering", "saturation", "enthalpy", "viscosity"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = []
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -49,6 +49,5 @@ bindings = "pyo3"
 module-name = "pyrmathsteam._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathsteam"]
-features = ["pyo3/abi3-py311"]
 include = [{ path = "pyrmathsteam/_lib/*", format = "wheel" }]
 locked = true

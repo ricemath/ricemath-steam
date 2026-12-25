@@ -2,6 +2,7 @@
 """Load the C library and mirror its structs and prototypes with ctypes."""
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -110,19 +111,33 @@ def default_path() -> Path:
     return ROOT / "target" / "release" / library_name()
 
 
+def module_path() -> Path | None:
+    """Return the file of the pyo3 module, found without an import, or None when there is none."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def find() -> Path:
-    """Find the C library: `RICEMATH_STEAM_LIB`, else `_lib/` of the wheel, else the release build.
+    """Find the C library: `RICEMATH_STEAM_LIB`, `_lib/`, the release build, then the module file.
+
+    The module file holds the exported C functions in a source-package install (no `_lib/`).
 
     An explicit `RICEMATH_STEAM_LIB` takes precedence: a missing file there is an error.
     """
     given = os.environ.get(ENV)
+    module = module_path()
     candidates = [Path(given)] if given else [wheel_path(), default_path()]
+    if not given and module is not None:
+        candidates.append(module)
     for path in candidates:
         if path.is_file():
             return path
     msg = (
         f"C library not found: {ENV}={given!r}; wheel place {wheel_path()}; "
-        f"default place {default_path()}"
+        f"default place {default_path()}; module file {module}"
     )
     raise LibraryNotFoundError(msg)
 
