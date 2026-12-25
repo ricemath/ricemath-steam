@@ -7,5 +7,6 @@ The `_propagate` call of these functions is made as for `rm_steam_surface_tensio
 `region5_ps`, `region5_thermal_coefficients` and `saturated_liquid`. The inputs are in the order of the plain call.
 Output `k` (one-based) is `RM-OUT-VALUE-U (k)`; its gradient for input `j` of `n` is `RM-GRAD-U ((k - 1) * n + j)`.
 A correlation matrix is passed as a pointer to `n * n` `COMP-2` items in row-major order (`BY VALUE` pointer; a
-null pointer is the identity). `cobol/examples/uncertain_half.cob` shows each call. The other 15 functions follow
-in a later row.
+null pointer is the identity). `cobol/examples/uncertain_half.cob` shows each call. The other 15 functions
+(`saturated_liquid_region3` to `wet_properties_px`) are called the same way; see
+`cobol/examples/uncertain_rest.cob`.
