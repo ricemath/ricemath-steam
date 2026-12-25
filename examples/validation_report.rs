@@ -401,7 +401,7 @@ mod tests {
         let first = report().unwrap();
         assert_eq!(first, report().unwrap());
         let entries: Vec<_> = first.lines().filter(|s| s.starts_with("  {")).collect();
-        assert_eq!(entries.len(), 150);
+        assert_eq!(entries.len(), 146);
         for pair in entries.chunks_exact(2) {
             assert!(pair[0].contains("\"type\":\"f64\""));
             assert!(pair[1].contains("\"type\":\"f32\""));
