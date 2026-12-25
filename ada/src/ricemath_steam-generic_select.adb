@@ -99,7 +99,7 @@ package body Ricemath_Steam.Generic_Select is
          end if;
       else
          declare
-            B : constant B23.Core.Values.Real_Result :=
+            B : constant B23.Values.Real_Result :=
               B23.B23_Temperature (Pr);
          begin
             if not B.Ok then return (False, B.Failure); end if;
