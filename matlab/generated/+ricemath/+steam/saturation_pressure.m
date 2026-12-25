@@ -4,6 +4,7 @@ function varargout = saturation_pressure(t)
 %
 %   Inputs (real double or single arrays; scalars broadcast; single gives single):
 %     t  temperature in K
+%   An input may be a struct with fields value and std_dev (docs/matlab.md).
 %
 %   Output r: value, the input shape.
 %

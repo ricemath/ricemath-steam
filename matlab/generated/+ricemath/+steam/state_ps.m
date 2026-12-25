@@ -5,6 +5,7 @@ function varargout = state_ps(p, s)
 %   Inputs (real double or single arrays; scalars broadcast; single gives single):
 %     p  pressure in MPa
 %     s  specific entropy in kJ/(kg K)
+%   An input may be a struct with fields value and std_dev (docs/matlab.md).
 %
 %   Output r: struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
 %

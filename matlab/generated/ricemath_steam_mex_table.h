@@ -3,14 +3,20 @@
 #define RICEMATH_STEAM_MEX_TABLE_H
 #include <stddef.h>
 #include "ricemath_steam.h"
+#include "ricemath_steam_uncertain.h"
 
 typedef int32_t (*rmx_fn)(int, const double *, double *, rm_steam_error_detail *);
+typedef int32_t (*rmx_prop)(int, const double *, const double *, double *, double *,
+    int32_t *, double *, rm_steam_error_detail *);
 typedef struct rmx_entry {
     const char *name;
     int nin;
     int nout;
     int is_struct;
     rmx_fn fn;
+    rmx_prop prop;
+    const char *const *in;
+    const char *const *out;
 } rmx_entry;
 
 static const char *const rmx_state_fields[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
@@ -1034,42 +1040,418 @@ static int32_t rmx_wet_properties_px(int single, const double *a, double *res,
     }
 }
 
+static const char *const rmx_in_region1[] = {"p", "t"};
+static const char *const rmx_out_region1[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_region1(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_region1_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_region1_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_region2[] = {"p", "t"};
+static const char *const rmx_out_region2[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_region2(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_region2_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_region2_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_region3[] = {"rho", "t"};
+static const char *const rmx_out_region3[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_region3(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_region3_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_region3_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_region5[] = {"p", "t"};
+static const char *const rmx_out_region5[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_region5(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_region5_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_region5_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_state_pt[] = {"p", "t"};
+static const char *const rmx_out_state_pt[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_state_pt(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_state_pt_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_state_pt_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_saturated_liquid[] = {"t"};
+static const char *const rmx_out_saturated_liquid[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_saturated_liquid(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_saturated_liquid_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_saturated_liquid_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_saturated_vapor[] = {"t"};
+static const char *const rmx_out_saturated_vapor[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_saturated_vapor(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_saturated_vapor_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_saturated_vapor_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_saturation_pressure[] = {"t"};
+static const char *const rmx_out_saturation_pressure[] = {"saturation_pressure"};
+static int32_t rmp_saturation_pressure(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_saturation_pressure_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_saturation_pressure_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_saturation_temperature[] = {"p"};
+static const char *const rmx_out_saturation_temperature[] = {"saturation_temperature"};
+static int32_t rmp_saturation_temperature(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_saturation_temperature_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_saturation_temperature_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_b23_pressure[] = {"t"};
+static const char *const rmx_out_b23_pressure[] = {"b23_pressure"};
+static int32_t rmp_b23_pressure(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_b23_pressure_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_b23_pressure_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_b23_temperature[] = {"p"};
+static const char *const rmx_out_b23_temperature[] = {"b23_temperature"};
+static int32_t rmp_b23_temperature(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_b23_temperature_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_b23_temperature_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_surface_tension[] = {"t"};
+static const char *const rmx_out_surface_tension[] = {"surface_tension"};
+static int32_t rmp_surface_tension(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_surface_tension_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_surface_tension_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_viscosity[] = {"rho", "t"};
+static const char *const rmx_out_viscosity[] = {"viscosity"};
+static int32_t rmp_viscosity(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_viscosity_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_viscosity_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_thermal_conductivity_background[] = {"rho", "t"};
+static const char *const rmx_out_thermal_conductivity_background[] = {"thermal_conductivity_background"};
+static int32_t rmp_thermal_conductivity_background(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_thermal_conductivity_background_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_thermal_conductivity_background_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_thermal_conductivity[] = {"p", "t"};
+static const char *const rmx_out_thermal_conductivity[] = {"thermal_conductivity"};
+static int32_t rmp_thermal_conductivity(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_thermal_conductivity_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_thermal_conductivity_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_thermal_conductivity_rho_t[] = {"rho", "t"};
+static const char *const rmx_out_thermal_conductivity_rho_t[] = {"thermal_conductivity_rho_t"};
+static int32_t rmp_thermal_conductivity_rho_t(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_thermal_conductivity_rho_t_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_thermal_conductivity_rho_t_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_region2_metastable[] = {"p", "t"};
+static const char *const rmx_out_region2_metastable[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_region2_metastable(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_region2_metastable_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_region2_metastable_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_dielectric_constant[] = {"t", "rho"};
+static const char *const rmx_out_dielectric_constant[] = {"dielectric_constant"};
+static int32_t rmp_dielectric_constant(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_dielectric_constant_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_dielectric_constant_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_refractive_index[] = {"t", "rho", "wavelength"};
+static const char *const rmx_out_refractive_index[] = {"refractive_index"};
+static int32_t rmp_refractive_index(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_refractive_index_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_refractive_index_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_region_of[] = {"p", "t"};
+static const char *const rmx_in_saturation_pressure_slope[] = {"t"};
+static const char *const rmx_out_saturation_pressure_slope[] = {"saturation_pressure_slope"};
+static int32_t rmp_saturation_pressure_slope(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_saturation_pressure_slope_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_saturation_pressure_slope_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_saturation_temperature_slope[] = {"p"};
+static const char *const rmx_out_saturation_temperature_slope[] = {"saturation_temperature_slope"};
+static int32_t rmp_saturation_temperature_slope(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_saturation_temperature_slope_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_saturation_temperature_slope_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_vaporization_enthalpy[] = {"t"};
+static const char *const rmx_out_vaporization_enthalpy[] = {"vaporization_enthalpy"};
+static int32_t rmp_vaporization_enthalpy(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_vaporization_enthalpy_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_vaporization_enthalpy_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_region3_pt[] = {"p", "t"};
+static const char *const rmx_out_region3_pt[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_region3_pt(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_region3_pt_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_region3_pt_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_saturated_liquid_region3[] = {"t"};
+static const char *const rmx_out_saturated_liquid_region3[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_saturated_liquid_region3(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_saturated_liquid_region3_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_saturated_liquid_region3_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_saturated_vapor_region3[] = {"t"};
+static const char *const rmx_out_saturated_vapor_region3[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_saturated_vapor_region3(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_saturated_vapor_region3_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_saturated_vapor_region3_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_region5_thermal_coefficients[] = {"p", "t"};
+static const char *const rmx_out_region5_thermal_coefficients[] = {"alpha", "kappa", "mu"};
+static int32_t rmp_region5_thermal_coefficients(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_region5_thermal_coefficients_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_region5_thermal_coefficients_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_region5_ph[] = {"p", "h"};
+static const char *const rmx_out_region5_ph[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_region5_ph(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_region5_ph_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_region5_ph_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_region5_ps[] = {"p", "s"};
+static const char *const rmx_out_region5_ps[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_region5_ps(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_region5_ps_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_region5_ps_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_state_ph[] = {"p", "h"};
+static const char *const rmx_out_state_ph[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_state_ph(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_state_ph_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_state_ph_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_state_ps[] = {"p", "s"};
+static const char *const rmx_out_state_ps[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
+static int32_t rmp_state_ps(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_state_ps_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_state_ps_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_thermal_coefficients_pt[] = {"p", "t"};
+static const char *const rmx_out_thermal_coefficients_pt[] = {"alpha", "kappa", "mu"};
+static int32_t rmp_thermal_coefficients_pt(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_thermal_coefficients_pt_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_thermal_coefficients_pt_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_quality_ph[] = {"p", "h"};
+static const char *const rmx_out_quality_ph[] = {"quality_ph"};
+static int32_t rmp_quality_ph(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_quality_ph_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_quality_ph_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_quality_ps[] = {"p", "s"};
+static const char *const rmx_out_quality_ps[] = {"quality_ps"};
+static int32_t rmp_quality_ps(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_quality_ps_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_quality_ps_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+static const char *const rmx_in_wet_properties_px[] = {"p", "x"};
+static const char *const rmx_out_wet_properties_px[] = {"v", "u", "h", "s"};
+static int32_t rmp_wet_properties_px(int single, const double *v, const double *s,
+    double *ov, double *os, int32_t *on, double *og, rm_steam_error_detail *d)
+{
+    if (single) {
+        return rm_steam_wet_properties_px_propagate_f32(v, s, NULL, ov, os, on, og, d);
+    }
+    return rm_steam_wet_properties_px_propagate(v, s, NULL, ov, os, on, og, d);
+}
+
+
 static const rmx_entry rmx_table[] = {
-    {"region1", 2, 10, 1, rmx_region1},
-    {"region2", 2, 10, 1, rmx_region2},
-    {"region3", 2, 10, 1, rmx_region3},
-    {"region5", 2, 10, 1, rmx_region5},
-    {"state_pt", 2, 10, 1, rmx_state_pt},
-    {"saturated_liquid", 1, 10, 1, rmx_saturated_liquid},
-    {"saturated_vapor", 1, 10, 1, rmx_saturated_vapor},
-    {"saturation_pressure", 1, 1, 0, rmx_saturation_pressure},
-    {"saturation_temperature", 1, 1, 0, rmx_saturation_temperature},
-    {"b23_pressure", 1, 1, 0, rmx_b23_pressure},
-    {"b23_temperature", 1, 1, 0, rmx_b23_temperature},
-    {"surface_tension", 1, 1, 0, rmx_surface_tension},
-    {"viscosity", 2, 1, 0, rmx_viscosity},
-    {"thermal_conductivity_background", 2, 1, 0, rmx_thermal_conductivity_background},
-    {"thermal_conductivity", 2, 1, 0, rmx_thermal_conductivity},
-    {"thermal_conductivity_rho_t", 2, 1, 0, rmx_thermal_conductivity_rho_t},
-    {"region2_metastable", 2, 10, 1, rmx_region2_metastable},
-    {"dielectric_constant", 2, 1, 0, rmx_dielectric_constant},
-    {"refractive_index", 3, 1, 0, rmx_refractive_index},
-    {"region_of", 2, 1, 0, rmx_region_of},
-    {"saturation_pressure_slope", 1, 1, 0, rmx_saturation_pressure_slope},
-    {"saturation_temperature_slope", 1, 1, 0, rmx_saturation_temperature_slope},
-    {"vaporization_enthalpy", 1, 1, 0, rmx_vaporization_enthalpy},
-    {"region3_pt", 2, 10, 1, rmx_region3_pt},
-    {"saturated_liquid_region3", 1, 10, 1, rmx_saturated_liquid_region3},
-    {"saturated_vapor_region3", 1, 10, 1, rmx_saturated_vapor_region3},
-    {"region5_thermal_coefficients", 2, 3, 0, rmx_region5_thermal_coefficients},
-    {"region5_ph", 2, 10, 1, rmx_region5_ph},
-    {"region5_ps", 2, 10, 1, rmx_region5_ps},
-    {"state_ph", 2, 10, 1, rmx_state_ph},
-    {"state_ps", 2, 10, 1, rmx_state_ps},
-    {"thermal_coefficients_pt", 2, 3, 0, rmx_thermal_coefficients_pt},
-    {"quality_ph", 2, 1, 0, rmx_quality_ph},
-    {"quality_ps", 2, 1, 0, rmx_quality_ps},
-    {"wet_properties_px", 2, 4, 0, rmx_wet_properties_px},
+    {"region1", 2, 10, 1, rmx_region1, rmp_region1, rmx_in_region1, rmx_out_region1},
+    {"region2", 2, 10, 1, rmx_region2, rmp_region2, rmx_in_region2, rmx_out_region2},
+    {"region3", 2, 10, 1, rmx_region3, rmp_region3, rmx_in_region3, rmx_out_region3},
+    {"region5", 2, 10, 1, rmx_region5, rmp_region5, rmx_in_region5, rmx_out_region5},
+    {"state_pt", 2, 10, 1, rmx_state_pt, rmp_state_pt, rmx_in_state_pt, rmx_out_state_pt},
+    {"saturated_liquid", 1, 10, 1, rmx_saturated_liquid, rmp_saturated_liquid, rmx_in_saturated_liquid, rmx_out_saturated_liquid},
+    {"saturated_vapor", 1, 10, 1, rmx_saturated_vapor, rmp_saturated_vapor, rmx_in_saturated_vapor, rmx_out_saturated_vapor},
+    {"saturation_pressure", 1, 1, 0, rmx_saturation_pressure, rmp_saturation_pressure, rmx_in_saturation_pressure, rmx_out_saturation_pressure},
+    {"saturation_temperature", 1, 1, 0, rmx_saturation_temperature, rmp_saturation_temperature, rmx_in_saturation_temperature, rmx_out_saturation_temperature},
+    {"b23_pressure", 1, 1, 0, rmx_b23_pressure, rmp_b23_pressure, rmx_in_b23_pressure, rmx_out_b23_pressure},
+    {"b23_temperature", 1, 1, 0, rmx_b23_temperature, rmp_b23_temperature, rmx_in_b23_temperature, rmx_out_b23_temperature},
+    {"surface_tension", 1, 1, 0, rmx_surface_tension, rmp_surface_tension, rmx_in_surface_tension, rmx_out_surface_tension},
+    {"viscosity", 2, 1, 0, rmx_viscosity, rmp_viscosity, rmx_in_viscosity, rmx_out_viscosity},
+    {"thermal_conductivity_background", 2, 1, 0, rmx_thermal_conductivity_background, rmp_thermal_conductivity_background, rmx_in_thermal_conductivity_background, rmx_out_thermal_conductivity_background},
+    {"thermal_conductivity", 2, 1, 0, rmx_thermal_conductivity, rmp_thermal_conductivity, rmx_in_thermal_conductivity, rmx_out_thermal_conductivity},
+    {"thermal_conductivity_rho_t", 2, 1, 0, rmx_thermal_conductivity_rho_t, rmp_thermal_conductivity_rho_t, rmx_in_thermal_conductivity_rho_t, rmx_out_thermal_conductivity_rho_t},
+    {"region2_metastable", 2, 10, 1, rmx_region2_metastable, rmp_region2_metastable, rmx_in_region2_metastable, rmx_out_region2_metastable},
+    {"dielectric_constant", 2, 1, 0, rmx_dielectric_constant, rmp_dielectric_constant, rmx_in_dielectric_constant, rmx_out_dielectric_constant},
+    {"refractive_index", 3, 1, 0, rmx_refractive_index, rmp_refractive_index, rmx_in_refractive_index, rmx_out_refractive_index},
+    {"region_of", 2, 1, 0, rmx_region_of, NULL, rmx_in_region_of, NULL},
+    {"saturation_pressure_slope", 1, 1, 0, rmx_saturation_pressure_slope, rmp_saturation_pressure_slope, rmx_in_saturation_pressure_slope, rmx_out_saturation_pressure_slope},
+    {"saturation_temperature_slope", 1, 1, 0, rmx_saturation_temperature_slope, rmp_saturation_temperature_slope, rmx_in_saturation_temperature_slope, rmx_out_saturation_temperature_slope},
+    {"vaporization_enthalpy", 1, 1, 0, rmx_vaporization_enthalpy, rmp_vaporization_enthalpy, rmx_in_vaporization_enthalpy, rmx_out_vaporization_enthalpy},
+    {"region3_pt", 2, 10, 1, rmx_region3_pt, rmp_region3_pt, rmx_in_region3_pt, rmx_out_region3_pt},
+    {"saturated_liquid_region3", 1, 10, 1, rmx_saturated_liquid_region3, rmp_saturated_liquid_region3, rmx_in_saturated_liquid_region3, rmx_out_saturated_liquid_region3},
+    {"saturated_vapor_region3", 1, 10, 1, rmx_saturated_vapor_region3, rmp_saturated_vapor_region3, rmx_in_saturated_vapor_region3, rmx_out_saturated_vapor_region3},
+    {"region5_thermal_coefficients", 2, 3, 0, rmx_region5_thermal_coefficients, rmp_region5_thermal_coefficients, rmx_in_region5_thermal_coefficients, rmx_out_region5_thermal_coefficients},
+    {"region5_ph", 2, 10, 1, rmx_region5_ph, rmp_region5_ph, rmx_in_region5_ph, rmx_out_region5_ph},
+    {"region5_ps", 2, 10, 1, rmx_region5_ps, rmp_region5_ps, rmx_in_region5_ps, rmx_out_region5_ps},
+    {"state_ph", 2, 10, 1, rmx_state_ph, rmp_state_ph, rmx_in_state_ph, rmx_out_state_ph},
+    {"state_ps", 2, 10, 1, rmx_state_ps, rmp_state_ps, rmx_in_state_ps, rmx_out_state_ps},
+    {"thermal_coefficients_pt", 2, 3, 0, rmx_thermal_coefficients_pt, rmp_thermal_coefficients_pt, rmx_in_thermal_coefficients_pt, rmx_out_thermal_coefficients_pt},
+    {"quality_ph", 2, 1, 0, rmx_quality_ph, rmp_quality_ph, rmx_in_quality_ph, rmx_out_quality_ph},
+    {"quality_ps", 2, 1, 0, rmx_quality_ps, rmp_quality_ps, rmx_in_quality_ps, rmx_out_quality_ps},
+    {"wet_properties_px", 2, 4, 0, rmx_wet_properties_px, rmp_wet_properties_px, rmx_in_wet_properties_px, rmx_out_wet_properties_px},
 };
 #define RMX_COUNT 35
 #endif
