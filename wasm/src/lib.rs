@@ -683,7 +683,7 @@ pub extern "C" fn rm_steam_wasm_bulk_prepare(
         let rows = usize::try_from(rows).unwrap_or(usize::MAX);
         let sizes = [len0, len1, len2].map(|n| usize::try_from(n).unwrap_or(usize::MAX));
         let used = f.inputs.len().min(3);
-        let total = lens
+        let total = sizes
             .iter()
             .take(used)
             .fold(0_usize, |a, n| a.saturating_add(*n));
