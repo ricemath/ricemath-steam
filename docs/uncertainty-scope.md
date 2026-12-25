@@ -366,6 +366,10 @@ The signed step is right minus left at the same coordinate, not a finite-differe
 | S5 lambda; t=700; p=B23(t); d/dp | 0.000111608822501492509 | 0.0142685568343151964 | 0.0141224793167246979 | 0.005 | jump |
 | S7 Ts(p); p=0.000611213; d/dp | 0.0 | 22513.4114707080087 | 22513.4114707080087 | 0.1 | corner |
 
+## Go coverage check
+
+Every function with a `_u` or `_propagate` form in `capi/include/ricemath_steam_uncertain.h` (the `_f32` form counts with its f64 form) has a `U` or `Propagate` form in `go/`. The test `tests/go_uncertain_coverage.rs` reads the header and `go/`, runs in the gate, and holds a list of functions that cannot have a form, each with a reason. The list is empty. A second test removes one form from a copy of `go/` in a temporary folder and checks that the check fails and names the function.
+
 ## COBOL status
 
 COBOL has `-U` entries for `surface_tension`, `saturation_pressure`, `saturation_temperature` and, in
