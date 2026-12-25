@@ -3,7 +3,9 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Steam.Errors;
 with Ricemath_Steam.Generic_B23;
+with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Steam.Generic_Dielectric;
+with Ricemath_Steam.Generic_Measured;
 with Ricemath_Steam.Generic_Refractive;
 with Ricemath_Steam.Generic_Region4;
 with Ricemath_Steam.Generic_Viscosity;
@@ -12,6 +14,7 @@ with Ricemath_Steam.Generic_Surface;
 package body Uncertain_Tests is
    use AUnit.Assertions;
    use Ricemath_Steam;
+   use Ada.Numerics.Long_Elementary_Functions;
 
    package Surface is new Generic_Surface (Long_Float);
    package B23 is new Generic_B23 (Long_Float);
@@ -232,12 +235,19 @@ package body Uncertain_Tests is
       Slope : Vector := [others => 0.0];
    end record;
 
-   function Pack (R : M.Result; Plain : Long_Float) return Many is
+   generic
+      with package U is new Ricemath_Steam.Generic_Measured (Long_Float);
+   function Pack (R : U.Result; Plain : Long_Float) return Many;
+   function Pack (R : U.Result; Plain : Long_Float) return Many is
      (if R.Ok then
-        (True, M.Value (R.Item) = Plain, Long_Float (M.Value (R.Item)),
-         Long_Float (M.Std_Dev (R.Item)),
-         [M.Slope (R.Item, 1), M.Slope (R.Item, 2), M.Slope (R.Item, 3)])
+        (True, U.Value (R.Item) = Plain, Long_Float (U.Value (R.Item)),
+         Long_Float (U.Std_Dev (R.Item)),
+         [U.Slope (R.Item, 1), U.Slope (R.Item, 2), U.Slope (R.Item, 3)])
       else (others => <>));
+   function Pack_V is new Pack (Visc.Uncertain);
+   function Pack_D is new Pack (Diel.Uncertain);
+   function Pack_R is new Pack (Refr.Uncertain);
+   function Pack_S is new Pack (R4.Uncertain);
 
    function Call (Name : String; X : Vector) return Many;
    function Call (Name : String; X : Vector) return Many is
@@ -248,7 +258,7 @@ package body Uncertain_Tests is
             P : constant Visc.Core.Values.Real_Result :=
               Visc.Viscosity (X (1), X (2));
          begin
-            return Pack (Visc.Viscosity
+            return Pack_V (Visc.Viscosity
               ((X (1), One), (X (2), One)), P.Value);
          end;
       elsif Name = "dielectric_constant" then
@@ -256,7 +266,7 @@ package body Uncertain_Tests is
             P : constant Diel.Core.Values.Real_Result :=
               Diel.Dielectric_Constant (X (1), X (2));
          begin
-            return Pack (Diel.Dielectric_Constant
+            return Pack_D (Diel.Dielectric_Constant
               ((X (1), One), (X (2), One)), P.Value);
          end;
       elsif Name = "refractive_index" then
@@ -264,7 +274,7 @@ package body Uncertain_Tests is
             P : constant Refr.Core.Values.Real_Result :=
               Refr.Refractive_Index (X (1), X (2), X (3));
          begin
-            return Pack (Refr.Refractive_Index
+            return Pack_R (Refr.Refractive_Index
               ((X (1), One), (X (2), One), (X (3), One)), P.Value);
          end;
       elsif Name = "saturation_pressure_slope" then
@@ -272,7 +282,7 @@ package body Uncertain_Tests is
             P : constant R4.Core.Values.Real_Result :=
               R4.Saturation_Pressure_Slope (X (1));
          begin
-            return Pack (R4.Saturation_Pressure_Slope ((X (1), One)),
+            return Pack_S (R4.Saturation_Pressure_Slope ((X (1), One)),
                          P.Value);
          end;
       elsif Name = "saturation_temperature_slope" then
@@ -280,7 +290,7 @@ package body Uncertain_Tests is
             P : constant R4.Core.Values.Real_Result :=
               R4.Saturation_Temperature_Slope (X (1));
          begin
-            return Pack (R4.Saturation_Temperature_Slope ((X (1), One)),
+            return Pack_S (R4.Saturation_Temperature_Slope ((X (1), One)),
                          P.Value);
          end;
       else
@@ -288,20 +298,23 @@ package body Uncertain_Tests is
             P : constant R4.Core.Values.Real_Result :=
               R4.Vaporization_Enthalpy (X (1));
          begin
-            return Pack (R4.Vaporization_Enthalpy ((X (1), One)), P.Value);
+            return Pack_S (R4.Vaporization_Enthalpy ((X (1), One)), P.Value);
          end;
       end if;
    end Call;
 
+   function Name_Of (I : Positive) return String is
+     (case I is
+         when 1 => "viscosity",
+         when 2 => "dielectric_constant",
+         when 3 => "refractive_index",
+         when 4 => "saturation_pressure_slope",
+         when 5 => "saturation_temperature_slope",
+         when others => "vaporization_enthalpy");
+
    procedure Multi_Reference (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Multi_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Names : constant array (1 .. 6) of access constant String :=
-        [new String'("viscosity"), new String'("dielectric_constant"),
-         new String'("refractive_index"),
-         new String'("saturation_pressure_slope"),
-         new String'("saturation_temperature_slope"),
-         new String'("vaporization_enthalpy")];
       File : Ada.Text_IO.File_Type;
       Seen : Natural := 0;
    begin
@@ -317,13 +330,18 @@ package body Uncertain_Tests is
                   K := K + 1;
                   Cut (K) := I;
                end if;
+               end;
             end loop;
-            for N of Names loop
+            for Index in 1 .. 6 loop
+               declare
+                  N : constant String := Name_Of (Index);
+               begin
                if K = 3 and then L (L'First) /= '#'
-                 and then L (L'First .. Cut (1) - 1) = N.all
+                 and then L (L'First .. Cut (1) - 1) = N
                then
                   declare
-                     In_Text : constant String := L (Cut (1) + 1 .. Cut (2) - 1);
+                     In_Text : constant String := L (Cut (1) + 1 .. Cut (2)
+                       - 1);
                      Rest    : constant String := L (Cut (3) + 1 .. L'Last);
                      X : Vector := [others => 0.0];
                      G : Vector := [others => 0.0];
@@ -333,12 +351,14 @@ package body Uncertain_Tests is
                   begin
                      for I in In_Text'Range loop
                         if In_Text (I) = ',' then
-                           X (Count) := Long_Float'Value (In_Text (Start .. I - 1));
+                           X (Count) := Long_Float'Value (In_Text (Start ..
+                             I - 1));
                            Count := Count + 1;
                            Start := I + 1;
                         end if;
                      end loop;
-                     X (Count) := Long_Float'Value (In_Text (Start .. In_Text'Last));
+                     X (Count) := Long_Float'Value (In_Text (Start ..
+                       In_Text'Last));
                      declare
                         Tab : Natural := 0;
                         Gs  : Natural := 0;
@@ -349,31 +369,34 @@ package body Uncertain_Tests is
                            if Rest (I) = ASCII.HT then
                               Nth := Nth + 1;
                               if Nth = 1 then
-                                 Ref := Long_Float'Value (Rest (Rest'First .. I - 1));
+                                 Ref := Long_Float'Value (Rest (Rest'First
+                                   .. I - 1));
                                  Tab := I;
                               else
                                  Gs := Gs + 1;
-                                 G (Gs) := Long_Float'Value (Rest (Tab + 1 .. I - 1));
+                                 G (Gs) := Long_Float'Value (Rest (Tab + 1
+                                   .. I - 1));
                                  Tab := I;
                               end if;
                            end if;
                         end loop;
                         Gs := Gs + 1;
-                        G (Gs) := Long_Float'Value (Rest (Tab + 1 .. Rest'Last));
-                        Assert (Gs = Count, N.all & " gradient columns");
+                        G (Gs) := Long_Float'Value (Rest (Tab + 1 ..
+                          Rest'Last));
+                        Assert (Gs = Count, N & " gradient columns");
                         declare
-                           R : constant Many := Call (N.all, X);
+                           R : constant Many := Call (N, X);
                         begin
-                           Assert (R.Ok, N.all & " ok");
-                           Assert (R.Bits, N.all & " same bits as plain");
-                           Assert (Near (R.Value, Ref), N.all & " value");
+                           Assert (R.Ok, N & " ok");
+                           Assert (R.Bits, N & " same bits as plain");
+                           Assert (Near (R.Value, Ref), N & " value");
                            for I in 1 .. Count loop
                               Assert (Near (R.Slope (I), G (I)),
-                                      N.all & " gradient" & I'Image);
+                                      N & " gradient" & I'Image);
                               Total := Total + G (I) * G (I);
                            end loop;
-                           Assert (Near (R.Std, Standard.Long_Float'Max (0.0, Total) ** 0.5),
-                                   N.all & " std_dev");
+                           Assert (Near (R.Std, Sqrt (Total)),
+                                   N & " std_dev");
                         end;
                         Seen := Seen + 1;
                      end;
@@ -403,7 +426,7 @@ package body Uncertain_Tests is
                                (Value => 0.589, Std_Dev => 0.0));
    begin
       Assert (Edge.Ok and then
-        Visc.Uncertain.Image (Edge.Item) = "near_limit: t", "viscosity near_limit");
+        Visc.Uncertain.Image (Edge.Item) = "near_limit: t", "visc near_limit");
       Assert (not Out_Of.Ok and not Plain.Ok, "dielectric out of range");
       Assert (Errors.Message (Out_Of.Failure) = Errors.Message (Plain.Failure),
               "same error as plain");
@@ -415,8 +438,8 @@ package body Uncertain_Tests is
    begin
       Register_Routine (T, Reference_Rows'Access, "reference rows");
       Register_Routine (T, B23_Forms'Access, "b23 forms");
-      Register_Routine (T, Multi_Reference'Access, "multi-input reference rows");
-      Register_Routine (T, New_Limits'Access, "new forms near_limit and range");
+      Register_Routine (T, Multi_Reference'Access, "new reference rows");
+      Register_Routine (T, New_Limits'Access, "new forms limits");
       Register_Routine (T, Plain_Literals'Access, "plain literals");
       Register_Routine (T, Exact_Input'Access, "exact input");
       Register_Routine (T, Bad_Std_Dev'Access, "bad std_dev");
