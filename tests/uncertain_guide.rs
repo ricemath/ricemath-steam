@@ -1,4 +1,5 @@
 //! The guide page on numbers with an uncertainty: its examples run and print what the page shows.
+use core::fmt::Write as _;
 use ricemath_steam::select::{state_pt, state_pt_u};
 use ricemath_steam::uncertain::{Measured, UncertainError};
 
@@ -11,12 +12,9 @@ fn worked_example() -> Result<String, UncertainError> {
     let plain = state_pt(10.0_f64, 500.0)?; // MPa, K
     let measured = state_pt_u(Measured::new(10.0_f64, 0.1)?, Measured::new(500.0, 1.0)?)?;
     let mut out = String::new();
-    out.push_str(&format!("plain rho = {:.6} kg/m³\n", plain.rho));
+    writeln!(out, "plain rho = {:.6} kg/m³", plain.rho).unwrap();
     if let Ok(rho) = measured.rho {
-        out.push_str(&format!(
-            "rho = {:.6} +/- {:.6} kg/m³\n",
-            rho.value, rho.std_dev
-        ));
+        writeln!(out, "rho = {:.6} +/- {:.6} kg/m³", rho.value, rho.std_dev).unwrap();
     }
     Ok(out)
 }
@@ -25,9 +23,9 @@ fn warning_example() -> Result<String, UncertainError> {
     let measured = state_pt_u(Measured::new(10.0_f64, 0.1)?, Measured::new(273.5, 1.0)?)?;
     let mut out = String::new();
     if let Ok(h) = measured.h {
-        out.push_str(&format!("h = {:.6} +/- {:.6} kJ/kg\n", h.value, h.std_dev));
+        writeln!(out, "h = {:.6} +/- {:.6} kJ/kg", h.value, h.std_dev).unwrap();
         if let Some(w) = h.warning {
-            out.push_str(&format!("warning: {w}\n"));
+            writeln!(out, "warning: {w}").unwrap();
         }
     }
     Ok(out)
