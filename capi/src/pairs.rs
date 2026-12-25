@@ -99,12 +99,10 @@ unsafe fn property_text_generic<T: Float>(
     // SAFETY: the caller upholds the contract of `out`.
     let result = unsafe {
         run_value(&inputs, out, || {
-            // SAFETY: the caller guarantees the strings.
-            let o = unsafe { text_of(names[0], 0)? };
-            // SAFETY: as above.
-            let i1 = unsafe { text_of(names[1], 1)? };
-            // SAFETY: as above.
-            let i2 = unsafe { text_of(names[2], 3)? };
+            // The caller guarantees the strings (see the safety contract above).
+            let o = text_of(names[0], 0)?;
+            let i1 = text_of(names[1], 1)?;
+            let i2 = text_of(names[2], 3)?;
             by_name::property_text(o, i1, values[0], i2, values[1])
                 .map(T::from_f64)
                 .map_err(|e| fault_of(&e, &inputs))
