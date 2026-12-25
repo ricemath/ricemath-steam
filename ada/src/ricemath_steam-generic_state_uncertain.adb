@@ -181,15 +181,20 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       end loop;
       for I in Inputs'Range loop
          declare
-            H : constant Long_Float :=
-              1.0e-2 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
+            H : Long_Float :=
+              3.0e-3 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
             Coarse, Fine : Long_Vector;
             Good : Boolean;
          begin
-            Five (Wide, X0, I, H, Plain.Count, Coarse, Good);
-            if Good then
-               Five (Wide, X0, I, H / 2.0, Plain.Count, Fine, Good);
-            end if;
+            --  Near the edge of the range the step shrinks until it fits.
+            for Try in 1 .. 12 loop
+               Five (Wide, X0, I, H, Plain.Count, Coarse, Good);
+               if Good then
+                  Five (Wide, X0, I, H / 2.0, Plain.Count, Fine, Good);
+               end if;
+               exit when Good;
+               H := H / 4.0;
+            end loop;
             if not Good then
                return Uncertain.Unavailable_Vector
                  (Plain.Count, Gradient_Reason'Access);
