@@ -163,16 +163,19 @@ func PropertyOf[T Float](output, input1 Property, value1 T, input2 Property, val
 		}
 		return nil
 	}
-	transport := func() (mu, lam float64, err error) {
-		if err = onePhase(); err != nil {
-			return
+	mu := func() (float64, error) {
+		if err := onePhase(); err != nil {
+			return 0, err
 		}
 		m, err := Viscosity(st.Rho, st.T)
-		if err != nil {
-			return 0, 0, err
+		return float64(m), err
+	}
+	lam := func() (float64, error) {
+		if err := onePhase(); err != nil {
+			return 0, err
 		}
 		l, err := ThermalConductivityRhoT(st.Rho, st.T)
-		return float64(m), float64(l), err
+		return float64(l), err
 	}
 	switch output {
 	case PropTemperature:
@@ -198,20 +201,22 @@ func PropertyOf[T Float](output, input1 Property, value1 T, input2 Property, val
 	case PropQuality:
 		return propQuality(input1, value1, input2, value2, st)
 	case PropViscosity:
-		mu, _, err := transport()
-		return mu, err
+		return mu()
 	case PropThermalConductivity:
-		_, lam, err := transport()
-		return lam, err
+		return lam()
 	case PropSurfaceTension:
 		s, err := SurfaceTension(st.T)
 		return float64(s), err
 	case PropPrandtlNumber:
-		mu, lam, err := transport()
+		m, err := mu()
 		if err != nil {
 			return 0, err
 		}
-		return float64(st.Cp) * 1000 * mu / lam, nil
+		l, err := lam()
+		if err != nil {
+			return 0, err
+		}
+		return float64(st.Cp) * 1000 * m / l, nil
 	}
 	return 0, &InvalidInputError{Name: "output", Reason: propNames}
 }
