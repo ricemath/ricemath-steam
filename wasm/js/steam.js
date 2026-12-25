@@ -54,39 +54,7 @@ const members = [
   ['refractiveIndex', 'refractive_index', ['t', 'rho', 'wavelength']],
   ['region2Metastable', 'region2_metastable', ['p', 't']],
   ['thermalConductivityRhoT', 'thermal_conductivity_rho_t', ['rho', 't']],
-  ['statePx', 'state_px', ['p', 'x']],
-  ['stateTx', 'state_tx', ['t', 'x']],
-  ['stateTs', 'state_ts', ['t', 's']],
-  ['stateTv', 'state_tv', ['t', 'v']],
-  ['stateTrho', 'state_trho', ['t', 'rho']],
-  ['statePv', 'state_pv', ['p', 'v']],
-  ['stateHs', 'state_hs', ['h', 's']],
-  ['pressuresTs', 'pressures_ts', ['t', 's']],
-  ['ionizationPkw', 'ionization_pkw', ['t', 'rho']],
-  ['ionizationPkwPt', 'ionization_pkw_pt', ['p', 't']],
-  ['ionizationPkwSaturatedLiquid', 'ionization_pkw_saturated_liquid', ['t']],
-  ['neutralPh', 'neutral_ph', ['p', 't']],
-  ['property', 'property', ['output', 'input1', 'value1', 'input2', 'value2']],
 ];
-// Property names of propertyText and their codes (the order of the Rust enum). Letters as in CoolProp.
-/** @type {Record<string, number>} */
-const propertyCodes = {
-  temperature: 0, t: 0, pressure: 1, p: 1, enthalpy: 2, h: 2, entropy: 3, s: 3, volume: 4,
-  density: 5, d: 5, internal_energy: 6, internalenergy: 6, u: 6, cp: 7, c: 7, cv: 8, o: 8,
-  speed_of_sound: 9, speedofsound: 9, a: 9, quality: 10, q: 10, viscosity: 11, v: 11,
-  thermal_conductivity: 12, conductivity: 12, l: 12, surface_tension: 13, surfacetension: 13, i: 13,
-  prandtl: 14, prandtl_number: 14,
-};
-const propertyNames = 'temperature, pressure, enthalpy, entropy, volume, density, internal_energy, cp, cv, ' +
-  'speed_of_sound, quality, viscosity, thermal_conductivity, surface_tension, prandtl; letters T, P, H, S, D, U, Q, C, O, A, V, L, I';
-/** @param {string} name @param {string} which */
-function propertyCode(name, which) {
-  const code = typeof name === 'string' ? propertyCodes[name.toLowerCase()] : undefined;
-  if (code === undefined || !Object.hasOwn(propertyCodes, name.toLowerCase())) {
-    throw new SteamError(STATUS.INVALID_INPUT, 'invalid_input', which, propertyNames);
-  }
-  return code;
-}
 const stateFields = ['p', 't', 'rho', 'v', 'u', 'h', 's', 'cp', 'cv', 'w'];
 const coefficientFields = ['alpha', 'kappa', 'mu'];
 const wetFields = ['v', 'u', 'h', 's'];
@@ -281,10 +249,6 @@ export async function load(source) {
           return call(name, args);
         }});
     }
-    Object.defineProperty(functions, 'propertyText', {enumerable: true,
-      /** @param {string} output @param {string} input1 @param {number} value1 @param {string} input2 @param {number} value2 */
-      value: (output, input1, value1, input2, value2) => call('property',
-        [propertyCode(output, 'output'), propertyCode(input1, 'input1'), value1, propertyCode(input2, 'input2'), value2])});
     return /** @type {import('./steam.d.ts').Functions} */ (Object.freeze(functions));
   };
   return Object.freeze({version, exports: e, functionNames, f64: precision(false), f32: precision(true)});
