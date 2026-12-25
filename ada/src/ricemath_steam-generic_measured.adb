@@ -61,8 +61,8 @@ package body Ricemath_Steam.Generic_Measured is
    is
       H : constant Long_Float := 1.0e-4 * (if abs X > 1.0 then abs X else 1.0);
    begin
-      return (8.0 * (F (X + H) - F (X - H)) - (F (X + 2.0 * H) - F (X - 2.0 * H)))
-        / (12.0 * H);
+      return (8.0 * (F (X + H) - F (X - H))
+              - (F (X + 2.0 * H) - F (X - 2.0 * H))) / (12.0 * H);
    end Derivative;
 
    function Value (O : Output) return Real is
