@@ -1,6 +1,6 @@
 //! Region 1 of IAPWS-IF97: compressed and saturated liquid water.
 //!
-//! Status: implemented (seed). Spec: `spec/region1.yaml`. Design points G4 and G5 of `PLAN.md`.
+//! The specification is in spec/region1.yaml.
 //!
 //! Signature (the `signatures` key of `spec/region1.yaml`):
 //!

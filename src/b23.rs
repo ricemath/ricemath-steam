@@ -1,6 +1,6 @@
 //! The boundary between regions 2 and 3 of IAPWS-IF97 (the B23 equation).
 //!
-//! Row `B23-BOUNDARY`; validation routes and citations are in `spec/b23.yaml`.
+//! The specification is in spec/b23.yaml and the tests are in tests/b23.rs.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).

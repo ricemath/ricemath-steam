@@ -1,6 +1,6 @@
 //! The viscosity of water and steam (IAPWS 2008 release, for industrial use: mu2 = 1).
 //!
-//! Status: implemented. Row `VISCOSITY-IAPWS-2008`; spec: `spec/viscosity.yaml`.
+//! The specification is in spec/viscosity.yaml.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).

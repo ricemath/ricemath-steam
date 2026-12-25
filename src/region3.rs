@@ -1,7 +1,6 @@
 //! Region 3 of IAPWS-IF97: water near the critical point, by density and temperature.
 //!
-//! Status: implemented. Spec: `spec/region3.yaml`; tests: `tests/region3.rs`.
-//! Design points G2 and G4 of `PLAN.md`. Row `REGION-3-DENSITY-TEMPERATURE`.
+//! The specification is in spec/region3.yaml and the tests are in tests/region3.rs.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).
