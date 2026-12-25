@@ -271,12 +271,12 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       if not Plain.Ok then
          return (Ok => False, Failure => Plain.Failure);
       end if;
-      Jacobian (Forward'Access, Xs, 2, Plain.Count, 5.0e-4, Jac, Good);
+      Jacobian (Forward'Access, Xs, 2, Plain.Count, 2.0e-4, Jac, Good);
       if Good and then Jac (1) (1) /= 0.0 then
          --  One Newton step removes the rounding of the bisection.
          Xs (1) := Xs (1) - (Forward (Xs).V (1) - W4.Pressure (T.Value))
            / Jac (1) (1);
-         Jacobian (Forward'Access, Xs, 2, Plain.Count, 5.0e-4, Jac, Good);
+         Jacobian (Forward'Access, Xs, 2, Plain.Count, 2.0e-4, Jac, Good);
       end if;
       if not Good or else not Dp.Ok or else Jac (1) (1) = 0.0 then
          return Uncertain.Unavailable_Vector
