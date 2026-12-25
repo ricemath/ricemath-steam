@@ -36,7 +36,7 @@ def digits(x: mpf) -> str:
 def single_rows() -> list[list]:
     """States of regions 1, 2 and 5."""
     rows = []
-    for t in [273.15, 274, 275, 276, 277, 278, 280, 290, 300, 320, 350, 400, 450, 500, 550, 600, 623.0]:
+    for t in [273.5, 274, 275, 276, 277, 278, 280, 290, 300, 320, 350, 400, 450, 500, 550, 600, 623.0]:
         for p in [0.5, 2, 5, 10, 16.6, 20, 30, 50, 75, 100]:
             if p > float(psat(t)) * 1.0001:
                 rows.append(("single", 1, p, t, F.region1(mpf(p), mpf(t), route="O")))

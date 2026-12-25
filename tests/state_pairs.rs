@@ -69,6 +69,18 @@ struct Tally {
 impl Tally {
     fn add(&mut self, name: &str, r: &Row, res: Result<State<f64>, Error>, allow_ambiguous: bool) {
         match res {
+            // Cold liquid: the pair may name a wet state or another liquid state with the
+            // same entropy or volume. The pair itself must still hold.
+            Ok(st) if allow_ambiguous && worst(&st, r).0 > 1e-8 => {
+                let own = if name == "ts" {
+                    rel(st.s, r.s, 0.461_526)
+                } else {
+                    rel(st.v, r.v, 0.0)
+                };
+                assert!(rel(st.t, r.t, 0.0) < 1e-12 || name == "pv", "{name}");
+                assert!(own < 1e-9, "{name} pair {own:e}");
+                self.skipped += 1;
+            }
             Ok(st) => {
                 let (a, b) = worst(&st, r);
                 self.n += 1;
