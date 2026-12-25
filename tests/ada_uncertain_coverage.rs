@@ -30,7 +30,9 @@ fn camel(name: &str) -> String {
 fn header_functions(header: &str) -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
     for word in header.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
-        let Some(rest) = word.strip_prefix("rm_steam_") else { continue };
+        let Some(rest) = word.strip_prefix("rm_steam_") else {
+            continue;
+        };
         let base = rest
             .strip_suffix("_u")
             .or_else(|| rest.strip_suffix("_propagate"))
@@ -38,7 +40,8 @@ fn header_functions(header: &str) -> Vec<String> {
             .or_else(|| rest.strip_suffix("_propagate_f32"));
         // `rm_steam_x_f32_u` is the f32 form of `rm_steam_x_u`.
         let base = base.or_else(|| {
-            rest.strip_suffix("_f32_u").or_else(|| rest.strip_suffix("_f32_propagate"))
+            rest.strip_suffix("_f32_u")
+                .or_else(|| rest.strip_suffix("_f32_propagate"))
         });
         if let Some(b) = base {
             let b = b.strip_suffix("_f32").unwrap_or(b);
@@ -107,10 +110,16 @@ fn reasoned_list_has_real_reasons() {
     // Given NO_ADA, when it is read, then each entry has a reason that is not "not written yet".
     let names = header_functions(&header());
     for (name, why) in NO_ADA {
-        assert!(names.iter().any(|n| n == name), "{name} is not in the header");
+        assert!(
+            names.iter().any(|n| n == name),
+            "{name} is not in the header"
+        );
         assert!(why.len() > 40, "reason of {name} is too short");
         let low = why.to_lowercase();
-        assert!(!low.contains("not written yet") && !low.contains("not yet"), "{name}: {why}");
+        assert!(
+            !low.contains("not written yet") && !low.contains("not yet"),
+            "{name}: {why}"
+        );
     }
 }
 
