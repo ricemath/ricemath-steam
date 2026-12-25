@@ -18,6 +18,7 @@ import ctypes
 import importlib
 from collections.abc import Sequence
 from types import ModuleType
+from typing import Any
 
 EXTRA_MESSAGE = (
     "call_array needs NumPy, an optional extra of pyrmathsteam: "
@@ -28,7 +29,7 @@ _FLOAT64_FORMATS = ("d", "<d", "=d", "@d")
 _READY: set[int] = set()  # ids of the libraries that have the bulk prototypes
 
 
-def _view(obj: object, formats: tuple[str, ...], itemsize: int) -> memoryview:
+def _view(obj: Any, formats: tuple[str, ...], itemsize: int) -> memoryview:
     """Return a flat byte-cast view of a contiguous buffer with the wanted item type."""
     view = memoryview(obj)
     if view.format not in formats or view.itemsize != itemsize:
@@ -40,7 +41,9 @@ def _view(obj: object, formats: tuple[str, ...], itemsize: int) -> memoryview:
     return view.cast("B")
 
 
-def _pointer(view: memoryview, ctype: type, *, writable: bool) -> tuple[ctypes.Array, int]:
+def _pointer(
+    view: memoryview, ctype: type[ctypes.c_double] | type[ctypes.c_int32], *, writable: bool
+) -> tuple[ctypes.Array, int]:
     """Return a ctypes array over the view (no copy when it is writable) and its length."""
     count = view.nbytes // ctypes.sizeof(ctype)
     array_type = ctype * count

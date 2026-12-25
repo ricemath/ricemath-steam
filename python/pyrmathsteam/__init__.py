@@ -50,6 +50,7 @@ __all__ = [
     "SteamError",
     "UnknownError",
     "__version__",
+    "call_array",
+    "call_batch",
 ]
-__all__ += ["call_array", "call_batch"]
 __all__ += list(FUNCTIONS)

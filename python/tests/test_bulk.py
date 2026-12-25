@@ -8,8 +8,9 @@ import sys
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
-import pyrmathsteam
 import pytest
+
+import pyrmathsteam
 from pyrmathsteam import _bulk
 
 T = [300.0, 450.0, float("nan"), 650.0, -5.0, 373.15, 620.0, 280.0]
@@ -21,8 +22,6 @@ def bits(x: float) -> int:
 
 
 def run_batch(
-    call: Callable[..., None], name: str, t: list[float]
-) -> tuple[array.array, array.array]:
     call: Callable[..., None], name: str, t: list[float]
 ) -> tuple[array.array, array.array]:
     """Run a saturation_pressure column through a call_batch form on array.array data."""
