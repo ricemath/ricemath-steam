@@ -81,3 +81,7 @@ harness = false
 [[bench]]
 name = "plain_calls"
 harness = false
+
+[[bench]]
+name = "bulk"
+harness = false

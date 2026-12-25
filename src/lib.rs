@@ -86,6 +86,11 @@ pub mod surface;
 pub mod uncertain;
 pub mod viscosity;
 
+/// The Rust examples of the bulk guide, run as doc tests (`docs/guide/bulk-data.md`).
+#[cfg(doctest)]
+#[doc = include_str!("../docs/guide/bulk-data.md")]
+pub struct BulkGuideExamples;
+
 pub use error::Error;
 pub use float::Float;
 pub use state::State;
