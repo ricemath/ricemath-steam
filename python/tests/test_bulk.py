@@ -8,9 +8,8 @@ import sys
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
-import pytest
-
 import pyrmathsteam
+import pytest
 from pyrmathsteam import _bulk
 
 T = [300.0, 450.0, float("nan"), 650.0, -5.0, 373.15, 620.0, 280.0]
