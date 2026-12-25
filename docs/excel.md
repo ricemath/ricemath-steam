@@ -1129,311 +1129,218 @@ Cell values:
 ### `STATE_PX`
 **In plain words:** Tells you the full state of wet or saturated water, when you know its pressure and the share of steam by mass.
 - **Call:** `=STEAM.STATE_PX(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `p`: number (cell or typed value); Pressure in MPa, saturation at 273.15 K through 623.15 K
-  - `x`: number (cell or typed value); Dimensionless vapor mass fraction, 0 <= x <= 1
+- **Inputs:** `p`: number (cell or typed value); Pressure in MPa, saturation at 273.15 K through 623.15 K; `x`: number (cell or typed value); Dimensionless vapor mass fraction, 0 <= x <= 1
 - **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.STATE_PX(3, 0.5)
 ```
-
 Cell values:
-
 ```text
 3, 507.008445006, 29.4634211185, 0.0339403898814, 1803.9968848, 1905.81805445, 4.4157041748, NaN, NaN, NaN
 ```
-
-
 ### `STATE_TX`
 **In plain words:** Tells you the full state of wet or saturated water, when you know its temperature and the share of steam by mass.
 - **Call:** `=STEAM.STATE_TX(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 623.15
-  - `x`: number (cell or typed value); Dimensionless vapor mass fraction, 0 <= x <= 1
+- **Inputs:** `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 623.15; `x`: number (cell or typed value); Dimensionless vapor mass fraction, 0 <= x <= 1
 - **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.STATE_TX(400, 0.5)
 ```
-
 Cell values:
-
 ```text
 0.245753186304, 400, 2.73450535334, 0.365696852186, 1534.45787107, 1624.32903772, 4.32967334941, NaN, NaN, NaN
 ```
-
-
 ### `STATE_TS`
 **In plain words:** Tells you the full state of water, when you know its temperature and entropy.
 - **Call:** `=STEAM.STATE_TS(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15
-  - `s`: number (cell or typed value); Finite entropy in kJ/(kg K)
+- **Inputs:** `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15; `s`: number (cell or typed value); Finite entropy in kJ/(kg K)
 - **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - Two states fit the pair: `#VALUE!` with the reason `ambiguous`. Use `PRESSURES_TS` or give a different pair.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.STATE_TS(300, 0.5)
 ```
-
 Cell values:
-
 ```text
 0.00353658941301, 300, 1.9413195601, 0.515113544702, 142.816087548, 144.637832656, 0.5, NaN, NaN, NaN
 ```
-
-
 ### `STATE_TV`
 **In plain words:** Tells you the full state of water, when you know its temperature and the volume of one kilogram.
 - **Call:** `=STEAM.STATE_TV(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15
-  - `v`: number (cell or typed value); Finite specific volume in m^3/kg, v > 0
+- **Inputs:** `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15; `v`: number (cell or typed value); Finite specific volume in m^3/kg, v > 0
 - **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - Two states fit the pair: `#VALUE!` with the reason `ambiguous`. Use `PRESSURES_TS` or give a different pair.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.STATE_TV(300, 0.001)
 ```
-
 Cell values:
-
 ```text
 7.84348175301, 300, 1000, 0.001, 111.929453729, 119.772935482, 0.390938065675, 4.15987911838, 4.1057015587, 1515.47270643
 ```
-
-
 ### `STATE_TRHO`
 **In plain words:** Tells you the full state of water, when you know its temperature and density.
 - **Call:** `=STEAM.STATE_TRHO(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15
-  - `rho`: number (cell or typed value); Finite density in kg/m^3, rho > 0
+- **Inputs:** `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15; `rho`: number (cell or typed value); Finite density in kg/m^3, rho > 0
 - **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - Two states fit the pair: `#VALUE!` with the reason `ambiguous`. Use `PRESSURES_TS` or give a different pair.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.STATE_TRHO(300, 998)
 ```
-
 Cell values:
-
 ```text
 3.33026563821, 300, 998, 0.00100200400802, 112.297731327, 115.634670844, 0.392202945563, 4.17210182331, 4.12013103921, 1508.26526055
 ```
-
-
 ### `STATE_PV`
 **In plain words:** Tells you the full state of water, when you know its pressure and the volume of one kilogram.
 - **Call:** `=STEAM.STATE_PV(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `p`: number (cell or typed value); Pressure in MPa, 0 < p <= 100
-  - `v`: number (cell or typed value); Finite specific volume in m^3/kg, v > 0
+- **Inputs:** `p`: number (cell or typed value); Pressure in MPa, 0 < p <= 100; `v`: number (cell or typed value); Finite specific volume in m^3/kg, v > 0
 - **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - Two states fit the pair: `#VALUE!` with the reason `ambiguous`. Use `PRESSURES_TS` or give a different pair.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.STATE_PV(3, 0.001)
 ```
-
 Cell values:
-
 ```text
 3, 290.772472638, 1000, 0.001, 73.8074530759, 76.8074530759, 0.261865369167, 4.17733874708, 4.1554567014, 1480.27333189
 ```
-
-
 ### `STATE_HS`
 **In plain words:** Tells you the full state of water, when you know its enthalpy and entropy.
 - **Call:** `=STEAM.STATE_HS(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `h`: number (cell or typed value); Finite enthalpy in kJ/kg
-  - `s`: number (cell or typed value); Finite entropy in kJ/(kg K)
+- **Inputs:** `h`: number (cell or typed value); Finite enthalpy in kJ/kg; `s`: number (cell or typed value); Finite entropy in kJ/(kg K)
 - **Result:** One row of 10 cells: `p` (MPa), `t` (K), `rho` (kg/m³), `v` (m³/kg), `u` and `h` (kJ/kg), `s`, `cp` and `cv` (kJ/(kg K)), `w` (m/s). A wet state has no `cp`, `cv` or `w`: those three cells show #NUM!.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - Two states fit the pair: `#VALUE!` with the reason `ambiguous`. Use `PRESSURES_TS` or give a different pair.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.STATE_HS(2800, 6.5)
 ```
-
 Cell values:
-
 ```text
 1.37101180013, 471.364328369, 6.87065308932, 0.145546571337, 2600.45393323, 2800, 6.5, 2.78720114881, 1.95344299723, 507.247356902
 ```
-
-
 ### `PRESSURES_TS`
 **In plain words:** Tells you the pressures that fit one temperature and one entropy. Some pairs fit two states.
 - **Call:** `=STEAM.PRESSURES_TS(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15
-  - `s`: number (cell or typed value); Finite entropy in kJ/(kg K)
+- **Inputs:** `t`: number (cell or typed value); Temperature in K, 273.15 <= t <= 1073.15; `s`: number (cell or typed value); Finite entropy in kJ/(kg K)
 - **Result:** One row of 2 cells: `p1` and `p2`, in MPa. When only one state fits, `p2` shows #NUM!.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
 - The pair fits more than two states or none: `#VALUE!`.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.PRESSURES_TS(500, 7)
 ```
-
 Cell values:
-
 ```text
 0.713891415941, NaN
 ```
-
-
 ### `IONIZATION_PKW`
 **In plain words:** Tells you the ionization constant of water (pKw), when you know its temperature and density.
 - **Call:** `=STEAM.IONIZATION_PKW(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `t`: number (cell or typed value); Temperature in K
-  - `rho`: number (cell or typed value); Density in kg/m^3
+- **Inputs:** `t`: number (cell or typed value); Temperature in K; `rho`: number (cell or typed value); Density in kg/m^3
 - **Result:** One number, dimensionless.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.IONIZATION_PKW(300, 1000)
 ```
-
 Cell values:
-
 ```text
 13.9066722852
 ```
-
-
 ### `IONIZATION_PKW_PT`
 **In plain words:** Tells you the ionization constant of water (pKw), when you know its pressure and temperature.
 - **Call:** `=STEAM.IONIZATION_PKW_PT(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `p`: number (cell or typed value); Pressure in MPa
-  - `t`: number (cell or typed value); Temperature in K
+- **Inputs:** `p`: number (cell or typed value); Pressure in MPa; `t`: number (cell or typed value); Temperature in K
 - **Result:** One number, dimensionless.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.IONIZATION_PKW_PT(10, 300)
 ```
-
 Cell values:
-
 ```text
 13.8992181499
 ```
-
-
 ### `IONIZATION_PKW_SATURATED_LIQUID`
 **In plain words:** Tells you the ionization constant of water (pKw) on the line of saturated liquid, when you know the temperature.
 - **Call:** `=STEAM.IONIZATION_PKW_SATURATED_LIQUID(A1)`, with each input in its own cell.
-**Inputs:**
-  - `t`: number (cell or typed value); Temperature in K
+- **Inputs:** `t`: number (cell or typed value); Temperature in K
 - **Result:** One number, dimensionless.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.IONIZATION_PKW_SATURATED_LIQUID(300)
 ```
-
 Cell values:
-
 ```text
 13.933992778
 ```
-
-
 ### `NEUTRAL_PH`
 **In plain words:** Tells you the pH of neutral water, when you know its pressure and temperature.
 - **Call:** `=STEAM.NEUTRAL_PH(A1, A2)`, with each input in its own cell.
-**Inputs:**
-  - `p`: number (cell or typed value); Pressure in MPa
-  - `t`: number (cell or typed value); Temperature in K
+- **Inputs:** `p`: number (cell or typed value); Pressure in MPa; `t`: number (cell or typed value); Temperature in K
 - **Result:** One number, dimensionless.
-**Errors:**
+- **Errors:**
 - An input is NaN or infinite: `#NUM!`. Give a finite number.
 - An input is outside its limits, or no state fits the pair: `#VALUE!`. Give numbers that fit one state of water.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.NEUTRAL_PH(10, 300)
 ```
-
 Cell values:
-
 ```text
 6.94960907493
 ```
-
-
 ### `PROPERTY`
 **In plain words:** Tells you one property of water, when you give the name of the property you want and two other properties with their names.
 - **Call:** `=STEAM.PROPERTY(A1, A2, A3, A4, A5)`, with each input in its own cell.
-**Inputs:**
-  - `output`: text (cell or typed value); Name of the property to return, such as D, H, S or density
-  - `input1`: text (cell or typed value); Name of the first input property, such as P or T
-  - `value1`: number (cell or typed value); Value of the first input, in the unit of its property
-  - `input2`: text (cell or typed value); Name of the second input property, such as P or T
-  - `value2`: number (cell or typed value); Value of the second input, in the unit of its property
+- **Inputs:** `output`: text (cell or typed value); Name of the property to return, such as D, H, S or density; `input1`: text (cell or typed value); Name of the first input property, such as P or T; `value1`: number (cell or typed value); Value of the first input, in the unit of its property; `input2`: text (cell or typed value); Name of the second input property, such as P or T; `value2`: number (cell or typed value); Value of the second input, in the unit of its property
 - **Result:** One number, in the unit of the output property (units as in the `State` fields: MPa, K, kJ/kg, kJ/(kg K), kg/m³, m³/kg, m/s, Pa s, W/(m K), N/m).
-**Errors:**
+- **Errors:**
 - A name is not a property name: `#NUM!` with the list of names. Names: temperature, pressure, enthalpy, entropy, volume, density, internal_energy, cp, cv, speed_of_sound, quality, viscosity, thermal_conductivity, surface_tension, prandtl, or the letters T, P, H, S, D, U, Q, C, O, A, V, L, I.
 - A value is NaN or infinite: `#NUM!`.
 - The pair fits no state, or the output has no value there (for example quality of a single-phase state): `#NUM!` or `#VALUE!` as the status says.
-**Example:**
-
+- **Example:**
 ```excel
 =STEAM.PROPERTY("D", "P", 10, "T", 700)
 ```
-
 Cell values:
-
 ```text
 35.350699875
 ```
-
-
 ### `THERMAL_COEFFICIENTS_PT`
 
 **In plain words:** Tells you how liquid water or steam changes with temperature and pressure, when you know its pressure and temperature.
@@ -2002,3 +1909,4 @@ for (const [formula, calculate] of cells) {
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
