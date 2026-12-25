@@ -2,7 +2,7 @@
 //!
 //! The release gives pKw = -log10(Kw) as a function of temperature and mass density (its
 //! Eqs. 2 to 4, Table 1 for the coefficients). The molal standard state is used for the ions
-//! (m0 = 1 mol/kg). Units: temperature in K, mass density in kg/m^3, pressure in MPa.
+//! (m0 = 1 mol/kg). Units: temperature in K, mass density in kg/m^3, pressure in `MPa`.
 //! The neutral pH is pKw / 2.
 //!
 //! ```text
@@ -12,7 +12,7 @@
 //! ```
 //!
 //! Range: `273.15 <= T <= 1273.15` K and `0 <= rho <= 1690` kg/m^3 (the release: density up to
-//! 1.69 g/cm^3 extrapolates reasonably). The pressure forms need `0 < p <= 1000` MPa, because
+//! 1.69 g/cm^3 extrapolates reasonably). The pressure forms need `0 < p <= 1000` `MPa`, because
 //! the density comes from `state_pt`, which has no state at `p = 0`.
 //!
 //! Not built here (see docs/expansion/ionization-constant-rs.md): the uncertainty forms
@@ -118,10 +118,10 @@ pub fn ionization_pkw<T: Float>(t: T, rho: T) -> Result<T, Error> {
     finish(pkw_gcm3(t, rho / 1000.0))
 }
 
-/// The ionization constant pKw at pressure `p` (MPa) and temperature `t` (K). The density is
+/// The ionization constant pKw at pressure `p` (`MPa`) and temperature `t` (K). The density is
 /// that of `state_pt`.
 ///
-/// Range: `0 < p <= 1000` MPa and `273.15 <= t <= 1273.15` K.
+/// Range: `0 < p <= 1000` `MPa` and `273.15 <= t <= 1273.15` K.
 ///
 /// # Usage
 ///
@@ -196,7 +196,7 @@ pub fn ionization_pkw_saturated_liquid<T: Float>(t: T) -> Result<T, Error> {
     finish(pkw_gcm3(t, s.rho.to_f64() / 1000.0))
 }
 
-/// The neutral pH at pressure `p` (MPa) and temperature `t` (K): pKw / 2 (see
+/// The neutral pH at pressure `p` (`MPa`) and temperature `t` (K): pKw / 2 (see
 /// [`ionization_pkw_pt`] for the range).
 ///
 /// # Usage

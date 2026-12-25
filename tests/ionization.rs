@@ -1,4 +1,4 @@
-//! IAPWS R11-24 (ionization constant of H2O): reference values from tools/oracle/gen_ionization.py.
+//! IAPWS R11-24 (ionization constant of `H2O`): reference values from `tools/oracle/gen_ionization.py`.
 use ricemath_steam::ionization::{
     ionization_pkw, ionization_pkw_pt, ionization_pkw_saturated_liquid, neutral_ph,
 };
@@ -29,7 +29,8 @@ fn table2_check_values_to_printed_digits() {
     for (t, rho_gcm3, printed) in checks {
         let v: f64 = ionization_pkw(t, rho_gcm3 * 1000.0).unwrap();
         // The release prints 6 to 8 decimals; the last printed digit is the tolerance.
-        let digits = format!("{printed}").split('.').nth(1).map_or(0, str::len) as i32;
+        let digits = format!("{printed}").split('.').nth(1).map_or(0, str::len);
+        let digits = i32::try_from(digits).unwrap();
         let tol = 0.5 * 10f64.powi(-digits);
         assert!(
             (v - printed).abs() <= tol,
