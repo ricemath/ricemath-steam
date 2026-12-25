@@ -54,6 +54,125 @@ package body Ricemath_Steam.Generic_Select is
       end if;
       return Eval (Long_Float (P), Long_Float (T), R.Value);
    end State_Pt;
+   function Inverse (P, X : Real; Entropy : Boolean)
+     return Values.State_Result;
+   function Inverse (P, X : Real; Entropy : Boolean)
+     return Values.State_Result
+   is
+      C : constant Values.Real_Result := Check (P_Name'Access,
+        Positive_Reason'Access, P_Range'Access, P, 0.0, 100.0, False);
+      Name : constant Errors.Text :=
+        (if Entropy then S_Name'Access else H_Name'Access);
+      Pr : constant Long_Float := Long_Float (P);
+      Xv : constant Long_Float := Long_Float (X);
+      Low : constant Boolean := Pr <= Sat.Pressure (623.15);
+      Liquid_End, Vapor_Start : Long_Float;
+      function Prop (T : Long_Float; R : Region) return Long_Float;
+      function Prop (T : Long_Float; R : Region) return Long_Float is
+         --  A nonfinite Long_Float state cannot occur inside the window;
+         --  the final Eval reports No_Value for the rounded result.
+         W : constant Wide.Values.State_Result :=
+           Wide.From_Gibbs (Pr, T, Point_At (Pr, T, R));
+      begin
+         return (if not W.Ok then 0.0
+                 elsif Entropy then W.Value.S else W.Value.H);
+      end Prop;
+   begin
+      if not C.Ok then return (False, C.Failure); end if;
+      if not Floats.Is_Finite (X) then
+         return (False, Errors.Invalid_Input_Error
+           (Name, Finite_Reason'Access));
+      end if;
+      if Low then
+         if Pr < Sat.Pressure (273.15) then
+            Liquid_End := 0.0;
+            Vapor_Start := 273.15;
+         else
+            declare
+               S : constant Sat.Core.Values.Real_Result :=
+                 Sat.Saturation_Temperature (Pr);
+            begin
+               if not S.Ok then return (False, S.Failure); end if;
+               Liquid_End := S.Value;
+               Vapor_Start := S.Value;
+            end;
+         end if;
+      else
+         declare
+            B : constant B23.Core.Values.Real_Result :=
+              B23.B23_Temperature (Pr);
+         begin
+            if not B.Ok then return (False, B.Failure); end if;
+            Liquid_End := 623.15;
+            Vapor_Start := B.Value;
+         end;
+      end if;
+      declare
+         Lo, Hi : Long_Float;
+         Reg : Region;
+      begin
+         if Liquid_End >= 273.15 and then Xv <= Prop (Liquid_End, One) then
+            Lo := 273.15; Hi := Liquid_End; Reg := One;
+         elsif Xv >= Prop (Vapor_Start, Two) then
+            Lo := Vapor_Start; Hi := 1073.15; Reg := Two;
+         else
+            return (False, Errors.Out_Of_Range_Error (Name,
+              (if Low then Two_Phase'Access else Region_Three'Access)));
+         end if;
+         if Xv < Prop (Lo, Reg) or else Xv > Prop (Hi, Reg) then
+            return (False, Errors.Out_Of_Range_Error (Name,
+              Inverse_T_Range'Access));
+         end if;
+         for K in 1 .. 200 loop
+            declare
+               Mid : constant Long_Float := Lo + (Hi - Lo) * 0.5;
+            begin
+               exit when Mid <= Lo or else Mid >= Hi;
+               if Prop (Mid, Reg) <= Xv then Lo := Mid; else Hi := Mid; end if;
+            end;
+         end loop;
+         return Eval (Pr, Lo, Reg);
+      end;
+   end Inverse;
+   function State_Ph (P, H : Real) return Values.State_Result is
+     (Inverse (P, H, False));
+   function State_Ps (P, S : Real) return Values.State_Result is
+     (Inverse (P, S, True));
+   function Thermal_Coefficients_Pt (P, T : Real) return Thermal_Result is
+      R : constant Region_Result := Region_Of (P, T);
+   begin
+      if not R.Ok then return (False, R.Failure); end if;
+      if R.Value = Three then
+         return (False, Errors.Out_Of_Range_Error
+           (P_Name'Access, Density'Access));
+      elsif R.Value = Five then
+         return (False, Errors.Out_Of_Range_Error
+           (T_Name'Access, Thermal_Reason'Access));
+      end if;
+      declare
+         Pr : constant Long_Float := Long_Float (P);
+         K : constant Long_Float := Long_Float (T);
+         Pt : constant Point := Point_At (Pr, K, R.Value);
+         D : constant Gibbs := Pt.D;
+         Alpha : constant Long_Float :=
+           (1.0 - Pt.Tau * D.Gpt / D.Gp) / K;
+         Kappa : constant Long_Float := -(Pt.Pi * D.Gpp / D.Gp) / Pr;
+         V : constant Long_Float :=
+           (0.461526 * K) * (Pt.Pi * D.Gp) / (Pr * 1000.0);
+         Cp : constant Long_Float :=
+           -(0.461526 * ((Pt.Tau * Pt.Tau) * D.Gtt));
+         Mu : constant Long_Float := 1000.0 * V * (K * Alpha - 1.0) / Cp;
+         Out_Values : Thermal_Values := [others => 0.0];
+         Got : constant array (1 .. 3) of Values.Real_Result :=
+           [Value (Alpha), Value (Kappa), Value (Mu)];
+      begin
+         for I in Got'Range loop
+            if not Got (I).Ok then return (False, Got (I).Failure); end if;
+            Out_Values (I) := Got (I).Value;
+         end loop;
+         return (True, Out_Values);
+      end;
+   end Thermal_Coefficients_Pt;
    function Saturated (T : Real; R : Region) return Values.State_Result;
    function Saturated (T : Real; R : Region) return Values.State_Result is
       C : constant Values.Real_Result := Check (T_Name'Access,
