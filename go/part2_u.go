@@ -7,10 +7,9 @@ import "math"
 // regionDuals are the ten state fields of region 1, 2 or 5 at dual p and t.
 func regionDuals(r Region, p, t Dual) [10]Dual {
 	gd := region1GibbsDual
-	switch r {
-	case RegionTwo:
+	if r == RegionTwo {
 		gd = region2GibbsDual
-	case RegionFive:
+	} else if r == RegionFive {
 		gd = region5GibbsDual
 	}
 	pi, tau, g := gd(p, t)
