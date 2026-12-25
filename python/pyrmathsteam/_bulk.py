@@ -142,7 +142,7 @@ def call_batch(
     module.bulk_call_batch(function, list(inputs), list(outputs), status)
 
 
-def call_array(function: str, inputs: Sequence[object]) -> tuple[tuple[object, ...], object]:
+def call_array(function: str, inputs: Sequence[object]) -> tuple[tuple[Any, ...], Any]:
     """Run `function` on lists, NumPy arrays or pandas columns; return `(outputs, status)`.
 
     `outputs` is a tuple of NumPy arrays, one for each result of the function; `status` is an
