@@ -1,0 +1,1 @@
+- new-root-file finding: moved stray untracked Octave binary octave-workspace (11 B, unreferenced) from repo root to docs/octave/. No other change.
