@@ -33,6 +33,8 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap"]
 NO_FUNCTIONS = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
+TOP_PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+             "java/README.md", "csharp/README.md", "fortran/README.md")
 
 
 def read(path: Path) -> str:
@@ -148,9 +150,7 @@ def main(root: Path) -> int:
                ("**Bindings:** Rust only.", "**Bindings:** Rust and native Go."))
     }
     bad = [(page, f) for f in faults]
-    top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-           "java/README.md", "csharp/README.md")
-    files = [root / f for f in top]
+    files = [root / f for f in TOP_PAGES]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in files:
         if not path.is_file():
@@ -210,6 +210,9 @@ def self_test() -> int:
     ok = page.replace("\n\n" + FOOTER, "\n\n## Technical notes\n\nPLAN.md\n\n" + FOOTER)
     assert not check_user_page(ok, "README.md", names, paras)
     assert check_user_page("x", "under-construction.md", names, paras)
+    assert "fortran/README.md" in TOP_PAGES
+    gap = page.replace("Not in this language: slope", "Not in this language: other")
+    assert any("slope has no section" in x for x in check_user_page(gap, "README.md", names, paras))
     assert root_functions("pub use a::{b, Type, c};\npub use d::e;\n") == ["b", "c", "e"]
     print("check_pages self-test ok")
     return 0
