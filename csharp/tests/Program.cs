@@ -59,7 +59,7 @@ void Coverage()
         MethodInfo[] methods = typeof(Steam).GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Where(x => x.Name == Pascal(baseName)).ToArray();
         Type want = f32 ? typeof(float) : typeof(double);
-        bool any = methods.Any(x => x.GetParameters().Length == 0 || x.GetParameters().All(p => p.ParameterType == want));
+        bool any = methods.Any(x => x.GetParameters().Length == 0 || x.GetParameters().All(p => p.ParameterType == want || p.ParameterType == typeof(int) || p.ParameterType == typeof(string)));
         Require(any, $"{name} has no C# method {Pascal(baseName)}");
     }
 }
@@ -252,7 +252,68 @@ void Shapes()
     Require(Math.Abs(s.Rho - Steam.Region1(3.0, 300.0).Rho) < 1e-3 * s.Rho, "f32 density");
 }
 
-foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes })
+// New pairs, the ionization constant and the property call: the reference files of tests/data, read in place.
+void Pairs()
+{
+    int rows = 0;
+    foreach (string line in File.ReadLines(Path.Combine(root, "tests/data/state_pairs.tsv")))
+    {
+        if (line.StartsWith('#') || line.StartsWith("kind\t", StringComparison.Ordinal))
+        {
+            continue;
+        }
+
+        string[] c = line.Split('\t');
+        double p = Num(c[2]), t = Num(c[3]), v = Num(c[4]), h = Num(c[6]), s = Num(c[7]);
+        if (c[0] == "wet")
+        {
+            State w = Steam.StateTx(t, Num(c[1]));
+            Require(Math.Abs(w.P - p) <= 1e-8 * p && Math.Abs(w.H - h) <= 1e-8 * Math.Abs(h) + 1e-8, $"state_tx {t}");
+            rows++;
+            continue;
+        }
+
+        State a = Steam.StateTv(t, v);
+        Require(Math.Abs(a.P - p) <= 1e-6 * p + 1e-9, $"state_tv {t} {v}: p {a.P} want {p}");
+        State b = Steam.StateTrho(t, 1.0 / v);
+        Require(Math.Abs(b.P - p) <= 1e-6 * p + 1e-9, $"state_trho {t}: p {b.P} want {p}");
+        State d = Steam.StatePv(p, v);
+        Require(Math.Abs(d.T - t) <= 1e-6 * t, $"state_pv {p} {v}: t {d.T} want {t}");
+        rows++;
+    }
+
+    Require(rows > 20, "too few rows in state_pairs.tsv: " + rows);
+    int checks = 0;
+    foreach (string line in File.ReadLines(Path.Combine(root, "tests/data/ionization_reference.tsv")))
+    {
+        if (line.StartsWith('#'))
+        {
+            continue;
+        }
+
+        string[] c = line.Split('\t');
+        double want = Num(c[3]);
+        double got = Steam.IonizationPkw(Num(c[1]), Num(c[2]) * 1000.0);
+        Require(Math.Abs(got - want) <= (c[0] == "check" ? 1e-5 : 1e-9 * Math.Abs(want)), $"ionization_pkw {c[1]} {c[2]}: {got} want {want}");
+        checks++;
+    }
+
+    Require(checks > 3, "too few ionization rows");
+    double byCode = Steam.Property(1, 0, 400.0, 3, 5.0);
+    double byName = Steam.PropertyText("p", "t", 400.0, "s", 5.0);
+    Require(byCode == byName && byCode > 0, $"property by code {byCode} and by name {byName}");
+    Require(Math.Abs(Steam.NeutralPh(0.1, 300.0) - Steam.IonizationPkwPt(0.1, 300.0) / 2) < 1e-12, "neutral pH");
+    Require(Steam.PressuresTs(500.0, 7.0).Length == 2, "pressures_ts length");
+    Require(Steam.StateTs(500.0f, 7.0f).T > 0f && Steam.IonizationPkw(300f, 1000f) > 0f, "f32 forms");
+    SteamException e1 = Assert(() => Steam.StateTv(double.NaN, 1.0));
+    Require(e1.Kind == ErrorKind.InvalidInput, "state_tv NaN: " + e1.Kind);
+    SteamException e2 = Assert(() => Steam.PropertyText("zz", "t", 400.0, "s", 5.0));
+    Require(e2.Kind == ErrorKind.InvalidInput, "property unknown name: " + e2.Kind);
+    SteamException e3 = Assert(() => Steam.IonizationPkw(-1.0, 1000.0));
+    Require(e3.Kind is ErrorKind.InvalidInput or ErrorKind.OutOfRange, "ionization bad t: " + e3.Kind);
+}
+
+foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes, Pairs })
 {
     test();
 }
