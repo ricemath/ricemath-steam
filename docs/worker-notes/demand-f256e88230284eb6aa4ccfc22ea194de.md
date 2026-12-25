@@ -11,3 +11,4 @@ Plan: check src/by_name.rs state, tests/by_name.rs, gate. Finish missing items, 
 - 2026-12-25T02:43:07Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-f256e88230284eb6aa4ccfc22ea194de.md.
 - 2026-12-25T02:44:08Z launcher: no commit for 60 s; 637 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-f256e88230284eb6aa4ccfc22ea194de.md.
 - gate run 1 hit 580s timeout (EXIT 124); rerun in background to /tmp/gate_bg.log
+- 2026-12-25T02:45:41Z launcher: no commit for 61 s; 729 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-f256e88230284eb6aa4ccfc22ea194de.md.
