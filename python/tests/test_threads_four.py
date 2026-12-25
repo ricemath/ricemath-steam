@@ -30,5 +30,5 @@ def test_import_keeps_the_gil_off() -> None:
         "after = None if check is None else sys._is_gil_enabled()\n"
         "assert not (before is False and after is not False), (before, after)\n"
     )
-    done = subprocess.run([sys.executable, "-X", "gil=0", "-c", code], check=False)
+    done = subprocess.run([sys.executable, "-c", code], check=False)
     assert done.returncode == 0
