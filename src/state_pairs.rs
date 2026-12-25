@@ -2,7 +2,7 @@
 //!
 //! Units of IF97: pressure in `MPa`, temperature in K, specific volume in m^3/kg, density in
 //! kg/m^3, enthalpy in kJ/kg, entropy in kJ/(kg K). Each function returns a [`State`]. The
-//! single-phase result is consistent with [`state_pt`](crate::select::state_pt): the solver
+//! single-phase result is consistent with [`state_pt`]: the solver
 //! finds the missing variable of `(p, t)` by a scan for sign changes and a Brent step on the
 //! forward equations, with the relative tolerance `1e-10` and at most 100 steps.
 //!
