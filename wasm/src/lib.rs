@@ -8,7 +8,6 @@ use core::ffi::CStr;
 
 use ricemath_steam::by_name::{self, Property};
 use ricemath_steam::select::PropField;
-use ricemath_steam::{ionization, state_pairs};
 use ricemath_steam::select::{self, Region};
 use ricemath_steam::uncertain::{Propagated, UncertainError};
 use ricemath_steam::{Error, Float, State};
@@ -16,6 +15,7 @@ use ricemath_steam::{b23, conductivity, region1, region2, region3, region4, regi
 use ricemath_steam::{
     conductivity_critical, dielectric, refractive, region2_metastable as metastable,
 };
+use ricemath_steam::{ionization, state_pairs};
 use ricemath_steam::{surface, viscosity};
 use ricemath_steam_capi::{RmSteamErrorDetail, fault_of, region_code};
 
@@ -79,7 +79,10 @@ table!(
     (c"ionization_pkw_pt", ["p", "t"]),
     (c"ionization_pkw_saturated_liquid", ["t"]),
     (c"neutral_ph", ["p", "t"]),
-    (c"property", ["output", "input1", "value1", "input2", "value2"]),
+    (
+        c"property",
+        ["output", "input1", "value1", "input2", "value2"]
+    ),
 );
 
 /// A failed call.
@@ -316,8 +319,8 @@ fn call_pairs<T: Float>(
         ),
         45 => emit(one(ionization::neutral_ph(a, b)), inputs, out),
         _ => {
-            let r = property_of(args.first().copied().unwrap_or(f64::NAN), "output")
-                .and_then(|o| {
+            let r =
+                property_of(args.first().copied().unwrap_or(f64::NAN), "output").and_then(|o| {
                     let i1 = property_of(args.get(1).copied().unwrap_or(f64::NAN), "input1")?;
                     let i2 = property_of(args.get(3).copied().unwrap_or(f64::NAN), "input2")?;
                     by_name::property(o, i1, x(2), i2, x(4))
@@ -901,17 +904,41 @@ mod tests {
     fn pair_functions_give_the_core_bits() {
         let a = region2(1.0_f64, 700.0).unwrap();
         same::<f64>(34, &[1.0, 0.5], &flat(state_pairs::state_px(1.0_f64, 0.5)));
-        same::<f64>(35, &[373.15, 1.0], &flat(state_pairs::state_tx(373.15_f64, 1.0)));
+        same::<f64>(
+            35,
+            &[373.15, 1.0],
+            &flat(state_pairs::state_tx(373.15_f64, 1.0)),
+        );
         same::<f64>(36, &[a.t, a.s], &flat(state_pairs::state_ts(a.t, a.s)));
         same::<f64>(37, &[a.t, a.v], &flat(state_pairs::state_tv(a.t, a.v)));
-        same::<f64>(38, &[a.t, a.rho], &flat(state_pairs::state_trho(a.t, a.rho)));
+        same::<f64>(
+            38,
+            &[a.t, a.rho],
+            &flat(state_pairs::state_trho(a.t, a.rho)),
+        );
         same::<f64>(39, &[a.p, a.v], &flat(state_pairs::state_pv(a.p, a.v)));
         same::<f64>(40, &[a.h, a.s], &flat(state_pairs::state_hs(a.h, a.s)));
         same::<f64>(41, &[a.t, a.s], &[1.0, f64::NAN]);
-        same::<f64>(42, &[300.0, 1000.0], &flat(ionization::ionization_pkw(300.0_f64, 1000.0)));
-        same::<f64>(43, &[10.0, 400.0], &flat(ionization::ionization_pkw_pt(10.0_f64, 400.0)));
-        same::<f64>(44, &[300.0], &flat(ionization::ionization_pkw_saturated_liquid(300.0_f64)));
-        same::<f64>(45, &[10.0, 400.0], &flat(ionization::neutral_ph(10.0_f64, 400.0)));
+        same::<f64>(
+            42,
+            &[300.0, 1000.0],
+            &flat(ionization::ionization_pkw(300.0_f64, 1000.0)),
+        );
+        same::<f64>(
+            43,
+            &[10.0, 400.0],
+            &flat(ionization::ionization_pkw_pt(10.0_f64, 400.0)),
+        );
+        same::<f64>(
+            44,
+            &[300.0],
+            &flat(ionization::ionization_pkw_saturated_liquid(300.0_f64)),
+        );
+        same::<f64>(
+            45,
+            &[10.0, 400.0],
+            &flat(ionization::neutral_ph(10.0_f64, 400.0)),
+        );
         let d = select::state_pt(10.0_f64, 700.0).unwrap().rho;
         same::<f64>(46, &[5.0, 1.0, 10.0, 0.0, 700.0], &[d]);
         let mut out = vec![1.0];
