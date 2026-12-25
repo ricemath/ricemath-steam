@@ -1115,6 +1115,445 @@ sigma = 0.0589119 N/m
 - **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Both `f32` and `f64` inputs are evaluated in `f64` and rounded once to the input type. It supports `no_std` and allocates nothing.
 - **Example:** `print(f"{steam.refractive_index(293.15, 998.0, 0.589):.9f}")` prints `1.333290917` (the field `rho` for a state).
 
+### `state_px`
+
+- **In plain words:** Gives the state of wet steam with a known pressure and quality.
+- **Call:** `steam.state_px(p: float, x: float) -> State`. The single precision form is `steam.state_px_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | 0.000611212 to 22.064 |
+  | `x` | `float` | none | vapor fraction | 0 to 1 |
+
+- **Result:** A `State`.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.state_px(1.0, 0.5)
+print(f"t = {s.t:.6g} K")
+```
+
+```text
+t = 453.036 K
+```
+
+- **Method:** Gets the saturation temperature at p, then mixes the saturated liquid and vapor.
+
+### `state_tx`
+
+- **In plain words:** Gives the state of wet steam with a known temperature and quality.
+- **Call:** `steam.state_tx(t: float, x: float) -> State`. The single precision form is `steam.state_tx_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | 273.15 to 647.096 |
+  | `x` | `float` | none | vapor fraction | 0 to 1 |
+
+- **Result:** A `State`.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.state_tx(400.0, 0.5)
+print(f"p = {s.p:.6g} MPa")
+```
+
+```text
+p = 0.245753 MPa
+```
+
+- **Method:** Gets the saturation pressure at t, then mixes the saturated liquid and vapor.
+
+### `state_tv`
+
+- **In plain words:** Gives the state from temperature and specific volume.
+- **Call:** `steam.state_tv(t: float, v: float) -> State`. The single precision form is `steam.state_tv_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | valid for the regions of the crate |
+  | `v` | `float` | m^3/kg | specific volume | positive |
+
+- **Result:** A `State`.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.state_tv(500.0, 0.3)
+print(f"p = {s.p:.6g} MPa")
+```
+
+```text
+p = 0.744541 MPa
+```
+
+- **Method:** Solves for the pressure by iteration on the forward equations.
+
+### `state_trho`
+
+- **In plain words:** Gives the state from temperature and density.
+- **Call:** `steam.state_trho(t: float, rho: float) -> State`. The single precision form is `steam.state_trho_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | valid for the regions of the crate |
+  | `rho` | `float` | kg/m^3 | density | positive |
+
+- **Result:** A `State`.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.state_trho(700.0, 50.0)
+print(f"p = {s.p:.6g} MPa")
+```
+
+```text
+p = 13.3558 MPa
+```
+
+- **Method:** Same as `state_tv` with v = 1 / rho.
+
+### `state_pv`
+
+- **In plain words:** Gives the state from pressure and specific volume.
+- **Call:** `steam.state_pv(p: float, v: float) -> State`. The single precision form is `steam.state_pv_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | positive |
+  | `v` | `float` | m^3/kg | specific volume | positive |
+
+- **Result:** A `State`.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.state_pv(1.0, 0.5)
+print(f"t = {s.t:.6g} K")
+```
+
+```text
+t = 1085.23 K
+```
+
+- **Method:** Solves for the temperature by iteration on the forward equations.
+
+### `state_hs`
+
+- **In plain words:** Gives the state from enthalpy and entropy.
+- **Call:** `steam.state_hs(h: float, s: float) -> State`. The single precision form is `steam.state_hs_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `h` | `float` | kJ/kg | enthalpy | inside the supported regions |
+  | `s` | `float` | kJ/(kg K) | entropy | inside the supported regions |
+
+- **Result:** A `State`.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.state_hs(3000.0, 7.0)
+print(f"p = {s.p:.6g} MPa")
+```
+
+```text
+p = 1.07547 MPa
+```
+
+- **Method:** Solves for pressure by iteration on the forward equations.
+
+### `state_ts`
+
+- **In plain words:** Gives the state from temperature and entropy. When two pressures have the same entropy, the call raises `OutOfRangeError` with the reason `ambiguous`, and the two pressures are in `expected_value` and `found_value` of the error.
+- **Call:** `steam.state_ts(t: float, s: float) -> State`. The single precision form is `steam.state_ts_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | valid for the regions of the crate |
+  | `s` | `float` | kJ/(kg K) | entropy | inside the supported regions |
+
+- **Result:** A `State`.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.state_ts(500.0, 7.0)
+print(f"p = {s.p:.6g} MPa")
+```
+
+```text
+p = 0.713891 MPa
+```
+
+- **Method:** Solves for the pressure by iteration; `pressures_ts` gives all roots.
+
+### `pressures_ts`
+
+- **In plain words:** Gives the one or two pressures (MPa) at temperature and entropy.
+- **Call:** `steam.pressures_ts(t: float, s: float) -> tuple[float, ...]`. The single precision form is `steam.pressures_ts_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | valid for the regions of the crate |
+  | `s` | `float` | kJ/(kg K) | entropy | inside the supported regions |
+
+- **Result:** A tuple of one or two floats (MPa).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.pressures_ts(275.0, steam.region1(2.0, 275.0).s)
+print(f"p1 = {v[0]:.6g} MPa")
+```
+
+```text
+p1 = 2 MPa
+```
+
+- **Method:** Scans for sign changes of the entropy and refines each root.
+
+### `ionization_pkw`
+
+- **In plain words:** Gives pKw, the ionization constant of water (IAPWS R11-24).
+- **Call:** `steam.ionization_pkw(t: float, rho: float) -> float`. The single precision form is `steam.ionization_pkw_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | 273.15 to 1273.15 |
+  | `rho` | `float` | kg/m^3 | density | 0 to 1690 |
+
+- **Result:** A float.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.ionization_pkw(300.0, 1000.0)
+print(f"pKw = {v:.6f}")
+```
+
+```text
+pKw = 13.906672
+```
+
+- **Method:** Evaluates Equations 2 to 4 of the release.
+
+### `ionization_pkw_pt`
+
+- **In plain words:** Gives pKw from pressure and temperature.
+- **Call:** `steam.ionization_pkw_pt(p: float, t: float) -> float`. The single precision form is `steam.ionization_pkw_pt_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | above 0 to 1000 |
+  | `t` | `float` | K | temperature | 273.15 to 1273.15 |
+
+- **Result:** A float.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.ionization_pkw_pt(0.1, 298.15)
+print(f"pKw = {v:.6f}")
+```
+
+```text
+pKw = 13.994352
+```
+
+- **Method:** Gets the density with `state_pt`, then `ionization_pkw`.
+
+### `ionization_pkw_saturated_liquid`
+
+- **In plain words:** Gives pKw of saturated liquid water.
+- **Call:** `steam.ionization_pkw_saturated_liquid(t: float) -> float`. The single precision form is `steam.ionization_pkw_saturated_liquid_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `float` | K | temperature | 273.15 to 647.096 |
+
+- **Result:** A float.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.ionization_pkw_saturated_liquid(298.15)
+print(f"pKw = {v:.6f}")
+```
+
+```text
+pKw = 13.994693
+```
+
+- **Method:** Gets the saturated liquid density, then `ionization_pkw`.
+
+### `neutral_ph`
+
+- **In plain words:** Gives the pH of neutral water, pKw / 2.
+- **Call:** `steam.neutral_ph(p: float, t: float) -> float`. The single precision form is `steam.neutral_ph_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | as `ionization_pkw_pt` |
+  | `t` | `float` | K | temperature | as `ionization_pkw_pt` |
+
+- **Result:** A float.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.neutral_ph(0.1, 298.15)
+print(f"pH = {v:.6f}")
+```
+
+```text
+pH = 6.997176
+```
+
+- **Method:** Half of `ionization_pkw_pt`.
+
+### `property`
+
+- **In plain words:** Gives any property from any supported pair of inputs, by integer code (0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension, 14 Prandtl).
+- **Call:** `steam.property(output: int, input1: int, value1: float, input2: int, value2: float) -> float`. The single precision form is `steam.property_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `output` | `int` | code | property wanted | 0 to 14 |
+  | `input1` | `int` | code | first input property | 0 to 14 |
+  | `value1` | `float` | unit of the property | first input value | as the function |
+  | `input2` | `int` | code | second input property | 0 to 14 |
+  | `value2` | `float` | unit of the property | second input value | as the function |
+
+- **Result:** A float.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.property(5, 1, 10.0, 0, 700.0)
+print(f"rho = {v:.6f} kg/m^3")
+```
+
+```text
+rho = 35.350700 kg/m^3
+```
+
+- **Method:** Picks the pair function and reads the field.
+
+### `property_text`
+
+- **In plain words:** Gives the same call as `property`, with the names as text (case free; `T`, `P`, `H`, `S`, `D`, `U`, `Q`, `C`, `O`, `A`, `V`, `L`, `I` or the full names).
+- **Call:** `steam.property_text(output: str, input1: str, value1: float, input2: str, value2: float) -> float`. The single precision form is `steam.property_text_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `output` | `str` | text | property name | for example `D`, `density` |
+  | `input1` | `str` | text | first input name | for example `P` |
+  | `value1` | `float` | unit of the property | first input value | as the function |
+  | `input2` | `str` | text | second input name | for example `T` |
+  | `value2` | `float` | unit of the property | second input value | as the function |
+
+- **Result:** A float.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN or not valid for the function. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or two states have the value (the reason says `ambiguous`). Change the input.
+  - `NoValueError` (an `ArithmeticError`): the numeric method gives no value. Move the input away from the edge of its range.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+v = steam.property_text("D", "P", 10.0, "T", 700.0)
+print(f"rho = {v:.6f} kg/m^3")
+```
+
+```text
+rho = 35.350700 kg/m^3
+```
+
+- **Method:** Same as `property`; an unknown name raises `InvalidInputError`.
+
 ## Measured inputs
 
 Plain calls do not change. A call with plain numbers has the same type and the same result bits as before, and the package does not load any uncertainty code for it.
