@@ -1,6 +1,5 @@
 package steam
 
-
 // This file holds the U and Propagate forms of the first half of the missing list (see CHANGELOG.md).
 
 // propagateMulti checks the inputs, runs the plain call for its error, and propagates all outputs.
@@ -144,4 +143,3 @@ func Region5PsU[T Numeric](p, s Measured[T]) (UncertainState[T], error) {
 func Region5PsPropagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
 	return region5InverseOf("s", value, stdDev, corr)
 }
-
