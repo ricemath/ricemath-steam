@@ -1,6 +1,6 @@
 //! The thermal conductivity of water and steam (IAPWS 2011) without the critical enhancement.
 //!
-//! Status: implemented. Spec: `spec/conductivity.yaml`. Tests: `tests/conductivity.rs`.
+//! The specification is in spec/conductivity.yaml and the tests are in tests/conductivity.rs.
 //!
 //! Signature (the `signatures` key of `spec/conductivity.yaml`):
 //!

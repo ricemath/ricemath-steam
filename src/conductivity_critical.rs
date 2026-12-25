@@ -1,7 +1,7 @@
 //! The thermal conductivity of water and steam with the critical enhancement (IAPWS R15-11,
 //! industrial equation, section 3).
 //!
-//! Status: implemented. Spec: `spec/conductivity_critical.yaml`. Tests: `tests/conductivity_critical.rs`.
+//! The specification is in spec/conductivity_critical.yaml and the tests are in tests/conductivity_critical.rs.
 //!
 //! Signatures (the `signatures` key of the spec):
 //!
