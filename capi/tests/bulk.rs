@@ -127,7 +127,7 @@ mod tests {
         // Given a column with one bad row, when the C call runs, then that row has NaN and a status other than 0.
         let id = find("saturation_pressure").unwrap().id;
         let t = vec![300.0, f64::NAN, 500.0, -5.0, 600.0];
-        let (outs, status, r) = c_call(i32::from(id), std::slice::from_ref(&t), 1, 0, 5);
+        let (outs, status, r) = c_call(i32::from(id), core::slice::from_ref(&t), 1, 0, 5);
         assert_eq!(r, 0);
         for i in 0..5 {
             match ricemath_steam::saturation_pressure(t[i]) {
@@ -142,7 +142,7 @@ mod tests {
     fn a_call_error_is_found_before_a_value_is_written() {
         // Given an unknown id and a wrong length, when the C call runs, then it returns an error and writes nothing.
         let t = vec![300.0, 400.0, 500.0];
-        let (outs, status, r) = c_call(9999, std::slice::from_ref(&t), 1, 0, 3);
+        let (outs, status, r) = c_call(9999, core::slice::from_ref(&t), 1, 0, 3);
         assert_eq!(r, RM_STEAM_BULK_UNKNOWN_FUNCTION);
         assert!(outs[0].iter().all(|v| *v == 0.0) && status == [-1, -1, -1]);
         let id = i32::from(find("saturation_pressure").unwrap().id);
@@ -170,7 +170,7 @@ mod tests {
     fn an_input_of_length_one_is_used_for_every_row() {
         // Given a length-1 input, when the C call runs, then every row uses it.
         let id = i32::from(find("viscosity").unwrap().id);
-        let t = vec![300.0, 350.0, 400.0];
+        let t = [300.0, 350.0, 400.0];
         let rho = [998.0_f64];
         let ptrs = [rho.as_ptr(), t.as_ptr()];
         let lens = [1_usize, 3];
@@ -230,6 +230,6 @@ mod tests {
         }
         let parts_status: Vec<i32> = joined.iter().flat_map(|(_, s, _)| s.clone()).collect();
         assert_eq!(parts_status, whole_status);
-        assert!(whole_whole_status.contains(&0));
+        assert!(whole_status.contains(&0));
     }
 }
