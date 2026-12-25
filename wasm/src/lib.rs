@@ -6,7 +6,9 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 
+use ricemath_steam::by_name::{self, Property};
 use ricemath_steam::select::PropField;
+use ricemath_steam::{ionization, state_pairs};
 use ricemath_steam::select::{self, Region};
 use ricemath_steam::uncertain::{Propagated, UncertainError};
 use ricemath_steam::{Error, Float, State};
@@ -25,8 +27,8 @@ pub const MAX_VALUES: usize = 16_777_216;
 macro_rules! table {
     ($(($name:literal, [$($arg:literal),*])),+ $(,)?) => {
         /// The name of each function; the index is the function number.
-        pub const FUNCTION_NAMES: [&CStr; 34] = [$($name),+];
-        const INPUTS: [&[&str]; 34] = [$(&[$($arg),*]),+];
+        pub const FUNCTION_NAMES: [&CStr; 47] = [$($name),+];
+        const INPUTS: [&[&str]; 47] = [$(&[$($arg),*]),+];
     };
 }
 
@@ -65,6 +67,19 @@ table!(
     (c"refractive_index", ["t", "rho", "wavelength"]),
     (c"region2_metastable", ["p", "t"]),
     (c"thermal_conductivity_rho_t", ["rho", "t"]),
+    (c"state_px", ["p", "x"]),
+    (c"state_tx", ["t", "x"]),
+    (c"state_ts", ["t", "s"]),
+    (c"state_tv", ["t", "v"]),
+    (c"state_trho", ["t", "rho"]),
+    (c"state_pv", ["p", "v"]),
+    (c"state_hs", ["h", "s"]),
+    (c"pressures_ts", ["t", "s"]),
+    (c"ionization_pkw", ["t", "rho"]),
+    (c"ionization_pkw_pt", ["p", "t"]),
+    (c"ionization_pkw_saturated_liquid", ["t"]),
+    (c"neutral_ph", ["p", "t"]),
+    (c"property", ["output", "input1", "value1", "input2", "value2"]),
 );
 
 /// A failed call.
@@ -221,16 +236,95 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         30 => emit(one(dielectric::dielectric_constant(a, b)), inputs, out),
         31 => emit(one(refractive::refractive_index(a, b, x(2))), inputs, out),
         32 => emit(metastable::region2_metastable(a, b), inputs, out),
-        _ => emit(
+        33 => emit(
             one(conductivity_critical::thermal_conductivity_rho_t(a, b)),
             inputs,
             out,
         ),
+        _ => call_pairs::<T>(function, args, inputs, out),
     };
     if r.is_err() {
         out.clear();
     }
     r
+}
+
+/// The property codes of the `property` call, in the order of the Rust enum.
+const PROPS: [Property; 15] = [
+    Property::Temperature,
+    Property::Pressure,
+    Property::Enthalpy,
+    Property::Entropy,
+    Property::Volume,
+    Property::Density,
+    Property::InternalEnergy,
+    Property::Cp,
+    Property::Cv,
+    Property::SpeedOfSound,
+    Property::Quality,
+    Property::Viscosity,
+    Property::ThermalConductivity,
+    Property::SurfaceTension,
+    Property::PrandtlNumber,
+];
+
+const PROP_REASON: &str = "a property code: 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal_energy, 7 cp, 8 cv, 9 speed_of_sound, 10 quality, 11 viscosity, 12 thermal_conductivity, 13 surface_tension, 14 prandtl";
+
+fn property_of(code: f64, name: &'static str) -> Core<Property> {
+    PROPS
+        .iter()
+        .zip(0_u8..)
+        .find(|(_, k)| (f64::from(*k) - code).abs() < f64::MIN_POSITIVE)
+        .map(|(p, _)| *p)
+        .ok_or(Error::InvalidInput {
+            name,
+            reason: PROP_REASON,
+        })
+}
+
+/// The functions 34 and above: states from more pairs, the ionization constant and the
+/// property call with integer codes. `pressures_ts` gives two values: the second is NaN when
+/// there is one state.
+fn call_pairs<T: Float>(
+    function: u32,
+    args: &[f64],
+    inputs: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let x = |i: usize| T::from_f64(args.get(i).copied().unwrap_or(0.0));
+    let (a, b) = (x(0), x(1));
+    match function {
+        34 => emit(state_pairs::state_px(a, b), inputs, out),
+        35 => emit(state_pairs::state_tx(a, b), inputs, out),
+        36 => emit(state_pairs::state_ts(a, b), inputs, out),
+        37 => emit(state_pairs::state_tv(a, b), inputs, out),
+        38 => emit(state_pairs::state_trho(a, b), inputs, out),
+        39 => emit(state_pairs::state_pv(a, b), inputs, out),
+        40 => emit(state_pairs::state_hs(a, b), inputs, out),
+        41 => emit(
+            state_pairs::pressures_ts(a, b)
+                .map(|(p1, p2)| [p1, p2.unwrap_or_else(|| T::from_f64(f64::NAN))]),
+            inputs,
+            out,
+        ),
+        42 => emit(one(ionization::ionization_pkw(a, b)), inputs, out),
+        43 => emit(one(ionization::ionization_pkw_pt(a, b)), inputs, out),
+        44 => emit(
+            one(ionization::ionization_pkw_saturated_liquid(a)),
+            inputs,
+            out,
+        ),
+        45 => emit(one(ionization::neutral_ph(a, b)), inputs, out),
+        _ => {
+            let r = property_of(args.first().copied().unwrap_or(f64::NAN), "output")
+                .and_then(|o| {
+                    let i1 = property_of(args.get(1).copied().unwrap_or(f64::NAN), "input1")?;
+                    let i2 = property_of(args.get(3).copied().unwrap_or(f64::NAN), "input2")?;
+                    by_name::property(o, i1, x(2), i2, x(4))
+                });
+            emit(one(r), inputs, out)
+        }
+    }
 }
 
 /// The std-dev forms: the number of values per output in the result of `call_u` is `4 + inputs`:
@@ -801,9 +895,42 @@ mod tests {
         assert!(matches!(f, Fault::Core(_)));
     }
 
+    /// Given the new functions, when called, then the bits equal the core function and an invalid
+    /// input gives a core error with an empty list.
+    #[test]
+    fn pair_functions_give_the_core_bits() {
+        let a = region2(1.0_f64, 700.0).unwrap();
+        same::<f64>(34, &[1.0, 0.5], &flat(state_pairs::state_px(1.0_f64, 0.5)));
+        same::<f64>(35, &[373.15, 1.0], &flat(state_pairs::state_tx(373.15_f64, 1.0)));
+        same::<f64>(36, &[a.t, a.s], &flat(state_pairs::state_ts(a.t, a.s)));
+        same::<f64>(37, &[a.t, a.v], &flat(state_pairs::state_tv(a.t, a.v)));
+        same::<f64>(38, &[a.t, a.rho], &flat(state_pairs::state_trho(a.t, a.rho)));
+        same::<f64>(39, &[a.p, a.v], &flat(state_pairs::state_pv(a.p, a.v)));
+        same::<f64>(40, &[a.h, a.s], &flat(state_pairs::state_hs(a.h, a.s)));
+        same::<f64>(41, &[a.t, a.s], &[1.0, f64::NAN]);
+        same::<f64>(42, &[300.0, 1000.0], &flat(ionization::ionization_pkw(300.0_f64, 1000.0)));
+        same::<f64>(43, &[10.0, 400.0], &flat(ionization::ionization_pkw_pt(10.0_f64, 400.0)));
+        same::<f64>(44, &[300.0], &flat(ionization::ionization_pkw_saturated_liquid(300.0_f64)));
+        same::<f64>(45, &[10.0, 400.0], &flat(ionization::neutral_ph(10.0_f64, 400.0)));
+        let d = select::state_pt(10.0_f64, 700.0).unwrap().rho;
+        same::<f64>(46, &[5.0, 1.0, 10.0, 0.0, 700.0], &[d]);
+        let mut out = vec![1.0];
+        for (n, args) in [
+            (34_u32, &[1.0, 1.5][..]),
+            (37, &[300.0, -1.0]),
+            (42, &[200.0, 1000.0]),
+            (46, &[99.0, 1.0, 10.0, 0.0, 700.0]),
+            (46, &[5.0, 1.0, 10.0, 1.0, 700.0]),
+        ] {
+            let f = call::<f64>(n, args, &mut out).unwrap_err();
+            assert!(matches!(f, Fault::Core(_)), "function {n}");
+            assert_eq!(out.len(), 0);
+        }
+    }
+
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_list() {
-        for (function, count) in [(3_u32, 1_usize), (3, 3), (34, 2), (u32::MAX, 0)] {
+        for (function, count) in [(3_u32, 1_usize), (3, 3), (47, 2), (34, 1), (u32::MAX, 0)] {
             let mut out = vec![1.0];
             let f = call::<f64>(function, &vec![1.0; count], &mut out).unwrap_err();
             assert!(matches!(f, Fault::BadCall(_)));
@@ -817,16 +944,16 @@ mod tests {
         // A native address may not fit in 32 bits, so the tests read the store, not the address.
         rm_steam_wasm_args(2);
         assert_eq!(with_store(|s| s.args.len()), 2);
-        assert_eq!(rm_steam_wasm_call(34), 100);
+        assert_eq!(rm_steam_wasm_call(47), 100);
         assert_eq!(rm_steam_wasm_call_f32(5), 100);
         assert_eq!(rm_steam_wasm_result_len(), 0);
     }
 
     #[test]
     fn names_count_and_state_exports() {
-        assert_eq!(FUNCTION_NAMES.len(), 34);
-        assert_eq!(rm_steam_wasm_function_count(), 34);
-        assert_eq!(rm_steam_wasm_function_name(34), 0);
+        assert_eq!(FUNCTION_NAMES.len(), 47);
+        assert_eq!(rm_steam_wasm_function_count(), 47);
+        assert_eq!(rm_steam_wasm_function_name(47), 0);
         rm_steam_wasm_args(1);
         with_store(|s| s.args = vec![300.0]);
         assert_eq!(rm_steam_wasm_call(5), 0);
