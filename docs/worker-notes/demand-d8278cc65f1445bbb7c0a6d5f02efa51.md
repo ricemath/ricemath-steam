@@ -1,1 +1,2 @@
 Start: gate fails at check_lints ruff-baseline mismatch; run gate, fix baseline.
+- 2026-12-25T04:04:55Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-d8278cc65f1445bbb7c0a6d5f02efa51.md, tools/gen_capi.py.
