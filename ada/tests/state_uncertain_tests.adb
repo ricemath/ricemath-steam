@@ -1,7 +1,6 @@
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with Ricemath_Steam.Errors;
 with Ricemath_Steam.Generic_Region1;
 with Ricemath_Steam.Generic_Select;
 with Ricemath_Steam.Generic_State_Uncertain;
@@ -16,7 +15,6 @@ package body State_Uncertain_Tests is
    package R1 is new Generic_Region1 (Long_Float);
    package Sel is new Generic_Select (Long_Float);
    use type M.Note_Kind;
-   use type Errors.Error_Kind;
 
    Reference : constant String := "tests/data/uncertain_reference.tsv";
    Names : constant array (1 .. 17) of access constant String :=
@@ -39,6 +37,8 @@ package body State_Uncertain_Tests is
                                                       others => <>])
       else (Ok => False, Failure => R.Failure));
 
+   function Call (Name : String; A, B : Long_Float; Std : Long_Float)
+     return U.Vector_Result;
    function Call (Name : String; A, B : Long_Float; Std : Long_Float)
      return U.Vector_Result
    is
@@ -189,7 +189,7 @@ package body State_Uncertain_Tests is
         U.Region1 ((3.0, -1.0), (300.0, 0.0));
    begin
       Assert (not Bad.Ok and not Plain.Ok, "range error as plain");
-      Assert (Bad.Failure.Kind = Plain.Failure.Kind, "same error");
+      Assert (Bad.Failure.Kind'Image = Plain.Failure.Kind'Image, "same error");
       Assert (Near_T.Ok, "near-limit result is complete");
       Assert (M.Kind (Near_T.Items (6)) = M.Near_Limit
               and then M.Note_Input (Near_T.Items (6)) = "t",
