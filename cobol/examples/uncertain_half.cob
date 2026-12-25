@@ -197,7 +197,22 @@
            MOVE SPACES TO SG1 SG2 SG3 S1 S2 S3
            UNSTRING REF-LINE DELIMITED BY X"09" INTO
                 FNAME SINP SIDX SVAL SG1 SG2 SG3
-           IF FNAME = "b23_pressure" OR "b23_temperature" OR "dielectric_constant" OR "quality_ph" OR "quality_ps" OR "refractive_index" OR "region1" OR "region2" OR "region2_metastable" OR "region3" OR "region3_pt" OR "region5" OR "region5_ph" OR "region5_ps" OR "region5_thermal_coefficients" OR "saturated_liquid"
+           IF FNAME = "b23_pressure"
+              OR "b23_temperature"
+              OR "dielectric_constant"
+              OR "quality_ph"
+              OR "quality_ps"
+              OR "refractive_index"
+              OR "region1"
+              OR "region2"
+              OR "region2_metastable"
+              OR "region3"
+              OR "region3_pt"
+              OR "region5"
+              OR "region5_ph"
+              OR "region5_ps"
+              OR "region5_thermal_coefficients"
+              OR "saturated_liquid"
               UNSTRING SINP DELIMITED BY "," INTO S1 S2 S3
               COMPUTE RM-IN-VALUE-U (1) = FUNCTION NUMVAL-F(S1)
               COMPUTE RM-IN-VALUE-U (2) = FUNCTION NUMVAL-F(S2)
@@ -352,7 +367,7 @@
            END-IF.
 
       * t = 860 K with std_dev 5 is within 2 std_dev of the upper limit
-      * 863.15 K of b23_pressure; region1 t = 620 K, std_dev 5, input 2.
+      * 863.15 K of b23_pressure; region1 p = 50 MPa, t = 620 K, std_dev 5, input 2.
        CHECK-NEAR-LIMIT.
            MOVE "b23_pressure" TO FNAME
            MOVE 1 TO NIN
@@ -372,7 +387,7 @@
            DISPLAY RM-NOTE-TEXT-U (1:RM-NOTE-LEN-U)
            MOVE "region1" TO FNAME
            MOVE 2 TO NIN
-           MOVE 1.0 TO RM-IN-VALUE-U (1)
+           MOVE 50.0 TO RM-IN-VALUE-U (1)
            MOVE 620.0 TO RM-IN-VALUE-U (2)
            MOVE 0.0 TO RM-IN-STD-DEV-U (1)
            MOVE 5.0 TO RM-IN-STD-DEV-U (2)

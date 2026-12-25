@@ -55,7 +55,7 @@ def main():
         for n, _ in FUNCS
     )
     paras = "\n\n".join(plain_call(n, k) + "\n\n" + u_call(n) for n, k in FUNCS)
-    names = " OR ".join(f'"{n}"' for n, _ in FUNCS)
+    names = "\n              OR ".join(f'"{n}"' for n, _ in FUNCS)
     template = (Path(__file__).parent / "cobol_uncertain_half.tmpl").read_text()
     out = (
         template.replace("@@PLAIN_DISPATCH@@", plain_disp)

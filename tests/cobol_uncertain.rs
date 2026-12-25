@@ -20,4 +20,21 @@ fn cobol_programs_build_and_pass() {
     assert!(text.contains("COBOL uncertain ok"), "{text}");
     assert!(text.contains("near_limit:"), "{text}");
     assert!(text.contains("COBOL four functions ok"), "{text}");
+    assert!(text.contains("COBOL uncertain first half ok"), "{text}");
+}
+
+/// `cobol/examples/uncertain_half.cob` is the output of its generator: a hand edit shows here.
+#[test]
+fn cobol_first_half_program_is_generated() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let path = format!("{root}/cobol/examples/uncertain_half.cob");
+    let before = std::fs::read_to_string(&path).expect("program exists");
+    let status = Command::new("python3")
+        .arg(format!("{root}/tools/gen_cobol_uncertain_half.py"))
+        .current_dir(root)
+        .status()
+        .expect("python3 runs the generator");
+    assert!(status.success());
+    let after = std::fs::read_to_string(&path).expect("program exists");
+    assert!(before == after, "uncertain_half.cob differs from its generator");
 }
