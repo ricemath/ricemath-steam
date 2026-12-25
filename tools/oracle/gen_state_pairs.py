@@ -12,6 +12,7 @@ import argparse
 import importlib
 import platform
 import sys
+from typing import Any
 from pathlib import Path
 
 import mpmath
@@ -23,12 +24,12 @@ F = importlib.import_module("formulas")
 ROOT = HERE.parent.parent
 
 
-def psat(t: float) -> mpf:
+def psat(t: float) -> Any:
     """Saturation pressure from the independent equations."""
     return F.saturation_pressure(mpf(t), route="O")
 
 
-def digits(x: mpf) -> str:
+def digits(x: Any) -> str:
     """Seventeen significant digits."""
     return str(mpmath.nstr(x, 17, min_fixed=1, max_fixed=0))
 
