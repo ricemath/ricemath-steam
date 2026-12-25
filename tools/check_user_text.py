@@ -12,11 +12,14 @@ Not scanned: cobol/, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/, do
 
 Standard library only. Run: python3 -I tools/check_user_text.py [--self-test]
 """
-import os
+
+from __future__ import annotations
+
 import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+ROOT = Path(__file__).resolve().parent.parent
 
 # Work notes in docs/ that no page links to. Each entry is a folder and the reason it is not
 # shown to a user. The check skips these folders only.
@@ -27,45 +30,54 @@ WORK_NOTES = {
 PATTERNS = [
     (re.compile(r"\bplan rows?\b", re.IGNORECASE), "internal words 'plan row'"),
     (re.compile(r"\bSTEAM-[A-Z0-9]+(?:-[A-Z0-9]+){3,}"), "task name"),
-    (re.compile(r"\b(?:Row|task) `?STEAM-[A-Z0-9-]+"), "task name after 'Row' or 'task'"),
+    (
+        re.compile(r"\b(?:Row|task) `?STEAM-[A-Z0-9-]+"),
+        "task name after 'Row' or 'task'",
+    ),
 ]
 
 SPEC_KEYS = re.compile(r"^(\s*)(source|via|read|locator|note):")
 
 
-def check_line(path, lineno, text, out):
+def check_line(path: str, lineno: int, text: str, out: list[str]) -> None:
+    """Record one problem for each pattern that matches the line."""
     for pattern, why in PATTERNS:
         if pattern.search(text):
             out.append(f"{path}:{lineno}: {why}: {text.strip()}")
 
 
-def scan_markdown(path, out):
+def scan_markdown(path: Path, out: list[str]) -> None:
+    """Check the prose lines of a Markdown file; skip fenced code blocks."""
     fenced = False
-    with open(path, encoding="utf-8") as handle:
+    rel = repo_relative(path)
+    with path.open(encoding="utf-8") as handle:
         for lineno, text in enumerate(handle, 1):
             if text.lstrip().startswith("```"):
                 fenced = not fenced
                 continue
             if not fenced:
-                check_line(path, lineno, text, out)
+                check_line(rel, lineno, text, out)
 
 
-def scan_rust(path, out):
-    with open(path, encoding="utf-8") as handle:
+def scan_rust(path: Path, out: list[str]) -> None:
+    """Check the doc comments of a Rust file."""
+    rel = repo_relative(path)
+    with path.open(encoding="utf-8") as handle:
         for lineno, text in enumerate(handle, 1):
             if text.lstrip().startswith(("//!", "///")):
-                check_line(path, lineno, text, out)
+                check_line(rel, lineno, text, out)
 
 
-def scan_spec(path, out):
-    with open(path, encoding="utf-8") as handle:
-        lines = handle.read().splitlines()
+def scan_spec(path: Path, out: list[str]) -> None:
+    """Check the citation fields of a spec file, including their continuation lines."""
+    rel = repo_relative(path)
+    lines = path.read_text(encoding="utf-8").splitlines()
     for index, text in enumerate(lines):
         match = SPEC_KEYS.match(text)
         if not match:
             continue
         indent = len(match.group(1))
-        check_line(path, index + 1, text, out)
+        check_line(rel, index + 1, text, out)
         # Continuation lines: more indented than the key line.
         for follow in range(index + 1, len(lines)):
             line = lines[follow]
@@ -73,72 +85,78 @@ def scan_spec(path, out):
                 continue
             if (len(line) - len(line.lstrip())) <= indent:
                 break
-            check_line(path, follow + 1, line, out)
+            check_line(rel, follow + 1, line, out)
 
 
-def files_in(folder, suffix):
-    found = []
-    for base, dirs, names in os.walk(folder):
-        dirs[:] = [d for d in dirs if d not in ("target", ".git")]
-        found.extend(os.path.join(base, name) for name in names if name.endswith(suffix))
-    return sorted(found)
+def files_in(folder: Path, suffix: str) -> list[Path]:
+    """Return the files under a folder with a suffix, skipping build output."""
+    found: list[Path] = []
+    if not folder.is_dir():
+        return found
+    for path in sorted(folder.rglob(f"*{suffix}")):
+        if "target" in path.parts or ".git" in path.parts:
+            continue
+        if path.is_file():
+            found.append(path)
+    return found
 
 
-def repo_relative(path):
-    return os.path.relpath(path, ROOT).replace(os.sep, "/")
+def repo_relative(path: Path) -> str:
+    """Return the path relative to the repository root, with forward slashes."""
+    return path.resolve().relative_to(ROOT).as_posix()
 
 
-def markdown_targets(root):
-    targets = [os.path.join(root, name) for name in ("README.md", "CHANGELOG.md")]
+def markdown_targets(root: Path) -> list[Path]:
+    """Return the Markdown files that a user can read."""
+    targets = [root / "README.md", root / "CHANGELOG.md"]
     targets += [
-        os.path.join(root, name, "README.md")
-        for name in sorted(os.listdir(root))
-        if os.path.isfile(os.path.join(root, name, "README.md"))
+        root / name / "README.md"
+        for name in sorted(p.name for p in root.iterdir() if p.is_dir())
+        if (root / name / "README.md").is_file()
     ]
-    docs = os.path.join(root, "docs")
-    if os.path.isdir(docs):
-        targets += [
-            os.path.join(docs, name)
-            for name in sorted(os.listdir(docs))
-            if name.endswith(".md") and os.path.isfile(os.path.join(docs, name))
-        ]
+    docs = root / "docs"
+    if docs.is_dir():
+        targets += sorted(p for p in docs.glob("*.md") if p.is_file())
     for sub in ("pages", "guide", "validation"):
-        targets.extend(files_in(os.path.join(docs, sub), ".md"))
-    return [path for path in targets if os.path.isfile(path)]
+        targets.extend(files_in(docs / sub, ".md"))
+    return [path for path in targets if path.is_file()]
 
 
-def collect(root):
-    out = []
-    for path in markdown_targets(root):
-        scan_markdown(repo_relative(path), out)
-    for path in files_in(os.path.join(root, "spec"), ".yaml"):
-        scan_spec(repo_relative(path), out)
-    for path in files_in(os.path.join(root, "src"), ".rs"):
-        scan_rust(repo_relative(path), out)
-    return [line for line in out if not is_skipped(line)]
-
-
-def is_skipped(line):
+def skipped(line: str) -> bool:
+    """Return True when a problem line lies in a work-notes folder."""
     return any(line.startswith(folder + "/") for folder in WORK_NOTES)
 
 
-def self_test():
-    failures = []
+def collect(root: Path) -> list[str]:
+    """Scan every user-facing file and return the problem lines."""
+    out: list[str] = []
+    for path in markdown_targets(root):
+        scan_markdown(path, out)
+    for path in files_in(root / "spec", ".yaml"):
+        scan_spec(path, out)
+    for path in files_in(root / "src", ".rs"):
+        scan_rust(path, out)
+    return [line for line in out if not skipped(line)]
 
-    def expect(text, should_fail):
-        out = []
+
+def self_test() -> int:
+    """Check the patterns on known good and bad lines."""
+    failures: list[str] = []
+
+    def expect(text: str, *, should_fail: bool) -> None:
+        out: list[str] = []
         check_line("self-test", 1, text, out)
         if bool(out) != should_fail:
             failures.append(f"expected fail={should_fail} on: {text.strip()}")
 
-    expect("the plan row names it", True)
-    expect("see the plan rows of the table", True)
-    expect("Row `STEAM-PROPERTY-BY-NAME-RS` is here", True)
-    expect("task STEAM-SVERIF-FIX-1-SATURATION-LOWER-END", True)
-    expect("name STEAM-A-B-C-D in the text", True)
-    expect("the COBOL name RM-STEAM-ERROR-DETAIL is kept", False)
-    expect("RM-STEAM-STATE with copybook RMSTATE", False)
-    expect("The specification is in spec/state_ph.yaml.", False)
+    expect("the plan row names it", should_fail=True)
+    expect("see the plan rows of the table", should_fail=True)
+    expect("Row `STEAM-PROPERTY-BY-NAME-RS` is here", should_fail=True)
+    expect("task STEAM-SVERIF-FIX-1-SATURATION-LOWER-END", should_fail=True)
+    expect("name STEAM-A-B-C-D in the text", should_fail=True)
+    expect("the COBOL name RM-STEAM-ERROR-DETAIL is kept", should_fail=False)
+    expect("RM-STEAM-STATE with copybook RMSTATE", should_fail=False)
+    expect("The specification is in spec/state_ph.yaml.", should_fail=False)
     if failures:
         for failure in failures:
             print("self-test FAILED: " + failure)
@@ -147,7 +165,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test, then the scan of the repository."""
     if "--self-test" in argv:
         return self_test()
     if self_test() != 0:
