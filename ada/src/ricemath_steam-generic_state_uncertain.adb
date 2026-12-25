@@ -269,11 +269,20 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       Slopes : Uncertain.Slope_Table := [others => [others => 0.0]];
       Jac : Uncertain.Slope_Table;
       Good : Boolean;
+      Xs : In_Vec := X0;
+      At_X : Flat;
    begin
       if not Plain.Ok then
          return (Ok => False, Failure => Plain.Failure);
       end if;
-      Jacobian (Forward, X0, 2, Plain.Count, Jac, Good);
+      Jacobian (Forward, Xs, 2, Plain.Count, Jac, Good);
+      --  One Newton step removes the rounding of the solver of the plain call.
+      At_X := Forward (Xs);
+      if Good and then At_X.Ok and then Jac (Con) (Unknown) /= 0.0 then
+         Xs (Unknown) := Xs (Unknown)
+           - (At_X.V (Con) - Inputs (Ci).Value) / Jac (Con) (Unknown);
+         Jacobian (Forward, Xs, 2, Plain.Count, Jac, Good);
+      end if;
       if not Good or else Jac (Con) (Unknown) = 0.0 then
          return Uncertain.Unavailable_Vector
            (Plain.Count, Gradient_Reason'Access);
