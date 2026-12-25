@@ -115,9 +115,8 @@ def guide_faults(text: str) -> list[str]:
     faults = []
     if len(heads) < 2 or heads[1] != GUIDE_SECOND:
         faults.append("second section is not: " + GUIDE_SECOND)
-    for word in ("std_dev", "near_limit", "first order", "Correlated inputs"):
-        if word not in text:
-            faults.append("guide lacks: " + word)
+    words = ("std_dev", "near_limit", "first order", "Correlated inputs")
+    faults.extend("guide lacks: " + word for word in words if word not in text)
     blocks = text.count("```rust\n")
     if blocks == 0 or text.count("<!-- example: ") != blocks:
         faults.append("each Rust block of the guide needs an example marker")
@@ -125,7 +124,7 @@ def guide_faults(text: str) -> list[str]:
 
 
 def link_faults(text: str, fname: str) -> list[str]:
-    """A page that speaks of uncertain numbers links the guide page."""
+    """Return a fault when a page speaks of uncertain numbers and does not link the guide page."""
     if fname == GUIDE or "uncertain" not in text.lower() or GUIDE in text:
         return []
     return ["page speaks of uncertainty but does not link " + GUIDE]
@@ -237,15 +236,20 @@ def self_test() -> int:
     assert not check_user_page(ok, "README.md", names, paras)
     assert check_user_page("x", "under-construction.md", names, paras)
     guide = (
-        "# G\n\n" + LANGUAGES_LINE + "\n\n## One\n\n" + GUIDE_SECOND + "\n\nstd_dev near_limit first order\n\n"
-        "## Correlated inputs\n\n```rust\nx\n```\n<!-- example: a -->\n\n## Release notes\n\nNone.\n\n" + FOOTER + "\n"
+        "# G\n\n" + LANGUAGES_LINE + "\n\n## One\n\n" + GUIDE_SECOND
+        + "\n\nstd_dev near_limit first order\n\n"
+        + "## Correlated inputs\n\n<!-- example: a -->\n```rust\nx\n```\n\n"
+        + "## Release notes\n\nNone.\n\n" + FOOTER + "\n"
     )
-    guide = guide.replace("```rust\nx\n```\n<!-- example: a -->", "<!-- example: a -->\n```rust\nx\n```")
-    assert not check_user_page(guide, GUIDE, names, paras), check_user_page(guide, GUIDE, names, paras)
-    assert check_user_page(guide.replace(GUIDE_SECOND, "## Other"), GUIDE, names, paras)
-    assert check_user_page(guide.replace("<!-- example: a -->", ""), GUIDE, names, paras)
-    assert check_user_page(page.replace("None.", "uncertain"), "README.md", names, paras)
-    assert not check_user_page(page.replace("None.", "uncertain " + GUIDE), "README.md", names, paras)
+    assert not check_user_page(guide, GUIDE, names, paras)
+    other = guide.replace(GUIDE_SECOND, "## Other")
+    assert check_user_page(other, GUIDE, names, paras)
+    unmarked = guide.replace("<!-- example: a -->", "")
+    assert check_user_page(unmarked, GUIDE, names, paras)
+    silent = page.replace("None.", "uncertain")
+    assert check_user_page(silent, "README.md", names, paras)
+    linked = page.replace("None.", "uncertain " + GUIDE)
+    assert not check_user_page(linked, "README.md", names, paras)
     assert root_functions("pub use a::{b, Type, c};\npub use d::e;\n") == ["b", "c", "e"]
     print("check_pages self-test ok")
     return 0
