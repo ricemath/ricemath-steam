@@ -9,7 +9,7 @@ description = "Calculate the properties of water and steam, such as density and 
 keywords = ["steam", "water", "thermodynamics", "IAPWS", "IF97", "steam tables", "engineering", "saturation", "enthalpy", "viscosity"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = []
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
