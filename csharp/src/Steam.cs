@@ -236,6 +236,12 @@ public static unsafe partial class Steam
         _ => throw new SteamException(ErrorKind.UnknownError, -1, string.Empty),
     };
 
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_px")]
+    private static partial int rm_steam_state_px(double p, double x, out NativeState output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_px_f32")]
+    private static partial int rm_steam_state_px_f32(float p, float x, out NativeStateF32 output, ref NativeDetail detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_steam_state_tx")]
     private static partial int rm_steam_state_tx(double t, double x, out NativeState output, ref NativeDetail detail);
 
@@ -986,6 +992,24 @@ public static unsafe partial class Steam
         }
         Check(code, ref detail);
         return result;
+    }
+
+    /// <summary>Calls <c>rm_steam_state_px</c>.</summary>
+    public static State StatePx(double p, double x)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_px(p, x, out NativeState output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_px_f32</c>.</summary>
+    public static StateF32 StatePx(float p, float x)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_px_f32(p, x, out NativeStateF32 output, ref detail), ref detail);
+        return output.ToState();
     }
 
     /// <summary>Calls <c>rm_steam_state_tx</c>.</summary>

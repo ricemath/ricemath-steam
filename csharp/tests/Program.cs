@@ -269,6 +269,8 @@ void Pairs()
         {
             State w = Steam.StateTx(t, Num(c[1]));
             Require(Math.Abs(w.P - p) <= 1e-8 * p && Math.Abs(w.H - h) <= 1e-8 * Math.Abs(h) + 1e-8, $"state_tx {t}");
+            State wp = Steam.StatePx(p, Num(c[1]));
+            Require(Math.Abs(wp.T - t) <= 1e-7 * t, $"state_px {p}: t {wp.T} want {t}");
             rows++;
             continue;
         }
