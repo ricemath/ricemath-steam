@@ -1711,3 +1711,107 @@ region1(-1, 300): status 257 kind invalid_input field p
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `state_px`
+
+- **In plain words:** Gives the full state at a pressure and a vapor fraction (wet steam on the saturation line).
+- **Call:** `r = ricemath.steam.state_px(p, x)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `p` in MPa, `x` in vapor fraction, no unit.
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_tx`
+
+- **In plain words:** Gives the full state at a temperature and a vapor fraction (wet steam on the saturation line).
+- **Call:** `r = ricemath.steam.state_tx(t, x)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `x` in vapor fraction, no unit.
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_tv`
+
+- **In plain words:** Gives the full state at a temperature and a specific volume.
+- **Call:** `r = ricemath.steam.state_tv(t, v)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `v` in m³/kg.
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_trho`
+
+- **In plain words:** Gives the full state at a temperature and a density.
+- **Call:** `r = ricemath.steam.state_trho(t, rho)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `rho` in kg/m³.
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_pv`
+
+- **In plain words:** Gives the full state at a pressure and a specific volume.
+- **Call:** `r = ricemath.steam.state_pv(p, v)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `p` in MPa, `v` in m³/kg.
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_hs`
+
+- **In plain words:** Gives the full state at an enthalpy and an entropy.
+- **Call:** `r = ricemath.steam.state_hs(h, s)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `h` in kJ/kg, `s` in kJ/(kg K).
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_ts`
+
+- **In plain words:** Gives the full state at a temperature and an entropy.
+- **Call:** `r = ricemath.steam.state_ts(t, s)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `s` in kJ/(kg K).
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `pressures_ts`
+
+- **In plain words:** Gives the pressures that match a temperature and an entropy; the last dimension has 2 values.
+- **Call:** `r = ricemath.steam.pressures_ts(t, s)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `s` in kJ/(kg K).
+- **Result:** An array with the input shape and a last dimension of 2, in MPa.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `ionization_pkw`
+
+- **In plain words:** Gives pKw, the negative decimal logarithm of the ionization constant of water (IAPWS).
+- **Call:** `r = ricemath.steam.ionization_pkw(t, rho)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `rho` in kg/m³.
+- **Result:** A double or single array, without unit.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `ionization_pkw_pt`
+
+- **In plain words:** Gives pKw at a pressure and a temperature.
+- **Call:** `r = ricemath.steam.ionization_pkw_pt(p, t)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `p` in MPa, `t` in K.
+- **Result:** A double or single array, without unit.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `ionization_pkw_saturated_liquid`
+
+- **In plain words:** Gives pKw of saturated liquid water at a temperature.
+- **Call:** `r = ricemath.steam.ionization_pkw_saturated_liquid(t)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K.
+- **Result:** A double or single array, without unit.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `neutral_ph`
+
+- **In plain words:** Gives the neutral pH, which is half of pKw, at a pressure and a temperature.
+- **Call:** `r = ricemath.steam.neutral_ph(p, t)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `p` in MPa, `t` in K.
+- **Result:** A double or single array, without unit.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `property`
+
+- **In plain words:** Gives any property from any supported pair of inputs, by integer property code (0 to 14, order of the Rust enum). The text form with short names is not offered in MATLAB; the C export `rm_steam_property_text` takes a text, and MEX has no string path for it.
+- **Call:** `r = ricemath.steam.property(output, input1, value1, input2, value2)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `output`, `input1` and `input2` are integer property codes. `value1` and `value2` are in the unit of their code.
+- **Result:** A double or single array in the unit of the output code.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
