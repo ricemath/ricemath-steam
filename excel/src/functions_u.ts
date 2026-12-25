@@ -103,7 +103,11 @@ export function region1_u(p: number, t: number, p_std_dev: number, t_std_dev: nu
       { value: p, stdDev: sd(p_std_dev) },
       { value: t, stdDev: sd(t_std_dev) },
     );
-    return rows(VALUE_NAMES, [r], r);
+    return rows(
+      STATE_NAMES,
+      STATE_NAMES.map((k): Out => r[k]),
+      r,
+    );
   });
 }
 
