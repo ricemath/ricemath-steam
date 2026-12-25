@@ -268,9 +268,11 @@ fn mix(liquid: State<f64>, vapor: State<f64>, x: f64) -> State<f64> {
     }
 }
 
-fn quality(y: f64, lo: f64, hi: f64) -> Option<f64> {
-    if y >= lo && y <= hi {
-        Some((y - lo) / (hi - lo))
+/// The quality of `y` between the end values, with a 1e-12 relative slack at each end.
+fn quality(y: f64, lo: f64, hi: f64, floor: f64) -> Option<f64> {
+    let slack = |e: f64| 1.0e-12 * e.abs().max(floor);
+    if y >= lo - slack(lo) && y <= hi + slack(hi) {
+        Some(((y - lo) / (hi - lo)).clamp(0.0, 1.0))
     } else {
         None
     }
@@ -402,7 +404,7 @@ pub fn state_ts<T: Float>(t: T, s: T) -> Result<State<T>, Error> {
     let t = check("t", t, T_MIN, 2273.15, false, "273.15 K <= t <= 2273.15 K")?;
     let s = finite("s", s)?;
     if let Some((l, v)) = sat_t(t)? {
-        if let Some(x) = quality(s, l.s, v.s) {
+        if let Some(x) = quality(s, l.s, v.s, 0.461_526) {
             return round(mix(l, v, x));
         }
     }
@@ -433,7 +435,7 @@ pub fn state_tv<T: Float>(t: T, v: T) -> Result<State<T>, Error> {
     let t = check("t", t, T_MIN, 2273.15, false, "273.15 K <= t <= 2273.15 K")?;
     let v = check("v", v, 0.0, f64::MAX, false, "v > 0")?;
     if let Some((l, g)) = sat_t(t)? {
-        if let Some(x) = quality(v, l.v, g.v) {
+        if let Some(x) = quality(v, l.v, g.v, 0.0) {
             return round(mix(l, g, x));
         }
     }
@@ -486,7 +488,7 @@ pub fn state_pv<T: Float>(p: T, v: T) -> Result<State<T>, Error> {
     let v = check("v", v, 0.0, f64::MAX, false, "v > 0")?;
     if p >= crate::region4::pressure(T_MIN) && p <= crate::region4::pressure(T_SAT_MAX) {
         let (l, g) = wet_phases(p)?;
-        if let Some(x) = quality(v, l.v, g.v) {
+        if let Some(x) = quality(v, l.v, g.v, 0.0) {
             return round(mix(l, g, x));
         }
     }
@@ -520,7 +522,7 @@ pub fn state_hs<T: Float>(h: T, s: T) -> Result<State<T>, Error> {
     let isentrope = |p: f64| -> Result<State<f64>, Error> {
         if p >= crate::region4::pressure(T_MIN) && p <= crate::region4::pressure(T_SAT_MAX) {
             let (l, g) = wet_phases(p)?;
-            if let Some(x) = quality(s, l.s, g.s) {
+            if let Some(x) = quality(s, l.s, g.s, 0.461_526) {
                 return Ok(mix(l, g, x));
             }
         }
