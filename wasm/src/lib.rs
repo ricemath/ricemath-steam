@@ -681,7 +681,7 @@ pub extern "C" fn rm_steam_wasm_bulk_prepare(
             return 0;
         };
         let rows = usize::try_from(rows).unwrap_or(usize::MAX);
-        let lens = [len0, len1, len2].map(|n| usize::try_from(n).unwrap_or(usize::MAX));
+        let sizes = [len0, len1, len2].map(|n| usize::try_from(n).unwrap_or(usize::MAX));
         let used = f.inputs.len().min(3);
         let total = lens
             .iter()
@@ -691,7 +691,7 @@ pub extern "C" fn rm_steam_wasm_bulk_prepare(
         if total > MAX_VALUES || out_total > MAX_VALUES || rows > MAX_VALUES {
             return 0;
         }
-        s.bulk_lens = lens;
+        s.bulk_lens = sizes;
         s.bulk_rows = rows;
         s.bulk_in.clear();
         s.bulk_in.resize(total.max(1), 0.0);
@@ -719,9 +719,9 @@ pub extern "C" fn rm_steam_wasm_bulk_call(id: u32) -> i32 {
         let used = f.inputs.len().min(3);
         let mut starts = [core::ptr::null::<f64>(); 3];
         let mut at = 0_usize;
-        for (k, slot) in starts.iter_mut().enumerate().take(used) {
+        for (slot, len) in starts.iter_mut().zip(s.bulk_lens).take(used) {
             *slot = s.bulk_in.as_ptr().wrapping_add(at);
-            at = at.saturating_add(s.bulk_lens[k]);
+            at = at.saturating_add(len);
         }
         let out_base = s.bulk_out.as_mut_ptr();
         let mut outs = [core::ptr::null_mut::<f64>(); 10];
