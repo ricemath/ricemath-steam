@@ -12,6 +12,10 @@ These pages follow the task groups in the [README](../../README.md).
 - [Find an IF97 region and the B23 boundary](if97-region-and-b23-boundary.md): Classify a pressure–temperature pair or locate the regions 2–3 boundary.
 - [Compute water viscosity, thermal conductivity and surface tension](water-viscosity-conductivity-surface-tension.md): Use the industrial viscosity, background conductivity and water–vapor surface tension correlations.
 
+## Numbers with an uncertainty
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Use a measured value with its standard deviation and get a result with a standard deviation. The plain calls do not change.
+
 ## Which function do I need?
 
 | Question or search terms | Public function | Guide |

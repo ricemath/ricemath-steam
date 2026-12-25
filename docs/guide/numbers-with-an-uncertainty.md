@@ -124,7 +124,8 @@ Ok::<(), UncertainError>(())
 It prints:
 
 ```text
-TBD
+h = 11.529508 +/- 4.172771 kJ/kg
+warning: near_limit: t
 ```
 
 A nominal value outside the range is an error, as in the plain call.

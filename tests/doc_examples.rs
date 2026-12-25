@@ -486,14 +486,17 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
             let target = link.split_once(')').unwrap().0;
             let file = target.split('#').next().unwrap();
             let is_readme = page == root.join("README.md");
+            // The guide page of the numbers with an uncertainty is a user page: it has the same footer and Languages line as the README.
+            let is_user_page = is_readme
+                || page.file_name().unwrap() == "numbers-with-an-uncertainty.md";
             let site = "https://github.com/ricemath/ricemath-steam/";
-            if is_readme
+            if is_user_page
                 && (file.starts_with("https://justanyone.com") || file.ends_with("/issues"))
             {
                 continue;
             }
             let (file, base) = match file.strip_prefix(&format!("{site}blob/main/")) {
-                Some(local) if is_readme => (local, root.to_path_buf()),
+                Some(local) if is_user_page => (local, root.to_path_buf()),
                 _ => (file, page.parent().unwrap().to_path_buf()),
             };
             assert!(!file.contains("://"), "external link: {target}");

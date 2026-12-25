@@ -121,6 +121,8 @@ fn readme_shows_the_plain_call_first_and_a_later_section() {
     assert!(section.contains("state_pt(10.0_f64, 500.0)"));
     assert!(section.contains("state_pt_u("));
     assert!(section.contains("do not change"));
+    assert!(section.contains(&worked_example().unwrap()), "output");
+    assert!(section.contains("state_pt_u(Measured::new(10.0_f64, 0.1)?, Measured::new(500.0, 1.0)?)?"));
     assert!(at < README.find("\n## Accuracy\n").unwrap());
 }
 
