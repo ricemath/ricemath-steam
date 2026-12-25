@@ -178,7 +178,9 @@ fn validate<T: Float>(key: &str, rows: &[Row]) -> Result<(usize, usize, usize), 
             }
             continue;
         }
-        let y = got?.to_f64();
+        let y = got
+            .map_err(|e| invalid(&format!("{key} {:?}: {e:?}", row.args)))?
+            .to_f64();
         let bound = row.k * eps * row.scale;
         if !within((y - row.o).abs(), bound) {
             return Err(invalid(&format!("{key}: route O failed")).into());
