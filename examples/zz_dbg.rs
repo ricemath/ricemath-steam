@@ -1,12 +1,6 @@
 //! debug
-fn main() {
-    let s = -1.2102731957171063e-4_f64;
-    println!(
-        "{:?}",
-        ricemath_steam::state_pairs::pressures_ts(273.15_f64, s)
-    );
-    for p in [0.0007, 0.001, 0.01, 0.1, 0.5, 1.0, 5.0] {
-        let st = ricemath_steam::region1(p, 273.15_f64).unwrap();
-        println!("{p} {:e}", st.s);
-    }
+fn main(){
+ let a=ricemath_steam::region1(0.5_f64,277.0).unwrap();
+ println!("{:?}", ricemath_steam::state_pairs::state_pv(0.5_f64,a.v));
+ for t in [276.65,277.0,277.15,277.65]{ let st=ricemath_steam::region1(0.5,t).unwrap(); println!("{t} {:e}",st.v/a.v-1.0);}
 }

@@ -21,6 +21,8 @@ const T_SAT_MAX: f64 = 623.15;
 const P_MAX: f64 = 100.0;
 const P_MIN: f64 = 1.0e-6;
 const SCAN_TOL: f64 = 1.0e-10;
+/// A residual this small at the first or last grid point is a root on the edge.
+const EDGE_TOL: f64 = 1.0e-12;
 const MAX_STEPS: usize = 100;
 
 /// The scan found no root, or more than one.
@@ -134,7 +136,13 @@ where
             prev = None;
             continue;
         };
-        if let Some((xp, fp)) = prev {
+        let edge = (i == 0 || i == n) && fi.abs() <= EDGE_TOL;
+        if edge && !prev.is_some_and(|(_, fp)| (fp < 0.0) != (fi < 0.0)) {
+            if count < 2 {
+                roots[count] = xi;
+            }
+            count += 1;
+        } else if let Some((xp, fp)) = prev {
             if (fp < 0.0) != (fi < 0.0) {
                 let r = brent(f, xp, xi, fp, fi)?;
                 if count < 2 {
@@ -319,7 +327,7 @@ fn sat_t(t: f64) -> Result<Option<(State<f64>, State<f64>)>, Error> {
 pub fn pressures_ts<T: Float>(t: T, s: T) -> Result<(T, Option<T>), Error> {
     let t = check("t", t, T_MIN, 2273.15, false, "273.15 K <= t <= 2273.15 K")?;
     let s = finite("s", s)?;
-    let mut f = |p: f64| pt(p, t).map(|st| st.s - s);
+    let mut f = |p: f64| pt(p, t).map(|st| (st.s - s) / s.abs().max(0.461_526));
     let (roots, n) = scan(geometric(P_MIN, P_MAX, 600), 600, &mut f)?;
     match n {
         0 => Err(out(
@@ -361,7 +369,7 @@ pub fn state_ts<T: Float>(t: T, s: T) -> Result<State<T>, Error> {
             return round(mix(l, v, x));
         }
     }
-    let mut f = |p: f64| pt(p, t).map(|st| st.s - s);
+    let mut f = |p: f64| pt(p, t).map(|st| (st.s - s) / s.abs().max(0.461_526));
     let found = scan(geometric(P_MIN, P_MAX, 600), 600, &mut f)?;
     let p = one_root("s", found)?;
     round(state_pt(p, t)?)
@@ -481,7 +489,7 @@ pub fn state_hs<T: Float>(h: T, s: T) -> Result<State<T>, Error> {
         }
         state_ps(p, s)
     };
-    let mut f = |p: f64| isentrope(p).map(|st| st.h - h);
+    let mut f = |p: f64| isentrope(p).map(|st| (st.h - h) / h.abs().max(126.0));
     let found = scan(geometric(P_MIN, P_MAX, 48), 48, &mut f)?;
     let p = one_root("h", found)?;
     round(isentrope(p)?)
