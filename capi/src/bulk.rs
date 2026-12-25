@@ -53,7 +53,6 @@ unsafe fn input_at<'a>(
     p: *const *const f64,
     lens: *const usize,
     k: usize,
-    rows: usize,
 ) -> Option<&'a [f64]> {
     // SAFETY: `lens` has one entry for each input of the function.
     let len = unsafe { *lens.wrapping_add(k) };
