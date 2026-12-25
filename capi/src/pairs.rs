@@ -237,7 +237,7 @@ pub unsafe extern "C" fn rm_steam_property_text_f32(
     unsafe { property_text_generic([output, input1, input2], [value1, value2], out, detail) }
 }
 
-/// Pressures `MPa` that have entropy `s` at temperature `t`: out[0], and out[1] (NaN if one root).
+/// Pressures `MPa` that have entropy `s` at temperature `t`: `out[0]`, and `out[1]` (NaN if one root).
 ///
 /// # Safety
 /// `out` is null or valid for two doubles; `detail` as in the header.
