@@ -83,7 +83,7 @@ fn brent<F: FnMut(f64) -> Result<f64, Error>>(
             e = m;
         } else {
             let s = fb / fa;
-            let (mut p, mut q) = if a == c {
+            let (mut p, mut q) = if a.to_bits() == c.to_bits() {
                 (2.0 * m * s, 1.0 - s)
             } else {
                 let q = fa / fc;
@@ -120,11 +120,18 @@ fn brent<F: FnMut(f64) -> Result<f64, Error>>(
     Err(out("solver", "no convergence in 100 steps"))
 }
 
+fn push(roots: &mut [f64; 2], count: &mut usize, r: f64) {
+    if let Some(slot) = roots.get_mut(*count) {
+        *slot = r;
+    }
+    *count += 1;
+}
+
 /// Up to two roots of `f` on the grid `x(i)`, `i = 0..n`. Cells where `f` gives an error are
 /// skipped. Returns the roots and their number (3 means "three or more").
-fn scan<G, F>(x: G, n: usize, f: &mut F) -> Result<([f64; 2], usize), Error>
+fn scan<G, F>(x: G, n: u32, f: &mut F) -> Result<([f64; 2], usize), Error>
 where
-    G: Fn(usize) -> f64,
+    G: Fn(u32) -> f64,
     F: FnMut(f64) -> Result<f64, Error>,
 {
     let mut roots = [0.0; 2];
@@ -154,32 +161,23 @@ where
                         lo = a;
                     }
                 }
-                let xm = 0.5 * (lo + hi);
+                let xm = lo.midpoint(hi);
                 let fm = f(xm)?;
                 if (fm < 0.0) != (fp < 0.0) {
                     for (a, fa, b, fbv) in [(xb, fb, xm, fm), (xm, fm, xi, fi)] {
                         let r = brent(f, a, b, fa, fbv)?;
-                        if count < 2 {
-                            roots[count] = r;
-                        }
-                        count += 1;
+                        push(&mut roots, &mut count, r);
                     }
                 }
             }
         }
         let edge = (i == 0 || i == n) && fi.abs() <= EDGE_TOL;
-        if edge && !prev.is_some_and(|(_, fp)| (fp < 0.0) != (fi < 0.0)) {
-            if count < 2 {
-                roots[count] = xi;
-            }
-            count += 1;
+        if edge && prev.is_none_or(|(_, fp)| (fp < 0.0) == (fi < 0.0)) {
+            push(&mut roots, &mut count, xi);
         } else if let Some((xp, fp)) = prev {
             if (fp < 0.0) != (fi < 0.0) {
                 let r = brent(f, xp, xi, fp, fi)?;
-                if count < 2 {
-                    roots[count] = r;
-                }
-                count += 1;
+                push(&mut roots, &mut count, r);
             }
         }
         before = prev;
@@ -199,31 +197,31 @@ fn one_root(name: &'static str, found: ([f64; 2], usize)) -> Result<f64, Error> 
     }
 }
 
-/// The highest pressure at temperature `t`: 50 MPa above 1073.15 K.
+/// The highest pressure at temperature `t`: 50 `MPa` above 1073.15 K.
 fn p_top(t: f64) -> f64 {
     if t > 1073.15 { 50.0 } else { P_MAX }
 }
 
-fn geometric(lo: f64, hi: f64, n: usize) -> impl Fn(usize) -> f64 {
+fn geometric(lo: f64, hi: f64, n: u32) -> impl Fn(u32) -> f64 {
     let ratio = hi / lo;
     move |i| {
         if i >= n {
             hi
         } else {
-            lo * libm::pow(ratio, i as f64 / n as f64)
+            lo * libm::pow(ratio, f64::from(i) / f64::from(n))
         }
     }
 }
 
 /// The temperature grid: 0.5 K steps to 1073.15 K, then 5 K steps to 2273.15 K.
-fn t_grid(i: usize) -> f64 {
+fn t_grid(i: u32) -> f64 {
     if i <= 1600 {
-        T_MIN + 0.5 * i as f64
+        T_MIN + 0.5 * f64::from(i)
     } else {
-        1073.15 + 5.0 * (i - 1600) as f64
+        1073.15 + 5.0 * f64::from(i - 1600)
     }
 }
-const T_GRID_N: usize = 1600 + 240;
+const T_GRID_N: u32 = 1600 + 240;
 
 fn pt(p: f64, t: f64) -> Result<State<f64>, Error> {
     state_pt(p, t)
@@ -337,8 +335,11 @@ pub fn state_tx<T: Float>(t: T, x: T) -> Result<State<T>, Error> {
     round(mix(l, v, x))
 }
 
+/// The saturated liquid and vapor.
+type Pair = (State<f64>, State<f64>);
+
 /// Saturated states at `t`, or `None` above 623.15 K.
-fn sat_t(t: f64) -> Result<Option<(State<f64>, State<f64>)>, Error> {
+fn sat_t(t: f64) -> Result<Option<Pair>, Error> {
     if t > T_SAT_MAX {
         return Ok(None);
     }
