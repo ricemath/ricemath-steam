@@ -11,3 +11,5 @@ cobc -x -I cobol/copy -o "$out/uncertain" cobol/examples/uncertain.cob "$lib" -l
 "$out/uncertain" tests/data/uncertain_reference.tsv
 sh cobol/tests/run_four.sh
 sh cobol/tests/run_missing.sh
+cobc -x -I cobol/copy -o "$out/uncertain_half" cobol/examples/uncertain_half.cob "$lib" -lm -ldl -lpthread
+"$out/uncertain_half" tests/data/uncertain_reference.tsv

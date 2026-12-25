@@ -341,3 +341,11 @@ The signed step is right minus left at the same coordinate, not a finite-differe
 ## Go coverage check
 
 Every function with a `_u` or `_propagate` form in `capi/include/ricemath_steam_uncertain.h` (the `_f32` form counts with its f64 form) has a `U` or `Propagate` form in `go/`. The test `tests/go_uncertain_coverage.rs` reads the header and `go/`, runs in the gate, and holds a list of functions that cannot have a form, each with a reason. The list is empty. A second test removes one form from a copy of `go/` in a temporary folder and checks that the check fails and names the function.
+
+## COBOL status
+
+COBOL has `-U` entries for `surface_tension`, `saturation_pressure`, `saturation_temperature` and, in
+`cobol/examples/uncertain_half.cob`, for the first 16 of the 31 other in-scope functions in alphabetical order
+(`b23_pressure` to `saturated_liquid`). These 16 functions have no interior formula seam (see the table
+above), so no seam case exists for them. The 15 functions from `saturated_liquid_region3` to `wet_properties_px`
+have no COBOL form yet; a later row writes them. No function is excluded from COBOL.
