@@ -7,6 +7,7 @@
 
 #include "ricemath_steam.h"
 #include "ricemath_steam_uncertain.h"
+#include "ricemath_steam_bulk.h"
 
 enum kind { S1, S2, D1, D2, D3, I2, A3, A4 };
 
@@ -325,12 +326,74 @@ SEXP rm_propagate(SEXP name, SEXP value, SEXP std_dev, SEXP corr) {
   return res;
 }
 
+/* Calls of rm_steam_call_batch made so far; a test reads it to prove one call for a whole column. */
+static int bulk_calls = 0;
+
+SEXP rm_bulk_calls(void) { return Rf_ScalarInteger(bulk_calls); }
+
+/* One call for a whole column: inputs is a list of double vectors; returns list(code, status, values). */
+SEXP rm_bulk(SEXP name, SEXP inputs) {
+  size_t n_in = 0, n_out = 0, rows = 1, i, k;
+  const double *in_ptr[16];
+  size_t in_len[16];
+  double *out_ptr[16];
+  double dummy = 0.0;
+  int32_t id, code, dummy_status = 0;
+  SEXP res, names, status, values;
+  if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1 || TYPEOF(inputs) != VECSXP) {
+    Rf_error("bulk call needs a function name and a list of columns");
+  }
+  id = rm_steam_function_id(CHAR(STRING_ELT(name, 0)));
+  if (id < 0 || rm_steam_function_shape(id, &n_in, &n_out) != 0) {
+    Rf_error("unknown function");
+  }
+  if ((size_t)XLENGTH(inputs) != n_in || n_in > 16 || n_out > 16) {
+    Rf_error("wrong number of input columns");
+  }
+  for (i = 0; i < n_in; i++) {
+    SEXP col = VECTOR_ELT(inputs, (R_xlen_t)i);
+    if (TYPEOF(col) != REALSXP) {
+      Rf_error("each column must be a numeric vector");
+    }
+    in_len[i] = (size_t)XLENGTH(col);
+    in_ptr[i] = in_len[i] == 0 ? &dummy : REAL(col);
+  }
+  for (i = 0; i < n_in; i++) {
+    if (in_len[i] != 1) {
+      rows = in_len[i];
+      break;
+    }
+  }
+  res = PROTECT(Rf_allocVector(VECSXP, 3));
+  names = PROTECT(Rf_allocVector(STRSXP, 3));
+  SET_STRING_ELT(names, 0, Rf_mkChar("code"));
+  SET_STRING_ELT(names, 1, Rf_mkChar("status"));
+  SET_STRING_ELT(names, 2, Rf_mkChar("values"));
+  Rf_setAttrib(res, R_NamesSymbol, names);
+  status = PROTECT(Rf_allocVector(INTSXP, (R_xlen_t)rows));
+  values = PROTECT(Rf_allocVector(VECSXP, (R_xlen_t)n_out));
+  for (k = 0; k < n_out; k++) {
+    SEXP col = Rf_allocVector(REALSXP, (R_xlen_t)rows);
+    SET_VECTOR_ELT(values, (R_xlen_t)k, col);
+    out_ptr[k] = rows == 0 ? &dummy : REAL(col);
+  }
+  bulk_calls++;
+  code = rm_steam_call_batch(id, rows, in_ptr, in_len, out_ptr, rows == 0 ? &dummy_status : INTEGER(status));
+  SET_VECTOR_ELT(res, 0, Rf_ScalarInteger(code));
+  SET_VECTOR_ELT(res, 1, status);
+  SET_VECTOR_ELT(res, 2, values);
+  UNPROTECT(4);
+  return res;
+}
+
 SEXP rm_version(void) { return Rf_mkString(rm_steam_version()); }
 
 static const R_CallMethodDef CALLS[] = {
     {"rm_call", (DL_FUNC)&rm_call, 2},
     {"rm_propagate", (DL_FUNC)&rm_propagate, 4},
     {"rm_version", (DL_FUNC)&rm_version, 0},
+    {"rm_bulk", (DL_FUNC)&rm_bulk, 2},
+    {"rm_bulk_calls", (DL_FUNC)&rm_bulk_calls, 0},
     {NULL, NULL, 0},
 };
 
