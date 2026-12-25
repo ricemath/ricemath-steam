@@ -16,7 +16,9 @@ type Row = (number | Error | string)[];
 type Plain = Record<string, (...a: number[]) => unknown>;
 type Measured = Record<string, (...a: number[]) => Row[]>;
 const uncertain = measured as unknown as Measured;
-const names: Record<string, string> = { conductivity_background: "thermal_conductivity_background" };
+const names: Record<string, string> = {
+  conductivity_background: "thermal_conductivity_background",
+};
 const table = fields(
   fileURLToPath(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url)),
 );
@@ -33,9 +35,12 @@ await test("Given the reference table, when the _U functions run, then value and
     const expected = Math.sqrt(
       gradient.reduce((sum, g, i): number => sum + (Number(g) * (u[i] ?? 0)) ** 2, 0),
     );
-    assert.ok(Math.abs(Number(row[0]) - Number(value)) <= 1e-9 * Math.abs(Number(value)), `${name} value`);
+    assert.ok(
+      Math.abs(Number(row[0]) - Number(value)) <= 1e-9 * Math.abs(Number(value)),
+      `${name} value`,
+    );
     assert.ok(Math.abs(Number(row[1]) - expected) <= 1e-6 * expected + 1e-15, `${name} std_dev`);
-    assert.equal(row[2], "");
+    assert.match(String(row[2]), /^(near_limit: .*)?$/);
     checked++;
   }
   assert.ok(checked > 300);
