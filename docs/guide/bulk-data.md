@@ -21,7 +21,7 @@ and in Python (`call_batch` and `call_array`). It works for the 45 functions of 
 - Each value has the same bits as the plain call of the function.
 - A bulk call has no formula of its own. Each row uses the plain function of the same name. The
   sources of that function are the sources of the row: see the "Sources" line of the function in
-  [docs/pages/functions.md](pages/functions.md).
+  [docs/pages/functions.md](../pages/functions.md).
 
 ## One column
 
@@ -233,9 +233,9 @@ int32_t rc = rm_steam_call_batch(id, n, inputs, input_lens, outputs, status);
 /* rc is 0 on success; status[i] is 0 for a good row */
 ```
 
-The header is `ricemath_steam_bulk.h`. See [docs/c-api.md](c-api.md).
+The header is `ricemath_steam_bulk.h`. See [docs/c-api.md](../c-api.md).
 
 ## Speed
 
-See [docs/benchmarks.md](benchmarks.md) for the measured time of the loop and of the bulk call, and
+See [docs/benchmarks.md](../benchmarks.md) for the measured time of the loop and of the bulk call, and
 `docs/bulk-facts.json` for the same numbers in one file.

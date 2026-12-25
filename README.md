@@ -920,8 +920,8 @@ The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also r
 call. An input of length 1 is used for every row. A bad row gives NaN and a status code; the other
 rows are good. Each value has the same bits as the plain call. The call is also in C
 (`rm_steam_call_batch`) and in Python (`call_batch` and `call_array`). See the guide
-[docs/guide/bulk-data.md](docs/guide/bulk-data.md) and the numbers in
-[docs/benchmarks.md](docs/benchmarks.md).
+[docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md) and the numbers in
+[docs/benchmarks.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/benchmarks.md).
 
 ## Rust batch functions
 
