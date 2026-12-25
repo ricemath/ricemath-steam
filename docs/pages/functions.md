@@ -463,7 +463,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 
 ## New in Ada: wet steam
 
-Ada now has `Quality_Ph`, `Quality_Ps` and `Wet_Properties_Px` (see [docs/ada.md](../ada.md)). Units are MPa, kJ/kg, kJ/(kg K) and m³/kg. Errors are `Invalid_Input`, `Out_Of_Range` and `No_Value`. Example: `Wet_Properties_Px (1.0, 0.5)` gives v = 0.0977380590363968, u = 1672.16313197364, h = 1769.90119101004 and s = 4.36170517362565. `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` are not yet in Ada.
+Ada now has `Quality_Ph`, `Quality_Ps` and `Wet_Properties_Px` (see [docs/ada.md](../ada.md)). Units are MPa, kJ/kg, kJ/(kg K) and m³/kg. Errors are `Invalid_Input`, `Out_Of_Range` and `No_Value`. Example: `Wet_Properties_Px (1.0, 0.5)` gives v = 0.0977380590363968, u = 1672.16313197364, h = 1769.90119101004 and s = 4.36170517362565. Ada also has `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt`.
 
 ## Numbers with an uncertainty (Ada, Fortran and COBOL)
 
