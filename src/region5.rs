@@ -1,6 +1,6 @@
 //! Region 5 of IAPWS-IF97: steam at high temperature (1073.15 K to 2273.15 K).
 //!
-//! Status: implemented. Spec: `spec/region5.yaml`; tests: `tests/region5.rs`.
+//! The specification is in spec/region5.yaml and the tests are in tests/region5.rs.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).
