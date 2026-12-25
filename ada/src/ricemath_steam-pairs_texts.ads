@@ -1,7 +1,6 @@
 --  Static error texts of the state pair, ionization and by-name packages.
 private package Ricemath_Steam.Pairs_Texts with SPARK_Mode => On is
    V_Name : aliased constant String := "v";
-   Rho_Name : aliased constant String := "rho";
    Solver_Name : aliased constant String := "solver";
    No_Convergence : aliased constant String :=
      "no convergence in 100 steps";
@@ -15,7 +14,7 @@ private package Ricemath_Steam.Pairs_Texts with SPARK_Mode => On is
      "ambiguous: three or more states have this entropy";
    Tx_T_Range : aliased constant String := "273.15 K <= t <= 623.15 K";
    V_Range : aliased constant String := "v > 0";
-   Rho_Range : aliased constant String := "rho > 0";
+   Rho_Pos_Range : aliased constant String := "rho > 0";
    P_Max_Range : aliased constant String := "p <= 100 MPa";
    Ion_T_Range : aliased constant String := "273.15 K <= t <= 1273.15 K";
    Ion_Rho_Range : aliased constant String := "0 <= rho <= 1690 kg/m^3";
