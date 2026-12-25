@@ -229,6 +229,8 @@ def test_stub_matches_signatures() -> None:
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             stub[node.target.id] = None
     for name in pyrmathsteam.__all__:
+        if name == "property":
+            continue  # the stub cannot declare it without shadowing the builtin
         assert name in stub, name
         obj = getattr(pyrmathsteam, name)
         if stub[name] is not None:
