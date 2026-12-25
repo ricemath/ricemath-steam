@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 import enum
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 __all__ = [
@@ -18,6 +19,8 @@ __all__ = [
     "b23_pressure_f32",
     "b23_temperature",
     "b23_temperature_f32",
+    "call_array",
+    "call_batch",
     "dielectric_constant",
     "dielectric_constant_f32",
     "ionization_pkw",
@@ -223,6 +226,10 @@ def dielectric_constant(t: float, rho: float) -> float: ...
 def dielectric_constant_f32(t: float, rho: float) -> float: ...
 def refractive_index(t: float, rho: float, wavelength: float) -> float: ...
 def refractive_index_f32(t: float, rho: float, wavelength: float) -> float: ...
+def call_batch(
+    function: str, inputs: Sequence[object], outputs: Sequence[object], status: object
+) -> None: ...
+def call_array(function: str, inputs: Sequence[object]) -> tuple[tuple[object, ...], object]: ...
 
 # State pairs, by name and ionization (ctypes layer; need the C library).
 def state_px(p: float, x: float) -> State: ...

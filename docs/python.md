@@ -106,6 +106,7 @@ to the two Python names in order. All computational functions can raise `SteamEr
 | `region3`, `region3_f32` | `rm_steam_region3`, `rm_steam_region3_f32` | rho, t | State |
 | `region2_metastable`, `region2_metastable_f32` | `rm_steam_region2_metastable`, `rm_steam_region2_metastable_f32` | p, t | State |
 | `dielectric_constant`, `dielectric_constant_f32` | `rm_steam_dielectric_constant`, `rm_steam_dielectric_constant_f32` | t, rho | float |
+| `call_batch`, `call_array` | `rm_steam_call_batch`, `rm_steam_function_id` | function name, input columns | arrays and status |
 | `refractive_index`, `refractive_index_f32` | `rm_steam_refractive_index`, `rm_steam_refractive_index_f32` | t, rho, wavelength | float |
 | `thermal_conductivity_rho_t`, `thermal_conductivity_rho_t_f32` | `rm_steam_thermal_conductivity_rho_t`, `rm_steam_thermal_conductivity_rho_t_f32` | rho, t | float |
 | `state_px`, `state_px_f32` | `rm_steam_state_px`, `rm_steam_state_px_f32` | p (MPa), x | State |
