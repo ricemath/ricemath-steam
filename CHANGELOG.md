@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Ada: add `B23_Pressure` and `B23_Temperature` overloads that take a `Measured` (value, standard deviation, gradient, near_limit note); tested in `ada/tests/uncertain_tests.adb`. The other missing functions follow.
 - Python: `wheels.yml` builds a source package (no built C library; the ctypes layer loads the exports from the pyo3 module) and free-threaded 3.14t wheels (feature `free-threaded`); artifacts `extra-sdist` and `extra-freethreaded-*`.
 - Rust: new module `by_name` with `Property`, `state_from`, `property` and `property_text`: one call for any property from any supported pair (by enum or by name, letters as in common use); test `tests/by_name.rs`; `property_u` left out, see `docs/expansion/property-by-name-rs.md`.
 - Rust: `ionization_pkw`, `ionization_pkw_pt`, `ionization_pkw_saturated_liquid` and `neutral_ph`: the ionization constant of water pKw and the neutral pH by IAPWS R11-24 (2024).
@@ -46,6 +47,7 @@
 
 
 ## Unreleased
+- Ada: add `B23_Pressure` and `B23_Temperature` overloads that take a `Measured` (value, standard deviation, gradient, near_limit note); tested in `ada/tests/uncertain_tests.adb`. The other missing functions follow.
 
 - Rust: add `region2_metastable(p, t)` with the IF97 supplementary vapor equation, saturation and 5% moisture limits, and independent O/S/T reference checks.
 
