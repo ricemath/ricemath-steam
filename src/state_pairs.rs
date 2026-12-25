@@ -199,6 +199,11 @@ fn one_root(name: &'static str, found: ([f64; 2], usize)) -> Result<f64, Error> 
     }
 }
 
+/// The highest pressure at temperature `t`: 50 MPa above 1073.15 K.
+fn p_top(t: f64) -> f64 {
+    if t > 1073.15 { 50.0 } else { P_MAX }
+}
+
 fn geometric(lo: f64, hi: f64, n: usize) -> impl Fn(usize) -> f64 {
     let ratio = hi / lo;
     move |i| {
@@ -360,7 +365,7 @@ pub fn pressures_ts<T: Float>(t: T, s: T) -> Result<(T, Option<T>), Error> {
     let t = check("t", t, T_MIN, 2273.15, false, "273.15 K <= t <= 2273.15 K")?;
     let s = finite("s", s)?;
     let mut f = |p: f64| pt(p, t).map(|st| (st.s - s) / s.abs().max(0.461_526));
-    let (roots, n) = scan(geometric(P_MIN, P_MAX, 600), 600, &mut f)?;
+    let (roots, n) = scan(geometric(P_MIN, p_top(t), 600), 600, &mut f)?;
     match n {
         0 => Err(out(
             "s",
@@ -402,7 +407,7 @@ pub fn state_ts<T: Float>(t: T, s: T) -> Result<State<T>, Error> {
         }
     }
     let mut f = |p: f64| pt(p, t).map(|st| (st.s - s) / s.abs().max(0.461_526));
-    let found = scan(geometric(P_MIN, P_MAX, 600), 600, &mut f)?;
+    let found = scan(geometric(P_MIN, p_top(t), 600), 600, &mut f)?;
     let p = one_root("s", found)?;
     round(state_pt(p, t)?)
 }
@@ -433,7 +438,7 @@ pub fn state_tv<T: Float>(t: T, v: T) -> Result<State<T>, Error> {
         }
     }
     let mut f = |p: f64| pt(p, t).map(|st| st.v / v - 1.0);
-    let found = scan(geometric(P_MIN, P_MAX, 600), 600, &mut f)?;
+    let found = scan(geometric(P_MIN, p_top(t), 600), 600, &mut f)?;
     let p = one_root("v", found)?;
     round(state_pt(p, t)?)
 }
