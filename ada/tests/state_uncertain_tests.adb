@@ -133,7 +133,8 @@ package body State_Uncertain_Tests is
                              & G1'Image & Inp);
                      if K >= 5 then
                         Assert (Near (M.Slope (O, 2), G2, 1.0e-9),
-                                Name & " gradient 2 at index" & Index'Image);
+                                Name & Index'Image & M.Slope (O, 2)'Image
+                                & G2'Image & Inp);
                      end if;
                      Assert (Near (Long_Float (M.Std_Dev (O)),
                                    Sqrt (G1 * G1 + G2 * G2), 1.0e-9),
