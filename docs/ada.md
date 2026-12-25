@@ -63,7 +63,7 @@ when the output has no safe `Std_Dev`; reading `Value` of such an output raises 
 
 Plain calls do not change.
 
-Overloads exist today for `Surface_Tension`, `Saturation_Pressure`, `Saturation_Temperature`, `B23_Pressure` and `B23_Temperature`.
+Overloads exist today for `Surface_Tension`, `Saturation_Pressure`, `Saturation_Temperature`, `B23_Pressure`, `B23_Temperature`, `Saturation_Pressure_Slope`, `Saturation_Temperature_Slope`, `Vaporization_Enthalpy`, `Viscosity`, `Dielectric_Constant` and `Refractive_Index`. The gradient of the last six is a five-point central difference of the plain formula; the tests compare it with `tests/data/uncertain_reference.tsv` at 1e-9.
 
 ## Release notes
 

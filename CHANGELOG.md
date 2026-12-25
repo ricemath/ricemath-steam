@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Ada: add `Measured` overloads for `Saturation_Pressure_Slope`, `Saturation_Temperature_Slope`, `Vaporization_Enthalpy`, `Viscosity`, `Dielectric_Constant` and `Refractive_Index` (value with the plain bits, standard deviation, gradient, near_limit note); tested against `tests/data/uncertain_reference.tsv` in `ada/tests/uncertain_tests.adb`. The state, region, quality, wet, thermal-coefficient and conductivity forms remain.
 - Ada: add `B23_Pressure` and `B23_Temperature` overloads that take a `Measured` (value, standard deviation, gradient, near_limit note); tested in `ada/tests/uncertain_tests.adb`. The other missing functions follow.
 - Python: `wheels.yml` builds a source package (no built C library; the ctypes layer loads the exports from the pyo3 module) and free-threaded 3.14t wheels (feature `free-threaded`); artifacts `extra-sdist` and `extra-freethreaded-*`.
 - Rust: new module `by_name` with `Property`, `state_from`, `property` and `property_text`: one call for any property from any supported pair (by enum or by name, letters as in common use); test `tests/by_name.rs`; `property_u` left out, see `docs/expansion/property-by-name-rs.md`.

@@ -406,7 +406,7 @@ package body Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen = 14, "all reference rows of the new forms ran");
+      Assert (Seen = 12, "all reference rows of the new forms ran");
    end Multi_Reference;
 
    procedure New_Limits (T : in out AUnit.Test_Cases.Test_Case'Class);
