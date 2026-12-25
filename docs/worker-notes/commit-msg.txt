@@ -1,7 +1,0 @@
-steam: user text has no task names or plan rows
-
-Remove task names, "plan row" and private file names from the doc comments of src/
-(by_name, region1-5, select, conductivity, viscosity). Keep the spec and test names
-in a full sentence. Add tools/check_user_text.py with a self-test, and a gate step.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
