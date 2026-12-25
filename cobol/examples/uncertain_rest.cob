@@ -400,8 +400,10 @@
            DISPLAY "near_limit: " RM-NOTE-TEXT-U (1:40).
 
       * Seam S4 (region 2 to region 5 at 1073.15 K): state_pt at
-      * p = 1 MPa has the one-sided slope of rho of the scope table
-      * (-0.0019021 per K), a corner without a value step.
+      * p = 1 MPa. The temperature field is a corner: its value has
+      * the bits of the plain call and a near_limit note. The density
+      * field jumps: it is unavailable (note kind 2, value and std_dev
+      * not a number).
        CHECK-SEAM.
            MOVE "state_pt" TO FNAME
            MOVE 2 TO NIN
@@ -412,14 +414,24 @@
            PERFORM RUN-PLAIN
            PERFORM RUN-U
            PERFORM MUST-BE-OK
-           MOVE RM-OUT-VALUE-U (3) TO UVAL
-           IF UVAL-BITS NOT = PBUF-BITS (3)
+           MOVE RM-OUT-VALUE-U (2) TO UVAL
+           IF UVAL-BITS NOT = PBUF-BITS (2)
               DISPLAY "seam value bits differ from the plain call"
               PERFORM FAIL
            END-IF
-           COMPUTE DIFF = FUNCTION ABS(RM-GRAD-U (6) + 0.0019021)
-           IF DIFF > 1.0E-6
-              DISPLAY "seam slope wrong " RM-GRAD-U (6)
+           COMPUTE RM-NOTE-KIND-U = FUNCTION MOD(RM-OUT-NOTE-U (2), 256)
+           IF RM-NOTE-KIND-U NOT = 1
+              DISPLAY "seam corner note wrong " RM-OUT-NOTE-U (2)
+              PERFORM FAIL
+           END-IF
+           COMPUTE RM-NOTE-KIND-U = FUNCTION MOD(RM-OUT-NOTE-U (3), 256)
+           IF RM-NOTE-KIND-U NOT = 2
+              DISPLAY "seam jump note wrong " RM-OUT-NOTE-U (3)
+              PERFORM FAIL
+           END-IF
+           MOVE RM-OUT-STD-DEV-U (3) TO UVAL
+           IF UVAL = UVAL
+              DISPLAY "unavailable std_dev is a number"
               PERFORM FAIL
            END-IF.
 
