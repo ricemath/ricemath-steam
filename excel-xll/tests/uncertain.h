@@ -39,7 +39,7 @@ static void reference_row(HMODULE module, char *line, unsigned *checked) {
     double args[6] = {0};
     double sum = 0;
     int inputs = 0;
-    for (char *token = strtok(fields[1], ","); token != NULL && inputs < 3; token = strtok(NULL, ",")) { x[inputs++] = strtod(token, NULL); }
+    for (const char *token = strtok(fields[1], ","); token != NULL && inputs < 3; token = strtok(NULL, ",")) { x[inputs++] = strtod(token, NULL); }
     for (int i = 0; i < inputs; ++i) { args[i] = x[i]; args[inputs + i] = 1e-9 * fabs(x[i]); }
     for (int i = 0; i < count - 4 && i < inputs; ++i) {
         const double term = strtod(fields[4 + i], NULL) * args[inputs + i];
