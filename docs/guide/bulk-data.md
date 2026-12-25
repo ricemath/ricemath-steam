@@ -227,10 +227,10 @@ True
 ```c
 int32_t id = rm_steam_function_id("saturation_pressure"); /* -4 for an unknown name */
 const double *inputs[1] = { t };
-size_t lengths[1] = { n };
+const size_t input_lens[1] = { n };
 double *outputs[1] = { p };
-int32_t status[N];
-rm_steam_call_batch(id, n, (const void **)inputs, lengths, (void **)outputs, status);
+int32_t rc = rm_steam_call_batch(id, n, inputs, input_lens, outputs, status);
+/* rc is 0 on success; status[i] is 0 for a good row */
 ```
 
 The header is `ricemath_steam_bulk.h`. See [docs/c-api.md](c-api.md).
