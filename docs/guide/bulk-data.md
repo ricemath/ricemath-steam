@@ -1,0 +1,241 @@
+# Bulk data: one call for a whole column
+
+You have a table with many rows, and you want one result for each row. You can call the
+function one time for each row. In Python this loop costs much more than the formula. The
+bulk call takes the whole column in one call and fills the result columns.
+`docs/benchmarks.md` has the measured numbers.
+
+The bulk call exists in Rust (`ricemath_steam::bulk::call_batch`), in C (`rm_steam_call_batch`)
+and in Python (`call_batch` and `call_array`). It works for the 45 functions of the table
+`ricemath_steam::bulk::FUNCTIONS`: the functions whose inputs and results are all real numbers.
+
+## The rules
+
+- You give one slice for each input and one output slice for each result. Each output has `n`
+  rows. `row_status` has `n` rows.
+- An input of length 1 is used for every row (a constant input).
+- A bad row does not stop the call. Its results are NaN and its status is not 0: 1 for
+  `invalid_input`, 2 for `out_of_range`, 3 for `no_value`. A good row has status 0.
+- An error in the call itself (unknown function, wrong number of slices, other lengths) is found
+  before any value is written. Nothing is written.
+- Each value has the same bits as the plain call of the function.
+- A bulk call has no formula of its own. Each row uses the plain function of the same name. The
+  sources of that function are the sources of the row: see the "Sources" line of the function in
+  [docs/pages/functions.md](pages/functions.md).
+
+## One column
+
+```rust
+use ricemath_steam::bulk::{call_batch, find};
+use ricemath_steam::saturation_pressure;
+
+let id = find("saturation_pressure").unwrap().id;
+let t = [300.0, 400.0, 500.0];
+let mut p = [0.0; 3];
+let mut status = [0; 3];
+call_batch(id, &[&t], &mut [&mut p], &mut status).unwrap();
+assert_eq!(status, [0, 0, 0]);
+// Each value has the bits of the plain call.
+for (x, y) in t.iter().zip(&p) {
+    assert_eq!(y.to_bits(), saturation_pressure(*x).unwrap().to_bits());
+}
+assert!((p[0] - 0.003537).abs() < 1e-6); // MPa
+```
+
+In Python, with the module `array` (no other package is needed):
+
+```python
+import array
+from pyrmathsteam import call_batch
+
+t = array.array("d", [300.0, 400.0, 500.0])
+p = array.array("d", [0.0] * 3)
+status = array.array("i", [0] * 3)
+call_batch("saturation_pressure", [t], [p], status)
+print([round(x, 6) for x in p], list(status))
+```
+
+```text
+[0.003537, 0.245753, 2.638898] [0, 0, 0]
+```
+
+`call_array` takes lists, NumPy arrays and pandas columns and returns the result columns. It
+needs NumPy, an optional extra: `pip install "pyrmathsteam[numpy]"`. Without NumPy, `call_array`
+raises an `ImportError` that names the extra, and `call_batch` still works.
+
+## One constant input
+
+An input of length 1 is used for every row. Here the temperature is one value and the density is a
+column:
+
+```rust
+use ricemath_steam::bulk::{call_batch, find};
+
+let id = find("viscosity").unwrap().id;
+let rho = [900.0, 950.0, 1000.0];
+let mut mu = [0.0; 3];
+let mut status = [0; 3];
+call_batch(id, &[&rho, &[400.0]], &mut [&mut mu], &mut status).unwrap();
+assert_eq!(status, [0, 0, 0]);
+```
+
+```python
+import array
+from pyrmathsteam import call_batch
+
+rho = array.array("d", [900.0, 950.0, 1000.0])
+temp = array.array("d", [400.0])
+mu = array.array("d", [0.0] * 3)
+status = array.array("i", [0] * 3)
+call_batch("viscosity", [rho, temp], [mu], status)
+print([f"{x:.3e}" for x in mu], list(status))
+```
+
+```text
+['2.005e-04', '2.252e-04', '2.549e-04'] [0, 0, 0]
+```
+
+## Failed rows
+
+A bad row gives NaN and a status that is not 0. The other rows are good.
+
+```rust
+use ricemath_steam::bulk::{call_batch, find};
+
+let id = find("saturation_pressure").unwrap().id;
+let t = [300.0, -1.0, 700.0, 450.0];
+let mut p = [0.0; 4];
+let mut status = [0; 4];
+call_batch(id, &[&t], &mut [&mut p], &mut status).unwrap();
+assert_eq!(status, [0, 1, 2, 0]);
+assert!(p[1].is_nan() && p[2].is_nan());
+```
+
+```python
+import array
+from pyrmathsteam import call_batch
+
+t = array.array("d", [300.0, -1.0, 700.0, 450.0])
+p = array.array("d", [0.0] * 4)
+status = array.array("i", [0] * 4)
+call_batch("saturation_pressure", [t], [p], status)
+print([round(x, 6) for x in p], list(status))
+```
+
+```text
+[0.003537, nan, nan, 0.932041] [0, 1, 2, 0]
+```
+
+## Chunks of a large file
+
+A file can be too large for the memory. Read it in chunks and make one bulk call for each chunk.
+The result of a row does not depend on the chunk size.
+
+```rust
+use ricemath_steam::bulk::{call_batch, find};
+
+let id = find("saturation_pressure").unwrap().id;
+let t: Vec<f64> = (0..10).map(|i| 280.0 + 10.0 * f64::from(i)).collect();
+let mut whole = vec![0.0; 10];
+call_batch(id, &[&t], &mut [&mut whole], &mut [0; 10]).unwrap();
+
+let mut joined = Vec::new();
+for chunk in t.chunks(4) {
+    let mut out = vec![0.0; chunk.len()];
+    let mut status = vec![0; chunk.len()];
+    call_batch(id, &[chunk], &mut [&mut out], &mut status).unwrap();
+    joined.extend(out);
+}
+assert_eq!(joined, whole);
+```
+
+```python
+import array
+from pyrmathsteam import call_batch
+
+t = array.array("d", [280.0 + 10.0 * i for i in range(10)])
+whole = array.array("d", [0.0] * 10)
+call_batch("saturation_pressure", [t], [whole], array.array("i", [0] * 10))
+joined = array.array("d")
+for start in range(0, 10, 4):
+    chunk = t[start : start + 4]
+    out = array.array("d", [0.0] * len(chunk))
+    call_batch("saturation_pressure", [chunk], [out], array.array("i", [0] * len(chunk)))
+    joined.extend(out)
+print(joined == whole)
+```
+
+```text
+True
+```
+
+## Threads
+
+The functions have no shared state. Cut the rows into parts and run one call for each part on its
+own thread. The Python call lets go of the interpreter lock, so the threads run at the same time.
+
+```rust
+use ricemath_steam::bulk::{call_batch, find};
+
+let id = find("saturation_pressure").unwrap().id;
+let t: Vec<f64> = (0..8).map(|i| 280.0 + 10.0 * f64::from(i)).collect();
+let mut whole = vec![0.0; 8];
+call_batch(id, &[&t], &mut [&mut whole], &mut [0; 8]).unwrap();
+
+let mut parts = vec![0.0; 8];
+std::thread::scope(|scope| {
+    for (inp, out) in t.chunks(2).zip(parts.chunks_mut(2)) {
+        scope.spawn(move || {
+            let mut status = [0; 2];
+            call_batch(id, &[inp], &mut [out], &mut status).unwrap();
+        });
+    }
+});
+assert_eq!(parts, whole);
+```
+
+```python
+import array
+from concurrent.futures import ThreadPoolExecutor
+from pyrmathsteam import call_batch
+
+t = array.array("d", [280.0 + 10.0 * i for i in range(8)])
+whole = array.array("d", [0.0] * 8)
+call_batch("saturation_pressure", [t], [whole], array.array("i", [0] * 8))
+
+
+def part(k):
+    out = array.array("d", [0.0] * 2)
+    call_batch("saturation_pressure", [t[2 * k : 2 * k + 2]], [out], array.array("i", [0] * 2))
+    return out
+
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+    parts = list(pool.map(part, range(4)))
+joined = array.array("d")
+for x in parts:
+    joined.extend(x)
+print(joined == whole)
+```
+
+```text
+True
+```
+
+## C
+
+```c
+int32_t id = rm_steam_function_id("saturation_pressure"); /* -4 for an unknown name */
+const double *inputs[1] = { t };
+size_t lengths[1] = { n };
+double *outputs[1] = { p };
+int32_t status[N];
+rm_steam_call_batch(id, n, (const void **)inputs, lengths, (void **)outputs, status);
+```
+
+The header is `ricemath_steam_bulk.h`. See [docs/c-api.md](c-api.md).
+
+## Speed
+
+See [docs/benchmarks.md](benchmarks.md) for the measured time of the loop and of the bulk call, and
+`docs/bulk-facts.json` for the same numbers in one file.
