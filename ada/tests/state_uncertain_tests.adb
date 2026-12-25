@@ -129,7 +129,8 @@ package body State_Uncertain_Tests is
                      Assert (Near (Long_Float (M.Value (O)), Val, 1.0e-9),
                              Name & " value" & Index'Image);
                      Assert (Near (M.Slope (O, 1), G1, 1.0e-9),
-                             Name & " gradient 1 at index" & Index'Image & M.Slope (O, 1)'Image & G1'Image & Inp);
+                             Name & Index'Image & M.Slope (O, 1)'Image
+                             & G1'Image & Inp);
                      if K >= 5 then
                         Assert (Near (M.Slope (O, 2), G2, 1.0e-9),
                                 Name & " gradient 2 at index" & Index'Image);
