@@ -10,7 +10,7 @@ where kind is "check" for the rows of Table 2 of the release (its printed digits
 Run: python3 tools/oracle/gen_ionization.py
 """
 
-import os
+from pathlib import Path
 
 import mpmath as mp
 
@@ -37,7 +37,7 @@ TABLE2 = [
 ]
 
 
-def pkg(t):
+def pkg(t: mp.mpf) -> mp.mpf:
     """Equation (4): ideal-gas pKw(T)."""
     return (
         mp.mpf("0.61415")
@@ -47,7 +47,7 @@ def pkg(t):
     )
 
 
-def pkw(t, rho):
+def pkw(t: float | mp.mpf, rho: float | mp.mpf) -> mp.mpf:
     """Equations (2) and (3): pKw at temperature t (K) and density rho (g/cm^3)."""
     t = mp.mpf(t)
     rho = mp.mpf(rho)
@@ -56,31 +56,29 @@ def pkw(t, rho):
     return -2 * N * bracket + pkg(t) + 2 * mp.log10(MW / 1000)
 
 
-def grid_points():
+def grid_points() -> list[tuple[float, float]]:
     """200 deterministic points: 20 temperatures x 10 densities inside the range."""
     temps = [273.15 + k * (1000.0 / 19.0) for k in range(20)]
     dens = [0.0, 0.05, 0.1, 0.25, 0.4, 0.6, 0.8, 1.0, 1.2, 1.69]
     out = []
     for t in temps:
         for r in dens:
-            out.append((t, r))
+            out.extend([(t, r)])
     return out
 
 
-def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    out_path = os.path.join(
-        here, "..", "..", "tests", "data", "ionization_reference.tsv"
-    )
+def main() -> None:
+    """Write the reference table to tests/data/ionization_reference.tsv."""
+    root = Path(__file__).resolve().parent.parent.parent
+    out_path = root / "tests" / "data" / "ionization_reference.tsv"
     lines = ["# kind\tT_K\trho_g_cm3\tpKw_printed_or_mpmath_50_digits"]
     for t, r, v in TABLE2:
         lines.append(f"check\t{t}\t{r}\t{v}")
     for t, r in grid_points():
         val = pkw(mp.mpf(repr(t)), mp.mpf(repr(r)))
         lines.append(f"grid\t{t!r}\t{r!r}\t{mp.nstr(val, 30)}")
-    with open(out_path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
-    print(f"wrote {len(lines) - 1} rows to {os.path.normpath(out_path)}")
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {len(lines) - 1} rows to {out_path}")
 
 
 if __name__ == "__main__":
