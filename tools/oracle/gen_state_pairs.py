@@ -13,10 +13,9 @@ import importlib
 import platform
 import sys
 from pathlib import Path
-
-import mpmath
 from typing import Any
 
+import mpmath
 from mpmath import mp, mpf
 
 HERE = Path(__file__).resolve().parent
