@@ -14,7 +14,6 @@ setEngine(await load(await readFile(wasmPath)));
 
 const isError = (x: unknown): boolean => x instanceof Error;
 type Row = (number | Error | string)[];
-type Plain = Record<string, (...a: number[]) => unknown>;
 type Measured = Record<string, (...a: number[]) => Row[]>;
 const uncertain = measured as unknown as Measured;
 const names: Record<string, string> = {
@@ -79,5 +78,5 @@ await test("Given a bad std_dev or value, when called, then the error names the 
     assert.throws((): unknown => measured.saturation_pressure_u(300, bad), /t.*std_dev/);
   }
   assert.throws((): unknown => measured.saturation_pressure_u(-1, 1), /#NUM!.*t/);
-  assert.throws((): unknown => (plain as unknown as Plain).saturation_pressure(-1), /#NUM!/);
+  assert.throws((): unknown => plain.saturation_pressure(-1), /#NUM!/);
 });
