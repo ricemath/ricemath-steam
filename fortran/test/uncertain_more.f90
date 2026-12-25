@@ -118,7 +118,7 @@ contains
   ! Given the reference table, when a generated form runs, then value, gradient and std_dev agree.
   subroutine check_reference()
     character(len=512) :: line
-    character(len=64) :: name, inputs
+    character(len=64) :: name
     type(rm_steam_error_detail) :: detail
     type(measured_out) :: res(10)
     type(measured) :: x(3)
