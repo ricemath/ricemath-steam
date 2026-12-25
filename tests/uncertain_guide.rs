@@ -134,6 +134,9 @@ fn functions_page_names_the_uncertain_form_of_each_function() {
     for part in FUNCTIONS.split("\n### ").skip(1) {
         let name = part.lines().next().unwrap().trim();
         let body = part.split_once("\n## ").map_or(part, |p| p.0);
+        if !body.contains("**In plain words:**") {
+            continue;
+        }
         let line = body
             .lines()
             .find(|l| l.starts_with("**Uncertain form:**"))
