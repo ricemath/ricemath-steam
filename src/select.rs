@@ -1,7 +1,7 @@
 //! The region of a point `(p, t)`, the state at `(p, t)` in any region but 3, and the saturated
 //! liquid and vapor.
 //!
-//! Status: implemented. Spec: `spec/select.yaml`; tests: `tests/select.rs`.
+//! The specification is in spec/select.yaml and the tests are in tests/select.rs.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).
