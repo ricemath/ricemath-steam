@@ -640,9 +640,9 @@ Not yet available in C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and th
 ## Bulk functions in R, MATLAB, Fortran, Go and JavaScript
 
 The 45 functions of the bulk table are available as one call for a whole column in R (`steam_bulk`),
-MATLAB (`ricemath_steam_bulk`), Fortran (`steam_bulk`), Go (`steamcgo.Bulk`) and JavaScript (`bulk` of
-the wasm module), as in Rust, C and Python. Each row uses the plain function of the same name, so the
-sources below are the sources of the row. Java and C# do not have the bulk call yet.
+MATLAB (`ricemath_steam_bulk`), Fortran (`steam_bulk`), Go (`steamcgo.Bulk`) JavaScript (`bulk` of
+the wasm module), Java (`Steam.bulk`) and C# (`Steam.Bulk`), as in Rust, C and Python. Each row uses the plain function of the same name, so the
+sources below are the sources of the row. Ada, Perl, COBOL and Excel do not have the bulk call yet.
 
 ## Sources of the other functions of the bulk table
 

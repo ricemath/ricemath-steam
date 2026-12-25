@@ -679,6 +679,10 @@ The C library keeps no state, so you can call it from many threads at once. Each
 
 Results agree with the test values of this project within the bound of each value (a few units of the last place for `double`).
 
+## Bulk call for a whole column
+
+`Steam.Bulk(name, columns)` runs one of the 45 functions of the bulk table on a whole column with one call into the C library. Each input is a `double[]` of the rows, or of one value that is used for every row. It returns `BulkResult` with `Outputs` (one `double[]` for each result) and `Status` (one code for each row: 0 good, 1 invalid_input, 2 out_of_range, 3 no_value). A bad row has NaN results. An unknown name, a wrong number of columns or a length that is not the rows and not 1 throws `ArgumentException`. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md).
+
 ## Release notes
 
 - 0.1.2: first C# release, with the same functions as the C library.
