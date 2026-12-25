@@ -13,6 +13,8 @@ mod keep;
 
 use std::ffi::CString;
 
+use pyo3::buffer::PyBuffer;
+use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyFloat, PyModule, PyTuple};
 use ricemath_steam::select::Region;
@@ -235,6 +237,59 @@ functions! {
         ricemath_steam::refractive::refractive_index, t, rho, wavelength;
 }
 
+/// Reads an input column of any object with the buffer protocol (format `d`).
+fn read_column(py: Python<'_>, object: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
+    PyBuffer::<f64>::get(object)?.to_vec(py)
+}
+
+/// `(number of inputs, number of results)` of the bulk function `name`.
+#[pyfunction(name = "_bulk_shape")]
+fn bulk_shape(name: &str) -> PyResult<(u16, usize, usize)> {
+    let f = ricemath_steam::bulk::find(name)
+        .ok_or_else(|| PyValueError::new_err(format!("unknown function {name:?}")))?;
+    Ok((f.id, f.inputs.len(), f.outputs.len()))
+}
+
+/// One call for the whole column: the function `name` on the rows of `inputs` (buffers of `f64`),
+/// results into `outputs` (writable buffers of `f64`) and `status` (a writable buffer of `i32`).
+/// The row count is the length of `status`. The core call runs without the GIL. An error of the
+/// call is found before a value is written and raises `ValueError`.
+#[pyfunction(name = "_bulk_call_batch")]
+fn bulk_call_batch(
+    py: Python<'_>,
+    name: &str,
+    inputs: Vec<Bound<'_, PyAny>>,
+    outputs: Vec<Bound<'_, PyAny>>,
+    status: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let (id, _, _) = bulk_shape(name)?;
+    let status_buffer = PyBuffer::<i32>::get(status)?;
+    let columns = inputs
+        .iter()
+        .map(|c| read_column(py, c))
+        .collect::<PyResult<Vec<_>>>()?;
+    let targets = outputs
+        .iter()
+        .map(PyBuffer::<f64>::get)
+        .collect::<PyResult<Vec<_>>>()?;
+    if targets.iter().any(|b| b.readonly()) || status_buffer.readonly() {
+        return Err(PyTypeError::new_err("an output buffer is read-only"));
+    }
+    let rows = status_buffer.item_count();
+    let mut results = vec![vec![f64::NAN; rows]; targets.len()];
+    let mut codes = vec![0_i32; rows];
+    let done = py.detach(|| {
+        let ins: Vec<&[f64]> = columns.iter().map(Vec::as_slice).collect();
+        let mut outs: Vec<&mut [f64]> = results.iter_mut().map(Vec::as_mut_slice).collect();
+        ricemath_steam::bulk::call_batch(id, &ins, &mut outs, &mut codes)
+    });
+    done.map_err(|e| PyValueError::new_err(e.to_string()))?;
+    for (buffer, values) in targets.iter().zip(&results) {
+        buffer.copy_from_slice(py, values)?;
+    }
+    status_buffer.copy_from_slice(py, &codes)
+}
+
 /// The module `pyrmathsteam._native_pyo3`.
 #[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
 #[cfg_attr(
@@ -248,5 +303,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.py().run(&source, Some(&globals), None)?;
     m.add("__version__", ricemath_steam::VERSION)?;
     add_functions(m)?;
+    m.add_function(wrap_pyfunction!(bulk_shape, m)?)?;
+    m.add_function(wrap_pyfunction!(bulk_call_batch, m)?)?;
     m.add_function(wrap_pyfunction!(samples, m)?)
 }
