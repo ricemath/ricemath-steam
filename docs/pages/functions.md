@@ -566,3 +566,24 @@ Pass equally sized input and output slices. Empty slices are valid. Each output 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Ionization constant of water (Rust)
+
+The ionization constant of water, pKw = -log10(Kw), and the neutral pH (pKw / 2), by IAPWS R11-24 (2024). The molal standard state is used for the ions. Module `ricemath_steam::ionization`.
+
+- `ionization_pkw(t, rho)`: t in K, rho (mass density) in kg/m^3. Range 273.15 <= t <= 1273.15 K and 0 <= rho <= 1690 kg/m^3; outside it returns an error.
+  ```rust
+  let pkw = ricemath_steam::ionization::ionization_pkw(300.0_f64, 1000.0).unwrap(); // 13.906672
+  ```
+- `ionization_pkw_pt(p, t)`: p in MPa, t in K; the density is that of `state_pt`. Range 0 < p <= 1000 MPa, 273.15 <= t <= 1273.15 K.
+  ```rust
+  let pkw = ricemath_steam::ionization::ionization_pkw_pt(0.1_f64, 298.15).unwrap();
+  ```
+- `ionization_pkw_saturated_liquid(t)`: t in K, 273.15 <= t <= 647.096 K.
+  ```rust
+  let pkw = ricemath_steam::ionization::ionization_pkw_saturated_liquid(298.15_f64).unwrap();
+  ```
+- `neutral_ph(p, t)`: pKw / 2 at p in MPa and t in K (range as `ionization_pkw_pt`).
+  ```rust
+  let ph = ricemath_steam::ionization::neutral_ph(0.1_f64, 298.15).unwrap();
+  ```

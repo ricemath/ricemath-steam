@@ -94,6 +94,10 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `batch::b23_temperature_batch` | out of scope: batch array input | — | — |
 | `batch::saturation_pressure_batch` | out of scope: batch array input | — | — |
 | `batch::saturation_temperature_batch` | out of scope: batch array input | — | — |
+| `ionization::ionization_pkw` | out of scope: no uncertainty rule given by the release | 273.15 <= t <= 1273.15 K; density limits of the release | — |
+| `ionization::ionization_pkw_pt` | out of scope: no uncertainty rule given by the release | 0 < p <= 1000 MPa; 273.15 <= t <= 1273.15 K | — |
+| `ionization::ionization_pkw_saturated_liquid` | out of scope: no uncertainty rule given by the release | 273.15 <= t <= 1273.15 K | — |
+| `ionization::neutral_ph` | out of scope: no uncertainty rule given by the release | 0 < p <= 1000 MPa; 273.15 <= t <= 1273.15 K | — |
 | `conductivity::thermal_conductivity_background` | in scope | rho >= 0; 273.15 <= t <= 1173.15 | No interior branch; domain edges E and float rounding F |
 | `conductivity_critical::thermal_conductivity` | in scope | region_of limits; transport t <= 1173.15; region3_pt limits in region 3 | S3, S4, S5 region transitions; C1-C4 density rows; C5-C8 clamps/cutoffs |
 | `conductivity_critical::thermal_conductivity_rho_t` | in scope | rho > 0; 623.15 <= t <= 863.15; finite real state required | C1-C4 density rows; C5-C8 clamps/cutoffs |
