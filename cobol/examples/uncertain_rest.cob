@@ -364,10 +364,10 @@
               PERFORM FAIL
            END-IF.
 
-      * saturated_vapor at t = 645 K with std_dev 2 is within 2 std_dev
-      * of the upper limit of the saturation line (647.096 K).
+      * saturated_vapor_region3 at 645 K with std_dev 2 is within 2 std_dev
+      * of the upper limit 647.0 K of the function.
        CHECK-NEAR-LIMIT.
-           MOVE "saturated_vapor" TO FNAME
+           MOVE "saturated_vapor_region3" TO FNAME
            MOVE 1 TO NIN
            MOVE 645.0 TO RM-IN-VALUE-U (1)
            MOVE 2.0 TO RM-IN-STD-DEV-U (1)
@@ -380,7 +380,7 @@
               END-IF
            END-PERFORM
            IF K = 0
-              DISPLAY "saturated_vapor near_limit note missing"
+              DISPLAY "saturated_vapor_region3 near_limit note missing"
               PERFORM FAIL
            END-IF
            COMPUTE RM-NOTE-KIND-U = FUNCTION MOD(RM-OUT-NOTE-U (K), 256)
@@ -442,7 +442,7 @@
 
       * A nominal value outside the range and a bad std_dev are errors.
        CHECK-ERRORS.
-           MOVE "saturated_vapor" TO FNAME
+           MOVE "saturated_vapor_region3" TO FNAME
            MOVE 1 TO NIN
            MOVE 700.0 TO RM-IN-VALUE-U (1)
            MOVE 0.0 TO RM-IN-STD-DEV-U (1)
@@ -451,7 +451,7 @@
               DISPLAY "outside range gave status 0"
               PERFORM FAIL
            END-IF
-           MOVE 500.0 TO RM-IN-VALUE-U (1)
+           MOVE 630.0 TO RM-IN-VALUE-U (1)
            MOVE -1.0 TO RM-IN-STD-DEV-U (1)
            PERFORM BAD-ONE
            MOVE 9218868437227405312 TO SD-BITS
