@@ -487,8 +487,8 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
             let file = target.split('#').next().unwrap();
             let is_readme = page == root.join("README.md");
             // The guide page of the numbers with an uncertainty is a user page: it has the same footer and Languages line as the README.
-            let is_user_page = is_readme
-                || page.file_name().unwrap() == "numbers-with-an-uncertainty.md";
+            let is_user_page =
+                is_readme || page.file_name().unwrap() == "numbers-with-an-uncertainty.md";
             let site = "https://github.com/ricemath/ricemath-steam/";
             if is_user_page
                 && (file.starts_with("https://justanyone.com") || file.ends_with("/issues"))

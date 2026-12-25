@@ -83,8 +83,12 @@ fn guide_examples_print_what_the_page_shows() {
 fn guide_code_blocks_match_the_tested_calls() {
     // Given the Rust blocks of the guide, when read, then each has the calls that the tested copy makes.
     assert!(GUIDE.contains("state_pt(10.0_f64, 500.0)?"));
-    assert!(GUIDE.contains("state_pt_u(Measured::new(10.0_f64, 0.1)?, Measured::new(500.0, 1.0)?)?"));
-    assert!(GUIDE.contains("state_pt_u(Measured::new(10.0_f64, 0.1)?, Measured::new(273.5, 1.0)?)?"));
+    assert!(
+        GUIDE.contains("state_pt_u(Measured::new(10.0_f64, 0.1)?, Measured::new(500.0, 1.0)?)?")
+    );
+    assert!(
+        GUIDE.contains("state_pt_u(Measured::new(10.0_f64, 0.1)?, Measured::new(273.5, 1.0)?)?")
+    );
     assert!(GUIDE.contains("state_pt_u(Measured::exact(10.0_f64), Measured::exact(500.0))?"));
     assert!(GUIDE.contains("Measured::new(10.0_f64, -1.0)"));
 }
@@ -99,7 +103,12 @@ fn guide_second_section_says_nothing_changes() {
         .unwrap()
         .1;
     let section = section.split_once("\n## ").unwrap().0;
-    for word in ["type", "speed", "no new argument", "nothing more to install"] {
+    for word in [
+        "type",
+        "speed",
+        "no new argument",
+        "nothing more to install",
+    ] {
         assert!(section.contains(word), "missing: {word}");
     }
     for word in ["std_dev", "Measured"] {

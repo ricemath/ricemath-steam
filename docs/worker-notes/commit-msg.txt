@@ -1,0 +1,7 @@
+STEAM-UNCERTAIN-10-USER-DOCUMENTATION: guide page, README section, function lines, page check
+
+New guide page on numbers with an uncertainty, a README section, an Uncertain form line for each
+function in docs/pages/functions.md, links from the language pages, check_pages.py checks the
+guide page, tests/uncertain_guide.rs runs the Rust examples of the page.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
