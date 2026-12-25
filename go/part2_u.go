@@ -9,7 +9,8 @@ func regionDuals(r Region, p, t Dual) [10]Dual {
 	gd := region1GibbsDual
 	if r == RegionTwo {
 		gd = region2GibbsDual
-	} else if r == RegionFive {
+	}
+	if r == RegionFive {
 		gd = region5GibbsDual
 	}
 	pi, tau, g := gd(p, t)
