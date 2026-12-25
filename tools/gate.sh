@@ -106,7 +106,20 @@ def main():
             jobs[current].append(line)
     if "publish" not in jobs:
         fail("wheels.yml has no publish job")
-    build_jobs = [name for name in jobs if name != "publish"]
+    # A job whose artifacts are all named extra- is not published: publish need not wait for it.
+    build_jobs = []
+    extra_jobs = []
+    for name, body in jobs.items():
+        artifacts = re.findall(r"^          name: ((?:wheels|extra)-\S+)\s*$", "\n".join(body), re.M)
+        if name == "publish":
+            continue
+        if artifacts and all(a.startswith("extra-") for a in artifacts):
+            extra_jobs.append(name)
+        else:
+            build_jobs.append(name)
+    for needed in ("sdist", "freethreaded"):
+        if needed not in extra_jobs:
+            fail(f"wheels.yml has no job {needed} with extra- artifacts")
     if not build_jobs:
         fail("wheels.yml has no build job")
     publish = "\n".join(jobs["publish"])
@@ -127,6 +140,8 @@ def main():
         fail("publish job has no version check against the tag")
     if "pyrmathsteam-" not in publish:
         fail("publish job does not check the dist file names")
+    if "wheels-*" not in publish or "extra-" in publish:
+        fail("publish job must take only wheels-* artifacts")
     if "id-token: write" not in publish:
         fail("publish job lacks id-token: write")
     for name, body in jobs.items():
@@ -688,6 +703,42 @@ if command -v maturin >/dev/null 2>&1; then
 else
   echo "SKIPPED: maturin is not installed"
 fi
+
+step "Python: source package holds the Rust sources and no built library; keep.rs matches the headers"
+python3 -I tools/gen_keep.py --check
+rm -rf target/sdist-out 2>/dev/null || true
+mkdir -p target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'GATEPY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("pyrmathsteam-*.tar.gz"))
+if len(archives) != 1:
+    sys.stderr.write(f"gate: ERROR: expected one source package, found {archives}\n")
+    raise SystemExit(1)
+with tarfile.open(archives[0]) as tar:
+    names = tar.getnames()
+prefix = names[0].split("/")[0] + "/"
+wanted = ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+          "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+          "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE")
+for want in wanted:
+    if prefix + want not in names:
+        sys.stderr.write(f"gate: ERROR: source package has no {want}\n")
+        raise SystemExit(1)
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    sys.stderr.write(f"gate: ERROR: source package holds built files: {bad}\n")
+    raise SystemExit(1)
+GATEPY
+if command -v maturin >/dev/null 2>&1; then
+  step "Python: install the source package with no built C library, then the replay"
+  bash tools/python/sdist_install_check.sh target/sdist-out "$PWD/target/python/fixture_results.tsv"
+fi
+step "Python: pyo3 module checks with the free-threaded feature"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-dev --no-default-features --features free-threaded
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort); do
