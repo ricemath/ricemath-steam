@@ -1,8 +1,11 @@
 //! Given/When/Then checks of the optional uncertainty C header (feature
 //! `steam_uncertain_abi`: plain header unchanged, shared layouts, notes, error numbers, archive, guardrails).
 
+mod tool_present;
+
 #[cfg(test)]
 mod tests {
+    use super::tool_present::tool_present;
     use core::mem::{offset_of, size_of};
     use ricemath_steam_capi as c;
     use std::ffi::CStr;
@@ -30,6 +33,9 @@ mod tests {
         let plain = read("capi/include/ricemath_steam.h");
         for word in ["rm_measured", "note_text", "uncertain", "INVALID_STD_DEV"] {
             assert!(!plain.contains(word), "{word}");
+        }
+        if !tool_present("python3", "--version") {
+            return;
         }
         let status = Command::new("python3")
             .args(["-I", "tools/gen_capi.py", "--check"])
@@ -60,6 +66,9 @@ mod tests {
         assert_eq!(size_of::<c::RmMeasuredOutF32>(), 12);
         assert_eq!(offset_of!(c::RmMeasuredOutF32, note), 8);
         // The header and a second library header with the same guards, in both orders, C99 and C++.
+        if !tool_present("cc", "--version") || !tool_present("c++", "--version") {
+            return;
+        }
         let dir = std::env::temp_dir().join(format!("rm_uncertain_abi_{}", std::process::id()));
         fs::create_dir_all(&dir).expect("temp dir");
         let other = "#include <stdint.h>\n#ifndef RM_MEASURED_DEFINED\n#define RM_MEASURED_DEFINED\ntypedef struct { double value, std_dev; } rm_measured;\n#endif\n#ifndef RM_MEASURED_OUT_DEFINED\n#define RM_MEASURED_OUT_DEFINED\ntypedef struct { double value, std_dev; int32_t note; } rm_measured_out;\n#endif\n#ifndef RM_MEASURED_F32_DEFINED\n#define RM_MEASURED_F32_DEFINED\ntypedef struct { float value, std_dev; } rm_measured_f32;\n#endif\n#ifndef RM_MEASURED_OUT_F32_DEFINED\n#define RM_MEASURED_OUT_F32_DEFINED\ntypedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;\n#endif\n";
@@ -174,6 +183,9 @@ mod tests {
     #[test]
     fn abi_change_guardrails() {
         // Given the child, then it adds no migration or Petri file.
+        if !tool_present("git", "--version") {
+            return;
+        }
         let added = Command::new("git")
             .args(["status", "--short"])
             .current_dir(root())
