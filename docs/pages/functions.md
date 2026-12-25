@@ -469,6 +469,10 @@ Ada now has `Quality_Ph`, `Quality_Ps` and `Wet_Properties_Px` (see [docs/ada.md
 
 You can skip this section. The plain calls in Ada, Fortran and COBOL do not change. In Ada and Fortran, give each input as one measured number (value, standard deviation), in the order of the plain call, and the same function name gives a result with a standard deviation. In COBOL, call the `_propagate` function of the C library with the items whose names end in `-U` (copybook `RMUNCRT`). The value is the same as the plain call. A standard deviation of 0 means an exact input. A note says `near_limit` (with the input) or `unavailable` (with the reason); the status stays 0.
 
+### Fortran: all 34 functions with a standard deviation
+
+Each of the 34 functions of the C uncertainty header has a form with a `measured` input in Fortran, through the generic name of the plain procedure (for example `rm_steam_region5`). A function with more than one output gives an array of `measured_out`; the array must have at least as many elements as the function has outputs, or the status is `invalid_input`. The `_f32` forms with an uncertainty are not in Fortran. The list and the tests are in `fortran/README.md`, `fortran/test/uncertain_more.f90` and `tests/fortran_uncertain_coverage.rs`.
+
 ### COBOL: 23 more C functions (call and test)
 
 COBOL has no wrapper layer: each function is the C function of `capi/include/ricemath_steam.h`, called with `CALL STATIC` and a status in `RETURNING` (0 is success; a bad input gives a non-zero status and fills `RM-STEAM-ERROR-DETAIL`, and no error crosses the call). The program `cobol/tests/missing.cob` calls all of them, and `sh cobol/tests/run_missing.sh` checks them against the reference files of the library at the bound of the Rust tests (`|y - o| <= k eps scale`) and with one invalid input for each. Units: pressure MPa, temperature K, density kg/m3, enthalpy kJ/kg, entropy kJ/(kg K), viscosity Pa s, conductivity W/(m K).
