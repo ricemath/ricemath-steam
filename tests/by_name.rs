@@ -85,9 +85,15 @@ fn property_equals_field_of_state() {
 #[test]
 fn names_and_letters_are_equal() {
     let d = property(Property::Density, P, 10.0_f64, T, 700.0).unwrap();
-    assert_eq!(property_text("density", "pressure", 10.0_f64, "temperature", 700.0).unwrap(), d);
+    assert_eq!(
+        property_text("density", "pressure", 10.0_f64, "temperature", 700.0).unwrap(),
+        d
+    );
     assert_eq!(property_text("D", "p", 10.0_f64, "T", 700.0).unwrap(), d);
-    assert_eq!(property_text("Density", "P", 10.0_f64, "t", 700.0).unwrap(), d);
+    assert_eq!(
+        property_text("Density", "P", 10.0_f64, "t", 700.0).unwrap(),
+        d
+    );
     let c = property(Property::Cp, P, 10.0_f64, T, 700.0).unwrap();
     assert_eq!(property_text("C", "P", 10.0_f64, "T", 700.0).unwrap(), c);
     let w = property(Property::SpeedOfSound, P, 10.0_f64, T, 700.0).unwrap();

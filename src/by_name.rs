@@ -31,7 +31,7 @@ use crate::Error;
 use crate::Float;
 use crate::State;
 use crate::select::{quality_ph, quality_ps, state_ph, state_ps, state_pt};
-use crate::state_pairs::{state_hs, state_px, state_pv, state_trho, state_tv, state_tx, state_ts};
+use crate::state_pairs::{state_hs, state_pv, state_px, state_trho, state_ts, state_tv, state_tx};
 
 /// A property or an input of [`state_from`] and [`property`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -124,6 +124,19 @@ fn parse(name: &str, which: &'static str) -> Result<Property, Error> {
 /// (T, Volume) [`state_tv`], (T, Density) [`state_trho`], (P, Volume) [`state_pv`], (H, S)
 /// [`state_hs`]. Any other pair gives [`Error::InvalidInput`] with reason `"pair not supported"`.
 ///
+/// # Usage
+///
+/// Use it when two of the state inputs are known. Units: the fields of [`State`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with reason `"pair not supported"` for any other pair; the errors of
+/// the pair function otherwise.
+///
+/// # See also
+///
+/// [`property`], [`crate::select::state_pt`].
+///
 /// # Examples
 ///
 /// ```
@@ -181,11 +194,7 @@ pub fn state_from<T: Float>(
 
 /// The wet-region test of a state reached by `(input1, input2)`: a quality input, or a
 /// saturation quality of `(p, h)` strictly between 0 and 1.
-fn is_wet<T: Float>(
-    input1: Property,
-    input2: Property,
-    st: &State<T>,
-) -> bool {
+fn is_wet<T: Float>(input1: Property, input2: Property, st: &State<T>) -> bool {
     if input1 == Property::Quality || input2 == Property::Quality {
         return true;
     }
@@ -278,8 +287,8 @@ fn field<T: Float>(
         Property::PrandtlNumber => {
             one_phase()?;
             let mu = crate::viscosity::viscosity(st.rho, st.t)?.to_f64();
-            let lam = crate::conductivity_critical::thermal_conductivity_rho_t(st.rho, st.t)?
-                .to_f64();
+            let lam =
+                crate::conductivity_critical::thermal_conductivity_rho_t(st.rho, st.t)?.to_f64();
             // cp is kJ/(kg K) in State: 1000 converts to J/(kg K).
             st.cp.to_f64() * 1000.0 * mu / lam
         }
@@ -289,6 +298,19 @@ fn field<T: Float>(
 
 /// The property `output` from the pair `(input1, value1)`, `(input2, value2)`, in the units of
 /// the module (see the module doc). Equal to the field of [`state_from`], bit for bit.
+///
+/// # Usage
+///
+/// Use it for one property of a state. Units: see the module doc.
+///
+/// # Errors
+///
+/// [`Error::NoValue`] for quality of a single-phase state and for viscosity, conductivity or
+/// Prandtl number in the wet region; the errors of [`state_from`] otherwise.
+///
+/// # See also
+///
+/// [`property_text`], [`state_from`].
 ///
 /// # Examples
 ///
@@ -313,6 +335,19 @@ pub fn property<T: Float>(
 /// The property of a name: `output`, `input1` and `input2` are names without case, full names
 /// or the letters of common use (T, P, H, S, D, U, Q, C, O, A, V, L, I; not checked against
 /// CoolProp). An unknown name gives [`Error::InvalidInput`] with the list of valid names.
+///
+/// # Usage
+///
+/// Use it when the names come from text (a command line, a spreadsheet or a script).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the valid names as reason for an unknown name; the errors of
+/// [`property`] otherwise.
+///
+/// # See also
+///
+/// [`property`].
 ///
 /// # Examples
 ///
