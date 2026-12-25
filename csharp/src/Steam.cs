@@ -236,6 +236,84 @@ public static unsafe partial class Steam
         _ => throw new SteamException(ErrorKind.UnknownError, -1, string.Empty),
     };
 
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_tx")]
+    private static partial int rm_steam_state_tx(double t, double x, out NativeState output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_tx_f32")]
+    private static partial int rm_steam_state_tx_f32(float t, float x, out NativeStateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_tv")]
+    private static partial int rm_steam_state_tv(double t, double v, out NativeState output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_tv_f32")]
+    private static partial int rm_steam_state_tv_f32(float t, float v, out NativeStateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_trho")]
+    private static partial int rm_steam_state_trho(double t, double rho, out NativeState output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_trho_f32")]
+    private static partial int rm_steam_state_trho_f32(float t, float rho, out NativeStateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_pv")]
+    private static partial int rm_steam_state_pv(double p, double v, out NativeState output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_pv_f32")]
+    private static partial int rm_steam_state_pv_f32(float p, float v, out NativeStateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_hs")]
+    private static partial int rm_steam_state_hs(double h, double s, out NativeState output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_hs_f32")]
+    private static partial int rm_steam_state_hs_f32(float h, float s, out NativeStateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_ionization_pkw")]
+    private static partial int rm_steam_ionization_pkw(double t, double rho, out double output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_ionization_pkw_f32")]
+    private static partial int rm_steam_ionization_pkw_f32(float t, float rho, out float output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_ionization_pkw_pt")]
+    private static partial int rm_steam_ionization_pkw_pt(double p, double t, out double output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_ionization_pkw_pt_f32")]
+    private static partial int rm_steam_ionization_pkw_pt_f32(float p, float t, out float output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_ionization_pkw_saturated_liquid")]
+    private static partial int rm_steam_ionization_pkw_saturated_liquid(double t, out double output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_ionization_pkw_saturated_liquid_f32")]
+    private static partial int rm_steam_ionization_pkw_saturated_liquid_f32(float t, out float output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_neutral_ph")]
+    private static partial int rm_steam_neutral_ph(double p, double t, out double output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_neutral_ph_f32")]
+    private static partial int rm_steam_neutral_ph_f32(float p, float t, out float output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_ts")]
+    private static partial int rm_steam_state_ts(double t, double s, out NativeState output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_state_ts_f32")]
+    private static partial int rm_steam_state_ts_f32(float t, float s, out NativeStateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_pressures_ts")]
+    private static partial int rm_steam_pressures_ts(double t, double s, double* output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_pressures_ts_f32")]
+    private static partial int rm_steam_pressures_ts_f32(float t, float s, float* output, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_property")]
+    private static partial int rm_steam_property(int output, int input1, double value1, int input2, double value2, out double result, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_property_text", StringMarshalling = StringMarshalling.Utf8)]
+    private static partial int rm_steam_property_text(string output, string input1, double value1, string input2, double value2, out double result, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_property_f32")]
+    private static partial int rm_steam_property_f32(int output, int input1, float value1, int input2, float value2, out float result, ref NativeDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_property_text_f32", StringMarshalling = StringMarshalling.Utf8)]
+    private static partial int rm_steam_property_text_f32(string output, string input1, float value1, string input2, float value2, out float result, ref NativeDetail detail);
+
     private static void Check(int code, ref NativeDetail detail)
     {
         if (code != 0)
@@ -907,6 +985,252 @@ public static unsafe partial class Steam
             code = rm_steam_wet_properties_px_f32(p, x, output, ref detail);
         }
         Check(code, ref detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_steam_state_tx</c>.</summary>
+    public static State StateTx(double t, double x)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_tx(t, x, out NativeState output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_tx_f32</c>.</summary>
+    public static StateF32 StateTx(float t, float x)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_tx_f32(t, x, out NativeStateF32 output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_tv</c>.</summary>
+    public static State StateTv(double t, double v)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_tv(t, v, out NativeState output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_tv_f32</c>.</summary>
+    public static StateF32 StateTv(float t, float v)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_tv_f32(t, v, out NativeStateF32 output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_trho</c>.</summary>
+    public static State StateTrho(double t, double rho)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_trho(t, rho, out NativeState output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_trho_f32</c>.</summary>
+    public static StateF32 StateTrho(float t, float rho)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_trho_f32(t, rho, out NativeStateF32 output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_pv</c>.</summary>
+    public static State StatePv(double p, double v)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_pv(p, v, out NativeState output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_pv_f32</c>.</summary>
+    public static StateF32 StatePv(float p, float v)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_pv_f32(p, v, out NativeStateF32 output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_hs</c>.</summary>
+    public static State StateHs(double h, double s)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_hs(h, s, out NativeState output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_hs_f32</c>.</summary>
+    public static StateF32 StateHs(float h, float s)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_hs_f32(h, s, out NativeStateF32 output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_ionization_pkw</c>.</summary>
+    public static double IonizationPkw(double t, double rho)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_ionization_pkw(t, rho, out double output, ref detail), ref detail);
+        return output;
+    }
+
+    /// <summary>Calls <c>rm_steam_ionization_pkw_f32</c>.</summary>
+    public static float IonizationPkw(float t, float rho)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_ionization_pkw_f32(t, rho, out float output, ref detail), ref detail);
+        return output;
+    }
+
+    /// <summary>Calls <c>rm_steam_ionization_pkw_pt</c>.</summary>
+    public static double IonizationPkwPt(double p, double t)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_ionization_pkw_pt(p, t, out double output, ref detail), ref detail);
+        return output;
+    }
+
+    /// <summary>Calls <c>rm_steam_ionization_pkw_pt_f32</c>.</summary>
+    public static float IonizationPkwPt(float p, float t)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_ionization_pkw_pt_f32(p, t, out float output, ref detail), ref detail);
+        return output;
+    }
+
+    /// <summary>Calls <c>rm_steam_ionization_pkw_saturated_liquid</c>.</summary>
+    public static double IonizationPkwSaturatedLiquid(double t)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_ionization_pkw_saturated_liquid(t, out double output, ref detail), ref detail);
+        return output;
+    }
+
+    /// <summary>Calls <c>rm_steam_ionization_pkw_saturated_liquid_f32</c>.</summary>
+    public static float IonizationPkwSaturatedLiquid(float t)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_ionization_pkw_saturated_liquid_f32(t, out float output, ref detail), ref detail);
+        return output;
+    }
+
+    /// <summary>Calls <c>rm_steam_neutral_ph</c>.</summary>
+    public static double NeutralPh(double p, double t)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_neutral_ph(p, t, out double output, ref detail), ref detail);
+        return output;
+    }
+
+    /// <summary>Calls <c>rm_steam_neutral_ph_f32</c>.</summary>
+    public static float NeutralPh(float p, float t)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_neutral_ph_f32(p, t, out float output, ref detail), ref detail);
+        return output;
+    }
+
+    /// <summary>Calls <c>rm_steam_state_ts</c>.</summary>
+    public static State StateTs(double t, double s)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_ts(t, s, out NativeState output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_state_ts_f32</c>.</summary>
+    public static StateF32 StateTs(float t, float s)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_state_ts_f32(t, s, out NativeStateF32 output, ref detail), ref detail);
+        return output.ToState();
+    }
+
+    /// <summary>Calls <c>rm_steam_pressures_ts</c>. The second pressure is NaN when there is one root.</summary>
+    public static double[] PressuresTs(double t, double s)
+    {
+        Loader.Ensure();
+        double[] result = new double[2];
+        NativeDetail detail = default;
+        int code;
+        fixed (double* output = result)
+        {
+            code = rm_steam_pressures_ts(t, s, output, ref detail);
+        }
+        Check(code, ref detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_steam_pressures_ts_f32</c>. The second pressure is NaN when there is one root.</summary>
+    public static float[] PressuresTs(float t, float s)
+    {
+        Loader.Ensure();
+        float[] result = new float[2];
+        NativeDetail detail = default;
+        int code;
+        fixed (float* output = result)
+        {
+            code = rm_steam_pressures_ts_f32(t, s, output, ref detail);
+        }
+        Check(code, ref detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_steam_property</c>. The property codes are 0 temperature to 14 Prandtl number.</summary>
+    public static double Property(int output, int input1, double value1, int input2, double value2)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_property(output, input1, value1, input2, value2, out double result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_steam_property_text</c>. The names are short property names such as "t", "p", "h".</summary>
+    public static double PropertyText(string output, string input1, double value1, string input2, double value2)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_property_text(output, input1, value1, input2, value2, out double result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_steam_property_f32</c>. The property codes are 0 temperature to 14 Prandtl number.</summary>
+    public static float Property(int output, int input1, float value1, int input2, float value2)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_property_f32(output, input1, value1, input2, value2, out float result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_steam_property_text_f32</c>. The names are short property names such as "t", "p", "h".</summary>
+    public static float PropertyText(string output, string input1, float value1, string input2, float value2)
+    {
+        Loader.Ensure();
+        NativeDetail detail = default;
+        Check(rm_steam_property_text_f32(output, input1, value1, input2, value2, out float result, ref detail), ref detail);
         return result;
     }
 }
