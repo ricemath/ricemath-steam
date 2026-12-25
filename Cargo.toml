@@ -12,7 +12,7 @@ repository = "https://github.com/ricemath/ricemath-steam"
 # Files of the crates.io package. A "!" entry leaves out a test that checks the repository, not the
 # crate (see docs/release-checklist-0.1.md, section crates.io package).
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/float.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
