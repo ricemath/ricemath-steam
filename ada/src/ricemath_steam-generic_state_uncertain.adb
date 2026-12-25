@@ -155,6 +155,72 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       Good := True;
    end Five;
 
+   procedure Jacobian
+     (Wide : not null access function (X : In_Vec) return Flat;
+      X0 : In_Vec; N, Count : Natural; Slopes : out Uncertain.Slope_Table;
+      Good : out Boolean);
+   procedure Jacobian
+     (Wide : not null access function (X : In_Vec) return Flat;
+      X0 : In_Vec; N, Count : Natural; Slopes : out Uncertain.Slope_Table;
+      Good : out Boolean)
+   is
+   begin
+      Slopes := [others => [others => 0.0]];
+      Good := True;
+      for I in 1 .. N loop
+         declare
+            H : Long_Float :=
+              2.0e-3 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
+            Coarse, Mid, Fine : Long_Vector;
+            Step : Boolean;
+         begin
+            --  Near the edge of the range the step shrinks until it fits.
+            for Try in 1 .. 12 loop
+               Five (Wide, X0, I, 2.0 * H, Count, Coarse, Step);
+               if Step then
+                  Five (Wide, X0, I, H, Count, Mid, Step);
+               end if;
+               if Step then
+                  Five (Wide, X0, I, H / 2.0, Count, Fine, Step);
+               end if;
+               exit when Step;
+               H := H / 4.0;
+            end loop;
+            if not Step then
+               Good := False;
+               return;
+            end if;
+            for K in 1 .. Count loop
+               --  Romberg: the five-point rule has the error h**4, one
+               --  step removes h**4 and the next removes h**6.
+               Slopes (K) (I) :=
+                 (64.0 * ((16.0 * Fine (K) - Mid (K)) / 15.0)
+                  - (16.0 * Mid (K) - Coarse (K)) / 15.0) / 63.0;
+            end loop;
+         end;
+      end loop;
+   end Jacobian;
+
+   function Nominals (Plain : Flat) return Uncertain.Real_Vector;
+   function Nominals (Plain : Flat) return Uncertain.Real_Vector is
+      Result : Uncertain.Real_Vector := [others => 0.0];
+   begin
+      for K in 1 .. Plain.Count loop
+         Result (K) := Uncertain.To_Real (Plain.V (K));
+      end loop;
+      return Result;
+   end Nominals;
+
+   function Values_Of (Inputs : Uncertain.Measured_Array) return In_Vec;
+   function Values_Of (Inputs : Uncertain.Measured_Array) return In_Vec is
+      X0 : In_Vec := [others => 0.0];
+   begin
+      for I in Inputs'Range loop
+         X0 (I) := Inputs (I).Value;
+      end loop;
+      return X0;
+   end Values_Of;
+
    function Run
      (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
       Plain : Flat;
@@ -166,55 +232,57 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       Wide : not null access function (X : In_Vec) return Flat)
       return Uncertain.Vector_Result
    is
-      Nominal : Uncertain.Real_Vector := [others => 0.0];
-      Slopes : Uncertain.Slope_Table := [others => [others => 0.0]];
-      X0 : In_Vec := [others => 0.0];
+      Slopes : Uncertain.Slope_Table;
+      Good : Boolean;
    begin
       if not Plain.Ok then
          return (Ok => False, Failure => Plain.Failure);
       end if;
-      for K in 1 .. Plain.Count loop
-         Nominal (K) := Uncertain.To_Real (Plain.V (K));
-      end loop;
-      for I in Inputs'Range loop
-         X0 (I) := Inputs (I).Value;
-      end loop;
-      for I in Inputs'Range loop
-         declare
-            H : Long_Float :=
-              2.0e-3 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
-            Coarse, Mid, Fine : Long_Vector;
-            Good : Boolean;
-         begin
-            --  Near the edge of the range the step shrinks until it fits.
-            for Try in 1 .. 12 loop
-               Five (Wide, X0, I, 2.0 * H, Plain.Count, Coarse, Good);
-               if Good then
-                  Five (Wide, X0, I, H, Plain.Count, Mid, Good);
-               end if;
-               if Good then
-                  Five (Wide, X0, I, H / 2.0, Plain.Count, Fine, Good);
-               end if;
-               exit when Good;
-               H := H / 4.0;
-            end loop;
-            if not Good then
-               return Uncertain.Unavailable_Vector
-                 (Plain.Count, Gradient_Reason'Access);
-            end if;
-            for K in 1 .. Plain.Count loop
-               --  Romberg: the five-point rule has the error h**4, one
-               --  step removes h**4 and the next removes h**6.
-               Slopes (K) (I) :=
-                 (64.0 * ((16.0 * Fine (K) - Mid (K)) / 15.0)
-                  - (16.0 * Mid (K) - Coarse (K)) / 15.0) / 63.0;
-            end loop;
-         end;
-      end loop;
+      Jacobian (Wide, Values_Of (Inputs), Inputs'Length, Plain.Count,
+                Slopes, Good);
+      if not Good then
+         return Uncertain.Unavailable_Vector
+           (Plain.Count, Gradient_Reason'Access);
+      end if;
       return Uncertain.Propagate_Vector
-        (Inputs, Limits, Plain.Count, Nominal, Slopes);
+        (Inputs, Limits, Plain.Count, Nominals (Plain), Slopes);
    end Run;
 
+   --  Region 3 from p and t: rho solves p (rho, t) = p, so the gradient
+   --  comes from the smooth (rho, t) form and the implicit function rule.
+   function Run_Pt
+     (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
+      Plain : Flat) return Uncertain.Vector_Result;
+   function Run_Pt
+     (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
+      Plain : Flat) return Uncertain.Vector_Result
+   is
+      function Wide (X : In_Vec) return Flat;
+      function Wide (X : In_Vec) return Flat is
+        (G3 (W3.Region3 (X (1), X (2))));
+      Slopes : Uncertain.Slope_Table := [others => [others => 0.0]];
+      Jac : Uncertain.Slope_Table;
+      Good : Boolean;
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      Jacobian (Wide'Access, [Plain.V (3), Inputs (2).Value, 0.0], 2,
+                Plain.Count, Jac, Good);
+      if not Good or else Jac (1) (1) = 0.0 then
+         return Uncertain.Unavailable_Vector
+           (Plain.Count, Gradient_Reason'Access);
+      end if;
+      for K in 1 .. Plain.Count loop
+         Slopes (K) (1) := Jac (K) (1) / Jac (1) (1);
+         Slopes (K) (2) :=
+           Jac (K) (2) - Jac (K) (1) * Jac (1) (2) / Jac (1) (1);
+      end loop;
+      Slopes (1) := [1.0, 0.0, 0.0];
+      Slopes (2) := [0.0, 1.0, 0.0];
+      return Uncertain.Propagate_Vector
+        (Inputs, Limits, Plain.Count, Nominals (Plain), Slopes);
+   end Run_Pt;
    function One (Vec : Uncertain.Vector_Result) return Result;
    function One (Vec : Uncertain.Vector_Result) return Result is
      (if Vec.Ok then (Ok => True, Item => Vec.Items (1))
@@ -266,24 +334,11 @@ package body Ricemath_Steam.Generic_State_Uncertain is
    end Region3;
 
    function Region3_Pt (P, T : Measured) return Vector_Result is
-      function Wide (X : In_Vec) return Flat;
-      function Wide (X : In_Vec) return Flat is
-         S : Flat := G3 (W3.Region3_Pt (X (1), X (2)));
-      begin
-         --  The bisection leaves a rounding error in p and t, which are
-         --  the inputs by definition.
-         if S.Ok then
-            S.V (1) := X (1);
-            S.V (2) := X (2);
-         end if;
-         return S;
-      end Wide;
    begin
-      return Run ([P, T], [Lim (P_Name'Access, 0.0, 100.0),
-                           Lim (T_Name'Access, 647.096, 863.15)],
-                  F3 (R3.Region3_Pt (Uncertain.To_Real (P.Value),
-                                     Uncertain.To_Real (T.Value))),
-                  Wide'Access);
+      return Run_Pt ([P, T], [Lim (P_Name'Access, 0.0, 100.0),
+                              Lim (T_Name'Access, 647.096, 863.15)],
+                     F3 (R3.Region3_Pt (Uncertain.To_Real (P.Value),
+                                        Uncertain.To_Real (T.Value))));
    end Region3_Pt;
 
    function Region5 (P, T : Measured) return Vector_Result is
