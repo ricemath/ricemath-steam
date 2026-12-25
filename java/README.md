@@ -728,6 +728,8 @@ The conductivity, metastable vapor, dielectric and refractive functions are avai
 
 ## Numbers with an uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 You can skip this section. The plain calls above do not change: they take the same arguments and give the same bits as before. A program that has a measured number with a standard deviation can use the `Measured` form of the same method. Give each input as `new Measured(value, stdDev)`, in the order of the plain call. A standard deviation of 0 means an exact input.
 
 The plain call and the uncertain call side by side:

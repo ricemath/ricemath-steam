@@ -195,6 +195,8 @@ Error: invalid input t: must be finite and greater than 0
 
 ## Uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 The plain calls above do not change: same signatures, same results, same errors. The uncertain calls are separate functions with the
 suffix `U`. They take `steam.Measured` values (a value and a standard deviation) and return `steam.Uncertain` with the propagated
 standard deviation. `go/example_u_test.go` checks this example; the plain and uncertain calls give the same value.

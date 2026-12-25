@@ -1511,6 +1511,8 @@ Printed result:
 
 ## Numbers with an uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 Each function above also accepts a scalar struct with the fields `value` and `std_dev` for any argument, mixed with plain numbers. The plain call does not change: same signature, same error messages, same return type and same result bits.
 
 | | Plain call | Call with an uncertain number |

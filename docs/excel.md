@@ -1475,6 +1475,8 @@ Cell values:
 
 ## Uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 Existing formulas do not change: the name, the arguments and the result of every function above stay as they are.
 
 A cell holds one number, so the same name cannot take a value and a standard deviation. Each function that has an uncertain form has a second function with `_U` at the end. Its arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0 (an exact input). The standard deviation has the unit of its input; for a temperature it is a difference in K.

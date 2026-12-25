@@ -32,6 +32,8 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap"]
 NO_FUNCTIONS = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
+GUIDE = "numbers-with-an-uncertainty.md"
+GUIDE_SECOND = "## Without uncertainty nothing changes"
 
 
 def read(path: Path) -> str:
@@ -107,11 +109,35 @@ def page_faults(text: str, fname: str) -> list[str]:
     return faults + ["banned text: " + b for b in BANNED if b in body]
 
 
+def guide_faults(text: str) -> list[str]:
+    """Check the guide page on numbers with an uncertainty: order of sections and example blocks."""
+    heads = [x for x in text.split("\n") if x.startswith("## ")]
+    faults = []
+    if len(heads) < 2 or heads[1] != GUIDE_SECOND:
+        faults.append("second section is not: " + GUIDE_SECOND)
+    for word in ("std_dev", "near_limit", "first order", "Correlated inputs"):
+        if word not in text:
+            faults.append("guide lacks: " + word)
+    blocks = text.count("```rust\n")
+    if blocks == 0 or text.count("<!-- example: ") != blocks:
+        faults.append("each Rust block of the guide needs an example marker")
+    return faults
+
+
+def link_faults(text: str, fname: str) -> list[str]:
+    """A page that speaks of uncertain numbers links the guide page."""
+    if fname == GUIDE or "uncertain" not in text.lower() or GUIDE in text:
+        return []
+    return ["page speaks of uncertainty but does not link " + GUIDE]
+
+
 def check_user_page(
     text: str, fname: str, names: list[str], paras: dict[str, str]
 ) -> list[str]:
     """Run every check on one user page."""
-    faults = page_faults(text, fname)
+    faults = page_faults(text, fname) + link_faults(text, fname)
+    if fname == GUIDE:
+        return faults + guide_faults(text)
     if fname == "under-construction.md":
         return faults
     return faults + check_functions_present(text, names, paras, fname)
@@ -151,6 +177,7 @@ def main(root: Path) -> int:
            "java/README.md", "csharp/README.md")
     files = [root / f for f in top]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    files.append(root / "docs/guide" / GUIDE)
     for path in files:
         if not path.is_file():
             continue
@@ -209,6 +236,16 @@ def self_test() -> int:
     ok = page.replace("\n\n" + FOOTER, "\n\n## Technical notes\n\nPLAN.md\n\n" + FOOTER)
     assert not check_user_page(ok, "README.md", names, paras)
     assert check_user_page("x", "under-construction.md", names, paras)
+    guide = (
+        "# G\n\n" + LANGUAGES_LINE + "\n\n## One\n\n" + GUIDE_SECOND + "\n\nstd_dev near_limit first order\n\n"
+        "## Correlated inputs\n\n```rust\nx\n```\n<!-- example: a -->\n\n## Release notes\n\nNone.\n\n" + FOOTER + "\n"
+    )
+    guide = guide.replace("```rust\nx\n```\n<!-- example: a -->", "<!-- example: a -->\n```rust\nx\n```")
+    assert not check_user_page(guide, GUIDE, names, paras), check_user_page(guide, GUIDE, names, paras)
+    assert check_user_page(guide.replace(GUIDE_SECOND, "## Other"), GUIDE, names, paras)
+    assert check_user_page(guide.replace("<!-- example: a -->", ""), GUIDE, names, paras)
+    assert check_user_page(page.replace("None.", "uncertain"), "README.md", names, paras)
+    assert not check_user_page(page.replace("None.", "uncertain " + GUIDE), "README.md", names, paras)
     assert root_functions("pub use a::{b, Type, c};\npub use d::e;\n") == ["b", "c", "e"]
     print("check_pages self-test ok")
     return 0
