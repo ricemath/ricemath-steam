@@ -41,7 +41,11 @@ LANGUAGES = (
     ("c", "capi/include/ricemath_steam_bulk.h", "rm_steam_call_batch("),
     ("python", "python/pyrmathsteam/_bulk.py", "def call_batch("),
     ("r", "r/R/steam.R", "steam_bulk <- function("),
-    ("matlab", "matlab/src/ricemath_steam_bulk.m", "function [outs, status] = ricemath_steam_bulk("),
+    (
+        "matlab",
+        "matlab/src/ricemath_steam_bulk.m",
+        "function [outs, status] = ricemath_steam_bulk(",
+    ),
     ("fortran", "fortran/src/ricemath_steam.f90", "function steam_bulk("),
 )
 USER_DOCS = (
