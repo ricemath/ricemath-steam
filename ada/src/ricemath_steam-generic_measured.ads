@@ -46,6 +46,34 @@ is
    --  with r the identity, and the near_limit note. Nominal is the plain
    --  result and keeps its bits.
 
+   Max_Outputs : constant := 10;
+   type Output_Array is array (1 .. Max_Outputs) of Output;
+   type Real_Vector is array (1 .. Max_Outputs) of Real;
+   type Slope_Table is array (1 .. Max_Outputs) of Gradient;
+   --  Row K of the table is the gradient of output K.
+
+   type Vector_Result (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            Count : Natural := 0;
+            Items : Output_Array;
+         when False =>
+            Failure : Errors.Error;
+      end case;
+   end record;
+   --  Several outputs of one call (a state has ten); Items (1 .. Count).
+
+   function Propagate_Vector
+     (Inputs : Measured_Array; Limits : Limit_Array; Count : Natural;
+      Nominal : Real_Vector; Slopes : Slope_Table) return Vector_Result
+   with Pre => Count <= Max_Outputs;
+   --  Propagate for each output K in 1 .. Count with its own gradient.
+
+   function Unavailable_Vector
+     (Count : Natural; Reason : Errors.Text) return Vector_Result
+   with Pre => Count <= Max_Outputs;
+   --  Count outputs, each unavailable with the reason.
+
    function Derivative
      (F : not null access function (X : Long_Float) return Long_Float;
       X : Long_Float) return Long_Float;

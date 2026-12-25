@@ -50,6 +50,37 @@ package body Ricemath_Steam.Generic_Measured is
       return (Ok => True, Item => Out_Item);
    end Propagate;
 
+   function Propagate_Vector
+     (Inputs : Measured_Array; Limits : Limit_Array; Count : Natural;
+      Nominal : Real_Vector; Slopes : Slope_Table) return Vector_Result
+   is
+      Items : Output_Array;
+   begin
+      for K in 1 .. Count loop
+         declare
+            R : constant Result :=
+              Propagate (Inputs, Limits, Nominal (K), Slopes (K));
+         begin
+            if not R.Ok then
+               return (Ok => False, Failure => R.Failure);
+            end if;
+            Items (K) := R.Item;
+         end;
+      end loop;
+      return (Ok => True, Count => Count, Items => Items);
+   end Propagate_Vector;
+
+   function Unavailable_Vector
+     (Count : Natural; Reason : Errors.Text) return Vector_Result
+   is
+      Items : Output_Array;
+   begin
+      for K in 1 .. Count loop
+         Items (K) := Unavailable_Output (Reason);
+      end loop;
+      return (Ok => True, Count => Count, Items => Items);
+   end Unavailable_Vector;
+
    function To_Real (X : Long_Float) return Real is
      (if X > Long_Float (Real'Last) then Real'Last
       elsif X < Long_Float (Real'First) then Real'First
