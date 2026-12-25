@@ -140,3 +140,49 @@ func SaturatedLiquidRegion3U[T Numeric](t Measured[T]) (UncertainState[T], error
 func SaturatedLiquidRegion3Propagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
 	return stateOf(saturatedRegion3Formula(true), func() error { _, e := SaturatedLiquidRegion3(value[0]); return e }, value, stdDev, corr)
 }
+
+// setWarning puts w on every usable output that has no warning.
+func setWarning[T Float](out []Propagated[T], w *Warning) {
+	if w == nil {
+		return
+	}
+	for i := range out {
+		if out[i].Err == nil && out[i].Output.Warning == nil {
+			out[i].Output.Warning = w
+		}
+	}
+}
+
+func metastableGibbsDual(p, t Dual) (pi, tau Dual, g gibbsDual) {
+	tau = DualConst(540, len(t.D)).Div(t)
+	f, fx, fxx, fy, fyy, fxy := seriesDual(metastableResidual, p, tau.Shift(-0.5))
+	i0, i1, i2 := idealDual(metastableIdeal, tau)
+	return p, tau, idealGibbs(p, f, fx, fxx, fy, fyy, fxy, i0, i1, i2)
+}
+
+// Region2MetastableU is Region2Metastable with the uncertainty of p and t, in plain-call order.
+func Region2MetastableU[T Numeric](p, t Measured[T]) (UncertainState[T], error) {
+	return Region2MetastablePropagate([]T{p.Value, t.Value}, []T{p.StdDev, t.StdDev}, nil)
+}
+
+// Region2MetastablePropagate takes slices of values and standard deviations and an optional correlation matrix.
+func Region2MetastablePropagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
+	f := stateFormula([]Input{{"p", 0.000611657, 10}, {"t", -1e300, 1e300}}, Region2Metastable[float64], metastableGibbsDual)
+	s, err := stateOf(f, func() error { _, e := Region2Metastable(value[0], value[1]); return e }, value, stdDev, corr)
+	if err != nil {
+		return s, err
+	}
+	// The limits of t depend on p: the 5% moisture line and the saturation temperature.
+	p := toF64(value[0])
+	ts, err := SaturationTemperature(p)
+	if err != nil {
+		return s, err
+	}
+	lo, err := metastableLower(p, ts)
+	if err != nil {
+		return s, err
+	}
+	out := s.Fields()
+	setWarning(out[:], nearRange("t", toF64(value[1]), toF64(stdDev[1]), float64(fromF64[T](lo)), float64(fromF64[T](ts))))
+	return stateFrom(out), nil
+}

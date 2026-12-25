@@ -28,6 +28,32 @@ var dielectricTable = [11][3]float64{
 	{-0.123179218720e-9, 10.0, 10.0},
 }
 
+// metastableLower is the temperature of the 5% moisture line at p (ts is the saturation temperature at p).
+func metastableLower(pressure, ts float64) (float64, error) {
+	liquid, err := region1Eval[float64](pressure, ts)
+	if err != nil {
+		return 0, err
+	}
+	vapor, err := region2Eval[float64](pressure, ts)
+	if err != nil {
+		return 0, err
+	}
+	target := vapor.H - float64(0.05*(vapor.H-liquid.H))
+	lo, hi := ts*0.5, ts
+	for range 64 {
+		mid := lo + (hi-lo)*0.5
+		tau := 540 / mid
+		_, gt, _ := sums(metastableIdeal, tau)
+		h := gasConstant * mid * (tau * (gt + series(metastableResidual, pressure, tau-0.5).fy))
+		if h < target {
+			lo = mid
+		} else {
+			hi = mid
+		}
+	}
+	return lo + (hi-lo)*0.5, nil
+}
+
 // Region2Metastable returns a metastable vapor State at p in MPa and t in K.
 // Checks p (0.000611657..10), then t (5% moisture line..saturation).
 // Errors are InvalidInputError, OutOfRangeError or NoValueError; bounds round to T.
@@ -43,28 +69,11 @@ func Region2Metastable[T Float](p, t T) (State[T], error) {
 	if err != nil {
 		return State[T]{}, err
 	}
-	liquid, err := region1Eval[float64](pressure, ts)
+	lo, err := metastableLower(pressure, ts)
 	if err != nil {
 		return State[T]{}, err
 	}
-	vapor, err := region2Eval[float64](pressure, ts)
-	if err != nil {
-		return State[T]{}, err
-	}
-	target := vapor.H - float64(0.05*(vapor.H-liquid.H))
-	lo, hi := ts*0.5, ts
-	for range 64 {
-		mid := lo + (hi-lo)*0.5
-		tau := 540 / mid
-		_, gt, _ := sums(metastableIdeal, tau)
-		h := gasConstant * mid * (tau * (gt + series(metastableResidual, pressure, tau-0.5).fy))
-		if h < target {
-			lo = mid
-		} else {
-			hi = mid
-		}
-	}
-	temp, err := check("t", t, lo+(hi-lo)*0.5, ts, false, "5% equilibrium moisture temperature <= t <= saturation temperature at p")
+	temp, err := check("t", t, lo, ts, false, "5% equilibrium moisture temperature <= t <= saturation temperature at p")
 	if err != nil {
 		return State[T]{}, err
 	}
