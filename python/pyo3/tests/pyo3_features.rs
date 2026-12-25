@@ -364,7 +364,7 @@ from pyrmathsteam._types import NAMES
 defs = {{d.name: d for d in stub.body if isinstance(d, ast.FunctionDef)}}
 pairs = set(pyrmathsteam.PAIR_FUNCTIONS)
 assert sorted(set(defs) - pairs) == sorted(NAMES), set(defs) ^ set(NAMES)
-assert pairs <= set(defs) | {{'property', 'property_f32'}}
+assert pairs <= set(defs) | {{'property_code', 'property_code_f32'}}
 for name, d in ((k, v) for k, v in defs.items() if k not in pairs):
     params = inspect.signature(getattr(n, name)).parameters.values()
     assert [a.arg for a in d.args.args] == [p.name for p in params], name
