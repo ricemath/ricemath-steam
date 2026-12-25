@@ -67,6 +67,7 @@ mod steam_u;
 
 pub mod b23;
 pub mod batch;
+pub mod bulk;
 pub mod by_name;
 pub mod conductivity;
 pub mod conductivity_critical;

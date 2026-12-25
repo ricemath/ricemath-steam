@@ -97,6 +97,10 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `batch::b23_temperature_batch` | out of scope: batch array input | — | — |
 | `batch::saturation_pressure_batch` | out of scope: batch array input | — | — |
 | `batch::saturation_temperature_batch` | out of scope: batch array input | — | — |
+| `bulk::call_batch` | out of scope: batch array input | — | — |
+| `bulk::call_batch_f32` | out of scope: batch array input | — | — |
+| `bulk::status_code` | out of scope: helper or exact region enum | — | — |
+| `bulk::find` | out of scope: helper or exact region enum | — | — |
 | `ionization::ionization_pkw` | out of scope: no uncertainty rule given by the release | 273.15 <= t <= 1273.15 K; density limits of the release | — |
 | `ionization::ionization_pkw_pt` | out of scope: no uncertainty rule given by the release | 0 < p <= 1000 MPa; 273.15 <= t <= 1273.15 K | — |
 | `ionization::ionization_pkw_saturated_liquid` | out of scope: no uncertainty rule given by the release | 273.15 <= t <= 1273.15 K | — |

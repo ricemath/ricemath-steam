@@ -1,0 +1,15 @@
+# Functions of the bulk table (src/bulk.rs) that have no citation in spec/ yet.
+# One name per line. Checked by tools/check_bulk.py. Remove a name when its spec gets a citation.
+dielectric_constant
+ionization_pkw
+ionization_pkw_pt
+ionization_pkw_saturated_liquid
+neutral_ph
+refractive_index
+state_hs
+state_pv
+state_px
+state_trho
+state_ts
+state_tv
+state_tx
