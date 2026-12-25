@@ -38,13 +38,25 @@ const T_MAX: f64 = 1273.15;
 const RHO_MAX: f64 = 1690.0;
 
 /// Checks a finite argument against `[lo, hi]`.
-fn check<T: Float>(name: &'static str, v: T, lo: f64, hi: f64, range: &'static str) -> Result<f64, Error> {
+fn check<T: Float>(
+    name: &'static str,
+    v: T,
+    lo: f64,
+    hi: f64,
+    range: &'static str,
+) -> Result<f64, Error> {
     let x = v.to_f64();
     if !x.is_finite() {
-        return Err(Error::InvalidInput { name, reason: "not a finite number" });
+        return Err(Error::InvalidInput {
+            name,
+            reason: "not a finite number",
+        });
     }
     if x < lo || x > hi {
-        return Err(Error::OutOfRange { name, reason: range });
+        return Err(Error::OutOfRange {
+            name,
+            reason: range,
+        });
     }
     Ok(x)
 }
@@ -61,7 +73,9 @@ fn finish<T: Float>(v: f64) -> Result<T, Error> {
     if v.is_finite() {
         Ok(T::from_f64(v))
     } else {
-        Err(Error::NoValue { reason: "the ionization constant is not a finite number" })
+        Err(Error::NoValue {
+            reason: "the ionization constant is not a finite number",
+        })
     }
 }
 

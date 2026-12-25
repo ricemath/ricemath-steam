@@ -12,7 +12,11 @@ fn rows(kind: &str) -> Vec<(f64, f64, f64)> {
         .filter_map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
             (f[0] == kind).then(|| {
-                (f[1].parse().unwrap(), f[2].parse().unwrap(), f[3].parse().unwrap())
+                (
+                    f[1].parse().unwrap(),
+                    f[2].parse().unwrap(),
+                    f[3].parse().unwrap(),
+                )
             })
         })
         .collect()
@@ -27,7 +31,10 @@ fn table2_check_values_to_printed_digits() {
         // The release prints 6 to 8 decimals; the last printed digit is the tolerance.
         let digits = format!("{printed}").split('.').nth(1).map_or(0, str::len) as i32;
         let tol = 0.5 * 10f64.powi(-digits);
-        assert!((v - printed).abs() <= tol, "T={t} rho={rho_gcm3}: {v} vs {printed}");
+        assert!(
+            (v - printed).abs() <= tol,
+            "T={t} rho={rho_gcm3}: {v} vs {printed}"
+        );
     }
 }
 
@@ -37,7 +44,10 @@ fn grid_points_agree_to_1e12_relative() {
     assert_eq!(grid.len(), 200);
     for (t, rho, expect) in grid {
         let v: f64 = ionization_pkw(t, rho * 1000.0).unwrap();
-        assert!((v - expect).abs() <= 1e-12 * expect.abs(), "T={t} rho={rho}: {v} vs {expect}");
+        assert!(
+            (v - expect).abs() <= 1e-12 * expect.abs(),
+            "T={t} rho={rho}: {v} vs {expect}"
+        );
     }
 }
 
@@ -63,7 +73,10 @@ fn pt_and_saturated_liquid_agree_with_density_form() {
     assert_eq!(a.to_bits(), b.to_bits());
     let l = ricemath_steam::saturated_liquid(300.0_f64).unwrap();
     let c = ionization_pkw_saturated_liquid(300.0_f64).unwrap();
-    assert_eq!(c.to_bits(), ionization_pkw(300.0_f64, l.rho).unwrap().to_bits());
+    assert_eq!(
+        c.to_bits(),
+        ionization_pkw(300.0_f64, l.rho).unwrap().to_bits()
+    );
 }
 
 #[test]
