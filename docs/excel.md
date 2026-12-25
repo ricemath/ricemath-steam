@@ -1473,6 +1473,27 @@ Cell values:
 
 **Method:** Evaluates the IAPWS thermal conductivity with the critical enhancement.
 
+## Uncertainty
+
+Existing formulas do not change: the name, the arguments and the result of every function above stay as they are.
+
+A cell holds one number, so the same name cannot take a value and a standard deviation. Each function that has an uncertain form has a second function with `_U` at the end. Its arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0 (an exact input). The standard deviation has the unit of its input; for a temperature it is a difference in K.
+
+The result is a row of three cells for each output: value, std_dev and note. The value has the same bits as the plain result. The note cell is empty, or it has the near_limit warning as text when an input is within 2 standard deviations of the edge of its range. An output that is unavailable (for example when a jump of the result lies within 2 standard deviations of the input) has #N/A in the first two cells and the reason in the note cell. A standard deviation that is negative, infinite or not a number gives the error that the add-in uses for bad input, with the input name and the reason in the text.
+
+Plain call and uncertain call, side by side:
+
+```excel
+=STEAM.SATURATION_PRESSURE(300)
+=STEAM.SATURATION_PRESSURE_U(300, 0.5)
+```
+
+The first formula gives the pressure. The second formula spills one row: the same pressure, its standard deviation for a temperature that is 0.5 K uncertain, and an empty note.
+
+The functions with `_U` are: `STEAM.B23_PRESSURE_U`, `STEAM.B23_TEMPERATURE_U`, `STEAM.THERMAL_CONDUCTIVITY_BACKGROUND_U`, `STEAM.REGION1_U`, `STEAM.REGION2_U`, `STEAM.SATURATION_PRESSURE_U`, `STEAM.SATURATION_PRESSURE_SLOPE_U`, `STEAM.SATURATION_TEMPERATURE_SLOPE_U`, `STEAM.VAPORIZATION_ENTHALPY_U`, `STEAM.SATURATION_TEMPERATURE_U`, `STEAM.REGION3_U`, `STEAM.REGION3_PT_U`, `STEAM.SATURATED_LIQUID_REGION3_U`, `STEAM.SATURATED_VAPOR_REGION3_U`, `STEAM.REGION5_U`, `STEAM.REGION5_THERMAL_COEFFICIENTS_U`, `STEAM.REGION5_PH_U`, `STEAM.REGION5_PS_U`, `STEAM.STATE_PT_U`, `STEAM.SATURATED_LIQUID_U`, `STEAM.SATURATED_VAPOR_U`, `STEAM.STATE_PH_U`, `STEAM.STATE_PS_U`, `STEAM.THERMAL_COEFFICIENTS_PT_U`, `STEAM.QUALITY_PH_U`, `STEAM.QUALITY_PS_U`, `STEAM.WET_PROPERTIES_PX_U`, `STEAM.SURFACE_TENSION_U`, `STEAM.VISCOSITY_U`, `STEAM.DIELECTRIC_CONSTANT_U`, `STEAM.REFRACTIVE_INDEX_U`, `STEAM.REGION2_METASTABLE_U`, `STEAM.THERMAL_CONDUCTIVITY_RHO_T_U`.
+
+`STEAM.REGION_OF` has no uncertain form: it returns a region code, and a code has no standard deviation. The functions that this add-in does not have today (`thermal_conductivity` with pressure and temperature) are in the [XLL](excel-xll.md) only and have no `_U` function here.
+
 ## Errors
 
 An input that Excel cannot use gives a cell error. The cell shows the code. The hover message has the form `input: reason`.
