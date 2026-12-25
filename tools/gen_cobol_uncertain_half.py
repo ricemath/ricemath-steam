@@ -34,7 +34,7 @@ def u_call(name):
            CALL STATIC "rm_steam_{name}_propagate"
                 USING BY REFERENCE RM-IN-VALUE-U (1)
                 BY REFERENCE RM-IN-STD-DEV-U (1)
-                BY REFERENCE CORR-PTR
+                BY VALUE CORR-PTR
                 BY REFERENCE RM-OUT-VALUE-U (1)
                 BY REFERENCE RM-OUT-STD-DEV-U (1)
                 BY REFERENCE RM-OUT-NOTE-U (1)
