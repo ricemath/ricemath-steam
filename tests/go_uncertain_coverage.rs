@@ -42,7 +42,10 @@ fn go_forms(dir: &Path) -> BTreeSet<String> {
     for entry in fs::read_dir(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display())) {
         let path = entry.expect("entry").path();
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        if !name.ends_with(".go") || name.ends_with("_test.go") {
+        let is_go = Path::new(name)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("go"));
+        if !is_go || name.to_ascii_lowercase().ends_with("_test.go") {
             continue;
         }
         let text = fs::read_to_string(&path).expect("read go file");
