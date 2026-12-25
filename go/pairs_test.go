@@ -177,7 +177,7 @@ func TestPropertyByName(t *testing.T) {
 	expect(t, errorMatches("NoValue", err), err)
 	sigma, err := PropertyOf(PropSurfaceTension, PropPressure, 1.0, PropTemperature, 400.0)
 	expect(t, err == nil && sigma > 0, sigma, err)
-	_, err = PropertyOf(PropVolume, PropPressure, 1.0, PropVolume, 1.0)
+	_, err = PropertyOf(PropVolume, PropPressure, 1.0, PropPressure, 1.0)
 	expect(t, errorMatches("InvalidInput:input", err), err)
 	_, err = PropertyText("bogus", "P", 1.0, "T", 400.0)
 	expect(t, errorMatches("InvalidInput:output", err), err)
