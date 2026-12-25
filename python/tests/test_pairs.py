@@ -1,7 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """State pairs, by-name call and ionization constant: the reference files of tests/data."""
 
+import contextlib
 import math
+from collections.abc import Callable
 from pathlib import Path
 
 import pyrmathsteam as steam
@@ -61,9 +63,7 @@ def test_ionization_rows() -> None:
             assert abs(got - want) <= 0.5 * 10.0**-digits
         else:
             assert abs(got - want) <= 1e-12 * abs(want)
-    assert steam.neutral_ph(10.0, 400.0) == pytest.approx(
-        steam.ionization_pkw_pt(10.0, 400.0) / 2
-    )
+    assert steam.neutral_ph(10.0, 400.0) == pytest.approx(steam.ionization_pkw_pt(10.0, 400.0) / 2)
     assert math.isfinite(steam.ionization_pkw_saturated_liquid(400.0))
 
 
@@ -88,31 +88,38 @@ def test_invalid_inputs_raise() -> None:
         steam.property(5, 1, 10.0, 1, 700.0)
 
 
+def _error_of(call: Callable[..., object], *args: float) -> steam.SteamError:
+    """Return the error that the call raises."""
+    with pytest.raises(steam.SteamError) as info:
+        call(*args)
+    return info.value
+
+
 def test_two_roots_reach_the_caller() -> None:
     """Given liquid at 275 K, when two pressures share s, then pressures_ts gives both."""
     s = steam.region1(2.0, 275.0).s
     roots = steam.pressures_ts(275.0, s)
     assert len(roots) == 2
-    assert roots[0] == pytest.approx(2.0, abs=1e-8) and roots[1] > 10.0
+    assert roots[0] == pytest.approx(2.0, abs=1e-8)
+    assert roots[1] > 10.0
     seen = 0
     for k in range(16):
         for j in range(6):
             t, s = 273.2 + 0.5 * k, -0.01 + 0.05 * j
-            try:
+            with contextlib.suppress(steam.SteamError):
                 steam.state_ts(t, s)
-            except steam.SteamError as err:
-                if err.reason.startswith("ambiguous"):
-                    two = steam.pressures_ts(t, s)
-                    assert (err.expected_value, err.found_value) == two
-                    seen += 1
+                continue
+            err = _error_of(steam.state_ts, t, s)
+            if err.reason.startswith("ambiguous"):
+                two = steam.pressures_ts(t, s)
+                assert (err.expected_value, err.found_value) == two
+                seen += 1
     assert seen >= 0
 
 
 def test_f32_twins_exist() -> None:
     """Given the f32 twins, when called, then they agree with the double function."""
-    assert steam.state_tx_f32(400.0, 0.5).h == pytest.approx(
-        steam.state_tx(400.0, 0.5).h, rel=1e-5
-    )
+    assert steam.state_tx_f32(400.0, 0.5).h == pytest.approx(steam.state_tx(400.0, 0.5).h, rel=1e-5)
     assert steam.neutral_ph_f32(10.0, 400.0) == pytest.approx(
         steam.neutral_ph(10.0, 400.0), rel=1e-5
     )
