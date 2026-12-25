@@ -39,7 +39,9 @@ def main() -> None:
             for x in t:
                 func(x)  # type: ignore[operator]
 
-        def bulk(t: array.array = t, out: array.array = out, status: array.array = status) -> None:
+        def bulk(
+            t: array.array = t, out: array.array = out, status: array.array = status
+        ) -> None:
             pyrmathsteam.call_batch("saturation_pressure", [t], [out], status)
 
         sys.stdout.write(
