@@ -46,8 +46,6 @@ def c_interfaces():
             f"    end function c_{n}_propagate",
         ]
     out += ["  end interface"]
-    for n in NAMES:
-        out += [f"  interface rm_steam_{n}", f"    module procedure rm_steam_{n}_u", "  end interface"]
     out += ["  ! END GENERATED c_interfaces"]
     return out
 
