@@ -36,6 +36,12 @@ is
    function Saturated_Vapor_Region3 (T : Measured) return Vector_Result;
    function Wet_Properties_Px (P, X : Measured) return Vector_Result;
    --  Four outputs: v, u, h, s.
+   function State_Ph (P, H : Measured) return Vector_Result;
+   function State_Ps (P, S : Measured) return Vector_Result;
+   --  Ten outputs as State_Pt. The plain call bisects T; the gradient
+   --  comes from the forward state and the implicit function rule.
+   function Thermal_Coefficients_Pt (P, T : Measured) return Vector_Result;
+   --  Three outputs: alpha, kappa, mu.
    function Quality_Ph (P, H : Measured) return Result;
    function Quality_Ps (P, S : Measured) return Result;
    function Thermal_Conductivity_Background (Rho, T : Measured)
