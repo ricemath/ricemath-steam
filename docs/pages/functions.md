@@ -637,6 +637,14 @@ Python (ctypes layer, same names, with `_f32` twins) has all of them: `steam.sta
 
 Not yet available in C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: the bindings were not written in this change. The C functions exist, so those languages can call them.
 
+JavaScript and TypeScript (WebAssembly): all functions of this section, as `statePx`, `stateTx`, `stateTs`, `stateTv`, `stateTrho`, `statePv`, `stateHs`, `pressuresTs`, `ionizationPkw`, `ionizationPkwPt`, `ionizationPkwSaturatedLiquid`, `neutralPh`, `property` (integer codes 0 to 14) and `propertyText` (names as text). Example: `steam.f64.propertyText("D", "P", 10, "T", 700)` gives 35.3507 kg/m3. The test `wasm/tests/pairs.mjs` checks them against the reference files. The page `wasm/js/README.md` has the details.
+
+Excel add-in (Office.js): `STEAM.STATE_PX`, `STEAM.STATE_TX`, `STEAM.STATE_TS`, `STEAM.STATE_TV`, `STEAM.STATE_TRHO`, `STEAM.STATE_PV`, `STEAM.STATE_HS`, `STEAM.PRESSURES_TS`, `STEAM.IONIZATION_PKW`, `STEAM.IONIZATION_PKW_PT`, `STEAM.IONIZATION_PKW_SATURATED_LIQUID` and `STEAM.NEUTRAL_PH` take the same inputs as the Rust functions. The by-name call is one worksheet function with five arguments: `=STEAM.PROPERTY("D", "P", 10, "T", 700)` gives 35.350699875 (output name, input name 1, value 1, input name 2, value 2). The page `docs/excel.md` has an example for each, and `excel/tests/page_examples.test.ts` replays them. The `_U` forms and the Excel XLL do not have these functions yet: the XLL needs a C wrapper for each one. A wet state has `cp`, `cv` and `w` as #NUM! in the cells.
+
+Go (native port, no cgo): all functions of this section, as `StatePx`, `StateTx`, `StateTs`, `PressuresTs`, `StateTv`, `StateTrho`, `StatePv`, `StateHs`, `StateFrom`, `PropertyOf`, `PropertyText`, `IonizationPkw`, `IonizationPkwPt`, `IonizationPkwSaturatedLiquid` and `NeutralPh`. Example: `steam.PropertyText("D", "P", 10.0, "T", 700.0)` gives 35.350700 kg/m3. The Go README has an example for each, and its test checks the output. In Go, `PropertyOf` and `PropertyText` take the `Prop...` constants or names; the `_f32` twins are the same functions with `float32` arguments.
+
+Ada (native port): the generic packages `Generic_State_Pairs` (`State_Px`, `State_Tx`, `State_Ts`, `State_Tv`, `State_Trho`, `State_Pv`, `State_Hs`, `Pressures_Ts`), `Generic_By_Name` (`State_From`, `Property_Of`, `Property_Text`) and `Generic_Ionization` (`Pkw`, `Pkw_Pt`, `Pkw_Saturated_Liquid`, `Neutral_Ph`) have all of the functions of this section. Example: `Pkw (300.0, 1000.0)` gives 13.906672; the AUnit test checks it against the reference file. The page `docs/ada.md` has the details.
+
 ## Sources of the other functions of the bulk table
 
 These functions have no section above. Each row of a bulk call uses the plain

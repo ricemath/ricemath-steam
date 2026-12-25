@@ -174,12 +174,12 @@ func TestReadmeHasASectionForEveryFunction(t *testing.T) {
 			}
 		}
 	}
-	if count != 35 {
-		t.Fatalf("want 35 public functions, got %d", count)
+	if count != 50 {
+		t.Fatalf("want 50 public functions, got %d", count)
 	}
 	for _, label := range []string{"- **In plain words:**", "- **Call:**", "- **Inputs:**", "- **Result:**", "- **Errors:**", "- **Example:**", "- **Method:**"} {
-		if strings.Count(text, label) != 35 {
-			t.Errorf("want 35 uses of %s, got %d", label, strings.Count(text, label))
+		if strings.Count(text, label) != 50 {
+			t.Errorf("want 50 uses of %s, got %d", label, strings.Count(text, label))
 		}
 	}
 }
