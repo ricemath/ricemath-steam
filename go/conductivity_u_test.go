@@ -109,6 +109,7 @@ func TestConductivitySeamAndNearLimit(t *testing.T) {
 		t.Errorf("saturation seam: %+v", u)
 	}
 	var un *UnavailableError
+	t.Logf("saturation seam: %v %v", u, err)
 	if err != nil && !errors.As(err, &un) {
 		t.Errorf("saturation seam error %v", err)
 	}
@@ -117,8 +118,10 @@ func TestConductivitySeamAndNearLimit(t *testing.T) {
 	if err == nil && (u.Warning == nil || u.Warning.Input != "t") {
 		t.Errorf("1073.15 K seam: %+v", u)
 	}
+	t.Logf("1073.15 K seam: %v %v", u, err)
 	// A density row of the reference susceptibility.
 	v, err := ThermalConductivityRhoTU(Measured[float64]{Value: 100.0000001, StdDev: 0.5}, Measured[float64]{Value: 650, StdDev: 0.1})
+	t.Logf("density row: %v %v", v, err)
 	switch {
 	case err != nil && !errors.As(err, &un):
 		t.Errorf("density row error %v", err)
