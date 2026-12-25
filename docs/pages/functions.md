@@ -111,6 +111,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 region 1 equation and its derivatives.
 
 **More detail:** The result describes liquid water in region 1 of IF97. The library uses one formula for the [Gibbs free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) of the water, a sum of 34 terms in the reduced pressure `p / 16.53 MPa` and in `1386 K / t`. Volume, energy, enthalpy, entropy, the heat capacities and the speed of sound all follow from this one formula and its derivatives. The range is 0 to 100 MPa and 273.15 K to 623.15 K. The function does not check the side of the saturation line. A pressure a little below the saturation pressure gives metastable liquid. For 3 MPa and 300 K the enthalpy is about 115.331273 kJ/kg and the specific volume is about 0.00100215168 m³/kg.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** [state_pt](#state_pt) calls this function for you when the point is liquid. Use [saturated_liquid](#saturated_liquid) for liquid on the boiling line, and [region2](#region2) for steam.
 
@@ -129,6 +130,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 region 2 equation and its derivatives.
 
 **More detail:** The result describes steam in region 2 of IF97. The [Gibbs free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) is the sum of an ideal-gas part (9 terms) and a residual part (43 terms) that corrects for the real behaviour of steam. The reduced variables are `p / 1 MPa` and `540 K / t`. All properties follow from the derivatives of this one formula. The range is 0 to 100 MPa and 273.15 K to 1073.15 K. The function does not check the side of the saturation line or of the B23 line.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** [state_pt](#state_pt) calls this function for you when the point is steam. Use [region5](#region5) above 1073.15 K, [saturated_vapor](#saturated_vapor) for steam on the boiling line and [region2_metastable](#region2_metastable) for steam below its boiling point.
 
@@ -149,6 +151,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** IAPWS R7-97(2012), section 6.2, equations (18), (19). The 5% boundary uses equilibrium enthalpy at the given pressure. Use `state_pt` for equilibrium states. Other language bindings are separate work.
 
 **More detail:** Steam can stay a gas for a short time below its boiling temperature, before drops form. Physicists call this state [metastable](https://en.wikipedia.org/wiki/Metastability). IAPWS gives a supplementary equation for it in section 6.2 of release R7-97(2012). The equation covers steam down to the line where the moisture would reach 5 percent. The function finds this lower temperature by 64 bisection steps on the enthalpy at the given pressure. The result has the same fields and units as the result of `region2`. Use the function only for single-phase vapor, not for a mix of drops and steam.
+**Sources:** IAPWS R7-97(2012), International Association for the Properties of Water and Steam; docs/sources/iapws-if97-rev.pdf (locator: section 6.2; equations (18), (19); table 10 including footnote (ideal coefficients); tables 12, 16, 17 (properties, residual coefficients and derivatives); table 18 (verification); equations (1), (9) (R and triple-point pressure); read: direct)
 
 **How it fits:** Use [region2](#region2) or [state_pt](#state_pt) for steam in equilibrium. The upper limit of the temperature is the boiling point from [saturation_temperature](#saturation_temperature).
 
@@ -167,6 +170,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 region 3 equation and its derivatives.
 
 **More detail:** Near the [critical point](https://en.wikipedia.org/wiki/Critical_point_%28thermodynamics%29) the density changes a lot for a small change of pressure. So region 3 works with the density and the temperature, not with the pressure. The library uses a [Helmholtz free energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy) formula: the term `n1 ln(delta)` plus a sum of 39 terms, with `delta = rho / 322` and `tau = 647.096 / t`. The pressure in the result is the pressure that this formula gives. The function checks `rho` and `t` only. It does not check the B23 line, the 100 MPa limit or the two-phase part below the critical temperature.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** [region_of](#region_of) tells you when a point is in region 3, and [b23_pressure](#b23_pressure) gives its lower boundary. [state_pt](#state_pt) refuses region 3 because it has no density. The Rust module `region3` also holds `region3_pt`, which finds the density from a pressure.
 
@@ -185,6 +189,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 region 5 equation and its derivatives.
 
 **More detail:** The result describes very hot steam, at 1073.15 K to 2273.15 K and up to 50 MPa. The formula has the same form as the one of region 2: an ideal-gas part (6 terms) and a residual part (6 terms), but with `tau = 1000 K / t`. This is the 2007 revision of the IAPWS release. All properties follow from the derivatives of the [Gibbs free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy).
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** [state_pt](#state_pt) calls this function for you above 1073.15 K. Use [region2](#region2) for cooler steam.
 
@@ -221,6 +226,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Finds the zone with `region_of`, then calls the function of that zone.
 
 **More detail:** This is the function to try first. It finds the zone of the point with `region_of`, and then evaluates the equation of that zone: region 1, region 2 or region 5. The result is a `State` with all the properties of the water at that point. The point must be in the range 0 to 100 MPa (at most 50 MPa above 1073.15 K) and 273.15 K to 2273.15 K. For a point in region 3, the function fails, because that zone needs the density. On the saturation line, the liquid side wins.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** Call [region_of](#region_of) if you only need the zone. Call [region3](#region3) for region 3, and [saturated_liquid](#saturated_liquid) or [saturated_vapor](#saturated_vapor) for a chosen side of the boiling line. The `rho` in its result can feed [viscosity](#viscosity) and [thermal_conductivity_background](#thermal_conductivity_background).
 
@@ -238,6 +244,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
 
 **More detail:** At the boiling point, liquid water and steam have the same pressure and the same temperature. This function gives the liquid one of the two states. It finds the saturation pressure for the temperature, and then evaluates the region 1 equation at that pressure and temperature. The range is 273.15 K to 623.15 K. Above that, the liquid lies in region 3, and the Rust module `region3` holds a function for it.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** Call [saturated_vapor](#saturated_vapor) for the other side. [saturation_pressure](#saturation_pressure) gives only the pressure. [region1](#region1) is the equation behind it.
 
@@ -255,6 +262,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
 
 **More detail:** At the boiling point, liquid water and steam have the same pressure and the same temperature. This function gives the steam one of the two states. It finds the saturation pressure for the temperature, and then evaluates the region 2 equation at that pressure and temperature. The range is 273.15 K to 623.15 K. Above that, the steam lies in region 3, and the Rust module `region3` holds a function for it.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** Call [saturated_liquid](#saturated_liquid) for the other side. The difference of the two enthalpies is the heat of [vaporization](https://en.wikipedia.org/wiki/Enthalpy_of_vaporization). [region2](#region2) is the equation behind it.
 
@@ -274,6 +282,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 saturation equation.
 
 **More detail:** This is the [vapor pressure](https://en.wikipedia.org/wiki/Vapor_pressure) of water: the pressure at which water at the given temperature boils. Above it the water is liquid, below it the water is steam. The IF97 saturation equation is a quadratic in `beta = (p / 1 MPa)^(1/4)`. Its coefficients depend on `theta = t + n9 / (t - n10)`. The function solves it for `beta` and returns `p = beta^4`. The range is 273.15 K up to the critical temperature, 647.096 K.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** [saturation_temperature](#saturation_temperature) is the inverse. [saturated_liquid](#saturated_liquid) and [saturated_vapor](#saturated_vapor) call it to get the full states. [region_of](#region_of) uses it to tell liquid from steam.
 
@@ -291,6 +300,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Solves the IF97 saturation equation for the temperature.
 
 **More detail:** This is the [boiling point](https://en.wikipedia.org/wiki/Boiling_point) of water at a given pressure. It is the inverse of the IF97 saturation equation, and the function solves the same quadratic in closed form. The range is 0.000611212 MPa up to the critical pressure, 22.064 MPa. For 1 MPa the result is about 453.036 K. That is about 179.9 °C.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** [saturation_pressure](#saturation_pressure) is the inverse. Use the result as the `t` of [saturated_liquid](#saturated_liquid) or [saturated_vapor](#saturated_vapor).
 
@@ -308,6 +318,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 B23 equation.
 
 **More detail:** The B23 line is the border between region 2 (steam) and region 3 (dense water). Its equation is a quadratic: `p = n3 t^2 + n2 t + n1`. The result is the pressure of the border at the given temperature. It starts at 16.5291643 MPa at 623.15 K, where the border meets the saturation line, and it reaches 100 MPa at 863.15 K. A point above the line is in region 3, and a point below the line is in region 2.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** [b23_temperature](#b23_temperature) is the inverse. [region_of](#region_of) uses this line to choose between region 2 and region 3.
 
@@ -325,6 +336,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the inverse of the IF97 B23 equation.
 
 **More detail:** The B23 line is the border between region 2 (steam) and region 3 (dense water). This function is the inverse of the B23 pressure equation: `t = n4 + sqrt((p - n5) / n3)`. The result is the temperature of the border at the given pressure. The two functions are inverses of each other to about 1e-10, because the coefficients are rounded. The range is 16.5291643 MPa to 100 MPa.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** [b23_pressure](#b23_pressure) is the inverse. [region_of](#region_of) uses the line to choose between region 2 and region 3.
 
@@ -345,6 +357,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IAPWS 2008 viscosity equation.
 
 **More detail:** [Viscosity](https://en.wikipedia.org/wiki/Viscosity) is the resistance of a fluid to flow. The result is the dynamic viscosity in Pa s. The equation is the IAPWS 2008 release in its industrial form, which sets the critical enhancement factor to 1. It uses the reduced temperature `t / 647.096` and the reduced density `rho / 322`. The function does not check that the density and temperature fit together. That check is up to you.
+**Sources:** IAPWS R12-08, Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance; the industrial form (mu2 = 1), coefficients and check values as recalled by the seed author; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** Get the density from [state_pt](#state_pt) or [region3](#region3). [thermal_conductivity_background](#thermal_conductivity_background) takes the same inputs.
 
@@ -363,6 +376,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
 
 **More detail:** [Thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity) tells how fast heat flows through the water. The result is the product of a dilute-gas part and a density part, from the IAPWS 2011 release. It leaves out the critical enhancement, an extra effect near 647 K and 22 MPa. Near that point the true value is larger. The temperature range is 273.15 K to 1173.15 K, and the density can be any value from 0 up.
+**Sources:** IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance; lambda0 and lambda1 and the check values with lambda2 = 0, as recalled by the seed author; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** Use [thermal_conductivity](#thermal_conductivity) instead when the state can be near the critical point. Get the density from [state_pt](#state_pt) or [region3](#region3).
 
@@ -381,6 +395,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IAPWS R15-11 industrial equation with the critical enhancement.
 
 **More detail:** This is the [thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity) of the IAPWS R15-11 industrial equation. The result is the sum of the background value and a critical enhancement. The enhancement grows when the water is close to the [critical point](https://en.wikipedia.org/wiki/Critical_point_%28thermodynamics%29), where the water reacts strongly to small changes. It is 0 in region 5 and at zero density. The pressure range is up to 100 MPa below 1073.15 K and up to 50 MPa above. For 20 MPa and 620 K the result is 0.481485 W/(m K).
+**Sources:** IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance (docs/sources/iapws-thcond.pdf, sha256 in PROVENANCE.md); Eq. 15, 18 to 26, Tables 3 and 6, Tables 7 to 9 (locator: Eq. (15), (18) to (26), Table 3, Table 6, Tables 7, 8 and 9; read: direct)
 
 **How it fits:** [thermal_conductivity_background](#thermal_conductivity_background) leaves out the enhancement. [thermal_conductivity_rho_t](#thermal_conductivity_rho_t) takes a density instead of a pressure.
 
@@ -399,6 +414,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IAPWS R15-11 industrial equation with the critical enhancement.
 
 **More detail:** This function gives the same value as `thermal_conductivity`, but you give the density and the temperature. It works only inside region 3, the zone near the critical point where density is the natural input. The critical enhancement is part of the result. For 222 kg/m³ and 647.35 K the result is 0.366879 W/(m K). The state must be in region 3, or the function fails.
+**Sources:** IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance (docs/sources/iapws-thcond.pdf, sha256 in PROVENANCE.md); Eq. 15, 18 to 26, Tables 3 and 6, Tables 7 to 9 (locator: Eq. (15), (18) to (26), Table 3, Table 6, Tables 7, 8 and 9; read: direct)
 
 **How it fits:** [thermal_conductivity](#thermal_conductivity) takes pressure and temperature. Get region 3 states from [region3](#region3).
 
@@ -416,6 +432,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IAPWS surface tension equation.
 
 **More detail:** [Surface tension](https://en.wikipedia.org/wiki/Surface_tension) is the force per unit length at the surface of the liquid, in N/m. It is why drops are round. The equation is `sigma = 0.2358 tau^1.256 (1 - 0.625 tau)` with `tau = (647.096 - t) / 647.096`. It reaches 0 at the critical temperature, 647.096 K, because liquid and steam then look the same. The function returns 0 exactly for `tau` at or below 0. The range is 273.15 K to 647.096 K.
+**Sources:** IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance; the equation and two table values as recalled by the seed author; release not read (locator: missing; read: none) The source is not yet read.
 
 **How it fits:** The temperature range matches [saturation_pressure](#saturation_pressure), because the surface lies between liquid and steam. [viscosity](#viscosity) is another transport property.
 
@@ -438,6 +455,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
 
 **More detail:** The [dielectric constant](https://en.wikipedia.org/wiki/Relative_permittivity) (relative permittivity) tells how much a material weakens an electric field, compared with a vacuum. Water is high because its molecules are [polar](https://en.wikipedia.org/wiki/Chemical_polarity) and turn in the field. The IAPWS R8-97 correlation uses a factor `g` for how the molecules line up. It then solves for the constant with the molecule's dipole moment and polarizability. The result is 1 at zero density. The temperature range is 238 K to 873 K.
+**Sources:** none is listed yet. The source is not yet read.
 
 **How it fits:** [refractive_index](#refractive_index) is the optical partner of this value. Get the density from [state_pt](#state_pt) (see the Density note).
 
@@ -458,6 +476,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
 
 **More detail:** The [refractive index](https://en.wikipedia.org/wiki/Refractive_index) tells how much light slows down in the material, compared with a vacuum. The IAPWS R9-97 equation uses the [Lorentz-Lorenz equation](https://en.wikipedia.org/wiki/Lorentz%E2%80%93Lorenz_equation), which links the index to the density. A sum `X` of terms in density, temperature and wavelength feeds `n = sqrt((1 + 2 X) / (1 - X))`. The result is 1 at zero density. The wavelength is in micrometres, from 0.2 to 1.1. For 273.15 K, 999.84 kg/m³ and 0.589 micrometres the result is about 1.334344.
+**Sources:** none is listed yet. The source is not yet read.
 
 **How it fits:** [dielectric_constant](#dielectric_constant) is the electric partner of this value. Get the density from [state_pt](#state_pt) (see the Density note).
 
@@ -617,3 +636,35 @@ When `state_ts` finds two pressures for one entropy, it returns the error `ambig
 Python (ctypes layer, same names, with `_f32` twins) has all of them: `steam.state_px(1.0, 0.5)`, `steam.ionization_pkw_pt(0.1, 298.15)`, `steam.property_text("D", "P", 10.0, "T", 700.0)`. The Python page has the examples whose output the tests check. The pyo3 module does not have them: when the pyo3 module is used, these functions need the C library as well.
 
 Not yet available in C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: the bindings were not written in this change. The C functions exist, so those languages can call them.
+
+## Sources of the other functions of the bulk table
+
+These functions have no section above. Each row of a bulk call uses the plain
+function of the same name.
+
+- `saturation_pressure_slope`: **Sources:** IAPWS-IF97 (locator: missing; read: none) The source is not yet read.
+- `saturation_temperature_slope`: **Sources:** IAPWS-IF97 (locator: missing; read: none) The source is not yet read.
+- `vaporization_enthalpy`: **Sources:** IAPWS-IF97 (locator: missing; read: none) The source is not yet read.
+- `ionization_pkw`: **Sources:** none is listed yet. The source is not yet read.
+- `ionization_pkw_pt`: **Sources:** none is listed yet. The source is not yet read.
+- `ionization_pkw_saturated_liquid`: **Sources:** none is listed yet. The source is not yet read.
+- `neutral_ph`: **Sources:** none is listed yet. The source is not yet read.
+- `region5_thermal_coefficients`: **Sources:** IAPWS R7-97(2012), equations recalled in region modules and oracle. (locator: missing; read: none) The source is not yet read.
+- `thermal_coefficients_pt`: **Sources:** IAPWS R7-97(2012), equations recalled in region modules and oracle. (locator: missing; read: none) The source is not yet read.
+- `quality_ph`: **Sources:** IAPWS R7-97(2012), equations recalled in region modules and oracle. (locator: missing; read: none) The source is not yet read.
+- `quality_ps`: **Sources:** IAPWS R7-97(2012), equations recalled in region modules and oracle. (locator: missing; read: none) The source is not yet read.
+- `wet_properties_px`: **Sources:** IAPWS R7-97(2012), equations recalled in region modules and oracle. (locator: missing; read: none) The source is not yet read.
+- `region3_pt`: **Sources:** IAPWS R7-97(2012), equations recalled in region3 and the independent oracle. (locator: missing; read: none) The source is not yet read.
+- `region5_ph`: **Sources:** IAPWS R7-97(2012), equations recalled in region5 and the independent oracle. (locator: missing; read: none) The source is not yet read.
+- `region5_ps`: **Sources:** IAPWS R7-97(2012), equations recalled in region5 and the independent oracle. (locator: missing; read: none) The source is not yet read.
+- `saturated_liquid_region3`: **Sources:** IAPWS R7-97(2012), equations recalled in region3 and the independent oracle. (locator: missing; read: none) The source is not yet read.
+- `saturated_vapor_region3`: **Sources:** IAPWS R7-97(2012), equations recalled in region3 and the independent oracle. (locator: missing; read: none) The source is not yet read.
+- `state_ph`: **Sources:** IAPWS R7-97(2012), equations recalled in the region modules and independent oracle. (locator: missing; read: none) The source is not yet read.
+- `state_ps`: **Sources:** IAPWS R7-97(2012), equations recalled in the region modules and independent oracle. (locator: missing; read: none) The source is not yet read.
+- `state_px`: **Sources:** none is listed yet. The source is not yet read.
+- `state_tx`: **Sources:** none is listed yet. The source is not yet read.
+- `state_ts`: **Sources:** none is listed yet. The source is not yet read.
+- `state_tv`: **Sources:** none is listed yet. The source is not yet read.
+- `state_trho`: **Sources:** none is listed yet. The source is not yet read.
+- `state_pv`: **Sources:** none is listed yet. The source is not yet read.
+- `state_hs`: **Sources:** none is listed yet. The source is not yet read.

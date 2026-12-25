@@ -170,6 +170,11 @@ or None if unnamed). Optional detail fields `expected`, `found`, `index`, `expec
 and `found_value` are None unless their C detail set bit is present. Present steam errors set
 none of these bits. Catch `SteamError` for any native failure, or a subclass for a particular kind.
 
+## Bulk call
+
+`call_batch` and `call_array` make one call into the library for a whole column of rows and let go
+of the interpreter lock. See the guide [bulk-data.md](guide/bulk-data.md).
+
 ## Threads
 
 The C library has no state. Each Python call creates its own output and detail struct.
