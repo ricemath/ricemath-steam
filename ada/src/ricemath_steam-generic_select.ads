@@ -30,4 +30,24 @@ is
    --  No_Value for nonfinite output.
    function Saturated_Vapor (T : Real) return Core.Values.State_Result;
    --  Region Two at unrounded p_sat(T); units and errors: Saturated_Liquid.
+   function Quality_Ph (P, H : Real) return Core.Values.Real_Result;
+   --  Vapor mass fraction (h - h_liquid) / (h_vapor - h_liquid) in 0 .. 1.
+   --  P in MPa, H in kJ/kg, inside the dome 273.15 .. 623.15 K.
+   --  Invalid_Input checks p then h (nonfinite or p <= 0). Out_Of_Range
+   --  names p outside the saturation pressures of 273.15 K and 623.15 K,
+   --  or h outside the dome (64 f64 ulp tolerance; result clamped).
+   function Quality_Ps (P, S : Real) return Core.Values.Real_Result;
+   --  As Quality_Ph from entropy S (kJ/(kg K)); the input name is s.
+   type Wet_Values is array (1 .. 4) of Real;
+   --  Mixture v (m^3/kg), u (kJ/kg), h (kJ/kg), s (kJ/(kg K)), in order.
+   type Wet_Result (Ok : Boolean := False) is record
+      case Ok is
+         when True => Value : Wet_Values;
+         when False => Failure : Errors.Error;
+      end case;
+   end record;
+   function Wet_Properties_Px (P, X : Real) return Wet_Result;
+   --  Each property is liquid + X (vapor - liquid), computed in Long_Float
+   --  and rounded once. Errors: Quality_Ph for p; Invalid_Input on
+   --  nonfinite x; Out_Of_Range x unless 0 <= x <= 1; No_Value.
 end Ricemath_Steam.Generic_Select;
