@@ -1,6 +1,6 @@
 //! One call for any property from any supported pair of inputs, by enum or by short name.
 //!
-//! Row `STEAM-PROPERTY-BY-NAME-RS`. The functions call the pair functions of
+//! The functions call the pair functions of
 //! [`crate::state_pairs`], [`crate::select`] and the transport functions; the code is written
 //! from the signatures of this crate, not from another library.
 //!
