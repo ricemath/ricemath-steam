@@ -125,3 +125,9 @@ These points are different:
 - The Python `Region` names are `LIQUID`, `STEAM`, `DENSE_FLUID` and `HIGH_TEMPERATURE_STEAM`.
   The Rust names are `One`, `Two`, `Three` and `Five`.
 - Where Rust returns an array, Python returns a tuple.
+
+## Source package and free-threaded wheels
+
+The source package comes from `maturin sdist`. It holds the Rust sources and no built C library: the pyo3 module links the `capi/` crate and keeps every exported C function (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), so the ctypes layer loads the C functions from the module file when `_lib/` and the release build are missing.
+The free-threaded wheels use `maturin build --no-default-features --features free-threaded`, which turns off abi3 and declares the module with `gil_used = false`; PyO3 supports free-threaded Python only from 3.14, so there is no 3.13t wheel.
+The jobs `sdist` and `freethreaded` of `.github/workflows/wheels.yml` upload artifacts named `extra-...`, and the job `publish` takes only `wheels-*`.

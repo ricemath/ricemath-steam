@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Python: `wheels.yml` builds a source package (no built C library; the ctypes layer loads the exports from the pyo3 module) and free-threaded 3.14t wheels (feature `free-threaded`); artifacts `extra-sdist` and `extra-freethreaded-*`.
 - Rust: `ionization_pkw`, `ionization_pkw_pt`, `ionization_pkw_saturated_liquid` and `neutral_ph`: the ionization constant of water pKw and the neutral pH by IAPWS R11-24 (2024).
 - Rust: new module `state_pairs` with `state_px`, `state_tx`, `state_ts`, `state_tv`, `state_trho`, `state_pv`, `state_hs` and `pressures_ts` (states from other pairs, by iteration on the forward equations); test `tests/state_pairs.rs`, generator `tools/oracle/gen_state_pairs.py`.
 - MATLAB: every in-scope function accepts a scalar struct `struct('value', v, 'std_dev', u)` for any argument under the same name, mixed with plain numbers, through the C `_propagate` exports. The result has `value`, `std_dev` and `gradient`; `near_limit` calls `warning` with the identifier `ricemath:steam:near_limit`; an `unavailable` output is left out with its reason in `unavailable`. Inputs count as independent. Plain calls do not change. `docs/matlab.md` has a new section.
