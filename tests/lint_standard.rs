@@ -2,6 +2,8 @@
 
 use std::io::Write;
 use std::process::{Command, Stdio};
+mod tool_present;
+use tool_present::tool_present;
 
 /// Checks Rust attributes without creating source files in the repository.
 fn exceptions(source: &str) -> String {
@@ -34,6 +36,9 @@ print("\n".join(faults), end="")
 
 #[test]
 fn reason_text_is_not_a_lint_directive() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given a reason containing lint syntax, when scanned, then only the real lint counts.
     assert_eq!(
         exceptions(r#"#[expect(dead_code, reason = "allow(unused), expect(unused)")]"#),
@@ -43,6 +48,9 @@ fn reason_text_is_not_a_lint_directive() {
 
 #[test]
 fn conditional_exceptions_need_reasons_and_count_each_lint() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given conditional attributes, when scanned, then each lint counts and missing reasons fail.
     assert_eq!(
         exceptions(r#"#[cfg_attr(test, expect(dead_code, unused_imports, reason = "test"))]"#),
@@ -54,6 +62,9 @@ fn conditional_exceptions_need_reasons_and_count_each_lint() {
 
 #[test]
 fn standard_and_mutation_checks_pass() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given this repository, when the checker tests independent mutations, then it passes.
     for args in [
         vec!["-I", "tools/lint/check_lints.py"],
@@ -75,6 +86,9 @@ fn standard_and_mutation_checks_pass() {
 
 #[test]
 fn comments_cannot_supply_an_exception_reason() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given a commented reason, when scanned, then the exception still needs a reason string.
     assert!(
         exceptions(r#"#[expect(dead_code /*, reason = "comment only"*/)]"#)
@@ -91,6 +105,9 @@ fn comments_cannot_supply_an_exception_reason() {
 
 #[test]
 fn comment_delimiters_in_strings_preserve_active_attributes() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given string and nested comment delimiters, when scanned, then active lints remain visible.
     assert_eq!(
         exceptions(
