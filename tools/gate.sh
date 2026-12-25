@@ -339,6 +339,9 @@ python3 -I tools/check_specs.py
 step "bulk table: every fitting function is in it, each has a citation or a listed gap (standard-library check)"
 python3 -I tools/check_bulk.py
 
+step "bulk documents: facts, Sources lines, guide links equal the code (standard-library check)"
+python3 -I tools/check_bulk_docs.py
+
 step "user pages: function sections, plain words, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
