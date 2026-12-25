@@ -100,13 +100,11 @@ unsafe fn property_text_generic<T: Float>(
     let result = unsafe {
         run_value(&inputs, out, || {
             // SAFETY: the caller guarantees the strings.
-            let (o, i1, i2) = unsafe {
-                (
-                    text_of(names[0], 0)?,
-                    text_of(names[1], 1)?,
-                    text_of(names[2], 3)?,
-                )
-            };
+            let o = unsafe { text_of(names[0], 0)? };
+            // SAFETY: as above.
+            let i1 = unsafe { text_of(names[1], 1)? };
+            // SAFETY: as above.
+            let i2 = unsafe { text_of(names[2], 3)? };
             by_name::property_text(o, i1, values[0], i2, values[1])
                 .map(T::from_f64)
                 .map_err(|e| fault_of(&e, &inputs))
