@@ -198,6 +198,35 @@ public final class Steam {
         return new SteamException(ErrorKind.of(kind), position, d.get(ValueLayout.JAVA_INT, 4), counts, values, field, reason);
     }
 
+    static MethodHandle bulkHandle(String name, MemoryLayout... layouts) {
+        return Native.HANDLES.computeIfAbsent(name, n -> {
+            MemorySegment sym = Native.LOOKUP.find(n).orElseThrow(() -> new UnsatisfiedLinkError("no symbol " + n));
+            return Native.LINKER.downcallHandle(sym, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
+        });
+    }
+
+    /**
+     * Calculates one function for a whole column with one call into the C library.
+     *
+     * @param name the function name, as in the table of the bulk call
+     * @param columns one array for each input, of the rows, or of one value used for every row
+     * @return the result columns and one status code for each row
+     * @throws IllegalArgumentException for an unknown name, a wrong number of columns, or a length that
+     *     is not the rows and not 1
+     */
+    public static BulkResult bulk(String name, double[]... columns) {
+        return Bulk.run(name, columns);
+    }
+
+    /**
+     * Returns the number of calls into the C library that {@link #bulk} has made.
+     *
+     * @return the count
+     */
+    public static long bulkCalls() {
+        return Bulk.calls();
+    }
+
     static int propagateCall(String name, Arena arena, MemorySegment[] args) {
         MemoryLayout[] layouts = new MemoryLayout[args.length];
         java.util.Arrays.fill(layouts, ValueLayout.ADDRESS);
