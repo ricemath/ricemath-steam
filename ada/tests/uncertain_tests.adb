@@ -3,7 +3,10 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Steam.Errors;
 with Ricemath_Steam.Generic_B23;
+with Ricemath_Steam.Generic_Dielectric;
+with Ricemath_Steam.Generic_Refractive;
 with Ricemath_Steam.Generic_Region4;
+with Ricemath_Steam.Generic_Viscosity;
 with Ricemath_Steam.Generic_Surface;
 
 package body Uncertain_Tests is
@@ -13,6 +16,9 @@ package body Uncertain_Tests is
    package Surface is new Generic_Surface (Long_Float);
    package B23 is new Generic_B23 (Long_Float);
    package R4 is new Generic_Region4 (Long_Float);
+   package Visc is new Generic_Viscosity (Long_Float);
+   package Diel is new Generic_Dielectric (Long_Float);
+   package Refr is new Generic_Refractive (Long_Float);
    package M renames Surface.Uncertain;
    use type M.Note_Kind;
 
@@ -218,11 +224,199 @@ package body Uncertain_Tests is
       Assert (Ada.Strings.Fixed.Index (M.Image (O), "jump") > 0, "reason");
    end Unavailable;
 
+   type Vector is array (1 .. 3) of Long_Float;
+   type Many is record
+      Ok  : Boolean := False;
+      Bits : Boolean := False;
+      Value, Std : Long_Float := 0.0;
+      Slope : Vector := [others => 0.0];
+   end record;
+
+   function Pack (R : M.Result; Plain : Long_Float) return Many is
+     (if R.Ok then
+        (True, M.Value (R.Item) = Plain, Long_Float (M.Value (R.Item)),
+         Long_Float (M.Std_Dev (R.Item)),
+         [M.Slope (R.Item, 1), M.Slope (R.Item, 2), M.Slope (R.Item, 3)])
+      else (others => <>));
+
+   function Call (Name : String; X : Vector) return Many;
+   function Call (Name : String; X : Vector) return Many is
+      One : constant Long_Float := 1.0;
+   begin
+      if Name = "viscosity" then
+         declare
+            P : constant Visc.Core.Values.Real_Result :=
+              Visc.Viscosity (X (1), X (2));
+         begin
+            return Pack (Visc.Viscosity
+              ((X (1), One), (X (2), One)), P.Value);
+         end;
+      elsif Name = "dielectric_constant" then
+         declare
+            P : constant Diel.Core.Values.Real_Result :=
+              Diel.Dielectric_Constant (X (1), X (2));
+         begin
+            return Pack (Diel.Dielectric_Constant
+              ((X (1), One), (X (2), One)), P.Value);
+         end;
+      elsif Name = "refractive_index" then
+         declare
+            P : constant Refr.Core.Values.Real_Result :=
+              Refr.Refractive_Index (X (1), X (2), X (3));
+         begin
+            return Pack (Refr.Refractive_Index
+              ((X (1), One), (X (2), One), (X (3), One)), P.Value);
+         end;
+      elsif Name = "saturation_pressure_slope" then
+         declare
+            P : constant R4.Core.Values.Real_Result :=
+              R4.Saturation_Pressure_Slope (X (1));
+         begin
+            return Pack (R4.Saturation_Pressure_Slope ((X (1), One)),
+                         P.Value);
+         end;
+      elsif Name = "saturation_temperature_slope" then
+         declare
+            P : constant R4.Core.Values.Real_Result :=
+              R4.Saturation_Temperature_Slope (X (1));
+         begin
+            return Pack (R4.Saturation_Temperature_Slope ((X (1), One)),
+                         P.Value);
+         end;
+      else
+         declare
+            P : constant R4.Core.Values.Real_Result :=
+              R4.Vaporization_Enthalpy (X (1));
+         begin
+            return Pack (R4.Vaporization_Enthalpy ((X (1), One)), P.Value);
+         end;
+      end if;
+   end Call;
+
+   procedure Multi_Reference (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Multi_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Names : constant array (1 .. 6) of access constant String :=
+        [new String'("viscosity"), new String'("dielectric_constant"),
+         new String'("refractive_index"),
+         new String'("saturation_pressure_slope"),
+         new String'("saturation_temperature_slope"),
+         new String'("vaporization_enthalpy")];
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            L : constant String := Ada.Text_IO.Get_Line (File);
+            Cut : array (1 .. 3) of Natural := [others => 0];
+            K : Natural := 0;
+         begin
+            for I in L'Range loop
+               if L (I) = ASCII.HT and then K < 3 then
+                  K := K + 1;
+                  Cut (K) := I;
+               end if;
+            end loop;
+            for N of Names loop
+               if K = 3 and then L (L'First) /= '#'
+                 and then L (L'First .. Cut (1) - 1) = N.all
+               then
+                  declare
+                     In_Text : constant String := L (Cut (1) + 1 .. Cut (2) - 1);
+                     Rest    : constant String := L (Cut (3) + 1 .. L'Last);
+                     X : Vector := [others => 0.0];
+                     G : Vector := [others => 0.0];
+                     Count : Natural := 1;
+                     Start : Natural := In_Text'First;
+                     Total : Long_Float := 0.0;
+                  begin
+                     for I in In_Text'Range loop
+                        if In_Text (I) = ',' then
+                           X (Count) := Long_Float'Value (In_Text (Start .. I - 1));
+                           Count := Count + 1;
+                           Start := I + 1;
+                        end if;
+                     end loop;
+                     X (Count) := Long_Float'Value (In_Text (Start .. In_Text'Last));
+                     declare
+                        Tab : Natural := 0;
+                        Gs  : Natural := 0;
+                        Nth : Natural := 0;
+                        Ref : Long_Float;
+                     begin
+                        for I in Rest'Range loop
+                           if Rest (I) = ASCII.HT then
+                              Nth := Nth + 1;
+                              if Nth = 1 then
+                                 Ref := Long_Float'Value (Rest (Rest'First .. I - 1));
+                                 Tab := I;
+                              else
+                                 Gs := Gs + 1;
+                                 G (Gs) := Long_Float'Value (Rest (Tab + 1 .. I - 1));
+                                 Tab := I;
+                              end if;
+                           end if;
+                        end loop;
+                        Gs := Gs + 1;
+                        G (Gs) := Long_Float'Value (Rest (Tab + 1 .. Rest'Last));
+                        Assert (Gs = Count, N.all & " gradient columns");
+                        declare
+                           R : constant Many := Call (N.all, X);
+                        begin
+                           Assert (R.Ok, N.all & " ok");
+                           Assert (R.Bits, N.all & " same bits as plain");
+                           Assert (Near (R.Value, Ref), N.all & " value");
+                           for I in 1 .. Count loop
+                              Assert (Near (R.Slope (I), G (I)),
+                                      N.all & " gradient" & I'Image);
+                              Total := Total + G (I) * G (I);
+                           end loop;
+                           Assert (Near (R.Std, Standard.Long_Float'Max (0.0, Total) ** 0.5),
+                                   N.all & " std_dev");
+                        end;
+                        Seen := Seen + 1;
+                     end;
+                  end;
+               end if;
+            end loop;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 14, "all reference rows of the new forms ran");
+   end Multi_Reference;
+
+   procedure New_Limits (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure New_Limits (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Edge : constant Visc.Uncertain.Result :=
+        Visc.Viscosity ((Value => 998.0, Std_Dev => 1.0),
+                        (Value => 274.0, Std_Dev => 1.0));
+      Out_Of : constant Diel.Uncertain.Result :=
+        Diel.Dielectric_Constant ((Value => 100.0, Std_Dev => 0.0),
+                                  (Value => 997.0, Std_Dev => 0.0));
+      Plain : constant Diel.Core.Values.Real_Result :=
+        Diel.Dielectric_Constant (100.0, 997.0);
+      Bad : constant Refr.Uncertain.Result :=
+        Refr.Refractive_Index ((Value => 300.0, Std_Dev => -1.0),
+                               (Value => 997.0, Std_Dev => 0.0),
+                               (Value => 0.589, Std_Dev => 0.0));
+   begin
+      Assert (Edge.Ok and then
+        Visc.Uncertain.Image (Edge.Item) = "near_limit: t", "viscosity near_limit");
+      Assert (not Out_Of.Ok and not Plain.Ok, "dielectric out of range");
+      Assert (Errors.Message (Out_Of.Failure) = Errors.Message (Plain.Failure),
+              "same error as plain");
+      Assert (not Bad.Ok, "refractive bad std_dev");
+   end New_Limits;
+
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Reference_Rows'Access, "reference rows");
       Register_Routine (T, B23_Forms'Access, "b23 forms");
+      Register_Routine (T, Multi_Reference'Access, "multi-input reference rows");
+      Register_Routine (T, New_Limits'Access, "new forms near_limit and range");
       Register_Routine (T, Plain_Literals'Access, "plain literals");
       Register_Routine (T, Exact_Input'Access, "exact input");
       Register_Routine (T, Bad_Std_Dev'Access, "bad std_dev");
