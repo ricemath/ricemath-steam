@@ -70,10 +70,34 @@ fn finish<T: Float>(v: f64) -> Result<T, Error> {
 ///
 /// Range: `273.15 <= t <= 1273.15` K and `0 <= rho <= 1690` kg/m^3.
 ///
+/// # Usage
+///
+/// Call with the arguments named above; the result is the value in the stated unit.
+///
+/// # Errors
+///
+/// `InvalidInput` for a NaN or infinite argument; `OutOfRange` outside the range above.
+///
+/// # Examples
+///
 /// ```
 /// let pkw = ricemath_steam::ionization::ionization_pkw(300.0_f64, 1000.0).unwrap();
 /// assert!((pkw - 13.906_672).abs() < 1e-6);
+/// # Usage
+///
+/// Call with the arguments named above; the result is the value in the stated unit.
+///
+/// # Errors
+///
+/// `InvalidInput` for a NaN or infinite argument; `OutOfRange` outside the range above.
+///
+/// # Examples
+///
 /// ```
+///
+/// # See also
+///
+/// [`ionization_pkw`], [`ionization_pkw_pt`], [`ionization_pkw_saturated_liquid`], [`neutral_ph`].
 pub fn ionization_pkw<T: Float>(t: T, rho: T) -> Result<T, Error> {
     let t = check("t", t, T_MIN, T_MAX, "273.15 K <= t <= 1273.15 K")?;
     let rho = check("rho", rho, 0.0, RHO_MAX, "0 <= rho <= 1690 kg/m^3")?;
@@ -85,10 +109,34 @@ pub fn ionization_pkw<T: Float>(t: T, rho: T) -> Result<T, Error> {
 ///
 /// Range: `0 < p <= 1000` MPa and `273.15 <= t <= 1273.15` K.
 ///
+/// # Usage
+///
+/// Call with the arguments named above; the result is the value in the stated unit.
+///
+/// # Errors
+///
+/// `InvalidInput` for a NaN or infinite argument; `OutOfRange` outside the range above.
+///
+/// # Examples
+///
 /// ```
 /// let pkw = ricemath_steam::ionization::ionization_pkw_pt(0.1_f64, 298.15).unwrap();
 /// assert!(pkw > 13.9 && pkw < 14.1);
+/// # Usage
+///
+/// Call with the arguments named above; the result is the value in the stated unit.
+///
+/// # Errors
+///
+/// `InvalidInput` for a NaN or infinite argument; `OutOfRange` outside the range above.
+///
+/// # Examples
+///
 /// ```
+///
+/// # See also
+///
+/// [`ionization_pkw`], [`ionization_pkw_pt`], [`ionization_pkw_saturated_liquid`], [`neutral_ph`].
 pub fn ionization_pkw_pt<T: Float>(p: T, t: T) -> Result<T, Error> {
     let p = check("p", p, f64::MIN_POSITIVE, 1000.0, "0 < p <= 1000 MPa")?;
     let t = check("t", t, T_MIN, T_MAX, "273.15 K <= t <= 1273.15 K")?;
@@ -100,10 +148,34 @@ pub fn ionization_pkw_pt<T: Float>(p: T, t: T) -> Result<T, Error> {
 ///
 /// Range: `273.15 <= t <= 647.096` K (the saturation line).
 ///
+/// # Usage
+///
+/// Call with the arguments named above; the result is the value in the stated unit.
+///
+/// # Errors
+///
+/// `InvalidInput` for a NaN or infinite argument; `OutOfRange` outside the range above.
+///
+/// # Examples
+///
 /// ```
 /// let pkw = ricemath_steam::ionization::ionization_pkw_saturated_liquid(298.15_f64).unwrap();
 /// assert!(pkw > 13.9 && pkw < 14.1);
+/// # Usage
+///
+/// Call with the arguments named above; the result is the value in the stated unit.
+///
+/// # Errors
+///
+/// `InvalidInput` for a NaN or infinite argument; `OutOfRange` outside the range above.
+///
+/// # Examples
+///
 /// ```
+///
+/// # See also
+///
+/// [`ionization_pkw`], [`ionization_pkw_pt`], [`ionization_pkw_saturated_liquid`], [`neutral_ph`].
 pub fn ionization_pkw_saturated_liquid<T: Float>(t: T) -> Result<T, Error> {
     let t = check("t", t, T_MIN, 647.096, "273.15 K <= t <= 647.096 K")?;
     let s = saturated_liquid(t)?;
@@ -113,10 +185,34 @@ pub fn ionization_pkw_saturated_liquid<T: Float>(t: T) -> Result<T, Error> {
 /// The neutral pH at pressure `p` (MPa) and temperature `t` (K): pKw / 2 (see
 /// [`ionization_pkw_pt`] for the range).
 ///
+/// # Usage
+///
+/// Call with the arguments named above; the result is the value in the stated unit.
+///
+/// # Errors
+///
+/// `InvalidInput` for a NaN or infinite argument; `OutOfRange` outside the range above.
+///
+/// # Examples
+///
 /// ```
 /// let ph = ricemath_steam::ionization::neutral_ph(0.1_f64, 298.15).unwrap();
 /// assert!(ph > 6.9 && ph < 7.1);
+/// # Usage
+///
+/// Call with the arguments named above; the result is the value in the stated unit.
+///
+/// # Errors
+///
+/// `InvalidInput` for a NaN or infinite argument; `OutOfRange` outside the range above.
+///
+/// # Examples
+///
 /// ```
+///
+/// # See also
+///
+/// [`ionization_pkw`], [`ionization_pkw_pt`], [`ionization_pkw_saturated_liquid`], [`neutral_ph`].
 pub fn neutral_ph<T: Float>(p: T, t: T) -> Result<T, Error> {
     let pkw = ionization_pkw_pt(p, t)?;
     finish(pkw.to_f64() / 2.0)
