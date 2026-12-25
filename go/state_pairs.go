@@ -106,6 +106,49 @@ func (r *pairsRoots) push(x float64) {
 	r.n++
 }
 
+// pairsExtremum handles a flat extremum of the residual that may cross zero between grid
+// points. xs and fs hold the three grid points around the extremum.
+func pairsExtremum(f pairsFn, xs, fs [3]float64, roots *pairsRoots) error {
+	sign := 1.0
+	if fs[1] < 0 {
+		sign = -1.0
+	}
+	lo, hi := xs[0], xs[2]
+	const g = 0.381_966_011_250_105
+	for range 60 {
+		a, b := lo+g*(hi-lo), hi-g*(hi-lo)
+		fa, err := f(a)
+		if err != nil {
+			return err
+		}
+		fb, err := f(b)
+		if err != nil {
+			return err
+		}
+		if sign*fa < sign*fb {
+			hi = b
+		} else {
+			lo = a
+		}
+	}
+	xm := (lo + hi) / 2
+	fm, err := f(xm)
+	if err != nil {
+		return err
+	}
+	if (fm < 0) == (fs[1] < 0) {
+		return nil
+	}
+	for _, c := range [2][4]float64{{xs[0], fs[0], xm, fm}, {xm, fm, xs[2], fs[2]}} {
+		r, err := pairsBrent(f, c[0], c[2], c[1], c[3])
+		if err != nil {
+			return err
+		}
+		roots.push(r)
+	}
+	return nil
+}
+
 // pairsScan finds up to two roots of f on the grid x(i), i = 0..n. Cells where f gives an
 // error are skipped. n = 4 in the result means "four or more".
 func pairsScan(x func(int) float64, n int, f pairsFn) (pairsRoots, error) {
@@ -122,42 +165,8 @@ func pairsScan(x func(int) float64, n int, f pairsFn) (pairsRoots, error) {
 		if hasBefore && hasPrev {
 			same := (beforeF < 0) == (prevF < 0) && (prevF < 0) == (fi < 0)
 			if same && math.Abs(prevF) < math.Abs(beforeF) && math.Abs(prevF) < math.Abs(fi) && math.Abs(prevF) < 1.0e-3 {
-				// A flat extremum of the residual that may cross zero between grid points.
-				sign := 1.0
-				if prevF < 0 {
-					sign = -1.0
-				}
-				lo, hi := beforeX, xi
-				const g = 0.381_966_011_250_105
-				for range 60 {
-					a, b := lo+g*(hi-lo), hi-g*(hi-lo)
-					fa, err := f(a)
-					if err != nil {
-						return roots, err
-					}
-					fb, err := f(b)
-					if err != nil {
-						return roots, err
-					}
-					if sign*fa < sign*fb {
-						hi = b
-					} else {
-						lo = a
-					}
-				}
-				xm := (lo + hi) / 2
-				fm, err := f(xm)
-				if err != nil {
+				if err := pairsExtremum(f, [3]float64{beforeX, prevX, xi}, [3]float64{beforeF, prevF, fi}, &roots); err != nil {
 					return roots, err
-				}
-				if (fm < 0) != (prevF < 0) {
-					for _, c := range [2][4]float64{{beforeX, beforeF, xm, fm}, {xm, fm, xi, fi}} {
-						r, err := pairsBrent(f, c[0], c[2], c[1], c[3])
-						if err != nil {
-							return roots, err
-						}
-						roots.push(r)
-					}
 				}
 			}
 		}
@@ -197,7 +206,8 @@ func pairsPTop(t float64) float64 {
 	return pairsPMax
 }
 
-func pairsGeometric(lo, hi float64, n int) func(int) float64 {
+func pairsGeometric(hi float64, n int) func(int) float64 {
+	const lo = pairsPMin
 	ratio := hi / lo
 	return func(i int) float64 {
 		if i >= n {
@@ -366,7 +376,7 @@ func PressuresTs[T Float](t, s T) (PressuresTsResult[T], error) {
 		st, err := pairsPt(p, tv)
 		return (st.S - sv) / math.Max(math.Abs(sv), 0.461526), err
 	}
-	found, err := pairsScan(pairsGeometric(pairsPMin, pairsPTop(tv), 600), 600, f)
+	found, err := pairsScan(pairsGeometric(pairsPTop(tv), 600), 600, f)
 	if err != nil {
 		return PressuresTsResult[T]{}, err
 	}
@@ -417,7 +427,7 @@ func StateTs[T Float](t, s T) (State[T], error) {
 		st, err := pairsPt(p, tv)
 		return (st.S - sv) / math.Max(math.Abs(sv), 0.461526), err
 	}
-	return pairsSolve[T]("s", pairsGeometric(pairsPMin, pairsPTop(tv), 600), 600, f, func(p float64) (State[float64], error) { return StatePt(p, tv) })
+	return pairsSolve[T]("s", pairsGeometric(pairsPTop(tv), 600), 600, f, func(p float64) (State[float64], error) { return StatePt(p, tv) })
 }
 
 // StateTv returns the state at temperature t (K) and specific volume v (m³/kg). Wet state when
@@ -445,7 +455,7 @@ func StateTv[T Float](t, v T) (State[T], error) {
 		st, err := pairsPt(p, tv)
 		return st.V/vv - 1, err
 	}
-	return pairsSolve[T]("v", pairsGeometric(pairsPMin, pairsPTop(tv), 600), 600, f, func(p float64) (State[float64], error) { return StatePt(p, tv) })
+	return pairsSolve[T]("v", pairsGeometric(pairsPTop(tv), 600), 600, f, func(p float64) (State[float64], error) { return StatePt(p, tv) })
 }
 
 // StateTrho returns the state at temperature t (K) and density rho (kg/m³); StateTv with v = 1/rho.
@@ -512,5 +522,5 @@ func StateHs[T Float](h, s T) (State[T], error) {
 		st, err := isentrope(p)
 		return (st.H - hv) / math.Max(math.Abs(hv), 126), err
 	}
-	return pairsSolve[T]("h", pairsGeometric(pairsPMin, pairsPMax, 48), 48, f, isentrope)
+	return pairsSolve[T]("h", pairsGeometric(pairsPMax, 48), 48, f, isentrope)
 }

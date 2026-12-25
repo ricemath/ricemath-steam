@@ -1,6 +1,7 @@
 package steam
 
 import (
+	"errors"
 	"math"
 	"os"
 	"strconv"
@@ -35,7 +36,8 @@ func pairsNum(t *testing.T, s string) float64 {
 }
 
 func isAmbiguous(err error) bool {
-	e, ok := err.(*OutOfRangeError)
+	var e *OutOfRangeError
+	ok := errors.As(err, &e)
 	return ok && strings.HasPrefix(e.Reason, "ambiguous")
 }
 
@@ -49,7 +51,8 @@ func TestStatePairsReplay(t *testing.T) {
 		p, tk, v, u, h, s := pairsNum(t, row[2]), pairsNum(t, row[3]), pairsNum(t, row[4]), pairsNum(t, row[5]), pairsNum(t, row[6]), pairsNum(t, row[7])
 		if err != nil {
 			skip := coldLiquid && isAmbiguous(err)
-			if oe, ok := err.(*OutOfRangeError); ok && name == "hs" && strings.HasPrefix(oe.Reason, "no state") {
+			var oe *OutOfRangeError
+			if ok := errors.As(err, &oe); ok && name == "hs" && strings.HasPrefix(oe.Reason, "no state") {
 				skip = true
 			}
 			expect(t, skip, name, row, err)

@@ -158,10 +158,10 @@ func PropertyOf[T Float](output, input1 Property, value1 T, input2 Property, val
 		PropTemperature: st.T, PropPressure: st.P, PropEnthalpy: st.H, PropEntropy: st.S,
 		PropVolume: st.V, PropDensity: st.Rho, PropInternalEnergy: st.U, PropCp: st.Cp, PropCv: st.Cv, PropSpeedOfSound: st.W,
 	}
-	if v, ok := direct[output]; ok {
-		return float64(v), nil
-	}
 	switch output {
+	case PropTemperature, PropPressure, PropEnthalpy, PropEntropy, PropVolume, PropDensity,
+		PropInternalEnergy, PropCp, PropCv, PropSpeedOfSound:
+		return float64(direct[output]), nil
 	case PropQuality:
 		return propQuality(input1, value1, input2, value2, st)
 	case PropViscosity:
