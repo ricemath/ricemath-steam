@@ -115,6 +115,14 @@ export interface Functions {
 }
 export interface SteamExports extends WebAssembly.Exports {
   memory: WebAssembly.Memory;
+  rm_steam_wasm_calculation_calls(): number;
+  rm_steam_wasm_bulk_count(): number;
+  rm_steam_wasm_bulk_name(id: number): number;
+  rm_steam_wasm_bulk_shape(id: number): number;
+  rm_steam_wasm_bulk_prepare(id: number, rows: number, len0: number, len1: number, len2: number): number;
+  rm_steam_wasm_bulk_call(id: number): number;
+  rm_steam_wasm_bulk_out_ptr(): number;
+  rm_steam_wasm_bulk_status_ptr(): number;
   rm_steam_wasm_args(count: number): number;
   rm_steam_wasm_args(count: Input): UncertainValue;
   rm_steam_wasm_call(fn: number): number;
@@ -136,8 +144,17 @@ export interface SteamExports extends WebAssembly.Exports {
   rm_steam_wasm_version(): number;
   rm_steam_wasm_version(): UncertainValue;
 }
+/** The result of a bulk call: one Float64Array for each result, and one status code for each row. */
+export interface BulkResult {
+  readonly outputs: readonly Float64Array[];
+  /** 0 good, 1 invalid_input, 2 out_of_range, 3 no_value. */
+  readonly status: Int32Array;
+}
 export interface Steam {
   readonly version: string;
+  readonly bulkNames: readonly string[];
+  /** One call into the module for a whole column (Float64Array or array for each input). */
+  bulk(name: string, ...columns: (Float64Array | readonly number[])[]): BulkResult;
   readonly exports: SteamExports;
   readonly functionNames: readonly string[];
   readonly f64: Functions;
