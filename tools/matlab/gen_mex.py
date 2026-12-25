@@ -27,7 +27,7 @@ UNITS = {
     "s": "specific entropy in kJ/(kg K)",
     "v": "specific volume in m^3/kg",
     "x": "vapor fraction (dimensionless)",
-    "output": "property code of the result (integer, 0 T, 1 P, 2 h, 3 s, 4 v, 5 rho, 6 u, 7 cp, 8 cv, 9 w, 10 x, 11 mu, 12 lambda, 13 sigma, 14 Pr)",
+    "output": "property code of the result (integer 0 to 14, order of the Rust enum)",
     "input1": "property code of the first input (integer, same codes)",
     "input2": "property code of the second input (integer, same codes)",
     "value1": "first input value, in the unit of its input code",
