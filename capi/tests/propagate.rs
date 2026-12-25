@@ -1,13 +1,19 @@
 //! Checks of the `_propagate` exports (feature `steam_propagate`): reference replay, correlations,
 //! input limits, seams, atomic failure, threads and the declared symbols.
 
+#[cfg(all(test, unix))]
+mod tool_present;
+
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
+    use super::tool_present::tool_present;
     use ricemath_steam_capi as c;
     use ricemath_steam_capi::RmSteamErrorDetail;
     use std::collections::BTreeMap;
     use std::fs;
     use std::path::{Path, PathBuf};
+    #[cfg(unix)]
     use std::process::Command;
 
     type F = unsafe extern "C" fn(
@@ -468,21 +474,24 @@ mod tests {
             count += 1;
         }
         assert!(count >= 60, "{count}");
-        let dir = std::env::temp_dir().join("steam_propagate_header_check");
-        fs::create_dir_all(&dir).expect("dir");
-        let src = dir.join("check.c");
-        fs::write(
-            &src,
-            "#include \"ricemath_steam_uncertain.h\"\nint main(void) { return 0; }\n",
-        )
-        .expect("write");
-        let status = Command::new("cc")
-            .args(["-std=c99", "-Wall", "-Werror", "-fsyntax-only", "-I"])
-            .arg(root().join("capi/include"))
-            .arg(&src)
-            .status();
-        if let Ok(s) = status {
-            assert!(s.success());
+        // The C part runs last: it needs a C compiler.
+        #[cfg(unix)]
+        if tool_present("cc", "--version") {
+            let dir = std::env::temp_dir().join("steam_propagate_header_check");
+            fs::create_dir_all(&dir).expect("dir");
+            let src = dir.join("check.c");
+            fs::write(
+                &src,
+                "#include \"ricemath_steam_uncertain.h\"\nint main(void) { return 0; }\n",
+            )
+            .expect("write");
+            let status = Command::new("cc")
+                .args(["-std=c99", "-Wall", "-Werror", "-fsyntax-only", "-I"])
+                .arg(root().join("capi/include"))
+                .arg(&src)
+                .status()
+                .expect("cc");
+            assert!(status.success());
         }
     }
 }

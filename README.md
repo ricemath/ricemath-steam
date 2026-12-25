@@ -879,9 +879,9 @@ Thus the crate accepts an `f32` that equals the `f32` form of a bound.
 ## Accuracy
 
 The authors compared the crate with a separate high-precision calculation.
-[The validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json) records 5,960 property results for each type.
-These include 756 error cases for `f64` and 799 for `f32`.
+[The validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json) records the property results for each type, with the number of error cases.
 The report counts each field separately, not each unique input point.
+Some documented functions are not in the report. `tests/validation_report_coverage.rs` lists them with a reason.
 
 - The first comparison uses a 60-digit calculation made with mpmath.
 - The second comparison checks that calculation again at 100 digits, with separate derivatives or root solves.

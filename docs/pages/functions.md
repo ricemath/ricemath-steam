@@ -455,7 +455,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
 
 **More detail:** The [dielectric constant](https://en.wikipedia.org/wiki/Relative_permittivity) (relative permittivity) tells how much a material weakens an electric field, compared with a vacuum. Water is high because its molecules are [polar](https://en.wikipedia.org/wiki/Chemical_polarity) and turn in the field. The IAPWS R8-97 correlation uses a factor `g` for how the molecules line up. It then solves for the constant with the molecule's dipole moment and polarizability. The result is 1 at zero density. The temperature range is 238 K to 873 K.
-**Sources:** none is listed yet. The source is not yet read.
+**Sources:** IAPWS R8-97, Release on the Static Dielectric Constant of Ordinary Water Substance for Temperatures from 238 K to 873 K and Pressures up to 1000 MPa (docs/sources/iapws-r8-97-dielectric.pdf) (locator: Equations 3, 4, 5 and 7, Tables 1, 2 and 4, as named in the module doc of src/dielectric.rs; read: direct)
 
 **How it fits:** [refractive_index](#refractive_index) is the optical partner of this value. Get the density from [state_pt](#state_pt) (see the Density note).
 
@@ -476,7 +476,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
 
 **More detail:** The [refractive index](https://en.wikipedia.org/wiki/Refractive_index) tells how much light slows down in the material, compared with a vacuum. The IAPWS R9-97 equation uses the [Lorentz-Lorenz equation](https://en.wikipedia.org/wiki/Lorentz%E2%80%93Lorenz_equation), which links the index to the density. A sum `X` of terms in density, temperature and wavelength feeds `n = sqrt((1 + 2 X) / (1 - X))`. The result is 1 at zero density. The wavelength is in micrometres, from 0.2 to 1.1. For 273.15 K, 999.84 kg/m³ and 0.589 micrometres the result is about 1.334344.
-**Sources:** none is listed yet. The source is not yet read.
+**Sources:** IAPWS R9-97, Release on the Refractive Index of Ordinary Water Substance as a Function of Wavelength, Temperature and Pressure (docs/sources/iapws-r9-97-refractive.pdf) (locator: Equation 1 and Tables 1 and 3, as named in the module doc of src/refractive.rs; read: direct)
 
 **How it fits:** [dielectric_constant](#dielectric_constant) is the electric partner of this value. Get the density from [state_pt](#state_pt) (see the Density note).
 
@@ -636,6 +636,14 @@ When `state_ts` finds two pressures for one entropy, it returns the error `ambig
 Python (ctypes layer, same names, with `_f32` twins) has all of them: `steam.state_px(1.0, 0.5)`, `steam.ionization_pkw_pt(0.1, 298.15)`, `steam.property_text("D", "P", 10.0, "T", 700.0)`. The Python page has the examples whose output the tests check. The pyo3 module does not have them: when the pyo3 module is used, these functions need the C library as well.
 
 Not yet available in C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: the bindings were not written in this change. The C functions exist, so those languages can call them.
+
+JavaScript and TypeScript (WebAssembly): all functions of this section, as `statePx`, `stateTx`, `stateTs`, `stateTv`, `stateTrho`, `statePv`, `stateHs`, `pressuresTs`, `ionizationPkw`, `ionizationPkwPt`, `ionizationPkwSaturatedLiquid`, `neutralPh`, `property` (integer codes 0 to 14) and `propertyText` (names as text). Example: `steam.f64.propertyText("D", "P", 10, "T", 700)` gives 35.3507 kg/m3. The test `wasm/tests/pairs.mjs` checks them against the reference files. The page `wasm/js/README.md` has the details.
+
+Excel add-in (Office.js): `STEAM.STATE_PX`, `STEAM.STATE_TX`, `STEAM.STATE_TS`, `STEAM.STATE_TV`, `STEAM.STATE_TRHO`, `STEAM.STATE_PV`, `STEAM.STATE_HS`, `STEAM.PRESSURES_TS`, `STEAM.IONIZATION_PKW`, `STEAM.IONIZATION_PKW_PT`, `STEAM.IONIZATION_PKW_SATURATED_LIQUID` and `STEAM.NEUTRAL_PH` take the same inputs as the Rust functions. The by-name call is one worksheet function with five arguments: `=STEAM.PROPERTY("D", "P", 10, "T", 700)` gives 35.350699875 (output name, input name 1, value 1, input name 2, value 2). The page `docs/excel.md` has an example for each, and `excel/tests/page_examples.test.ts` replays them. The `_U` forms and the Excel XLL do not have these functions yet: the XLL needs a C wrapper for each one. A wet state has `cp`, `cv` and `w` as #NUM! in the cells.
+
+Go (native port, no cgo): all functions of this section, as `StatePx`, `StateTx`, `StateTs`, `PressuresTs`, `StateTv`, `StateTrho`, `StatePv`, `StateHs`, `StateFrom`, `PropertyOf`, `PropertyText`, `IonizationPkw`, `IonizationPkwPt`, `IonizationPkwSaturatedLiquid` and `NeutralPh`. Example: `steam.PropertyText("D", "P", 10.0, "T", 700.0)` gives 35.350700 kg/m3. The Go README has an example for each, and its test checks the output. In Go, `PropertyOf` and `PropertyText` take the `Prop...` constants or names; the `_f32` twins are the same functions with `float32` arguments.
+
+Ada (native port): the generic packages `Generic_State_Pairs` (`State_Px`, `State_Tx`, `State_Ts`, `State_Tv`, `State_Trho`, `State_Pv`, `State_Hs`, `Pressures_Ts`), `Generic_By_Name` (`State_From`, `Property_Of`, `Property_Text`) and `Generic_Ionization` (`Pkw`, `Pkw_Pt`, `Pkw_Saturated_Liquid`, `Neutral_Ph`) have all of the functions of this section. Example: `Pkw (300.0, 1000.0)` gives 13.906672; the AUnit test checks it against the reference file. The page `docs/ada.md` has the details.
 
 ## Bulk functions in R, MATLAB, Fortran, Go and JavaScript
 
