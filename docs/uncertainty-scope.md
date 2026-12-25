@@ -337,3 +337,11 @@ The signed step is right minus left at the same coordinate, not a finite-differe
 | S6 quality from s, upper, p=1 | 0 | 0.224893575811018631 | 0.0 | 0.01 | corner |
 | S5 lambda; t=700; p=B23(t); d/dp | 0.000111608822501492509 | 0.0142685568343151964 | 0.0141224793167246979 | 0.005 | jump |
 | S7 Ts(p); p=0.000611213; d/dp | 0.0 | 22513.4114707080087 | 22513.4114707080087 | 0.1 | corner |
+
+## COBOL status
+
+COBOL has `-U` entries for `surface_tension`, `saturation_pressure`, `saturation_temperature` and, in
+`cobol/examples/uncertain_half.cob`, for the first 16 of the 31 other in-scope functions in alphabetical order
+(`b23_pressure` to `saturated_liquid`). These 16 functions have no interior formula seam (see the table
+above), so no seam case exists for them. The 15 functions from `saturated_liquid_region3` to `wet_properties_px`
+have no COBOL form yet; a later row writes them. No function is excluded from COBOL.
