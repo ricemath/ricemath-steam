@@ -72,4 +72,34 @@ package body Ricemath_Steam.Generic_B23 is
       end if;
       return Value (N4 + Floats.Sqrt ((Long_Float (P) - N5) / N3));
    end B23_Temperature;
+
+   T_Limit : constant Uncertain.Limit_Array :=
+     [(Name => T_Name'Access, Lo => 623.15, Hi => 863.15)];
+   P_Limit : constant Uncertain.Limit_Array :=
+     [(Name => P_Name'Access, Lo => 16.529_164_3, Hi => 100.0)];
+
+   function B23_Pressure (T : Uncertain.Measured) return Uncertain.Result is
+      Plain : constant Values.Real_Result :=
+        B23_Pressure (Uncertain.To_Real (T.Value));
+      Slope : Uncertain.Gradient := [others => 0.0];
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      Slope (1) := 2.0 * N3 * T.Value + N2;
+      return Uncertain.Propagate ([T], T_Limit, Plain.Value, Slope);
+   end B23_Pressure;
+
+   function B23_Temperature (P : Uncertain.Measured) return Uncertain.Result
+   is
+      Plain : constant Values.Real_Result :=
+        B23_Temperature (Uncertain.To_Real (P.Value));
+      Slope : Uncertain.Gradient := [others => 0.0];
+   begin
+      if not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      Slope (1) := 0.5 / (N3 * Floats.Sqrt ((P.Value - N5) / N3));
+      return Uncertain.Propagate ([P], P_Limit, Plain.Value, Slope);
+   end B23_Temperature;
 end Ricemath_Steam.Generic_B23;

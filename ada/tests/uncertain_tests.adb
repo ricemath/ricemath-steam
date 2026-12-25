@@ -2,6 +2,7 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Steam.Errors;
+with Ricemath_Steam.Generic_B23;
 with Ricemath_Steam.Generic_Region4;
 with Ricemath_Steam.Generic_Surface;
 
@@ -10,6 +11,7 @@ package body Uncertain_Tests is
    use Ricemath_Steam;
 
    package Surface is new Generic_Surface (Long_Float);
+   package B23 is new Generic_B23 (Long_Float);
    package R4 is new Generic_Region4 (Long_Float);
    package M renames Surface.Uncertain;
    use type M.Note_Kind;
@@ -104,6 +106,35 @@ package body Uncertain_Tests is
       Check_Reference ("saturation_temperature", Temperature'Access);
    end Reference_Rows;
 
+   procedure B23_Forms (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure B23_Forms (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Pp : constant B23.Values.Real_Result := B23.B23_Pressure (700.0);
+      Pu : constant B23.Uncertain.Result :=
+        B23.B23_Pressure ((Value => 700.0, Std_Dev => 0.5));
+      Tp : constant B23.Values.Real_Result := B23.B23_Temperature (50.0);
+      Tu : constant B23.Uncertain.Result :=
+        B23.B23_Temperature ((Value => 50.0, Std_Dev => 0.5));
+      Edge : constant B23.Uncertain.Result :=
+        B23.B23_Pressure ((Value => 625.0, Std_Dev => 2.0));
+      Out_Of : constant B23.Uncertain.Result :=
+        B23.B23_Pressure ((Value => 900.0, Std_Dev => 0.0));
+      H : constant Long_Float := 1.0e-4;
+   begin
+      Assert (Pp.Ok and Pu.Ok and Tp.Ok and Tu.Ok, "b23 ok");
+      Assert (B23.Uncertain.Value (Pu.Item) = Pp.Value, "b23 p bits");
+      Assert (B23.Uncertain.Value (Tu.Item) = Tp.Value, "b23 t bits");
+      Assert (Near (B23.Uncertain.Slope (Pu.Item, 1),
+        (B23.Pressure (700.0 + H) - B23.Pressure (700.0 - H)) / (2.0 * H)),
+        "b23 p gradient");
+      Assert (Near (B23.Uncertain.Std_Dev (Tu.Item),
+        0.5 * B23.Uncertain.Slope (Tu.Item, 1)), "b23 t std_dev");
+      Assert (B23.Uncertain.Slope (Tu.Item, 1) > 0.0, "b23 t slope");
+      Assert (Edge.Ok and then
+        B23.Uncertain.Image (Edge.Item) = "near_limit: t", "b23 near_limit");
+      Assert (not Out_Of.Ok, "b23 out of range");
+   end B23_Forms;
+
    procedure Plain_Literals (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Plain_Literals (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -191,6 +222,7 @@ package body Uncertain_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Reference_Rows'Access, "reference rows");
+      Register_Routine (T, B23_Forms'Access, "b23 forms");
       Register_Routine (T, Plain_Literals'Access, "plain literals");
       Register_Routine (T, Exact_Input'Access, "exact input");
       Register_Routine (T, Bad_Std_Dev'Access, "bad std_dev");
