@@ -44,3 +44,21 @@ Plain calls do not change.
 
 Uncertain forms exist today for `rm_steam_surface_tension`, `rm_steam_saturation_pressure` and
 `rm_steam_saturation_temperature`. The other in-scope procedures follow in later releases.
+
+### Functions with a form for inputs with an uncertainty
+
+Each function of the C uncertainty header has a `measured` form through the generic name of the
+plain procedure: `b23_pressure`, `b23_temperature`, `dielectric_constant`, `quality_ph`,
+`quality_ps`, `refractive_index`, `region1`, `region2`, `region2_metastable`, `region3`,
+`region3_pt`, `region5`, `region5_ph`, `region5_ps`, `region5_thermal_coefficients`,
+`saturated_liquid`, `saturated_liquid_region3`, `saturated_vapor`, `saturated_vapor_region3`,
+`saturation_pressure`, `saturation_pressure_slope`, `saturation_temperature`,
+`saturation_temperature_slope`, `state_ph`, `state_ps`, `state_pt`, `surface_tension`,
+`thermal_coefficients_pt`, `thermal_conductivity`, `thermal_conductivity_background`,
+`thermal_conductivity_rho_t`, `vaporization_enthalpy`, `viscosity` and `wet_properties_px`.
+
+A function with more than one output (for example `region5` with 10 outputs) gives an array of
+`measured_out`: declare `type(measured_out) :: u(10)`. The array must have at least as many
+elements as the function has outputs; if it is shorter, the status is `invalid_input`. A
+correlation matrix must have one row and one column for each input; else the status is
+`invalid_input`. The `_f32` forms with an uncertainty are not in this binding; use the f64 forms.
