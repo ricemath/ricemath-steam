@@ -71,3 +71,8 @@ critical point, because the crate has no region 3 `(p, t)` state: the near-criti
   arguments as `state_hs` here) and `state_tx.yaml` (other return type `[T; 4]`, so it stands for a different
   function: left where it is): not done in this run. `state_th.yaml` is not in this task.
 - The pair `(t, x)` drafts name `state_tx` as in this text: one function.
+
+## Languages (STEAM-STATE-PAIRS-AND-BY-NAME-C-BINDINGS)
+Now available: Rust, C (`capi/`, header `capi/include/ricemath_steam.h`, tests `capi/tests/pairs.rs`) and Python ctypes (`python/pyrmathsteam/_pairs.py`, tests `python/tests/test_pairs.py`). The ionization functions are included (the note ionization-constant-rs.md does not say "blocked").
+Not yet: C#, Java, Perl, MATLAB/Octave, R, Fortran, COBOL, Excel XLL, pyo3. The by-name text form and the `ambiguous` roots are in C and Python.
+

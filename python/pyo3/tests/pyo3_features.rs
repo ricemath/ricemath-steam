@@ -341,7 +341,7 @@ import pyrmathsteam._native_pyo3 as n
 from pyrmathsteam._types import NAMES
 assert all(getattr(pyrmathsteam, k) is getattr(n, k) for k in NAMES)
 assert pyrmathsteam.SteamError is n.SteamError and pyrmathsteam.__version__ == n.__version__
-assert "pyrmathsteam._native" not in sys.modules
+assert "pyrmathsteam._functions" not in sys.modules  # the pair functions use only the C library
 assert isinstance(pyrmathsteam.region1(3.0, 300.0), pyrmathsteam.State)
 assert pyrmathsteam.region_of(3.0, 300.0) is pyrmathsteam.Region.LIQUID
 try:
@@ -362,8 +362,10 @@ fn stubs_match_the_module() {
 import pyrmathsteam._native_pyo3 as n
 from pyrmathsteam._types import NAMES
 defs = {{d.name: d for d in stub.body if isinstance(d, ast.FunctionDef)}}
-assert sorted(defs) == sorted(NAMES), set(defs) ^ set(NAMES)
-for name, d in defs.items():
+pairs = set(pyrmathsteam.PAIR_FUNCTIONS)
+assert sorted(set(defs) - pairs) == sorted(NAMES), set(defs) ^ set(NAMES)
+assert pairs <= set(defs) | {{'property_code', 'property_code_f32'}}
+for name, d in ((k, v) for k, v in defs.items() if k not in pairs):
     params = inspect.signature(getattr(n, name)).parameters.values()
     assert [a.arg for a in d.args.args] == [p.name for p in params], name
     assert not d.args.defaults and all(p.default is p.empty for p in params), name

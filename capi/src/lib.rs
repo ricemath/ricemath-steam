@@ -11,9 +11,11 @@ use ricemath_steam::select::Region;
 use ricemath_steam::{Error, State};
 
 mod measured;
+mod pairs;
 mod propagate;
 mod uncertain;
 pub use measured::*;
+pub use pairs::*;
 pub use propagate::*;
 pub use uncertain::*;
 
@@ -438,6 +440,16 @@ mod exports {
     value2!("Vapor mass fraction at p (`MPa`), h (kJ/kg).", rm_steam_quality_ph, rm_steam_quality_ph_f32, ricemath_steam::select::quality_ph, p, h);
     value2!("Vapor mass fraction at p (`MPa`), s (kJ/(kg K)).", rm_steam_quality_ps, rm_steam_quality_ps_f32, ricemath_steam::select::quality_ps, p, s);
     array2!("Mixture [v, u, h, s] at p (`MPa`), vapor mass fraction x; IF97 units.", rm_steam_wet_properties_px, rm_steam_wet_properties_px_f32, ricemath_steam::select::wet_properties_px, 4, p, x);
+    state2!("State at pressure `p` (`MPa`) and vapor mass fraction `x`.", rm_steam_state_px, rm_steam_state_px_f32, ricemath_steam::state_pairs::state_px, p, x);
+    state2!("State at temperature `t` (K) and vapor mass fraction `x`.", rm_steam_state_tx, rm_steam_state_tx_f32, ricemath_steam::state_pairs::state_tx, t, x);
+    state2!("State at temperature `t` (K) and specific volume `v` (m^3/kg).", rm_steam_state_tv, rm_steam_state_tv_f32, ricemath_steam::state_pairs::state_tv, t, v);
+    state2!("State at temperature `t` (K) and density `rho` (kg/m^3).", rm_steam_state_trho, rm_steam_state_trho_f32, ricemath_steam::state_pairs::state_trho, t, rho);
+    state2!("State at pressure `p` (`MPa`) and specific volume `v` (m^3/kg).", rm_steam_state_pv, rm_steam_state_pv_f32, ricemath_steam::state_pairs::state_pv, p, v);
+    state2!("State at enthalpy `h` (kJ/kg) and entropy `s` (kJ/(kg K)).", rm_steam_state_hs, rm_steam_state_hs_f32, ricemath_steam::state_pairs::state_hs, h, s);
+    value2!("Ionization constant pKw (dimensionless) at temperature `t` (K) and density `rho` (kg/m^3).", rm_steam_ionization_pkw, rm_steam_ionization_pkw_f32, ricemath_steam::ionization::ionization_pkw, t, rho);
+    value2!("Ionization constant pKw (dimensionless) at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_ionization_pkw_pt, rm_steam_ionization_pkw_pt_f32, ricemath_steam::ionization::ionization_pkw_pt, p, t);
+    value1!("Ionization constant pKw (dimensionless) of saturated liquid at temperature `t` (K).", rm_steam_ionization_pkw_saturated_liquid, rm_steam_ionization_pkw_saturated_liquid_f32, ricemath_steam::ionization::ionization_pkw_saturated_liquid, t);
+    value2!("Neutral pH (dimensionless) at pressure `p` (`MPa`) and temperature `t` (K).", rm_steam_neutral_ph, rm_steam_neutral_ph_f32, ricemath_steam::ionization::neutral_ph, p, t);
 }
 pub use exports::*;
 
