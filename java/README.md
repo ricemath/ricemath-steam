@@ -8,7 +8,28 @@ This package is the Java version, in the package `com.ricemath.steam`. It uses t
 
 ## Install
 
-Add one dependency. The jar holds the C library for each platform, so you install no C library. You need Java 22 or later.
+You need Java 22 or later. The package is not on Maven Central yet. Until then, build it from the source. You need the Rust tools.
+
+```sh
+git clone https://github.com/ricemath/ricemath-steam.git
+cd ricemath-steam
+cargo build --release -p ricemath-steam-capi
+mkdir -p java/out
+javac --release 22 -d java/out java/src/main/java/com/ricemath/steam/*.java
+jar --create --file java/ricemath-steam.jar -C java/out .
+```
+
+Run your program with the jar, the C library and native access on:
+
+```sh
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
+  -cp java/ricemath-steam.jar:. YourProgram
+```
+
+The system property `ricemath.steam.lib` names the C library.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -26,25 +47,7 @@ Gradle:
 implementation 'com.ricemath:ricemath-steam:0.1.2'
 ```
 
-Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.steam.lib`.
-
-To build the package from a checkout instead, you need the Rust tools.
-
-```sh
-git clone https://github.com/ricemath/ricemath-steam.git
-cd ricemath-steam
-cargo build --release -p ricemath-steam-capi
-mkdir -p java/out
-javac --release 22 -d java/out java/src/main/java/com/ricemath/steam/*.java
-```
-
-Run your program with the C library and with native access on:
-
-```sh
-java --enable-native-access=ALL-UNNAMED \
-  -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
-  -cp java/out:. YourProgram
-```
+The jar will hold the C library for each platform, so you install no C library. Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.steam.lib`.
 
 The package looks for the C library in this order:
 
