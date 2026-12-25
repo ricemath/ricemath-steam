@@ -142,4 +142,72 @@ mod tests {
             assert!(page.contains(required), "missing {required}");
         }
     }
+
+    #[test]
+    fn matrix_has_ten_entries_with_levels_fma_off_replay_and_count() {
+        // Given the workflow, when read, then 10 entries, flags, replay and the count of 10 exist.
+        let text = workflow();
+        let matrix = text
+            .split("        include:\n")
+            .nth(1)
+            .unwrap()
+            .split("    runs-on:")
+            .next()
+            .unwrap();
+        let entries: Vec<&str> = matrix.split("          - target: ").skip(1).collect();
+        assert_eq!(entries.len(), 10);
+        let wanted = [
+            ("x86_64-unknown-linux-gnu", "baseline"),
+            ("aarch64-unknown-linux-gnu", "baseline"),
+            ("x86_64-apple-darwin", "baseline"),
+            ("aarch64-apple-darwin", "baseline"),
+            ("x86_64-pc-windows-msvc", "baseline"),
+            ("aarch64-pc-windows-msvc", "baseline"),
+            ("x86_64-unknown-linux-gnu", "x86-64-v3"),
+            ("x86_64-unknown-linux-gnu", "x86-64-v4"),
+            ("x86_64-pc-windows-msvc", "x86-64-v3"),
+            ("x86_64-pc-windows-msvc", "x86-64-v4"),
+        ];
+        for (target, level) in wanted {
+            let want = format!("{target}\n");
+            let level_line = format!("level: {level}\n");
+            assert!(
+                entries
+                    .iter()
+                    .any(|e| e.starts_with(&want) && e.contains(&level_line)),
+                "missing {target} {level}"
+            );
+        }
+        assert!(matrix.contains("os: windows-11-arm\n"));
+        for required in [
+            "-C target-cpu={0} -C target-feature=-fma",
+            "-arch=$arch -host_arch=$arch",
+            "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+            "--example fixture_results",
+            "tests/test_replay.py",
+            "RICEMATH_STEAM_RESULTS",
+            "tests/c-archives/cpu.rs",
+            "built and not run",
+            "test \"${#archives[@]}\" -eq 10",
+            "name: c-archive-${{ matrix.target }}-${{ matrix.level }}",
+        ] {
+            assert!(text.contains(required), "missing {required}");
+        }
+        assert!(!text.contains("target-cpu=native"));
+        assert!(!text.contains("-eq 5"));
+    }
+
+    #[test]
+    fn archive_table_lists_normal_archive_first() {
+        // Given the C page, when read, then the table has every level and baseline comes first.
+        let page =
+            fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))
+                .unwrap();
+        let first_baseline = page.find("| `baseline`").expect("baseline row");
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            assert!(first_baseline < page.find(&format!("| `{level}`")).expect(level));
+        }
+        assert!(page.contains("aarch64-pc-windows-msvc"));
+        assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    }
 }
