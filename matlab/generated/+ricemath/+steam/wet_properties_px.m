@@ -5,6 +5,7 @@ function varargout = wet_properties_px(p, x)
 %   Inputs (real double or single arrays; scalars broadcast; single gives single):
 %     p  pressure in MPa
 %     x  vapor fraction (dimensionless)
+%   An input may be a struct with fields value and std_dev (docs/matlab.md).
 %
 %   Output r: array, the input shape with a last dimension of 4.
 %
