@@ -183,12 +183,15 @@ package body Ricemath_Steam.Generic_State_Uncertain is
          declare
             H : Long_Float :=
               3.0e-3 * (if abs X0 (I) > 1.0 then abs X0 (I) else 1.0);
-            Coarse, Fine : Long_Vector;
+            Coarse, Mid, Fine : Long_Vector;
             Good : Boolean;
          begin
             --  Near the edge of the range the step shrinks until it fits.
             for Try in 1 .. 12 loop
-               Five (Wide, X0, I, H, Plain.Count, Coarse, Good);
+               Five (Wide, X0, I, 2.0 * H, Plain.Count, Coarse, Good);
+               if Good then
+                  Five (Wide, X0, I, H, Plain.Count, Mid, Good);
+               end if;
                if Good then
                   Five (Wide, X0, I, H / 2.0, Plain.Count, Fine, Good);
                end if;
@@ -200,8 +203,11 @@ package body Ricemath_Steam.Generic_State_Uncertain is
                  (Plain.Count, Gradient_Reason'Access);
             end if;
             for K in 1 .. Plain.Count loop
-               --  Richardson step: the error of the five-point rule is h**4.
-               Slopes (K) (I) := (16.0 * Fine (K) - Coarse (K)) / 15.0;
+               --  Romberg: the five-point rule has the error h**4, one
+               --  step removes h**4 and the next removes h**6.
+               Slopes (K) (I) :=
+                 (64.0 * ((16.0 * Fine (K) - Mid (K)) / 15.0)
+                  - (16.0 * Mid (K) - Coarse (K)) / 15.0) / 63.0;
             end loop;
          end;
       end loop;
