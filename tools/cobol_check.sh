@@ -13,3 +13,5 @@ sh cobol/tests/run_four.sh
 sh cobol/tests/run_missing.sh
 cobc -x -I cobol/copy -o "$out/uncertain_half" cobol/examples/uncertain_half.cob "$lib" -lm -ldl -lpthread
 "$out/uncertain_half" tests/data/uncertain_reference.tsv
+cobc -x -I cobol/copy -o "$out/uncertain_rest" cobol/examples/uncertain_rest.cob "$lib" -lm -ldl -lpthread
+"$out/uncertain_rest" tests/data/uncertain_reference.tsv

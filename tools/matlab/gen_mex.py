@@ -24,7 +24,10 @@ UNITS = {
     "rho": "density in kg/m^3",
     "h": "specific enthalpy in kJ/kg",
     "s": "specific entropy in kJ/(kg K)",
+    "v": "specific volume in m^3/kg",
     "x": "vapor fraction (dimensionless)",
+    "value1": "first input value, in the unit of its input code",
+    "value2": "second input value, in the unit of its input code",
     "wavelength": "vacuum wavelength in micrometres",
 }
 KINDS = "invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error"

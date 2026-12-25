@@ -372,8 +372,12 @@ Every function with a `_u` or `_propagate` form in `capi/include/ricemath_steam_
 
 ## COBOL status
 
-COBOL has `-U` entries for `surface_tension`, `saturation_pressure`, `saturation_temperature` and, in
-`cobol/examples/uncertain_half.cob`, for the first 16 of the 31 other in-scope functions in alphabetical order
-(`b23_pressure` to `saturated_liquid`). These 16 functions have no interior formula seam (see the table
-above), so no seam case exists for them. The 15 functions from `saturated_liquid_region3` to `wet_properties_px`
-have no COBOL form yet; a later row writes them. No function is excluded from COBOL.
+COBOL has `-U` entries for `surface_tension`, `saturation_pressure`, `saturation_temperature`, in
+`cobol/examples/uncertain_half.cob` for the first 16 of the 31 other in-scope functions in alphabetical order
+(`b23_pressure` to `saturated_liquid`), and in `cobol/examples/uncertain_rest.cob` for the 15 that remain
+(`saturated_liquid_region3` to `wet_properties_px`). The first 16 have no interior formula seam (see the table
+above), so no seam case exists for them. The remaining program checks the seam S4 on `state_pt` (the
+temperature field is a corner with a `near_limit` note, the density field is `unavailable`), the
+`near_limit` note of `saturated_vapor_region3`, a correlated case on `viscosity`, and a finite-difference
+check for `thermal_conductivity` and `thermal_conductivity_rho_t`, which have no table rows. No function
+is excluded from COBOL: every `_propagate` function has a `-U` entry.
