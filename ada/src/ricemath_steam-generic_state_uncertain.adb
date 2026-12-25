@@ -248,18 +248,24 @@ package body Ricemath_Steam.Generic_State_Uncertain is
         (Inputs, Limits, Plain.Count, Nominals (Plain), Slopes);
    end Run;
 
-   --  Region 3 from p and t: rho solves p (rho, t) = p, so the gradient
-   --  comes from the smooth (rho, t) form and the implicit function rule.
-   function Run_Pt
+   --  A call that solves for one forward variable (rho of region 3 from p
+   --  and t, or t of region 5 from p and h or s): the gradient comes from
+   --  the smooth forward form and the implicit function rule. Unknown is the
+   --  forward variable that is solved for, Con the output that equals the
+   --  constraint input Ci, and Fixed the forward variable that is input Fi.
+   function Run_Implicit
      (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
-      Plain : Flat) return Uncertain.Vector_Result;
-   function Run_Pt
+      Plain : Flat;
+      Forward : not null access function (X : In_Vec) return Flat;
+      X0 : In_Vec; Unknown, Con, Ci, Fi : Positive)
+      return Uncertain.Vector_Result;
+   function Run_Implicit
      (Inputs : Uncertain.Measured_Array; Limits : Uncertain.Limit_Array;
-      Plain : Flat) return Uncertain.Vector_Result
+      Plain : Flat;
+      Forward : not null access function (X : In_Vec) return Flat;
+      X0 : In_Vec; Unknown, Con, Ci, Fi : Positive)
+      return Uncertain.Vector_Result
    is
-      function Wide (X : In_Vec) return Flat;
-      function Wide (X : In_Vec) return Flat is
-        (G3 (W3.Region3 (X (1), X (2))));
       Slopes : Uncertain.Slope_Table := [others => [others => 0.0]];
       Jac : Uncertain.Slope_Table;
       Good : Boolean;
@@ -267,22 +273,24 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       if not Plain.Ok then
          return (Ok => False, Failure => Plain.Failure);
       end if;
-      Jacobian (Wide'Access, [Plain.V (3), Inputs (2).Value, 0.0], 2,
-                Plain.Count, Jac, Good);
-      if not Good or else Jac (1) (1) = 0.0 then
+      Jacobian (Forward, X0, 2, Plain.Count, Jac, Good);
+      if not Good or else Jac (Con) (Unknown) = 0.0 then
          return Uncertain.Unavailable_Vector
            (Plain.Count, Gradient_Reason'Access);
       end if;
       for K in 1 .. Plain.Count loop
-         Slopes (K) (1) := Jac (K) (1) / Jac (1) (1);
-         Slopes (K) (2) :=
-           Jac (K) (2) - Jac (K) (1) * Jac (1) (2) / Jac (1) (1);
+         Slopes (K) (Ci) := Jac (K) (Unknown) / Jac (Con) (Unknown);
+         Slopes (K) (Fi) := Jac (K) (Fi)
+           - Jac (K) (Unknown) * Jac (Con) (Fi) / Jac (Con) (Unknown);
       end loop;
-      Slopes (1) := [1.0, 0.0, 0.0];
-      Slopes (2) := [0.0, 1.0, 0.0];
+      --  The fixed input and the constrained output are inputs by definition.
+      Slopes (Fi) := [others => 0.0];
+      Slopes (Fi) (Fi) := 1.0;
+      Slopes (Con) := [others => 0.0];
+      Slopes (Con) (Ci) := 1.0;
       return Uncertain.Propagate_Vector
         (Inputs, Limits, Plain.Count, Nominals (Plain), Slopes);
-   end Run_Pt;
+   end Run_Implicit;
    function One (Vec : Uncertain.Vector_Result) return Result;
    function One (Vec : Uncertain.Vector_Result) return Result is
      (if Vec.Ok then (Ok => True, Item => Vec.Items (1))
@@ -334,11 +342,19 @@ package body Ricemath_Steam.Generic_State_Uncertain is
    end Region3;
 
    function Region3_Pt (P, T : Measured) return Vector_Result is
+      function Forward (X : In_Vec) return Flat;
+      function Forward (X : In_Vec) return Flat is
+        (G3 (W3.Region3 (X (1), X (2))));
+      Plain : constant Flat :=
+        F3 (R3.Region3_Pt (Uncertain.To_Real (P.Value),
+                           Uncertain.To_Real (T.Value)));
    begin
-      return Run_Pt ([P, T], [Lim (P_Name'Access, 0.0, 100.0),
-                              Lim (T_Name'Access, 647.096, 863.15)],
-                     F3 (R3.Region3_Pt (Uncertain.To_Real (P.Value),
-                                        Uncertain.To_Real (T.Value))));
+      return Run_Implicit
+        ([P, T], [Lim (P_Name'Access, 0.0, 100.0),
+                  Lim (T_Name'Access, 647.096, 863.15)], Plain,
+         Forward'Access, [(if Plain.Ok then Plain.V (3) else 0.0),
+                          T.Value, 0.0], Unknown => 1, Con => 1,
+         Ci => 1, Fi => 2);
    end Region3_Pt;
 
    function Region5 (P, T : Measured) return Vector_Result is
@@ -352,39 +368,49 @@ package body Ricemath_Steam.Generic_State_Uncertain is
    end Region5;
 
    function Region5_Ph (P, H : Measured) return Vector_Result is
-      function Wide (X : In_Vec) return Flat is
-        (G5 (W5.Region5_Ph (X (1), X (2))));
+      function Forward (X : In_Vec) return Flat;
+      function Forward (X : In_Vec) return Flat is
+        (G5 (W5.Region5 (X (1), X (2))));
       Lo : constant W5.Core.Values.State_Result :=
         W5.Region5 (P.Value, 1073.15);
       Hi : constant W5.Core.Values.State_Result :=
         W5.Region5 (P.Value, 2273.15);
+      Plain : constant Flat :=
+        F5 (R5.Region5_Ph (Uncertain.To_Real (P.Value),
+                           Uncertain.To_Real (H.Value)));
    begin
-      return Run ([P, H],
-                  [Lim (P_Name'Access, 0.0, 50.0),
-                   Lim (H_Name'Access,
-                        (if Lo.Ok then Lo.Value.H else -Big),
-                        (if Hi.Ok then Hi.Value.H else Big))],
-                  F5 (R5.Region5_Ph (Uncertain.To_Real (P.Value),
-                                     Uncertain.To_Real (H.Value))),
-                  Wide'Access);
+      return Run_Implicit
+        ([P, H],
+         [Lim (P_Name'Access, 0.0, 50.0),
+          Lim (H_Name'Access,
+               (if Lo.Ok then Lo.Value.H else -Big),
+               (if Hi.Ok then Hi.Value.H else Big))],
+         Plain, Forward'Access,
+         [P.Value, (if Plain.Ok then Plain.V (2) else 0.0), 0.0],
+         Unknown => 2, Con => 6, Ci => 2, Fi => 1);
    end Region5_Ph;
 
    function Region5_Ps (P, S : Measured) return Vector_Result is
-      function Wide (X : In_Vec) return Flat is
-        (G5 (W5.Region5_Ps (X (1), X (2))));
+      function Forward (X : In_Vec) return Flat;
+      function Forward (X : In_Vec) return Flat is
+        (G5 (W5.Region5 (X (1), X (2))));
       Lo : constant W5.Core.Values.State_Result :=
         W5.Region5 (P.Value, 1073.15);
       Hi : constant W5.Core.Values.State_Result :=
         W5.Region5 (P.Value, 2273.15);
+      Plain : constant Flat :=
+        F5 (R5.Region5_Ps (Uncertain.To_Real (P.Value),
+                           Uncertain.To_Real (S.Value)));
    begin
-      return Run ([P, S],
-                  [Lim (P_Name'Access, 0.0, 50.0),
-                   Lim (S_Name'Access,
-                        (if Lo.Ok then Lo.Value.S else -Big),
-                        (if Hi.Ok then Hi.Value.S else Big))],
-                  F5 (R5.Region5_Ps (Uncertain.To_Real (P.Value),
-                                     Uncertain.To_Real (S.Value))),
-                  Wide'Access);
+      return Run_Implicit
+        ([P, S],
+         [Lim (P_Name'Access, 0.0, 50.0),
+          Lim (S_Name'Access,
+               (if Lo.Ok then Lo.Value.S else -Big),
+               (if Hi.Ok then Hi.Value.S else Big))],
+         Plain, Forward'Access,
+         [P.Value, (if Plain.Ok then Plain.V (2) else 0.0), 0.0],
+         Unknown => 2, Con => 7, Ci => 2, Fi => 1);
    end Region5_Ps;
 
    function Region5_Thermal_Coefficients (P, T : Measured)
