@@ -1651,6 +1651,14 @@ The [full change log](https://github.com/ricemath/ricemath-steam/blob/main/CHANG
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-steam/issues).
 
+**Where the package is available:**
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (CPython 3.11 and later) | wheels (`cp311-abi3`) | on PyPI |
+| Other platforms with Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python (3.14t) | wheels without abi3 | built by the workflow, not on PyPI yet |
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

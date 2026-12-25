@@ -81,7 +81,8 @@ top, pkg = (tomllib.load(open(p, "rb")) for p in ("Cargo.toml", "python/pyo3/Car
 assert pkg["lib"]["crate-type"] == ["cdylib"], pkg["lib"]
 dep = pkg["dependencies"]["pyo3"]
 assert dep["version"].startswith("=") and dep["version"].count(".") == 2, dep
-assert sorted(dep["features"]) == ["abi3-py311", "extension-module"], dep
+assert sorted(dep["features"]) == ["extension-module"], dep
+assert pkg["features"] == {"default": ["abi3"], "abi3": ["pyo3/abi3-py311"], "free-threaded": []}, pkg["features"]
 assert pkg["lints"] == {"workspace": True} and pkg["workspace"]["lints"] == top["workspace"]["lints"]
 assert not any("numpy" in n for n in [*pkg["dependencies"], *pkg.get("dev-dependencies", {})])
 "#,

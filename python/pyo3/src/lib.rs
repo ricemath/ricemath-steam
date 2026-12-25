@@ -9,6 +9,8 @@
 //! layer raises for the same C status, from [`fault_of`], the function of the C library.
 #![forbid(unsafe_code)]
 
+mod keep;
+
 use std::ffi::CString;
 
 use pyo3::prelude::*;
@@ -234,7 +236,11 @@ functions! {
 }
 
 /// The module `pyrmathsteam._native_pyo3`.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let globals = m.dict();
     globals.set_item("__name__", MODULE)?;

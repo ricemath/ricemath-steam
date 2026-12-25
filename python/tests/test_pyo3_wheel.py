@@ -112,14 +112,14 @@ def test_pyproject_builds_with_maturin() -> None:
     maturin = data["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == "pyrmathsteam._native_pyo3"
-    assert "pyo3/abi3-py311" in maturin["features"]
     assert maturin["python-packages"] == ["pyrmathsteam"]
     assert {"path": "pyrmathsteam/_lib/*", "format": "wheel"} in maturin["include"]
     assert (ROOT / "python" / maturin["manifest-path"]).is_file()
     for layer in ("_functions.py", "_native.py", "_errors.py", "_types.py"):
         assert (ROOT / "python/pyrmathsteam" / layer).is_file(), layer
     cargo = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
-    assert "abi3-py311" in cargo["dependencies"]["pyo3"]["features"]
+    assert cargo["features"]["abi3"] == ["pyo3/abi3-py311"]
+    assert cargo["features"]["default"] == ["abi3"]
     assert not (ROOT / "python/setup.py").exists()
 
 
