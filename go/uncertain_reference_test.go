@@ -8,16 +8,8 @@ import (
 	"ricemath.com/steam/internal/fixture"
 )
 
-// uncertainReference calls the Go function of one row of tests/data/uncertain_reference.tsv.
-// The rows of the select, region3 and region2_metastable functions have no Go function: ok is false.
-func uncertainReference(name string, x []float64) (out []Propagated[float64], ok bool) {
-	z := make([]float64, len(x))
-	one := func(p Propagated[float64], err error) ([]Propagated[float64], bool) {
-		if err != nil {
-			return []Propagated[float64]{{Err: err}}, true
-		}
-		return []Propagated[float64]{p}, true
-	}
+// uncertainStateRows calls the state functions of the reference rows; found is false for other names.
+func uncertainStateRows(name string, x, z []float64) (out []Propagated[float64], found bool) {
 	state := func(s UncertainState[float64], err error) ([]Propagated[float64], bool) {
 		if err != nil {
 			return []Propagated[float64]{{Err: err}}, true
@@ -46,6 +38,24 @@ func uncertainReference(name string, x []float64) (out []Propagated[float64], ok
 		return state(Region5PhPropagate(x, z, nil))
 	case "region5_ps":
 		return state(Region5PsPropagate(x, z, nil))
+	}
+	return nil, false
+}
+
+// uncertainReference calls the Go function of one row of tests/data/uncertain_reference.tsv.
+// The rows of the select, region3 and region2_metastable functions have no Go function: ok is false.
+func uncertainReference(name string, x []float64) (out []Propagated[float64], ok bool) {
+	z := make([]float64, len(x))
+	one := func(p Propagated[float64], err error) ([]Propagated[float64], bool) {
+		if err != nil {
+			return []Propagated[float64]{{Err: err}}, true
+		}
+		return []Propagated[float64]{p}, true
+	}
+	if got, found := uncertainStateRows(name, x, z); found {
+		return got, true
+	}
+	switch name {
 	case "saturation_pressure":
 		return one(SaturationPressurePropagate(x, z, nil))
 	case "saturation_pressure_slope":
