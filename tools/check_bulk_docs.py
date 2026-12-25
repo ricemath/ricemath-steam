@@ -22,9 +22,10 @@ import re
 import runpy
 import sys
 import tempfile
+import types
 
 
-def load_check_bulk() -> object:
+def load_check_bulk() -> types.ModuleType:
     """Load tools/check_bulk.py (the script folder is not on the path in isolated mode)."""
     path = pathlib.Path(__file__).resolve().parent / "check_bulk.py"
     spec = importlib.util.spec_from_file_location("check_bulk", path)

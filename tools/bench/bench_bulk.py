@@ -7,10 +7,11 @@ Prints one line for each case: function, rows, ns for each row of the loop and o
 """
 
 import array
+import importlib
 import sys
 import time
 
-import pyrmathsteam
+pyrmathsteam = importlib.import_module("pyrmathsteam")
 
 ROWS = (1000, 100000)
 WORK = 2_000_000
