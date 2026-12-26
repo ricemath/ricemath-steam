@@ -1501,6 +1501,38 @@ code 0, 1.77771523435052
 
 - **Method:** Calls the Rust function of the same name; the results are the same.
 
+### `steam_state`
+
+- **In plain words:** Gives all properties of water or steam at a pressure and a temperature, with the phase, in one record. You do not need to join small functions.
+- **Call:** `int32_t rm_steam_steam_state(double p, double t, rm_steam_whole_state *out, rm_steam_error_detail *detail);` Single precision: `rm_steam_steam_state_f32` with `float` inputs and `rm_steam_whole_state_f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | `double` | MPa | pressure | more than 0 and at most 100 (at most 50 when `t` is above 1073.15) |
+| `t` | `double` | K | temperature | from 273.15 to 1173.15 |
+
+  `out` must not be null. `detail` may be null. The caller owns both and the library allocates no memory. The inputs are plain numbers; a caller with measured inputs uses `rm_steam_state_pt_u`, `rm_steam_saturation_temperature_u` and the other `_u` functions.
+
+- **Result:** An `rm_steam_whole_state` written to `out`: `phase` (`RM_STEAM_PHASE_LIQUID` 1, `RM_STEAM_PHASE_VAPOR` 2 or `RM_STEAM_PHASE_SUPERCRITICAL` 3), `region` (1, 2, 3 or 5), `state` (an `rm_steam_state`), `saturation_temperature` (K), `saturation_pressure` (MPa), `difference_to_saturation` (K; above 0 is superheat), `viscosity` (Pa s) and `thermal_conductivity` (W/(m K)). A field that can be absent is the value, NaN when absent, with an `int32_t` flag `has_<field>` (1 when it has a value, else 0): `has_saturation_temperature`, `has_saturation_pressure`, `has_difference_to_saturation`, `has_thermal_conductivity`. The function returns the status code (0 on success) and writes `out` only on success.
+- **Errors:** the return value is the code `kind + 256 * (position + 1)`.
+  - `RM_STEAM_INVALID_INPUT` (kind 1): an input is NaN, infinite or not more than 0. The detail names `p` or `t`. Give a finite number.
+  - `RM_STEAM_OUT_OF_RANGE` (kind 2): an input is outside its limits, or the point is in region 3 below 647.096 K (it needs the density). Give a value inside the limits of the Inputs table.
+  - `RM_STEAM_NULL_POINTER` (kind 4): `out` is null. Give a valid pointer.
+- **Example:**
+
+```c
+rm_steam_whole_state w;
+int32_t code = rm_steam_steam_state(1.0, 300.0, &w, NULL);
+printf("code %d, phase %d, region %d, %.9g, has_sat %d\n", (int)code, (int)w.phase, (int)w.region, w.state.rho, (int)w.has_saturation_temperature);
+```
+
+```text
+code 0, phase 1, region 1, 996.960320, has_sat 1
+```
+
+- **Method:** Calls the Rust function `whole_task::steam_state`; the results are the same.
+
 ### `ionization_pkw`
 
 - **In plain words:** Tells you the ionization constant of water as pKw, when you know temperature and density.
