@@ -6,7 +6,7 @@ bulk call takes the whole column in one call and fills the result columns.
 `docs/benchmarks.md` has the measured numbers.
 
 The bulk call exists in Rust (`ricemath_steam::bulk::call_batch`), in C (`rm_steam_call_batch`)
-and in Python (`call_batch` and `call_array`). It works for the 45 functions of the table
+in Python (`call_batch` and `call_array`), in R (`steam_bulk`), in MATLAB (`ricemath_steam_bulk`) and in Fortran (`steam_bulk`). It works for the 45 functions of the table
 `ricemath_steam::bulk::FUNCTIONS`: the functions whose inputs and results are all real numbers.
 
 ## The rules
@@ -234,6 +234,44 @@ int32_t rc = rm_steam_call_batch(id, n, inputs, input_lens, outputs, status);
 ```
 
 The header is `ricemath_steam_bulk.h`. See [docs/c-api.md](../c-api.md).
+
+## R
+
+`steam_bulk(name, ...)` makes one call into the C library for the whole column. It takes numeric
+vectors or data frame columns and returns a data frame with one column for each result and a column
+`status` (0, 1, 2 or 3, the codes above). A failed row has `NA` in each result column.
+`steam_bulk_calls()` counts the calls into the library. A state function names its columns `p`, `t`,
+`rho`, `v`, `u`, `h`, `s`, `cp`, `cv`, `w`; a function with one result has the column `value`.
+
+```r
+t <- c(300, -1, 700, 450)
+out <- steam_bulk("saturation_pressure", t)   # out$value is NA in rows 2 and 3
+out$status                                    # 0 1 2 0
+steam_bulk("viscosity", df$rho, 400)          # one constant input and one column
+```
+
+## MATLAB
+
+`[outs, status] = ricemath_steam_bulk(name, x1, ...)` makes one call into the C library through the MEX
+gateway. `outs` is a cell with one column vector for each result; `status` is an `int32` column. An
+input of one element is used for every row; other lengths that differ throw
+`ricemath:steam:invalid_input` and nothing is written.
+
+```matlab
+[outs, status] = ricemath_steam_bulk('saturation_pressure', [300; -1; 700; 450]);
+% status is [0; 1; 2; 0]; outs{1}(2) and outs{1}(3) are NaN
+```
+
+## Fortran
+
+`steam_bulk(name, inputs, input_lens, outputs, status)` of the module `ricemath_steam` makes one call
+into the C library. `inputs(:, i)` is input `i` and `input_lens(i)` its length (the rows, or 1);
+`outputs(:, k)` is result `k`; `status` has one code for each row. The result is 0, or -1 (unknown
+function), -2 (wrong number of columns) or -3 (a length that is not the rows and not 1).
+
+```fortran
+code = steam_bulk("saturation_pressure", t, [4], p, status)
+```
 
 ## Speed
 

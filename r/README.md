@@ -277,6 +277,13 @@ Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pres
 Not in this language yet: `thermal_conductivity`.
 
 
+## Bulk call for a column
+
+`steam_bulk("saturation_pressure", t)` runs a function on a whole column with one call into the C
+library. It returns a data frame with the result columns and a `status` column; a failed row has `NA`
+in the results and its code in `status`. A vector of length 1 is used for every row. See
+[docs/guide/bulk-data.md](../docs/guide/bulk-data.md).
+
 ## Measured inputs
 
 Plain calls do not change. A call with plain numbers has the same type and the same result bits as before.

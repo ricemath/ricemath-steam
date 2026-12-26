@@ -645,10 +645,12 @@ Go (native port, no cgo): all functions of this section, as `StatePx`, `StateTx`
 
 Ada (native port): the generic packages `Generic_State_Pairs` (`State_Px`, `State_Tx`, `State_Ts`, `State_Tv`, `State_Trho`, `State_Pv`, `State_Hs`, `Pressures_Ts`), `Generic_By_Name` (`State_From`, `Property_Of`, `Property_Text`) and `Generic_Ionization` (`Pkw`, `Pkw_Pt`, `Pkw_Saturated_Liquid`, `Neutral_Ph`) have all of the functions of this section. Example: `Pkw (300.0, 1000.0)` gives 13.906672; the AUnit test checks it against the reference file. The page `docs/ada.md` has the details.
 
-## Sources of the other functions of the bulk table
+## Bulk functions in R, MATLAB and Fortran
 
-These functions have no section above. Each row of a bulk call uses the plain
-function of the same name.
+The 45 functions of the bulk table are available as one call for a whole column in R (`steam_bulk`),
+MATLAB (`ricemath_steam_bulk`) and Fortran (`steam_bulk`), as in Rust, C and Python. Each row uses the
+plain function of the same name, so the sources below are the sources of the row. Go, JavaScript,
+Java and C# do not have the bulk call yet.
 
 ## Sources of the other functions of the bulk table
 
