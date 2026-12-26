@@ -274,8 +274,8 @@ FIXED = (
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
 FOLDERS = ("src/", "tests/", "examples/", "benches/")
-# Paths outside FOLDERS that a test reads; a name that ends in "/" is a folder. None so far.
-EXTRA = ()
+# Paths outside FOLDERS that the crate or a test reads; a name that ends in "/" is a folder.
+EXTRA = ("docs/guide/bulk-data.md",)
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 

@@ -14,7 +14,7 @@ repository = "https://github.com/ricemath/ricemath-steam"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
-    "/CITATION.cff", "/Cargo.toml",
+    "/CITATION.cff", "/Cargo.toml", "/docs/guide/bulk-data.md",
     "!/tests/doc_examples.rs", "!/tests/float.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
     "!/tests/sverif.rs", "!/tests/plain_api_unchanged.rs", "!/tests/support/**",
     "!/tests/tool_present/**",
