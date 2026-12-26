@@ -13,6 +13,7 @@ citations:
   - source: "IAPWS R7-97(2012), International Association for the Properties of Water and Steam; docs/sources/iapws-if97-rev.pdf"
     locator: "section 6.2; equations (18), (19); table 10 including footnote (ideal coefficients); tables 12, 16, 17 (properties, residual coefficients and derivatives); table 18 (verification); equations (1), (9) (R and triple-point pressure)"
     read: direct
+    work: iapws_r7_97
 validation:
   - route: O
     what: "tools/oracle/gen_region2_metastable.py: analytic mpmath derivatives at 60 digits, checked against mpmath.diff at 100 digits; bounds from independent float64 Horner mirror, rounded once for f32"

@@ -14,6 +14,7 @@ citations:
   - source: "IAPWS R8-97, Release on the Static Dielectric Constant of Ordinary Water Substance for Temperatures from 238 K to 873 K and Pressures up to 1000 MPa (docs/sources/iapws-r8-97-dielectric.pdf)"
     locator: "Equations 3, 4, 5 and 7, Tables 1, 2 and 4, as named in the module doc of src/dielectric.rs"
     read: direct
+    work: iapws_r8_97
 validation:
   - route: O
     what: "no independent generator file yet; the named errors of the range checks are tested for f32 and f64"

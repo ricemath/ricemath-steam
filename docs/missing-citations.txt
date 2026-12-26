@@ -35,11 +35,11 @@ state_ph	source not read (read: none); a number from memory is not a source
 state_ps	source not read (read: none); a number from memory is not a source
 state_pt	source not read (read: none); a number from memory is not a source
 state_pv	no source named; the solver and its forward equations are not traced to a read source
-state_px	no citation in spec/ yet; the bulk check needs one
-state_trho	no citation in spec/ yet; the bulk check needs one
+state_px	no source named; the solver and its forward equations are not traced to a read source
+state_trho	no source named; the solver and its forward equations are not traced to a read source
 state_ts	no source named; the solver and its forward equations are not traced to a read source
 state_tv	no source named; the solver and its forward equations are not traced to a read source
-state_tx	no citation in spec/ yet; the bulk check needs one
+state_tx	no source named; the solver and its forward equations are not traced to a read source
 surface_tension	source not read (read: none); a number from memory is not a source
 surface_tension_propagate	same as surface_tension, which is not complete
 surface_tension_u	same as surface_tension, which is not complete

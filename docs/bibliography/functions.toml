@@ -353,13 +353,13 @@ refs = [
 ]
 
 ["state_px"]
-kind = "definition"
+kind = "algorithm"
 method = "docs/methods/state_pairs.md#state_px"
 refs = []
 note = "no source named; the forward equations are gaps"
 
 ["state_tx"]
-kind = "definition"
+kind = "algorithm"
 method = "docs/methods/state_pairs.md#state_tx"
 refs = []
 note = "no source named; the forward equations are gaps"
@@ -383,7 +383,7 @@ refs = []
 note = "no source named; the forward equations are gaps"
 
 ["state_trho"]
-kind = "definition"
+kind = "algorithm"
 method = "docs/methods/state_pairs.md#state_trho"
 refs = []
 note = "no source named; the forward equations are gaps"

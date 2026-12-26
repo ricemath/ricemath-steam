@@ -7,8 +7,8 @@ Run: python3 -I tools/check_bulk.py [root].
    function that is not.
 2. Each function of the table has a citation in a spec of `spec/` (a `functions:` list and a
    `citations:` list with at least one `source:`) or is named in `docs/missing-citations.txt`
-   (one name per line, `#` starts a comment). A function that has a citation and is also on
-   the list is an error (the list must not keep a stale gap).
+   (one name per line, then an optional tab and a reason; `#` starts a comment). The list also holds
+   the incomplete functions of docs/bibliography/; `tools/bibliography.py --check` keeps it exact.
 """
 
 import pathlib
@@ -54,7 +54,7 @@ def missing_list(root: pathlib.Path) -> set[str]:
     """Return the names in `docs/missing-citations.txt`."""
     path = root / "docs/missing-citations.txt"
     lines = path.read_text().splitlines() if path.exists() else []
-    stripped = (line.split("#", 1)[0].strip() for line in lines)
+    stripped = (line.split("#", 1)[0].split("\t", 1)[0].strip() for line in lines)
     return {name for name in stripped if name}
 
 
@@ -70,10 +70,6 @@ def faults_of(root: pathlib.Path) -> list[str]:
     faults += [
         f"{name}: in the bulk table, no citation in spec/ and not in docs/missing-citations.txt"
         for name in sorted(in_table - have - gaps)
-    ]
-    faults += [
-        f"{name}: has a citation in spec/ and is still in docs/missing-citations.txt"
-        for name in sorted(in_table & have & gaps)
     ]
     return faults
 

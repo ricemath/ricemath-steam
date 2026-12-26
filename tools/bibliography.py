@@ -183,7 +183,7 @@ def faults(root: pathlib.Path) -> list[str]:
         for fname in names:
             if READS.get(read, 0) > best.get((fname, key), 0):
                 out.append(f"spec/{spec}: read {read} for {fname} is more than the register says; lower it or fix the register")
-    expected = rendered(root, works, funcs)
+    expected = rendered(works, funcs)
     for rel, text in expected.items():
         path = root / rel
         if not path.exists() or path.read_text(encoding="utf-8") != text:
@@ -196,7 +196,7 @@ def bib_key(key: str) -> str:
     return re.sub(r"[^A-Za-z0-9_:-]", "_", key)
 
 
-def rendered(root: pathlib.Path, works: dict, funcs: dict) -> dict[str, str]:
+def rendered(works: dict, funcs: dict) -> dict[str, str]:
     """Return the generated files: path to text."""
     bib: list[str] = []
     page = ["# Bibliography", "",
@@ -229,7 +229,7 @@ def main(argv: list[str]) -> int:
     if "--write" in argv:
         works = load(root / "docs/bibliography/works.toml")
         funcs = load(root / "docs/bibliography/functions.toml")
-        for rel, text in rendered(root, works, funcs).items():
+        for rel, text in rendered(works, funcs).items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
         return 0
