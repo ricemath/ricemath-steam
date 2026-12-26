@@ -17,7 +17,7 @@ The package is in this repository. It is not in a package registry, and it has n
 ### Build with Octave
 
 Install Octave 8 or later, its development tools (`mkoctfile`), Cargo, Python 3 (for the
-package function index), and a C compiler. From the repository root on Linux, the gate uses:
+package function index), and a C compiler. From the repository root on Linux, use:
 
 ```sh
 nice -n 10 cargo build --offline --locked --release -j 2 -p ricemath-steam-capi
