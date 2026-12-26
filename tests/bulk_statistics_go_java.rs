@@ -71,10 +71,14 @@ fn statistics_are_made_by_the_library_not_the_slow_language() {
 #[test]
 fn present_functions_keep_their_signature() {
     // Given Go and Java, when the plain bulk function is read, then its signature is as before.
-    assert!(read("go/cgo/bulk.go")
-        .contains("func Bulk(name string, columns ...[]float64) (BulkResult, error) {"));
-    assert!(read("java/src/main/java/com/ricemath/steam/Steam.java")
-        .contains("public static BulkResult bulk(String name, double[]... columns) {"));
+    assert!(
+        read("go/cgo/bulk.go")
+            .contains("func Bulk(name string, columns ...[]float64) (BulkResult, error) {")
+    );
+    assert!(
+        read("java/src/main/java/com/ricemath/steam/Steam.java")
+            .contains("public static BulkResult bulk(String name, double[]... columns) {")
+    );
 }
 
 #[test]
