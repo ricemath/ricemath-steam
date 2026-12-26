@@ -667,9 +667,32 @@ Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pres
 - **Errors:** Throws `SteamException` with kind `InvalidInput` for nonfinite inputs, nonpositive temperature or pressure, or invalid density or wavelength. `OutOfRange` means a stated limit was exceeded; `NoValue` means the result is not finite. Checks follow argument order.
 - **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result type and same result bits. You need nothing from this section to use the library.
+
+When a measured input has an uncertainty, use the method with the same name and give each input as a `Measured(value, stdDev)`, in the order of the plain method. `Measured.Exact(x)` is an exact input. The result holds the value (the same bits as the plain call), the standard deviation `StdDev` and the `Gradient`. A state gives one such result for each field.
+
+```csharp
+using RiceMath.Steam;
+
+State plain = Steam.Region1(3.0, 300.0);
+StateMeasured s = Steam.Region1(new Measured(3.0, 0.05), new Measured(300.0, 2.0));
+Console.WriteLine($"h = {s.H.Value:F6} +/- {s.H.StdDev:F6} kJ/kg");
+Console.WriteLine(Steam.SaturationPressure(new Measured(273.4, 0.2)));
+```
+
+```text
+PLACEHOLDER
+```
+
+The second line shows a warning. `near_limit` means the nominal value plus or minus 2 standard deviations leaves the range of the input. The result is complete; the warning is in `Warnings` and in `ToString`. A nominal value outside the range is an error, as in the plain call. At a jump, an output is unavailable: `IsAvailable` is false, and reading `Value` or `StdDev` throws a `SteamException` of kind `Unavailable` with the reason. A negative, infinite or NaN standard deviation throws `SteamException` of kind `InvalidStdDev`.
+
+The lower level method with the ending `Propagate` (for example `Steam.Region1Propagate`) takes spans of values and standard deviations and a row-major correlation matrix (empty means independent inputs).
+
 ## Errors
 
-Each error is a `SteamException`. Its property `Kind` is an `ErrorKind`: `InvalidInput`, `OutOfRange`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`. It also has `ArgumentPosition` (zero-based, or -1), `Field` (the name of the argument), `Reason` (words), `Set` (which of the next values are valid), `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`. The status number of the C library is never given to you. The program goes on after the exception: catch it and fix the input.
+Each error is a `SteamException`. Its property `Kind` is an `ErrorKind`: `InvalidInput`, `OutOfRange`, `NoValue`, `NullPointer`, `Panic`, `UnknownError`, and for uncertain calls `InvalidStdDev`, `UncertainUnsupported` and `Unavailable`. It also has `ArgumentPosition` (zero-based, or -1), `Field` (the name of the argument), `Reason` (words), `Set` (which of the next values are valid), `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`. The status number of the C library is never given to you. The program goes on after the exception: catch it and fix the input.
 
 ## Threads and memory
 

@@ -323,7 +323,105 @@ void Pairs()
     Require(e3.Kind is ErrorKind.InvalidInput or ErrorKind.OutOfRange, "ionization bad t: " + e3.Kind);
 }
 
-foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes, Pairs })
+// Plain calls with double and float arguments must compile without a cast and keep their bits.
+void PlainCalls()
+{
+    State a = Steam.Region1(3.0, 300.0);
+    StateF32 b = Steam.Region1(3.0f, 300.0f);
+    double c = Steam.SaturationPressure(400.0);
+    float d = Steam.SaturationPressure(400.0f);
+    double e = Steam.ThermalConductivity(1.0, 500.0);
+    double[] f = Steam.ThermalCoefficientsPt(1.0, 500.0);
+    Require(a.H > 0 && b.H > 0 && c > 0 && d > 0 && e > 0 && f.Length == 3, "plain calls");
+    Require(BitConverter.DoubleToInt64Bits(Steam.Region1(new Measured(3.0, 0.05), new Measured(300.0, 2.0)).H.Value)
+        == BitConverter.DoubleToInt64Bits(a.H), "uncertain value differs from plain value");
+    Require(BitConverter.DoubleToInt64Bits(Steam.SaturationPressure(Measured.Exact(400.0)).Value)
+        == BitConverter.DoubleToInt64Bits(c), "exact input value differs from plain value");
+    Require(Steam.SaturationPressure(Measured.Exact(400.0)).StdDev == 0.0, "exact input gives std_dev 0");
+}
+
+// Reference table: value and gradient of each row, at the relative tolerance 1e-9.
+void UncertainReference()
+{
+    int rows = 0;
+    foreach (string line in File.ReadLines(Path.Combine(root, "tests/data/uncertain_reference.tsv")))
+    {
+        if (line.StartsWith('#') || line.Length == 0)
+        {
+            continue;
+        }
+
+        string[] c = line.Split('\t');
+        string name = c[0] == "conductivity_background" ? "thermal_conductivity_background" : c[0];
+        double[] x = c[1].Split(',').Select(Num).ToArray();
+        int k = int.Parse(c[2], CultureInfo.InvariantCulture);
+        double[] want = c[3..].Select(Num).ToArray();
+        MethodInfo? method = typeof(Steam).GetMethod(Pascal(name), Enumerable.Repeat(typeof(Measured), x.Length).ToArray());
+        if (method == null)
+        {
+            failures.Add($"uncertain {name}: no overload");
+            continue;
+        }
+
+        object? got = method.Invoke(null, x.Select(v => (object)Measured.Exact(v)).ToArray());
+        MeasuredResult[] outs = got switch
+        {
+            StateMeasured s => s.ToArray(),
+            MeasuredResult[] m => m,
+            MeasuredResult one => [one],
+            _ => throw new InvalidOperationException(name),
+        };
+        MeasuredResult r = outs[k];
+        bool Near(double g, double w, double scale) =>
+            Math.Abs(g - w) <= (1e-9 * Math.Max(Math.Abs(g), Math.Abs(w))) + (1e-14 * (1.0 + Math.Abs(scale)));
+        Require(Near(r.Value, want[0], 0.0), $"{line}: value {r.Value}");
+        Require(r.StdDev == 0.0, $"{line}: std_dev {r.StdDev}");
+        for (int i = 0; i < x.Length; i++)
+        {
+            Require(Near(r.Gradient[i], want[1 + i], r.Value), $"{line}: gradient {i} {r.Gradient[i]}");
+        }
+
+        rows++;
+    }
+
+    Require(rows > 250, "uncertain reference rows: " + rows);
+}
+
+// A measured input: std_dev propagates, a limit gives a warning, a bad std_dev is an error.
+void UncertainBehaviour()
+{
+    MeasuredResult sat = Steam.SaturationPressure(new Measured(400.0, 1.0));
+    double slope = Steam.SaturationPressureSlope(400.0);
+    Require(Math.Abs(sat.StdDev - Math.Abs(slope)) < 1e-6 * Math.Abs(slope) && sat.Warnings.Count == 0, $"std_dev {sat.StdDev} slope {slope}");
+    MeasuredResult edge = Steam.SaturationPressure(new Measured(273.4, 0.2));
+    Require(edge.Warnings.Count == 1 && edge.Warnings[0].StartsWith("near_limit", StringComparison.Ordinal)
+        && edge.ToString().Contains("near_limit", StringComparison.Ordinal), "near_limit warning: " + edge);
+    double cov = Steam.Region1Propagate([3.0, 300.0], [0.05, 2.0], [1.0, 0.5, 0.5, 1.0]).H.StdDev;
+    double ind = Steam.Region1Propagate([3.0, 300.0], [0.05, 2.0], default).H.StdDev;
+    Require(cov != ind, "correlation matrix has no effect");
+    foreach (double bad in new[] { -1.0, double.NaN, double.PositiveInfinity })
+    {
+        SteamException e = Assert(() => Steam.SaturationPressure(new Measured(400.0, bad)));
+        Require(e.Kind == ErrorKind.InvalidStdDev && e.Message.Contains("std_dev", StringComparison.Ordinal), "bad std_dev: " + e.Message);
+    }
+
+    SteamException range = Assert(() => Steam.SaturationPressure(new Measured(-1.0, 1.0)));
+    Require(range.Kind is ErrorKind.InvalidInput or ErrorKind.OutOfRange, "nominal outside range: " + range.Kind);
+}
+
+// The example on csharp/README.md prints the text of the page.
+void ReadmeExample()
+{
+    string readme = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
+    Match m = Regex.Match(readme, @"## Numbers with an uncertainty.*?```text\n(.*?)```", RegexOptions.Singleline);
+    Require(m.Success, "README has no uncertainty example");
+    StateMeasured s = Steam.Region1(new Measured(3.0, 0.05), new Measured(300.0, 2.0));
+    MeasuredResult ps = Steam.SaturationPressure(new Measured(273.4, 0.2));
+    string text = FormattableString.Invariant($"h = {s.H.Value:F6} +/- {s.H.StdDev:F6} kJ/kg\n{ps}\n");
+    Require(m.Success && m.Groups[1].Value == text, "README output differs: " + text);
+}
+
+foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes, Pairs, PlainCalls, UncertainReference, UncertainBehaviour, ReadmeExample })
 {
     test();
 }

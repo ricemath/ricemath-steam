@@ -89,6 +89,10 @@ public sealed record StateMeasured(
     MeasuredResult P, MeasuredResult T, MeasuredResult Rho, MeasuredResult V, MeasuredResult U,
     MeasuredResult H, MeasuredResult S, MeasuredResult Cp, MeasuredResult Cv, MeasuredResult W)
 {
+    /// <summary>The ten fields in the order of the plain <see cref="State"/>.</summary>
+    /// <returns>The fields.</returns>
+    public MeasuredResult[] ToArray() => [P, T, Rho, V, U, H, S, Cp, Cv, W];
+
     /// <summary>Shows each field.</summary>
     /// <returns>The text.</returns>
     public override string ToString() =>
