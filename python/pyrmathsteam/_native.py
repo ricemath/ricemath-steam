@@ -43,7 +43,7 @@ class StateF32(ctypes.Structure):
 
 
 def _whole_fields(scalar: type, state: type) -> tuple[tuple[str, type], ...]:
-    """The fields of `rm_steam_whole_state` in the order of the header."""
+    """Return the fields of `rm_steam_whole_state` in the order of the header."""
     i32 = ctypes.c_int32
     return (
         ("phase", i32),

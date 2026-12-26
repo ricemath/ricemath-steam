@@ -96,8 +96,6 @@ __all__ = [
     "state_pv_f32",
     "state_px",
     "state_px_f32",
-    "steam_state",
-    "steam_state_f32",
     "state_trho",
     "state_trho_f32",
     "state_ts",
@@ -106,6 +104,8 @@ __all__ = [
     "state_tv_f32",
     "state_tx",
     "state_tx_f32",
+    "steam_state",
+    "steam_state_f32",
     "surface_tension",
     "surface_tension_f32",
     "thermal_coefficients_pt",
@@ -202,10 +202,6 @@ class State:
 
 @dataclass(frozen=True)
 class SteamState:
-    """All properties at (p, t) in one record: units p MPa, t K, rho kg/m^3, h kJ/kg,
-    viscosity Pa s, thermal_conductivity W/(m K), saturation values K and MPa.
-    An absent field is None. Example: steam_state(p=1.0, t=300.0).phase is Phase.LIQUID."""
-
     phase: Phase
     region: Region
     state: State
