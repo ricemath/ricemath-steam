@@ -421,7 +421,77 @@ void ReadmeExample()
     Require(m.Success && m.Groups[1].Value == text, "README output differs: " + text);
 }
 
-foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes, Pairs, PlainCalls, UncertainReference, UncertainBehaviour, ReadmeExample })
+
+void Bulk()
+{
+    bool Same(double a, double b) => BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b);
+
+    // Scenario: good rows agree and the bad row is marked (bad row first and last).
+    double[] temps = { -1.0, 300.0, 400.0, 450.0, 500.0, 700.0 };
+    BulkResult r = Steam.Bulk("saturation_pressure", temps);
+    for (int i = 0; i < temps.Length; i++)
+    {
+        try
+        {
+            double plain = Steam.SaturationPressure(temps[i]);
+            Require(r.Status[i] == 0 && Same(r.Outputs[0][i], plain), $"bulk row {i} differs from the plain call");
+        }
+        catch (SteamException)
+        {
+            Require(r.Status[i] != 0 && double.IsNaN(r.Outputs[0][i]), $"bulk bad row {i} not marked");
+        }
+    }
+
+    Require(r.Status[0] == 1 && r.Status[5] == 2, "bulk codes: first 1, last 2");
+
+    // Scenario: one library call for 1000 rows.
+    double[] many = Enumerable.Range(0, 1000).Select(i => 280.0 + (0.3 * i)).ToArray();
+    long before = Steam.BulkCalls;
+    BulkResult big = Steam.Bulk("saturation_pressure", many);
+    Require(Steam.BulkCalls - before == 1, "bulk: one call into the C library");
+    Require(big.Status.Length == 1000 && Same(big.Outputs[0][777], Steam.SaturationPressure(many[777])), "bulk row 777");
+
+    // Scenario: a constant input applies to each row.
+    double[] rho = { 900.0, 950.0, 1000.0 };
+    BulkResult v = Steam.Bulk("viscosity", rho, new[] { 400.0 });
+    for (int i = 0; i < rho.Length; i++)
+    {
+        Require(Same(v.Outputs[0][i], Steam.Viscosity(rho[i], 400.0)), $"bulk constant second input, row {i}");
+    }
+
+    BulkResult w = Steam.Bulk("viscosity", new[] { 1000.0 }, new[] { 400.0, 500.0 });
+    Require(Same(w.Outputs[0][1], Steam.Viscosity(1000.0, 500.0)), "bulk constant first input");
+
+    // Scenario: edge lengths follow the C rule.
+    BulkResult empty = Steam.Bulk("saturation_pressure", Array.Empty<double>());
+    Require(empty.Status.Length == 0 && empty.Outputs[0].Length == 0, "bulk empty column");
+    BulkResult one = Steam.Bulk("saturation_pressure", new[] { 300.0 });
+    Require(one.Status.Length == 1 && Same(one.Outputs[0][0], Steam.SaturationPressure(300.0)), "bulk one row");
+    BulkResult st = Steam.Bulk("saturated_liquid", new[] { 300.0, 400.0 });
+    Require(st.Outputs.Length == 10 && Same(st.Outputs[1][1], Steam.SaturatedLiquid(400.0).T), "bulk state columns");
+    foreach (Action refused in new Action[]
+    {
+        () => Steam.Bulk("viscosity", new[] { 900.0, 950.0, 1000.0 }, new[] { 400.0, 500.0 }),
+        () => Steam.Bulk("viscosity", Array.Empty<double>(), new[] { 400.0, 500.0 }),
+        () => Steam.Bulk("no_such_function", new[] { 1.0 }),
+        () => Steam.Bulk("viscosity", new[] { 1.0 }),
+    })
+    {
+        bool refusedCall = false;
+        try
+        {
+            refused();
+        }
+        catch (ArgumentException)
+        {
+            refusedCall = true;
+        }
+
+        Require(refusedCall, "bulk: a bad call was accepted");
+    }
+}
+
+foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes, Pairs, Bulk, PlainCalls, UncertainReference, UncertainBehaviour, ReadmeExample })
 {
     test();
 }

@@ -946,7 +946,7 @@ The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also r
 `ricemath_steam::bulk::call_batch` runs one of 45 functions on a whole column of rows with one
 call. An input of length 1 is used for every row. A bad row gives NaN and a status code; the other
 rows are good. Each value has the same bits as the plain call. The call is also in C
-(`rm_steam_call_batch`) and in Python (`call_batch` and `call_array`), R (`steam_bulk`), MATLAB (`ricemath_steam_bulk`) and Fortran (`steam_bulk`). Go, JavaScript, Java and C# do not have it yet. See the guide
+(`rm_steam_call_batch`) and in Python (`call_batch` and `call_array`), R (`steam_bulk`), MATLAB (`ricemath_steam_bulk`), Fortran (`steam_bulk`), Go (`steamcgo.Bulk`, package `ricemath.com/steam/cgo`) JavaScript (`bulk` of the loaded wasm module), Java (`Steam.bulk`) and C# (`Steam.Bulk`). Ada, Perl, COBOL and Excel do not have it yet. See the guide
 [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md) and the numbers in
 [docs/benchmarks.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/benchmarks.md).
 

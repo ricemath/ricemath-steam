@@ -508,6 +508,7 @@ call into the C library; `status(i)` is 0 for a good row. A bad row has NaN resu
 [docs/guide/bulk-data.md](../docs/guide/bulk-data.md).
 
 ## Inputs with an uncertainty
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
 
 Give each input as one `measured` (`value`, `std_dev`), in the order of the plain procedure. The
 same name now also takes `measured` and gives a `measured_out`. The plain call and the uncertain
