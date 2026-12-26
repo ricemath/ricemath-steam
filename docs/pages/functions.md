@@ -723,7 +723,7 @@ Ada (native port): the generic packages `Generic_State_Pairs` (`State_Px`, `Stat
 ## Bulk statistics in the call
 
 `ricemath_steam::bulk::call_batch_stats` and `merge_statistics` (C: `rm_steam_call_batch_stats`,
-`rm_steam_stats_merge`; Python: the keywords `summary`, `limits`, `histogram`, `groups`, `values`
+`rm_steam_stats_merge`; Go: `steamcgo.BulkStats` and `steamcgo.StatsMerge`; Java: `Steam.bulkStats` and `BulkStatistics.merge`; Python: the keywords `summary`, `limits`, `histogram`, `groups`, `values`
 and `first_row` of `call_array` and `call_batch`) record the bulk statistics of one result column
 in the same pass. The statistics describe the results of the formula, not the uncertainty of the
 inputs; a failed row is counted and left out; a percentile from a histogram is a range between two
@@ -737,7 +737,7 @@ bin edges. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-st
 The 45 functions of the bulk table are available as one call for a whole column in R (`steam_bulk`),
 MATLAB (`ricemath_steam_bulk`), Fortran (`steam_bulk`), Go (`steamcgo.Bulk`) JavaScript (`bulk` of
 the wasm module), Java (`Steam.bulk`) and C# (`Steam.Bulk`), as in Rust, C and Python. Each row uses the plain function of the same name, so the
-sources below are the sources of the row. Ada, Perl, COBOL and Excel do not have the bulk call yet.
+sources below are the sources of the row. Ada, Perl, COBOL and Excel do not have the bulk call yet, and list `call_batch_stats` and `merge_statistics` as missing.
 
 ## Sources of the other functions of the bulk table
 

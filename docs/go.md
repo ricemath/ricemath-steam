@@ -295,4 +295,11 @@ The [Go function reference](../go/README.md#thermalconductivity) gives calls, ra
 one call into the C library (`rm_steam_call_batch`). Inputs are `[]float64`; an input of length 1 is used
 for every row. It returns `BulkResult` with `Outputs` (one `[]float64` for each result) and `Status`
 (one code for each row: 0, 1 invalid_input, 2 out_of_range, 3 no_value). A bad row has NaN results.
-See [docs/guide/bulk-data.md](guide/bulk-data.md). The pure Go package has no bulk call.
+The function `Bulk` does not change.
+
+`steamcgo.BulkStats(name, opts, columns...)` is the second function: the same call with a
+`steamcgo.StatsOptions` value (`Summary`, `Limits`, `Histogram`, `Groups`, `NoValues`, `Column`,
+`FirstRow`). It returns `BulkStatsResult`, which has the fields of `BulkResult` and `Stats` with the named
+fields `Summary`, `Limits`, `Histogram` and `Groups`. The library calculates the statistics in the same
+call; nothing is calculated in Go. `steamcgo.StatsMerge(a, b)` joins the statistics of two parts of equal
+shape. See [docs/guide/bulk-data.md](guide/bulk-data.md). The pure Go package has no bulk call.
