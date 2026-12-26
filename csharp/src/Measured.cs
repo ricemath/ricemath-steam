@@ -105,9 +105,7 @@ internal static unsafe class UncertainCore
 
     private static IntPtr Export(string name) => Exports.GetOrAdd(name, n =>
     {
-        Loader.Ensure();
-        IntPtr handle = NativeLibrary.Load(Loader.LibraryName, typeof(Loader).Assembly, null);
-        return NativeLibrary.GetExport(handle, n);
+        return NativeLibrary.GetExport(Loader.Open(), n);
     });
 
     private static string NoteText(int note)

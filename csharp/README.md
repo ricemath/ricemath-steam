@@ -683,7 +683,8 @@ Console.WriteLine(Steam.SaturationPressure(new Measured(273.4, 0.2)));
 ```
 
 ```text
-PLACEHOLDER
+h = 115.331273 +/- 8.346151 kJ/kg
+0.0006224069939472532 +/- 9.02764984888284E-06 [near_limit: input 't' is within 2 standard deviations of a limit]
 ```
 
 The second line shows a warning. `near_limit` means the nominal value plus or minus 2 standard deviations leaves the range of the input. The result is complete; the warning is in `Warnings` and in `ToString`. A nominal value outside the range is an error, as in the plain call. At a jump, an output is unavailable: `IsAvailable` is false, and reading `Value` or `StdDev` throws a `SteamException` of kind `Unavailable` with the reason. A negative, infinite or NaN standard deviation throws `SteamException` of kind `InvalidStdDev`.
