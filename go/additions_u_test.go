@@ -7,14 +7,17 @@ import (
 )
 
 // fdGrad is the central-difference gradient of a plain function of n inputs.
-func fdGrad(f func(x []float64) (float64, error), x []float64, h []float64) []float64 {
+func fdGrad(f func(x []float64) (float64, error), x, h []float64) []float64 {
 	g := make([]float64, len(x))
 	for i := range x {
 		a, b := append([]float64(nil), x...), append([]float64(nil), x...)
 		a[i] += h[i]
 		b[i] -= h[i]
-		fa, _ := f(a)
-		fb, _ := f(b)
+		fa, errA := f(a)
+		fb, errB := f(b)
+		if errA != nil || errB != nil {
+			return nil
+		}
 		g[i] = (fa - fb) / (2 * h[i])
 	}
 	return g
@@ -67,9 +70,9 @@ func TestDielectricRefractiveGradients(t *testing.T) {
 				corr[i][j] = 1
 			}
 		}
-		ind, _ := c.prop(c.x, s, nil)
+		ind, errInd := c.prop(c.x, s, nil)
 		cor, err := c.prop(c.x, s, corr)
-		if err != nil || cor.Output.StdDev == ind.Output.StdDev {
+		if errInd != nil || err != nil || cor.Output.StdDev == ind.Output.StdDev {
 			t.Fatalf("%s correlation: %v %v", c.name, cor.Output.StdDev, ind.Output.StdDev)
 		}
 		sum := 0.0
@@ -94,12 +97,12 @@ func TestDielectricDiagnostics(t *testing.T) {
 		t.Fatalf("%+v %v", u, err)
 	}
 	// rho = 0 has a vertical slope in rho only when the std_dev is not zero.
-	if _, err := DielectricConstantPropagate([]float64{400, 0}, []float64{0, 0}, nil); err != nil {
+	if _, err = DielectricConstantPropagate([]float64{400, 0}, []float64{0, 0}, nil); err != nil {
 		t.Fatalf("exact rho=0: %v", err)
 	}
 	r, err := RefractiveIndexU(Measured[float64]{Value: 300, StdDev: 0}, Measured[float64]{Value: 900, StdDev: 0}, Measured[float64]{Value: 0.6, StdDev: 0})
-	want, _ := RefractiveIndex(300., 900., 0.6)
-	if err != nil || r.Value != want || r.StdDev != 0 {
+	want, errW := RefractiveIndex(300., 900., 0.6)
+	if errW != nil || err != nil || r.Value != want || r.StdDev != 0 {
 		t.Fatalf("%+v %v", r, err)
 	}
 }

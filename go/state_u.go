@@ -161,7 +161,7 @@ func Region1U[T Numeric](p, t Measured[T]) (UncertainState[T], error) {
 
 // Region1Propagate takes slices of values and standard deviations and an optional correlation matrix.
 func Region1Propagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	return propagateState(region1Formula(), func() error { _, e := Region1(value[0], value[1]); return e }, value, stdDev, corr)
+	return propagateState(ptrTo(region1Formula()), func() error { _, e := Region1(value[0], value[1]); return e }, value, stdDev, corr)
 }
 
 // Region2U is Region2 with the uncertainty of p and t, in plain-call order.
@@ -171,7 +171,7 @@ func Region2U[T Numeric](p, t Measured[T]) (UncertainState[T], error) {
 
 // Region2Propagate takes slices of values and standard deviations and an optional correlation matrix.
 func Region2Propagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	return propagateState(region2Formula(), func() error { _, e := Region2(value[0], value[1]); return e }, value, stdDev, corr)
+	return propagateState(ptrTo(region2Formula()), func() error { _, e := Region2(value[0], value[1]); return e }, value, stdDev, corr)
 }
 
 // Region5U is Region5 with the uncertainty of p and t, in plain-call order.
@@ -181,5 +181,5 @@ func Region5U[T Numeric](p, t Measured[T]) (UncertainState[T], error) {
 
 // Region5Propagate takes slices of values and standard deviations and an optional correlation matrix.
 func Region5Propagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	return propagateState(region5Formula(), func() error { _, e := Region5(value[0], value[1]); return e }, value, stdDev, corr)
+	return propagateState(ptrTo(region5Formula()), func() error { _, e := Region5(value[0], value[1]); return e }, value, stdDev, corr)
 }

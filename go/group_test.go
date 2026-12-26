@@ -8,8 +8,11 @@ import (
 
 // fdSlope is a central difference of plain f at x.
 func fdSlope(f func(float64) (float64, error), x, h float64) float64 {
-	a, _ := f(x + h)
-	b, _ := f(x - h)
+	a, errA := f(x + h)
+	b, errB := f(x - h)
+	if errA != nil || errB != nil {
+		return math.NaN()
+	}
 	return (a - b) / (2 * h)
 }
 
@@ -52,8 +55,8 @@ func TestOneInputGroups(t *testing.T) {
 		}
 		// U equals Propagate for the same std_dev.
 		u, err := g.u(Measured[float64]{Value: g.x, StdDev: 1e-3})
-		p, _ := g.prop([]float64{g.x}, []float64{1e-3}, [][]float64{{1}})
-		if err != nil || u.Value != want || u.StdDev != p.Output.StdDev || u.StdDev == 0 {
+		p, errP := g.prop([]float64{g.x}, []float64{1e-3}, [][]float64{{1}})
+		if errP != nil || err != nil || u.Value != want || u.StdDev != p.Output.StdDev || u.StdDev == 0 {
 			t.Fatalf("%s U: %+v vs %+v", g.name, u, p.Output)
 		}
 		// A correlation matrix of the wrong size, a bad std_dev and a plain error.
@@ -77,14 +80,17 @@ func TestNearLimitWarning(t *testing.T) {
 	if err != nil || u.Warning == nil || u.Warning.String() != "near_limit: t" {
 		t.Fatalf("%+v %v", u, err)
 	}
-	u, _ = B23PressureU(Measured[float64]{Value: 700, StdDev: 1})
-	if u.Warning != nil {
+	u, err = B23PressureU(Measured[float64]{Value: 700, StdDev: 1})
+	if err != nil || u.Warning != nil {
 		t.Fatal("unexpected warning")
 	}
 }
 
 func TestFloat32Forms(t *testing.T) {
-	want, _ := SaturationPressure(float32(400))
+	want, errW := SaturationPressure(float32(400))
+	if errW != nil {
+		t.Fatal(errW)
+	}
 	u, err := SaturationPressureU(Measured[float32]{Value: 400, StdDev: 0.5})
 	if err != nil || u.Value != want {
 		t.Fatalf("%v %v want %v", u, err, want)
