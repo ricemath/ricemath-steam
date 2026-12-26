@@ -38,16 +38,17 @@ public final class BulkStatsTest {
         double min = Double.POSITIVE_INFINITY;
         double max = Double.NEGATIVE_INFINITY;
         double sum = 0;
-        for (double v : x) {
-            try {
-                double p = Steam.saturationPressure(v);
-                count++;
-                sum += p;
-                min = Math.min(min, p);
-                max = Math.max(max, p);
-            } catch (SteamException e) {
+        BulkResult plainRows = Steam.bulk("saturation_pressure", x);
+        for (int i = 0; i < x.length; i++) {
+            if (plainRows.status()[i] != 0) {
                 failed++;
+                continue;
             }
+            double p = plainRows.outputs()[0][i];
+            count++;
+            sum += p;
+            min = Math.min(min, p);
+            max = Math.max(max, p);
         }
         BulkStatistics.Summary s = r.statistics().summary();
         Check.require(failed > 0, "the rows must have failed rows");
@@ -70,6 +71,7 @@ public final class BulkStatsTest {
     /** Scenario: named fields, values: false, one call into the C library. */
     static void namedFieldsNoValuesOneCall() {
         double[] x = {300, 350, 400};
+        double[] plain = Steam.bulk("saturation_pressure", x).outputs()[0];
         long before = Steam.bulkCalls();
         BulkStatsResult r = Steam.bulkStats("saturation_pressure",
                 BulkStatistics.Options.none().withSummary().withValues(false), x);
@@ -77,8 +79,7 @@ public final class BulkStatsTest {
         BulkStatistics.Summary s = r.statistics().summary();
         Check.require(r.outputs().length == 0 && s.count() == 3 && s.failed() == 0, "counts differ");
         Check.require(s.min().row() == 0 && s.max().row() == 2
-                && same(s.min().value(), Steam.saturationPressure(300))
-                && same(s.max().value(), Steam.saturationPressure(400)) && !Double.isNaN(s.stdDev()), "extremes differ");
+                && same(s.min().value(), plain[0]) && same(s.max().value(), plain[2]) && !Double.isNaN(s.stdDev()), "extremes differ");
         Check.require(r.statistics().histogram() == null && r.statistics().limits().isEmpty()
                 && r.statistics().groups().isEmpty(), "unasked statistics are present");
     }

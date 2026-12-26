@@ -15,6 +15,7 @@ import java.util.List;
  * @param limits for each limit, the rows below it and at or above it
  * @param histogram the histogram, or null when none was asked for
  * @param groups one summary for each group number from 0
+ * @param shape the shape of the call, kept for the merge
  */
 public record BulkStatistics(Summary summary, List<LimitCount> limits, Histogram histogram, List<Summary> groups,
         Shape shape) {
@@ -86,42 +87,82 @@ public record BulkStatistics(Summary summary, List<LimitCount> limits, Histogram
      */
     public record Options(boolean summary, double[] limits, HistogramSpec histogram, int[] groups, boolean values,
             int column, long firstRow) {
-        /** No statistics; the result columns are kept. */
+        /**
+         * No statistics; the result columns are kept.
+         *
+         * @return the options
+         */
         public static Options none() {
             return new Options(false, null, null, null, true, 0, 0);
         }
 
-        /** Returns these options with the summary asked for. */
+        /**
+         * Returns these options with the summary asked for.
+         *
+         * @return the new options
+         */
         public Options withSummary() {
             return new Options(true, limits, histogram, groups, values, column, firstRow);
         }
 
-        /** Returns these options with the limits set. */
+        /**
+         * Returns these options with the limits set.
+         *
+         * @param l the limits
+         * @return the new options
+         */
         public Options withLimits(double... l) {
             return new Options(summary, l, histogram, groups, values, column, firstRow);
         }
 
-        /** Returns these options with a histogram. */
+        /**
+         * Returns these options with a histogram.
+         *
+         * @param low the low edge
+         * @param high the high edge
+         * @param bins the number of bins
+         * @return the new options
+         */
         public Options withHistogram(double low, double high, int bins) {
             return new Options(summary, limits, new HistogramSpec(low, high, bins), groups, values, column, firstRow);
         }
 
-        /** Returns these options with a group number for each row. */
+        /**
+         * Returns these options with group numbers.
+         *
+         * @param g the group numbers
+         * @return the new options
+         */
         public Options withGroups(int... g) {
             return new Options(summary, limits, histogram, g, values, column, firstRow);
         }
 
-        /** Returns these options with the result columns kept or left out. */
+        /**
+         * Returns these options with the columns kept or left out.
+         *
+         * @param keep true to keep the columns
+         * @return the new options
+         */
         public Options withValues(boolean keep) {
             return new Options(summary, limits, histogram, groups, keep, column, firstRow);
         }
 
-        /** Returns these options with the result column of the statistics. */
+        /**
+         * Returns these options with the result column.
+         *
+         * @param c the column
+         * @return the new options
+         */
         public Options withColumn(int c) {
             return new Options(summary, limits, histogram, groups, values, c, firstRow);
         }
 
-        /** Returns these options with the row number of the first row. */
+        /**
+         * Returns these options with the first row.
+         *
+         * @param r the row
+         * @return the new options
+         */
         public Options withFirstRow(long r) {
             return new Options(summary, limits, histogram, groups, values, column, r);
         }
