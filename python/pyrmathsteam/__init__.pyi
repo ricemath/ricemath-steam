@@ -2,6 +2,7 @@
 import enum
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 __all__ = [
     "InvalidInputError",
@@ -12,7 +13,9 @@ __all__ = [
     "PanicError",
     "Region",
     "State",
+    "Statistics",
     "SteamError",
+    "Summary",
     "UnknownError",
     "__version__",
     "b23_pressure",
@@ -146,6 +149,27 @@ class Region(enum.IntEnum):
     HIGH_TEMPERATURE_STEAM = 5
 
 @dataclass(frozen=True)
+class Summary:
+    count: int
+    failed: int
+    mean: float | None
+    variance: float | None
+    std_dev: float | None
+    min: tuple[int, float] | None
+    max: tuple[int, float] | None
+
+class Statistics:
+    @property
+    def summary(self) -> Summary | None: ...
+    @property
+    def limits(self) -> tuple[tuple[float, int, int], ...]: ...
+    @property
+    def histogram(self) -> dict[str, object] | None: ...
+    @property
+    def groups(self) -> tuple[Summary, ...]: ...
+    def merge(self, other: Statistics) -> Statistics: ...
+
+@dataclass(frozen=True)
 class State:
     p: float
     t: float
@@ -227,9 +251,31 @@ def dielectric_constant_f32(t: float, rho: float) -> float: ...
 def refractive_index(t: float, rho: float, wavelength: float) -> float: ...
 def refractive_index_f32(t: float, rho: float, wavelength: float) -> float: ...
 def call_batch(
-    function: str, inputs: Sequence[object], outputs: Sequence[object], status: object
-) -> None: ...
-def call_array(function: str, inputs: Sequence[object]) -> tuple[tuple[object, ...], object]: ...
+    function: str,
+    inputs: Sequence[object],
+    outputs: Sequence[object] | None,
+    status: object,
+    *,
+    summary: bool = False,
+    limits: Sequence[float] | None = None,
+    histogram: tuple[float, float, int] | None = None,
+    groups: Sequence[int] | None = None,
+    values: bool = True,
+    column: int = 0,
+    first_row: int = 0,
+) -> Statistics | None: ...
+def call_array(
+    function: str,
+    inputs: Sequence[object],
+    *,
+    summary: bool = False,
+    limits: Sequence[float] | None = None,
+    histogram: tuple[float, float, int] | None = None,
+    groups: Sequence[int] | None = None,
+    values: bool = True,
+    column: int = 0,
+    first_row: int = 0,
+) -> Any: ...
 
 # State pairs, by name and ionization (ctypes layer; need the C library).
 def state_px(p: float, x: float) -> State: ...

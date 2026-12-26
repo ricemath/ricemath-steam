@@ -8,6 +8,7 @@ C library. Both give the same public names, signatures, results and error classe
 import importlib
 
 from ._bulk import call_array, call_batch
+from ._bulk_stats import Statistics, Summary
 from ._types import NAMES, LibraryNotFoundError, Region, State
 
 _ERRORS = (
@@ -53,7 +54,9 @@ __all__ = [
     "PanicError",
     "Region",
     "State",
+    "Statistics",
     "SteamError",
+    "Summary",
     "UnknownError",
     "__version__",
     "call_array",

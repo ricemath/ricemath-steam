@@ -3,3 +3,4 @@ Plan: add C stats struct fn + merge, python kwargs for call_array/call_batch, te
 - capi/src/bulk_stats.rs builds; next header, capi test, python, spec
 - capi lib clippy clean + 3 capi tests pass; fixing test lint then python
 - capi tests lint clean; writing python/pyrmathsteam/_bulk_stats.py
+- python _bulk_stats.py + call_batch/call_array kwargs written; next python test, rust driver test, spec, docs

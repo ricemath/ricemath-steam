@@ -166,27 +166,68 @@ def _compiled() -> ModuleType | None:
 
 
 def call_batch(
-    function: str, inputs: Sequence[object], outputs: Sequence[object], status: object
-) -> None:
+    function: str,
+    inputs: Sequence[object],
+    outputs: Sequence[object] | None,
+    status: object,
+    *,
+    summary: bool = False,
+    limits: Sequence[float] | None = None,
+    histogram: tuple[float, float, int] | None = None,
+    groups: Sequence[int] | None = None,
+    values: bool = True,
+    column: int = 0,
+    first_row: int = 0,
+) -> Statistics | None:
     """Run `function` on a column of rows; one call into the library for the whole array.
 
     `inputs` holds one buffer of `float64` for each input of the function (length = rows, or 1 for
     one value used in every row), `outputs` one writable buffer of `float64` for each result (length
     = rows) and `status` a writable buffer of `int32` with one entry for each row. A bad row has NaN
     results and a status other than 0. An error of the call raises `ValueError`; nothing is written.
+
+    With none of the statistics parameters the call returns None, as before. The parameters
+    `summary=True`, `limits=[...]`, `histogram=(low, high, bins)` and `groups=[...]` (one group
+    number for each row of the file, from 0) make the library record statistics of result
+    `column` in the same call, and the call returns a `Statistics`. A bad row is counted as failed
+    and left out. `first_row` is the row of the file where this chunk starts. With `values=False`
+    no result is stored: `outputs` is ignored (it can be None) and only the statistics are made.
     """
+    if _bulk_stats.wanted(summary, limits, histogram, groups, values=values):
+        stats = _bulk_stats.build(column, first_row, summary, limits, histogram, groups)
+        call_batch_stats_ctypes(function, inputs, outputs if values else None, status, stats)
+        return stats
+    if outputs is None:
+        msg = "outputs is needed when values is True"
+        raise ValueError(msg)
     module = _compiled()
     if module is None:
         call_batch_ctypes(function, inputs, outputs, status)
-        return
+        return None
     module.bulk_call_batch(function, list(inputs), list(outputs), status)
+    return None
 
 
-def call_array(function: str, inputs: Sequence[object]) -> tuple[tuple[Any, ...], Any]:
+def call_array(
+    function: str,
+    inputs: Sequence[object],
+    *,
+    summary: bool = False,
+    limits: Sequence[float] | None = None,
+    histogram: tuple[float, float, int] | None = None,
+    groups: Sequence[int] | None = None,
+    values: bool = True,
+    column: int = 0,
+    first_row: int = 0,
+) -> Any:
     """Run `function` on lists, NumPy arrays or pandas columns; return `(outputs, status)`.
 
     `outputs` is a tuple of NumPy arrays, one for each result of the function; `status` is an
     `int32` array. Needs NumPy (extra `numpy`); else it raises `ImportError` that names the extra.
+
+    With a statistics parameter (see `call_batch`) the return value is `(outputs, status, stats)`
+    with a `Statistics`; with `values=False` `outputs` is None and no result array is made. With
+    no such parameter the return value is the same as before.
     """
     try:
         numpy = importlib.import_module("numpy")
@@ -202,7 +243,25 @@ def call_array(function: str, inputs: Sequence[object]) -> tuple[tuple[Any, ...]
         numpy.ascontiguousarray(numpy.asarray(x, dtype=numpy.float64)).reshape(-1) for x in inputs
     ]
     rows = max((len(c) for c in columns), default=1)
-    outputs = tuple(numpy.empty(rows, dtype=numpy.float64) for _ in range(n_out))
     status = numpy.empty(rows, dtype=numpy.int32)
-    call_batch(function, columns, outputs, status)
-    return outputs, status
+    if not _bulk_stats.wanted(summary, limits, histogram, groups, values=values):
+        outputs = tuple(numpy.empty(rows, dtype=numpy.float64) for _ in range(n_out))
+        call_batch(function, columns, outputs, status)
+        return outputs, status
+    kept = (
+        tuple(numpy.empty(rows, dtype=numpy.float64) for _ in range(n_out)) if values else None
+    )
+    stats = call_batch(
+        function,
+        columns,
+        kept,
+        status,
+        summary=summary,
+        limits=limits,
+        histogram=histogram,
+        groups=groups,
+        values=values,
+        column=column,
+        first_row=first_row,
+    )
+    return kept, status, stats
