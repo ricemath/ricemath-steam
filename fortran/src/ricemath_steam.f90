@@ -1296,53 +1296,6 @@ module ricemath_steam
   end interface
   ! END GENERATED c_interfaces
 
-  interface
-    function c_function_id(name) bind(c, name="rm_steam_function_id") result(id)
-      import :: c_char, c_int32_t
-      character(kind=c_char), dimension(*), intent(in) :: name
-      integer(c_int32_t) :: id
-    end function c_function_id
-    function c_function_shape(id, n_in, n_out) bind(c, name="rm_steam_function_shape") result(code)
-      import :: c_int32_t, c_size_t
-      integer(c_int32_t), value :: id
-      integer(c_size_t), intent(out) :: n_in, n_out
-      integer(c_int32_t) :: code
-    end function c_function_shape
-    function c_call_batch(id, rows, inputs, input_lens, outputs, row_status) &
-        bind(c, name="rm_steam_call_batch") result(code)
-      import :: c_int32_t, c_size_t, c_ptr
-      integer(c_int32_t), value :: id
-      integer(c_size_t), value :: rows
-      type(c_ptr), dimension(*), intent(in) :: inputs
-      integer(c_size_t), dimension(*), intent(in) :: input_lens
-      type(c_ptr), dimension(*), intent(in) :: outputs
-      integer(c_int32_t), dimension(*), intent(inout) :: row_status
-      integer(c_int32_t) :: code
-    end function c_call_batch
-    function c_call_batch_stats(id, rows, inputs, input_lens, outputs, row_status, stats) &
-        bind(c, name="rm_steam_call_batch_stats") result(code)
-      import :: c_int32_t, c_size_t, c_ptr, c_stats
-      integer(c_int32_t), value :: id
-      integer(c_size_t), value :: rows
-      type(c_ptr), dimension(*), intent(in) :: inputs
-      integer(c_size_t), dimension(*), intent(in) :: input_lens
-      type(c_ptr), dimension(*), intent(in) :: outputs
-      integer(c_int32_t), dimension(*), intent(inout) :: row_status
-      type(c_stats), intent(inout) :: stats
-      integer(c_int32_t) :: code
-    end function c_call_batch_stats
-    function c_stats_merge(target, other) bind(c, name="rm_steam_stats_merge") result(code)
-      import :: c_int32_t, c_stats
-      type(c_stats), intent(inout) :: target
-      type(c_stats), intent(in) :: other
-      integer(c_int32_t) :: code
-    end function c_stats_merge
-  end interface
-
-  integer, save :: bulk_call_count = 0
-
-  integer, save :: bulk_call_count = 0
-
   !> Count, failed rows, mean, deviation, smallest and largest value of one set of rows (the
   !> rm_steam_summary of the C library). mean is NaN when no row has a value; variance and std_dev
   !> are NaN with fewer than two values; has_min and has_max are 0 when there is no value.
@@ -1391,6 +1344,53 @@ module ricemath_steam
     integer(c_size_t) :: n_group_ids
     type(c_ptr) :: groups
   end type c_stats
+
+  interface
+    function c_function_id(name) bind(c, name="rm_steam_function_id") result(id)
+      import :: c_char, c_int32_t
+      character(kind=c_char), dimension(*), intent(in) :: name
+      integer(c_int32_t) :: id
+    end function c_function_id
+    function c_function_shape(id, n_in, n_out) bind(c, name="rm_steam_function_shape") result(code)
+      import :: c_int32_t, c_size_t
+      integer(c_int32_t), value :: id
+      integer(c_size_t), intent(out) :: n_in, n_out
+      integer(c_int32_t) :: code
+    end function c_function_shape
+    function c_call_batch(id, rows, inputs, input_lens, outputs, row_status) &
+        bind(c, name="rm_steam_call_batch") result(code)
+      import :: c_int32_t, c_size_t, c_ptr
+      integer(c_int32_t), value :: id
+      integer(c_size_t), value :: rows
+      type(c_ptr), dimension(*), intent(in) :: inputs
+      integer(c_size_t), dimension(*), intent(in) :: input_lens
+      type(c_ptr), dimension(*), intent(in) :: outputs
+      integer(c_int32_t), dimension(*), intent(inout) :: row_status
+      integer(c_int32_t) :: code
+    end function c_call_batch
+    function c_call_batch_stats(id, rows, inputs, input_lens, outputs, row_status, stats) &
+        bind(c, name="rm_steam_call_batch_stats") result(code)
+      import :: c_int32_t, c_size_t, c_ptr, c_stats
+      integer(c_int32_t), value :: id
+      integer(c_size_t), value :: rows
+      type(c_ptr), dimension(*), intent(in) :: inputs
+      integer(c_size_t), dimension(*), intent(in) :: input_lens
+      type(c_ptr), dimension(*), intent(in) :: outputs
+      integer(c_int32_t), dimension(*), intent(inout) :: row_status
+      type(c_stats), intent(inout) :: stats
+      integer(c_int32_t) :: code
+    end function c_call_batch_stats
+    function c_stats_merge(target, other) bind(c, name="rm_steam_stats_merge") result(code)
+      import :: c_int32_t, c_stats
+      type(c_stats), intent(inout) :: target
+      type(c_stats), intent(in) :: other
+      integer(c_int32_t) :: code
+    end function c_stats_merge
+  end interface
+
+  integer, save :: bulk_call_count = 0
+
+
 
 contains
 
