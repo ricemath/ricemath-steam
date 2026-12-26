@@ -1,6 +1,6 @@
 //! All properties of water or steam with the phase, in one call.
 //!
-//! The specification is in spec/whole_task.yaml and the tests are in tests/whole_task.rs.
+//! The specification is in `spec/whole_task.yaml` and the tests are in `tests/whole_task.rs`.
 //!
 //! ```text
 //! pub fn steam_state<T: Float>(p: T, t: T) -> Result<SteamState<T>, Error>
@@ -17,7 +17,7 @@ use crate::float::Float;
 use crate::select::Region;
 use crate::state::State;
 use crate::uncertain::{
-    Field, Measured, Propagated, Uncertain, UncertainError, Unavailable, std_dev_of,
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, std_dev_of,
 };
 
 /// The critical pressure, `MPa` (IAPWS-IF97 constant; citation locator missing).
@@ -96,7 +96,8 @@ fn region3_gate(t: f64) -> Result<(), Error> {
 /// [`crate::select::saturated_vapor`], [`crate::state_pairs::state_px`] and
 /// [`crate::state_pairs::state_tx`] for wet steam.
 ///
-/// Range: the range of [`crate::select::state_pt`]; region 3 below 647.096 K is not supported.
+/// Range: the range of [`crate::select::state_pt`] and `t <= 1173.15` K (the limit of the viscosity);
+/// region 3 below 647.096 K is not supported.
 ///
 /// # Usage
 ///
@@ -148,8 +149,7 @@ pub fn steam_state<T: Float>(p: T, t: T) -> Result<SteamState<T>, Error> {
     } else {
         crate::region4::saturation_pressure(t).ok()
     };
-    let difference_to_saturation =
-        saturation_temperature.map(|ts| T::from_f64(tf - ts.to_f64()));
+    let difference_to_saturation = saturation_temperature.map(|ts| T::from_f64(tf - ts.to_f64()));
     Ok(SteamState {
         phase: phase_of(pf, tf),
         region,
