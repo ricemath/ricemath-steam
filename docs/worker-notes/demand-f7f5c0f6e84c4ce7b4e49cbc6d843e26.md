@@ -1,1 +1,0 @@
-- Guarded tests/bulk_statistics_go_java.rs to skip in unpacked crate package (no go/ dir); Cargo.toml left at base.
