@@ -1,1 +1,2 @@
 Plan: add C stats struct fn + merge, python kwargs for call_array/call_batch, tests, spec. Start by reading src/bulk.rs, capi, python.
+- read code; design: capi rm_steam_call_batch_stats + merge fns w/ opaque RunningSummary state; python ctypes stats path. next: write capi
