@@ -63,7 +63,7 @@ static void docs_guide(char expected[4][256]) {
     unsigned stage = 0;
     unsigned example_line = 0;
     int different = 0;
-    const char *required[] = {"not signed", "Unblock", "SmartScreen", "Owner steps",
+    const char *required[] = {"not signed", "Unblock", "SmartScreen", "by hand",
                               "public reference", "Microsoft SDK", "size checks"};
     unsigned found[sizeof required / sizeof required[0]] = {0};
     while (fgets(line, sizeof line, document) != NULL) {

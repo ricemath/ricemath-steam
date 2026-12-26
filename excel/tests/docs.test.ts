@@ -106,7 +106,7 @@ await test("Given metadata, when the document is read, then every id and require
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `docs/excel.md: missing ${section}`);
   }
-  assert.match(document, /owner steps/i);
+  assert.match(document, /Do these steps by hand/);
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.ok(!document.includes("TODO"));
   const readme = await read("README.md");
