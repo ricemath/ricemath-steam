@@ -173,13 +173,13 @@ def gap_faults(root: pathlib.Path, funcs: dict, public: dict[str, str]) -> list[
     gaps = gap_names(root)
     first = {x.strip() for x in lines_of(root / "docs/bibliography/first-gaps.txt")}
     out: list[str] = []
-    for name, module in sorted(public.items()):
-        if name not in funcs and name not in gaps:
-            out.append(
-                f"{name}: public function of {module} with no entry in "
-                f"docs/bibliography/functions.toml and not in the gap list; "
-                f"write the entry and a section in docs/methods/{module}.md"
-            )
+    out += [
+        f"{name}: public function of {module} with no entry in "
+        f"docs/bibliography/functions.toml and not in the gap list; "
+        f"write the entry and a section in docs/methods/{module}.md"
+        for name, module in sorted(public.items())
+        if name not in funcs and name not in gaps
+    ]
     for name in sorted(funcs):
         done = complete(root, funcs, name)
         if done and name in gaps:
@@ -243,7 +243,7 @@ def bib_key(key: str) -> str:
 
 def bib_entry(key: str, w: dict) -> str:
     """Return the BibTeX entry of one work."""
-    kind = {"paper": "article", "book": "book", "report": "techreport"}.get(w.get("kind"), "misc")
+    kind = {"paper": "article", "book": "book", "report": "techreport"}.get(str(w.get("kind", "")), "misc")
     pairs = [
         ("author", " and ".join(w.get("authors", []))),
         ("title", w.get("title", "")),
