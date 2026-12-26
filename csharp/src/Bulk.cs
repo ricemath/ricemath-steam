@@ -37,6 +37,35 @@ public static unsafe partial class Steam
         return Bulk(name, columns, new StatisticsRequest());
     }
 
+    /// <summary>
+    /// The bulk call with statistics. The library calculates them inside the same one call; with no
+    /// statistics asked for, the call is the plain bulk call.
+    /// </summary>
+    /// <param name="name">The function name, as in the table of the bulk call.</param>
+    /// <param name="columns">One array for each input.</param>
+    /// <param name="summary">True to ask for the summary of result column <paramref name="column"/>.</param>
+    /// <param name="limits">At most 16 limits: rows below each and rows at or above it.</param>
+    /// <param name="histogram">Low edge, high edge and number of bins.</param>
+    /// <param name="groups">One group number (0 to 63) for each row from <paramref name="firstRow"/>.</param>
+    /// <param name="values">False to keep no result column: only the statistics and the status come back.</param>
+    /// <param name="column">The result column to summarize, from 0.</param>
+    /// <param name="firstRow">The row number of the first row of the call (for group numbers and row numbers).</param>
+    /// <returns>The result, with <see cref="BulkResult.Statistics"/> set when statistics were asked for.</returns>
+    /// <exception cref="ArgumentException">As the plain bulk call, or a statistics parameter that is not allowed.</exception>
+    public static BulkResult Bulk(
+        string name,
+        double[][] columns,
+        bool summary = false,
+        double[]? limits = null,
+        (double Low, double High, int Bins)? histogram = null,
+        int[]? groups = null,
+        bool values = true,
+        int column = 0,
+        long firstRow = 0)
+    {
+        return Bulk(name, columns, new StatisticsRequest(summary, limits, histogram, groups, values, column, firstRow));
+    }
+
     private static BulkResult Bulk(string name, double[][] columns, StatisticsRequest request)
     {
         Loader.Ensure();
@@ -83,6 +112,7 @@ public static unsafe partial class Steam
         double*[] outputPtrs = new double*[Math.Max(outCount, 1)];
         System.Buffers.MemoryHandle[] pins = new System.Buffers.MemoryHandle[inCount];
         double[] spare = new double[1];
+        Statistics? stats = null;
         try
         {
             for (int i = 0; i < inCount; i++)
@@ -105,7 +135,22 @@ public static unsafe partial class Steam
                 }
 
                 Interlocked.Increment(ref bulkCalls);
-                int rc = rm_steam_call_batch(id, (nuint)rows, inputs, lensPtr, outputs, status);
+                int rc;
+                if (request.Wanted)
+                {
+                    stats = StatisticsBuilder.Prepare(request);
+                    if (!request.Values)
+                    {
+                        outputs = null;
+                    }
+
+                    rc = StatisticsBuilder.Call(id, (nuint)rows, inputs, lensPtr, outputs, status, stats);
+                }
+                else
+                {
+                    rc = rm_steam_call_batch(id, (nuint)rows, inputs, lensPtr, outputs, status);
+                }
+
                 if (rc != 0)
                 {
                     throw new ArgumentException($"bulk call {name} failed with code {rc} (-3: a length is not the rows and not 1)");
@@ -123,9 +168,9 @@ public static unsafe partial class Steam
         double[][] result = new double[outCount][];
         for (int k = 0; k < outCount; k++)
         {
-            result[k] = flat.AsSpan(k * rows, rows).ToArray();
+            result[k] = request.Wanted && !request.Values ? Array.Empty<double>() : flat.AsSpan(k * rows, rows).ToArray();
         }
 
-        return new BulkResult(result, codes.AsSpan(0, rows).ToArray());
+        return new BulkResult(result, codes.AsSpan(0, rows).ToArray(), stats);
     }
 }
