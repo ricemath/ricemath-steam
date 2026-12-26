@@ -149,6 +149,34 @@ unsafe fn from_c(c: &RmSteamSummary) -> RunningSummary {
     unsafe { core::ptr::read(c.state.as_ptr().cast::<RunningSummary>()) }
 }
 
+/// # Safety
+/// `p` is valid for a read at index `k`.
+unsafe fn at<'a, T>(p: *const T, k: usize) -> &'a T {
+    // SAFETY: by the contract.
+    unsafe { &*p.wrapping_add(k) }
+}
+
+/// # Safety
+/// `p` is valid for a write at index `k`, and nothing else uses that place.
+unsafe fn at_mut<'a, T>(p: *mut T, k: usize) -> &'a mut T {
+    // SAFETY: by the contract.
+    unsafe { &mut *p.wrapping_add(k) }
+}
+
+/// # Safety
+/// `p` is not null and holds `n` values.
+unsafe fn items<'a, T>(p: *const T, n: usize) -> &'a [T] {
+    // SAFETY: by the contract.
+    unsafe { core::slice::from_raw_parts(p, n) }
+}
+
+/// # Safety
+/// `p` is not null and holds `n` values that nothing else uses.
+unsafe fn items_mut<'a, T>(p: *mut T, n: usize) -> &'a mut [T] {
+    // SAFETY: by the contract.
+    unsafe { core::slice::from_raw_parts_mut(p, n) }
+}
+
 /// Calls the function on `rows` rows as `rm_steam_call_batch` does, and fills `stats` (when it is
 /// not NULL) with the statistics of the column `stats.column`.
 ///
@@ -188,43 +216,49 @@ pub unsafe extern "C" fn rm_steam_call_batch_stats(
     let mut ins: [&[f64]; MAX_IN] = [&[]; MAX_IN];
     for (k, slot) in ins.iter_mut().enumerate().take(n_in) {
         // SAFETY: the arrays have one entry for each input by the contract.
-        let (len, data) = unsafe { (*input_lens.add(k), *inputs.add(k)) };
+        let len = *unsafe { at(input_lens, k) };
+        // SAFETY: as above.
+        let data = *unsafe { at(inputs, k) };
         *slot = if len == 0 {
             &[]
         } else if data.is_null() {
             return RM_STEAM_BULK_NULL_POINTER;
         } else {
             // SAFETY: `data` is not null and holds `len` doubles by the contract.
-            unsafe { core::slice::from_raw_parts(data, len) }
+            unsafe { items(data, len) }
         };
     }
     let mut outs: [Option<&mut [f64]>; MAX_OUT] = core::array::from_fn(|_| None);
     if !outputs.is_null() && rows > 0 {
         for (k, slot) in outs.iter_mut().enumerate().take(n_out) {
             // SAFETY: `outputs` has one pointer for each result by the contract.
-            let data = unsafe { *outputs.add(k) };
+            let data = *unsafe { at(outputs, k) };
             if !data.is_null() {
                 // SAFETY: `data` is not null and holds `rows` doubles by the contract.
-                *slot = Some(unsafe { core::slice::from_raw_parts_mut(data, rows) });
+                *slot = Some(unsafe { items_mut(data, rows) });
             }
         }
     }
-    let status: &mut [i32] = if rows == 0 {
+    let codes: &mut [i32] = if rows == 0 {
         &mut []
     } else {
         // SAFETY: `row_status` is not null and holds `rows` codes by the contract.
-        unsafe { core::slice::from_raw_parts_mut(row_status, rows) }
+        unsafe { items_mut(row_status, rows) }
     };
     let (Some(ins), Some(outs)) = (ins.get(..n_in), outs.get_mut(..n_out)) else {
         return RM_STEAM_BULK_NULL_POINTER;
     };
     // SAFETY: `stats` is NULL or valid by the contract.
     let Some(st) = (unsafe { stats.as_mut() }) else {
-        let mut none: [BulkStatistics<'_, '_>; 0] = [];
-        return code(call_batch_stats(f.id, ins, outs, status, 0, &mut none));
+        return code(call_batch_stats(f.id, ins, outs, codes, 0, &mut []));
+    };
+    let mut call = Call {
+        id: f.id,
+        ins,
+        status: codes,
     };
     // SAFETY: `st` is valid; the pointers inside are valid by the contract.
-    unsafe { with_stats(f.id, n_out, ins, outs, status, st) }
+    unsafe { with_stats(&mut call, outs, st) }
 }
 
 fn code(r: Result<(), ricemath_steam::bulk::CallError>) -> i32 {
@@ -236,16 +270,21 @@ fn code(r: Result<(), ricemath_steam::bulk::CallError>) -> i32 {
     }
 }
 
+/// The function and the rows of one call.
+struct Call<'a> {
+    id: u16,
+    ins: &'a [&'a [f64]],
+    status: &'a mut [i32],
+}
+
 /// # Safety
 /// The pointers in `st` are valid for the counts they name.
 unsafe fn with_stats(
-    id: u16,
-    n_out: usize,
-    ins: &[&[f64]],
+    call: &mut Call<'_>,
     outs: &mut [Option<&mut [f64]>],
-    status: &mut [i32],
     st: &mut RmSteamBulkStats,
 ) -> i32 {
+    let n_out = outs.len();
     if st.size < size_of::<RmSteamBulkStats>() {
         return RM_STEAM_BULK_BAD_STATS;
     }
@@ -266,12 +305,12 @@ unsafe fn with_stats(
         core::array::from_fn(|_| LimitCount::new(0.0));
     for (k, c) in counts.iter_mut().enumerate().take(st.n_limits) {
         // SAFETY: `limits` holds `n_limits` values.
-        *c = LimitCount::new(unsafe { *st.limits.add(k) });
+        *c = LimitCount::new(*unsafe { at(st.limits, k) });
     }
     let mut group_summaries = [RunningSummary::new(); RM_STEAM_STATS_MAX_GROUPS];
     let mut hist = if st.bins > 0 {
         // SAFETY: `bin_counts` holds `bins` counts.
-        let slice = unsafe { core::slice::from_raw_parts_mut(st.bin_counts, st.bins) };
+        let slice = unsafe { items_mut(st.bin_counts, st.bins) };
         match Histogram::new(st.low, st.high, slice) {
             Ok(h) => Some(h),
             Err(_) => return RM_STEAM_BULK_LENGTH_MISMATCH,
@@ -281,7 +320,7 @@ unsafe fn with_stats(
     };
     let groups = if st.n_groups > 0 {
         // SAFETY: `group_ids` holds `n_group_ids` numbers.
-        let ids = unsafe { core::slice::from_raw_parts(st.group_ids, st.n_group_ids) };
+        let ids = unsafe { items(st.group_ids, st.n_group_ids) };
         group_summaries
             .get_mut(..st.n_groups)
             .map(|summaries| Groups { ids, summaries })
@@ -293,26 +332,30 @@ unsafe fn with_stats(
     };
     let mut stats: [BulkStatistics<'_, '_>; MAX_OUT] =
         core::array::from_fn(|_| BulkStatistics::default());
-    let mut mine = BulkStatistics {
+    let mine = BulkStatistics {
         summary: Some(&mut summary),
         limits,
         histogram: hist.as_mut(),
         groups,
     };
-    core::mem::swap(&mut mine, &mut stats[st.column]);
-    let result = call_batch_stats(id, ins, outs, status, st.first_row, &mut stats[..n_out]);
-    drop(stats);
+    let Some(slot) = stats.get_mut(st.column) else {
+        return RM_STEAM_BULK_LENGTH_MISMATCH;
+    };
+    *slot = mine;
+    let Some(used) = stats.get_mut(..n_out) else {
+        return RM_STEAM_BULK_LENGTH_MISMATCH;
+    };
+    let result = call_batch_stats(call.id, call.ins, outs, call.status, st.first_row, used);
     let r = code(result);
     if r != RM_STEAM_BULK_OK {
         return r;
     }
     st.summary = to_c(&summary);
     for (k, c) in counts.iter().enumerate().take(st.n_limits) {
-        // SAFETY: `below` and `at_or_above` hold `n_limits` counts.
-        unsafe {
-            *st.below.add(k) = c.below;
-            *st.at_or_above.add(k) = c.at_or_above;
-        }
+        // SAFETY: `below` holds `n_limits` counts.
+        *unsafe { at_mut(st.below, k) } = c.below;
+        // SAFETY: `at_or_above` holds `n_limits` counts.
+        *unsafe { at_mut(st.at_or_above, k) } = c.at_or_above;
     }
     if let Some(h) = &hist {
         st.hist_below = h.below();
@@ -320,9 +363,19 @@ unsafe fn with_stats(
     }
     for (k, g) in group_summaries.iter().enumerate().take(st.n_groups) {
         // SAFETY: `groups` holds `n_groups` summaries.
-        unsafe { *st.groups.add(k) = to_c(g) };
+        *unsafe { at_mut(st.groups, k) } = to_c(g);
     }
     RM_STEAM_BULK_OK
+}
+
+/// Joins two summaries made by `to_c`.
+fn join(a: &mut RmSteamSummary, b: &RmSteamSummary) {
+    // SAFETY: both were made by `to_c` of this build.
+    let mut x = unsafe { from_c(a) };
+    // SAFETY: as above.
+    let y = unsafe { from_c(b) };
+    x.merge(&y);
+    *a = to_c(&x);
 }
 
 /// Adds the summary `other` to `target` (the join of two chunks). The count, the failed count, the
@@ -339,17 +392,69 @@ pub unsafe extern "C" fn rm_steam_summary_merge(
     other: *const RmSteamSummary,
 ) -> i32 {
     // SAFETY: valid or NULL by the contract.
-    let (Some(a), Some(b)) = (unsafe { target.as_mut() }, unsafe { other.as_ref() }) else {
+    let first = unsafe { target.as_mut() };
+    // SAFETY: valid or NULL by the contract.
+    let second = unsafe { other.as_ref() };
+    let (Some(a), Some(b)) = (first, second) else {
         return RM_STEAM_BULK_NULL_POINTER;
     };
     if a.size < size_of::<RmSteamSummary>() || b.size < size_of::<RmSteamSummary>() {
         return RM_STEAM_BULK_BAD_STATS;
     }
-    // SAFETY: both were made by `to_c`.
-    let (mut x, y) = unsafe { (from_c(a), from_c(b)) };
-    x.merge(&y);
-    *a = to_c(&x);
+    join(a, b);
     RM_STEAM_BULK_OK
+}
+
+/// True when the two structures have the same shape and every array pointer they need is set.
+/// # Safety
+/// The limit arrays hold `n_limits` values.
+unsafe fn compatible(a: &RmSteamBulkStats, b: &RmSteamBulkStats) -> Result<(), i32> {
+    let same = a.n_limits == b.n_limits
+        && a.bins == b.bins
+        && a.n_groups == b.n_groups
+        && a.low.to_bits() == b.low.to_bits()
+        && a.high.to_bits() == b.high.to_bits()
+        && a.n_limits <= RM_STEAM_STATS_MAX_LIMITS
+        && a.n_groups <= RM_STEAM_STATS_MAX_GROUPS;
+    if !same {
+        return Err(RM_STEAM_BULK_BAD_STATS);
+    }
+    let limits_set = [a.limits, b.limits].iter().all(|p| !p.is_null())
+        && [a.below, b.below, a.at_or_above, b.at_or_above]
+            .iter()
+            .all(|p| !p.is_null());
+    let bins_set = !a.bin_counts.is_null() && !b.bin_counts.is_null();
+    let groups_set = !a.groups.is_null() && !b.groups.is_null();
+    if (a.n_limits > 0 && !limits_set)
+        || (a.bins > 0 && !bins_set)
+        || (a.n_groups > 0 && !groups_set)
+    {
+        return Err(RM_STEAM_BULK_NULL_POINTER);
+    }
+    for k in 0..a.n_limits {
+        // SAFETY: the limit arrays hold `n_limits` values.
+        let x = unsafe { at(a.limits, k) };
+        // SAFETY: as above.
+        let y = unsafe { at(b.limits, k) };
+        if x.to_bits() != y.to_bits() {
+            return Err(RM_STEAM_BULK_BAD_STATS);
+        }
+    }
+    Ok(())
+}
+
+/// Adds `src` to `dst`, count by count.
+///
+/// # Safety
+/// Both pointers hold `n` counts.
+unsafe fn add_counts(dst: *mut u64, src: *const u64, n: usize) {
+    for k in 0..n {
+        // SAFETY: `dst` holds `n` counts.
+        let d = unsafe { at_mut(dst, k) };
+        // SAFETY: `src` holds `n` counts.
+        let s = unsafe { at(src, k) };
+        *d = d.saturating_add(*s);
+    }
 }
 
 /// Adds the statistics `other` to `target`: the join of two chunks or of the parts of four threads.
@@ -368,68 +473,34 @@ pub unsafe extern "C" fn rm_steam_stats_merge(
     other: *const RmSteamBulkStats,
 ) -> i32 {
     // SAFETY: valid or NULL by the contract.
-    let (Some(a), Some(b)) = (unsafe { target.as_mut() }, unsafe { other.as_ref() }) else {
+    let first = unsafe { target.as_mut() };
+    // SAFETY: valid or NULL by the contract.
+    let second = unsafe { other.as_ref() };
+    let (Some(a), Some(b)) = (first, second) else {
         return RM_STEAM_BULK_NULL_POINTER;
     };
     if a.size < size_of::<RmSteamBulkStats>() || b.size < size_of::<RmSteamBulkStats>() {
         return RM_STEAM_BULK_BAD_STATS;
     }
-    let same = a.n_limits == b.n_limits
-        && a.bins == b.bins
-        && a.n_groups == b.n_groups
-        && a.low.to_bits() == b.low.to_bits()
-        && a.high.to_bits() == b.high.to_bits()
-        && a.n_limits <= RM_STEAM_STATS_MAX_LIMITS
-        && a.n_groups <= RM_STEAM_STATS_MAX_GROUPS;
-    if !same {
-        return RM_STEAM_BULK_BAD_STATS;
+    // SAFETY: the arrays are valid for the counts they name by the contract.
+    if let Err(e) = unsafe { compatible(a, b) } {
+        return e;
     }
-    if (a.n_limits > 0
-        && (a.limits.is_null()
-            || b.limits.is_null()
-            || a.below.is_null()
-            || b.below.is_null()
-            || a.at_or_above.is_null()
-            || b.at_or_above.is_null()))
-        || (a.bins > 0 && (a.bin_counts.is_null() || b.bin_counts.is_null()))
-        || (a.n_groups > 0 && (a.groups.is_null() || b.groups.is_null()))
-    {
-        return RM_STEAM_BULK_NULL_POINTER;
-    }
-    for k in 0..a.n_limits {
-        // SAFETY: both limit arrays hold `n_limits` values.
-        let same_limit = unsafe { (*a.limits.add(k)).to_bits() == (*b.limits.add(k)).to_bits() };
-        if !same_limit {
-            return RM_STEAM_BULK_BAD_STATS;
-        }
-    }
-    // SAFETY: both were made by `to_c`.
-    let (mut x, y) = unsafe { (from_c(&a.summary), from_c(&b.summary)) };
-    x.merge(&y);
-    a.summary = to_c(&x);
-    for k in 0..a.n_limits {
-        // SAFETY: the count arrays hold `n_limits` values.
-        unsafe {
-            *a.below.add(k) = (*a.below.add(k)).saturating_add(*b.below.add(k));
-            *a.at_or_above.add(k) = (*a.at_or_above.add(k)).saturating_add(*b.at_or_above.add(k));
-        }
-    }
-    for k in 0..a.bins {
-        // SAFETY: the bin arrays hold `bins` counts.
-        unsafe {
-            *a.bin_counts.add(k) = (*a.bin_counts.add(k)).saturating_add(*b.bin_counts.add(k))
-        };
-    }
+    join(&mut a.summary, &b.summary);
+    // SAFETY: the count arrays hold `n_limits` values.
+    unsafe { add_counts(a.below, b.below, a.n_limits) };
+    // SAFETY: as above.
+    unsafe { add_counts(a.at_or_above, b.at_or_above, a.n_limits) };
+    // SAFETY: the bin arrays hold `bins` counts.
+    unsafe { add_counts(a.bin_counts, b.bin_counts, a.bins) };
     a.hist_below = a.hist_below.saturating_add(b.hist_below);
     a.hist_above = a.hist_above.saturating_add(b.hist_above);
     for k in 0..a.n_groups {
-        // SAFETY: the group arrays hold `n_groups` summaries made by `to_c`.
-        unsafe {
-            let (ga, gb) = (&mut *a.groups.add(k), &*b.groups.add(k));
-            let (mut x, y) = (from_c(ga), from_c(gb));
-            x.merge(&y);
-            *ga = to_c(&x);
-        }
+        // SAFETY: the group arrays hold `n_groups` summaries.
+        let x = unsafe { at_mut(a.groups, k) };
+        // SAFETY: as above.
+        let y = unsafe { at(b.groups, k) };
+        join(x, y);
     }
     RM_STEAM_BULK_OK
 }
