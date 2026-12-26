@@ -8,17 +8,20 @@ signatures: |
   pub fn steam_state<T: Float>(p: T, t: T) -> Result<SteamState<T>, Error>
   pub fn steam_state_u<T: Float>(p: Measured<T>, t: Measured<T>) -> Result<SteamStateU<T>, UncertainError>
 summary: "all properties of water or steam with the phase in one record"
-fixture: none; worked examples of the task text, calculated apart from this crate
+fixture: none
 formula: "no new formula; the record joins state_pt, region3_pt, saturation_temperature, saturation_pressure, viscosity and thermal_conductivity (module doc of src/whole_task.rs)"
 range_note: "range of state_pt and t <= 1173.15 K (viscosity); region 3 below 647.096 K is OutOfRange with a reason that names region3"
 citations:
   - source: "IAPWS-IF97 critical point 22.064 MPa and 647.096 K, as used in the other modules of this crate; no new source read"
     locator: "missing"
     read: none
-    work: iapws_if97
+    work: iapws_r7_97
 validation:
+  - route: O
+    what: "the worked examples of the task text, calculated apart from this crate (liquid, steam, supercritical, boiling point); no fixture file"
+    test: tests/whole_task.rs
   - route: T
-    what: "the worked examples of the task text (liquid, steam, supercritical, boiling point)"
+    what: "the critical point 22.064 MPa and 647.096 K splits the phases (the rule of the module doc); no release table gives a record"
     test: tests/whole_task.rs
   - route: P
     what: "each field has the bits of the direct call of its function; the phase rule; the error rows for NaN, infinity and out of range"

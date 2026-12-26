@@ -421,3 +421,15 @@ method = "docs/methods/surface.md#surface_tension"
 refs = [
   { work = "iapws_r1_76", locator = "missing", read = "none", role = "formula" },
 ]
+
+["steam_state"]
+kind = "algorithm"
+method = "docs/methods/whole_task.md#steam_state"
+refs = []
+note = "joins the public functions of the crate; the critical point constants are those of IAPWS-IF97, locator missing"
+
+["steam_state_u"]
+kind = "algorithm"
+method = "docs/methods/whole_task.md#steam_state_u"
+refs = []
+note = "joins the uncertain forms of the crate; first order propagation, no new source"
