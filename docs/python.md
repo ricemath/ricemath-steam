@@ -122,6 +122,7 @@ to the two Python names in order. All computational functions can raise `SteamEr
 | `ionization_pkw_pt`, `ionization_pkw_pt_f32` | `rm_steam_ionization_pkw_pt`, `rm_steam_ionization_pkw_pt_f32` | p (MPa), t (K) | float (pKw) |
 | `ionization_pkw_saturated_liquid`, `ionization_pkw_saturated_liquid_f32` | `rm_steam_ionization_pkw_saturated_liquid`, `rm_steam_ionization_pkw_saturated_liquid_f32` | t (K) | float (pKw) |
 | `neutral_ph`, `neutral_ph_f32` | `rm_steam_neutral_ph`, `rm_steam_neutral_ph_f32` | p (MPa), t (K) | float (pH) |
+| `steam_state`, `steam_state_f32` | `rm_steam_steam_state`, `rm_steam_steam_state_f32` | p (MPa), t (K) | `SteamState`: phase, region, state, saturation values, viscosity, conductivity; an absent field is `None` |
 | `property_code`, `property_code_f32` | `rm_steam_property`, `rm_steam_property_f32` | output code, input1 code, value1, input2 code, value2 | float (SI units of the crate) |
 | `property_text`, `property_text_f32` | `rm_steam_property_text`, `rm_steam_property_text_f32` | output name, input1 name, value1, input2 name, value2 | float (names as text, for example `"D"`, `"P"`, `"T"`) |
 | `region5`, `region5_f32` | `rm_steam_region5`, `rm_steam_region5_f32` | p, t | State |
@@ -149,6 +150,8 @@ to the two Python names in order. All computational functions can raise `SteamEr
 | `surface_tension`, `surface_tension_f32` | `rm_steam_surface_tension`, `rm_steam_surface_tension_f32` | t | float (N/m) |
 | `viscosity`, `viscosity_f32` | `rm_steam_viscosity`, `rm_steam_viscosity_f32` | rho, t | float (Pa s), industrial form |
 | `State` | `rm_steam_state`, `rm_steam_state_f32` | — | frozen dataclass of ten Python floats |
+| `SteamState` | `rm_steam_whole_state`, `rm_steam_whole_state_f32` | — | frozen dataclass, the record of `steam_state` |
+| `Phase` | C phase code | — | IntEnum: LIQUID=1, VAPOR=2, SUPERCRITICAL=3 |
 | `Region` | C region code | — | IntEnum: LIQUID=1, STEAM=2, DENSE_FLUID=3, HIGH_TEMPERATURE_STEAM=5 |
 | `SteamError` | nonzero C status and `rm_steam_error_detail` | — | base exception with fields below |
 | `InvalidInputError` | kind 1: invalid_input | — | SteamError and ValueError |

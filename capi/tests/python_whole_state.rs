@@ -17,7 +17,6 @@ fn setup() -> Option<(PathBuf, PathBuf)> {
     if have_pytest && lib.is_file() {
         Some((root, lib))
     } else {
-        eprintln!("skipped: python3 with pytest or {} is missing", lib.display());
         None
     }
 }
