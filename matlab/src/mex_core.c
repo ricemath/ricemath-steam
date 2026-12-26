@@ -383,7 +383,7 @@ static long bulk_inputs(size_t n_in, const mxArray *prhs[], const double *in_ptr
 static double field_number(const mxArray *s, const char *name)
 {
     const mxArray *f = s == NULL ? NULL : mxGetField(s, 0, name);
-    return (f != NULL && mxIsDouble(f) && mxGetNumberOfElements(f) == 1) ? mxGetScalar(f) : mxGetNaN();
+    return (f != NULL && (mxIsDouble(f) || mxIsLogical(f)) && mxGetNumberOfElements(f) == 1) ? mxGetScalar(f) : mxGetNaN();
 }
 
 static mxArray *number_or_nan(double v)
@@ -393,7 +393,7 @@ static mxArray *number_or_nan(double v)
 
 static mxArray *summary_to_matlab(const rm_steam_summary *s)
 {
-    static const char *const names[] = {"count", "failed", "mean", "variance", "std_dev",
+    const char *names[] = {"count", "failed", "mean", "variance", "std_dev",
                                         "min_row", "min", "max_row", "max", "state"};
     mxArray *res = mxCreateStructMatrix(1, 1, 10, names);
     mxArray *state = mxCreateNumericMatrix(sizeof s->state, 1, mxUINT8_CLASS, mxREAL);
@@ -450,7 +450,7 @@ static mxArray *counts_to_matlab(const uint64_t *c, size_t n)
 
 static mxArray *stats_to_matlab(const rm_steam_bulk_stats *st)
 {
-    static const char *const names[] = {"column", "first_row", "summary", "limits", "below", "at_or_above", "bins",
+    const char *names[] = {"column", "first_row", "summary", "limits", "below", "at_or_above", "bins",
                                         "low", "high", "counts", "hist_below", "hist_above", "groups"};
     mxArray *res = mxCreateStructMatrix(1, 1, 13, names);
     mxArray *lim = mxCreateDoubleMatrix((mwSize)st->n_limits, 1, mxREAL);

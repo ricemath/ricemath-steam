@@ -37,15 +37,18 @@ function [outs, status, stats] = ricemath_steam_bulk(name, varargin)
     opt = struct('Summary', false, 'Limits', [], 'Histogram', [], 'Groups', [], 'Values', true, ...
                  'Column', 1, 'FirstRow', 0);
     pairs = varargin(first:end);
-    if mod(numel(pairs), 2) ~= 0 || ~all(cellfun(@(k) ischar(k) && any(strcmp(k, keys)), pairs(1:2:end)))
-        error('ricemath:steam:invalid_input', 'the options are name and value pairs: %s', strjoin(keys, ', '));
+    known = @(k) ischar(k) && any(strcmp(k, keys));
+    if mod(numel(pairs), 2) ~= 0 || ~all(cellfun(known, pairs(1:2:end)))
+        error('ricemath:steam:invalid_input', ...
+              'the options are name and value pairs: %s', strjoin(keys, ', '));
     end
     for i = 1:2:numel(pairs)
         opt.(pairs{i}) = pairs{i + 1};
     end
     hist = double(opt.Histogram(:)');
     if ~isempty(hist) && (numel(hist) ~= 3 || ~(hist(1) < hist(2)) || hist(3) < 1)
-        error('ricemath:steam:invalid_input', 'Histogram needs [low high bins] with low < high and 1 or more bins');
+        error('ricemath:steam:invalid_input', ...
+              'Histogram needs [low high bins] with low < high and 1 or more bins');
     end
     req = struct('column', double(opt.Column) - 1, 'first_row', double(opt.FirstRow), ...
                  'limits', double(opt.Limits(:)'), 'bins', 0, 'low', 0, 'high', 0, ...
