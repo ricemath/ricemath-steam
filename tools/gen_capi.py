@@ -223,6 +223,36 @@ PAIRS = [
         "int32_t rm_steam_state_ts_f32(float t, float s, rm_steam_state_f32 *out, "
         "rm_steam_error_detail *detail);"
     ),
+    (
+        "/* Whole state at (p, t): phase (1 liquid, 2 steam, 3 supercritical), region and every "
+        "property in one record."
+    ),
+    " * An optional field is NaN when absent and has_<field> is 0; otherwise has_<field> is 1. */",
+    (
+        "typedef struct rm_steam_whole_state { int32_t phase; int32_t region; rm_steam_state state; "
+        "double saturation_temperature; int32_t has_saturation_temperature; "
+        "double saturation_pressure; int32_t has_saturation_pressure; "
+        "double difference_to_saturation; int32_t has_difference_to_saturation; "
+        "double viscosity; double thermal_conductivity; int32_t has_thermal_conductivity; "
+        "} rm_steam_whole_state;"
+    ),
+    (
+        "typedef struct rm_steam_whole_state_f32 { int32_t phase; int32_t region; "
+        "rm_steam_state_f32 state; "
+        "float saturation_temperature; int32_t has_saturation_temperature; "
+        "float saturation_pressure; int32_t has_saturation_pressure; "
+        "float difference_to_saturation; int32_t has_difference_to_saturation; "
+        "float viscosity; float thermal_conductivity; int32_t has_thermal_conductivity; "
+        "} rm_steam_whole_state_f32;"
+    ),
+    (
+        "int32_t rm_steam_steam_state(double p, double t, rm_steam_whole_state *out, "
+        "rm_steam_error_detail *detail);"
+    ),
+    (
+        "int32_t rm_steam_steam_state_f32(float p, float t, rm_steam_whole_state_f32 *out, "
+        "rm_steam_error_detail *detail);"
+    ),
 ]
 
 
