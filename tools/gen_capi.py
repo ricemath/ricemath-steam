@@ -229,7 +229,8 @@ PAIRS = [
     ),
     " * An optional field is NaN when absent and has_<field> is 0; otherwise has_<field> is 1. */",
     (
-        "typedef struct rm_steam_whole_state { int32_t phase; int32_t region; rm_steam_state state; "
+        "typedef struct rm_steam_whole_state { int32_t phase; int32_t region; "
+        "rm_steam_state state; "
         "double saturation_temperature; int32_t has_saturation_temperature; "
         "double saturation_pressure; int32_t has_saturation_pressure; "
         "double difference_to_saturation; int32_t has_difference_to_saturation; "
