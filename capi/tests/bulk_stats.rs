@@ -118,7 +118,7 @@ mod tests {
         let mut h = Histogram::new(0.0, 10_000.0, &mut counts).unwrap();
         let mut gs = [RunningSummary::new(); 3];
         let mut status = vec![0; to - from];
-        let mut stats = [BulkStatistics {
+        let mut parts = [BulkStatistics {
             summary: Some(&mut s),
             limits: &mut lc,
             histogram: Some(&mut h),
@@ -133,11 +133,9 @@ mod tests {
             &mut [None],
             &mut status,
             from as u64,
-            &mut stats,
+            &mut parts,
         )
         .unwrap();
-        drop(stats);
-        let _ = h.below();
         (s, lc, counts)
     }
 
@@ -180,8 +178,8 @@ mod tests {
         let (mut sa, mut sb) = (vec![0; n], vec![0; n]);
         let (pa, pb) = ([a.as_mut_ptr()], [b.as_mut_ptr()]);
         // SAFETY: one input and one result with `n` rows.
-        unsafe {
-            assert_eq!(
+        let r1 = unsafe {
+            
                 rm_steam_call_batch(
                     i32::from(id()),
                     n,
@@ -189,11 +187,12 @@ mod tests {
                     lens.as_ptr(),
                     pa.as_ptr(),
                     sa.as_mut_ptr()
-                ),
-                0
-            );
-            assert_eq!(
-                rm_steam_call_batch_stats(
+                )
+        };
+        assert_eq!(r1, 0);
+        // SAFETY: as above; a NULL stats pointer is allowed.
+        let r2 = unsafe {
+            rm_steam_call_batch_stats(
                     i32::from(id()),
                     n,
                     ins.as_ptr(),
@@ -201,10 +200,9 @@ mod tests {
                     pb.as_ptr(),
                     sb.as_mut_ptr(),
                     null_mut()
-                ),
-                0
-            );
-        }
+                )
+        };
+        assert_eq!(r2, 0);
         assert_eq!(sa, sb);
         let bits = |v: &[f64]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
         assert_eq!(bits(&a), bits(&b));
@@ -226,10 +224,8 @@ mod tests {
         c_stats(&t, 25, 60, &mut s2);
         c_stats(&t, 0, 60, &mut sa);
         // SAFETY: both structures were filled by the call.
-        assert_eq!(
-            unsafe { rm_steam_stats_merge(&raw mut s1, &raw const s2) },
-            0
-        );
+        let merged = unsafe { rm_steam_stats_merge(&raw mut s1, &raw const s2) };
+        assert_eq!(merged, 0);
         assert_eq!(
             (s1.summary.count, s1.summary.failed),
             (sa.summary.count, sa.summary.failed)
@@ -253,21 +249,15 @@ mod tests {
         // the summary merge alone, and a size that is too small
         let (mut x, y) = (b2.groups[0], b2.groups[1]);
         // SAFETY: both summaries were made by the call.
-        assert_eq!(
-            unsafe { rm_steam_summary_merge(&raw mut x, &raw const y) },
-            0
-        );
+        let merged_x = unsafe { rm_steam_summary_merge(&raw mut x, &raw const y) };
+        assert_eq!(merged_x, 0);
         x.size = 8;
         // SAFETY: as above.
-        assert_eq!(
-            unsafe { rm_steam_summary_merge(&raw mut x, &raw const y) },
-            RM_STEAM_BULK_BAD_STATS
-        );
+        let refused = unsafe { rm_steam_summary_merge(&raw mut x, &raw const y) };
+        assert_eq!(refused, RM_STEAM_BULK_BAD_STATS);
         s2.size = 8;
         // SAFETY: as above.
-        assert_eq!(
-            unsafe { rm_steam_stats_merge(&raw mut s1, &raw const s2) },
-            RM_STEAM_BULK_BAD_STATS
-        );
+        let refused_all = unsafe { rm_steam_stats_merge(&raw mut s1, &raw const s2) };
+        assert_eq!(refused_all, RM_STEAM_BULK_BAD_STATS);
     }
 }
