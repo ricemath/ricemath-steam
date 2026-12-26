@@ -559,6 +559,23 @@ Example (output of `cobol/tests/missing.cob` with T = 373.15 K; the result is kJ
 
 gives `2256.472874223131`. With p = 1 MPa and h = 1500 kJ/kg, `rm_steam_quality_ph` gives `0.3660165435324292`. With T = 700 K, `rm_steam_b23_pressure` gives `30.4771966184141` MPa. With p = 1 MPa and T = 300 K, `rm_steam_state_pt` gives `RM-STATE-V` = `0.001003048947481398` m3/kg.
 
+### COBOL: uncertainty forms
+
+All 34 functions with an uncertainty form have a `-U` entry in COBOL: `b23_pressure`, `b23_temperature`, `dielectric_constant`, `quality_ph`, `quality_ps`, `refractive_index`, `region1`, `region2`, `region2_metastable`, `region3`, `region3_pt`, `region5`, `region5_ph`, `region5_ps`, `region5_thermal_coefficients`, `saturated_liquid`, `saturated_liquid_region3`, `saturated_vapor`, `saturated_vapor_region3`, `saturation_pressure`, `saturation_pressure_slope`, `saturation_temperature`, `saturation_temperature_slope`, `state_ph`, `state_ps`, `state_pt`, `surface_tension`, `thermal_coefficients_pt`, `thermal_conductivity`, `thermal_conductivity_background`, `thermal_conductivity_rho_t`, `vaporization_enthalpy`, `viscosity`, `wet_properties_px`. The `_f32` form is counted with its f64 form. The plain call does not change. The call with an uncertainty is the C function with the ending `_propagate`, with the items of copybook `RMUNCRT`. The value has the same bits as the plain result. The standard deviation uses the full gradient and the correlation matrix (`BY VALUE 0` is the identity). A note says `near_limit` or `unavailable`; the status stays 0. The test `tests/cobol_uncertainty_coverage.rs` runs in the gate and fails when a function has no `-U` entry.
+
+Plain call (surface tension, T in K):
+
+    CALL STATIC "rm_steam_surface_tension" USING BY VALUE T
+         BY REFERENCE OUT1 BY REFERENCE RM-STEAM-ERROR-DETAIL RETURNING RC
+
+Call with an uncertainty (`RM-IN-STD-DEV-U (1)` is the standard deviation of T; the result and its standard deviation are `RM-OUT-VALUE-U (1)` and `RM-OUT-STD-DEV-U (1)`):
+
+    CALL STATIC "rm_steam_surface_tension_propagate"
+         USING BY REFERENCE RM-IN-VALUE-U (1) BY REFERENCE RM-IN-STD-DEV-U (1) BY VALUE 0
+         BY REFERENCE RM-OUT-VALUE-U (1) BY REFERENCE RM-OUT-STD-DEV-U (1)
+         BY REFERENCE RM-OUT-NOTE-U (1) BY REFERENCE RM-GRAD-U (1)
+         BY REFERENCE RM-STEAM-ERROR-DETAIL RETURNING RC
+
 ## Numbers with an uncertainty (Rust)
 
 You can skip this section. The calls above need no uncertainty and do not change. A Rust program that has a measured number with a standard deviation can use the `_u` form of these functions. Give each input as `Measured::new(value, std_dev)`, in the order of the plain call. The result has the same value as the plain call, and a standard deviation for each output. The `_propagate` form takes arrays and returns the gradient too. A standard deviation of 0 means an exact input.
