@@ -533,6 +533,8 @@ result is complete and the status is 0. It is `unavailable: <reason>` when the o
 
 Plain calls do not change.
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 Each function in the list below has a form with an uncertainty. The batch functions are not in
 this binding, so they have no such form.
 
