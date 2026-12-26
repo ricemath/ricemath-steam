@@ -3,8 +3,8 @@
 
 import array
 import math
-from operator import itemgetter
 import struct
+from operator import itemgetter
 
 import pytest
 from pyrmathsteam import Statistics, call_array, call_batch
