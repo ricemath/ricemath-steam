@@ -1,0 +1,1 @@
+Plan: read AGENTS.md, add src/whole_task.rs steam_state/steam_state_u, tests, docs. Why: task asks.
