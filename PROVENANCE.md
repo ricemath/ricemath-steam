@@ -62,3 +62,15 @@ and numpy 2.3.5; their headers record the actual Python version and generation d
 
 KEEP, IAPWS R8-97 (docs/sources/iapws-r8-97-dielectric.pdf): page 1 reads "©1997 International Association for the Properties of Water and Steam. Publication in whole or in part is allowed in all countries provided that attribution is given to the International Association for the Properties of Water and Steam." Attribution: International Association for the Properties of Water and Steam (IAPWS), Release on the Static Dielectric Constant of Ordinary Water Substance (R8-97), 1997; the file is byte-identical (sha256 7bdbfca0c607f1ccab17ef02feae91aece85fe100aefcec554d5669f17613c12) to https://iapws.org/technical-guidance/release/Dielec.download.
 IAPWS releases: publication in whole or in part is allowed in all countries provided that attribution is given to the International Association for the Properties of Water and Steam.
+
+## Places read in IAPWS releases (2026-12-26)
+
+The run read the working copies below (not in the commit of a package; the files in `docs/sources/` are excluded from the packages) and wrote the equation, table and page of each place in `docs/bibliography/functions.toml` with `read = "direct"`. No place is written from memory. The constants of `src/b23.rs`, `src/region1.rs`, `src/region2.rs`, `src/region3.rs`, `src/region4.rs`, `src/region5.rs`, `src/conductivity.rs` and `src/ionization.rs` were compared by digit string with the tables of the releases: no difference found, so no `differs` field is written. No formula or constant is changed.
+
+| Title | Address | Read date | SHA256 | Use |
+|---|---|---|---|---|
+| IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 | https://iapws.org/documents/release/IF97-Rev.download | 2026-12-26 | c92f887e989cbf074af1fa982083dc54195d57691eab4fbc950ef6098d4cf1f4 | Section 2, Fig. 1; section 4 Eqs. (5), (6), Table 1; section 5.1 Eq. (7), Tables 2, 3; section 6.1 Eqs. (15) to (17), Tables 10 to 12; section 7 Eq. (28), Tables 30, 31; section 8 Eqs. (29) to (31), Table 34; section 9 Eqs. (32) to (34), Tables 37, 38. `read: direct` |
+| IAPWS R15-11, Thermal Conductivity | https://iapws.org/documents/release/ThCond.download | 2026-12-26 | 08e0e6114fa2a4d66dd642b3c127acea541c5b09d73abc4a8c5260c2bbeb2f78 | Section 2.6 Eqs. (15) to (17), Tables 1, 2 (background lambda0, lambda1). `read: direct` |
+| IAPWS R11-24, Revised Release on the Ionization Constant of H2O | https://iapws.org/technical-guidance/release/Ionization.download | 2026-12-26 | 7e0dc09f7ed9e1927c904d44644a9f6664440d0e5e1f58799e683bcb341a278c | Section 3 Eqs. (2) to (4), Table 1, Table 2. `read: direct` |
+
+Gaps kept: `thermal_coefficients_pt` and `region5_thermal_coefficients` (the release has the Gibbs derivatives but no formula for alpha, kappa or the Joule-Thomson coefficient); the other release-based entries of surface tension and viscosity (R1-76, R12-08, not given to this run).

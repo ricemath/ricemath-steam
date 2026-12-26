@@ -6,7 +6,7 @@ What each public function calculates and what the code does. Sources are in docs
 
 State of steam in region 5 at (p, t), 0 < p <= 50 MPa and 1073.15 <= t <= 2273.15 K. Equation: g = ln(pi) + sum(ideal terms in tau) + sum(residual terms), pi = p, tau = 1000 / t, with the 2007 form (no shift of tau in the residual part); the derivatives of g go to `crate::state::from_gibbs`.
 
-Source: IAPWS R7-97(2012); not read (read: none).
+Source: IAPWS R7-97(2012), read directly in docs/sources/iapws-if97-rev.pdf; the place is in docs/bibliography/functions.toml.
 
 ## region5_thermal_coefficients
 

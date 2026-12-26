@@ -14,9 +14,9 @@ fixture: values.tsv region_of
 formula: "region boundaries of IF97: the saturation line to 623.15 K, B23 to 863.15 K, 1073.15 K (module doc of src/select.rs)"
 range_note: "0 < p <= 100 MPa, 273.15 <= t <= 2273.15 K (p <= 50 MPa above 1073.15 K); saturated states 273.15 <= t <= 623.15 K; region_of rows keep 1e-4 from each boundary"
 citations:
-  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read"
-    locator: "missing"
-    read: none
+  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; read directly in docs/sources (2026-12-26)"
+    locator: "Section 2 and Fig. 1 (pp. 4-5); Eq. (7), Eq. (15), Eq. (32); Eq. (30)"
+    read: direct
     work: iapws_r7_97
 validation:
   - route: O

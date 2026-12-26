@@ -2,17 +2,16 @@
 kind = "published"
 method = "docs/methods/b23.md#b23_pressure"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 4, Eq. (5) (p. 5) and Table 1 (p. 6)", read = "direct", role = "formula" },
 ]
-note = "coefficients recalled by the seed author and not checked against the release"
 
 ["b23_temperature"]
 kind = "derived"
 method = "docs/methods/b23.md#b23_temperature"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "see-also" },
+  { work = "iapws_r7_97", locator = "Section 4, Eq. (6) and Table 1 (p. 6)", read = "direct", role = "see-also" },
 ]
-note = "derived from the quadratic of b23_pressure; the equation of b23_pressure is itself a gap"
+note = "derived by completing the square from Eq. (5); the release prints the same form as Eq. (6) with n4 and n5 in Table 1"
 
 ["b23_pressure_u"]
 kind = "same-as"
@@ -99,9 +98,9 @@ refs = []
 kind = "published"
 method = "docs/methods/conductivity.md#thermal_conductivity_background"
 refs = [
-  { work = "iapws_r15_11", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r15_11", locator = "Section 2.6, Eqs. (15) to (17) (pp. 5-6), Tables 1 and 2 (p. 6)", read = "direct", role = "formula" },
 ]
-note = "the release was read directly later for thermal_conductivity; this spec keeps read none"
+note = "the release was read directly; the constants of lambda0 and lambda1 agree with the code by digits"
 
 ["thermal_conductivity"]
 kind = "published"
@@ -135,83 +134,85 @@ refs = [
 kind = "published"
 method = "docs/methods/ionization.md#ionization_pkw"
 refs = [
-  { work = "iapws_r11_24", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r11_24", locator = "Section 3, Eqs. (2) to (4) and Table 1 (p. 3); Table 2 (p. 4) for checks", read = "direct", role = "formula" },
 ]
-note = "module doc names Eqs. 2 to 4 and Table 1; the read state is not recorded in spec/ or PROVENANCE.md"
+note = "the release was read directly; the constants agree with the code by digits"
 
 ["ionization_pkw_pt"]
 kind = "published"
 method = "docs/methods/ionization.md#ionization_pkw_pt"
 refs = [
-  { work = "iapws_r11_24", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r11_24", locator = "Section 3, Eqs. (2) to (4) and Table 1 (p. 3); Table 2 (p. 4) for checks", read = "direct", role = "formula" },
 ]
-note = "module doc names Eqs. 2 to 4 and Table 1; the read state is not recorded in spec/ or PROVENANCE.md"
+note = "the release was read directly; the constants agree with the code by digits"
 
 ["ionization_pkw_saturated_liquid"]
 kind = "published"
 method = "docs/methods/ionization.md#ionization_pkw_saturated_liquid"
 refs = [
-  { work = "iapws_r11_24", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r11_24", locator = "Section 3, Eqs. (2) to (4) and Table 1 (p. 3); Table 2 (p. 4) for checks", read = "direct", role = "formula" },
 ]
-note = "module doc names Eqs. 2 to 4 and Table 1; the read state is not recorded in spec/ or PROVENANCE.md"
+note = "the release was read directly; the constants agree with the code by digits"
 
 ["neutral_ph"]
 kind = "published"
 method = "docs/methods/ionization.md#neutral_ph"
 refs = [
-  { work = "iapws_r11_24", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r11_24", locator = "Section 3, Eqs. (2) to (4) and Table 1 (p. 3); Table 2 (p. 4) for checks", read = "direct", role = "formula" },
 ]
-note = "module doc names Eqs. 2 to 4 and Table 1; the read state is not recorded in spec/ or PROVENANCE.md"
+note = "the release was read directly; the constants agree with the code by digits"
 
 ["region1"]
 kind = "published"
 method = "docs/methods/region1.md#region1"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 5.1, Eq. (7) (p. 6), Table 2 (pp. 6-7)", read = "direct", role = "formula" },
 ]
 
 ["region2"]
 kind = "published"
 method = "docs/methods/region2.md#region2"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 6.1, Eqs. (15) to (17) and Tables 10 and 11 (pp. 13-14)", read = "direct", role = "formula" },
 ]
 
 ["region5"]
 kind = "published"
 method = "docs/methods/region5.md#region5"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 9, Eqs. (32) to (34) (pp. 36-37), Tables 37 and 38 (pp. 37-38)", read = "direct", role = "formula" },
 ]
 
 ["region3"]
 kind = "published"
 method = "docs/methods/region3.md#region3"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 7, Eq. (28) and Table 30 (p. 30)", read = "direct", role = "formula" },
 ]
 
 ["region3_pt"]
 kind = "published"
 method = "docs/methods/region3.md#region3_pt"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 7, Eq. (28), Table 30 (p. 30) and Table 31 (p. 31)", read = "direct", role = "formula" },
 ]
-note = "spec cites the equations as recalled in region3 and the oracle"
+note = "the release gives the p(rho, T) relation of Table 31; the root search on the density is the repository's"
 
 ["saturated_liquid_region3"]
 kind = "published"
 method = "docs/methods/region3.md#saturated_liquid_region3"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 8.1, Eqs. (29) and (30) and Table 34 (pp. 33-34); section 7, Eq. (28) (p. 30)", read = "direct", role = "formula" },
 ]
+note = "the release gives the saturation pressure and the basic equation; the density root search is the repository's"
 
 ["saturated_vapor_region3"]
 kind = "published"
 method = "docs/methods/region3.md#saturated_vapor_region3"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 8.1, Eqs. (29) and (30) and Table 34 (pp. 33-34); section 7, Eq. (28) (p. 30)", read = "direct", role = "formula" },
 ]
+note = "the release gives the saturation pressure and the basic equation; the density root search is the repository's"
 
 ["region2_metastable"]
 kind = "published"
@@ -224,39 +225,39 @@ refs = [
 kind = "published"
 method = "docs/methods/region4.md#saturation_pressure"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 8.1, Eqs. (29) and (30) (p. 33), Table 34 (pp. 33-34)", read = "direct", role = "formula" },
 ]
 
 ["saturation_temperature"]
 kind = "published"
 method = "docs/methods/region4.md#saturation_temperature"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 8.2, Eq. (31) (pp. 34-35), Table 34 (pp. 33-34)", read = "direct", role = "formula" },
 ]
 
 ["saturation_pressure_slope"]
 kind = "published"
 method = "docs/methods/region4.md#saturation_pressure_slope"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 8.1, Eqs. (29) and (30) (p. 33), Table 34 (pp. 33-34)", read = "direct", role = "formula" },
 ]
-note = "the derivative is the repository's; the equation it differentiates is a gap"
+note = "the derivative is the repository's; the equation it differentiates was read in the release"
 
 ["saturation_temperature_slope"]
 kind = "published"
 method = "docs/methods/region4.md#saturation_temperature_slope"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 8.2, Eq. (31) (pp. 34-35), Table 34 (pp. 33-34)", read = "direct", role = "formula" },
 ]
-note = "the derivative is the repository's; the equation it differentiates is a gap"
+note = "the derivative is the repository's; the equation it differentiates was read in the release"
 
 ["vaporization_enthalpy"]
 kind = "published"
 method = "docs/methods/region4.md#vaporization_enthalpy"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 5.1, Eq. (7) and Table 3 (p. 8); section 6.1, Eq. (15) and Table 12 (p. 15): enthalpy h of the two saturated states", read = "direct", role = "formula" },
 ]
-note = "depends on regions 1 and 2, which are gaps"
+note = "the difference h_vapor - h_liquid is the repository's; the enthalpy relations were read in the release"
 
 ["region5_thermal_coefficients"]
 kind = "published"
@@ -264,65 +265,71 @@ method = "docs/methods/region5.md#region5_thermal_coefficients"
 refs = [
   { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
 ]
-note = "the spec cites the equations as recalled in region modules"
+note = "release read directly (Tables 4, 14 and 38 give the Gibbs derivatives); it has no formula for alpha, kappa or the Joule-Thomson coefficient, so the place is a gap"
 
 ["region5_ph"]
 kind = "algorithm"
 method = "docs/methods/region5.md#region5_ph"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 9, Eqs. (32) to (34) (pp. 36-37), Tables 37 and 38 (pp. 37-38)", read = "direct", role = "formula" },
 ]
-note = "the solver is the repository's; the forward equation is a gap"
+note = "the solver is the repository's; the forward equation was read in the release, which has no region 5 backward equation"
 
 ["region5_ps"]
 kind = "algorithm"
 method = "docs/methods/region5.md#region5_ps"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 9, Eqs. (32) to (34) (pp. 36-37), Tables 37 and 38 (pp. 37-38)", read = "direct", role = "formula" },
 ]
-note = "as region5_ph"
+note = "the solver is the repository's; the forward equation was read in the release, which has no region 5 backward equation"
 
 ["region_of"]
 kind = "published"
 method = "docs/methods/select.md#region_of"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 2 and Fig. 1 (pp. 4-5); section 4, Eq. (5) (p. 5); section 8.1, Eq. (30) (p. 33)", read = "direct", role = "formula" },
 ]
+note = "the boundaries are read from Fig. 1 and Eq. (5); the order of the tests in the code is the repository's"
 
 ["state_pt"]
 kind = "published"
 method = "docs/methods/select.md#state_pt"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 2 and Fig. 1 (pp. 4-5); Eq. (7) (p. 6), Eq. (15) (p. 13), Eq. (32) (p. 36)", read = "direct", role = "formula" },
 ]
+note = "region choice and forward equations were read; the dispatch is the repository's"
 
 ["saturated_liquid"]
 kind = "published"
 method = "docs/methods/select.md#saturated_liquid"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 8.1, Eq. (30) (p. 33); section 5.1, Eq. (7) (p. 6)", read = "direct", role = "formula" },
 ]
+note = "saturation pressure and the region 1 equation were read; the combination is the repository's"
 
 ["saturated_vapor"]
 kind = "published"
 method = "docs/methods/select.md#saturated_vapor"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+  { work = "iapws_r7_97", locator = "Section 8.1, Eq. (30) (p. 33); section 6.1, Eq. (15) (p. 13)", read = "direct", role = "formula" },
 ]
+note = "saturation pressure and the region 2 equation were read; the combination is the repository's"
 
 ["state_ph"]
 kind = "published"
 method = "docs/methods/select.md#state_ph"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "algorithm" },
+  { work = "iapws_r7_97", locator = "Section 5.1, Eq. (7) (p. 6); section 6.1, Eq. (15) (p. 13); Tables 3 (p. 8) and 12 (p. 15)", read = "direct", role = "algorithm" },
 ]
+note = "the forward equations were read; the bisection in h is the repository's (the release has backward equations T(p,h), sections 5.2.1 and 6.3.1, which the code does not use)"
 
 ["state_ps"]
 kind = "published"
 method = "docs/methods/select.md#state_ps"
 refs = [
-  { work = "iapws_r7_97", locator = "missing", read = "none", role = "algorithm" },
+  { work = "iapws_r7_97", locator = "Section 5.1, Eq. (7) (p. 6); section 6.1, Eq. (15) (p. 13); Tables 3 (p. 8) and 12 (p. 15)", read = "direct", role = "algorithm" },
 ]
+note = "the forward equations were read; the bisection in s is the repository's (the release has backward equations T(p,s), sections 5.2.2 and 6.3.2, which the code does not use)"
 
 ["thermal_coefficients_pt"]
 kind = "published"
@@ -330,6 +337,7 @@ method = "docs/methods/select.md#thermal_coefficients_pt"
 refs = [
   { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
 ]
+note = "release read directly (Tables 4, 14 and 38 give the Gibbs derivatives); it has no formula for alpha, kappa or the Joule-Thomson coefficient, so the place is a gap"
 
 ["quality_ph"]
 kind = "definition"

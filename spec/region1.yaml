@@ -11,9 +11,9 @@ fixture: values.tsv region1
 formula: "Gibbs function g = sum n (7.1 - pi)^I (tau - 1.222)^J, pi = p / 16.53 MPa, tau = 1386 K / t; v, u, h, s, cp, cv, w from its derivatives (src/state.rs)"
 range_note: "0 < p <= 100 MPa, 273.15 <= t <= 623.15 K; the side of the saturation line is not checked"
 citations:
-  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read"
-    locator: "missing"
-    read: none
+  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; read directly in docs/sources (2026-12-26)"
+    locator: "Section 5.1, Eq. (7), Table 2 (pp. 6-7)"
+    read: direct
     work: iapws_r7_97
 validation:
   - route: O
