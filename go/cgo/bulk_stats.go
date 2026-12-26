@@ -144,8 +144,10 @@ func newCStats(limits, ids, nGroups, bins int) *cStats {
 }
 
 func (s *cStats) free() {
-	for _, q := range []unsafe.Pointer{unsafe.Pointer(s.p), unsafe.Pointer(s.limits), unsafe.Pointer(s.below),
-		unsafe.Pointer(s.above), unsafe.Pointer(s.counts), unsafe.Pointer(s.ids), unsafe.Pointer(s.groups)} {
+	for _, q := range []unsafe.Pointer{
+		unsafe.Pointer(s.p), unsafe.Pointer(s.limits), unsafe.Pointer(s.below),
+		unsafe.Pointer(s.above), unsafe.Pointer(s.counts), unsafe.Pointer(s.ids), unsafe.Pointer(s.groups),
+	} {
 		C.free(q)
 	}
 }
@@ -168,8 +170,10 @@ func (s *cStats) read(hasHist bool) Statistics {
 	}
 	if hasHist {
 		counts := cSlice[uint64](unsafe.Pointer(s.counts), int(s.p.bins))
-		st.Histogram = &Histogram{Low: float64(s.p.low), High: float64(s.p.high), Counts: append([]uint64(nil), counts...),
-			Below: uint64(s.p.hist_below), Above: uint64(s.p.hist_above)}
+		st.Histogram = &Histogram{
+			Low: float64(s.p.low), High: float64(s.p.high), Counts: append([]uint64(nil), counts...),
+			Below: uint64(s.p.hist_below), Above: uint64(s.p.hist_above),
+		}
 	}
 	for _, g := range cSlice[C.rm_steam_summary](unsafe.Pointer(s.groups), int(s.p.n_groups)) {
 		st.Groups = append(st.Groups, toSummary(g))
