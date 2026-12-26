@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: dielectric
+module: dielectric
+status: implemented
+row: STEAM-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+functions: [dielectric_constant]
+signatures: |
+  pub fn dielectric_constant<T: Float>(t: T, rho: T) -> Result<T, Error>
+summary: "the static dielectric constant of water and steam (dimensionless), IAPWS R8-97; t in K, rho in kg/m^3"
+fixture: none (the release Table 4 values are constants of tests/dielectric.rs, not a fixture file)
+formula: "eps = (1 + A + 5B + sqrt(9 + 2A + 18B + A^2 + 10AB + 9B^2)) / (4 - 4B) with the g factor (module doc of src/dielectric.rs)"
+range_note: "238 K <= t <= 873 K and 0 <= rho <= 1300 kg/m^3; other values give OutOfRange"
+citations:
+  - source: "IAPWS R8-97, Release on the Static Dielectric Constant of Ordinary Water Substance for Temperatures from 238 K to 873 K and Pressures up to 1000 MPa (docs/sources/iapws-r8-97-dielectric.pdf)"
+    locator: "Equations 3, 4, 5 and 7, Tables 1, 2 and 4, as named in the module doc of src/dielectric.rs"
+    read: direct
+validation:
+  - route: O
+    what: "no independent generator file yet; the named errors of the range checks are tested for f32 and f64"
+    test: tests/dielectric.rs
+  - route: T
+    what: "Table 4 of the release, ten points, within 3e-5"
+    test: tests/dielectric.rs
+  - route: P
+    what: "the implied g factor is physical (1.5 to 3.5); the constant is 1 at zero density and rises with density"
+    test: tests/dielectric.rs
+types: [f32, f64]

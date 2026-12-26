@@ -97,6 +97,10 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `batch::b23_temperature_batch` | out of scope: batch array input | — | — |
 | `batch::saturation_pressure_batch` | out of scope: batch array input | — | — |
 | `batch::saturation_temperature_batch` | out of scope: batch array input | — | — |
+| `bulk::call_batch` | out of scope: batch array input | — | — |
+| `bulk::call_batch_f32` | out of scope: batch array input | — | — |
+| `bulk::status_code` | out of scope: helper or exact region enum | — | — |
+| `bulk::find` | out of scope: helper or exact region enum | — | — |
 | `ionization::ionization_pkw` | out of scope: no uncertainty rule given by the release | 273.15 <= t <= 1273.15 K; density limits of the release | — |
 | `ionization::ionization_pkw_pt` | out of scope: no uncertainty rule given by the release | 0 < p <= 1000 MPa; 273.15 <= t <= 1273.15 K | — |
 | `ionization::ionization_pkw_saturated_liquid` | out of scope: no uncertainty rule given by the release | 273.15 <= t <= 1273.15 K | — |
@@ -282,6 +286,34 @@ Both precisions use the same limits and seams as the corresponding Rust row.
 | `rm_steam_error_kind` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
 | `rm_steam_error_kind_name` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
 | `rm_steam_version` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
+| `rm_steam_ionization_pkw` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_ionization_pkw_f32` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_ionization_pkw_pt` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_ionization_pkw_pt_f32` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_ionization_pkw_saturated_liquid` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_ionization_pkw_saturated_liquid_f32` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_neutral_ph` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_neutral_ph_f32` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_pressures_ts` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_pressures_ts_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_property` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_property_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_property_text` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_property_text_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_hs` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_hs_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_pv` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_pv_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_px` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_px_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_trho` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_trho_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_ts` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_ts_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_tv` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_tv_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_tx` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_tx_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
 
 ## Perl status
 

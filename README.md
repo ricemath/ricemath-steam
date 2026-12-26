@@ -1,12 +1,12 @@
 # ricemath-steam
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-steam/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-steam/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-steam/blob/main/cobol/README.md)
 
 This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K. The library says the water is liquid and gives its density and its energy. The library uses the standard equations of IAPWS (the International Association for the Properties of Water and Steam).
 
 - It supports `no_std`.
 - It allocates nothing.
-- It has no unsafe code.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - It accepts `f32` and `f64`.
 - It gives the same bits on every platform, because all transcendental math uses `libm`.
 - Its only dependency is `libm`.
@@ -906,9 +906,9 @@ The value is the same as the plain value. A warning `near_limit` comes with the 
 ## Accuracy
 
 The authors compared the crate with a separate high-precision calculation.
-[The validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json) records 5,960 property results for each type.
-These include 756 error cases for `f64` and 799 for `f32`.
+[The validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json) records the property results for each type, with the number of error cases.
 The report counts each field separately, not each unique input point.
+Some documented functions are not in the report. `tests/validation_report_coverage.rs` lists them with a reason.
 
 - The first comparison uses a 60-digit calculation made with mpmath.
 - The second comparison checks that calculation again at 100 digits, with separate derivatives or root solves.
@@ -941,6 +941,15 @@ Nobody read the release documents while writing the crate. The authors recalled 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-steam/blob/main/PROVENANCE.md) has the details and the table of citations.
 The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 
+## Bulk call for a whole column
+
+`ricemath_steam::bulk::call_batch` runs one of 45 functions on a whole column of rows with one
+call. An input of length 1 is used for every row. A bad row gives NaN and a status code; the other
+rows are good. Each value has the same bits as the plain call. The call is also in C
+(`rm_steam_call_batch`) and in Python (`call_batch` and `call_array`), R (`steam_bulk`), MATLAB (`ricemath_steam_bulk`) and Fortran (`steam_bulk`). Go, JavaScript, Java and C# do not have it yet. See the guide
+[docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md) and the numbers in
+[docs/benchmarks.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/benchmarks.md).
+
 ## Rust batch functions
 
 [b23_pressure_batch](#b23_pressure_batch) | [b23_temperature_batch](#b23_temperature_batch) | [saturation_pressure_batch](#saturation_pressure_batch) | [saturation_temperature_batch](#saturation_temperature_batch) | [batch_kernel](#batch_kernel)
@@ -955,7 +964,7 @@ Turn on the feature `simd` to use vector kernels (AVX2 on x86-64, NEON on ARM64)
 cargo build --features simd
 ```
 
-The feature is off by default. Without it the crate has no `unsafe` code. The batch functions pick the kernel at run time. `batch_kernel()` names it.
+The feature is off by default. Without it the build has no unsafe code. The feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only. The batch functions pick the kernel at run time. `batch_kernel()` names it.
 Results do not change. Each lane has the same bits as the scalar function. The vector kernel can be slower than the scalar kernel.
 See [docs/benchmarks.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/benchmarks.md) for the measured times.
 

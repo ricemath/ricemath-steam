@@ -150,7 +150,8 @@ public final class Steam {
         return Native.HANDLES.computeIfAbsent(name, n -> {
             List<MemoryLayout> layouts = new ArrayList<>();
             for (Object a : args) {
-                layouts.add(a instanceof Float ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE);
+                layouts.add(a instanceof Float ? ValueLayout.JAVA_FLOAT : a instanceof Integer ? ValueLayout.JAVA_INT
+                        : a instanceof MemorySegment ? ValueLayout.ADDRESS : ValueLayout.JAVA_DOUBLE);
             }
             if (withOut) {
                 layouts.add(ValueLayout.ADDRESS);
@@ -969,6 +970,362 @@ public final class Steam {
      */
     public static StateF32 region5Ps(float p, float s) {
         return stateF32("rm_steam_region5_ps_f32", p, s);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_px.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param x input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static State statePx(double p, double x) {
+        return state("rm_steam_state_px", p, x);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_px_f32.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param x input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static StateF32 statePx(float p, float x) {
+        return stateF32("rm_steam_state_px_f32", p, x);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_tx.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param x input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static State stateTx(double t, double x) {
+        return state("rm_steam_state_tx", t, x);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_tx_f32.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param x input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static StateF32 stateTx(float t, float x) {
+        return stateF32("rm_steam_state_tx_f32", t, x);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_tv.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param v input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static State stateTv(double t, double v) {
+        return state("rm_steam_state_tv", t, v);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_tv_f32.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param v input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static StateF32 stateTv(float t, float v) {
+        return stateF32("rm_steam_state_tv_f32", t, v);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_trho.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param rho input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static State stateTrho(double t, double rho) {
+        return state("rm_steam_state_trho", t, rho);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_trho_f32.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param rho input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static StateF32 stateTrho(float t, float rho) {
+        return stateF32("rm_steam_state_trho_f32", t, rho);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_pv.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param v input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static State statePv(double p, double v) {
+        return state("rm_steam_state_pv", p, v);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_pv_f32.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param v input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static StateF32 statePv(float p, float v) {
+        return stateF32("rm_steam_state_pv_f32", p, v);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_hs.
+     *
+     * @param h input of the function (see java/README.md for the unit)
+     * @param s input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static State stateHs(double h, double s) {
+        return state("rm_steam_state_hs", h, s);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_hs_f32.
+     *
+     * @param h input of the function (see java/README.md for the unit)
+     * @param s input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static StateF32 stateHs(float h, float s) {
+        return stateF32("rm_steam_state_hs_f32", h, s);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_ts.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param s input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static State stateTs(double t, double s) {
+        return state("rm_steam_state_ts", t, s);
+    }
+
+    /**
+     * Calls the C function rm_steam_state_ts_f32.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param s input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static StateF32 stateTs(float t, float s) {
+        return stateF32("rm_steam_state_ts_f32", t, s);
+    }
+
+    /**
+     * Calls the C function rm_steam_ionization_pkw.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param rho input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double ionizationPkw(double t, double rho) {
+        return scalarF64("rm_steam_ionization_pkw", t, rho);
+    }
+
+    /**
+     * Calls the C function rm_steam_ionization_pkw_f32.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param rho input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float ionizationPkw(float t, float rho) {
+        return scalarF32("rm_steam_ionization_pkw_f32", t, rho);
+    }
+
+    /**
+     * Calls the C function rm_steam_ionization_pkw_pt.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double ionizationPkwPt(double p, double t) {
+        return scalarF64("rm_steam_ionization_pkw_pt", p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_ionization_pkw_pt_f32.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float ionizationPkwPt(float p, float t) {
+        return scalarF32("rm_steam_ionization_pkw_pt_f32", p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_ionization_pkw_saturated_liquid.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double ionizationPkwSaturatedLiquid(double t) {
+        return scalarF64("rm_steam_ionization_pkw_saturated_liquid", t);
+    }
+
+    /**
+     * Calls the C function rm_steam_ionization_pkw_saturated_liquid_f32.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float ionizationPkwSaturatedLiquid(float t) {
+        return scalarF32("rm_steam_ionization_pkw_saturated_liquid_f32", t);
+    }
+
+    /**
+     * Calls the C function rm_steam_neutral_ph.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double neutralPh(double p, double t) {
+        return scalarF64("rm_steam_neutral_ph", p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_neutral_ph_f32.
+     *
+     * @param p input of the function (see java/README.md for the unit)
+     * @param t input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float neutralPh(float p, float t) {
+        return scalarF32("rm_steam_neutral_ph_f32", p, t);
+    }
+
+    /**
+     * Calls the C function rm_steam_pressures_ts; the second value is NaN when there is one root.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param s input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double[] pressuresTs(double t, double s) {
+        return arrayF64("rm_steam_pressures_ts", 2, t, s);
+    }
+
+    /**
+     * Calls the C function rm_steam_property with integer codes.
+     *
+     * @param output input of the function (see java/README.md for the unit)
+     * @param input1 input of the function (see java/README.md for the unit)
+     * @param value1 input of the function (see java/README.md for the unit)
+     * @param input2 input of the function (see java/README.md for the unit)
+     * @param value2 input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double property(int output, int input1, double value1, int input2, double value2) {
+        return scalarF64("rm_steam_property", output, input1, value1, input2, value2);
+    }
+
+    /**
+     * Calls the C function rm_steam_property_text with short names.
+     *
+     * @param output input of the function (see java/README.md for the unit)
+     * @param input1 input of the function (see java/README.md for the unit)
+     * @param value1 input of the function (see java/README.md for the unit)
+     * @param input2 input of the function (see java/README.md for the unit)
+     * @param value2 input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static double propertyText(String output, String input1, double value1, String input2, double value2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            invoke("rm_steam_property_text", arena, out, detail(arena), new Object[] {arena.allocateFrom(output),
+                arena.allocateFrom(input1), value1, arena.allocateFrom(input2), value2});
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Calls the C function rm_steam_pressures_ts_f32; the second value is NaN when there is one root.
+     *
+     * @param t input of the function (see java/README.md for the unit)
+     * @param s input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float[] pressuresTs(float t, float s) {
+        return arrayF32("rm_steam_pressures_ts_f32", 2, t, s);
+    }
+
+    /**
+     * Calls the C function rm_steam_property_f32 with integer codes.
+     *
+     * @param output input of the function (see java/README.md for the unit)
+     * @param input1 input of the function (see java/README.md for the unit)
+     * @param value1 input of the function (see java/README.md for the unit)
+     * @param input2 input of the function (see java/README.md for the unit)
+     * @param value2 input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float property(int output, int input1, float value1, int input2, float value2) {
+        return scalarF32("rm_steam_property_f32", output, input1, value1, input2, value2);
+    }
+
+    /**
+     * Calls the C function rm_steam_property_text_f32 with short names.
+     *
+     * @param output input of the function (see java/README.md for the unit)
+     * @param input1 input of the function (see java/README.md for the unit)
+     * @param value1 input of the function (see java/README.md for the unit)
+     * @param input2 input of the function (see java/README.md for the unit)
+     * @param value2 input of the function (see java/README.md for the unit)
+     * @return the result of the function
+     * @throws SteamException when the library rejects the input
+     */
+    public static float propertyText(String output, String input1, float value1, String input2, float value2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            invoke("rm_steam_property_text_f32", arena, out, detail(arena), new Object[] {arena.allocateFrom(output),
+                arena.allocateFrom(input1), value1, arena.allocateFrom(input2), value2});
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
     }
 
     /**

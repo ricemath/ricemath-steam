@@ -56,7 +56,48 @@ static void reference_row(HMODULE module, char *line, unsigned *checked) {
     check(row[1].xltype == xltypeNum && fabs(row[1].val.num - expected) <= 1e-6 * expected + 1e-15, "reference std_dev");
     ++*checked;
 }
+/* Given a valid point and exact inputs, when each _U function without a row in the reference table runs,
+ * then it gives value, std_dev 0 and note, and the values equal the plain C function (the replay of
+ * the functions that the table does not hold). */
+static void uncertain_exact_points(HMODULE module) {
+    const struct { const char *name; double args[3]; int inputs, rows; } points[] = {
+        {"b23_pressure", {700, 0, 0}, 1, 1},
+        {"b23_temperature", {20, 0, 0}, 1, 1},
+        {"region5_thermal_coefficients", {1, 1200, 0}, 2, 3},
+        {"thermal_conductivity", {20, 620, 0}, 2, 1},
+        {"thermal_conductivity_rho_t", {222, 647.35, 0}, 2, 1},
+        {"dielectric_constant", {300, 997, 0}, 2, 1},
+        {"refractive_index", {273.15, 999.84, 0.589}, 3, 1},
+        {"region2_metastable", {1, 450, 0}, 2, 10}
+    };
+    for (size_t i = 0; i < sizeof points / sizeof points[0]; ++i) {
+        double args[6] = {0};
+        for (int j = 0; j < points[i].inputs; ++j) { args[j] = points[i].args[j]; }
+        double expected[10] = {0}; int count = 0;
+        int found = 0;
+        for (size_t j = 0; j < sizeof references / sizeof references[0]; ++j) {
+            if (strcmp(points[i].name, references[j].name) == 0) {
+                found = 1; check(references[j].call(points[i].args, expected, &count) == 0, "exact point C call");
+            }
+        }
+        check(found && count == points[i].rows, points[i].name);
+        const XLOPER12 *got = call_u(module, points[i].name, args, points[i].inputs);
+        check(got != NULL && got->xltype == xltypeMulti && got->val.array.columns == 3 &&
+              got->val.array.rows == points[i].rows, "exact point shape");
+        if (got == NULL || got->xltype != xltypeMulti || got->val.array.rows != points[i].rows) { continue; }
+        for (int k = 0; k < count; ++k) {
+            const XLOPER12 *row = got->val.array.lparray + (ptrdiff_t)3 * k;
+            check(row[0].xltype == xltypeNum && fabs(row[0].val.num - expected[k]) <= 1e-12 * fabs(expected[k]), "exact point value");
+            check(row[1].xltype == xltypeNum && row[1].val.num == 0, "exact point std_dev");
+        }
+        double negative[6] = {0};
+        for (int j = 0; j < points[i].inputs; ++j) { negative[j] = args[j]; negative[points[i].inputs + j] = -1; }
+        got = call_u(module, points[i].name, negative, points[i].inputs);
+        check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum, "negative std_dev of a new function");
+    }
+}
 static void uncertain_checks(HMODULE module) {
+    uncertain_exact_points(module);
     FILE *input = fopen("tests/data/uncertain_reference.tsv", "r");
     check(input != NULL, "uncertain reference table required");
     unsigned checked = 0;

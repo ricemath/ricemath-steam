@@ -1,6 +1,6 @@
 # ricemath-steam
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-steam/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-steam/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-steam/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -113,6 +113,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 region 1 equation and its derivatives.
 
 **More detail:** The result describes liquid water in region 1 of IF97. The library uses one formula for the [Gibbs free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) of the water, a sum of 34 terms in the reduced pressure `p / 16.53 MPa` and in `1386 K / t`. Volume, energy, enthalpy, entropy, the heat capacities and the speed of sound all follow from this one formula and its derivatives. The range is 0 to 100 MPa and 273.15 K to 623.15 K. The function does not check the side of the saturation line. A pressure a little below the saturation pressure gives metastable liquid. For 3 MPa and 300 K the enthalpy is about 115.331273 kJ/kg and the specific volume is about 0.00100215168 m³/kg.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `region1_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `region1_propagate` also gives the gradient. Warning `near_limit`: p outside 0 to 100 MPa or t outside 273.15 to 623.15 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -133,6 +134,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 region 2 equation and its derivatives.
 
 **More detail:** The result describes steam in region 2 of IF97. The [Gibbs free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) is the sum of an ideal-gas part (9 terms) and a residual part (43 terms) that corrects for the real behaviour of steam. The reduced variables are `p / 1 MPa` and `540 K / t`. All properties follow from the derivatives of this one formula. The range is 0 to 100 MPa and 273.15 K to 1073.15 K. The function does not check the side of the saturation line or of the B23 line.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `region2_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `region2_propagate` also gives the gradient. Warning `near_limit`: p outside 0 to 100 MPa or t outside 273.15 to 1073.15 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -155,6 +157,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** IAPWS R7-97(2012), section 6.2, equations (18), (19). The 5% boundary uses equilibrium enthalpy at the given pressure. Use `state_pt` for equilibrium states. Other language bindings are separate work.
 
 **More detail:** Steam can stay a gas for a short time below its boiling temperature, before drops form. Physicists call this state [metastable](https://en.wikipedia.org/wiki/Metastability). IAPWS gives a supplementary equation for it in section 6.2 of release R7-97(2012). The equation covers steam down to the line where the moisture would reach 5 percent. The function finds this lower temperature by 64 bisection steps on the enthalpy at the given pressure. The result has the same fields and units as the result of `region2`. Use the function only for single-phase vapor, not for a mix of drops and steam.
+**Sources:** IAPWS R7-97(2012), International Association for the Properties of Water and Steam; docs/sources/iapws-if97-rev.pdf (locator: section 6.2; equations (18), (19); table 10 including footnote (ideal coefficients); tables 12, 16, 17 (properties, residual coefficients and derivatives); table 18 (verification); equations (1), (9) (R and triple-point pressure); read: direct)
 
 **Uncertain form:** `region2_metastable_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `region2_metastable_propagate` also gives the gradient. Warning `near_limit`: p outside 0.000611657 to 10 MPa or t outside its range at that pressure (the 5 % moisture line to saturation). No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -175,6 +178,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 region 3 equation and its derivatives.
 
 **More detail:** Near the [critical point](https://en.wikipedia.org/wiki/Critical_point_%28thermodynamics%29) the density changes a lot for a small change of pressure. So region 3 works with the density and the temperature, not with the pressure. The library uses a [Helmholtz free energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy) formula: the term `n1 ln(delta)` plus a sum of 39 terms, with `delta = rho / 322` and `tau = 647.096 / t`. The pressure in the result is the pressure that this formula gives. The function checks `rho` and `t` only. It does not check the B23 line, the 100 MPa limit or the two-phase part below the critical temperature.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `region3_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `region3_propagate` also gives the gradient. Warning `near_limit`: rho at or below 0 or t outside 623.15 to 863.15 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -195,6 +199,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 region 5 equation and its derivatives.
 
 **More detail:** The result describes very hot steam, at 1073.15 K to 2273.15 K and up to 50 MPa. The formula has the same form as the one of region 2: an ideal-gas part (6 terms) and a residual part (6 terms), but with `tau = 1000 K / t`. This is the 2007 revision of the IAPWS release. All properties follow from the derivatives of the [Gibbs free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy).
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `region5_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `region5_propagate` also gives the gradient. Warning `near_limit`: p outside 0 to 50 MPa or t outside 1073.15 to 2273.15 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -235,6 +240,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Finds the zone with `region_of`, then calls the function of that zone.
 
 **More detail:** This is the function to try first. It finds the zone of the point with `region_of`, and then evaluates the equation of that zone: region 1, region 2 or region 5. The result is a `State` with all the properties of the water at that point. The point must be in the range 0 to 100 MPa (at most 50 MPa above 1073.15 K) and 273.15 K to 2273.15 K. For a point in region 3, the function fails, because that zone needs the density. On the saturation line, the liquid side wins.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `state_pt_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `state_pt_propagate` also gives the gradient. Warning `near_limit`: p outside 0 to 100 MPa (0 to 50 MPa above 1073.15 K), t outside 273.15 to 2273.15 K, or within 2 std_dev of the saturation line or of 1073.15 K (a corner). Unavailable: an output whose value jumps across the saturation line or across 1073.15 K by more than 1 % of its std_dev has no std_dev, and the other outputs stay normal. Region 3 is an error, as in the plain call. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -254,6 +260,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Finds the saturation pressure, then evaluates the liquid equation at that point.
 
 **More detail:** At the boiling point, liquid water and steam have the same pressure and the same temperature. This function gives the liquid one of the two states. It finds the saturation pressure for the temperature, and then evaluates the region 1 equation at that pressure and temperature. The range is 273.15 K to 623.15 K. Above that, the liquid lies in region 3, and the Rust module `region3` holds a function for it.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `saturated_liquid_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `saturated_liquid_propagate` also gives the gradient. Warning `near_limit`: t outside 273.15 to 623.15 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -273,6 +280,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Finds the saturation pressure, then evaluates the steam equation at that point.
 
 **More detail:** At the boiling point, liquid water and steam have the same pressure and the same temperature. This function gives the steam one of the two states. It finds the saturation pressure for the temperature, and then evaluates the region 2 equation at that pressure and temperature. The range is 273.15 K to 623.15 K. Above that, the steam lies in region 3, and the Rust module `region3` holds a function for it.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `saturated_vapor_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `saturated_vapor_propagate` also gives the gradient. Warning `near_limit`: t outside 273.15 to 623.15 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -294,6 +302,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 saturation equation.
 
 **More detail:** This is the [vapor pressure](https://en.wikipedia.org/wiki/Vapor_pressure) of water: the pressure at which water at the given temperature boils. Above it the water is liquid, below it the water is steam. The IF97 saturation equation is a quadratic in `beta = (p / 1 MPa)^(1/4)`. Its coefficients depend on `theta = t + n9 / (t - n10)`. The function solves it for `beta` and returns `p = beta^4`. The range is 273.15 K up to the critical temperature, 647.096 K.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `saturation_pressure_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `saturation_pressure_propagate` also gives the gradient. Warning `near_limit`: t outside 273.15 to 647.096 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -313,6 +322,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Solves the IF97 saturation equation for the temperature.
 
 **More detail:** This is the [boiling point](https://en.wikipedia.org/wiki/Boiling_point) of water at a given pressure. It is the inverse of the IF97 saturation equation, and the function solves the same quadratic in closed form. The range is 0.000611212 MPa up to the critical pressure, 22.064 MPa. For 1 MPa the result is about 453.036 K. That is about 179.9 °C.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `saturation_temperature_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `saturation_temperature_propagate` also gives the gradient. Warning `near_limit`: p outside 0.000611212 to 22.064 MPa. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -332,6 +342,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IF97 B23 equation.
 
 **More detail:** The B23 line is the border between region 2 (steam) and region 3 (dense water). Its equation is a quadratic: `p = n3 t^2 + n2 t + n1`. The result is the pressure of the border at the given temperature. It starts at 16.5291643 MPa at 623.15 K, where the border meets the saturation line, and it reaches 100 MPa at 863.15 K. A point above the line is in region 3, and a point below the line is in region 2.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `b23_pressure_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `b23_pressure_propagate` also gives the gradient. Warning `near_limit`: t outside 623.15 to 863.15 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -351,6 +362,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the inverse of the IF97 B23 equation.
 
 **More detail:** The B23 line is the border between region 2 (steam) and region 3 (dense water). This function is the inverse of the B23 pressure equation: `t = n4 + sqrt((p - n5) / n3)`. The result is the temperature of the border at the given pressure. The two functions are inverses of each other to about 1e-10, because the coefficients are rounded. The range is 16.5291643 MPa to 100 MPa.
+**Sources:** IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `b23_temperature_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `b23_temperature_propagate` also gives the gradient. Warning `near_limit`: p outside 16.5291643 to 100 MPa. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -373,6 +385,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IAPWS 2008 viscosity equation.
 
 **More detail:** [Viscosity](https://en.wikipedia.org/wiki/Viscosity) is the resistance of a fluid to flow. The result is the dynamic viscosity in Pa s. The equation is the IAPWS 2008 release in its industrial form, which sets the critical enhancement factor to 1. It uses the reduced temperature `t / 647.096` and the reduced density `rho / 322`. The function does not check that the density and temperature fit together. That check is up to you.
+**Sources:** IAPWS R12-08, Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance; the industrial form (mu2 = 1), coefficients and check values as recalled by the seed author; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `viscosity_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `viscosity_propagate` also gives the gradient. Warning `near_limit`: rho below 0 or t outside 273.15 to 1173.15 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -393,6 +406,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IAPWS conductivity equation without the critical enhancement.
 
 **More detail:** [Thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity) tells how fast heat flows through the water. The result is the product of a dilute-gas part and a density part, from the IAPWS 2011 release. It leaves out the critical enhancement, an extra effect near 647 K and 22 MPa. Near that point the true value is larger. The temperature range is 273.15 K to 1173.15 K, and the density can be any value from 0 up.
+**Sources:** IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance; lambda0 and lambda1 and the check values with lambda2 = 0, as recalled by the seed author; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `thermal_conductivity_background_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `thermal_conductivity_background_propagate` also gives the gradient. Warning `near_limit`: rho below 0 or t outside 273.15 to 1173.15 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -413,6 +427,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IAPWS R15-11 industrial equation with the critical enhancement.
 
 **More detail:** This is the [thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity) of the IAPWS R15-11 industrial equation. The result is the sum of the background value and a critical enhancement. The enhancement grows when the water is close to the [critical point](https://en.wikipedia.org/wiki/Critical_point_%28thermodynamics%29), where the water reacts strongly to small changes. It is 0 in region 5 and at zero density. The pressure range is up to 100 MPa below 1073.15 K and up to 50 MPa above. For 20 MPa and 620 K the result is 0.481485 W/(m K).
+**Sources:** IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance (docs/sources/iapws-thcond.pdf, sha256 in PROVENANCE.md); Eq. 15, 18 to 26, Tables 3 and 6, Tables 7 to 9 (locator: Eq. (15), (18) to (26), Table 3, Table 6, Tables 7, 8 and 9; read: direct)
 
 **Uncertain form:** `thermal_conductivity_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `thermal_conductivity_propagate` also gives the gradient. Warning `near_limit`: an input outside the range of `state_pt` and of 1173.15 K, or within 2 std_dev of the saturation line, of 1073.15 K or of a density row of the susceptibility (a corner). Unavailable: an output whose value jumps at one of these places by more than 1 % of its std_dev has no std_dev, with the reason. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -433,6 +448,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IAPWS R15-11 industrial equation with the critical enhancement.
 
 **More detail:** This function gives the same value as `thermal_conductivity`, but you give the density and the temperature. It works only inside region 3, the zone near the critical point where density is the natural input. The critical enhancement is part of the result. For 222 kg/m³ and 647.35 K the result is 0.366879 W/(m K). The state must be in region 3, or the function fails.
+**Sources:** IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance (docs/sources/iapws-thcond.pdf, sha256 in PROVENANCE.md); Eq. 15, 18 to 26, Tables 3 and 6, Tables 7 to 9 (locator: Eq. (15), (18) to (26), Table 3, Table 6, Tables 7, 8 and 9; read: direct)
 
 **Uncertain form:** `thermal_conductivity_rho_t_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `thermal_conductivity_rho_t_propagate` also gives the gradient. Warning `near_limit`: rho at or below 0, t outside 623.15 to 863.15 K, or within 2 std_dev of a density row of the susceptibility (a corner). Unavailable: an output whose value jumps at a density row by more than 1 % of its std_dev has no std_dev, with the reason. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -452,6 +468,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Method:** Evaluates the IAPWS surface tension equation.
 
 **More detail:** [Surface tension](https://en.wikipedia.org/wiki/Surface_tension) is the force per unit length at the surface of the liquid, in N/m. It is why drops are round. The equation is `sigma = 0.2358 tau^1.256 (1 - 0.625 tau)` with `tau = (647.096 - t) / 647.096`. It reaches 0 at the critical temperature, 647.096 K, because liquid and steam then look the same. The function returns 0 exactly for `tau` at or below 0. The range is 273.15 K to 647.096 K.
+**Sources:** IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance; the equation and two table values as recalled by the seed author; release not read (locator: missing; read: none) The source is not yet read.
 
 **Uncertain form:** `surface_tension_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `surface_tension_propagate` also gives the gradient. Warning `near_limit`: t outside 273.15 to 647.096 K. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -476,6 +493,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
 
 **More detail:** The [dielectric constant](https://en.wikipedia.org/wiki/Relative_permittivity) (relative permittivity) tells how much a material weakens an electric field, compared with a vacuum. Water is high because its molecules are [polar](https://en.wikipedia.org/wiki/Chemical_polarity) and turn in the field. The IAPWS R8-97 correlation uses a factor `g` for how the molecules line up. It then solves for the constant with the molecule's dipole moment and polarizability. The result is 1 at zero density. The temperature range is 238 K to 873 K.
+**Sources:** IAPWS R8-97, Release on the Static Dielectric Constant of Ordinary Water Substance for Temperatures from 238 K to 873 K and Pressures up to 1000 MPa (docs/sources/iapws-r8-97-dielectric.pdf) (locator: Equations 3, 4, 5 and 7, Tables 1, 2 and 4, as named in the module doc of src/dielectric.rs; read: direct)
 
 **Uncertain form:** `dielectric_constant_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `dielectric_constant_propagate` also gives the gradient. Warning `near_limit`: t outside 238 to 873 K or rho outside 0 to 1300 kg/m³. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -498,6 +516,7 @@ The dome above shows what the saturated functions return. At one temperature, `s
 **Density:** Pass density directly. `state_pt(p, t)?.rho` supplies IF97 density where that function is valid. The release uses IAPWS-95 density, so using IF97 density changes the result slightly.
 
 **More detail:** The [refractive index](https://en.wikipedia.org/wiki/Refractive_index) tells how much light slows down in the material, compared with a vacuum. The IAPWS R9-97 equation uses the [Lorentz-Lorenz equation](https://en.wikipedia.org/wiki/Lorentz%E2%80%93Lorenz_equation), which links the index to the density. A sum `X` of terms in density, temperature and wavelength feeds `n = sqrt((1 + 2 X) / (1 - X))`. The result is 1 at zero density. The wavelength is in micrometres, from 0.2 to 1.1. For 273.15 K, 999.84 kg/m³ and 0.589 micrometres the result is about 1.334344.
+**Sources:** IAPWS R9-97, Release on the Refractive Index of Ordinary Water Substance as a Function of Wavelength, Temperature and Pressure (docs/sources/iapws-r9-97-refractive.pdf) (locator: Equation 1 and Tables 1 and 3, as named in the module doc of src/refractive.rs; read: direct)
 
 **Uncertain form:** `refractive_index_u` takes each input as `Measured::new(value, std_dev)`, in the order of the plain call, and gives the same value with a `std_dev`; `refractive_index_propagate` also gives the gradient. Warning `near_limit`: t outside 261.15 to 773.15 K, rho outside 0 to 1060 kg/m³ or wavelength outside 0.2 to 1.1 um. No jump: both sides of every limit are one formula, so no output is unavailable. See the [guide](../guide/numbers-with-an-uncertainty.md).
 
@@ -510,6 +529,10 @@ Ada now has `Quality_Ph`, `Quality_Ps` and `Wet_Properties_Px` (see [docs/ada.md
 ## Numbers with an uncertainty (Ada, Fortran and COBOL)
 
 You can skip this section. The plain calls in Ada, Fortran and COBOL do not change. In Ada and Fortran, give each input as one measured number (value, standard deviation), in the order of the plain call, and the same function name gives a result with a standard deviation. In COBOL, call the `_propagate` function of the C library with the items whose names end in `-U` (copybook `RMUNCRT`). The value is the same as the plain call. A standard deviation of 0 means an exact input. A note says `near_limit` (with the input) or `unavailable` (with the reason); the status stays 0.
+
+### Fortran: all 34 functions with a standard deviation
+
+Each of the 34 functions of the C uncertainty header has a form with a `measured` input in Fortran, through the generic name of the plain procedure (for example `rm_steam_region5`). A function with more than one output gives an array of `measured_out`; the array must have at least as many elements as the function has outputs, or the status is `invalid_input`. The `_f32` forms with an uncertainty are not in Fortran. The list and the tests are in `fortran/README.md`, `fortran/test/uncertain_more.f90` and `tests/fortran_uncertain_coverage.rs`.
 
 ### COBOL: 23 more C functions (call and test)
 
@@ -659,3 +682,60 @@ The ionization constant of water, pKw = -log10(Kw), and the neutral pH (pKw / 2)
   ```rust
   let ph = ricemath_steam::ionization::neutral_ph(0.1_f64, 298.15).unwrap();
   ```
+
+## State pairs, by-name call and ionization constant in C and Python
+
+The C library has all of these functions, each with an `_f32` twin: `rm_steam_state_px`, `rm_steam_state_tx`, `rm_steam_state_tv`, `rm_steam_state_trho`, `rm_steam_state_pv`, `rm_steam_state_hs`, `rm_steam_state_ts`, `rm_steam_pressures_ts`, `rm_steam_ionization_pkw`, `rm_steam_ionization_pkw_pt`, `rm_steam_ionization_pkw_saturated_liquid`, `rm_steam_neutral_ph`, `rm_steam_property` (property and inputs as integer codes 0 to 14) and `rm_steam_property_text` (the same with names as text). Units and ranges are those of the Rust functions above. Each call returns a status code, writes the result to a caller buffer and fills the error detail.
+
+When `state_ts` finds two pressures for one entropy, it returns the error `ambiguous`; the detail has both pressures in `expected_value` and `found_value` (flags 8 and 16 of `set`). `pressures_ts` gives both pressures directly.
+
+Python (ctypes layer, same names, with `_f32` twins) has all of them: `steam.state_px(1.0, 0.5)`, `steam.ionization_pkw_pt(0.1, 298.15)`, `steam.property_text("D", "P", 10.0, "T", 700.0)`. The Python page has the examples whose output the tests check. The pyo3 module does not have them: when the pyo3 module is used, these functions need the C library as well.
+
+Not yet available in C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: the bindings were not written in this change. The C functions exist, so those languages can call them.
+
+JavaScript and TypeScript (WebAssembly): all functions of this section, as `statePx`, `stateTx`, `stateTs`, `stateTv`, `stateTrho`, `statePv`, `stateHs`, `pressuresTs`, `ionizationPkw`, `ionizationPkwPt`, `ionizationPkwSaturatedLiquid`, `neutralPh`, `property` (integer codes 0 to 14) and `propertyText` (names as text). Example: `steam.f64.propertyText("D", "P", 10, "T", 700)` gives 35.3507 kg/m3. The test `wasm/tests/pairs.mjs` checks them against the reference files. The page `wasm/js/README.md` has the details.
+
+Excel add-in (Office.js): `STEAM.STATE_PX`, `STEAM.STATE_TX`, `STEAM.STATE_TS`, `STEAM.STATE_TV`, `STEAM.STATE_TRHO`, `STEAM.STATE_PV`, `STEAM.STATE_HS`, `STEAM.PRESSURES_TS`, `STEAM.IONIZATION_PKW`, `STEAM.IONIZATION_PKW_PT`, `STEAM.IONIZATION_PKW_SATURATED_LIQUID` and `STEAM.NEUTRAL_PH` take the same inputs as the Rust functions. The by-name call is one worksheet function with five arguments: `=STEAM.PROPERTY("D", "P", 10, "T", 700)` gives 35.350699875 (output name, input name 1, value 1, input name 2, value 2). The page `docs/excel.md` has an example for each, and `excel/tests/page_examples.test.ts` replays them. The `_U` forms and the Excel XLL do not have these functions yet: the XLL needs a C wrapper for each one. A wet state has `cp`, `cv` and `w` as #NUM! in the cells.
+
+Go (native port, no cgo): all functions of this section, as `StatePx`, `StateTx`, `StateTs`, `PressuresTs`, `StateTv`, `StateTrho`, `StatePv`, `StateHs`, `StateFrom`, `PropertyOf`, `PropertyText`, `IonizationPkw`, `IonizationPkwPt`, `IonizationPkwSaturatedLiquid` and `NeutralPh`. Example: `steam.PropertyText("D", "P", 10.0, "T", 700.0)` gives 35.350700 kg/m3. The Go README has an example for each, and its test checks the output. In Go, `PropertyOf` and `PropertyText` take the `Prop...` constants or names; the `_f32` twins are the same functions with `float32` arguments.
+
+Ada (native port): the generic packages `Generic_State_Pairs` (`State_Px`, `State_Tx`, `State_Ts`, `State_Tv`, `State_Trho`, `State_Pv`, `State_Hs`, `Pressures_Ts`), `Generic_By_Name` (`State_From`, `Property_Of`, `Property_Text`) and `Generic_Ionization` (`Pkw`, `Pkw_Pt`, `Pkw_Saturated_Liquid`, `Neutral_Ph`) have all of the functions of this section. Example: `Pkw (300.0, 1000.0)` gives 13.906672; the AUnit test checks it against the reference file. The page `docs/ada.md` has the details.
+
+## Bulk functions in R, MATLAB and Fortran
+
+The 45 functions of the bulk table are available as one call for a whole column in R (`steam_bulk`),
+MATLAB (`ricemath_steam_bulk`) and Fortran (`steam_bulk`), as in Rust, C and Python. Each row uses the
+plain function of the same name, so the sources below are the sources of the row. Go, JavaScript,
+Java and C# do not have the bulk call yet.
+
+## Sources of the other functions of the bulk table
+
+These functions have no section above. Each row of a bulk call uses the plain
+function of the same name.
+
+- `saturation_pressure_slope`: **Sources:** IAPWS-IF97 (locator: missing; read: none) The source is not yet read.
+- `saturation_temperature_slope`: **Sources:** IAPWS-IF97 (locator: missing; read: none) The source is not yet read.
+- `vaporization_enthalpy`: **Sources:** IAPWS-IF97 (locator: missing; read: none) The source is not yet read.
+- `ionization_pkw`: **Sources:** none is listed yet. The source is not yet read.
+- `ionization_pkw_pt`: **Sources:** none is listed yet. The source is not yet read.
+- `ionization_pkw_saturated_liquid`: **Sources:** none is listed yet. The source is not yet read.
+- `neutral_ph`: **Sources:** none is listed yet. The source is not yet read.
+- `region5_thermal_coefficients`: **Sources:** IAPWS R7-97(2012), equations recalled in region modules and oracle. (locator: missing; read: none) The source is not yet read.
+- `thermal_coefficients_pt`: **Sources:** IAPWS R7-97(2012), equations recalled in region modules and oracle. (locator: missing; read: none) The source is not yet read.
+- `quality_ph`: **Sources:** IAPWS R7-97(2012), equations recalled in region modules and oracle. (locator: missing; read: none) The source is not yet read.
+- `quality_ps`: **Sources:** IAPWS R7-97(2012), equations recalled in region modules and oracle. (locator: missing; read: none) The source is not yet read.
+- `wet_properties_px`: **Sources:** IAPWS R7-97(2012), equations recalled in region modules and oracle. (locator: missing; read: none) The source is not yet read.
+- `region3_pt`: **Sources:** IAPWS R7-97(2012), equations recalled in region3 and the independent oracle. (locator: missing; read: none) The source is not yet read.
+- `region5_ph`: **Sources:** IAPWS R7-97(2012), equations recalled in region5 and the independent oracle. (locator: missing; read: none) The source is not yet read.
+- `region5_ps`: **Sources:** IAPWS R7-97(2012), equations recalled in region5 and the independent oracle. (locator: missing; read: none) The source is not yet read.
+- `saturated_liquid_region3`: **Sources:** IAPWS R7-97(2012), equations recalled in region3 and the independent oracle. (locator: missing; read: none) The source is not yet read.
+- `saturated_vapor_region3`: **Sources:** IAPWS R7-97(2012), equations recalled in region3 and the independent oracle. (locator: missing; read: none) The source is not yet read.
+- `state_ph`: **Sources:** IAPWS R7-97(2012), equations recalled in the region modules and independent oracle. (locator: missing; read: none) The source is not yet read.
+- `state_ps`: **Sources:** IAPWS R7-97(2012), equations recalled in the region modules and independent oracle. (locator: missing; read: none) The source is not yet read.
+- `state_px`: **Sources:** none is listed yet. The source is not yet read.
+- `state_tx`: **Sources:** none is listed yet. The source is not yet read.
+- `state_ts`: **Sources:** none is listed yet. The source is not yet read.
+- `state_tv`: **Sources:** none is listed yet. The source is not yet read.
+- `state_trho`: **Sources:** none is listed yet. The source is not yet read.
+- `state_pv`: **Sources:** none is listed yet. The source is not yet read.
+- `state_hs`: **Sources:** none is listed yet. The source is not yet read.

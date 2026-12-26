@@ -176,3 +176,28 @@ dielectric_constant_f32 <- function(t, rho) call_steam("dielectric_constant_f32"
 refractive_index <- function(t, rho, wavelength) call_steam("refractive_index", t, rho, wavelength)
 
 refractive_index_f32 <- function(t, rho, wavelength) call_steam("refractive_index_f32", t, rho, wavelength)
+
+# One call for a whole column. The arguments are numeric vectors or data frame columns, one for
+# each input of the function (length rows, or length 1 for one value used in every row). The
+# result is a data frame with one column for each result and a column "status" (0 good,
+# 1 invalid_input, 2 out_of_range, 3 no_value). A failed row has NA in each result column.
+steam_bulk <- function(name, ...) {
+  inputs <- lapply(list(...), as.numeric)
+  res <- .Call(rm_bulk, name, unname(inputs))
+  if (res$code != 0L) {
+    stop(structure(
+      class = c("ricemathsteam_error", "error", "condition"),
+      list(message = paste0(name, ": bulk call failed (code ", res$code, ")"), call = NULL,
+           status = res$code, kind = "bulk", field = NA_character_, position = NA_integer_)
+    ))
+  }
+  values <- res$values
+  n <- length(values)
+  names(values) <- if (n == 10L) state_names else if (n == 1L) "value" else paste0("v", seq_len(n))
+  out <- lapply(values, function(v) { v[is.nan(v)] <- NA_real_; v })
+  out$status <- res$status
+  as.data.frame(out, stringsAsFactors = FALSE)
+}
+
+# Number of calls of the bulk entry of the C library since the package was loaded.
+steam_bulk_calls <- function() .Call(rm_bulk_calls)

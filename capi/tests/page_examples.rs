@@ -1,7 +1,13 @@
 //! The C examples of `docs/c-api.md` compile, run and print the text block that follows each one.
 
 #[cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
+#[cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
 mod tests {
+    use super::tool_present::tool_present;
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;
@@ -93,6 +99,9 @@ mod tests {
 
     #[test]
     fn each_c_example_prints_the_text_block_after_it() {
+        if !tool_present("cc", "--version") {
+            return;
+        }
         // Given the C examples of the page, when each is compiled and run, then its output equals the block after it.
         let all = examples(PAGE);
         assert!(all.len() >= 37, "found {} examples", all.len());
@@ -120,7 +129,7 @@ mod tests {
             }
             names.push(name.to_string());
         }
-        assert_eq!(names.len(), 35);
+        assert_eq!(names.len(), 49);
         for name in names {
             let header = format!("\n### `{name}`\n");
             let start = PAGE

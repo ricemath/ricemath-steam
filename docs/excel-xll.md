@@ -51,6 +51,18 @@ All inputs and results are double precision. The table lists arguments in call o
 | `STEAM.REGION2_METASTABLE` | `p`: MPa, 0.000611657 to 10; `t`: K, from the 5% equilibrium moisture line through saturation. Result: a ten-cell state row in IF97 units. | `rm_steam_region2_metastable` |
 | `STEAM.DIELECTRIC_CONSTANT` | `t`: K, 238 to 873; `rho`: kg/m^3, 0 to 1300. Result: relative permittivity, without units. | `rm_steam_dielectric_constant` |
 | `STEAM.REFRACTIVE_INDEX` | `t`: K, 261.15 to 773.15; `rho`: kg/m^3, 0 to 1060; vacuum wavelength: micrometres, 0.2 to 1.1. Result: refractive index, without units. | `rm_steam_refractive_index` |
+| `STEAM.STATE_PX` | `p`: Pressure in MPa; `x`: vapor mass fraction, 0 to 1. Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_px` |
+| `STEAM.STATE_TX` | `t`: Temperature in K; `x`: vapor mass fraction, 0 to 1. Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_tx` |
+| `STEAM.STATE_TV` | `t`: Temperature in K; `v`: specific volume in m^3/kg. Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_tv` |
+| `STEAM.STATE_TRHO` | `t`: Temperature in K; `rho`: density in kg/m^3. Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_trho` |
+| `STEAM.STATE_PV` | `p`: Pressure in MPa; `v`: specific volume in m^3/kg. Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_pv` |
+| `STEAM.STATE_HS` | `h`: enthalpy in kJ/kg; `s`: entropy in kJ/(kg K). Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_hs` |
+| `STEAM.STATE_TS` | `t`: Temperature in K; `s`: entropy in kJ/(kg K). A pair with two pressures gives an error; use `STEAM.PRESSURES_TS`. Result: 10 values (p, t, rho, v, u, h, s, cp, cv, w). | `rm_steam_state_ts` |
+| `STEAM.PRESSURES_TS` | `t`: Temperature in K; `s`: entropy in kJ/(kg K). Result: two pressures in MPa; the second is NaN when there is one root. | `rm_steam_pressures_ts` |
+| `STEAM.IONIZATION_PKW` | `t`: Temperature in K; `rho`: density in kg/m^3. Result: pKw, dimensionless. | `rm_steam_ionization_pkw` |
+| `STEAM.IONIZATION_PKW_PT` | `p`: Pressure in MPa; `t`: Temperature in K. Result: pKw, dimensionless. | `rm_steam_ionization_pkw_pt` |
+| `STEAM.IONIZATION_PKW_SATURATED_LIQUID` | `t`: Temperature in K. Result: pKw of saturated liquid, dimensionless. | `rm_steam_ionization_pkw_saturated_liquid` |
+| `STEAM.NEUTRAL_PH` | `p`: Pressure in MPa; `t`: Temperature in K. Result: neutral pH, dimensionless. | `rm_steam_neutral_ph` |
 
 The direct region functions do not check phase boundaries: region 1 does not check the saturation side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary. `STATE_PT` excludes region 3; use `REGION3` with density or `REGION3_PT` in its supercritical range. `STATE_PH`, `STATE_PS` and `THERMAL_COEFFICIENTS_PT` cover regions 1 and 2 only; the region 5 inverse functions have separate names. Quality and wet properties use saturation through 623.15 K. `VISCOSITY` uses the industrial form, with no critical enhancement. The background conductivity also omits critical enhancement; the caller must choose a physically valid density and temperature.
 
@@ -172,3 +184,5 @@ Enter the plain call first. These outputs are checked by the XLL harness.
 Each function returns `#NUM!` for nonfinite or invalid-sign inputs, and `#VALUE!`
 for an input outside its stated bounds. A nonfinite result gives `#NUM!`.
 Metastable vapor is an explicit equation choice; equilibrium calls keep their behavior.
+
+The property-by-name calls `rm_steam_property` and `rm_steam_property_text` have no worksheet function: they take property codes or text names, and the worksheet functions above already name each pair. Use the pair functions in Excel.
