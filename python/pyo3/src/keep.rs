@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each C function of the headers in `capi/include/`.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 177] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 179] = [
     AtomicPtr::new(ricemath_steam_capi::rm_steam_b23_pressure as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_b23_pressure_f32 as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_b23_pressure_f32_u as *mut ()),
@@ -150,6 +150,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 177] = [
     AtomicPtr::new(ricemath_steam_capi::rm_steam_state_tx as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_state_tx_f32 as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_stats_merge as *mut ()),
+    AtomicPtr::new(ricemath_steam_capi::rm_steam_steam_state as *mut ()),
+    AtomicPtr::new(ricemath_steam_capi::rm_steam_steam_state_f32 as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_summary_merge as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_surface_tension as *mut ()),
     AtomicPtr::new(ricemath_steam_capi::rm_steam_surface_tension_f32 as *mut ()),
