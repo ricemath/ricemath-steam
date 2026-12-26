@@ -31,6 +31,7 @@ MODULES = [
     "refractive",
     "select",
     "ionization",
+    "whole_task",
 ]
 KEYS = [
     "name",

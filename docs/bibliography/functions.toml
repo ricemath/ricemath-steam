@@ -421,3 +421,12 @@ method = "docs/methods/surface.md#surface_tension"
 refs = [
   { work = "iapws_r1_76", locator = "missing", read = "none", role = "formula" },
 ]
+
+["steam_state"]
+kind = "definition"
+method = "docs/methods/whole_task.md#steam_state"
+refs = []
+
+["steam_state_u"]
+kind = "same-as"
+of = "steam_state"

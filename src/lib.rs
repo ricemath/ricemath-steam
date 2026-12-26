@@ -85,6 +85,7 @@ pub mod state_pairs;
 pub mod surface;
 pub mod uncertain;
 pub mod viscosity;
+pub mod whole_task;
 
 /// The Rust examples of the bulk guide, run as doc tests (`docs/guide/bulk-data.md`).
 #[cfg(doctest)]
