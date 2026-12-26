@@ -605,6 +605,31 @@ static int stats_request(const mxArray *opts, rmx_stats_room *r, uint64_t *count
     return 0;
 }
 
+/* The library call of a bulk request: with a statistics block it asks for the statistics; outs NULL means no values. */
+static int32_t bulk_dispatch(rm_steam_bulk_stats *st, int32_t id, size_t rows, const double *const *in_ptr,
+                             const size_t *lens, double *const *out_ptr, int32_t *codes)
+{
+    double *none[RMX_MAXCOL] = {NULL};
+    if (st == NULL) {
+        return rm_steam_call_batch(id, rows, in_ptr, lens, out_ptr, codes);
+    }
+    return rm_steam_call_batch_stats(id, rows, in_ptr, lens, out_ptr != NULL ? out_ptr : none, codes, st);
+}
+
+/* Hand the results of a bulk call to MATLAB; the statistics block is the third result. */
+static void bulk_publish(int nlhs, mxArray *plhs[], mxArray *outs, mxArray *status, rm_steam_bulk_stats *st)
+{
+    plhs[0] = outs;
+    if (nlhs > 1) {
+        plhs[1] = status;
+    } else {
+        mxDestroyArray(status);
+    }
+    if (st != NULL && nlhs > 2) {
+        plhs[2] = stats_to_matlab(st);
+    }
+}
+
 /* One call of the C library for a whole column: outs is a cell of column vectors, status an int32 column.
    With stats_arg >= 0 the argument at that place is the statistics request, the columns follow it, and
    the third result is the statistics structure. */
@@ -644,38 +669,25 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[],
     if (rows < 0) {
         return;
     }
+    const size_t out_rows = want_values != 0 ? (size_t)rows : 0U;
     mxArray *outs = mxCreateCellMatrix((mwSize)n_out, 1);
     for (size_t k = 0; k < n_out; k++) {
-        mxArray *col = mxCreateDoubleMatrix((mwSize)(want_values != 0 ? rows : 0), 1, mxREAL);
+        mxArray *col = mxCreateDoubleMatrix((mwSize)out_rows, 1, mxREAL);
         mxSetCell(outs, (mwIndex)k, col);
-        out_ptr[k] = (rows == 0 || want_values == 0) ? &dummy_out : mxGetPr(col);
+        out_ptr[k] = out_rows == 0 ? &dummy_out : mxGetPr(col);
     }
     mxArray *status = mxCreateNumericMatrix((mwSize)rows, 1, mxINT32_CLASS, mxREAL);
     bulk_calls++;
     int32_t *codes = rows == 0 ? &dummy_status : (int32_t *)mxGetData(status);
-    int32_t code;
-    if (with_stats != 0) {
-        double *none[RMX_MAXCOL] = {NULL};
-        code = rm_steam_call_batch_stats(id, (size_t)rows, in_ptr, lens, want_values != 0 ? out_ptr : none, codes,
-                                         &room.st);
-    } else {
-        code = rm_steam_call_batch(id, (size_t)rows, in_ptr, lens, out_ptr, codes);
-    }
+    const int32_t code = bulk_dispatch(with_stats != 0 ? &room.st : NULL, id, (size_t)rows, in_ptr, lens,
+                                       want_values != 0 ? out_ptr : NULL, codes);
     if (code != 0) {
         mxDestroyArray(outs);
         mxDestroyArray(status);
         fail(RMX_ID, "input lengths are not the rows and not 1");
         return;
     }
-    plhs[0] = outs;
-    if (nlhs > 1) {
-        plhs[1] = status;
-    } else {
-        mxDestroyArray(status);
-    }
-    if (with_stats != 0 && nlhs > 2) {
-        plhs[2] = stats_to_matlab(&room.st);
-    }
+    bulk_publish(nlhs, plhs, outs, status, with_stats != 0 ? &room.st : NULL);
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
