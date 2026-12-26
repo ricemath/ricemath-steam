@@ -447,7 +447,7 @@ mod tests {
             .field
             .iter()
             .take_while(|b| **b != 0)
-            .map(|b| b.cast_unsigned())
+            .map(|b| b.to_ne_bytes()[0])
             .collect();
         String::from_utf8(bytes).expect("ascii")
     }
