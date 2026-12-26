@@ -15,6 +15,7 @@ citations:
   - source: "IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance (docs/sources/iapws-thcond.pdf, sha256 in PROVENANCE.md); Eq. 15, 18 to 26, Tables 3 and 6, Tables 7 to 9"
     locator: "Eq. (15), (18) to (26), Table 3, Table 6, Tables 7, 8 and 9"
     read: direct
+    work: iapws_r15_11
 validation:
   - route: O
     what: "mpmath at 60 digits with IF97 states of tools/oracle/formulas.py and mpmath.diff for (d rho / d p); tests/data/conductivity_critical.tsv; the error rows (InvalidInput or OutOfRange with the argument name)"

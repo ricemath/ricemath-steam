@@ -1,0 +1,19 @@
+# Modules whose public functions must have an entry.
+b23
+batch
+by_name
+conductivity
+conductivity_critical
+dielectric
+ionization
+refractive
+region1
+region2
+region2_metastable
+region3
+region4
+region5
+select
+state_pairs
+surface
+viscosity

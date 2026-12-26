@@ -1,13 +1,51 @@
-# Functions of the bulk table (src/bulk.rs) that have no citation in spec/ yet.
-# One name per line. Checked by tools/check_bulk.py. Remove a name when its spec gets a citation.
-ionization_pkw
-ionization_pkw_pt
-ionization_pkw_saturated_liquid
-neutral_ph
-state_hs
-state_pv
-state_px
-state_trho
-state_ts
-state_tv
-state_tx
+# Functions that are not complete in docs/bibliography/functions.toml (name<TAB>reason).
+# Checked by tools/bibliography.py and tools/check_bulk.py. Remove a name when it becomes complete.
+b23_pressure	source not read (read: none); a number from memory is not a source
+b23_pressure_batch	same as b23_pressure, which is not complete
+b23_pressure_propagate	same as b23_pressure, which is not complete
+b23_pressure_u	same as b23_pressure, which is not complete
+ionization_pkw	read state of the release is not recorded
+ionization_pkw_pt	read state of the release is not recorded
+ionization_pkw_saturated_liquid	read state of the release is not recorded
+neutral_ph	read state of the release is not recorded
+pressures_ts	no source named; the solver and its forward equations are not traced to a read source
+region1	source not read (read: none); a number from memory is not a source
+region2	source not read (read: none); a number from memory is not a source
+region3	source not read (read: none); a number from memory is not a source
+region3_pt	source not read (read: none); a number from memory is not a source
+region5	source not read (read: none); a number from memory is not a source
+region5_ph	source not read (read: none); a number from memory is not a source
+region5_ps	source not read (read: none); a number from memory is not a source
+region5_thermal_coefficients	source not read (read: none); a number from memory is not a source
+region5_thermal_coefficients_propagate	same as region5_thermal_coefficients, which is not complete
+region5_thermal_coefficients_u	same as region5_thermal_coefficients, which is not complete
+region_of	source not read (read: none); a number from memory is not a source
+saturated_liquid	source not read (read: none); a number from memory is not a source
+saturated_liquid_region3	source not read (read: none); a number from memory is not a source
+saturated_vapor	source not read (read: none); a number from memory is not a source
+saturated_vapor_region3	source not read (read: none); a number from memory is not a source
+saturation_pressure	source not read (read: none); a number from memory is not a source
+saturation_pressure_batch	same as saturation_pressure, which is not complete
+saturation_pressure_slope	source not read (read: none); a number from memory is not a source
+saturation_temperature	source not read (read: none); a number from memory is not a source
+saturation_temperature_batch	same as saturation_temperature, which is not complete
+saturation_temperature_slope	source not read (read: none); a number from memory is not a source
+state_hs	no source named; the solver and its forward equations are not traced to a read source
+state_ph	source not read (read: none); a number from memory is not a source
+state_ps	source not read (read: none); a number from memory is not a source
+state_pt	source not read (read: none); a number from memory is not a source
+state_pv	no source named; the solver and its forward equations are not traced to a read source
+state_px	no source named; the solver and its forward equations are not traced to a read source
+state_trho	no source named; the solver and its forward equations are not traced to a read source
+state_ts	no source named; the solver and its forward equations are not traced to a read source
+state_tv	no source named; the solver and its forward equations are not traced to a read source
+state_tx	no source named; the solver and its forward equations are not traced to a read source
+surface_tension	source not read (read: none); a number from memory is not a source
+surface_tension_propagate	same as surface_tension, which is not complete
+surface_tension_u	same as surface_tension, which is not complete
+thermal_coefficients_pt	source not read (read: none); a number from memory is not a source
+thermal_conductivity_background	source not read (read: none); a number from memory is not a source
+vaporization_enthalpy	source not read (read: none); a number from memory is not a source
+viscosity	source not read (read: none); a number from memory is not a source
+viscosity_propagate	same as viscosity, which is not complete
+viscosity_u	same as viscosity, which is not complete

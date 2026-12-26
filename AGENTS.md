@@ -5,7 +5,11 @@
 ## 1. Sources (provenance)
 
 1. Read only the sources in `PROVENANCE.md`. To add a source: check its licence, then add a row to
-   `PROVENANCE.md` first.
+   `PROVENANCE.md` first. Owner decision of 2026-12-25. Use only public academic papers, government
+   publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid
+   standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts
+   with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from
+   memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 2. The coefficients of IAPWS-IF97 and of the IAPWS viscosity, conductivity and surface tension
    releases are in the stub docs and in `tools/oracle/formulas.py`. Copy them from the stub doc of your
    module; do not type them from another source.
@@ -115,3 +119,11 @@ Use compact `Fault` errors and `finish` to write one complete detail, including 
 Order: check null `out`, call the core, write `out` on success, write detail, return the code.
 The code identifies the C argument position; `field` names the core argument even if absent from C inputs.
 There is no stored error state; each call in progress uses its own non-overlapping detail struct.
+
+## 8. Bibliography register
+
+1. A new public function comes with its entry in `docs/bibliography/functions.toml` and its section in
+   `docs/methods/<module>.md`. A function that is not complete is in `docs/missing-citations.txt`
+   (and was in `docs/bibliography/first-gaps.txt` at the start). `python3 -I tools/bibliography.py --check`
+   is in the gate. The form is in `docs/bibliography/README.md`.
+2. Write "the formula is published in ...". Do not write that a paper makes a work public domain.
