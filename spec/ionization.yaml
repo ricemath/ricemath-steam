@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ionization
+module: ionization
+status: implemented
+row: IONIZATION-CONSTANT
+functions: [ionization_pkw, ionization_pkw_pt, ionization_pkw_saturated_liquid, neutral_ph]
+signatures: |
+  pub fn ionization_pkw<T: Float>(t: T, rho: T) -> Result<T, Error>
+  pub fn ionization_pkw_pt<T: Float>(p: T, t: T) -> Result<T, Error>
+  pub fn ionization_pkw_saturated_liquid<T: Float>(t: T) -> Result<T, Error>
+  pub fn neutral_ph<T: Float>(p: T, t: T) -> Result<T, Error>
+summary: "the ionization constant pKw of water and the neutral pH (IAPWS R11-24)"
+fixture: none
+formula: "pKw = -2n [log10(1 + Z) - Z/(Z+1) rho (b0 + b1/T + b2 rho)] + pKG(T) + 2 log10(Mw/1000) (module doc of src/ionization.rs)"
+range_note: "273.15 <= t <= 1273.15 K; 0 <= rho <= 1690 kg/m^3; 0 < p <= 1000 MPa"
+citations:
+  - source: "IAPWS R11-24, Revised Release on the Ionization Constant of H2O; Eqs. (2) to (4), Table 1 and Table 2 read directly in docs/sources/iapws-r11-24-ionization-constant-release.pdf"
+    locator: "Section 3, Eqs. (2) to (4) and Table 1 (p. 3); Table 2 (p. 4) for checks"
+    read: direct
+    work: iapws_r11_24
+validation:
+  - route: O
+    what: "reference values of tools/oracle/gen_ionization.py on a grid, to 1e-12 relative; the error rows"
+    test: tests/ionization.rs
+  - route: T
+    what: "the six check values of Table 2 of the release, to the printed digits"
+    test: tests/ionization.rs
+  - route: P
+    what: "pt and saturated-liquid forms agree with the density form; neutral pH is half of pKw"
+    test: tests/ionization.rs
+types: [f32, f64]
