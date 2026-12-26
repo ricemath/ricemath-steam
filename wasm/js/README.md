@@ -111,6 +111,7 @@ const steam = await load(bytes);
 | [`neutralPh`](#neutralph) | Tells you the pH of neutral water, when you know pressure and temperature. |
 | [`property`](#property) | Tells you one property of water, when you know two other properties. The properties are given by integer code. |
 | [`propertyText`](#propertytext) | Tells you one property of water by name, when you know two other properties by name. Names are not case sensitive. |
+| [`steamState`](#steamstate) | Gives all properties of water or steam at a pressure and a temperature, with the phase, in one record. |
 | [`thermalCoefficientsPt`](#thermalcoefficientspt) | Tells you three thermal coefficients of water or steam. |
 | [`region5ThermalCoefficients`](#region5thermalcoefficients) | Tells you three thermal coefficients of very hot steam. |
 | [`qualityPh`](#qualityph) | Tells you the share of steam in a boiling mixture by mass. |
@@ -1293,6 +1294,23 @@ console.log(steam.f64.propertyText('D', 'P', 10, 'T', 700));
 ```text
 35.35069987497606
 ```
+### `steamState`
+
+- **In plain words:** Gives the whole answer for a pressure and a temperature in one record: the phase, the region, the state, the saturation values, the viscosity and the thermal conductivity. You do not need to join small functions.
+- **Call:** `steam.f64.steamState(p, t)` or `steam.f64.steamState({ p, t })`. For single precision, use `steam.f32.steamState(...)`. TypeScript type: `steamState(p: number, t: number): SteamState`.
+- **Inputs:** `p`: `number`, MPa, more than 0 and at most 100; `t`: `number`, K, from 273.15 to 1173.15. Plain numbers only: a caller with measured inputs passes `{ value, stdDev }` to `statePt`, `saturationTemperature` and the other functions, because `steamState` refuses a measured input.
+- **Result:** A frozen `SteamState` object: `phase` (`'liquid'`, `'vapor'` or `'supercritical'`), `region` (1, 2, 3 or 5), `state` (a `State` object), `saturationTemperature` (K), `saturationPressure` (MPa), `differenceToSaturation` (K; above 0 is superheat), `viscosity` (Pa s) and `thermalConductivity` (W/(m K)). A field that has no value at the point is `null`.
+- **Errors:** the function throws `SteamError`. `INVALID_INPUT` (kind 1): an input is NaN or infinite. `OUT_OF_RANGE` (kind 2): an input is outside its limits, or the point is in region 3 below 647.096 K (it needs the density). `BAD_CALL`: an input is not a number. The `input` field names the argument.
+- **Example:**
+```js
+const s = steam.f64.steamState(1, 300);
+console.log(s.phase, s.region, s.state.rho, s.saturationTemperature);
+```
+```text
+liquid 1 996.9603203422387 453.03563239146666
+```
+- **Method:** Calls `regionOf`, then the state function of the region, then the saturation, viscosity and conductivity functions; the module has no formula of its own.
+
 ## Errors
 
 A failed call throws `SteamError`. It extends `Error` and has these fields:
