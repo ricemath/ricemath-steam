@@ -1913,6 +1913,8 @@ state_pt(50, 700): code 258 kind out_of_range argument 0 field p
 
 ## Numbers with an uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 The plain calls above are not changed. Use the calls in this section only when your inputs have a standard deviation. Include `ricemath_steam_uncertain.h`, which includes the plain header.
 
 Each in-scope plain function has two measured calls: `rm_steam_<name>_u` for double and `rm_steam_<name>_f32_u` for float. The argument order is the plain order. Each real input becomes an `rm_measured` (a `value` and a `std_dev`). The result is an `rm_measured_out` (`value`, `std_dev` and `note`). A state becomes an `rm_steam_state_measured` with one `rm_measured_out` for each field. The arrays of the thermal coefficients and the wet properties become arrays of `rm_measured_out`. The `detail` pointer stays last. The inputs are independent.

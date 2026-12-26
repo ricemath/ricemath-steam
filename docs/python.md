@@ -202,6 +202,8 @@ RICEMATH_STEAM_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=pytho
 
 ## Measured inputs
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 Plain calls do not change. A measured value (an object with `nominal` and `std_dev`) may stand in for a number under the same function name. The result then has a `nominal` and a `std_dev` for each output. The variance is the sum of `g[i] * g[j] * u[i] * u[j] * r[i][j]`, with the identity as the default correlation matrix. Near an input limit, a corner or a jump the call gives the result with a `near_limit` warning. See the [package page](../python/README.md#measured-inputs).
 
 ## Example

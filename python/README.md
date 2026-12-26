@@ -1566,6 +1566,8 @@ rho = 35.350700 kg/m^3
 
 ## Measured inputs
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 Plain calls do not change. A call with plain numbers has the same type and the same result bits as before, and the package does not load any uncertainty code for it.
 
 You can also pass a measured value in place of a number, under the same function name. A measured value is any object with the attributes `nominal` and `std_dev`. The call then gives a result that has a `nominal` and a `std_dev` for each output. No extra package is needed.

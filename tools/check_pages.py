@@ -33,6 +33,8 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap"]
 NO_FUNCTIONS = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
+GUIDE = "numbers-with-an-uncertainty.md"
+GUIDE_SECOND = "## Without uncertainty nothing changes"
 TOP_PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
              "java/README.md", "csharp/README.md", "fortran/README.md")
 
@@ -110,11 +112,34 @@ def page_faults(text: str, fname: str) -> list[str]:
     return faults + ["banned text: " + b for b in BANNED if b in body]
 
 
+def guide_faults(text: str) -> list[str]:
+    """Check the guide page on numbers with an uncertainty: order of sections and example blocks."""
+    heads = [x for x in text.split("\n") if x.startswith("## ")]
+    faults = []
+    if len(heads) < 2 or heads[1] != GUIDE_SECOND:
+        faults.append("second section is not: " + GUIDE_SECOND)
+    words = ("std_dev", "near_limit", "first order", "Correlated inputs")
+    faults.extend("guide lacks: " + word for word in words if word not in text)
+    blocks = text.count("```rust\n")
+    if blocks == 0 or text.count("<!-- example: ") != blocks:
+        faults.append("each Rust block of the guide needs an example marker")
+    return faults
+
+
+def link_faults(text: str, fname: str) -> list[str]:
+    """Return a fault when a page speaks of uncertain numbers and does not link the guide page."""
+    if fname == GUIDE or "uncertain" not in text.lower() or GUIDE in text:
+        return []
+    return ["page speaks of uncertainty but does not link " + GUIDE]
+
+
 def check_user_page(
     text: str, fname: str, names: list[str], paras: dict[str, str]
 ) -> list[str]:
     """Run every check on one user page."""
-    faults = page_faults(text, fname)
+    faults = page_faults(text, fname) + link_faults(text, fname)
+    if fname == GUIDE:
+        return faults + guide_faults(text)
     if fname == "under-construction.md":
         return faults
     return faults + check_functions_present(text, names, paras, fname)
@@ -152,6 +177,7 @@ def main(root: Path) -> int:
     bad = [(page, f) for f in faults]
     files = [root / f for f in TOP_PAGES]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    files.append(root / "docs/guide" / GUIDE)
     for path in files:
         if not path.is_file():
             continue
@@ -210,6 +236,21 @@ def self_test() -> int:
     ok = page.replace("\n\n" + FOOTER, "\n\n## Technical notes\n\nPLAN.md\n\n" + FOOTER)
     assert not check_user_page(ok, "README.md", names, paras)
     assert check_user_page("x", "under-construction.md", names, paras)
+    guide = (
+        "# G\n\n" + LANGUAGES_LINE + "\n\n## One\n\n" + GUIDE_SECOND
+        + "\n\nstd_dev near_limit first order\n\n"
+        + "## Correlated inputs\n\n<!-- example: a -->\n```rust\nx\n```\n\n"
+        + "## Release notes\n\nNone.\n\n" + FOOTER + "\n"
+    )
+    assert not check_user_page(guide, GUIDE, names, paras)
+    other = guide.replace(GUIDE_SECOND, "## Other")
+    assert check_user_page(other, GUIDE, names, paras)
+    unmarked = guide.replace("<!-- example: a -->", "")
+    assert check_user_page(unmarked, GUIDE, names, paras)
+    silent = page.replace("None.", "uncertain")
+    assert check_user_page(silent, "README.md", names, paras)
+    linked = page.replace("None.", "uncertain " + GUIDE)
+    assert not check_user_page(linked, "README.md", names, paras)
     assert "fortran/README.md" in TOP_PAGES
     gap = page.replace("Not in this language: slope", "Not in this language: other")
     assert any("slope has no section" in x for x in check_user_page(gap, "README.md", names, paras))

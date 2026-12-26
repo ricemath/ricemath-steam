@@ -71,6 +71,8 @@ The tests in `ada/tests/pairs_tests.adb` replay `tests/data/state_pairs.tsv` (p 
 
 ## Inputs with an uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 Give each input as one `Ricemath_Steam.Measured` (`Value`, `Std_Dev`), in the order of the plain
 function. The plain call and the uncertain call side by side:
 

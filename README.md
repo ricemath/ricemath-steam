@@ -876,6 +876,33 @@ Both types calculate in `f64` and round the results at the end.
 Range bounds round to the input type.
 Thus the crate accepts an `f32` that equals the `f32` form of a bound.
 
+## Numbers with an uncertainty
+
+You can skip this section. The plain calls above do not change. If an input is a measured number with a standard deviation, call the `_u` form of the same function. Give each input as one `Measured`, in the order of the plain call.
+
+```rust,noplayground
+use ricemath_steam::select::{state_pt, state_pt_u};
+use ricemath_steam::uncertain::{Measured, UncertainError};
+let plain = state_pt(10.0_f64, 500.0)?; // MPa, K
+let p = Measured::new(10.0_f64, 0.1)?; // value, std_dev
+let t = Measured::new(500.0, 1.0)?;
+let measured = state_pt_u(p, t)?;
+if let Ok(rho) = measured.rho {
+    println!("plain rho = {:.6} kg/m³", plain.rho);
+    println!("rho = {:.6} +/- {:.6} kg/m³", rho.value, rho.std_dev);
+}
+Ok::<(), UncertainError>(())
+```
+
+It prints:
+
+```text
+plain rho = 838.033574 kg/m³
+rho = 838.033574 +/- 1.312901 kg/m³
+```
+
+The value is the same as the plain value. A warning `near_limit` comes with the result when an input is within 2 standard deviations of its range. See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Accuracy
 
 The authors compared the crate with a separate high-precision calculation.

@@ -75,6 +75,8 @@ Not in this language: call_batch, call_batch_f32
 
 ## Uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 Existing formulas do not change: the name, the arguments and the result of every function above stay as they are.
 
 A cell holds one number, so the same name cannot take a value and a standard deviation. Each function in the table below has the name of the plain function with `_U` at the end. The arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0 (an exact input). The result is a row of three cells for each output: value, std_dev and note. The value has the same bits as the plain result. The note cell is empty, or has the near_limit warning as text. An output that is unavailable has #N/A in the first two cells and the reason in the note cell. A standard deviation that is negative, infinite or not a number gives `#NUM!`, the error for bad input. An XLL error cell cannot hold text, so the reason of an error is in the [C library](c-api.md) detail only.

@@ -13,6 +13,10 @@ These pages follow the task groups in the [README](../../README.md).
 - [Compute water viscosity, thermal conductivity and surface tension](water-viscosity-conductivity-surface-tension.md): Use the industrial viscosity, background conductivity and water–vapor surface tension correlations.
 - [Run one function on a whole column of data](bulk-data.md): Make one call for many rows in Rust, C and Python, with failed rows, chunks and threads.
 
+## Numbers with an uncertainty
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Use a measured value with its standard deviation and get a result with a standard deviation. The plain calls do not change.
+
 ## Which function do I need?
 
 | Question or search terms | Public function | Guide |
