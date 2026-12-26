@@ -694,6 +694,9 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_STEAM_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests
 
+step "bulk documents: the guide examples (statistics in the call) run and print what the guide shows"
+RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" PYTHONPATH=python python3 tools/check_bulk_docs.py --examples
+
 step "Python: pyo3 module tests (python/pyo3)"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-dev --all-targets -- -D warnings
