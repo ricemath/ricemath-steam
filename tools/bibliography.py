@@ -243,7 +243,8 @@ def bib_key(key: str) -> str:
 
 def bib_entry(key: str, w: dict) -> str:
     """Return the BibTeX entry of one work."""
-    kind = {"paper": "article", "book": "book", "report": "techreport"}.get(str(w.get("kind", "")), "misc")
+    kinds = {"paper": "article", "book": "book", "report": "techreport"}
+    kind = kinds.get(str(w.get("kind", "")), "misc")
     pairs = [
         ("author", " and ".join(w.get("authors", []))),
         ("title", w.get("title", "")),
