@@ -5,7 +5,7 @@ title = "Revised Release on the IAPWS Industrial Formulation 1997 for the Thermo
 year = 2012
 publisher = "IAPWS"
 url = "https://iapws.org/documents/release/IF97-Rev.download"
-checked = "docs/sources/iapws-if97-rev.pdf, 2026-12-22, for region 2 metastable only"
+checked = "docs/sources/iapws-if97-rev.pdf, 2026-12-26"
 
 [iapws_r12_08]
 kind = "report"
@@ -22,7 +22,7 @@ title = "Release on the IAPWS Formulation 2011 for the Thermal Conductivity of O
 year = 2011
 publisher = "IAPWS"
 url = "https://iapws.org/documents/release/ThCond.download"
-checked = "docs/sources/iapws-thcond.pdf, 2026-12-22"
+checked = "docs/sources/iapws-thcond.pdf, 2026-12-22 and 2026-12-26"
 
 [iapws_r1_76]
 kind = "report"
@@ -57,4 +57,4 @@ title = "Release on the Ionization Constant of H2O"
 year = 2024
 publisher = "IAPWS"
 url = "https://iapws.org/technical-guidance/release/Ionization.download"
-checked = "no"
+checked = "docs/sources/iapws-r11-24-ionization-constant-release.pdf, 2026-12-26"
