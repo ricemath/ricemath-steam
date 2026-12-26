@@ -9,7 +9,7 @@ module ricemath_steam
   implicit none
   private
   public :: rm_steam_error_detail, rm_steam_state, rm_steam_state_f32
-  public :: steam_bulk, steam_bulk_calls
+  public :: steam_bulk, steam_bulk_calls, steam_summary, steam_statistics, steam_stats_merge
   public :: steam_kind, steam_kind_name, steam_version, steam_field_name, steam_reason
   public :: RM_STEAM_OK, RM_STEAM_INVALID_INPUT, RM_STEAM_OUT_OF_RANGE, RM_STEAM_NO_VALUE
   public :: measured, measured_out, steam_note_text, RM_STEAM_INVALID_STD_DEV
@@ -1319,9 +1319,78 @@ module ricemath_steam
       integer(c_int32_t), dimension(*), intent(inout) :: row_status
       integer(c_int32_t) :: code
     end function c_call_batch
+    function c_call_batch_stats(id, rows, inputs, input_lens, outputs, row_status, stats) &
+        bind(c, name="rm_steam_call_batch_stats") result(code)
+      import :: c_int32_t, c_size_t, c_ptr, c_stats
+      integer(c_int32_t), value :: id
+      integer(c_size_t), value :: rows
+      type(c_ptr), dimension(*), intent(in) :: inputs
+      integer(c_size_t), dimension(*), intent(in) :: input_lens
+      type(c_ptr), dimension(*), intent(in) :: outputs
+      integer(c_int32_t), dimension(*), intent(inout) :: row_status
+      type(c_stats), intent(inout) :: stats
+      integer(c_int32_t) :: code
+    end function c_call_batch_stats
+    function c_stats_merge(target, other) bind(c, name="rm_steam_stats_merge") result(code)
+      import :: c_int32_t, c_stats
+      type(c_stats), intent(inout) :: target
+      type(c_stats), intent(in) :: other
+      integer(c_int32_t) :: code
+    end function c_stats_merge
   end interface
 
   integer, save :: bulk_call_count = 0
+
+  integer, save :: bulk_call_count = 0
+
+  !> Count, failed rows, mean, deviation, smallest and largest value of one set of rows (the
+  !> rm_steam_summary of the C library). mean is NaN when no row has a value; variance and std_dev
+  !> are NaN with fewer than two values; has_min and has_max are 0 when there is no value.
+  !> state is private to the library (the merge reads it).
+  type, bind(c) :: steam_summary
+    integer(c_size_t) :: size = 0
+    integer(c_int64_t) :: count = 0, failed = 0
+    real(c_double) :: mean = 0, variance = 0, std_dev = 0
+    integer(c_int32_t) :: has_min = 0, has_max = 0
+    integer(c_int64_t) :: min_row = 0
+    real(c_double) :: min = 0
+    integer(c_int64_t) :: max_row = 0
+    real(c_double) :: max = 0
+    integer(c_int64_t) :: state(12) = 0
+  end type steam_summary
+
+  !> The statistics of one bulk call, made by the library inside the call. summary is the
+  !> statistics of the asked result column; limits(k), below(k) and at_or_above(k) are the counts
+  !> of rows below and at or above limit k; bin_counts, hist_below and hist_above are the
+  !> histogram; groups(g + 1) is the summary of group g. steam_stats_merge joins two of them.
+  type :: steam_statistics
+    type(steam_summary) :: summary
+    real(c_double), allocatable :: limits(:)
+    integer(c_int64_t), allocatable :: below(:), at_or_above(:)
+    integer :: bins = 0
+    real(c_double) :: low = 0, high = 0
+    integer(c_int64_t), allocatable :: bin_counts(:)
+    integer(c_int64_t) :: hist_below = 0, hist_above = 0
+    type(steam_summary), allocatable :: groups(:)
+    integer :: column = 1
+    integer(c_int64_t) :: first_row = 0
+  end type steam_statistics
+
+  type, bind(c) :: c_stats
+    integer(c_size_t) :: size, column
+    integer(c_int64_t) :: first_row
+    type(steam_summary) :: summary
+    integer(c_size_t) :: n_limits
+    type(c_ptr) :: limits, below, at_or_above
+    integer(c_size_t) :: bins
+    real(c_double) :: low, high
+    type(c_ptr) :: bin_counts
+    integer(c_int64_t) :: hist_below, hist_above
+    integer(c_size_t) :: n_groups
+    type(c_ptr) :: group_ids
+    integer(c_size_t) :: n_group_ids
+    type(c_ptr) :: groups
+  end type c_stats
 
 contains
 
