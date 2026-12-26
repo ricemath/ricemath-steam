@@ -42,6 +42,37 @@ class StateF32(ctypes.Structure):
     _fields_ = tuple((name, ctypes.c_float) for name in STATE_FIELDS)
 
 
+def _whole_fields(scalar: type, state: type) -> tuple[tuple[str, type], ...]:
+    """The fields of `rm_steam_whole_state` in the order of the header."""
+    i32 = ctypes.c_int32
+    return (
+        ("phase", i32),
+        ("region", i32),
+        ("state", state),
+        ("saturation_temperature", scalar),
+        ("has_saturation_temperature", i32),
+        ("saturation_pressure", scalar),
+        ("has_saturation_pressure", i32),
+        ("difference_to_saturation", scalar),
+        ("has_difference_to_saturation", i32),
+        ("viscosity", scalar),
+        ("thermal_conductivity", scalar),
+        ("has_thermal_conductivity", i32),
+    )
+
+
+class WholeStateF64(ctypes.Structure):
+    """Mirror of `rm_steam_whole_state`."""
+
+    _fields_ = _whole_fields(ctypes.c_double, StateF64)
+
+
+class WholeStateF32(ctypes.Structure):
+    """Mirror of `rm_steam_whole_state_f32`."""
+
+    _fields_ = _whole_fields(ctypes.c_float, StateF32)
+
+
 # (name without prefix, number of inputs, kind of output), in the export order of capi/src/lib.rs.
 EXPORTS = (
     ("region1", 2, "state"),

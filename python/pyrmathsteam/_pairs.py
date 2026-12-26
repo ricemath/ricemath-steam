@@ -7,8 +7,8 @@ import math
 from collections.abc import Callable
 
 from ._errors import check
-from ._native import LIB, Detail, StateF32, StateF64
-from ._types import State
+from ._native import LIB, Detail, StateF32, StateF64, WholeStateF32, WholeStateF64
+from ._types import Phase, Region, State, SteamState
 
 _STATE_PAIRS = (
     ("state_px", ("p", "x")),
@@ -148,6 +148,38 @@ def _property_text_function(*, single: bool) -> Callable[..., float]:
     return call
 
 
+def _steam_state_function(*, single: bool) -> Callable[..., SteamState]:
+    """Make `steam_state`: all properties at (p, t) with the phase, in one record."""
+    scalar = ctypes.c_float if single else ctypes.c_double
+    out_type = WholeStateF32 if single else WholeStateF64
+    public = "steam_state" + ("_f32" if single else "")
+    function = _bind(
+        f"rm_steam_{public}",
+        [scalar, scalar, ctypes.POINTER(out_type), ctypes.POINTER(Detail)],
+    )
+
+    def call(p: float, t: float) -> SteamState:
+        out, detail = out_type(), Detail()
+        check(function(p, t, ctypes.byref(out), ctypes.byref(detail)), detail)
+
+        def optional(name: str) -> float | None:
+            return float(getattr(out, name)) if getattr(out, "has_" + name) else None
+
+        return SteamState(
+            phase=Phase(out.phase),
+            region=Region(out.region),
+            state=State(**{field: getattr(out.state, field) for field in _FIELDS}),
+            saturation_temperature=optional("saturation_temperature"),
+            saturation_pressure=optional("saturation_pressure"),
+            difference_to_saturation=optional("difference_to_saturation"),
+            viscosity=float(out.viscosity),
+            thermal_conductivity=optional("thermal_conductivity"),
+        )
+
+    call.__name__ = public
+    return call
+
+
 PAIR_FUNCTIONS: dict[str, Callable[..., object]] = {}
 for _single in (False, True):
     _tag = "_f32" if _single else ""
@@ -158,6 +190,7 @@ for _single in (False, True):
     PAIR_FUNCTIONS["pressures_ts" + _tag] = _pressures_function(single=_single)
     PAIR_FUNCTIONS["property_code" + _tag] = _property_function(single=_single)
     PAIR_FUNCTIONS["property_text" + _tag] = _property_text_function(single=_single)
+    PAIR_FUNCTIONS["steam_state" + _tag] = _steam_state_function(single=_single)
 
 
 _NAMES = dict(_STATE_PAIRS) | {
@@ -168,6 +201,7 @@ _NAMES = dict(_STATE_PAIRS) | {
     "pressures_ts": ("t", "s"),
     "property_code": ("output", "input1", "value1", "input2", "value2"),
     "property_text": ("output", "input1", "value1", "input2", "value2"),
+    "steam_state": ("p", "t"),
 }
 for _key, _function in PAIR_FUNCTIONS.items():
     vars(_function)["__signature__"] = inspect.Signature(
