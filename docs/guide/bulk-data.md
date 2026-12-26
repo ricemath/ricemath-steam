@@ -6,7 +6,7 @@ bulk call takes the whole column in one call and fills the result columns.
 `docs/benchmarks.md` has the measured numbers.
 
 The bulk call exists in Rust (`ricemath_steam::bulk::call_batch`), in C (`rm_steam_call_batch`)
-in Python (`call_batch` and `call_array`), in R (`steam_bulk`), in MATLAB (`ricemath_steam_bulk`) and in Fortran (`steam_bulk`). It works for the 45 functions of the table
+in Python (`call_batch` and `call_array`), in R (`steam_bulk`), in MATLAB (`ricemath_steam_bulk`), in Fortran (`steam_bulk`), in Go (`steamcgo.Bulk`) and in JavaScript (`bulk` of the wasm module). It works for the 45 functions of the table
 `ricemath_steam::bulk::FUNCTIONS`: the functions whose inputs and results are all real numbers.
 
 ## The rules
@@ -271,6 +271,66 @@ function), -2 (wrong number of columns) or -3 (a length that is not the rows and
 
 ```fortran
 code = steam_bulk("saturation_pressure", t, [4], p, status)
+```
+
+## Go
+
+`steamcgo.Bulk(name, columns...)` of the package `ricemath.com/steam/cgo` makes one call into the C
+library for the whole column. Each input is a `[]float64` of the rows, or of one value that is used
+for every row. It returns `BulkResult`: `Outputs` has one `[]float64` for each result and `Status`
+has one `int32` code for each row (the codes above). `BulkCalls()` counts the calls into the C
+library. An unknown name, a wrong number of columns or a length that is not the rows and not 1
+returns an error and writes nothing. The pure Go package `ricemath.com/steam` has no bulk call.
+
+```go
+out, err := steamcgo.Bulk("saturation_pressure", []float64{300, -1, 700, 450})
+// err is nil; out.Status is [0 1 2 0]; out.Outputs[0][1] and out.Outputs[0][2] are NaN
+mu, err := steamcgo.Bulk("viscosity", rho, []float64{400}) // one constant input and one column
+```
+
+## JavaScript
+
+`steam.bulk(name, ...columns)` of the loaded wasm module (`load()` of `wasm/js/steam.js`) makes one
+call into the module for the whole `Float64Array`. An input of one element is used for every row.
+It returns `{outputs, status}`: `outputs` is an array with one `Float64Array` for each result and
+`status` is an `Int32Array` with one code for each row. A call error (unknown name, wrong number of
+columns, a length that is not the rows and not 1) throws a `SteamError` with status 100 and writes
+nothing. `steam.exports.rm_steam_wasm_calculation_calls()` counts the calculation calls.
+
+```js
+const steam = await load();
+const {outputs, status} = steam.bulk('saturation_pressure', Float64Array.of(300, -1, 700, 450));
+// status is [0, 1, 2, 0]; outputs[0][1] and outputs[0][2] are NaN
+```
+
+## Java
+
+`Steam.bulk(name, columns...)` of the package `com.ricemath.steam` makes one call into the C library
+(through the foreign function interface) for the whole column. Each input is a `double[]` of the rows,
+or of one value that is used for every row. It returns `BulkResult`: `outputs()` has one `double[]` for
+each result and `status()` has one `int` code for each row (the codes above). `Steam.bulkCalls()` counts
+the calls into the C library. An unknown name, a wrong number of columns or a length that is not the
+rows and not 1 throws `IllegalArgumentException` and writes nothing.
+
+```java
+BulkResult out = Steam.bulk("saturation_pressure", new double[] {300, -1, 700, 450});
+// out.status() is {0, 1, 2, 0}; out.outputs()[0][1] and out.outputs()[0][2] are NaN
+BulkResult mu = Steam.bulk("viscosity", rho, new double[] {400}); // one constant input and one column
+```
+
+## C#
+
+`Steam.Bulk(name, columns)` of the namespace `RiceMath.Steam` makes one call into the C library for the
+whole column. Each input is a `double[]` of the rows, or of one value that is used for every row. It
+returns `BulkResult`: `Outputs` has one `double[]` for each result and `Status` has one `int` code for
+each row (the codes above). `Steam.BulkCalls` counts the calls into the C library. An unknown name, a
+wrong number of columns or a length that is not the rows and not 1 throws `ArgumentException` and
+writes nothing.
+
+```csharp
+BulkResult output = Steam.Bulk("saturation_pressure", new[] { 300.0, -1.0, 700.0, 450.0 });
+// output.Status is { 0, 1, 2, 0 }; output.Outputs[0][1] and output.Outputs[0][2] are NaN
+BulkResult mu = Steam.Bulk("viscosity", rho, new[] { 400.0 }); // one constant input and one column
 ```
 
 ## Speed

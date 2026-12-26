@@ -6,6 +6,7 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 
+use ricemath_steam::bulk;
 use ricemath_steam::by_name::{self, Property};
 use ricemath_steam::select::PropField;
 use ricemath_steam::select::{self, Region};
@@ -577,11 +578,18 @@ struct Store {
     result: Vec<f64>,
     reasons: Vec<u8>,
     detail: RmSteamErrorDetail,
+    bulk_in: Vec<f64>,
+    bulk_out: Vec<f64>,
+    bulk_status: Vec<i32>,
+    bulk_lens: [usize; 3],
+    bulk_rows: usize,
+    bulk_name: Vec<u8>,
+    calls: u32,
 }
 
 thread_local! {
     static STORE: RefCell<Store> = const {
-        RefCell::new(Store { args: Vec::new(), result: Vec::new(), reasons: Vec::new(), detail: RmSteamErrorDetail {
+        RefCell::new(Store { args: Vec::new(), result: Vec::new(), reasons: Vec::new(), bulk_in: Vec::new(), bulk_out: Vec::new(), bulk_status: Vec::new(), bulk_lens: [0; 3], bulk_rows: 0, bulk_name: Vec::new(), calls: 0, detail: RmSteamErrorDetail {
             code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
             found_value: 0.0, field: [0; 32], reason: [0; 128],
         } })
@@ -598,6 +606,7 @@ fn address<T>(p: *const T) -> u32 {
 
 fn run<T: Float>(function: u32) -> i32 {
     with_store(|s| {
+        s.calls = s.calls.wrapping_add(1);
         let r = call::<T>(function, &s.args, &mut s.result);
         s.detail = r.err().map_or_else(empty_detail, |f| f.detail());
         s.detail.code
@@ -621,6 +630,7 @@ pub extern "C" fn rm_steam_wasm_args(count: u32) -> u32 {
 
 fn run_u<T: Float>(function: u32) -> i32 {
     with_store(|s| {
+        s.calls = s.calls.wrapping_add(1);
         let r = call_u::<T>(function, &s.args, &mut s.result, &mut s.reasons);
         s.detail = r.err().map_or_else(empty_detail, |f| f.detail());
         s.detail.code
@@ -704,6 +714,143 @@ pub extern "C" fn rm_steam_wasm_status_name(status: i32) -> u32 {
         return address(c"bad_call".as_ptr());
     }
     address(ricemath_steam_capi::rm_steam_error_kind_name(status))
+}
+
+/// The number of calculation calls (`rm_steam_wasm_call*` and `rm_steam_wasm_bulk_call`) so far.
+/// A bulk call for a whole column counts as one.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_calculation_calls() -> u32 {
+    with_store(|s| s.calls)
+}
+
+/// The number of functions of the bulk table (`ricemath_steam::bulk::FUNCTIONS`).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_count() -> u32 {
+    u32::try_from(bulk::FUNCTIONS.len()).unwrap_or(0)
+}
+
+/// The address of the name (zero-ended text) of bulk function `id`; 0 for an unknown id. The text
+/// is valid until the next call of this function.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_name(id: u32) -> u32 {
+    with_store(|s| {
+        let Some(f) = usize::try_from(id)
+            .ok()
+            .and_then(|i| bulk::FUNCTIONS.get(i))
+        else {
+            return 0;
+        };
+        s.bulk_name.clear();
+        s.bulk_name.extend_from_slice(f.name.as_bytes());
+        s.bulk_name.push(0);
+        address(s.bulk_name.as_ptr())
+    })
+}
+
+/// The shape of bulk function `id`: `inputs * 256 + outputs`; 0 for an unknown id.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_shape(id: u32) -> u32 {
+    usize::try_from(id)
+        .ok()
+        .and_then(|i| bulk::FUNCTIONS.get(i))
+        .map_or(0, |f| {
+            u32::try_from(f.inputs.len() * 256 + f.outputs.len()).unwrap_or(0)
+        })
+}
+
+/// Sets the sizes of one bulk call: `rows` rows and the length of each of up to three inputs
+/// (the rows, or 1). Makes room for the inputs (all columns one after another, zero filled), the
+/// results and the row status, and returns the address of the inputs; 0 for an unknown function
+/// or a size above `MAX_VALUES`. The addresses are valid until the next call of this function.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_prepare(
+    id: u32,
+    rows: u32,
+    len0: u32,
+    len1: u32,
+    len2: u32,
+) -> u32 {
+    with_store(|s| {
+        let Some(f) = usize::try_from(id)
+            .ok()
+            .and_then(|i| bulk::FUNCTIONS.get(i))
+        else {
+            return 0;
+        };
+        let rows = usize::try_from(rows).unwrap_or(usize::MAX);
+        let sizes = [len0, len1, len2].map(|n| usize::try_from(n).unwrap_or(usize::MAX));
+        let used = f.inputs.len().min(3);
+        let total = sizes
+            .iter()
+            .take(used)
+            .fold(0_usize, |a, n| a.saturating_add(*n));
+        let out_total = rows.saturating_mul(f.outputs.len());
+        if total > MAX_VALUES || out_total > MAX_VALUES || rows > MAX_VALUES {
+            return 0;
+        }
+        s.bulk_lens = sizes;
+        s.bulk_rows = rows;
+        s.bulk_in.clear();
+        s.bulk_in.resize(total.max(1), 0.0);
+        s.bulk_out.clear();
+        s.bulk_out.resize(out_total.max(1), 0.0);
+        s.bulk_status.clear();
+        s.bulk_status.resize(rows.max(1), 0);
+        address(s.bulk_in.as_ptr())
+    })
+}
+
+/// The one call into the calculation for a whole column: runs `rm_steam_call_batch` on the sizes
+/// and the values set since `rm_steam_wasm_bulk_prepare`. Returns 0, -1 (unknown function), -2
+/// (null pointer) or -3 (a length that is not the rows and not 1), as the C library does.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_call(id: u32) -> i32 {
+    with_store(|s| {
+        s.calls = s.calls.wrapping_add(1);
+        let Some(f) = usize::try_from(id)
+            .ok()
+            .and_then(|i| bulk::FUNCTIONS.get(i))
+        else {
+            return -1;
+        };
+        let used = f.inputs.len().min(3);
+        let mut starts = [core::ptr::null::<f64>(); 3];
+        let mut at = 0_usize;
+        for (slot, len) in starts.iter_mut().zip(s.bulk_lens).take(used) {
+            *slot = s.bulk_in.as_ptr().wrapping_add(at);
+            at = at.saturating_add(len);
+        }
+        let out_base = s.bulk_out.as_mut_ptr();
+        let mut outs = [core::ptr::null_mut::<f64>(); 10];
+        for (k, slot) in outs.iter_mut().enumerate().take(f.outputs.len().min(10)) {
+            *slot = out_base.wrapping_add(k * s.bulk_rows);
+        }
+        // SAFETY: `bulk_prepare` sized the input list to the sum of the lengths, each output to
+        // `rows` values and the status to `rows` codes; the pointer arrays have one entry for
+        // each input and result of the function, and the lists do not overlap.
+        unsafe {
+            ricemath_steam_capi::rm_steam_call_batch(
+                i32::try_from(id).unwrap_or(-1),
+                s.bulk_rows,
+                starts.as_ptr(),
+                s.bulk_lens.as_ptr(),
+                outs.as_ptr(),
+                s.bulk_status.as_mut_ptr(),
+            )
+        }
+    })
+}
+
+/// The address of the results of the last bulk call: one column of `rows` values for each result.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_out_ptr() -> u32 {
+    with_store(|s| address(s.bulk_out.as_ptr()))
+}
+
+/// The address of the row status codes of the last bulk call (`rows` values of 4 bytes).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_status_ptr() -> u32 {
+    with_store(|s| address(s.bulk_status.as_ptr()))
 }
 
 /// The address of the library version (zero-ended text).

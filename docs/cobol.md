@@ -10,3 +10,6 @@ A correlation matrix is passed as a pointer to `n * n` `COMP-2` items in row-maj
 null pointer is the identity). `cobol/examples/uncertain_half.cob` shows each call. The other 15 functions
 (`saturated_liquid_region3` to `wet_properties_px`) are called the same way; see
 `cobol/examples/uncertain_rest.cob`.
+
+The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) are missing in COBOL; they can come later.
+Not in this language: call_batch, call_batch_f32
