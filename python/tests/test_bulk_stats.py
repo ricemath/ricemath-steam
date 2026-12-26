@@ -3,6 +3,7 @@
 
 import array
 import math
+from operator import itemgetter
 import struct
 
 import pytest
@@ -36,8 +37,8 @@ def test_summary_equals_second_pass_and_failed_rows_are_counted() -> None:
     assert (s.count, s.failed) == (len(good), failed)
     values = [v for _, v in good]
     assert math.isclose(s.mean, sum(values) / len(values), rel_tol=1e-12)
-    assert s.min == min(good, key=lambda x: x[1])
-    assert s.max == max(good, key=lambda x: x[1])
+    assert s.min == min(good, key=itemgetter(1))
+    assert s.max == max(good, key=itemgetter(1))
 
 
 def test_values_false_makes_no_result_array_and_the_statistics_are_the_same() -> None:

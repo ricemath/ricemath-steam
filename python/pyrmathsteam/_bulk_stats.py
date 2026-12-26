@@ -229,7 +229,7 @@ def build(options: StatsOptions) -> Statistics:
     limits = options.get("limits")
     histogram = options.get("histogram")
     groups = options.get("groups")
-    lim = [float(x) for x in (limits or ())]
+    lim = list(limits or ())
     if len(lim) > MAX_LIMITS:
         msg = f"at most {MAX_LIMITS} limits"
         raise ValueError(msg)
@@ -237,7 +237,7 @@ def build(options: StatsOptions) -> Statistics:
     if histogram is not None and (bins < 1 or not low < high):
         msg = "histogram needs low < high and at least 1 bin"
         raise ValueError(msg)
-    ids = [int(g) for g in (groups or ())]
+    ids = list(groups or ())
     n_groups = (max(ids) + 1) if ids else 0
     if n_groups > MAX_GROUPS or (ids and min(ids) < 0):
         msg = f"group numbers are 0 to {MAX_GROUPS - 1}"
@@ -257,8 +257,8 @@ def build(options: StatsOptions) -> Statistics:
         below=ctypes.cast(below, _U64_P),
         at_or_above=ctypes.cast(above, _U64_P),
         bins=bins,
-        low=float(low),
-        high=float(high),
+        low=low,
+        high=high,
         bin_counts=ctypes.cast(counts, _U64_P),
         n_groups=n_groups,
         group_ids=ctypes.cast(c_ids, ctypes.POINTER(ctypes.c_uint32)),
@@ -266,4 +266,4 @@ def build(options: StatsOptions) -> Statistics:
         groups=ctypes.cast(c_groups, ctypes.POINTER(CSummary)),
     )
     keep = (below, above, counts, c_groups, c_lim, c_ids)
-    return Statistics(raw, keep, (bool(summary), histogram is not None))
+    return Statistics(raw, keep, (summary, histogram is not None))
