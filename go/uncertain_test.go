@@ -69,9 +69,7 @@ func TestIndependentAndCorrelated(t *testing.T) {
 	}
 	// An explicit identity matrix equals the default.
 	id, errID := Propagate1(product(), in, [][]float64{{1, 0}, {0, 1}})
-	if errID != nil {
-		t.Fatal(errID)
-	}
+	fatalOn(t, errID)
 	if id.Output.StdDev != StdDevOf(g, u, nil) {
 		t.Fatal("identity differs from default")
 	}
@@ -118,9 +116,7 @@ func TestRangeWarningsAndErrors(t *testing.T) {
 		t.Fatal(s)
 	}
 	quiet, errQ := Propagate1(product(), []Measured[float64]{{5, 0.4}, {4, 0.2}}, nil)
-	if errQ != nil {
-		t.Fatal(errQ)
-	}
+	fatalOn(t, errQ)
 	if quiet.Output.Warning != nil || strings.Contains(quiet.Output.String(), "warning") {
 		t.Fatal("unexpected warning")
 	}
@@ -172,9 +168,7 @@ func TestCornersWithLinkedAndExactInputs(t *testing.T) {
 	}
 	// Far from the seam: no warning.
 	far, errF := PropagateAll(seamed(5), []Measured[float64]{{8, 0.1}, {4, 0.2}}, nil)
-	if errF != nil {
-		t.Fatal(errF)
-	}
+	fatalOn(t, errF)
 	if far[0].Err != nil || far[0].Output.Warning != nil {
 		t.Fatalf("far: %+v", far[0])
 	}
@@ -235,5 +229,13 @@ func TestPropagationGuardrails(t *testing.T) {
 	}
 	if _, err := Propagate1(product(), []Measured[float64]{{1, 0}}, nil); !errors.Is(err, ErrInvalidInput) {
 		t.Fatal("wrong input count must fail")
+	}
+}
+
+// fatalOn stops the test when err is set.
+func fatalOn(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
 	}
 }
