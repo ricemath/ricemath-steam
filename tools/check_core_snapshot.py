@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT = ROOT / "vendor" / "generated" / "num-core"
 
 
-def read_listed(snap):
+def read_listed(snap: Path) -> dict[str, str]:
     """Return {path: sha256} from the SNAPSHOT lines."""
     listed = {}
     for line in snap.read_text(encoding="utf-8").splitlines():
@@ -26,7 +26,7 @@ def read_listed(snap):
     return listed
 
 
-def check_listed(folder, listed):
+def check_listed(folder: Path, listed: dict[str, str]) -> list[str]:
     """Check each listed file: link, missing or changed."""
     errors = []
     for name, digest in sorted(listed.items()):
@@ -40,7 +40,7 @@ def check_listed(folder, listed):
     return errors
 
 
-def check_extra(folder, listed, known):
+def check_extra(folder: Path, listed: dict[str, str], known: list[str]) -> list[str]:
     """Find links and files that SNAPSHOT does not list."""
     errors = []
     for full in sorted(folder.rglob("*")):
@@ -53,7 +53,7 @@ def check_extra(folder, listed, known):
     return errors
 
 
-def check(folder):
+def check(folder: str | Path) -> list[str]:
     """Return a list of error texts for the folder."""
     folder = Path(folder)
     snap = folder / "SNAPSHOT"
@@ -64,7 +64,7 @@ def check(folder):
     return errors + check_extra(folder, listed, errors)
 
 
-def damage(case, copy):
+def damage(case: str, copy: Path) -> None:
     """Apply one kind of damage to a copy."""
     target = copy / "src" / "rules.rs"
     if case == "change":
@@ -79,7 +79,7 @@ def damage(case, copy):
         target.symlink_to(copy / "src" / "lib.rs")
 
 
-def self_test():
+def self_test() -> bool:
     """Change, remove, add and link a file in copies below target/; each must fail."""
     base = ROOT / "target" / "core-snapshot-selftest"
     if base.is_dir():
@@ -101,7 +101,8 @@ def self_test():
     return ok
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check or the self-test; return the exit code."""
     if argv[1:] == ["--self-test"]:
         if self_test():
             print("check_core_snapshot: self-test ok")
