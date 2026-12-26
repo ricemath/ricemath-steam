@@ -218,3 +218,99 @@ public static unsafe partial class Steam
     [LibraryImport(Lib, EntryPoint = "rm_steam_stats_merge")]
     internal static partial int StatsMerge(CStats* target, CStats* other);
 }
+
+/// <summary>The arrays and the structure of one statistics call; pinned for the call, then read out.</summary>
+internal sealed unsafe class StatisticsCall : IDisposable
+{
+    private const int MaxLimits = 16;
+    private const int MaxGroups = 64;
+    private readonly double[] limits;
+    private readonly ulong[] below;
+    private readonly ulong[] atOrAbove;
+    private readonly ulong[] counts;
+    private readonly CSummary[] groups;
+    private readonly uint[] ids;
+    private readonly bool hasHistogram;
+    private readonly System.Buffers.MemoryHandle[] pins;
+    private CStats raw;
+
+    internal StatisticsCall(StatisticsRequest request)
+    {
+        this.limits = request.Limits ?? Array.Empty<double>();
+        if (this.limits.Length > MaxLimits)
+        {
+            throw new ArgumentException($"at most {MaxLimits} limits");
+        }
+
+        (double low, double high, int bins) = request.Histogram ?? (0.0, 0.0, 0);
+        if (request.Histogram != null && (bins < 1 || !(low < high)))
+        {
+            throw new ArgumentException("the histogram needs low < high and at least 1 bin");
+        }
+
+        int[] given = request.Groups ?? Array.Empty<int>();
+        int nGroups = 0;
+        foreach (int g in given)
+        {
+            if (g < 0 || g >= MaxGroups)
+            {
+                throw new ArgumentException($"group numbers are 0 to {MaxGroups - 1}");
+            }
+
+            nGroups = Math.Max(nGroups, g + 1);
+        }
+
+        this.ids = given.Select(g => (uint)g).ToArray();
+        this.hasHistogram = request.Histogram != null;
+        this.below = new ulong[Math.Max(this.limits.Length, 1)];
+        this.atOrAbove = new ulong[Math.Max(this.limits.Length, 1)];
+        this.counts = new ulong[Math.Max(bins, 1)];
+        this.groups = new CSummary[Math.Max(nGroups, 1)];
+        this.raw = new CStats
+        {
+            Size = (nuint)sizeof(CStats),
+            Column = (nuint)request.Column,
+            FirstRow = (ulong)request.FirstRow,
+            NLimits = (nuint)this.limits.Length,
+            Bins = (nuint)bins,
+            Low = low,
+            High = high,
+            NGroups = (nuint)nGroups,
+            NGroupIds = (nuint)this.ids.Length,
+        };
+        this.pins = new System.Buffers.MemoryHandle[6];
+        double[] limitsPinned = this.limits.Length > 0 ? this.limits : new double[1];
+        uint[] idsPinned = this.ids.Length > 0 ? this.ids : new uint[1];
+        this.pins[0] = limitsPinned.AsMemory().Pin();
+        this.pins[1] = this.below.AsMemory().Pin();
+        this.pins[2] = this.atOrAbove.AsMemory().Pin();
+        this.pins[3] = this.counts.AsMemory().Pin();
+        this.pins[4] = idsPinned.AsMemory().Pin();
+        this.pins[5] = this.groups.AsMemory().Pin();
+        this.raw.Limits = (double*)this.pins[0].Pointer;
+        this.raw.Below = (ulong*)this.pins[1].Pointer;
+        this.raw.AtOrAbove = (ulong*)this.pins[2].Pointer;
+        this.raw.BinCounts = (ulong*)this.pins[3].Pointer;
+        this.raw.GroupIds = (uint*)this.pins[4].Pointer;
+        this.raw.Groups = (CSummary*)this.pins[5].Pointer;
+    }
+
+    internal int Run(int function, nuint rows, double** inputs, nuint* lens, double** outputs, int* status)
+    {
+        fixed (CStats* p = &this.raw)
+        {
+            return Steam.CallBatchStats(function, rows, inputs, lens, outputs, status, p);
+        }
+    }
+
+    internal Statistics Result() =>
+        new(this.raw, (double[])this.limits.Clone(), (ulong[])this.below.Clone(), (ulong[])this.atOrAbove.Clone(), (ulong[])this.counts.Clone(), (CSummary[])this.groups.Clone(), this.hasHistogram);
+
+    public void Dispose()
+    {
+        foreach (System.Buffers.MemoryHandle pin in this.pins)
+        {
+            pin.Dispose();
+        }
+    }
+}

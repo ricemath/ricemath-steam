@@ -12,7 +12,7 @@ public static unsafe partial class Steam
 {
     private static long bulkCalls;
 
-    /// <summary>Gets the number of calls into the C library that <see cref="Bulk"/> has made.</summary>
+    /// <summary>Gets the number of calls into the C library that <see cref="Bulk(string, double[][])"/> has made.</summary>
     public static long BulkCalls => Interlocked.Read(ref bulkCalls);
 
     [LibraryImport(Lib, EntryPoint = "rm_steam_function_id", StringMarshalling = StringMarshalling.Utf8)]
@@ -20,6 +20,9 @@ public static unsafe partial class Steam
 
     [LibraryImport(Lib, EntryPoint = "rm_steam_function_shape")]
     private static partial int rm_steam_function_shape(int function, nuint* inputs, nuint* outputs);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_call_batch_stats")]
+    internal static partial int CallBatchStats(int function, nuint rows, double** inputs, nuint* lens, double** outputs, int* status, CStats* stats);
 
     [LibraryImport(Lib, EntryPoint = "rm_steam_call_batch")]
     private static partial int rm_steam_call_batch(int function, nuint rows, double** inputs, nuint* lens, double** outputs, int* status);
@@ -112,7 +115,7 @@ public static unsafe partial class Steam
         double*[] outputPtrs = new double*[Math.Max(outCount, 1)];
         System.Buffers.MemoryHandle[] pins = new System.Buffers.MemoryHandle[inCount];
         double[] spare = new double[1];
-        Statistics? stats = null;
+        StatisticsCall? statsCall = null;
         try
         {
             for (int i = 0; i < inCount; i++)
@@ -138,13 +141,8 @@ public static unsafe partial class Steam
                 int rc;
                 if (request.Wanted)
                 {
-                    stats = StatisticsBuilder.Prepare(request);
-                    if (!request.Values)
-                    {
-                        outputs = null;
-                    }
-
-                    rc = StatisticsBuilder.Call(id, (nuint)rows, inputs, lensPtr, outputs, status, stats);
+                    statsCall = new StatisticsCall(request);
+                    rc = statsCall.Run(id, (nuint)rows, inputs, lensPtr, request.Values ? outputs : null, status);
                 }
                 else
                 {
@@ -159,6 +157,7 @@ public static unsafe partial class Steam
         }
         finally
         {
+            statsCall?.Dispose();
             foreach (System.Buffers.MemoryHandle pin in pins)
             {
                 pin.Dispose();
@@ -171,6 +170,6 @@ public static unsafe partial class Steam
             result[k] = request.Wanted && !request.Values ? Array.Empty<double>() : flat.AsSpan(k * rows, rows).ToArray();
         }
 
-        return new BulkResult(result, codes.AsSpan(0, rows).ToArray(), stats);
+        return new BulkResult(result, codes.AsSpan(0, rows).ToArray(), statsCall?.Result());
     }
 }
