@@ -101,6 +101,16 @@ package body Ricemath_Steam.Generic_State_Uncertain is
    function KCF is new Flat_Real (Real, KC.Core.Values);
    function KCW is new Flat_Real (Long_Float, WC.Core.Values);
 
+   function Thc (S : SL.Thermal_Result) return Flat is
+     (if S.Ok then (Ok => True, Count => 3,
+        V => [Long_Float (S.Value (1)), Long_Float (S.Value (2)),
+              Long_Float (S.Value (3)), others => 0.0])
+      else (Ok => False, Failure => S.Failure));
+   function Thc_W (S : WS.Thermal_Result) return Flat is
+     (if S.Ok then (Ok => True, Count => 3,
+        V => [S.Value (1), S.Value (2), S.Value (3), others => 0.0])
+      else (Ok => False, Failure => S.Failure));
+
    function Wet (S : SL.Wet_Result) return Flat is
      (if S.Ok then (Ok => True, Count => 4,
         V => [Long_Float (S.Value (1)), Long_Float (S.Value (2)),
@@ -559,6 +569,63 @@ package body Ricemath_Steam.Generic_State_Uncertain is
       return (if Entropy then Lim (Name, L.Value.S, V.Value.S)
               else Lim (Name, L.Value.H, V.Value.H));
    end Dome;
+
+   --  Enthalpy or entropy limits of State_Ph and State_Ps at P: the ends of
+   --  the 273.15 .. 1073.15 K range.
+   function Span (P : Long_Float; Entropy : Boolean) return Uncertain.Limit;
+   function Span (P : Long_Float; Entropy : Boolean) return Uncertain.Limit is
+      Lo : constant WS.Core.Values.State_Result := WS.State_Pt (P, 273.15);
+      Hi : constant WS.Core.Values.State_Result := WS.State_Pt (P, 1073.15);
+      Name : constant Errors.Text :=
+        (if Entropy then S_Name'Access else H_Name'Access);
+   begin
+      if not (Lo.Ok and then Hi.Ok) then
+         return Lim (Name, -Big, Big);
+      end if;
+      return (if Entropy then Lim (Name, Lo.Value.S, Hi.Value.S)
+              else Lim (Name, Lo.Value.H, Hi.Value.H));
+   end Span;
+
+   function State_Ph (P, H : Measured) return Vector_Result is
+      function Forward (X : In_Vec) return Flat;
+      function Forward (X : In_Vec) return Flat is
+        (GS (WS.State_Pt (X (1), X (2))));
+      Plain : constant Flat :=
+        FS (SL.State_Ph (Uncertain.To_Real (P.Value),
+                         Uncertain.To_Real (H.Value)));
+   begin
+      return Run_Implicit
+        ([P, H], [Lim (P_Name'Access, 0.0, 100.0), Span (P.Value, False)],
+         Plain, Forward'Access,
+         [P.Value, (if Plain.Ok then Plain.V (2) else 0.0), 0.0],
+         Unknown => 2, Con => 6, Ci => 2, Fi => 1, Rel => 3.0e-3);
+   end State_Ph;
+
+   function State_Ps (P, S : Measured) return Vector_Result is
+      function Forward (X : In_Vec) return Flat;
+      function Forward (X : In_Vec) return Flat is
+        (GS (WS.State_Pt (X (1), X (2))));
+      Plain : constant Flat :=
+        FS (SL.State_Ps (Uncertain.To_Real (P.Value),
+                         Uncertain.To_Real (S.Value)));
+   begin
+      return Run_Implicit
+        ([P, S], [Lim (P_Name'Access, 0.0, 100.0), Span (P.Value, True)],
+         Plain, Forward'Access,
+         [P.Value, (if Plain.Ok then Plain.V (2) else 0.0), 0.0],
+         Unknown => 2, Con => 7, Ci => 2, Fi => 1, Rel => 3.0e-3);
+   end State_Ps;
+
+   function Thermal_Coefficients_Pt (P, T : Measured) return Vector_Result is
+      function Wide (X : In_Vec) return Flat is
+        (Thc_W (WS.Thermal_Coefficients_Pt (X (1), X (2))));
+   begin
+      return Run ([P, T], [Lim (P_Name'Access, 0.0, 100.0),
+                           Lim (T_Name'Access, 273.15, 1073.15)],
+                  Thc (SL.Thermal_Coefficients_Pt
+                         (Uncertain.To_Real (P.Value),
+                          Uncertain.To_Real (T.Value))), Wide'Access);
+   end Thermal_Coefficients_Pt;
 
    function Quality_Ph (P, H : Measured) return Result is
       function Wide (X : In_Vec) return Flat is
