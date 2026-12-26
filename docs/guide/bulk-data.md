@@ -169,6 +169,15 @@ print(joined == whole)
 True
 ```
 
+## Statistics in the call (Rust)
+
+`call_batch_stats` runs the same rows and records a `BulkStatistics` for each result column that
+you name: summary, limits, histogram and group summaries. A column that is `None` in `outputs`
+is not stored, and nothing is allocated. `first_row` is the row number of the first row of the
+chunk, so the statistics continue over chunks. `merge_statistics` joins two values (chunks or
+threads). A failed row is counted and left out. The statistics describe the results of the
+formula, not the uncertainty of the inputs. `call_batch` is not changed.
+
 ## Threads
 
 The functions have no shared state. Cut the rows into parts and run one call for each part on its
@@ -332,6 +341,27 @@ BulkResult output = Steam.Bulk("saturation_pressure", new[] { 300.0, -1.0, 700.0
 // output.Status is { 0, 1, 2, 0 }; output.Outputs[0][1] and output.Outputs[0][2] are NaN
 BulkResult mu = Steam.Bulk("viscosity", rho, new[] { 400.0 }); // one constant input and one column
 ```
+
+## Statistics in the call
+
+The library can record statistics of one result column while it makes the rows: the count of good
+rows, the failed rows, the mean, the standard deviation, the smallest and the largest value with
+their row, the rows below and at or above each limit, the bins of a histogram and one summary for
+each group. A bad row is counted as failed and left out. Nothing is calculated in a Python loop.
+
+- C: `rm_steam_call_batch_stats` has the arguments of `rm_steam_call_batch` and a last pointer to
+  an `rm_steam_bulk_stats`, whose first field is its own size. NULL means none, and the call is then
+  the call of `rm_steam_call_batch` with the same bits. `outputs[k]` may be NULL: that result is not
+  stored. `rm_steam_stats_merge` and `rm_steam_summary_merge` join two structures.
+- Python: the keywords `summary=True`, `limits=[...]`, `histogram=(low, high, bins)`, `groups=...`
+  and `values=False` of `call_array` and `call_batch`. `call_array` then returns
+  `(outputs, status, stats)`; with `values=False` `outputs` is None and no result array is made.
+  `stats` has the fields `summary`, `limits`, `histogram`, `groups` and the method `merge`. With no
+  such keyword the return value is as before. With no good row the mean, the deviation, the smallest
+  and the largest value are None.
+
+The running mean and variance use the update of Welford (1962) and the merge of Chan, Golub and
+LeVeque (1983); see `spec/bulk_statistics_bindings.yml`.
 
 ## Speed
 

@@ -106,7 +106,8 @@ to the two Python names in order. All computational functions can raise `SteamEr
 | `region3`, `region3_f32` | `rm_steam_region3`, `rm_steam_region3_f32` | rho, t | State |
 | `region2_metastable`, `region2_metastable_f32` | `rm_steam_region2_metastable`, `rm_steam_region2_metastable_f32` | p, t | State |
 | `dielectric_constant`, `dielectric_constant_f32` | `rm_steam_dielectric_constant`, `rm_steam_dielectric_constant_f32` | t, rho | float |
-| `call_batch`, `call_array` | `rm_steam_call_batch`, `rm_steam_function_id` | function name, input columns | arrays and status |
+| `call_batch`, `call_array` | `rm_steam_call_batch`, `rm_steam_call_batch_stats`, `rm_steam_function_id` | function name, input columns, optional statistics keywords | arrays and status, or `Statistics` |
+| `Statistics`, `Summary` | `rm_steam_stats_merge`, `rm_steam_summary_merge` | the statistics of a bulk call | named fields and `merge` |
 | `refractive_index`, `refractive_index_f32` | `rm_steam_refractive_index`, `rm_steam_refractive_index_f32` | t, rho, wavelength | float |
 | `thermal_conductivity_rho_t`, `thermal_conductivity_rho_t_f32` | `rm_steam_thermal_conductivity_rho_t`, `rm_steam_thermal_conductivity_rho_t_f32` | rho, t | float |
 | `state_px`, `state_px_f32` | `rm_steam_state_px`, `rm_steam_state_px_f32` | p (MPa), x | State |
@@ -173,7 +174,9 @@ none of these bits. Catch `SteamError` for any native failure, or a subclass for
 ## Bulk call
 
 `call_batch` and `call_array` make one call into the library for a whole column of rows and let go
-of the interpreter lock. See the guide [bulk-data.md](guide/bulk-data.md).
+of the interpreter lock. See the guide [bulk-data.md](guide/bulk-data.md). The keywords `summary=True`,
+`limits=[...]`, `histogram=(low, high, bins)`, `groups=...` and `values=False` make the library record
+statistics in the same call; they come back as a `Statistics` with named fields and `merge`.
 
 ## Threads
 

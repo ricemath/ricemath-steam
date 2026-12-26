@@ -1,0 +1,24 @@
+# Spec of the public functions of the bulk statistics call (src/bulk.rs). The extension is .yml:
+# tools/check_specs.py reads spec/*.yaml, which are function modules with fixtures. The routes
+# of this spec are Rust tests that compare with a second pass over the stored results.
+name: bulk_statistics
+module: bulk
+status: implemented
+row: STEAM-BULK-4-STATISTICS-IN-A-CALL-RS-C-PYTHON-1
+functions: [call_batch_stats, merge_statistics]
+signatures: |
+  pub fn call_batch_stats(function: u16, inputs: &[&[f64]], outputs: &mut [Option<&mut [f64]>], row_status: &mut [i32], first_row: u64, stats: &mut [BulkStatistics<'_, '_>]) -> Result<(), CallError>
+  pub fn merge_statistics(target: &mut BulkStatistics<'_, '_>, other: &BulkStatistics<'_, '_>) -> Result<(), CallError>
+summary: "one bulk call that records count, failed rows, mean, standard deviation, smallest and largest with their row, limits, histogram and group summaries for each named result column; a merge of two such values"
+formula: "running mean and sum of squares by the update of Welford and the pairwise merge of Chan, Golub and LeVeque, both implemented in the shared number crate (num_core::bulk); this repository derives no formula"
+citations:
+  - source: "Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022"
+    locator: "missing"
+    read: none
+  - source: "Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247. doi:10.1080/00031305.1983.10483115"
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: "summary, limits, histogram, groups, chunks with a first row, four-part merge, empty and all-failed input, each equal to a second pass over the stored results"
+    test: tests/bulk_statistics.rs

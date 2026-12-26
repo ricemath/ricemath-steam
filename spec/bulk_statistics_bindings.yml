@@ -1,0 +1,32 @@
+# Spec of the C and Python bindings of the bulk statistics call (capi/src/bulk_stats.rs and
+# python/pyrmathsteam/_bulk_stats.py). The extension is .yml: tools/check_specs.py reads spec/*.yaml,
+# which are function modules with fixtures. The routes of this spec are Rust tests that compare with
+# a second pass over the stored results.
+name: bulk_statistics_bindings
+module: bulk
+status: implemented
+row: STEAM-BULK-4-STATISTICS-IN-A-CALL-RS-C-PYTHON-2
+functions: [rm_steam_call_batch_stats, rm_steam_summary_merge, rm_steam_stats_merge, call_batch, call_array, Statistics.merge]
+signatures: |
+  int32_t rm_steam_call_batch_stats(int32_t function, size_t rows, const double *const *inputs, const size_t *input_lens, double *const *outputs, int32_t *row_status, rm_steam_bulk_stats *stats)
+  int32_t rm_steam_summary_merge(rm_steam_summary *target, const rm_steam_summary *other)
+  int32_t rm_steam_stats_merge(rm_steam_bulk_stats *target, const rm_steam_bulk_stats *other)
+  def call_batch(function, inputs, outputs, status, *, summary=False, limits=None, histogram=None, groups=None, values=True, column=0, first_row=0)
+  def call_array(function, inputs, *, summary=False, limits=None, histogram=None, groups=None, values=True, column=0, first_row=0)
+  def Statistics.merge(self, other)
+summary: "the statistics of the Rust bulk call (call_batch_stats, merge_statistics) for C (a structure with its own size as first field, NULL for none, two merge functions) and for Python (keyword parameters, a Statistics object with named fields and merge)"
+formula: "the bindings call the Rust bulk statistics; the running mean and sum of squares are the update of Welford and the pairwise merge of Chan, Golub and LeVeque, implemented in the shared number crate (num_core::bulk). The sources are those of the Rust function call_batch_stats in spec/bulk_statistics.yml; this repository derives no formula"
+citations:
+  - source: "Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022"
+    locator: "missing"
+    read: none
+  - source: "Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247. doi:10.1080/00031305.1983.10483115"
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: "C: filled fields equal the Rust statistics, NULL gives the bits of rm_steam_call_batch, merge of two structures equals one call"
+    test: capi/tests/bulk_stats.rs
+  - route: P
+    what: "Python: summary, limits, histogram, groups, values=False, no keyword, merge, empty and all-failed input, each equal to a second pass over the stored results"
+    test: python/tests/test_bulk_stats.py

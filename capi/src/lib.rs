@@ -11,11 +11,13 @@ use ricemath_steam::select::Region;
 use ricemath_steam::{Error, State};
 
 mod bulk;
+mod bulk_stats;
 mod measured;
 mod pairs;
 mod propagate;
 mod uncertain;
 pub use bulk::*;
+pub use bulk_stats::*;
 pub use measured::*;
 pub use pairs::*;
 pub use propagate::*;

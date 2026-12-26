@@ -21,7 +21,7 @@ def bits(x: float) -> int:
 
 
 def run_batch(
-    call: Callable[..., None], name: str, t: list[float]
+    call: Callable[..., object], name: str, t: list[float]
 ) -> tuple[array.array, array.array]:
     """Run a saturation_pressure column through a call_batch form on array.array data."""
     out, status = array.array("d", [0.0] * len(t)), array.array("i", [-1] * len(t))
@@ -43,7 +43,7 @@ def check_rows(out: array.array, status: array.array, t: list[float]) -> None:
 
 
 @pytest.mark.parametrize("call", [_bulk.call_batch, _bulk.call_batch_ctypes])
-def test_call_batch_array_data_equals_plain_call(call: Callable[..., None]) -> None:
+def test_call_batch_array_data_equals_plain_call(call: Callable[..., object]) -> None:
     """Given array.array data, when call_batch runs, then rows equal the plain call."""
     out, status = run_batch(call, "saturation_pressure", T)
     check_rows(out, status, T)
