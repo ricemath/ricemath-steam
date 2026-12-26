@@ -112,6 +112,12 @@ def inventory() -> list[str]:
                 kind = "uncertain form of" if name.endswith("_u") else "gradient form of"
                 decision, limits = "in scope", f"{LIMITS[base]}; {kind} `{path.stem}::{base}`"
                 seams = "Same as the plain function"
+            elif path.stem == "whole_task":
+                decision = (
+                    "not in scope for the C forms: the result is a record; "
+                    "each part has its own form for uncertain numbers"
+                )
+                limits, seams = "—", "—"
             elif name.endswith("_batch"):
                 decision, limits, seams = "out of scope: batch array input", "—", "—"
             elif name in ("batch_kernel", "force_scalar_kernel", "region_of"):
