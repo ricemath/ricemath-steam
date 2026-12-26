@@ -19,7 +19,7 @@ package body State_Uncertain_Tests is
    use type M.Note_Kind;
 
    Reference : constant String := "tests/data/uncertain_reference.tsv";
-   Names : constant array (1 .. 17) of access constant String :=
+   Names : constant array (1 .. 20) of access constant String :=
      [new String'("state_pt"), new String'("region1"),
       new String'("region2"), new String'("region2_metastable"),
       new String'("region3"), new String'("region3_pt"),
@@ -28,7 +28,9 @@ package body State_Uncertain_Tests is
       new String'("saturated_vapor"), new String'("saturated_liquid_region3"),
       new String'("saturated_vapor_region3"), new String'("quality_ph"),
       new String'("quality_ps"), new String'("wet_properties_px"),
-      new String'("conductivity_background")];
+      new String'("conductivity_background"),
+      new String'("state_ph"), new String'("state_ps"),
+      new String'("thermal_coefficients_pt")];
 
    function Near (A, B : Long_Float; Tol : Long_Float) return Boolean is
      (abs (A - B) <= Tol * abs B + 1.0e-300);
@@ -48,6 +50,10 @@ package body State_Uncertain_Tests is
       Mb : constant M.Measured := (Value => B, Std_Dev => Std);
    begin
       if Name = "state_pt" then return U.State_Pt (Ma, Mb);
+      elsif Name = "state_ph" then return U.State_Ph (Ma, Mb);
+      elsif Name = "state_ps" then return U.State_Ps (Ma, Mb);
+      elsif Name = "thermal_coefficients_pt" then
+         return U.Thermal_Coefficients_Pt (Ma, Mb);
       elsif Name = "region1" then return U.Region1 (Ma, Mb);
       elsif Name = "region2" then return U.Region2 (Ma, Mb);
       elsif Name = "region2_metastable" then

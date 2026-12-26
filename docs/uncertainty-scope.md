@@ -385,3 +385,13 @@ temperature field is a corner with a `near_limit` note, the density field is `un
 `near_limit` note of `saturated_vapor_region3`, a correlated case on `viscosity`, and a finite-difference
 check for `thermal_conductivity` and `thermal_conductivity_rho_t`, which have no table rows. No function
 is excluded from COBOL: every `_propagate` function has a `-U` entry.
+
+## Ada status
+
+Ada has `Measured` forms (`Generic_State_Uncertain` and the packages of the first functions) for every in-scope
+function that has a `_u` or `_propagate` form in the C header, except `thermal_conductivity`. Ada has no plain
+call of (p, t) for it; it has the parts `thermal_conductivity_background` and `thermal_conductivity_rho_t`, and
+both have a `Measured` form. `state_ph`, `state_ps` and `thermal_coefficients_pt` are covered with the gradient
+by the implicit function rule on the forward state. The test `tests/ada_uncertain_coverage.rs` (in the gate)
+reads the header and fails when a function has no Ada overload and no reason. The Ada forms take no correlation
+matrix.
