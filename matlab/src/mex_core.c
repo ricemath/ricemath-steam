@@ -1,5 +1,7 @@
 /* MEX gateway of the ricemath.steam functions: one translation unit over the C library.
  * Call: ricemath_steam_mex(name, arg1, ...), or the commands 'version' and 'functions'.
+ * Bulk: [outs, status] = ricemath_steam_mex('bulk', name, col1, ...) makes one library call for the
+ * whole column; ricemath_steam_mex('bulk_calls') is the number of such calls so far.
  * Real arrays in, broadcast, input shape kept; single input calls the _f32 export.
  */
 #include <float.h>
@@ -7,10 +9,11 @@
 #include <string.h>
 
 #include "mex.h"
+#include "ricemath_steam_bulk.h"
 #include "ricemath_steam_mex_table.h"
 
 #define RMX_MAXDIM 32
-#define RMX_MAXIN 4
+#define RMX_MAXIN 5
 #define RMX_MAXOUT 10
 #define RMX_ID "invalid_input"
 
@@ -345,6 +348,82 @@ static mxArray *list_functions(void)
     return c;
 }
 
+#define RMX_MAXCOL 16
+
+static int bulk_calls;
+
+/* Read the input columns of a bulk call; return the number of rows, or -1 after a failure. */
+static long bulk_inputs(size_t n_in, const mxArray *prhs[], const double *in_ptr[], size_t lens[])
+{
+    static const double dummy_in = 0.0;
+    long rows = 1;
+    for (size_t i = 0; i < n_in; i++) {
+        const mxArray *col = prhs[i + 2];
+        if (!mxIsDouble(col) || mxIsComplex(col)) {
+            fail(RMX_ID, "each column must be a real double array");
+            return -1;
+        }
+        lens[i] = mxGetNumberOfElements(col);
+        in_ptr[i] = lens[i] == 0 ? &dummy_in : mxGetPr(col);
+    }
+    for (size_t i = 0; i < n_in; i++) {
+        if (lens[i] != 1) {
+            rows = (long)lens[i];
+            break;
+        }
+    }
+    return rows;
+}
+
+/* One call of the C library for a whole column: outs is a cell of column vectors, status an int32 column. */
+static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+    char fname[64];
+    size_t n_in = 0;
+    size_t n_out = 0;
+    size_t lens[RMX_MAXCOL] = {0};
+    const double *in_ptr[RMX_MAXCOL] = {NULL};
+    double *out_ptr[RMX_MAXCOL] = {NULL};
+    static double dummy_out;
+    static int32_t dummy_status;
+    if (nrhs < 2 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], fname, sizeof fname) != 0) {
+        fail(RMX_ID, "the bulk call needs a function name");
+        return;
+    }
+    const int32_t id = rm_steam_function_id(fname);
+    if (id < 0 || rm_steam_function_shape(id, &n_in, &n_out) != 0 || n_in > RMX_MAXCOL || n_out > RMX_MAXCOL ||
+        (size_t)(nrhs - 2) != n_in) {
+        fail(RMX_ID, "unknown function or wrong number of input arguments");
+        return;
+    }
+    const long rows = bulk_inputs(n_in, prhs, in_ptr, lens);
+    if (rows < 0) {
+        return;
+    }
+    mxArray *outs = mxCreateCellMatrix((mwSize)n_out, 1);
+    for (size_t k = 0; k < n_out; k++) {
+        mxArray *col = mxCreateDoubleMatrix((mwSize)rows, 1, mxREAL);
+        mxSetCell(outs, (mwIndex)k, col);
+        out_ptr[k] = rows == 0 ? &dummy_out : mxGetPr(col);
+    }
+    mxArray *status = mxCreateNumericMatrix((mwSize)rows, 1, mxINT32_CLASS, mxREAL);
+    bulk_calls++;
+    const int32_t code = rm_steam_call_batch(id, (size_t)rows, in_ptr, lens, out_ptr,
+                                             rows == 0 ? &dummy_status : (int32_t *)mxGetData(status));
+    if (code != 0) {
+        mxDestroyArray(outs);
+        mxDestroyArray(status);
+        fail(RMX_ID, "input lengths are not the rows and not 1");
+        return;
+    }
+    plhs[0] = outs;
+    if (nlhs > 1) {
+        plhs[1] = status;
+    } else {
+        mxDestroyArray(status);
+    }
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
@@ -355,6 +434,14 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_steam_version());
+        return;
+    }
+    if (strcmp(name, "bulk") == 0) {
+        run_bulk(nlhs, plhs, nrhs, prhs);
+        return;
+    }
+    if (strcmp(name, "bulk_calls") == 0) {
+        plhs[0] = mxCreateDoubleScalar((double)bulk_calls);
         return;
     }
     if (strcmp(name, "functions") == 0) {

@@ -1,7 +1,6 @@
 //! Region 2 of IAPWS-IF97: steam (superheated vapor and the vapor side of saturation).
 //!
-//! Status: implemented. Spec: `spec/region2.yaml`; tests: `tests/region2.rs`.
-//! Design points G2, G4 and G5 of `PLAN.md`.
+//! The specification is in spec/region2.yaml and the tests are in tests/region2.rs.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the citations and the
 //! routes). Units of IF97: p in `MPa`, t in K, rho in kg/m^3 (see `crate::State`).

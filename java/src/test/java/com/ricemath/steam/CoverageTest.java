@@ -41,7 +41,7 @@ public final class CoverageTest {
             boolean found = false;
             for (Method m : Steam.class.getMethods()) {
                 if (m.getName().equals(name) && java.lang.reflect.Modifier.isStatic(m.getModifiers())
-                        && (m.getParameterCount() == 0
+                        && (m.getParameterCount() == 0 || name.startsWith("property")
                         || m.getParameterTypes()[0] == (f32 ? float.class : double.class))) {
                     found = true;
                 }

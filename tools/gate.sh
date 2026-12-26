@@ -336,9 +336,19 @@ done
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "bulk table: every fitting function is in it, each has a citation or a listed gap (standard-library check)"
+python3 -I tools/check_bulk.py
+
+step "bulk documents: facts, Sources lines, guide links equal the code (standard-library check)"
+python3 -I tools/check_bulk_docs.py
+
 step "user pages: function sections, plain words, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+
+step "user text: no plan rows, task names or internal words on user pages (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "workflow action pins name existing commits (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
@@ -479,7 +489,7 @@ done
 mkdir -p target/java/main target/java/test target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/main java/src/main/java/com/ricemath/steam/*.java
 javac --release 22 -Xlint:all -Werror -cp target/java/main -d target/java/test java/src/test/java/com/ricemath/steam/*.java
-for t in CoverageTest ErrorTest ThreadTest ReplayTest AdditionsTest LoaderTest UncertainTest UncertainOverloadsTest PlainCallsTest UncertainReferenceTest; do
+for t in PairsTest CoverageTest ErrorTest ThreadTest ReplayTest AdditionsTest LoaderTest UncertainTest UncertainOverloadsTest PlainCallsTest UncertainReferenceTest BulkTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
     -cp target/java/main:target/java/test "com.ricemath.steam.$t"
 done
@@ -606,6 +616,9 @@ for t in LoaderTest ReplayTest; do
     -cp "target/jar/ricemath-steam.jar:target/java/test" "com.ricemath.steam.$t"
 done
 
+step "Go: every uncertainty form of the C header exists in go/ (coverage test)"
+cargo test --offline --locked --test go_uncertain_coverage
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
@@ -655,6 +668,8 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 cp target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm target/wasm/steam.wasm
 node wasm/tests/check-types.mjs target/wasm/steam.wasm
 node wasm/tests/new_functions.mjs target/wasm/steam.wasm
+node wasm/tests/bulk.mjs target/wasm/steam.wasm
+node wasm/tests/pairs.mjs target/wasm/steam.wasm
 RICEMATH_STEAM_WASM=target/wasm/steam.wasm node --test wasm/tests/uncertain.mjs
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/wasm/fixture_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results -- --new > target/wasm/fixture_results_new.tsv
@@ -790,6 +805,7 @@ rm -rf "$PERL_BUILD" "$PERL_UNPACK"
 step "R: header copy matches capi, package builds, testthat replay"
 cmp capi/include/ricemath_steam.h r/src/ricemath_steam.h
 cmp capi/include/ricemath_steam_uncertain.h r/src/ricemath_steam_uncertain.h
+cmp capi/include/ricemath_steam_bulk.h r/src/ricemath_steam_bulk.h
 cargo build --offline --locked $J --release -p ricemath-steam-capi
 mkdir -p target/r/lib
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/r/fixture_results.tsv

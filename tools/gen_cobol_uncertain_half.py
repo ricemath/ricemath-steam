@@ -80,4 +80,5 @@ def main() -> None:
     (root / "cobol/examples/uncertain_half.cob").write_text(out)
 
 
-main()
+if __name__ == "__main__":
+    main()

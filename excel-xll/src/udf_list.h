@@ -5,6 +5,7 @@ UDF(region1, REGION1, S2, "Liquid water state in region 1; the saturation side i
 #ifndef TYPE_S1
 #define TYPE_S1 TYPE_U1
 #define TYPE_A3 TYPE_U2
+#define TYPE_A2 TYPE_U2
 #define TYPE_A4 TYPE_U2
 #define TYPE_I2 TYPE_U2
 #endif
@@ -39,3 +40,15 @@ UDF(thermal_conductivity_rho_t, THERMAL_CONDUCTIVITY_RHO_T, U2, "Region 3 conduc
 UDF(region2_metastable, REGION2_METASTABLE, S2, "Metastable vapor state below saturation. p: MPa; t: K; row: p,t,rho,v,u,h,s,cp,cv,w in IF97 units.")
 UDF(dielectric_constant, DIELECTRIC_CONSTANT, U2, "Relative permittivity. t: K; rho: kg/m^3; result: dimensionless.")
 UDF(refractive_index, REFRACTIVE_INDEX, U3, "Refractive index. t: K; rho: kg/m^3; wavelength: micrometres; result: dimensionless.")
+UDF(state_px, STATE_PX, S2, "State. p: MPa; x: mass fraction; row: p,t,rho,v,u,h,s,cp,cv,w (MPa,K,kg/m^3,m^3/kg,kJ/kg,kJ/kg,kJ/(kg K),kJ/(kg K),kJ/(kg K),m/s).")
+UDF(state_tx, STATE_TX, S2, "State. t: K; x: mass fraction; row: p,t,rho,v,u,h,s,cp,cv,w (MPa,K,kg/m^3,m^3/kg,kJ/kg,kJ/kg,kJ/(kg K),kJ/(kg K),kJ/(kg K),m/s).")
+UDF(state_tv, STATE_TV, S2, "State. t: K; v: m^3/kg; row: p,t,rho,v,u,h,s,cp,cv,w (MPa,K,kg/m^3,m^3/kg,kJ/kg,kJ/kg,kJ/(kg K),kJ/(kg K),kJ/(kg K),m/s).")
+UDF(state_trho, STATE_TRHO, S2, "State. t: K; rho: kg/m^3; row: p,t,rho,v,u,h,s,cp,cv,w (MPa,K,kg/m^3,m^3/kg,kJ/kg,kJ/kg,kJ/(kg K),kJ/(kg K),kJ/(kg K),m/s).")
+UDF(state_pv, STATE_PV, S2, "State. p: MPa; v: m^3/kg; row: p,t,rho,v,u,h,s,cp,cv,w (MPa,K,kg/m^3,m^3/kg,kJ/kg,kJ/kg,kJ/(kg K),kJ/(kg K),kJ/(kg K),m/s).")
+UDF(state_hs, STATE_HS, S2, "State. h: kJ/kg; s: kJ/(kg K); row: p,t,rho,v,u,h,s,cp,cv,w (MPa,K,kg/m^3,m^3/kg,kJ/kg,kJ/kg,kJ/(kg K),kJ/(kg K),kJ/(kg K),m/s).")
+UDF(state_ts, STATE_TS, S2, "State. t: K; s: kJ/(kg K); row: p,t,rho,v,u,h,s,cp,cv,w (MPa,K,kg/m^3,m^3/kg,kJ/kg,kJ/kg,kJ/(kg K),kJ/(kg K),kJ/(kg K),m/s).")
+UDF(ionization_pkw, IONIZATION_PKW, U2, "Ionization constant pKw. t: K; rho: kg/m^3; result: dimensionless.")
+UDF(ionization_pkw_pt, IONIZATION_PKW_PT, U2, "Ionization constant pKw. p: MPa; t: K; result: dimensionless.")
+UDF(ionization_pkw_saturated_liquid, IONIZATION_PKW_SATURATED_LIQUID, U1, "Ionization constant pKw of saturated liquid. t: K; result: dimensionless.")
+UDF(neutral_ph, NEUTRAL_PH, U2, "Neutral pH. p: MPa; t: K; result: dimensionless.")
+UDF(pressures_ts, PRESSURES_TS, A2, "Pressures at t and s. t: K; s: kJ/(kg K); row: first and second pressure (MPa); the second is #NUM! when there is one root.")

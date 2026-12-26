@@ -487,6 +487,317 @@
       }
     },
     {
+      "id": "STATE_PX",
+      "name": "STATE_PX",
+      "description": "State from pressure and vapor mass fraction (saturated or wet).",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, saturation at 273.15 K through 623.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless vapor mass fraction, 0 <= x <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_TX",
+      "name": "STATE_TX",
+      "description": "State from temperature and vapor mass fraction (saturated or wet).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 623.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless vapor mass fraction, 0 <= x <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_TS",
+      "name": "STATE_TS",
+      "description": "State from temperature and entropy; two states with this entropy give an error.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1073.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Finite entropy in kJ/(kg K).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_TV",
+      "name": "STATE_TV",
+      "description": "State from temperature and specific volume.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1073.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Finite specific volume in m^3/kg, v > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_TRHO",
+      "name": "STATE_TRHO",
+      "description": "State from temperature and density.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1073.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite density in kg/m^3, rho > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_PV",
+      "name": "STATE_PV",
+      "description": "State from pressure and specific volume.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Finite specific volume in m^3/kg, v > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_HS",
+      "name": "STATE_HS",
+      "description": "State from enthalpy and entropy.",
+      "parameters": [
+        {
+          "name": "h",
+          "description": "Finite enthalpy in kJ/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Finite entropy in kJ/(kg K).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRESSURES_TS",
+      "name": "PRESSURES_TS",
+      "description": "The two pressures that have one temperature and one entropy.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1073.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Finite entropy in kJ/(kg K).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IONIZATION_PKW",
+      "name": "IONIZATION_PKW",
+      "description": "Ionization constant of water from temperature and density.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IONIZATION_PKW_PT",
+      "name": "IONIZATION_PKW_PT",
+      "description": "Ionization constant of water from pressure and temperature.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IONIZATION_PKW_SATURATED_LIQUID",
+      "name": "IONIZATION_PKW_SATURATED_LIQUID",
+      "description": "Ionization constant of water on the saturated liquid line.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEUTRAL_PH",
+      "name": "NEUTRAL_PH",
+      "description": "pH of neutral water from pressure and temperature.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PROPERTY",
+      "name": "PROPERTY",
+      "description": "One property of water from two other properties, given by name.",
+      "parameters": [
+        {
+          "name": "output",
+          "description": "Name of the property to return, such as D, H, S or density.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "input1",
+          "description": "Name of the first input property, such as P or T.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "value1",
+          "description": "Value of the first input, in the unit of its property.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "input2",
+          "description": "Name of the second input property, such as P or T.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "value2",
+          "description": "Value of the second input, in the unit of its property.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "THERMAL_COEFFICIENTS_PT",
       "name": "THERMAL_COEFFICIENTS_PT",
       "description": "Thermal coefficients in regions 1 and 2.",
@@ -714,6 +1025,1029 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "B23_PRESSURE_U",
+      "name": "B23_PRESSURE_U",
+      "description": "An empty cell is exact: a standard deviation that is not a number counts as 0. */ function sd(x: number | null | undefined): number { return typeof x === \"number\" ? x : 0; } /** One row for each output: value, std_dev, note. An unavailable output has #N/A and its reason. */ function rows( names: readonly string[], outputs: readonly Out[], notes: UncertainNotes, ): number[][] { const cells: unknown[][] = names.map((name, k): unknown[] => { const o = outputs[k]; if (!o) { const reason = notes.unavailable[name] ?? \"unavailable\"; return [unavailable(reason), unavailable(reason), reason]; } const note = notes.warnings .filter((w): boolean => w.outputs.includes(name)) .map((w): string => `near_limit: ${w.input} is within 2 standard deviations of its limit`) .join(\"; \"); return [o.value, o.stdDev, note]; }); return cells as number[][]; } /** Uncertain form of B23_PRESSURE: Pressure on the boundary between regions 2 and 3. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 623.15 <= t <= 863.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "B23_TEMPERATURE_U",
+      "name": "B23_TEMPERATURE_U",
+      "description": "Uncertain form of B23_TEMPERATURE: Temperature on the boundary between regions 2 and 3. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 16.5291643 <= p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THERMAL_CONDUCTIVITY_BACKGROUND_U",
+      "name": "THERMAL_CONDUCTIVITY_BACKGROUND_U",
+      "description": "Uncertain form of THERMAL_CONDUCTIVITY_BACKGROUND: Thermal conductivity without the critical enhancement. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Finite density in kg/m^3, rho >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1173.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_std_dev",
+          "description": "Standard deviation of rho, in the unit of rho; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION1_U",
+      "name": "REGION1_U",
+      "description": "Uncertain form of REGION1: Liquid water state in region 1; the saturation side is not checked. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 623.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION2_U",
+      "name": "REGION2_U",
+      "description": "Uncertain form of REGION2: Vapor state in region 2; saturation and B23 sides are not checked. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1073.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_PRESSURE_U",
+      "name": "SATURATION_PRESSURE_U",
+      "description": "Uncertain form of SATURATION_PRESSURE: Pressure on the saturation line. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 647.096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_PRESSURE_SLOPE_U",
+      "name": "SATURATION_PRESSURE_SLOPE_U",
+      "description": "Uncertain form of SATURATION_PRESSURE_SLOPE: Pressure derivative along the saturation line. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 647.096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_TEMPERATURE_SLOPE_U",
+      "name": "SATURATION_TEMPERATURE_SLOPE_U",
+      "description": "Uncertain form of SATURATION_TEMPERATURE_SLOPE: Temperature derivative along the saturation line. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0.000611212 <= p <= 22.064.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VAPORIZATION_ENTHALPY_U",
+      "name": "VAPORIZATION_ENTHALPY_U",
+      "description": "Uncertain form of VAPORIZATION_ENTHALPY: Vapor enthalpy minus liquid enthalpy at saturation. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 623.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_TEMPERATURE_U",
+      "name": "SATURATION_TEMPERATURE_U",
+      "description": "Uncertain form of SATURATION_TEMPERATURE: Temperature on the saturation line. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0.000611212 <= p <= 22.064.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION3_U",
+      "name": "REGION3_U",
+      "description": "Uncertain form of REGION3: Region 3 state from density; phase boundaries are not checked. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Finite density in kg/m^3, rho > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 623.15 <= t <= 863.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_std_dev",
+          "description": "Standard deviation of rho, in the unit of rho; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION3_PT_U",
+      "name": "REGION3_PT_U",
+      "description": "Uncertain form of REGION3_PT: Supercritical region 3 state from pressure and temperature. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100 and p >= B23(t).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 647.096 <= t <= 863.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATED_LIQUID_REGION3_U",
+      "name": "SATURATED_LIQUID_REGION3_U",
+      "description": "Uncertain form of SATURATED_LIQUID_REGION3: Saturated liquid from the region 3 density root. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 623.15 <= t <= 647.0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATED_VAPOR_REGION3_U",
+      "name": "SATURATED_VAPOR_REGION3_U",
+      "description": "Uncertain form of SATURATED_VAPOR_REGION3: Saturated vapor from the region 3 density root. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 623.15 <= t <= 647.0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION5_U",
+      "name": "REGION5_U",
+      "description": "Uncertain form of REGION5: Hot steam state in region 5. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 50.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 1073.15 <= t <= 2273.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION5_THERMAL_COEFFICIENTS_U",
+      "name": "REGION5_THERMAL_COEFFICIENTS_U",
+      "description": "Uncertain form of REGION5_THERMAL_COEFFICIENTS: Thermal coefficients in region 5. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 50.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 1073.15 <= t <= 2273.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION5_PH_U",
+      "name": "REGION5_PH_U",
+      "description": "Uncertain form of REGION5_PH: Region 5 state from pressure and enthalpy. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 50.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Finite enthalpy in kJ/kg, between region5(p, 1073.15) and region5(p, 2273.15).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_std_dev",
+          "description": "Standard deviation of h, in the unit of h; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION5_PS_U",
+      "name": "REGION5_PS_U",
+      "description": "Uncertain form of REGION5_PS: Region 5 state from pressure and entropy. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 50.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Finite entropy in kJ/(kg K), between region5(p, 1073.15) and region5(p, 2273.15).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_std_dev",
+          "description": "Standard deviation of s, in the unit of s; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_PT_U",
+      "name": "STATE_PT_U",
+      "description": "Uncertain form of STATE_PT: State from pressure and temperature, excluding region 3. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100; p <= 50 when t > 1073.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 2273.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATED_LIQUID_U",
+      "name": "SATURATED_LIQUID_U",
+      "description": "Uncertain form of SATURATED_LIQUID: Liquid state on the saturation line. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 623.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATED_VAPOR_U",
+      "name": "SATURATED_VAPOR_U",
+      "description": "Uncertain form of SATURATED_VAPOR: Vapor state on the saturation line. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 623.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_PH_U",
+      "name": "STATE_PH_U",
+      "description": "Uncertain form of STATE_PH: State from pressure and enthalpy in regions 1 and 2. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Finite enthalpy in kJ/kg, within regions 1 or 2 at 273.15 <= t <= 1073.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_std_dev",
+          "description": "Standard deviation of h, in the unit of h; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_PS_U",
+      "name": "STATE_PS_U",
+      "description": "Uncertain form of STATE_PS: State from pressure and entropy in regions 1 and 2. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Finite entropy in kJ/(kg K), within regions 1 or 2 at 273.15 <= t <= 1073.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_std_dev",
+          "description": "Standard deviation of s, in the unit of s; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THERMAL_COEFFICIENTS_PT_U",
+      "name": "THERMAL_COEFFICIENTS_PT_U",
+      "description": "Uncertain form of THERMAL_COEFFICIENTS_PT: Thermal coefficients in regions 1 and 2. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1073.15; regions 1 and 2 only.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QUALITY_PH_U",
+      "name": "QUALITY_PH_U",
+      "description": "Uncertain form of QUALITY_PH: Vapor mass fraction from pressure and enthalpy. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, saturation at 273.15 K through 623.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Finite enthalpy in kJ/kg, between saturated liquid and vapor values.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_std_dev",
+          "description": "Standard deviation of h, in the unit of h; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QUALITY_PS_U",
+      "name": "QUALITY_PS_U",
+      "description": "Uncertain form of QUALITY_PS: Vapor mass fraction from pressure and entropy. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, saturation at 273.15 K through 623.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Finite entropy in kJ/(kg K), between saturated liquid and vapor values.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_std_dev",
+          "description": "Standard deviation of s, in the unit of s; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WET_PROPERTIES_PX_U",
+      "name": "WET_PROPERTIES_PX_U",
+      "description": "Uncertain form of WET_PROPERTIES_PX: Mixture properties from pressure and vapor mass fraction. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, saturation at 273.15 K through 623.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless vapor mass fraction, 0 <= x <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SURFACE_TENSION_U",
+      "name": "SURFACE_TENSION_U",
+      "description": "Uncertain form of SURFACE_TENSION: Surface tension of water against its vapor. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 647.096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VISCOSITY_U",
+      "name": "VISCOSITY_U",
+      "description": "Uncertain form of VISCOSITY: Industrial viscosity of water and steam. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Finite density in kg/m^3, rho >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1173.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_std_dev",
+          "description": "Standard deviation of rho, in the unit of rho; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIELECTRIC_CONSTANT_U",
+      "name": "DIELECTRIC_CONSTANT_U",
+      "description": "Uncertain form of DIELECTRIC_CONSTANT: Static dielectric constant of water (IAPWS R8-97). One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_std_dev",
+          "description": "Standard deviation of rho, in the unit of rho; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTIVE_INDEX_U",
+      "name": "REFRACTIVE_INDEX_U",
+      "description": "Uncertain form of REFRACTIVE_INDEX: Refractive index of water and steam (IAPWS R9-97). One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Wavelength in micrometres, 0.2 <= wavelength <= 1.1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_std_dev",
+          "description": "Standard deviation of rho, in the unit of rho; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGION2_METASTABLE_U",
+      "name": "REGION2_METASTABLE_U",
+      "description": "Uncertain form of REGION2_METASTABLE: Metastable steam in region 2 below the saturation line. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0.000611657 <= p <= 10.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THERMAL_CONDUCTIVITY_RHO_T_U",
+      "name": "THERMAL_CONDUCTIVITY_RHO_T_U",
+      "description": "Uncertain form of THERMAL_CONDUCTIVITY_RHO_T: Thermal conductivity with the critical enhancement from density and temperature. One row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 623.15 <= t <= 863.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_std_dev",
+          "description": "Standard deviation of rho, in the unit of rho; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std_dev",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     }
   ]

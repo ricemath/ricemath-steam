@@ -22,6 +22,15 @@ public enum ErrorKind
 
     /// <summary>A kind that this binding does not know.</summary>
     UnknownError = 6,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    InvalidStdDev = 7,
+
+    /// <summary>The function does not accept uncertain inputs at this point.</summary>
+    UncertainUnsupported = 8,
+
+    /// <summary>An output of an uncertain call is unavailable (a jump at a seam); the reason is in the exception.</summary>
+    Unavailable = 9,
 }
 
 /// <summary>The IF97 region of a point.</summary>
@@ -173,7 +182,7 @@ public sealed class SteamException : Exception
     internal static unsafe SteamException FromNative(int code, in NativeDetail detail)
     {
         int raw = code & 0xFF;
-        ErrorKind kind = raw is >= 1 and <= 6 ? (ErrorKind)raw : ErrorKind.UnknownError;
+        ErrorKind kind = raw is >= 1 and <= 8 ? (ErrorKind)raw : ErrorKind.UnknownError;
         int position = (code >> 8) - 1;
         fixed (NativeDetail* d = &detail)
         {

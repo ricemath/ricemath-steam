@@ -31,6 +31,8 @@ internal static class Loader
         }
     }
 
+    internal static IntPtr Open() => Resolve(LibraryName, typeof(Loader).Assembly, null);
+
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != LibraryName)

@@ -11,10 +11,13 @@
 #include <winnls.h>
 
 #define UDF(name, id, shape, help) {"xll_" #name, "STEAM." #id, TYPE_##shape, help},
+#define UDFU(name, id, n, m, help) {"xll_" #name "_u", "STEAM." #id "_U", TYPE_N##n##U, help},
 static const struct { const char *symbol, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
+#include "udf_u_list.h"
 };
 #undef UDF
+#undef UDFU
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static int failures, frees, reject_registration;
 static void check(int ok, const char *what) {
@@ -121,6 +124,7 @@ static void lifecycle(HMODULE module) {
 #define REF_S2(name) rm_steam_state state = {0}; code = rm_steam_##name(args[0], args[1], &state, NULL); REF_STATE
 #define REF_STATE const double flat[] = {state.p, state.t, state.rho, state.v, state.u, state.h, state.s, state.cp, state.cv, state.w}; memcpy(values, flat, sizeof flat); *count = 10;
 #define REF_A(name, size) double array[size] = {0}; code = rm_steam_##name(args[0], args[1], &array, NULL); memcpy(values, array, sizeof array); *count = size;
+#define REF_A2(name) REF_A(name, 2)
 #define REF_A3(name) REF_A(name, 3)
 #define REF_A4(name) REF_A(name, 4)
 #define UDF(name, id, shape, help) static int reference_##name(const double *args, double *values, int *count) { int code = 0; REF_##shape(name) return code; }
@@ -159,7 +163,8 @@ static void coverage(void) {
     char name[128];
     while (fgets(line, sizeof line, header) != NULL) {
         if (sscanf(line, "int32_t rm_steam_%127[^ (]", name) != 1 ||
-            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0 ||
+            strcmp(name, "property") == 0 || strcmp(name, "property_text") == 0) { continue; }
         int found = 0;
         for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
             if (strcmp(rows[i].symbol + 4, name) == 0) { found = 1; }
@@ -306,6 +311,7 @@ static void replay(HMODULE module, const char *filename) {
                  counts.replayed, counts.skipped, counts.differences, total);
 }
 #include "docs.h"
+#include "uncertain.h"
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
@@ -327,6 +333,7 @@ int main(int argc, char **argv) {
     addition_reference_rows(module, "tests/data/conductivity_critical.tsv", 0);
     addition_reference_rows(module, "tests/data/region2_metastable.tsv", 1);
     coverage();
+    uncertain_checks(module);
     replay(module, argc >= 3 ? argv[2] : NULL);
     double expected = 0;
     check(rm_steam_b23_pressure(700, &expected, NULL) == 0, "C pressure");

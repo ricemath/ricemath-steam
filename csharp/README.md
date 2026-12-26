@@ -1,6 +1,6 @@
 # steam, for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-steam/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-steam/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-steam/blob/main/cobol/README.md)
 
 This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K, and you learn its density and enthalpy.
 
@@ -8,24 +8,27 @@ This package is the C# version, in the assembly `RiceMath.Steam` (namespace `Ric
 
 ## Install
 
-You need .NET 10 or later. Add the package. It holds the C library, so you install nothing else:
+You need .NET 10 or later.
 
-```sh
-dotnet add package RiceMath.Steam
-```
-
-The package has the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built (the release workflows build no Windows Arm library), so the package has no library for it. On win-arm64, set `RICEMATH_STEAM_LIB` to a library that you built.
-
-To build from the source instead, build the C library, then build the assembly:
+The package is not on NuGet yet. Until then, build it from the source. You need the Rust tools and the .NET SDK.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-steam.git
 cd ricemath-steam
 cargo build --release -p ricemath-steam-capi
 dotnet build csharp/src/RiceMath.Steam.csproj -c Release
+dotnet add YourProject.csproj reference csharp/src/RiceMath.Steam.csproj
 ```
 
-Add a reference to the file `RiceMath.Steam.dll` that the build writes, or to the project `csharp/src/RiceMath.Steam.csproj`.
+Set the environment variable `RICEMATH_STEAM_LIB` to the C library that the first build step writes, for example `target/release/libricemath_steam_capi.so` on Linux.
+
+When the package is on NuGet, this command installs it:
+
+```sh
+dotnet add package RiceMath.Steam
+```
+
+The package will have the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built (the release workflows build no Windows Arm library), so the package has no library for it. On win-arm64, set `RICEMATH_STEAM_LIB` to a library that you built.
 
 The package looks for the C library in this order:
 
@@ -664,9 +667,35 @@ Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pres
 - **Errors:** Throws `SteamException` with kind `InvalidInput` for nonfinite inputs, nonpositive temperature or pressure, or invalid density or wavelength. `OutOfRange` means a stated limit was exceeded; `NoValue` means the result is not finite. Checks follow argument order.
 - **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result type and same result bits. You need nothing from this section to use the library.
+
+When a measured input has an uncertainty, use the method with the same name and give each input as a `Measured(value, stdDev)`, in the order of the plain method. `Measured.Exact(x)` is an exact input. The result holds the value (the same bits as the plain call), the standard deviation `StdDev` and the `Gradient`. A state gives one such result for each field.
+
+```csharp
+using RiceMath.Steam;
+
+State plain = Steam.Region1(3.0, 300.0);
+StateMeasured s = Steam.Region1(new Measured(3.0, 0.05), new Measured(300.0, 2.0));
+Console.WriteLine($"h = {s.H.Value:F6} +/- {s.H.StdDev:F6} kJ/kg");
+Console.WriteLine(Steam.SaturationPressure(new Measured(273.4, 0.2)));
+```
+
+```text
+h = 115.331273 +/- 8.346151 kJ/kg
+0.0006224069939472532 +/- 9.02764984888284E-06 [near_limit: input 't' is within 2 standard deviations of a limit]
+```
+
+The second line shows a warning. `near_limit` means the nominal value plus or minus 2 standard deviations leaves the range of the input. The result is complete; the warning is in `Warnings` and in `ToString`. A nominal value outside the range is an error, as in the plain call. At a jump, an output is unavailable: `IsAvailable` is false, and reading `Value` or `StdDev` throws a `SteamException` of kind `Unavailable` with the reason. A negative, infinite or NaN standard deviation throws `SteamException` of kind `InvalidStdDev`.
+
+For the idea behind these numbers, see [numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+The lower level method with the ending `Propagate` (for example `Steam.Region1Propagate`) takes spans of values and standard deviations and a row-major correlation matrix (empty means independent inputs).
+
 ## Errors
 
-Each error is a `SteamException`. Its property `Kind` is an `ErrorKind`: `InvalidInput`, `OutOfRange`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`. It also has `ArgumentPosition` (zero-based, or -1), `Field` (the name of the argument), `Reason` (words), `Set` (which of the next values are valid), `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`. The status number of the C library is never given to you. The program goes on after the exception: catch it and fix the input.
+Each error is a `SteamException`. Its property `Kind` is an `ErrorKind`: `InvalidInput`, `OutOfRange`, `NoValue`, `NullPointer`, `Panic`, `UnknownError`, and for uncertain calls `InvalidStdDev`, `UncertainUnsupported` and `Unavailable`. It also has `ArgumentPosition` (zero-based, or -1), `Field` (the name of the argument), `Reason` (words), `Set` (which of the next values are valid), `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`. The status number of the C library is never given to you. The program goes on after the exception: catch it and fix the input.
 
 ## Threads and memory
 
@@ -675,6 +704,10 @@ The C library keeps no state, so you can call it from many threads at once. Each
 ## Accuracy
 
 Results agree with the test values of this project within the bound of each value (a few units of the last place for `double`).
+
+## Bulk call for a whole column
+
+`Steam.Bulk(name, columns)` runs one of the 45 functions of the bulk table on a whole column with one call into the C library. Each input is a `double[]` of the rows, or of one value that is used for every row. It returns `BulkResult` with `Outputs` (one `double[]` for each result) and `Status` (one code for each row: 0 good, 1 invalid_input, 2 out_of_range, 3 no_value). A bad row has NaN results. An unknown name, a wrong number of columns or a length that is not the rows and not 1 throws `ArgumentException`. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md).
 
 ## Release notes
 

@@ -88,7 +88,7 @@ end
 %! [status, text] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(text), "\n");
-%! assert(numel(names), 35);
+%! assert(numel(names), 48);
 %! known = ricemath_steam_mex('functions');
 %! for k = 1:numel(names)
 %!   assert(isfile(fullfile('matlab', 'generated', '+ricemath', '+steam', [names{k} '.m'])));

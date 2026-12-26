@@ -235,6 +235,138 @@ export function state_ps(p: number, s: number): number[][] {
   return call(() => spill(engine().f64.statePs(p, s)));
 }
 
+/** State from pressure and vapor mass fraction (saturated or wet).
+ * @customfunction STATE_PX
+ * @param p Pressure in MPa, saturation at 273.15 K through 623.15 K.
+ * @param x Dimensionless vapor mass fraction, 0 <= x <= 1.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). A wet state has cp, cv and w as #NUM!. */
+export function state_px(p: number, x: number): number[][] {
+  return call(() => spill(engine().f64.statePx(p, x)));
+}
+
+/** State from temperature and vapor mass fraction (saturated or wet).
+ * @customfunction STATE_TX
+ * @param t Temperature in K, 273.15 <= t <= 623.15.
+ * @param x Dimensionless vapor mass fraction, 0 <= x <= 1.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). A wet state has cp, cv and w as #NUM!. */
+export function state_tx(t: number, x: number): number[][] {
+  return call(() => spill(engine().f64.stateTx(t, x)));
+}
+
+/** State from temperature and entropy; two states with this entropy give an error.
+ * @customfunction STATE_TS
+ * @param t Temperature in K, 273.15 <= t <= 1073.15.
+ * @param s Finite entropy in kJ/(kg K).
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). A wet state has cp, cv and w as #NUM!. */
+export function state_ts(t: number, s: number): number[][] {
+  return call(() => spill(engine().f64.stateTs(t, s)));
+}
+
+/** State from temperature and specific volume.
+ * @customfunction STATE_TV
+ * @param t Temperature in K, 273.15 <= t <= 1073.15.
+ * @param v Finite specific volume in m^3/kg, v > 0.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). A wet state has cp, cv and w as #NUM!. */
+export function state_tv(t: number, v: number): number[][] {
+  return call(() => spill(engine().f64.stateTv(t, v)));
+}
+
+/** State from temperature and density.
+ * @customfunction STATE_TRHO
+ * @param t Temperature in K, 273.15 <= t <= 1073.15.
+ * @param rho Finite density in kg/m^3, rho > 0.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). A wet state has cp, cv and w as #NUM!. */
+export function state_trho(t: number, rho: number): number[][] {
+  return call(() => spill(engine().f64.stateTrho(t, rho)));
+}
+
+/** State from pressure and specific volume.
+ * @customfunction STATE_PV
+ * @param p Pressure in MPa, 0 < p <= 100.
+ * @param v Finite specific volume in m^3/kg, v > 0.
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). A wet state has cp, cv and w as #NUM!. */
+export function state_pv(p: number, v: number): number[][] {
+  return call(() => spill(engine().f64.statePv(p, v)));
+}
+
+/** State from enthalpy and entropy.
+ * @customfunction STATE_HS
+ * @param h Finite enthalpy in kJ/kg.
+ * @param s Finite entropy in kJ/(kg K).
+ * @returns One row: p (MPa), t (K), rho (kg/m^3), v (m^3/kg), u, h (kJ/kg),
+ * s, cp, cv (kJ/(kg K)), w (m/s). A wet state has cp, cv and w as #NUM!. */
+export function state_hs(h: number, s: number): number[][] {
+  return call(() => spill(engine().f64.stateHs(h, s)));
+}
+
+/** The two pressures that have one temperature and one entropy.
+ * @customfunction PRESSURES_TS
+ * @param t Temperature in K, 273.15 <= t <= 1073.15.
+ * @param s Finite entropy in kJ/(kg K).
+ * @returns One row: p1 and p2 in MPa; p2 is #NUM! when only one state has this entropy. */
+export function pressures_ts(t: number, s: number): number[][] {
+  return call(() => [[...engine().f64.pressuresTs(t, s)]]);
+}
+
+/** Ionization constant of water from temperature and density.
+ * @customfunction IONIZATION_PKW
+ * @param t Temperature in K.
+ * @param rho Density in kg/m^3.
+ * @returns pKw, dimensionless. */
+export function ionization_pkw(t: number, rho: number): number {
+  return call(() => engine().f64.ionizationPkw(t, rho));
+}
+
+/** Ionization constant of water from pressure and temperature.
+ * @customfunction IONIZATION_PKW_PT
+ * @param p Pressure in MPa.
+ * @param t Temperature in K.
+ * @returns pKw, dimensionless. */
+export function ionization_pkw_pt(p: number, t: number): number {
+  return call(() => engine().f64.ionizationPkwPt(p, t));
+}
+
+/** Ionization constant of water on the saturated liquid line.
+ * @customfunction IONIZATION_PKW_SATURATED_LIQUID
+ * @param t Temperature in K.
+ * @returns pKw, dimensionless. */
+export function ionization_pkw_saturated_liquid(t: number): number {
+  return call(() => engine().f64.ionizationPkwSaturatedLiquid(t));
+}
+
+/** pH of neutral water from pressure and temperature.
+ * @customfunction NEUTRAL_PH
+ * @param p Pressure in MPa.
+ * @param t Temperature in K.
+ * @returns pH, dimensionless. */
+export function neutral_ph(p: number, t: number): number {
+  return call(() => engine().f64.neutralPh(p, t));
+}
+
+/** One property of water from two other properties, given by name.
+ * @customfunction PROPERTY
+ * @param output Name of the property to return, such as D, H, S or density.
+ * @param input1 Name of the first input property, such as P or T.
+ * @param value1 Value of the first input, in the unit of its property.
+ * @param input2 Name of the second input property, such as P or T.
+ * @param value2 Value of the second input, in the unit of its property.
+ * @returns The value of the output property in its unit. */
+export function property(
+  output: string,
+  input1: string,
+  value1: number,
+  input2: string,
+  value2: number,
+): number {
+  return call(() => engine().f64.propertyText(output, input1, value1, input2, value2));
+}
+
 /** Thermal coefficients in regions 1 and 2.
  * @customfunction THERMAL_COEFFICIENTS_PT
  * @param p Pressure in MPa, 0 < p <= 100.

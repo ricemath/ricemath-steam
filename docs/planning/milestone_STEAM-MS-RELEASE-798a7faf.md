@@ -1,0 +1,45 @@
+# Milestone STEAM-MS-RELEASE-798a7faf: Release: the next version
+
+- STEAM-CSHARP-1-BINDING-TESTS-AND-PAGE | steam: C# binding in csharp/ over the C library, with replay tests and the user page | 486131f6e09af3564e0ffbbe31751cc98326f896
+  - STEAM-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | steam: Java jar with the C library for each platform, and the Maven Central workflow | 60e95ad09da9d0cfb591d4398da07b5526b83f11
+    - STEAM-JAVA-1-BINDING-TESTS-AND-PAGE | steam: Java binding in java/ over the C library, with replay tests and the user page | 5d1ff9489ba48a29e07646c037d6cd6d6afa3211
+    - STEAM-PLATFORM-TEMPLATE | ricemath-steam: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | df5b25f0a48edaba12615dd156601aaad04156b2
+- STEAM-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | steam: NuGet package with the C library for each platform, and its publish workflow | d05dd5509a47e7ab916ddd3179ddfb137eca251a
+- STEAM-LANG-REST-ADA | steam: the functions that are still missing in Ada | a3d51627c62bd4399038cb7b50aab15e48447a68
+- STEAM-LANG-REST-FORTRAN-COBOL | steam: the functions that are still missing in Fortran and COBOL | 61f7cf48607419786380a17e92e929285a3023e7
+- STEAM-LANG-REST-PYTHON-PERL-R | steam: the functions that are still missing in Python, Perl and R | ef127d3beca5621a0e4dc026133124f64da4b30e
+- STEAM-LANG-REST-WASM-EXCEL | steam: the functions that are still missing in WebAssembly and JavaScript and the Excel add-in | 13343d02913c9b9fc68fae369c3b935e5ff4780f
+- STEAM-LANG-REST-XLL | steam: the functions that are still missing in the Excel XLL | none (closed without a recorded merge)
+- STEAM-UNCERTAIN-03-C-ABI | steam: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+  - STEAM-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | steam: Rust functions with _u take and return numbers with an uncertainty (part 2 of 2) | 95087ea962ddc27c068c1248fcede8d2ed0d8519
+    - STEAM-UNCERTAIN-02-RUST-U-FUNCTIONS | steam: Rust functions with _u take and return numbers with an uncertainty (part 1 of 2) | 9ad90c82a00df0fc4a2c0802d632ede78238824f
+      - STEAM-UNCERTAIN-01-PLAIN-CALLS-PINNED | steam: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 441efdef71fb392930f73fad33bbc69c1bbc34b6
+  - STEAM-UNCERTAIN-03-C-ABI-1 | steam: Add the optional C uncertainty header, frozen types and note API | 2aaf215f8700629fd77f141baea37e13bccc3b06
+    - STEAM-UNCERTAIN-02-REST-A-REGIONS-1-2-4 | Uncertainty 2, rest: Rust forms of the regions 1, 2 and 4 | 1f1fd9bac42c0fbff9f1db2aa12c91b595aacfa8
+    - STEAM-UNCERTAIN-02-REST-B-REGIONS-3-5-HEAT | Uncertainty 2, rest: Rust forms of the regions 3 and 5 and the thermal conductivity | 9edda7cc1d48808436e2f7ce321afb8c9fb21a26
+  - STEAM-UNCERTAIN-03-C-ABI-2 | steam: Export C propagation functions with correlations, gradients and seam handling | 5f37a61ef8a6ff21801fc13e900428a1f3a48ae2
+  - STEAM-UNCERTAIN-03-C-ABI-3 | steam: Add measured C calls in both precisions and document the complete API | 8e2c6024740197b547474e18fd15efe7995473e3
+- STEAM-UNCERTAIN-04-PYTHON-AND-R | steam: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - STEAM-UNCERTAIN-04-PYTHON-AND-R-1 | steam: Accept uncertain scalar inputs in Python under existing function names | a6de48df937c867df85e27232537d5228fcfbe14
+  - STEAM-UNCERTAIN-04-PYTHON-AND-R-2 | steam: Accept uncertain scalar inputs in R under existing function names | 9c587a5b2a4466b8ed1362d4d64e3f15c2d0ce26
+  - STEAM-UNCERTAIN-04-PYTHON-AND-R-3 | steam: Verify propagation across bindings and document same-name calls | 9ee4bb117bfea9808bef8786138ce1b5aa93aad5
+- STEAM-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | steam: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - STEAM-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | steam: JavaScript (wasm) functions accept uncertain numbers under the same name | cda68b3ad1e148e607b401faa6fac7cd8c98971e
+  - STEAM-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | steam: Perl functions accept uncertain numbers under the same name | 31575f3af772a3d2095d75a554aa1a56d7af7f64
+  - STEAM-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | steam: MATLAB functions accept uncertain numbers under the same name | bf9d5add201b1a42d2ddb41537004939e743fc98
+- STEAM-UNCERTAIN-06-ADA-FORTRAN-COBOL | steam: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - STEAM-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | steam Ada: Measured type and same-name uncertain overloads, with note, docs and reference check | 267913067d2945d22249c58e6107e65d0ccfd5a2
+    - STEAM-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS | The Ada tests run in the gate and all pass | f668fe8af75ef3ab888356fb588ccf77e6d4275a
+  - STEAM-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | steam Fortran: measured type, generic same-name interfaces, optional correlation matrix, note, docs and reference check | 7b1505bad0c7313967d626c4f107b55ddaf14c06
+  - STEAM-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | steam COBOL: -U copybook entries calling _propagate, note field, example program, docs and final gate | 468e3844d853a7ed3625391915afea20f051aeeb
+- STEAM-UNCERTAIN-07-GO | steam: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+  - STEAM-UNCERTAIN-07-GO-1 | steam: Add native Go measured values and uncertainty propagation | 5e04ccb5329629d81902514aaa523047dba8ed20
+  - STEAM-UNCERTAIN-07-GO-2 | steam: Port derivatives and expose U and Propagate for every in-scope Go function | c86cf5de1b444ffa4ec0137b5acffc8e7c9aa8d6
+  - STEAM-UNCERTAIN-07-GO-3 | steam: Replay the Go uncertainty reference and document the verified API | ae5248095a205df2ad6295561c3c15d60b86a610
+- STEAM-UNCERTAIN-08-EXCEL | steam: Excel functions with _U take values and standard deviations from cells | 3bf1e980a1996ee0f0b79f755b9a4c13598eea77
+- STEAM-UNCERTAIN-09-JAVA | steam: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - STEAM-UNCERTAIN-09-JAVA-1 | steam Java: Measured record, result record, errors and Propagate core | 689c36a4be8f72bdedf60e1408b6d308e2c99111
+  - STEAM-UNCERTAIN-09-JAVA-2 | steam Java: Measured overloads for every in-scope method | a2ae0894391c7d7083c726a952085b9cca0bf14b
+  - STEAM-UNCERTAIN-09-JAVA-3 | steam Java: reference replay, no-ambiguity test, README, pages and gate | 3147db2b6fbfd03b73b8242f0375e067e381926f
+- STEAM-UNCERTAIN-10-USER-DOCUMENTATION | steam: user pages explain numbers with an uncertainty and that plain calls do not change | dd1ae8df2f514ef0cfbc1454bc9f4b9d48294955
+- STEAM-UNCERTAIN-11-CSHARP | steam: C# methods accept uncertain numbers under the same name | 93f97c1c2b16deacc3e7a15608fc524e86757a13

@@ -1,0 +1,125 @@
+using System.Runtime.InteropServices;
+
+namespace RiceMath.Steam;
+
+/// <summary>The columns of one bulk call.</summary>
+/// <param name="Outputs">One column for each result of the function; a state function gives p, t, rho, v, u, h, s, cp, cv, w.</param>
+/// <param name="Status">One code for each row: 0 good, 1 invalid_input, 2 out_of_range, 3 no_value. A bad row has NaN results.</param>
+public sealed record BulkResult(double[][] Outputs, int[] Status);
+
+public static unsafe partial class Steam
+{
+    private static long bulkCalls;
+
+    /// <summary>Gets the number of calls into the C library that <see cref="Bulk"/> has made.</summary>
+    public static long BulkCalls => Interlocked.Read(ref bulkCalls);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_function_id", StringMarshalling = StringMarshalling.Utf8)]
+    private static partial int rm_steam_function_id(string name);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_function_shape")]
+    private static partial int rm_steam_function_shape(int function, nuint* inputs, nuint* outputs);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_call_batch")]
+    private static partial int rm_steam_call_batch(int function, nuint rows, double** inputs, nuint* lens, double** outputs, int* status);
+
+    /// <summary>
+    /// Calculates the function of this name for a whole column with one call into the C library.
+    /// Each input is an array of the rows, or of one value that is used for every row.
+    /// </summary>
+    /// <param name="name">The function name, as in the table of the bulk call.</param>
+    /// <param name="columns">One array for each input.</param>
+    /// <returns>The result columns and one status code for each row.</returns>
+    /// <exception cref="ArgumentException">An unknown name, a wrong number of columns, or a length that is not the rows and not 1.</exception>
+    public static BulkResult Bulk(string name, params double[][] columns)
+    {
+        Loader.Ensure();
+        int id = rm_steam_function_id(name);
+        if (id < 0)
+        {
+            throw new ArgumentException($"unknown bulk function: {name}");
+        }
+
+        nuint nIn;
+        nuint nOut;
+        if (rm_steam_function_shape(id, &nIn, &nOut) != 0)
+        {
+            throw new ArgumentException($"no shape for bulk function: {name}");
+        }
+
+        if (columns.Length != (int)nIn)
+        {
+            throw new ArgumentException($"{name} takes {nIn} columns, got {columns.Length}");
+        }
+
+        int rows = 0;
+        bool allOne = true;
+        foreach (double[] c in columns)
+        {
+            if (c.Length != 1)
+            {
+                allOne = false;
+                rows = Math.Max(rows, c.Length);
+            }
+        }
+
+        if (rows == 0 && allOne)
+        {
+            rows = 1;
+        }
+
+        int inCount = (int)nIn;
+        int outCount = (int)nOut;
+        double[] flat = new double[Math.Max(outCount * rows, 1)];
+        int[] codes = new int[Math.Max(rows, 1)];
+        double*[] inputPtrs = new double*[Math.Max(inCount, 1)];
+        nuint[] lens = new nuint[Math.Max(inCount, 1)];
+        double*[] outputPtrs = new double*[Math.Max(outCount, 1)];
+        System.Buffers.MemoryHandle[] pins = new System.Buffers.MemoryHandle[inCount];
+        double[] spare = new double[1];
+        try
+        {
+            for (int i = 0; i < inCount; i++)
+            {
+                Memory<double> memory = columns[i].Length > 0 ? columns[i] : spare;
+                pins[i] = memory.Pin();
+                inputPtrs[i] = (double*)pins[i].Pointer;
+                lens[i] = (nuint)columns[i].Length;
+            }
+
+            fixed (double* outBase = flat)
+            fixed (int* status = codes)
+            fixed (double** inputs = inputPtrs)
+            fixed (double** outputs = outputPtrs)
+            fixed (nuint* lensPtr = lens)
+            {
+                for (int k = 0; k < outCount; k++)
+                {
+                    outputs[k] = outBase + ((long)k * rows);
+                }
+
+                Interlocked.Increment(ref bulkCalls);
+                int rc = rm_steam_call_batch(id, (nuint)rows, inputs, lensPtr, outputs, status);
+                if (rc != 0)
+                {
+                    throw new ArgumentException($"bulk call {name} failed with code {rc} (-3: a length is not the rows and not 1)");
+                }
+            }
+        }
+        finally
+        {
+            foreach (System.Buffers.MemoryHandle pin in pins)
+            {
+                pin.Dispose();
+            }
+        }
+
+        double[][] result = new double[outCount][];
+        for (int k = 0; k < outCount; k++)
+        {
+            result[k] = flat.AsSpan(k * rows, rows).ToArray();
+        }
+
+        return new BulkResult(result, codes.AsSpan(0, rows).ToArray());
+    }
+}

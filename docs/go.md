@@ -58,6 +58,21 @@ returns `State[float32]`. Bounds round to the input type. `Version` identifies t
 | `state_pt` | `StatePt` | p, t | State |
 | `state_ph` | `StatePh` | p, h | State |
 | `state_ps` | `StatePs` | p, s | State |
+| `state_px` | `StatePx` | p, x | State |
+| `state_tx` | `StateTx` | t, x | State |
+| `state_ts` | `StateTs` | t, s | State |
+| `pressures_ts` | `PressuresTs` | t, s | PressuresTsResult (P1, P2, Two) |
+| `state_tv` | `StateTv` | t, v | State |
+| `state_trho` | `StateTrho` | t, rho | State |
+| `state_pv` | `StatePv` | p, v | State |
+| `state_hs` | `StateHs` | h, s | State |
+| `state_from` | `StateFrom` | two `Property` values and two numbers | State |
+| `property` | `PropertyOf` | output, two `Property` values and two numbers | float64 |
+| `property_text` | `PropertyText` | output name, two names and two numbers | float64 |
+| `ionization_pkw` | `IonizationPkw` | t, rho | pKw |
+| `ionization_pkw_pt` | `IonizationPkwPt` | p, t | pKw |
+| `ionization_pkw_saturated_liquid` | `IonizationPkwSaturatedLiquid` | t | pKw |
+| `neutral_ph` | `NeutralPh` | p, t | pH |
 | `saturated_liquid` | `SaturatedLiquid` | t | State |
 | `saturated_vapor` | `SaturatedVapor` | t | State |
 | `thermal_coefficients_pt` | `ThermalCoefficientsPt` | p, t | [alpha, kappa, mu] |
@@ -101,6 +116,10 @@ State fields and function arguments use IF97 units (MPa and kJ):
 
 Quality x is a unitless vapor mass fraction from 0 to 1. Thermal coefficient arrays give expansion alpha (1/K), isothermal compressibility
 kappa (1/MPa), and Joule-Thomson coefficient mu (K/MPa), in that order.
+
+### States from more input pairs, property by name, ionization constant
+
+These functions are native Go ports of the Rust code (no cgo). The pair functions, such as `StateHs(h, s)`, give a `State`; a wet state has `Cp`, `Cv` and `W` as NaN. `PressuresTs` gives both pressures in a `PressuresTsResult` when two states have one entropy. `PropertyText("D", "P", 10.0, "T", 700.0)` gives the density as a `float64`. Units, limits, errors and examples whose output the tests check are in `go/README.md`. Region 3 is not covered. The errors follow the common rules below.
 
 ## Errors
 
@@ -195,6 +214,8 @@ Error: invalid input t: must be finite and greater than 0
 
 ## Uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 The plain calls above do not change: same signatures, same results, same errors. The uncertain calls are separate functions with the
 suffix `U`. They take `steam.Measured` values (a value and a standard deviation) and return `steam.Uncertain` with the propagated
 standard deviation. `go/example_u_test.go` checks this example; the plain and uncertain calls give the same value.
@@ -221,6 +242,36 @@ plain: 16.52916425 MPa
 uncertain: 16.52916425 MPa, std_dev 0.05158 MPa
 ```
 
+### Uncertain forms of all functions
+
+Each function of the C uncertainty header has a `U` form and a `Propagate` form in `go/`; the test `tests/go_uncertain_coverage.rs` and the gate check this. This example calls `ThermalConductivity` plain and with an uncertainty (`go/example_u_conductivity_test.go` checks it):
+
+```go
+k, err := steam.ThermalConductivity(10.0, 600.0)
+if err != nil {
+	panic(err)
+}
+p, err := steam.NewMeasured(10.0, 0.1)
+if err != nil {
+	panic(err)
+}
+t, err := steam.NewMeasured(600.0, 1.0)
+if err != nil {
+	panic(err)
+}
+u, err := steam.ThermalConductivityU(p, t)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain: %.6g\n", k)
+fmt.Printf("uncertain: %.6g, std_dev %.3g\n", u.Value, u.StdDev)
+```
+
+```text
+plain: 0.0722471
+uncertain: 0.0722471, std_dev 0.000594
+```
+
 `tests/data/uncertain_reference.tsv` holds mpmath reference values and gradients. `TestUncertainReferenceReplay` replays every row that
 has a Go function at relative tolerance 1e-9, for the value and each gradient component. The original table is read; there is no copy.
 
@@ -237,3 +288,11 @@ Import `ricemath.com/steam/cgo` (package `steamcgo`) for Rust results through th
 
 
 The [Go function reference](../go/README.md#thermalconductivity) gives calls, ranges, errors and checked examples for the additions. The optional cgo package retains its existing C API.
+
+### Bulk call for a whole column
+
+`steamcgo.Bulk(name, columns...)` runs one of the 45 functions of the bulk table on a whole column with
+one call into the C library (`rm_steam_call_batch`). Inputs are `[]float64`; an input of length 1 is used
+for every row. It returns `BulkResult` with `Outputs` (one `[]float64` for each result) and `Status`
+(one code for each row: 0, 1 invalid_input, 2 out_of_range, 3 no_value). A bad row has NaN results.
+See [docs/guide/bulk-data.md](guide/bulk-data.md). The pure Go package has no bulk call.

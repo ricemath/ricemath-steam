@@ -97,6 +97,10 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `batch::b23_temperature_batch` | out of scope: batch array input | — | — |
 | `batch::saturation_pressure_batch` | out of scope: batch array input | — | — |
 | `batch::saturation_temperature_batch` | out of scope: batch array input | — | — |
+| `bulk::call_batch` | out of scope: batch array input | — | — |
+| `bulk::call_batch_f32` | out of scope: batch array input | — | — |
+| `bulk::status_code` | out of scope: helper or exact region enum | — | — |
+| `bulk::find` | out of scope: helper or exact region enum | — | — |
 | `ionization::ionization_pkw` | out of scope: no uncertainty rule given by the release | 273.15 <= t <= 1273.15 K; density limits of the release | — |
 | `ionization::ionization_pkw_pt` | out of scope: no uncertainty rule given by the release | 0 < p <= 1000 MPa; 273.15 <= t <= 1273.15 K | — |
 | `ionization::ionization_pkw_saturated_liquid` | out of scope: no uncertainty rule given by the release | 273.15 <= t <= 1273.15 K | — |
@@ -282,6 +286,34 @@ Both precisions use the same limits and seams as the corresponding Rust row.
 | `rm_steam_error_kind` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
 | `rm_steam_error_kind_name` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
 | `rm_steam_version` | out of scope: exact enum, batch array, or metadata helper | No uncertainty propagation |
+| `rm_steam_ionization_pkw` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_ionization_pkw_f32` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_ionization_pkw_pt` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_ionization_pkw_pt_f32` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_ionization_pkw_saturated_liquid` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_ionization_pkw_saturated_liquid_f32` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_neutral_ph` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_neutral_ph_f32` | out of scope: no uncertainty rule given by the release | — | — |
+| `rm_steam_pressures_ts` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_pressures_ts_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_property` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_property_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_property_text` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_property_text_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_hs` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_hs_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_pv` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_pv_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_px` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_px_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_trho` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_trho_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_ts` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_ts_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_tv` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_tv_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_tx` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_state_tx_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
 
 ## Perl status
 
@@ -338,13 +370,21 @@ The signed step is right minus left at the same coordinate, not a finite-differe
 | S5 lambda; t=700; p=B23(t); d/dp | 0.000111608822501492509 | 0.0142685568343151964 | 0.0141224793167246979 | 0.005 | jump |
 | S7 Ts(p); p=0.000611213; d/dp | 0.0 | 22513.4114707080087 | 22513.4114707080087 | 0.1 | corner |
 
+## Go coverage check
+
+Every function with a `_u` or `_propagate` form in `capi/include/ricemath_steam_uncertain.h` (the `_f32` form counts with its f64 form) has a `U` or `Propagate` form in `go/`. The test `tests/go_uncertain_coverage.rs` reads the header and `go/`, runs in the gate, and holds a list of functions that cannot have a form, each with a reason. The list is empty. A second test removes one form from a copy of `go/` in a temporary folder and checks that the check fails and names the function.
+
 ## COBOL status
 
-COBOL has `-U` entries for `surface_tension`, `saturation_pressure`, `saturation_temperature` and, in
-`cobol/examples/uncertain_half.cob`, for the first 16 of the 31 other in-scope functions in alphabetical order
-(`b23_pressure` to `saturated_liquid`). These 16 functions have no interior formula seam (see the table
-above), so no seam case exists for them. The 15 functions from `saturated_liquid_region3` to `wet_properties_px`
-have no COBOL form yet; a later row writes them. No function is excluded from COBOL.
+COBOL has `-U` entries for `surface_tension`, `saturation_pressure`, `saturation_temperature`, in
+`cobol/examples/uncertain_half.cob` for the first 16 of the 31 other in-scope functions in alphabetical order
+(`b23_pressure` to `saturated_liquid`), and in `cobol/examples/uncertain_rest.cob` for the 15 that remain
+(`saturated_liquid_region3` to `wet_properties_px`). The first 16 have no interior formula seam (see the table
+above), so no seam case exists for them. The remaining program checks the seam S4 on `state_pt` (the
+temperature field is a corner with a `near_limit` note, the density field is `unavailable`), the
+`near_limit` note of `saturated_vapor_region3`, a correlated case on `viscosity`, and a finite-difference
+check for `thermal_conductivity` and `thermal_conductivity_rho_t`, which have no table rows. No function
+is excluded from COBOL: every `_propagate` function has a `-U` entry.
 
 ## Ada status
 

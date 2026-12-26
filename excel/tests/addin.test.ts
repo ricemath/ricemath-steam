@@ -19,14 +19,14 @@ const run = (...args: string[]): ReturnType<typeof spawnSync> =>
   });
 const source = await read("excel/src/functions.ts");
 const manifestPath = join(scratch, "excel/manifest.xml");
-await test("Given JSDoc, when generated and checked, then 34 typed functions match", async (): Promise<void> => {
+await test("Given JSDoc, when generated and checked, then 80 typed functions match", async (): Promise<void> => {
   assert.equal(run("functions-json").status, 0);
   assert.equal(run("functions-json", "--check").status, 0);
   const text = await readFile(join(scratch, "excel/generated/functions.json"), "utf8");
   const metadata = JSON.parse(text) as {
     functions: { id: string; result: { type: string; dimensionality: string } }[];
   };
-  assert.equal(metadata.functions.length, 34);
+  assert.equal(metadata.functions.length, 80);
   assert.deepEqual(metadata.functions.find((f): boolean => f.id === "REGION1")?.result, {
     type: "number",
     dimensionality: "matrix",
@@ -71,7 +71,7 @@ await test("Given manifest, when checked, then bad namespace, resource, version 
 });
 await test("Given registration map, when compared, then ids and exports match metadata exactly", async (): Promise<void> => {
   const register = await read("excel/src/register.ts");
-  const entries = [...register.matchAll(/^  ([A-Z0-9_]+): functions\.([a-z0-9_]+),$/gm)];
+  const entries = [...register.matchAll(/^  ([A-Z0-9_]+): functions(?:_u)?\.([a-z0-9_]+),$/gm)];
   const metadata = JSON.parse(await read("excel/generated/functions.json")) as {
     functions: { id: string }[];
   };

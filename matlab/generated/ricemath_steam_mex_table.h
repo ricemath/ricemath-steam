@@ -1040,6 +1040,407 @@ static int32_t rmx_wet_properties_px(int single, const double *a, double *res,
     }
 }
 
+static int32_t rmx_state_px(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        rm_steam_state_f32 o = {0};
+        int32_t c = rm_steam_state_px_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o.p;
+            res[1] = (double)o.t;
+            res[2] = (double)o.rho;
+            res[3] = (double)o.v;
+            res[4] = (double)o.u;
+            res[5] = (double)o.h;
+            res[6] = (double)o.s;
+            res[7] = (double)o.cp;
+            res[8] = (double)o.cv;
+            res[9] = (double)o.w;
+        }
+        return c;
+    }
+    {
+        rm_steam_state o = {0};
+        int32_t c = rm_steam_state_px(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o.p;
+            res[1] = o.t;
+            res[2] = o.rho;
+            res[3] = o.v;
+            res[4] = o.u;
+            res[5] = o.h;
+            res[6] = o.s;
+            res[7] = o.cp;
+            res[8] = o.cv;
+            res[9] = o.w;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_state_tx(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        rm_steam_state_f32 o = {0};
+        int32_t c = rm_steam_state_tx_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o.p;
+            res[1] = (double)o.t;
+            res[2] = (double)o.rho;
+            res[3] = (double)o.v;
+            res[4] = (double)o.u;
+            res[5] = (double)o.h;
+            res[6] = (double)o.s;
+            res[7] = (double)o.cp;
+            res[8] = (double)o.cv;
+            res[9] = (double)o.w;
+        }
+        return c;
+    }
+    {
+        rm_steam_state o = {0};
+        int32_t c = rm_steam_state_tx(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o.p;
+            res[1] = o.t;
+            res[2] = o.rho;
+            res[3] = o.v;
+            res[4] = o.u;
+            res[5] = o.h;
+            res[6] = o.s;
+            res[7] = o.cp;
+            res[8] = o.cv;
+            res[9] = o.w;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_state_tv(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        rm_steam_state_f32 o = {0};
+        int32_t c = rm_steam_state_tv_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o.p;
+            res[1] = (double)o.t;
+            res[2] = (double)o.rho;
+            res[3] = (double)o.v;
+            res[4] = (double)o.u;
+            res[5] = (double)o.h;
+            res[6] = (double)o.s;
+            res[7] = (double)o.cp;
+            res[8] = (double)o.cv;
+            res[9] = (double)o.w;
+        }
+        return c;
+    }
+    {
+        rm_steam_state o = {0};
+        int32_t c = rm_steam_state_tv(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o.p;
+            res[1] = o.t;
+            res[2] = o.rho;
+            res[3] = o.v;
+            res[4] = o.u;
+            res[5] = o.h;
+            res[6] = o.s;
+            res[7] = o.cp;
+            res[8] = o.cv;
+            res[9] = o.w;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_state_trho(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        rm_steam_state_f32 o = {0};
+        int32_t c = rm_steam_state_trho_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o.p;
+            res[1] = (double)o.t;
+            res[2] = (double)o.rho;
+            res[3] = (double)o.v;
+            res[4] = (double)o.u;
+            res[5] = (double)o.h;
+            res[6] = (double)o.s;
+            res[7] = (double)o.cp;
+            res[8] = (double)o.cv;
+            res[9] = (double)o.w;
+        }
+        return c;
+    }
+    {
+        rm_steam_state o = {0};
+        int32_t c = rm_steam_state_trho(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o.p;
+            res[1] = o.t;
+            res[2] = o.rho;
+            res[3] = o.v;
+            res[4] = o.u;
+            res[5] = o.h;
+            res[6] = o.s;
+            res[7] = o.cp;
+            res[8] = o.cv;
+            res[9] = o.w;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_state_pv(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        rm_steam_state_f32 o = {0};
+        int32_t c = rm_steam_state_pv_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o.p;
+            res[1] = (double)o.t;
+            res[2] = (double)o.rho;
+            res[3] = (double)o.v;
+            res[4] = (double)o.u;
+            res[5] = (double)o.h;
+            res[6] = (double)o.s;
+            res[7] = (double)o.cp;
+            res[8] = (double)o.cv;
+            res[9] = (double)o.w;
+        }
+        return c;
+    }
+    {
+        rm_steam_state o = {0};
+        int32_t c = rm_steam_state_pv(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o.p;
+            res[1] = o.t;
+            res[2] = o.rho;
+            res[3] = o.v;
+            res[4] = o.u;
+            res[5] = o.h;
+            res[6] = o.s;
+            res[7] = o.cp;
+            res[8] = o.cv;
+            res[9] = o.w;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_state_hs(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        rm_steam_state_f32 o = {0};
+        int32_t c = rm_steam_state_hs_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o.p;
+            res[1] = (double)o.t;
+            res[2] = (double)o.rho;
+            res[3] = (double)o.v;
+            res[4] = (double)o.u;
+            res[5] = (double)o.h;
+            res[6] = (double)o.s;
+            res[7] = (double)o.cp;
+            res[8] = (double)o.cv;
+            res[9] = (double)o.w;
+        }
+        return c;
+    }
+    {
+        rm_steam_state o = {0};
+        int32_t c = rm_steam_state_hs(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o.p;
+            res[1] = o.t;
+            res[2] = o.rho;
+            res[3] = o.v;
+            res[4] = o.u;
+            res[5] = o.h;
+            res[6] = o.s;
+            res[7] = o.cp;
+            res[8] = o.cv;
+            res[9] = o.w;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_ionization_pkw(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        float o = 0;
+        int32_t c = rm_steam_ionization_pkw_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o;
+        }
+        return c;
+    }
+    {
+        double o = 0;
+        int32_t c = rm_steam_ionization_pkw(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_ionization_pkw_pt(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        float o = 0;
+        int32_t c = rm_steam_ionization_pkw_pt_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o;
+        }
+        return c;
+    }
+    {
+        double o = 0;
+        int32_t c = rm_steam_ionization_pkw_pt(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_ionization_pkw_saturated_liquid(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        float o = 0;
+        int32_t c = rm_steam_ionization_pkw_saturated_liquid_f32((float)a[0], &o, d);
+        if (c == 0) {
+            res[0] = (double)o;
+        }
+        return c;
+    }
+    {
+        double o = 0;
+        int32_t c = rm_steam_ionization_pkw_saturated_liquid(a[0], &o, d);
+        if (c == 0) {
+            res[0] = o;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_neutral_ph(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        float o = 0;
+        int32_t c = rm_steam_neutral_ph_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o;
+        }
+        return c;
+    }
+    {
+        double o = 0;
+        int32_t c = rm_steam_neutral_ph(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_property(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        float o = 0;
+        int32_t c = rm_steam_property_f32((int32_t)a[0], (int32_t)a[1], (float)a[2], (int32_t)a[3], (float)a[4], &o, d);
+        if (c == 0) {
+            res[0] = (double)o;
+        }
+        return c;
+    }
+    {
+        double o = 0;
+        int32_t c = rm_steam_property((int32_t)a[0], (int32_t)a[1], a[2], (int32_t)a[3], a[4], &o, d);
+        if (c == 0) {
+            res[0] = o;
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_pressures_ts(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        float o[2] = {0};
+        int32_t c = rm_steam_pressures_ts_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o[0];
+            res[1] = (double)o[1];
+        }
+        return c;
+    }
+    {
+        double o[2] = {0};
+        int32_t c = rm_steam_pressures_ts(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o[0];
+            res[1] = o[1];
+        }
+        return c;
+    }
+}
+
+static int32_t rmx_state_ts(int single, const double *a, double *res,
+    rm_steam_error_detail *d)
+{
+    if (single) {
+        rm_steam_state_f32 o = {0};
+        int32_t c = rm_steam_state_ts_f32((float)a[0], (float)a[1], &o, d);
+        if (c == 0) {
+            res[0] = (double)o.p;
+            res[1] = (double)o.t;
+            res[2] = (double)o.rho;
+            res[3] = (double)o.v;
+            res[4] = (double)o.u;
+            res[5] = (double)o.h;
+            res[6] = (double)o.s;
+            res[7] = (double)o.cp;
+            res[8] = (double)o.cv;
+            res[9] = (double)o.w;
+        }
+        return c;
+    }
+    {
+        rm_steam_state o = {0};
+        int32_t c = rm_steam_state_ts(a[0], a[1], &o, d);
+        if (c == 0) {
+            res[0] = o.p;
+            res[1] = o.t;
+            res[2] = o.rho;
+            res[3] = o.v;
+            res[4] = o.u;
+            res[5] = o.h;
+            res[6] = o.s;
+            res[7] = o.cp;
+            res[8] = o.cv;
+            res[9] = o.w;
+        }
+        return c;
+    }
+}
+
 static const char *const rmx_in_region1[] = {"p", "t"};
 static const char *const rmx_out_region1[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
 static int32_t rmp_region1(int single, const double *v, const double *s,
@@ -1415,6 +1816,19 @@ static int32_t rmp_wet_properties_px(int single, const double *v, const double *
     return rm_steam_wet_properties_px_propagate(v, s, NULL, ov, os, on, og, d);
 }
 
+static const char *const rmx_in_state_px[] = {"p", "x"};
+static const char *const rmx_in_state_tx[] = {"t", "x"};
+static const char *const rmx_in_state_tv[] = {"t", "v"};
+static const char *const rmx_in_state_trho[] = {"t", "rho"};
+static const char *const rmx_in_state_pv[] = {"p", "v"};
+static const char *const rmx_in_state_hs[] = {"h", "s"};
+static const char *const rmx_in_ionization_pkw[] = {"t", "rho"};
+static const char *const rmx_in_ionization_pkw_pt[] = {"p", "t"};
+static const char *const rmx_in_ionization_pkw_saturated_liquid[] = {"t"};
+static const char *const rmx_in_neutral_ph[] = {"p", "t"};
+static const char *const rmx_in_property[] = {"output", "input1", "value1", "input2", "value2"};
+static const char *const rmx_in_pressures_ts[] = {"t", "s"};
+static const char *const rmx_in_state_ts[] = {"t", "s"};
 
 static const rmx_entry rmx_table[] = {
     {"region1", 2, 10, 1, rmx_region1, rmp_region1, rmx_in_region1, rmx_out_region1},
@@ -1452,6 +1866,19 @@ static const rmx_entry rmx_table[] = {
     {"quality_ph", 2, 1, 0, rmx_quality_ph, rmp_quality_ph, rmx_in_quality_ph, rmx_out_quality_ph},
     {"quality_ps", 2, 1, 0, rmx_quality_ps, rmp_quality_ps, rmx_in_quality_ps, rmx_out_quality_ps},
     {"wet_properties_px", 2, 4, 0, rmx_wet_properties_px, rmp_wet_properties_px, rmx_in_wet_properties_px, rmx_out_wet_properties_px},
+    {"state_px", 2, 10, 1, rmx_state_px, NULL, rmx_in_state_px, NULL},
+    {"state_tx", 2, 10, 1, rmx_state_tx, NULL, rmx_in_state_tx, NULL},
+    {"state_tv", 2, 10, 1, rmx_state_tv, NULL, rmx_in_state_tv, NULL},
+    {"state_trho", 2, 10, 1, rmx_state_trho, NULL, rmx_in_state_trho, NULL},
+    {"state_pv", 2, 10, 1, rmx_state_pv, NULL, rmx_in_state_pv, NULL},
+    {"state_hs", 2, 10, 1, rmx_state_hs, NULL, rmx_in_state_hs, NULL},
+    {"ionization_pkw", 2, 1, 0, rmx_ionization_pkw, NULL, rmx_in_ionization_pkw, NULL},
+    {"ionization_pkw_pt", 2, 1, 0, rmx_ionization_pkw_pt, NULL, rmx_in_ionization_pkw_pt, NULL},
+    {"ionization_pkw_saturated_liquid", 1, 1, 0, rmx_ionization_pkw_saturated_liquid, NULL, rmx_in_ionization_pkw_saturated_liquid, NULL},
+    {"neutral_ph", 2, 1, 0, rmx_neutral_ph, NULL, rmx_in_neutral_ph, NULL},
+    {"property", 5, 1, 0, rmx_property, NULL, rmx_in_property, NULL},
+    {"pressures_ts", 2, 2, 0, rmx_pressures_ts, NULL, rmx_in_pressures_ts, NULL},
+    {"state_ts", 2, 10, 1, rmx_state_ts, NULL, rmx_in_state_ts, NULL},
 };
-#define RMX_COUNT 35
+#define RMX_COUNT 48
 #endif

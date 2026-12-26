@@ -1,0 +1,339 @@
+# Bulk data: one call for a whole column
+
+You have a table with many rows, and you want one result for each row. You can call the
+function one time for each row. In Python this loop costs much more than the formula. The
+bulk call takes the whole column in one call and fills the result columns.
+`docs/benchmarks.md` has the measured numbers.
+
+The bulk call exists in Rust (`ricemath_steam::bulk::call_batch`), in C (`rm_steam_call_batch`)
+in Python (`call_batch` and `call_array`), in R (`steam_bulk`), in MATLAB (`ricemath_steam_bulk`), in Fortran (`steam_bulk`), in Go (`steamcgo.Bulk`) and in JavaScript (`bulk` of the wasm module). It works for the 45 functions of the table
+`ricemath_steam::bulk::FUNCTIONS`: the functions whose inputs and results are all real numbers.
+
+## The rules
+
+- You give one slice for each input and one output slice for each result. Each output has `n`
+  rows. `row_status` has `n` rows.
+- An input of length 1 is used for every row (a constant input).
+- A bad row does not stop the call. Its results are NaN and its status is not 0: 1 for
+  `invalid_input`, 2 for `out_of_range`, 3 for `no_value`. A good row has status 0.
+- An error in the call itself (unknown function, wrong number of slices, other lengths) is found
+  before any value is written. Nothing is written.
+- Each value has the same bits as the plain call of the function.
+- A bulk call has no formula of its own. Each row uses the plain function of the same name. The
+  sources of that function are the sources of the row: see the "Sources" line of the function in
+  [docs/pages/functions.md](../pages/functions.md).
+
+## One column
+
+```rust
+use ricemath_steam::bulk::{call_batch, find};
+use ricemath_steam::saturation_pressure;
+
+let id = find("saturation_pressure").unwrap().id;
+let t = [300.0, 400.0, 500.0];
+let mut p = [0.0; 3];
+let mut status = [0; 3];
+call_batch(id, &[&t], &mut [&mut p], &mut status).unwrap();
+assert_eq!(status, [0, 0, 0]);
+// Each value has the bits of the plain call.
+for (x, y) in t.iter().zip(&p) {
+    assert_eq!(y.to_bits(), saturation_pressure(*x).unwrap().to_bits());
+}
+assert!((p[0] - 0.003537).abs() < 1e-6); // MPa
+```
+
+In Python, with the module `array` (no other package is needed):
+
+```python
+import array
+from pyrmathsteam import call_batch
+
+t = array.array("d", [300.0, 400.0, 500.0])
+p = array.array("d", [0.0] * 3)
+status = array.array("i", [0] * 3)
+call_batch("saturation_pressure", [t], [p], status)
+print([round(x, 6) for x in p], list(status))
+```
+
+```text
+[0.003537, 0.245753, 2.638898] [0, 0, 0]
+```
+
+`call_array` takes lists, NumPy arrays and pandas columns and returns the result columns. It
+needs NumPy, an optional extra: `pip install "pyrmathsteam[numpy]"`. Without NumPy, `call_array`
+raises an `ImportError` that names the extra, and `call_batch` still works.
+
+## One constant input
+
+An input of length 1 is used for every row. Here the temperature is one value and the density is a
+column:
+
+```rust
+use ricemath_steam::bulk::{call_batch, find};
+
+let id = find("viscosity").unwrap().id;
+let rho = [900.0, 950.0, 1000.0];
+let mut mu = [0.0; 3];
+let mut status = [0; 3];
+call_batch(id, &[&rho, &[400.0]], &mut [&mut mu], &mut status).unwrap();
+assert_eq!(status, [0, 0, 0]);
+```
+
+```python
+import array
+from pyrmathsteam import call_batch
+
+rho = array.array("d", [900.0, 950.0, 1000.0])
+temp = array.array("d", [400.0])
+mu = array.array("d", [0.0] * 3)
+status = array.array("i", [0] * 3)
+call_batch("viscosity", [rho, temp], [mu], status)
+print([f"{x:.3e}" for x in mu], list(status))
+```
+
+```text
+['2.005e-04', '2.252e-04', '2.549e-04'] [0, 0, 0]
+```
+
+## Failed rows
+
+A bad row gives NaN and a status that is not 0. The other rows are good.
+
+```rust
+use ricemath_steam::bulk::{call_batch, find};
+
+let id = find("saturation_pressure").unwrap().id;
+let t = [300.0, -1.0, 700.0, 450.0];
+let mut p = [0.0; 4];
+let mut status = [0; 4];
+call_batch(id, &[&t], &mut [&mut p], &mut status).unwrap();
+assert_eq!(status, [0, 1, 2, 0]);
+assert!(p[1].is_nan() && p[2].is_nan());
+```
+
+```python
+import array
+from pyrmathsteam import call_batch
+
+t = array.array("d", [300.0, -1.0, 700.0, 450.0])
+p = array.array("d", [0.0] * 4)
+status = array.array("i", [0] * 4)
+call_batch("saturation_pressure", [t], [p], status)
+print([round(x, 6) for x in p], list(status))
+```
+
+```text
+[0.003537, nan, nan, 0.932041] [0, 1, 2, 0]
+```
+
+## Chunks of a large file
+
+A file can be too large for the memory. Read it in chunks and make one bulk call for each chunk.
+The result of a row does not depend on the chunk size.
+
+```rust
+use ricemath_steam::bulk::{call_batch, find};
+
+let id = find("saturation_pressure").unwrap().id;
+let t: Vec<f64> = (0..10).map(|i| 280.0 + 10.0 * f64::from(i)).collect();
+let mut whole = vec![0.0; 10];
+call_batch(id, &[&t], &mut [&mut whole], &mut [0; 10]).unwrap();
+
+let mut joined = Vec::new();
+for chunk in t.chunks(4) {
+    let mut out = vec![0.0; chunk.len()];
+    let mut status = vec![0; chunk.len()];
+    call_batch(id, &[chunk], &mut [&mut out], &mut status).unwrap();
+    joined.extend(out);
+}
+assert_eq!(joined, whole);
+```
+
+```python
+import array
+from pyrmathsteam import call_batch
+
+t = array.array("d", [280.0 + 10.0 * i for i in range(10)])
+whole = array.array("d", [0.0] * 10)
+call_batch("saturation_pressure", [t], [whole], array.array("i", [0] * 10))
+joined = array.array("d")
+for start in range(0, 10, 4):
+    chunk = t[start : start + 4]
+    out = array.array("d", [0.0] * len(chunk))
+    call_batch("saturation_pressure", [chunk], [out], array.array("i", [0] * len(chunk)))
+    joined.extend(out)
+print(joined == whole)
+```
+
+```text
+True
+```
+
+## Threads
+
+The functions have no shared state. Cut the rows into parts and run one call for each part on its
+own thread. The Python call lets go of the interpreter lock, so the threads run at the same time.
+
+```rust
+use ricemath_steam::bulk::{call_batch, find};
+
+let id = find("saturation_pressure").unwrap().id;
+let t: Vec<f64> = (0..8).map(|i| 280.0 + 10.0 * f64::from(i)).collect();
+let mut whole = vec![0.0; 8];
+call_batch(id, &[&t], &mut [&mut whole], &mut [0; 8]).unwrap();
+
+let mut parts = vec![0.0; 8];
+std::thread::scope(|scope| {
+    for (inp, out) in t.chunks(2).zip(parts.chunks_mut(2)) {
+        scope.spawn(move || {
+            let mut status = [0; 2];
+            call_batch(id, &[inp], &mut [out], &mut status).unwrap();
+        });
+    }
+});
+assert_eq!(parts, whole);
+```
+
+```python
+import array
+from concurrent.futures import ThreadPoolExecutor
+from pyrmathsteam import call_batch
+
+t = array.array("d", [280.0 + 10.0 * i for i in range(8)])
+whole = array.array("d", [0.0] * 8)
+call_batch("saturation_pressure", [t], [whole], array.array("i", [0] * 8))
+
+
+def part(k):
+    out = array.array("d", [0.0] * 2)
+    call_batch("saturation_pressure", [t[2 * k : 2 * k + 2]], [out], array.array("i", [0] * 2))
+    return out
+
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+    parts = list(pool.map(part, range(4)))
+joined = array.array("d")
+for x in parts:
+    joined.extend(x)
+print(joined == whole)
+```
+
+```text
+True
+```
+
+## C
+
+```c
+int32_t id = rm_steam_function_id("saturation_pressure"); /* -4 for an unknown name */
+const double *inputs[1] = { t };
+const size_t input_lens[1] = { n };
+double *outputs[1] = { p };
+int32_t rc = rm_steam_call_batch(id, n, inputs, input_lens, outputs, status);
+/* rc is 0 on success; status[i] is 0 for a good row */
+```
+
+The header is `ricemath_steam_bulk.h`. See [docs/c-api.md](../c-api.md).
+
+## R
+
+`steam_bulk(name, ...)` makes one call into the C library for the whole column. It takes numeric
+vectors or data frame columns and returns a data frame with one column for each result and a column
+`status` (0, 1, 2 or 3, the codes above). A failed row has `NA` in each result column.
+`steam_bulk_calls()` counts the calls into the library. A state function names its columns `p`, `t`,
+`rho`, `v`, `u`, `h`, `s`, `cp`, `cv`, `w`; a function with one result has the column `value`.
+
+```r
+t <- c(300, -1, 700, 450)
+out <- steam_bulk("saturation_pressure", t)   # out$value is NA in rows 2 and 3
+out$status                                    # 0 1 2 0
+steam_bulk("viscosity", df$rho, 400)          # one constant input and one column
+```
+
+## MATLAB
+
+`[outs, status] = ricemath_steam_bulk(name, x1, ...)` makes one call into the C library through the MEX
+gateway. `outs` is a cell with one column vector for each result; `status` is an `int32` column. An
+input of one element is used for every row; other lengths that differ throw
+`ricemath:steam:invalid_input` and nothing is written.
+
+```matlab
+[outs, status] = ricemath_steam_bulk('saturation_pressure', [300; -1; 700; 450]);
+% status is [0; 1; 2; 0]; outs{1}(2) and outs{1}(3) are NaN
+```
+
+## Fortran
+
+`steam_bulk(name, inputs, input_lens, outputs, status)` of the module `ricemath_steam` makes one call
+into the C library. `inputs(:, i)` is input `i` and `input_lens(i)` its length (the rows, or 1);
+`outputs(:, k)` is result `k`; `status` has one code for each row. The result is 0, or -1 (unknown
+function), -2 (wrong number of columns) or -3 (a length that is not the rows and not 1).
+
+```fortran
+code = steam_bulk("saturation_pressure", t, [4], p, status)
+```
+
+## Go
+
+`steamcgo.Bulk(name, columns...)` of the package `ricemath.com/steam/cgo` makes one call into the C
+library for the whole column. Each input is a `[]float64` of the rows, or of one value that is used
+for every row. It returns `BulkResult`: `Outputs` has one `[]float64` for each result and `Status`
+has one `int32` code for each row (the codes above). `BulkCalls()` counts the calls into the C
+library. An unknown name, a wrong number of columns or a length that is not the rows and not 1
+returns an error and writes nothing. The pure Go package `ricemath.com/steam` has no bulk call.
+
+```go
+out, err := steamcgo.Bulk("saturation_pressure", []float64{300, -1, 700, 450})
+// err is nil; out.Status is [0 1 2 0]; out.Outputs[0][1] and out.Outputs[0][2] are NaN
+mu, err := steamcgo.Bulk("viscosity", rho, []float64{400}) // one constant input and one column
+```
+
+## JavaScript
+
+`steam.bulk(name, ...columns)` of the loaded wasm module (`load()` of `wasm/js/steam.js`) makes one
+call into the module for the whole `Float64Array`. An input of one element is used for every row.
+It returns `{outputs, status}`: `outputs` is an array with one `Float64Array` for each result and
+`status` is an `Int32Array` with one code for each row. A call error (unknown name, wrong number of
+columns, a length that is not the rows and not 1) throws a `SteamError` with status 100 and writes
+nothing. `steam.exports.rm_steam_wasm_calculation_calls()` counts the calculation calls.
+
+```js
+const steam = await load();
+const {outputs, status} = steam.bulk('saturation_pressure', Float64Array.of(300, -1, 700, 450));
+// status is [0, 1, 2, 0]; outputs[0][1] and outputs[0][2] are NaN
+```
+
+## Java
+
+`Steam.bulk(name, columns...)` of the package `com.ricemath.steam` makes one call into the C library
+(through the foreign function interface) for the whole column. Each input is a `double[]` of the rows,
+or of one value that is used for every row. It returns `BulkResult`: `outputs()` has one `double[]` for
+each result and `status()` has one `int` code for each row (the codes above). `Steam.bulkCalls()` counts
+the calls into the C library. An unknown name, a wrong number of columns or a length that is not the
+rows and not 1 throws `IllegalArgumentException` and writes nothing.
+
+```java
+BulkResult out = Steam.bulk("saturation_pressure", new double[] {300, -1, 700, 450});
+// out.status() is {0, 1, 2, 0}; out.outputs()[0][1] and out.outputs()[0][2] are NaN
+BulkResult mu = Steam.bulk("viscosity", rho, new double[] {400}); // one constant input and one column
+```
+
+## C#
+
+`Steam.Bulk(name, columns)` of the namespace `RiceMath.Steam` makes one call into the C library for the
+whole column. Each input is a `double[]` of the rows, or of one value that is used for every row. It
+returns `BulkResult`: `Outputs` has one `double[]` for each result and `Status` has one `int` code for
+each row (the codes above). `Steam.BulkCalls` counts the calls into the C library. An unknown name, a
+wrong number of columns or a length that is not the rows and not 1 throws `ArgumentException` and
+writes nothing.
+
+```csharp
+BulkResult output = Steam.Bulk("saturation_pressure", new[] { 300.0, -1.0, 700.0, 450.0 });
+// output.Status is { 0, 1, 2, 0 }; output.Outputs[0][1] and output.Outputs[0][2] are NaN
+BulkResult mu = Steam.Bulk("viscosity", rho, new[] { 400.0 }); // one constant input and one column
+```
+
+## Speed
+
+See [docs/benchmarks.md](../benchmarks.md) for the measured time of the loop and of the bulk call, and
+`docs/bulk-facts.json` for the same numbers in one file.

@@ -54,7 +54,39 @@ const members = [
   ['refractiveIndex', 'refractive_index', ['t', 'rho', 'wavelength']],
   ['region2Metastable', 'region2_metastable', ['p', 't']],
   ['thermalConductivityRhoT', 'thermal_conductivity_rho_t', ['rho', 't']],
+  ['statePx', 'state_px', ['p', 'x']],
+  ['stateTx', 'state_tx', ['t', 'x']],
+  ['stateTs', 'state_ts', ['t', 's']],
+  ['stateTv', 'state_tv', ['t', 'v']],
+  ['stateTrho', 'state_trho', ['t', 'rho']],
+  ['statePv', 'state_pv', ['p', 'v']],
+  ['stateHs', 'state_hs', ['h', 's']],
+  ['pressuresTs', 'pressures_ts', ['t', 's']],
+  ['ionizationPkw', 'ionization_pkw', ['t', 'rho']],
+  ['ionizationPkwPt', 'ionization_pkw_pt', ['p', 't']],
+  ['ionizationPkwSaturatedLiquid', 'ionization_pkw_saturated_liquid', ['t']],
+  ['neutralPh', 'neutral_ph', ['p', 't']],
+  ['property', 'property', ['output', 'input1', 'value1', 'input2', 'value2']],
 ];
+// Property names of propertyText and their codes (the order of the Rust enum). Letters as in CoolProp.
+/** @type {Record<string, number>} */
+const propertyCodes = {
+  temperature: 0, t: 0, pressure: 1, p: 1, enthalpy: 2, h: 2, entropy: 3, s: 3, volume: 4,
+  density: 5, d: 5, internal_energy: 6, internalenergy: 6, u: 6, cp: 7, c: 7, cv: 8, o: 8,
+  speed_of_sound: 9, speedofsound: 9, a: 9, quality: 10, q: 10, viscosity: 11, v: 11,
+  thermal_conductivity: 12, conductivity: 12, l: 12, surface_tension: 13, surfacetension: 13, i: 13,
+  prandtl: 14, prandtl_number: 14,
+};
+const propertyNames = 'temperature, pressure, enthalpy, entropy, volume, density, internal_energy, cp, cv, ' +
+  'speed_of_sound, quality, viscosity, thermal_conductivity, surface_tension, prandtl; letters T, P, H, S, D, U, Q, C, O, A, V, L, I';
+/** @param {string} name @param {string} which */
+function propertyCode(name, which) {
+  const code = typeof name === 'string' ? propertyCodes[name.toLowerCase()] : undefined;
+  if (code === undefined || !Object.hasOwn(propertyCodes, name.toLowerCase())) {
+    throw new SteamError(STATUS.INVALID_INPUT, 'invalid_input', which, propertyNames);
+  }
+  return code;
+}
 const stateFields = ['p', 't', 'rho', 'v', 'u', 'h', 's', 'cp', 'cv', 'w'];
 const coefficientFields = ['alpha', 'kappa', 'mu'];
 const wetFields = ['v', 'u', 'h', 's'];
@@ -249,7 +281,50 @@ export async function load(source) {
           return call(name, args);
         }});
     }
+    Object.defineProperty(functions, 'propertyText', {enumerable: true,
+      /** @param {string} output @param {string} input1 @param {number} value1 @param {string} input2 @param {number} value2 */
+      value: (output, input1, value1, input2, value2) => call('property',
+        [propertyCode(output, 'output'), propertyCode(input1, 'input1'), value1, propertyCode(input2, 'input2'), value2])});
     return /** @type {import('./steam.d.ts').Functions} */ (Object.freeze(functions));
   };
-  return Object.freeze({version, exports: e, functionNames, f64: precision(false), f32: precision(true)});
+  const bulkNames = Object.freeze(Array.from({length: e.rm_steam_wasm_bulk_count()},
+    (_, i) => text(e.rm_steam_wasm_bulk_name(i))));
+  /**
+   * One call into the module for a whole column. Each input is a Float64Array (or an array) of
+   * the rows, or of one value that is used for every row.
+   * @param {string} name @param {...(Float64Array | readonly number[])} columns
+   * @returns {import('./steam.d.ts').BulkResult}
+   */
+  const bulk = (name, ...columns) => {
+    const id = bulkNames.indexOf(name);
+    if (id < 0) throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', 'unknown function name');
+    const shape = e.rm_steam_wasm_bulk_shape(id);
+    const inputs = shape >> 8;
+    const results = shape & 255;
+    if (columns.length !== inputs) {
+      throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', `expected ${inputs} columns`);
+    }
+    const lens = columns.map((c) => c.length);
+    // The rows are the longest column; a column with another length is refused by the module.
+    const rows = lens.reduce((a, n) => (n === 1 ? a : n), lens.every((n) => n === 1) ? 1 : 0);
+    const ptr = e.rm_steam_wasm_bulk_prepare(id, rows, lens[0] ?? 0, lens[1] ?? 0, lens[2] ?? 0);
+    if (!ptr) throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', 'bulk allocation failed');
+    let at = ptr;
+    for (const c of columns) {
+      new Float64Array(e.memory.buffer, at, c.length).set(c);
+      at += 8 * c.length;
+    }
+    const rc = e.rm_steam_wasm_bulk_call(id);
+    if (rc !== 0) {
+      const reason = rc === -3 ? 'an input length is not the rows and not 1' : 'the bulk call failed';
+      throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', reason);
+    }
+    const out = e.rm_steam_wasm_bulk_out_ptr();
+    const outputs = Array.from({length: results},
+      (_, k) => new Float64Array(e.memory.buffer, out + 8 * k * rows, rows).slice());
+    const status = new Int32Array(e.memory.buffer, e.rm_steam_wasm_bulk_status_ptr(), rows).slice();
+    return Object.freeze({outputs, status});
+  };
+  return Object.freeze({version, exports: e, functionNames, bulkNames, bulk,
+    f64: precision(false), f32: precision(true)});
 }

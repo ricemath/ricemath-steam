@@ -59,7 +59,19 @@ C : constant Sel.Thermal_Result := Sel.Thermal_Coefficients_Pt (0.1, 300.0);
 replay `tests/data/state_ph.tsv`, `tests/data/state_ph_f32.tsv`, `tests/data/thermal_coefficients.tsv`
 and `tests/data/thermal_coefficients_f32.tsv` in `ada/tests/select_tests.adb`.
 
+## States from more input pairs, property by name, ionization constant
+
+These packages are native Ada ports of the Rust code. Each is generic over `Real` (`Float` or `Long_Float`), like the other packages.
+
+- `Ricemath_Steam.Generic_State_Pairs`: `State_Px (P, X)`, `State_Tx (T, X)`, `State_Ts (T, S)`, `State_Tv (T, V)`, `State_Trho (T, Rho)`, `State_Pv (P, V)`, `State_Hs (H, S)` and `Pressures_Ts (T, S)`. Each state function returns a `State_Result`; a wet state has `Cp`, `Cv` and `W` as NaN. `Pressures_Ts` returns a `Pressures_Result` with `P1`, `P2` and `Two`; `Two` is true when two states have one entropy (then `State_Ts` gives `Out_Of_Range` with the reason "ambiguous"). Units: MPa, K, m^3/kg, kg/m^3, kJ/kg, kJ/(kg K). Region 3 is not covered.
+- `Ricemath_Steam.Generic_By_Name`: `State_From`, `Property_Of` and `Property_Text`. `Property_Text ("D", "P", 10.0, "T", 700.0)` gives the density 35.350700 kg/m^3 in a `Value_Result`. Names are not case sensitive. Pairs: P-T, P-H, P-S, P-Quality, T-Quality, T-S, T-Volume, T-Density, P-Volume, H-S. An unknown name is `Invalid_Input` named `output`, `input1` or `input2`; a pair that is not supported is `Invalid_Input` named `input`.
+- `Ricemath_Steam.Generic_Ionization`: `Pkw (T, Rho)` (K, kg/m^3), `Pkw_Pt (P, T)` (MPa, K), `Pkw_Saturated_Liquid (T)` and `Neutral_Ph (P, T)`. `Pkw (300.0, 1000.0)` gives 13.906672. Errors: `Invalid_Input` for a value that is not finite, `Out_Of_Range` for a value outside 273.15 to 1273.15 K, 0 to 1690 kg/m^3, or 0 to 1000 MPa.
+
+The tests in `ada/tests/pairs_tests.adb` replay `tests/data/state_pairs.tsv` (p and t within 1e-8, properties within 1e-7, as the Rust test) and `tests/data/ionization_reference.tsv` (Table 2 to the printed digits, 200 grid points within 1e-12 relative), and check an invalid input of each package.
+
 ## Inputs with an uncertainty
+
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
 
 Give each input as one `Ricemath_Steam.Measured` (`Value`, `Std_Dev`), in the order of the plain
 function. The plain call and the uncertain call side by side:
@@ -117,6 +129,9 @@ D : constant Unc.Vector_Result :=
 Not in Ada: `thermal_conductivity` of the C library (p, t). Ada has no plain call of (p, t); it has the parts `Thermal_Conductivity_Background` and `Thermal_Conductivity_Rho_T`, and both have a `Measured` form. The correlation matrix of every Ada form is also not in Ada.
 
 The test `tests/ada_uncertain_coverage.rs` (in the gate) reads `capi/include/ricemath_steam_uncertain.h` and fails when a function with a `_u` or `_propagate` form has no same-name `Measured` overload in `ada/src/` and is not in its short reasoned list.
+
+The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) are missing in Ada; they can come later.
+Not in this language: call_batch, call_batch_f32
 
 ## Release notes
 
