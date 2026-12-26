@@ -169,6 +169,15 @@ print(joined == whole)
 True
 ```
 
+## Statistics in the call (Rust)
+
+`call_batch_stats` runs the same rows and records a `BulkStatistics` for each result column that
+you name: summary, limits, histogram and group summaries. A column that is `None` in `outputs`
+is not stored, and nothing is allocated. `first_row` is the row number of the first row of the
+chunk, so the statistics continue over chunks. `merge_statistics` joins two values (chunks or
+threads). A failed row is counted and left out. The statistics describe the results of the
+formula, not the uncertainty of the inputs. `call_batch` is not changed.
+
 ## Threads
 
 The functions have no shared state. Cut the rows into parts and run one call for each part on its
