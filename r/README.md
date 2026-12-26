@@ -279,6 +279,13 @@ Not in this language yet: `thermal_conductivity`.
 
 ## Bulk call for a column
 
+`steam_bulk` also takes optional named parameters that ask for the statistics of the results: `summary = TRUE`, `limits = c(...)`, `histogram = c(low, high, bins)`, `groups = <group number for each row>`, `values = FALSE` (keep no result column), `column` and `first_row`. The library calculates them inside the same one call; nothing is calculated in R. They come back as the attribute `"statistics"` of the data frame, with the fields `summary` (`count`, `failed`, `mean`, `variance`, `std_dev`, `min_row`, `min`, `max_row`, `max`; `NA` when not defined), `limits`, `histogram` and `groups`. `steam_stats_merge(a, b)` joins the statistics of two parts of equal shape. A call with none of these parameters works as before.
+
+```r
+out <- steam_bulk("saturation_pressure", t, summary = TRUE, limits = 1)
+attr(out, "statistics")$summary$mean
+```
+
 `steam_bulk("saturation_pressure", t)` runs a function on a whole column with one call into the C
 library. It returns a data frame with the result columns and a `status` column; a failed row has `NA`
 in the results and its code in `status`. A vector of length 1 is used for every row. See

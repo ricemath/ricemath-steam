@@ -1511,6 +1511,13 @@ Printed result:
 
 ## Bulk call for a column
 
+`ricemath_steam_bulk` also takes optional name and value pairs after the input columns that ask for the statistics of the results: `'Summary', true`, `'Limits', [..]`, `'Histogram', [low high bins]`, `'Groups', ids`, `'Values', false` (keep no result column), `'Column'` and `'FirstRow'`. The library calculates them inside the same one call. The third result is a struct `stats` with the fields `summary` (`count`, `failed`, `mean`, `variance`, `std_dev`, `min_row`, `min`, `max_row`, `max`; NaN when not defined), `limits`, `histogram` and `groups`. `ricemath_steam_stats_merge(a, b)` joins the statistics of two parts of equal shape. A call with no pair works as before.
+
+```matlab
+[outs, status, stats] = ricemath_steam_bulk('saturation_pressure', t, 'Summary', true);
+stats.summary.mean
+```
+
 `[outs, status] = ricemath_steam_bulk('saturation_pressure', t)` runs a function on a whole column with
 one call into the C library; `outs` is a cell of column vectors and `status` an `int32` column (0 good,
 1, 2 or 3 for a failed row, which has NaN results). See [docs/guide/bulk-data.md](guide/bulk-data.md).
