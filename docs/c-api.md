@@ -1528,7 +1528,7 @@ printf("code %d, phase %d, region %d, %.9g, has_sat %d\n", (int)code, (int)w.pha
 ```
 
 ```text
-code 0, phase 1, region 1, 996.960320, has_sat 1
+code 0, phase 1, region 1, 996.96032, has_sat 1
 ```
 
 - **Method:** Calls the Rust function `whole_task::steam_state`; the results are the same.
