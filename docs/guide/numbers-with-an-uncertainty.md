@@ -57,10 +57,11 @@ rho = 838.033574 +/- 1.312901 kg/m³
 | Perl | `state_pt( 10, 500 )` | `state_pt( { value => 10, std_dev => 0.1 }, { value => 500, std_dev => 1 } )` |
 | MATLAB and Octave | `ricemath.steam.state_pt(10, 500)` | `ricemath.steam.state_pt(struct('value', 10, 'std_dev', 0.1), struct('value', 500, 'std_dev', 1))` |
 | Ada | `Surface.Surface_Tension (373.15)` | `Surface.Surface_Tension ((Value => 373.15, Std_Dev => 0.5))` |
+| C# | `Steam.Region1(3.0, 300.0).H` | `Steam.Region1(new Measured(3.0, 0.05), new Measured(300.0, 2.0)).H`, then `Value` and `StdDev` |
 
 In JavaScript, Perl and MATLAB the inputs count as independent. The call takes the correlation as the identity matrix. When your inputs are not independent, use the gradient of the result with your own correlation (see "Correlated inputs").
 
-For the same example in each language, see the page of that language: [Python](../../python/README.md#measured-inputs), [R](../../r/README.md#measured-inputs), [Java](../../java/README.md#numbers-with-an-uncertainty), [Perl](../perl.md#numbers-with-an-uncertainty), [MATLAB and Octave](../matlab.md#numbers-with-an-uncertainty) and [Ada](../ada.md#inputs-with-an-uncertainty). The Python example gives `rho` 838.033574 with `std_dev` 1.312901 for these inputs, as the Perl and MATLAB tables do.
+For the same example in each language, see the page of that language: [Python](../../python/README.md#measured-inputs), [R](../../r/README.md#measured-inputs), [Java](../../java/README.md#numbers-with-an-uncertainty), [Perl](../perl.md#numbers-with-an-uncertainty), [MATLAB and Octave](../matlab.md#numbers-with-an-uncertainty) and [Ada](../ada.md#inputs-with-an-uncertainty) and [C#](../../csharp/README.md#numbers-with-an-uncertainty). The Python example gives `rho` 838.033574 with `std_dev` 1.312901 for these inputs, as the Perl and MATLAB tables do.
 
 ## An exact input
 
