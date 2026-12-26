@@ -184,7 +184,7 @@ export interface BulkOptions {
   limits?: readonly number[];
   /** [low, high, bins] */
   histogram?: readonly [number, number, number];
-  /** One group number (0 to 63) for each row, from row `firstRow`. */
+  /** One group number (0 to 63) for each row of the file, indexed by file row number (`firstRow` + row). */
   groups?: readonly number[];
   /** false: keep no result column. */
   values?: boolean;
