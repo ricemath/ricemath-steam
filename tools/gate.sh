@@ -346,6 +346,9 @@ python3 -I tools/check_bulk.py
 step "bulk documents: facts, Sources lines, guide links equal the code (standard-library check)"
 python3 -I tools/check_bulk_docs.py
 
+step "bibliography register: entries, methods, gaps, generated files (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "user pages: function sections, plain words, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
