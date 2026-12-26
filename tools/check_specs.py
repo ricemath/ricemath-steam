@@ -30,6 +30,7 @@ MODULES = [
     "dielectric",
     "refractive",
     "select",
+    "ionization",
 ]
 KEYS = [
     "name",
