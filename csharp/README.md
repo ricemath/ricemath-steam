@@ -689,6 +689,8 @@ h = 115.331273 +/- 8.346151 kJ/kg
 
 The second line shows a warning. `near_limit` means the nominal value plus or minus 2 standard deviations leaves the range of the input. The result is complete; the warning is in `Warnings` and in `ToString`. A nominal value outside the range is an error, as in the plain call. At a jump, an output is unavailable: `IsAvailable` is false, and reading `Value` or `StdDev` throws a `SteamException` of kind `Unavailable` with the reason. A negative, infinite or NaN standard deviation throws `SteamException` of kind `InvalidStdDev`.
 
+For the idea behind these numbers, see [numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The lower level method with the ending `Propagate` (for example `Steam.Region1Propagate`) takes spans of values and standard deviations and a row-major correlation matrix (empty means independent inputs).
 
 ## Errors
