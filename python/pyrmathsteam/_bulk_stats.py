@@ -12,8 +12,8 @@ import ctypes
 import importlib
 import math
 from collections.abc import Sequence
-from typing import TypedDict
 from dataclasses import dataclass
+from typing import TypedDict
 
 MAX_LIMITS = 16
 MAX_GROUPS = 64
