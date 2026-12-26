@@ -18,7 +18,10 @@ import ctypes
 import importlib
 from collections.abc import Sequence
 from types import ModuleType
-from typing import Any, cast
+from typing import Any, Unpack, cast
+
+from . import _bulk_stats
+from ._bulk_stats import Statistics, StatsOptions
 
 EXTRA_MESSAGE = (
     "call_array needs NumPy, an optional extra of pyrmathsteam: "
@@ -117,6 +120,42 @@ def call_batch_ctypes(
         raise ValueError(msg)
 
 
+def call_batch_stats_ctypes(
+    function: str,
+    inputs: Sequence[object],
+    outputs: Sequence[object] | None,
+    status: object,
+    stats: Statistics,
+) -> None:
+    """Run `function` through `rm_steam_call_batch_stats`; `outputs` None stores no result."""
+    lib = _bulk_stats.lib()
+    found, n_in, n_out = shape_ctypes(function)
+    if len(inputs) != n_in or (outputs is not None and len(outputs) != n_out):
+        msg = f"{function} needs {n_in} inputs and {n_out} outputs"
+        raise ValueError(msg)
+    if stats.raw.column >= n_out:
+        msg = f"{function} has {n_out} results; column {stats.raw.column} does not exist"
+        raise ValueError(msg)
+    ins = [_pointer(_view(x, _FLOAT64_FORMATS, 8), ctypes.c_double, writable=False) for x in inputs]
+    code, rows = _pointer(_view(status, _INT32_FORMATS, 4), ctypes.c_int32, writable=True)
+    in_ptrs = (ctypes.c_void_p * max(n_in, 1))(*[ctypes.addressof(a) for a, _ in ins])
+    in_lens = (ctypes.c_size_t * max(n_in, 1))(*[n for _, n in ins])
+    outs = None
+    if outputs is not None:
+        outs = [
+            _pointer(_view(x, _FLOAT64_FORMATS, 8), ctypes.c_double, writable=True) for x in outputs
+        ]
+    out_ptrs = (ctypes.c_void_p * max(n_out, 1))(
+        *([ctypes.addressof(a) for a, _ in outs] if outs else [])
+    )
+    result = lib.rm_steam_call_batch_stats(
+        found, rows, in_ptrs, in_lens, out_ptrs, code, ctypes.byref(stats.raw)
+    )
+    if result != 0:
+        msg = f"bulk statistics call of {function} failed: code {result}"
+        raise ValueError(msg)
+
+
 def _compiled() -> ModuleType | None:
     """Return the compiled module, or None when the ctypes form is used."""
     try:
@@ -126,27 +165,55 @@ def _compiled() -> ModuleType | None:
 
 
 def call_batch(
-    function: str, inputs: Sequence[object], outputs: Sequence[object], status: object
-) -> None:
+    function: str,
+    inputs: Sequence[object],
+    outputs: Sequence[object] | None,
+    status: object,
+    **options: Unpack[StatsOptions],
+) -> Statistics | None:
     """Run `function` on a column of rows; one call into the library for the whole array.
 
     `inputs` holds one buffer of `float64` for each input of the function (length = rows, or 1 for
     one value used in every row), `outputs` one writable buffer of `float64` for each result (length
     = rows) and `status` a writable buffer of `int32` with one entry for each row. A bad row has NaN
     results and a status other than 0. An error of the call raises `ValueError`; nothing is written.
+
+    With none of the statistics parameters the call returns None, as before. The parameters
+    `summary=True`, `limits=[...]`, `histogram=(low, high, bins)` and `groups=[...]` (one group
+    number for each row of the file, from 0) make the library record statistics of result
+    `column` in the same call, and the call returns a `Statistics`. A bad row is counted as failed
+    and left out. `first_row` is the row of the file where this chunk starts. With `values=False`
+    no result is stored: `outputs` is ignored (it can be None) and only the statistics are made.
     """
+    if _bulk_stats.wanted(options):
+        stats = _bulk_stats.build(options)
+        keep_values = options.get("values", True)
+        call_batch_stats_ctypes(function, inputs, outputs if keep_values else None, status, stats)
+        return stats
+    if outputs is None:
+        msg = "outputs is needed when values is True"
+        raise ValueError(msg)
     module = _compiled()
     if module is None:
         call_batch_ctypes(function, inputs, outputs, status)
-        return
+        return None
     module.bulk_call_batch(function, list(inputs), list(outputs), status)
+    return None
 
 
-def call_array(function: str, inputs: Sequence[object]) -> tuple[tuple[Any, ...], Any]:
+def call_array(
+    function: str,
+    inputs: Sequence[object],
+    **options: Unpack[StatsOptions],
+) -> tuple[Any, ...]:
     """Run `function` on lists, NumPy arrays or pandas columns; return `(outputs, status)`.
 
     `outputs` is a tuple of NumPy arrays, one for each result of the function; `status` is an
     `int32` array. Needs NumPy (extra `numpy`); else it raises `ImportError` that names the extra.
+
+    With a statistics parameter (see `call_batch`) the return value is `(outputs, status, stats)`
+    with a `Statistics`; with `values=False` `outputs` is None and no result array is made. With
+    no such parameter the return value is the same as before.
     """
     try:
         numpy = importlib.import_module("numpy")
@@ -162,7 +229,15 @@ def call_array(function: str, inputs: Sequence[object]) -> tuple[tuple[Any, ...]
         numpy.ascontiguousarray(numpy.asarray(x, dtype=numpy.float64)).reshape(-1) for x in inputs
     ]
     rows = max((len(c) for c in columns), default=1)
-    outputs = tuple(numpy.empty(rows, dtype=numpy.float64) for _ in range(n_out))
     status = numpy.empty(rows, dtype=numpy.int32)
-    call_batch(function, columns, outputs, status)
-    return outputs, status
+    if not _bulk_stats.wanted(options):
+        outputs = tuple(numpy.empty(rows, dtype=numpy.float64) for _ in range(n_out))
+        call_batch(function, columns, outputs, status)
+        return outputs, status
+    kept = (
+        tuple(numpy.empty(rows, dtype=numpy.float64) for _ in range(n_out))
+        if options.get("values", True)
+        else None
+    )
+    stats = call_batch(function, columns, kept, status, **options)
+    return kept, status, stats
