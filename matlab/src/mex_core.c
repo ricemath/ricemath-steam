@@ -484,7 +484,6 @@ typedef struct {
     uint64_t below[RMX_MAX_LIMITS];
     uint64_t above[RMX_MAX_LIMITS];
     rm_steam_summary groups[RMX_MAX_GROUPS];
-    uint32_t ids_unused;
 } rmx_stats_room;
 
 static void room_init(rmx_stats_room *r, uint64_t *counts, size_t n_limits, size_t bins, size_t n_groups)
@@ -617,7 +616,7 @@ static int32_t bulk_dispatch(rm_steam_bulk_stats *st, int32_t id, size_t rows, c
 }
 
 /* Hand the results of a bulk call to MATLAB; the statistics block is the third result. */
-static void bulk_publish(int nlhs, mxArray *plhs[], mxArray *outs, mxArray *status, rm_steam_bulk_stats *st)
+static void bulk_publish(int nlhs, mxArray *plhs[], mxArray *outs, mxArray *status, const rm_steam_bulk_stats *st)
 {
     plhs[0] = outs;
     if (nlhs > 1) {
@@ -630,14 +629,35 @@ static void bulk_publish(int nlhs, mxArray *plhs[], mxArray *outs, mxArray *stat
     }
 }
 
+/* The function number of a bulk call, or -1 when the name or the number of columns is wrong. */
+static int32_t bulk_resolve(const char *fname, int n_cols, size_t *n_in, size_t *n_out)
+{
+    const int32_t id = rm_steam_function_id(fname);
+    if (id < 0 || rm_steam_function_shape(id, n_in, n_out) != 0 || *n_in > RMX_MAXCOL || *n_out > RMX_MAXCOL ||
+        (size_t)n_cols != *n_in) {
+        return -1;
+    }
+    return id;
+}
+
+/* The cell of output column vectors; out_ptr gets the data pointers (the dummy when no values are wanted). */
+static mxArray *bulk_alloc_outs(size_t n_out, size_t out_rows, double **out_ptr, double *dummy)
+{
+    mxArray *outs = mxCreateCellMatrix((mwSize)n_out, 1);
+    for (size_t k = 0; k < n_out; k++) {
+        mxArray *col = mxCreateDoubleMatrix((mwSize)out_rows, 1, mxREAL);
+        mxSetCell(outs, (mwIndex)k, col);
+        out_ptr[k] = out_rows == 0 ? dummy : mxGetPr(col);
+    }
+    return outs;
+}
+
 /* One call of the C library for a whole column: outs is a cell of column vectors, status an int32 column.
    With stats_arg >= 0 the argument at that place is the statistics request, the columns follow it, and
    the third result is the statistics structure. */
 static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[], int with_stats)
 {
     char fname[64];
-    size_t n_in = 0;
-    size_t n_out = 0;
     size_t lens[RMX_MAXCOL] = {0};
     const double *in_ptr[RMX_MAXCOL] = {NULL};
     double *out_ptr[RMX_MAXCOL] = {NULL};
@@ -653,9 +673,10 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[],
         fail(RMX_ID, "the bulk call needs a function name");
         return;
     }
-    const int32_t id = rm_steam_function_id(fname);
-    if (id < 0 || rm_steam_function_shape(id, &n_in, &n_out) != 0 || n_in > RMX_MAXCOL || n_out > RMX_MAXCOL ||
-        (size_t)(nrhs - first) != n_in) {
+    size_t n_in = 0;
+    size_t n_out = 0;
+    const int32_t id = bulk_resolve(fname, nrhs - first, &n_in, &n_out);
+    if (id < 0) {
         fail(RMX_ID, "unknown function or wrong number of input arguments");
         return;
     }
@@ -670,12 +691,7 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[],
         return;
     }
     const size_t out_rows = want_values != 0 ? (size_t)rows : 0U;
-    mxArray *outs = mxCreateCellMatrix((mwSize)n_out, 1);
-    for (size_t k = 0; k < n_out; k++) {
-        mxArray *col = mxCreateDoubleMatrix((mwSize)out_rows, 1, mxREAL);
-        mxSetCell(outs, (mwIndex)k, col);
-        out_ptr[k] = out_rows == 0 ? &dummy_out : mxGetPr(col);
-    }
+    mxArray *outs = bulk_alloc_outs(n_out, out_rows, out_ptr, &dummy_out);
     mxArray *status = mxCreateNumericMatrix((mwSize)rows, 1, mxINT32_CLASS, mxREAL);
     bulk_calls++;
     int32_t *codes = rows == 0 ? &dummy_status : (int32_t *)mxGetData(status);
