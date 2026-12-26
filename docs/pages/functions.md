@@ -679,6 +679,24 @@ let rho = property(Property::Density, Property::Pressure, 10.0, Property::Temper
 `property_text(output, input1, value1, input2, value2)` takes names: `"density"` or `"D"`,
 `"P"`, `"T"`. Example: `property_text("D", "P", 10.0, "T", 700.0)?`.
 
+## All properties in one call (Rust now)
+
+This function is in Rust now (`ricemath_steam::whole_task`). The other languages do not have it yet.
+
+**Uncertain form:** `steam_state_u` takes `Measured` values for `p` and `t`. The C forms do not cover it: the result is a record, and each part has its own form for uncertain numbers.
+
+`ricemath_steam::whole_task::steam_state(p, t) -> Result<SteamState, Error>` gives the phase (`Liquid`, `Vapor` or `Supercritical`), the region, the state (`rho`, `v`, `u`, `h`, `s`, `cp`, `cv`, `w`), the saturation temperature at `p`, the saturation pressure at `t`, the difference to saturation (above 0 is superheat, below 0 is subcooling), the viscosity in Pa s and the thermal conductivity in W/(m K), all in one record. `p` is in MPa (absolute, not bar or Pa) and `t` is in K (not degC).
+
+```rust
+use ricemath_steam::whole_task::{Phase, steam_state};
+let s = steam_state(1.0_f64, 300.0)?;
+assert_eq!(s.phase, Phase::Liquid); // rho = 996.96 kg/m3, saturation temperature 453.04 K
+```
+
+It fails when `p` or `t` is NaN, infinite or not more than 0, when a value is outside the range of `state_pt` or `t` is above 1173.15 K, and in region 3 below 647.096 K (the error names `region3`, which needs the density). On the saturation line the liquid side wins; use `saturated_vapor`, `state_px` or `state_tx` for wet steam.
+
+**Sources:** no new source; the function joins the other functions of this page. The critical point values are those of IAPWS-IF97 (locator missing, read none).
+
 ## Ionization constant of water (Rust)
 
 **Uncertain form:** none. The ionization functions take plain numbers only.
