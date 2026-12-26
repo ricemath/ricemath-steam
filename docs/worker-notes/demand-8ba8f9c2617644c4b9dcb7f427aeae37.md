@@ -1,0 +1,2 @@
+- Plan: resolve CHANGELOG.md conflict keeping both sides, no markers, commit. Started.
+- Resolved CHANGELOG.md (kept both bullets), no markers left, committed.
