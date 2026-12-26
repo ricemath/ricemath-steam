@@ -6,9 +6,15 @@ use ricemath_steam::bulk::{
     call_batch_stats, find, merge_statistics,
 };
 
-fn temps(n: usize) -> Vec<f64> {
+fn temps(n: u32) -> Vec<f64> {
     (0..n)
-        .map(|i| if i % 7 == 3 { -1.0 } else { 280.0 + (i as f64) * 0.37 })
+        .map(|i| {
+            if i % 7 == 3 {
+                -1.0
+            } else {
+                280.0 + f64::from(i) * 0.37
+            }
+        })
         .collect()
 }
 
@@ -36,7 +42,10 @@ fn good(t: &[f64]) -> Vec<(u64, f64)> {
 
 fn run(t: &[f64], first: u64, s: &mut RunningSummary) {
     let mut st = vec![0; t.len()];
-    let mut stats = [BulkStatistics { summary: Some(s), ..Default::default() }];
+    let mut stats = [BulkStatistics {
+        summary: Some(s),
+        ..Default::default()
+    }];
     call_batch_stats(id(), &[t], &mut [None], &mut st, first, &mut stats).unwrap();
 }
 
@@ -48,9 +57,10 @@ fn summary_equals_second_pass_and_failed_rows_are_left_out() {
     let g = good(&t);
     assert_eq!(s.count(), g.len() as u64);
     assert_eq!(s.failed(), (t.len() - g.len()) as u64);
-    let mean = g.iter().map(|x| x.1).sum::<f64>() / g.len() as f64;
+    let mean = g.iter().map(|x| x.1).sum::<f64>() / f64::from(u32::try_from(g.len()).unwrap());
     assert!((s.mean().unwrap() - mean).abs() <= 1e-12 * mean.abs());
-    let var = g.iter().map(|x| (x.1 - mean).powi(2)).sum::<f64>() / (g.len() as f64 - 1.0);
+    let var = g.iter().map(|x| (x.1 - mean).powi(2)).sum::<f64>()
+        / (f64::from(u32::try_from(g.len()).unwrap()) - 1.0);
     assert!((s.variance().unwrap() - var).abs() <= 1e-9 * var);
     let mn = g.iter().fold(g[0], |a, b| if b.1 < a.1 { *b } else { a });
     let mx = g.iter().fold(g[0], |a, b| if b.1 > a.1 { *b } else { a });
@@ -88,11 +98,14 @@ fn chunks_continue_on_one_summary() {
 #[test]
 fn groups_have_the_summary_of_their_rows() {
     let t = temps(60);
-    let ids: Vec<u32> = (0..60).map(|i| (i % 3) as u32).collect();
+    let ids: Vec<u32> = (0..60_u32).map(|i| i % 3).collect();
     let mut sums = [RunningSummary::new(); 3];
     let mut st = vec![0; 60];
     let mut stats = [BulkStatistics {
-        groups: Some(Groups { ids: &ids, summaries: &mut sums }),
+        groups: Some(Groups {
+            ids: &ids,
+            summaries: &mut sums,
+        }),
         ..Default::default()
     }];
     call_batch_stats(id(), &[&t], &mut [None], &mut st, 0, &mut stats).unwrap();
@@ -100,7 +113,9 @@ fn groups_have_the_summary_of_their_rows() {
     for (k, s) in sums.iter().enumerate() {
         let rows: Vec<_> = g.iter().filter(|(r, _)| r % 3 == k as u64).collect();
         assert_eq!(s.count(), rows.len() as u64);
-        let mx = rows.iter().fold(*rows[0], |a, b| if b.1 > a.1 { **b } else { a });
+        let mx = rows
+            .iter()
+            .fold(*rows[0], |a, b| if b.1 > a.1 { **b } else { a });
         assert_eq!(s.max(), Some(mx));
     }
 }
@@ -120,11 +135,20 @@ fn limits_and_histogram_equal_second_pass() {
         ..Default::default()
     }];
     call_batch_stats(id(), &[&t], &mut [None], &mut st, 0, &mut stats).unwrap();
-    assert_eq!(limits[0].below, g.iter().filter(|x| x.1 < lo).count() as u64);
-    assert_eq!(limits[1].at_or_above, g.iter().filter(|x| x.1 >= hi).count() as u64);
+    assert_eq!(
+        limits[0].below,
+        g.iter().filter(|x| x.1 < lo).count() as u64
+    );
+    assert_eq!(
+        limits[1].at_or_above,
+        g.iter().filter(|x| x.1 >= hi).count() as u64
+    );
     assert_eq!(h.below(), limits[0].below);
     assert_eq!(h.above(), g.iter().filter(|x| x.1 >= hi).count() as u64);
-    assert_eq!(h.counts().iter().sum::<u64>() + h.below() + h.above(), g.len() as u64);
+    assert_eq!(
+        h.counts().iter().sum::<u64>() + h.below() + h.above(),
+        g.len() as u64
+    );
 }
 
 #[test]
@@ -135,7 +159,10 @@ fn absent_column_gives_the_same_statistics_as_a_stored_column() {
     let mut b = RunningSummary::new();
     let mut p = vec![0.0; 40];
     let mut st = vec![0; 40];
-    let mut stats = [BulkStatistics { summary: Some(&mut b), ..Default::default() }];
+    let mut stats = [BulkStatistics {
+        summary: Some(&mut b),
+        ..Default::default()
+    }];
     call_batch_stats(id(), &[&t], &mut [Some(&mut p)], &mut st, 0, &mut stats).unwrap();
     assert_eq!(a, b);
     assert!(p[3].is_nan());
@@ -174,7 +201,15 @@ fn four_threads_merge_equals_one_call() {
             histogram: Some(h),
             ..Default::default()
         }];
-        call_batch_stats(id(), &[c], &mut [None], &mut st, (k * 25) as u64, &mut stats).unwrap();
+        call_batch_stats(
+            id(),
+            &[c],
+            &mut [None],
+            &mut st,
+            (k * 25) as u64,
+            &mut stats,
+        )
+        .unwrap();
     }
     let mut total_s = RunningSummary::new();
     let mut tb = [0_u64; 5];
@@ -204,9 +239,15 @@ fn four_threads_merge_equals_one_call() {
 #[test]
 fn merge_of_other_parts_is_refused_and_changes_nothing() {
     let mut a = RunningSummary::new();
-    let mut x = BulkStatistics { summary: Some(&mut a), ..Default::default() };
+    let mut x = BulkStatistics {
+        summary: Some(&mut a),
+        ..Default::default()
+    };
     let y = BulkStatistics::default();
-    assert_eq!(merge_statistics(&mut x, &y), Err(CallError::StatisticsShape));
+    assert_eq!(
+        merge_statistics(&mut x, &y),
+        Err(CallError::StatisticsShape)
+    );
 }
 
 #[test]
@@ -229,7 +270,10 @@ fn bad_group_and_bad_count_fail_before_any_write() {
     let mut p = [7.0; 2];
     let mut st = [0; 2];
     let mut stats = [BulkStatistics {
-        groups: Some(Groups { ids: &[0, 2], summaries: &mut sums }),
+        groups: Some(Groups {
+            ids: &[0, 2],
+            summaries: &mut sums,
+        }),
         ..Default::default()
     }];
     let r = call_batch_stats(id(), &[&t], &mut [Some(&mut p)], &mut st, 0, &mut stats);
@@ -237,5 +281,11 @@ fn bad_group_and_bad_count_fail_before_any_write() {
     assert_eq!(p, [7.0; 2]);
     let mut two = [BulkStatistics::default(), BulkStatistics::default()];
     let r = call_batch_stats(id(), &[&t], &mut [None], &mut st, 0, &mut two);
-    assert_eq!(r, Err(CallError::StatisticsCount { expected: 1, got: 2 }));
+    assert_eq!(
+        r,
+        Err(CallError::StatisticsCount {
+            expected: 1,
+            got: 2
+        })
+    );
 }

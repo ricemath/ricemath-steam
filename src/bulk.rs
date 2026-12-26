@@ -682,10 +682,10 @@ pub fn call_batch_f32(
 /// ```
 /// # References
 /// The running mean and variance use the update of Welford (1962) and the merge of two parts
-/// of Chan, Golub and LeVeque (1983), in the shared number crate (`num_core::bulk`).
+/// of Chan, Golub and `LeVeque` (1983), in the shared number crate (`num_core::bulk`).
 /// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
 ///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022
-/// - Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample
+/// - Chan, T. F., Golub, G. H. and `LeVeque`, R. J. (1983). Algorithms for Computing the Sample
 ///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
 ///   doi:10.1080/00031305.1983.10483115
 ///
@@ -767,11 +767,15 @@ pub fn call_batch_stats(
         let v = result.unwrap_or([nan; NO]);
         for (c, o) in outputs.iter_mut().enumerate() {
             if let Some(cell) = o.as_mut().and_then(|o| o.get_mut(r)) {
-                *cell = v[c.min(NO - 1)];
+                *cell = v.get(c).copied().unwrap_or(nan);
             }
         }
         for (c, s) in stats.iter_mut().enumerate() {
-            let value = if *status == 0 { Some(v[c.min(NO - 1)]) } else { None };
+            let value = if *status == 0 {
+                v.get(c).copied()
+            } else {
+                None
+            };
             s.record(row, value).map_err(CallError::Statistics)?;
         }
     }
@@ -801,9 +805,9 @@ pub fn call_batch_stats(
 /// assert_eq!(a.mean(), Some(2.0));
 /// ```
 /// # References
-/// The merge of two running summaries is the pairwise update of Chan, Golub and LeVeque (1983).
+/// The merge of two running summaries is the pairwise update of Chan, Golub and `LeVeque` (1983).
 /// The text was not read for this row; no page or equation is cited.
-/// - Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample
+/// - Chan, T. F., Golub, G. H. and `LeVeque`, R. J. (1983). Algorithms for Computing the Sample
 ///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
 ///   doi:10.1080/00031305.1983.10483115
 /// # See also
