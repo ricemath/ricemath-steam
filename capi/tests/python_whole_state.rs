@@ -26,7 +26,14 @@ fn setup() -> Option<(PathBuf, PathBuf)> {
 fn python_whole_state_tests_pass() {
     let Some((root, lib)) = setup() else { return };
     let done = Command::new("python3")
-        .args(["-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_whole_state.py"])
+        .args([
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "tests/test_whole_state.py",
+        ])
         .current_dir(root.join("python"))
         .env("RICEMATH_STEAM_LIB", &lib)
         .output()
@@ -53,12 +60,18 @@ fn python_numbers_have_the_bits_of_rust() {
         .output()
         .expect("python3 starts");
     let text = String::from_utf8_lossy(&done.stdout).into_owned();
-    assert!(done.status.success(), "{}", String::from_utf8_lossy(&done.stderr));
+    assert!(
+        done.status.success(),
+        "{}",
+        String::from_utf8_lossy(&done.stderr)
+    );
     let bits = |x: Option<f64>| x.map_or_else(|| "none".to_string(), |v| v.to_bits().to_string());
-    for (line, (p, t)) in text
-        .lines()
-        .zip([(1.0, 300.0), (1.0, 573.15), (25.0, 650.0), (0.101_325, 373.15)])
-    {
+    for (line, (p, t)) in text.lines().zip([
+        (1.0, 300.0),
+        (1.0, 573.15),
+        (25.0, 650.0),
+        (0.101_325, 373.15),
+    ]) {
         let r = steam_state(p, t).expect("a valid point");
         let want = [
             Some(r.state.rho),
