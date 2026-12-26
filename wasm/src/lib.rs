@@ -1026,7 +1026,10 @@ mod tests {
         );
         assert_eq!(out.len(), 0);
         let d = f.detail();
-        assert_eq!(d.field.first(), Some(&i8::try_from(b'p').unwrap()));
+        assert_eq!(
+            d.field.first(),
+            Some(&core::ffi::c_char::from_ne_bytes([b'p']))
+        );
         let f = call::<f64>(28, &[1.0], &mut out).unwrap_err();
         let want = surface::surface_tension(1.0_f64).unwrap_err();
         assert_eq!(f.code(), ricemath_steam_capi::error_code(&want, &["t"]));
