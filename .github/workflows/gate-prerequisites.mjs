@@ -14,7 +14,7 @@ const targetMatch = gate.match(/for target in ([^;]+); do\n  require_target/);
 if (!toolMatch || !targetMatch) throw new Error('prerequisite loops not found in tools/gate.sh');
 const tools = toolMatch[1].trim().split(/\s+/);
 const targets = targetMatch[1].trim().split(/\s+/);
-const prefix = gate.slice(0, gate.indexOf('step "fixtures match'));
+const prefix = gate.slice(0, gate.indexOf('step "crates.io package: unpack'));
 const pinMessage = 'workflow action must use a full commit hash and tag comment';
 
 function stubBody(tool, opts) {
