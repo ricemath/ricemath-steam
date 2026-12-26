@@ -289,13 +289,99 @@ export async function load(source) {
   };
   const bulkNames = Object.freeze(Array.from({length: e.rm_steam_wasm_bulk_count()},
     (_, i) => text(e.rm_steam_wasm_bulk_name(i))));
+  const BULK_OPTIONS = ['summary', 'limits', 'histogram', 'groups', 'values', 'column', 'firstRow'];
+  const bad = (reason) => new SteamError(STATUS.BAD_CALL, 'bad_call', '', reason);
+  const SUMMARY_WORDS = 23;
+  /** Reads one summary (23 words, at word `at`) into an object with named fields. */
+  const readSummary = (u, f, at) => Object.freeze({
+    count: Number(u[at]), failed: Number(u[at + 1]),
+    mean: Number.isNaN(f[at + 2]) ? null : f[at + 2],
+    variance: Number.isNaN(f[at + 3]) ? null : f[at + 3],
+    stdDev: Number.isNaN(f[at + 4]) ? null : f[at + 4],
+    min: u[at + 5] ? Object.freeze({row: Number(u[at + 7]), value: f[at + 8]}) : null,
+    max: u[at + 6] ? Object.freeze({row: Number(u[at + 9]), value: f[at + 10]}) : null,
+  });
+  /** Builds the Statistics object from a copy of the words of the module. */
+  const makeStatistics = (words) => {
+    const u = new BigUint64Array(words.buffer, words.byteOffset, words.length);
+    const f = new Float64Array(words.buffer, words.byteOffset, words.length);
+    const nl = Number(u[2]);
+    const bins = Number(u[3]);
+    const ng = Number(u[8]);
+    let at = 9 + SUMMARY_WORDS;
+    const limits = Array.from({length: nl}, (_, k) => Object.freeze({
+      limit: f[at + k], below: Number(u[at + nl + k]), atOrAbove: Number(u[at + 2 * nl + k])}));
+    at += 3 * nl;
+    const histogram = bins > 0 ? Object.freeze({low: f[4], high: f[5],
+      counts: Array.from({length: bins}, (_, k) => Number(u[at + k])),
+      below: Number(u[6]), above: Number(u[7])}) : null;
+    at += bins;
+    const groups = Array.from({length: ng}, (_, k) => readSummary(u, f, at + k * SUMMARY_WORDS));
+    const stats = {summary: readSummary(u, f, 9), limits, histogram, groups, words};
+    Object.defineProperty(stats, 'merge', {value: (other) => mergeStatistics(stats, other)});
+    return Object.freeze(stats);
+  };
+  /**
+   * Joins two statistics of equal shape (limits, histogram edges and bins, groups). The library
+   * does the arithmetic; a different shape throws.
+   */
+  const mergeStatistics = (a, b) => {
+    if (!a?.words || !b?.words) throw bad('merge needs two statistics results');
+    for (const [slot, x] of [[0, a], [1, b]]) {
+      const ptr = e.rm_steam_wasm_stats_slot(slot, x.words.length);
+      if (!ptr) throw bad('statistics allocation failed');
+      new Uint8Array(e.memory.buffer, ptr, 8 * x.words.length).set(
+        new Uint8Array(x.words.buffer, x.words.byteOffset, 8 * x.words.length));
+    }
+    const rc = e.rm_steam_wasm_stats_merge();
+    if (rc !== 0) throw bad('the statistics differ in shape (limits, histogram or groups)');
+    return makeStatistics(copyWords());
+  };
+  const copyWords = () => {
+    const n = e.rm_steam_wasm_stats_words_len();
+    return new BigUint64Array(e.memory.buffer, e.rm_steam_wasm_stats_words_ptr(), n).slice();
+  };
+  /** Checks the options object of the bulk call and sends it to the module. */
+  const prepareStats = (options) => {
+    for (const key of Object.keys(options)) {
+      if (!BULK_OPTIONS.includes(key)) throw bad(`unknown option: ${key}`);
+    }
+    const {limits = [], histogram = null, groups = [], column = 0, firstRow = 0} = options;
+    if (limits.length > 16) throw bad('at most 16 limits');
+    if (histogram !== null && (!Array.isArray(histogram) || histogram.length !== 3
+      || !(histogram[0] < histogram[1]) || !(histogram[2] >= 1))) {
+      throw bad('histogram needs [low, high, bins] with low < high and at least 1 bin');
+    }
+    if (!Number.isInteger(column) || column < 0 || !Number.isInteger(firstRow) || firstRow < 0) {
+      throw bad('column and firstRow are whole numbers from 0');
+    }
+    if (groups.length > 0 && groups.some((g) => !Number.isInteger(g) || g < 0 || g > 63)) {
+      throw bad('a group number is a whole number from 0 to 63');
+    }
+    const wantsGroups = groups.length > 0;
+    const ptr = e.rm_steam_wasm_stats_prepare(column, firstRow, limits.length,
+      histogram ? histogram[2] : 0, wantsGroups ? 64 : 0, groups.length, options.values === false ? 0 : 1);
+    if (!ptr) throw bad('statistics allocation failed');
+    const aux = new Float64Array(e.memory.buffer, ptr, 2 + limits.length);
+    aux[0] = histogram ? histogram[0] : 0;
+    aux[1] = histogram ? histogram[1] : 0;
+    limits.forEach((x, k) => { aux[2 + k] = x; });
+    new Uint32Array(e.memory.buffer, e.rm_steam_wasm_stats_ids_ptr(), groups.length).set(groups);
+  };
   /**
    * One call into the module for a whole column. Each input is a Float64Array (or an array) of
-   * the rows, or of one value that is used for every row.
-   * @param {string} name @param {...(Float64Array | readonly number[])} columns
+   * the rows, or of one value that is used for every row. The last argument may be an options
+   * object (not an array) that asks for statistics: {summary, limits, histogram: [low, high, bins],
+   * groups, values: false, column, firstRow}. The module makes them inside the one call; the
+   * result then has a `statistics` field. An unknown key throws a bad_call error.
+   * @param {string} name @param {...(Float64Array | readonly number[] | object)} args
    * @returns {import('./steam.d.ts').BulkResult}
    */
-  const bulk = (name, ...columns) => {
+  const bulk = (name, ...args) => {
+    const last = args[args.length - 1];
+    const options = last !== null && typeof last === 'object' && !Array.isArray(last)
+      && !ArrayBuffer.isView(last) ? args.pop() : null;
+    const columns = args;
     const id = bulkNames.indexOf(name);
     if (id < 0) throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', 'unknown function name');
     const shape = e.rm_steam_wasm_bulk_shape(id);
@@ -314,17 +400,24 @@ export async function load(source) {
       new Float64Array(e.memory.buffer, at, c.length).set(c);
       at += 8 * c.length;
     }
-    const rc = e.rm_steam_wasm_bulk_call(id);
+    if (options) prepareStats(options);
+    const wanted = options && (options.summary || options.limits || options.histogram
+      || options.groups || options.values === false);
+    const rc = wanted ? e.rm_steam_wasm_bulk_call_stats(id) : e.rm_steam_wasm_bulk_call(id);
     if (rc !== 0) {
       const reason = rc === -3 ? 'an input length is not the rows and not 1' : 'the bulk call failed';
       throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', reason);
     }
     const out = e.rm_steam_wasm_bulk_out_ptr();
-    const outputs = Array.from({length: results},
-      (_, k) => new Float64Array(e.memory.buffer, out + 8 * k * rows, rows).slice());
+    const keep = !options || options.values !== false;
+    const outputs = keep ? Array.from({length: results},
+      (_, k) => new Float64Array(e.memory.buffer, out + 8 * k * rows, rows).slice()) : [];
     const status = new Int32Array(e.memory.buffer, e.rm_steam_wasm_bulk_status_ptr(), rows).slice();
-    return Object.freeze({outputs, status});
+    return Object.freeze(wanted ? {outputs, status, statistics: makeStatistics(copyWords())}
+      : {outputs, status});
   };
-  return Object.freeze({version, exports: e, functionNames, bulkNames, bulk,
+  /** Joins two statistics results (the merge function); see `Statistics.merge`. */
+  const statsMerge = (a, b) => mergeStatistics(a, b);
+  return Object.freeze({version, exports: e, functionNames, bulkNames, bulk, statsMerge,
     f64: precision(false), f32: precision(true)});
 }

@@ -1,1 +1,2 @@
 start: add bulk stats to wasm (options obj) + fortran (optional args); mirror BULK-4/-1 pattern
+wasm: stats.rs (words layout) + lib.rs bulk_run done; next JS wrapper, d.ts, tests, docs, fortran

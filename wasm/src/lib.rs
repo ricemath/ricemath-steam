@@ -20,7 +20,7 @@ use ricemath_steam::{ionization, state_pairs};
 use ricemath_steam::{surface, viscosity};
 use ricemath_steam_capi::{RmSteamErrorDetail, fault_of, region_code};
 
-mod stats;
+pub mod stats;
 
 /// Status of a call that the module refuses: wrong count, unknown number or list too long.
 pub const RM_STEAM_WASM_BAD_CALL: i32 = 100;

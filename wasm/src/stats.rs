@@ -22,7 +22,6 @@ use ricemath_steam_capi::{
 
 use super::{MAX_VALUES, address, bulk_run};
 
-const HEAD: usize = 9;
 const SUMMARY_WORDS: usize = 23;
 const NONE: usize = 0;
 
@@ -148,48 +147,66 @@ impl Owned {
         w
     }
 
-    /// Reads the words of `words`; `None` when the length does not fit the header.
+    /// Reads the words of `w`; `None` when the length does not fit the header.
     fn from_words(w: &[u64]) -> Option<Self> {
-        let head = w.get(..HEAD)?;
-        let n = usize::try_from(head[2]).ok()?;
-        let bins = usize::try_from(head[3]).ok()?;
-        let ng = usize::try_from(head[8]).ok()?;
-        if n > RM_STEAM_STATS_MAX_LIMITS || ng > RM_STEAM_STATS_MAX_GROUPS || bins > MAX_VALUES {
+        let mut r = Reader(w);
+        let column = usize::try_from(r.one()?).ok()?;
+        let first_row = r.one()?;
+        let n = usize::try_from(r.one()?).ok()?;
+        let bins = usize::try_from(r.one()?).ok()?;
+        let low = f64::from_bits(r.one()?);
+        let high = f64::from_bits(r.one()?);
+        let hist_below = r.one()?;
+        let hist_above = r.one()?;
+        let n_groups = usize::try_from(r.one()?).ok()?;
+        if n > RM_STEAM_STATS_MAX_LIMITS || n_groups > RM_STEAM_STATS_MAX_GROUPS || bins > MAX_VALUES
+        {
             return None;
         }
-        let want = HEAD + SUMMARY_WORDS * (1 + ng) + 3 * n + bins;
-        if w.len() != want {
+        let summary = get_summary(r.many(SUMMARY_WORDS)?)?;
+        let limits = r.many(n)?.iter().map(|b| f64::from_bits(*b)).collect();
+        let below = r.many(n)?.to_vec();
+        let above = r.many(n)?.to_vec();
+        let counts = r.many(bins)?.to_vec();
+        let mut groups = Vec::new();
+        for _ in 0..n_groups {
+            groups.push(get_summary(r.many(SUMMARY_WORDS)?)?);
+        }
+        if !r.0.is_empty() {
             return None;
         }
-        let mut at = HEAD;
-        let mut take = |k: usize| {
-            let part = &w[at..at + k];
-            at += k;
-            part
-        };
-        let summary = get_summary(take(SUMMARY_WORDS));
-        let limits = take(n).iter().map(|b| f64::from_bits(*b)).collect();
-        let below = take(n).to_vec();
-        let above = take(n).to_vec();
-        let counts = take(bins).to_vec();
-        let groups = (0..ng).map(|_| get_summary(take(SUMMARY_WORDS))).collect();
         Some(Self {
-            column: usize::try_from(head[0]).ok()?,
-            first_row: head[1],
+            column,
+            first_row,
             limits,
             bins,
-            low: f64::from_bits(head[4]),
-            high: f64::from_bits(head[5]),
+            low,
+            high,
             ids: Vec::new(),
-            n_groups: ng,
+            n_groups,
             summary,
             below,
             above,
             counts,
-            hist_below: head[6],
-            hist_above: head[7],
+            hist_below,
+            hist_above,
             groups,
         })
+    }
+}
+
+/// A cursor over the words of a result.
+struct Reader<'a>(&'a [u64]);
+
+impl<'a> Reader<'a> {
+    fn many(&mut self, k: usize) -> Option<&'a [u64]> {
+        let (head, rest) = self.0.split_at_checked(k)?;
+        self.0 = rest;
+        Some(head)
+    }
+
+    fn one(&mut self) -> Option<u64> {
+        self.many(1)?.first().copied()
     }
 }
 
@@ -210,24 +227,36 @@ fn put_summary(w: &mut Vec<u64>, s: &RmSteamSummary) {
     w.extend(s.state);
 }
 
-fn get_summary(w: &[u64]) -> RmSteamSummary {
+fn get_summary(w: &[u64]) -> Option<RmSteamSummary> {
+    let mut r = Reader(w);
+    let count = r.one()?;
+    let failed = r.one()?;
+    let mean = f64::from_bits(r.one()?);
+    let variance = f64::from_bits(r.one()?);
+    let std_dev = f64::from_bits(r.one()?);
+    let has_min = i32::from(r.one()? != 0);
+    let has_max = i32::from(r.one()? != 0);
+    let min_row = r.one()?;
+    let min = f64::from_bits(r.one()?);
+    let max_row = r.one()?;
+    let max = f64::from_bits(r.one()?);
     let mut state = [0_u64; 12];
-    state.copy_from_slice(&w[11..SUMMARY_WORDS]);
-    RmSteamSummary {
+    state.copy_from_slice(r.many(12)?);
+    Some(RmSteamSummary {
         size: size_of::<RmSteamSummary>(),
-        count: w[0],
-        failed: w[1],
-        mean: f64::from_bits(w[2]),
-        variance: f64::from_bits(w[3]),
-        std_dev: f64::from_bits(w[4]),
-        has_min: i32::from(w[5] != 0),
-        has_max: i32::from(w[6] != 0),
-        min_row: w[7],
-        min: f64::from_bits(w[8]),
-        max_row: w[9],
-        max: f64::from_bits(w[10]),
+        count,
+        failed,
+        mean,
+        variance,
+        std_dev,
+        has_min,
+        has_max,
+        min_row,
+        min,
+        max_row,
+        max,
         state,
-    }
+    })
 }
 
 struct Work {
@@ -367,10 +396,8 @@ pub extern "C" fn rm_steam_wasm_stats_slot(slot: u32, n: u32) -> u32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_steam_wasm_stats_merge() -> i32 {
     let parsed = with_work(|w| {
-        (
-            Owned::from_words(&w.slots[0]),
-            Owned::from_words(&w.slots[1]),
-        )
+        let [x, y] = &w.slots;
+        (Owned::from_words(x), Owned::from_words(y))
     });
     let (Some(mut a), Some(mut b)) = parsed else {
         return -5;
