@@ -11,9 +11,9 @@ fixture: values.tsv region3
 formula: "Helmholtz function phi = n1 ln(delta) + sum n delta^I tau^J, delta = rho / 322, tau = 647.096 K / t (module doc of src/region3.rs)"
 range_note: "rho > 0, 623.15 <= t <= 863.15 K; region boundaries not checked; rows within 15 K of the critical temperature have their own k"
 citations:
-  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read"
-    locator: "missing"
-    read: none
+  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; read directly in docs/sources (2026-12-26)"
+    locator: "Section 7, Eq. (28), Table 30 (p. 30)"
+    read: direct
     work: iapws_r7_97
 validation:
   - route: O

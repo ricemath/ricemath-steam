@@ -12,9 +12,9 @@ fixture: values.tsv b23_pressure
 formula: "p = n1 + n2 t + n3 t^2; t = n4 + sqrt((p - n5) / n3) (module doc of src/b23.rs)"
 range_note: "623.15 <= t <= 863.15 K; 16.5291643 <= p <= 100 MPa; route S is the inverse form (agrees to 1e-10)"
 citations:
-  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read"
-    locator: "missing"
-    read: none
+  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; read directly in docs/sources (2026-12-26)"
+    locator: "Section 4, Eqs. (5) and (6), Table 1 (pp. 5-6)"
+    read: direct
     work: iapws_r7_97
 validation:
   - route: O

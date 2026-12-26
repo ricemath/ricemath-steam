@@ -11,9 +11,9 @@ fixture: values.tsv region5
 formula: "g = ln(pi) + sum n0 tau^J0 + sum n pi^I tau^J, pi = p / 1 MPa, tau = 1000 K / t (2007 revision; module doc of src/region5.rs)"
 range_note: "0 < p <= 50 MPa, 1073.15 <= t <= 2273.15 K"
 citations:
-  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; the equations, coefficients and verification values as recalled by the seed author and checked against each other to the printed digits; release not read"
-    locator: "missing"
-    read: none
+  - source: "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; read directly in docs/sources (2026-12-26)"
+    locator: "Section 9, Eqs. (32) to (34), Tables 37 and 38 (pp. 36-38)"
+    read: direct
     work: iapws_r7_97
 validation:
   - route: O
