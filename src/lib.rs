@@ -67,6 +67,7 @@ mod steam_u;
 
 pub mod b23;
 pub mod batch;
+pub mod bulk;
 pub mod by_name;
 pub mod conductivity;
 pub mod conductivity_critical;
@@ -84,6 +85,11 @@ pub mod state_pairs;
 pub mod surface;
 pub mod uncertain;
 pub mod viscosity;
+
+/// The Rust examples of the bulk guide, run as doc tests (`docs/guide/bulk-data.md`).
+#[cfg(doctest)]
+#[doc = include_str!("../docs/guide/bulk-data.md")]
+pub struct BulkGuideExamples;
 
 pub use error::Error;
 pub use float::Float;

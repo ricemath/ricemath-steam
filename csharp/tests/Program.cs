@@ -59,7 +59,7 @@ void Coverage()
         MethodInfo[] methods = typeof(Steam).GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Where(x => x.Name == Pascal(baseName)).ToArray();
         Type want = f32 ? typeof(float) : typeof(double);
-        bool any = methods.Any(x => x.GetParameters().Length == 0 || x.GetParameters().All(p => p.ParameterType == want));
+        bool any = methods.Any(x => x.GetParameters().Length == 0 || x.GetParameters().All(p => p.ParameterType == want || p.ParameterType == typeof(int) || p.ParameterType == typeof(string)));
         Require(any, $"{name} has no C# method {Pascal(baseName)}");
     }
 }
@@ -252,7 +252,246 @@ void Shapes()
     Require(Math.Abs(s.Rho - Steam.Region1(3.0, 300.0).Rho) < 1e-3 * s.Rho, "f32 density");
 }
 
-foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes })
+// New pairs, the ionization constant and the property call: the reference files of tests/data, read in place.
+void Pairs()
+{
+    int rows = 0;
+    foreach (string line in File.ReadLines(Path.Combine(root, "tests/data/state_pairs.tsv")))
+    {
+        if (line.StartsWith('#') || line.StartsWith("kind\t", StringComparison.Ordinal))
+        {
+            continue;
+        }
+
+        string[] c = line.Split('\t');
+        double p = Num(c[2]), t = Num(c[3]), v = Num(c[4]), h = Num(c[6]), s = Num(c[7]);
+        if (c[0] == "wet")
+        {
+            State w = Steam.StateTx(t, Num(c[1]));
+            Require(Math.Abs(w.P - p) <= 1e-8 * p && Math.Abs(w.H - h) <= 1e-8 * Math.Abs(h) + 1e-8, $"state_tx {t}");
+            State wp = Steam.StatePx(p, Num(c[1]));
+            Require(Math.Abs(wp.T - t) <= 1e-7 * t, $"state_px {p}: t {wp.T} want {t}");
+            rows++;
+            continue;
+        }
+
+        State a = Steam.StateTv(t, v);
+        Require(Math.Abs(a.P - p) <= 1e-6 * p + 1e-9, $"state_tv {t} {v}: p {a.P} want {p}");
+        State b = Steam.StateTrho(t, 1.0 / v);
+        Require(Math.Abs(b.P - p) <= 1e-6 * p + 1e-9, $"state_trho {t}: p {b.P} want {p}");
+        try
+        {
+            State d = Steam.StatePv(p, v);
+            Require(Math.Abs(d.T - t) <= 1e-6 * t, $"state_pv {p} {v}: t {d.T} want {t}");
+        }
+        catch (SteamException)
+        {
+            // Two states have this (p, v): an error, as in the Rust function.
+        }
+
+        rows++;
+    }
+
+    Require(rows > 20, "too few rows in state_pairs.tsv: " + rows);
+    int checks = 0;
+    foreach (string line in File.ReadLines(Path.Combine(root, "tests/data/ionization_reference.tsv")))
+    {
+        if (line.StartsWith('#'))
+        {
+            continue;
+        }
+
+        string[] c = line.Split('\t');
+        double want = Num(c[3]);
+        double got = Steam.IonizationPkw(Num(c[1]), Num(c[2]) * 1000.0);
+        Require(Math.Abs(got - want) <= (c[0] == "check" ? 1e-5 : 1e-9 * Math.Abs(want)), $"ionization_pkw {c[1]} {c[2]}: {got} want {want}");
+        checks++;
+    }
+
+    Require(checks > 3, "too few ionization rows");
+    double byCode = Steam.Property(1, 0, 400.0, 3, 5.0);
+    double byName = Steam.PropertyText("p", "t", 400.0, "s", 5.0);
+    Require(byCode == byName && byCode > 0, $"property by code {byCode} and by name {byName}");
+    Require(Math.Abs(Steam.NeutralPh(0.1, 300.0) - Steam.IonizationPkwPt(0.1, 300.0) / 2) < 1e-12, "neutral pH");
+    Require(Steam.PressuresTs(500.0, 7.0).Length == 2, "pressures_ts length");
+    Require(Steam.StateTs(500.0f, 7.0f).T > 0f && Steam.IonizationPkw(300f, 1000f) > 0f, "f32 forms");
+    SteamException e1 = Assert(() => Steam.StateTv(double.NaN, 1.0));
+    Require(e1.Kind == ErrorKind.InvalidInput, "state_tv NaN: " + e1.Kind);
+    SteamException e2 = Assert(() => Steam.PropertyText("zz", "t", 400.0, "s", 5.0));
+    Require(e2.Kind == ErrorKind.InvalidInput, "property unknown name: " + e2.Kind);
+    SteamException e3 = Assert(() => Steam.IonizationPkw(-1.0, 1000.0));
+    Require(e3.Kind is ErrorKind.InvalidInput or ErrorKind.OutOfRange, "ionization bad t: " + e3.Kind);
+}
+
+// Plain calls with double and float arguments must compile without a cast and keep their bits.
+void PlainCalls()
+{
+    State a = Steam.Region1(3.0, 300.0);
+    StateF32 b = Steam.Region1(3.0f, 300.0f);
+    double c = Steam.SaturationPressure(400.0);
+    float d = Steam.SaturationPressure(400.0f);
+    double e = Steam.ThermalConductivity(1.0, 500.0);
+    double[] f = Steam.ThermalCoefficientsPt(1.0, 500.0);
+    Require(a.H > 0 && b.H > 0 && c > 0 && d > 0 && e > 0 && f.Length == 3, "plain calls");
+    Require(BitConverter.DoubleToInt64Bits(Steam.Region1(new Measured(3.0, 0.05), new Measured(300.0, 2.0)).H.Value)
+        == BitConverter.DoubleToInt64Bits(a.H), "uncertain value differs from plain value");
+    Require(BitConverter.DoubleToInt64Bits(Steam.SaturationPressure(Measured.Exact(400.0)).Value)
+        == BitConverter.DoubleToInt64Bits(c), "exact input value differs from plain value");
+    Require(Steam.SaturationPressure(Measured.Exact(400.0)).StdDev == 0.0, "exact input gives std_dev 0");
+}
+
+// Reference table: value and gradient of each row, at the relative tolerance 1e-9.
+void UncertainReference()
+{
+    int rows = 0;
+    foreach (string line in File.ReadLines(Path.Combine(root, "tests/data/uncertain_reference.tsv")))
+    {
+        if (line.StartsWith('#') || line.Length == 0)
+        {
+            continue;
+        }
+
+        string[] c = line.Split('\t');
+        string name = c[0] == "conductivity_background" ? "thermal_conductivity_background" : c[0];
+        double[] x = c[1].Split(',').Select(Num).ToArray();
+        int k = int.Parse(c[2], CultureInfo.InvariantCulture);
+        double[] want = c[3..].Select(Num).ToArray();
+        MethodInfo? method = typeof(Steam).GetMethod(Pascal(name), Enumerable.Repeat(typeof(Measured), x.Length).ToArray());
+        if (method == null)
+        {
+            failures.Add($"uncertain {name}: no overload");
+            continue;
+        }
+
+        object? got = method.Invoke(null, x.Select(v => (object)Measured.Exact(v)).ToArray());
+        MeasuredResult[] outs = got switch
+        {
+            StateMeasured s => s.ToArray(),
+            MeasuredResult[] m => m,
+            MeasuredResult one => [one],
+            _ => throw new InvalidOperationException(name),
+        };
+        MeasuredResult r = outs[k];
+        bool Near(double g, double w, double scale) =>
+            Math.Abs(g - w) <= (1e-9 * Math.Max(Math.Abs(g), Math.Abs(w))) + (1e-14 * (1.0 + Math.Abs(scale)));
+        Require(Near(r.Value, want[0], 0.0), $"{line}: value {r.Value}");
+        Require(r.StdDev == 0.0, $"{line}: std_dev {r.StdDev}");
+        for (int i = 0; i < x.Length; i++)
+        {
+            Require(Near(r.Gradient[i], want[1 + i], r.Value), $"{line}: gradient {i} {r.Gradient[i]}");
+        }
+
+        rows++;
+    }
+
+    Require(rows > 250, "uncertain reference rows: " + rows);
+}
+
+// A measured input: std_dev propagates, a limit gives a warning, a bad std_dev is an error.
+void UncertainBehaviour()
+{
+    MeasuredResult sat = Steam.SaturationPressure(new Measured(400.0, 1.0));
+    double slope = Steam.SaturationPressureSlope(400.0);
+    Require(Math.Abs(sat.StdDev - Math.Abs(slope)) < 1e-6 * Math.Abs(slope) && sat.Warnings.Count == 0, $"std_dev {sat.StdDev} slope {slope}");
+    MeasuredResult edge = Steam.SaturationPressure(new Measured(273.4, 0.2));
+    Require(edge.Warnings.Count == 1 && edge.Warnings[0].StartsWith("near_limit", StringComparison.Ordinal)
+        && edge.ToString().Contains("near_limit", StringComparison.Ordinal), "near_limit warning: " + edge);
+    double cov = Steam.Region1Propagate([3.0, 300.0], [0.05, 2.0], [1.0, 0.5, 0.5, 1.0]).H.StdDev;
+    double ind = Steam.Region1Propagate([3.0, 300.0], [0.05, 2.0], default).H.StdDev;
+    Require(cov != ind, "correlation matrix has no effect");
+    foreach (double bad in new[] { -1.0, double.NaN, double.PositiveInfinity })
+    {
+        SteamException e = Assert(() => Steam.SaturationPressure(new Measured(400.0, bad)));
+        Require(e.Kind == ErrorKind.InvalidStdDev && e.Message.Contains("std_dev", StringComparison.Ordinal), "bad std_dev: " + e.Message);
+    }
+
+    SteamException range = Assert(() => Steam.SaturationPressure(new Measured(-1.0, 1.0)));
+    Require(range.Kind is ErrorKind.InvalidInput or ErrorKind.OutOfRange, "nominal outside range: " + range.Kind);
+}
+
+// The example on csharp/README.md prints the text of the page.
+void ReadmeExample()
+{
+    string readme = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
+    Match m = Regex.Match(readme, @"## Numbers with an uncertainty.*?```text\n(.*?)```", RegexOptions.Singleline);
+    Require(m.Success, "README has no uncertainty example");
+    StateMeasured s = Steam.Region1(new Measured(3.0, 0.05), new Measured(300.0, 2.0));
+    MeasuredResult ps = Steam.SaturationPressure(new Measured(273.4, 0.2));
+    string text = FormattableString.Invariant($"h = {s.H.Value:F6} +/- {s.H.StdDev:F6} kJ/kg\n{ps}\n");
+    Require(m.Success && m.Groups[1].Value == text, "README output differs: " + text);
+}
+
+
+void Bulk()
+{
+    bool Same(double a, double b) => BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b);
+
+    // Scenario: good rows agree and the bad row is marked (bad row first and last).
+    double[] temps = { -1.0, 300.0, 400.0, 450.0, 500.0, 700.0 };
+    BulkResult r = Steam.Bulk("saturation_pressure", temps);
+    for (int i = 0; i < temps.Length; i++)
+    {
+        try
+        {
+            double plain = Steam.SaturationPressure(temps[i]);
+            Require(r.Status[i] == 0 && Same(r.Outputs[0][i], plain), $"bulk row {i} differs from the plain call");
+        }
+        catch (SteamException)
+        {
+            Require(r.Status[i] != 0 && double.IsNaN(r.Outputs[0][i]), $"bulk bad row {i} not marked");
+        }
+    }
+
+    Require(r.Status[0] == 1 && r.Status[5] == 2, "bulk codes: first 1, last 2");
+
+    // Scenario: one library call for 1000 rows.
+    double[] many = Enumerable.Range(0, 1000).Select(i => 280.0 + (0.3 * i)).ToArray();
+    long before = Steam.BulkCalls;
+    BulkResult big = Steam.Bulk("saturation_pressure", many);
+    Require(Steam.BulkCalls - before == 1, "bulk: one call into the C library");
+    Require(big.Status.Length == 1000 && Same(big.Outputs[0][777], Steam.SaturationPressure(many[777])), "bulk row 777");
+
+    // Scenario: a constant input applies to each row.
+    double[] rho = { 900.0, 950.0, 1000.0 };
+    BulkResult v = Steam.Bulk("viscosity", rho, new[] { 400.0 });
+    for (int i = 0; i < rho.Length; i++)
+    {
+        Require(Same(v.Outputs[0][i], Steam.Viscosity(rho[i], 400.0)), $"bulk constant second input, row {i}");
+    }
+
+    BulkResult w = Steam.Bulk("viscosity", new[] { 1000.0 }, new[] { 400.0, 500.0 });
+    Require(Same(w.Outputs[0][1], Steam.Viscosity(1000.0, 500.0)), "bulk constant first input");
+
+    // Scenario: edge lengths follow the C rule.
+    BulkResult empty = Steam.Bulk("saturation_pressure", Array.Empty<double>());
+    Require(empty.Status.Length == 0 && empty.Outputs[0].Length == 0, "bulk empty column");
+    BulkResult one = Steam.Bulk("saturation_pressure", new[] { 300.0 });
+    Require(one.Status.Length == 1 && Same(one.Outputs[0][0], Steam.SaturationPressure(300.0)), "bulk one row");
+    BulkResult st = Steam.Bulk("saturated_liquid", new[] { 300.0, 400.0 });
+    Require(st.Outputs.Length == 10 && Same(st.Outputs[1][1], Steam.SaturatedLiquid(400.0).T), "bulk state columns");
+    foreach (Action refused in new Action[]
+    {
+        () => Steam.Bulk("viscosity", new[] { 900.0, 950.0, 1000.0 }, new[] { 400.0, 500.0 }),
+        () => Steam.Bulk("viscosity", Array.Empty<double>(), new[] { 400.0, 500.0 }),
+        () => Steam.Bulk("no_such_function", new[] { 1.0 }),
+        () => Steam.Bulk("viscosity", new[] { 1.0 }),
+    })
+    {
+        bool refusedCall = false;
+        try
+        {
+            refused();
+        }
+        catch (ArgumentException)
+        {
+            refusedCall = true;
+        }
+
+        Require(refusedCall, "bulk: a bad call was accepted");
+    }
+}
+
+foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes, Pairs, Bulk, PlainCalls, UncertainReference, UncertainBehaviour, ReadmeExample })
 {
     test();
 }

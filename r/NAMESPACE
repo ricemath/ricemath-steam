@@ -1,6 +1,8 @@
 # Names of the exported functions.
 useDynLib(ricemathsteam, .registration = TRUE)
 export(steam_version)
+export(steam_bulk)
+export(steam_bulk_calls)
 export(region1)
 export(region1_f32)
 export(region2)

@@ -1,6 +1,6 @@
 # steam, for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-steam/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-steam/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-steam/blob/main/cobol/README.md)
 
 This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K, and you learn its density and enthalpy.
 
@@ -8,7 +8,28 @@ This package is the Java version, in the package `com.ricemath.steam`. It uses t
 
 ## Install
 
-Add one dependency. The jar holds the C library for each platform, so you install no C library. You need Java 22 or later.
+You need Java 22 or later. The package is not on Maven Central yet. Until then, build it from the source. You need the Rust tools.
+
+```sh
+git clone https://github.com/ricemath/ricemath-steam.git
+cd ricemath-steam
+cargo build --release -p ricemath-steam-capi
+mkdir -p java/out
+javac --release 22 -d java/out java/src/main/java/com/ricemath/steam/*.java
+jar --create --file java/ricemath-steam.jar -C java/out .
+```
+
+Run your program with the jar, the C library and native access on:
+
+```sh
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
+  -cp java/ricemath-steam.jar:. YourProgram
+```
+
+The system property `ricemath.steam.lib` names the C library.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -26,25 +47,7 @@ Gradle:
 implementation 'com.ricemath:ricemath-steam:0.1.2'
 ```
 
-Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.steam.lib`.
-
-To build the package from a checkout instead, you need the Rust tools.
-
-```sh
-git clone https://github.com/ricemath/ricemath-steam.git
-cd ricemath-steam
-cargo build --release -p ricemath-steam-capi
-mkdir -p java/out
-javac --release 22 -d java/out java/src/main/java/com/ricemath/steam/*.java
-```
-
-Run your program with the C library and with native access on:
-
-```sh
-java --enable-native-access=ALL-UNNAMED \
-  -Dricemath.steam.lib=target/release/libricemath_steam_capi.so \
-  -cp java/out:. YourProgram
-```
+The jar will hold the C library for each platform, so you install no C library. Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.steam.lib`.
 
 The package looks for the C library in this order:
 
@@ -519,6 +522,85 @@ No function takes a callback or a slice, so none of them needs the special handl
 - **Errors:** `INVALID_INPUT` if `p` is not finite and above 0, or `s` is not finite. `OUT_OF_RANGE` if `p` is above 50 or the entropy gives a temperature outside region 5: pass an entropy that fits. `NO_VALUE` if a field is not finite.
 - **Method:** Solves the region 5 entropy equation for the temperature by bisection.
 
+### `statePx`
+
+- **In plain words:** Tells you the state of water when you know its pressure and steam quality.
+- **Call:** `State statePx(double p, double x)` and `StateF32 statePx(float p, float x)`
+- **Inputs:** `p` in MPa, `x` in dimensionless.
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `stateTx`
+
+- **In plain words:** Tells you the state of water when you know its temperature and steam quality.
+- **Call:** `State stateTx(double t, double x)` and `StateF32 stateTx(float t, float x)`
+- **Inputs:** `t` in K, `x` in dimensionless.
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `stateTv`
+
+- **In plain words:** Tells you the state of water when you know its temperature and specific volume.
+- **Call:** `State stateTv(double t, double v)` and `StateF32 stateTv(float t, float v)`
+- **Inputs:** `t` in K, `v` in m3/kg.
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `stateTrho`
+
+- **In plain words:** Tells you the state of water when you know its temperature and density.
+- **Call:** `State stateTrho(double t, double rho)` and `StateF32 stateTrho(float t, float rho)`
+- **Inputs:** `t` in K, `rho` in kg/m3.
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `statePv`
+
+- **In plain words:** Tells you the state of water when you know its pressure and specific volume.
+- **Call:** `State statePv(double p, double v)` and `StateF32 statePv(float p, float v)`
+- **Inputs:** `p` in MPa, `v` in m3/kg.
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `stateHs`
+
+- **In plain words:** Tells you the state of water when you know its enthalpy and entropy.
+- **Call:** `State stateHs(double h, double s)` and `StateF32 stateHs(float h, float s)`
+- **Inputs:** `h` in kJ/kg, `s` in kJ/(kg K).
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `stateTs`
+
+- **In plain words:** Tells you the state of water when you know its temperature and entropy.
+- **Call:** `State stateTs(double t, double s)` and `StateF32 stateTs(float t, float s)`
+- **Inputs:** `t` in K, `s` in kJ/(kg K).
+- **Result:** a `State` (or a `StateF32` for `float` input).
+- **Errors:** `INVALID_INPUT` if an input is not finite. `OUT_OF_RANGE` if no state, or more than one state, fits the pair. A pair with two states is an error, not a guess.
+
+### `pressuresTs`
+
+- **In plain words:** Gives the pressures of liquid water that have a given temperature and entropy.
+- **Call:** `double[] pressuresTs(double t, double s)` and `float[] pressuresTs(float t, float s)`
+- **Inputs:** `t` in K, `s` in kJ/(kg K).
+- **Result:** an array of two values in MPa. The second is NaN when there is one root. When `stateTs` throws "ambiguous", `expectedValue()` and `foundValue()` of the `SteamException` hold the same two pressures.
+- **Errors:** `INVALID_INPUT` or `OUT_OF_RANGE` as for `stateTs`.
+
+### `ionizationPkw`, `ionizationPkwPt`, `ionizationPkwSaturatedLiquid`, `neutralPh`
+
+- **In plain words:** The ionization constant pKw of water, and the neutral pH, from the IAPWS release.
+- **Call:** `double ionizationPkw(double t, double rho)`, `double ionizationPkwPt(double p, double t)`, `double ionizationPkwSaturatedLiquid(double t)`, `double neutralPh(double p, double t)`, each also with `float`.
+- **Inputs:** `t` in K, `rho` in kg/m3, `p` in MPa.
+- **Result:** a number without unit.
+- **Errors:** `INVALID_INPUT` or `OUT_OF_RANGE` when the input is outside the limits of the release.
+
+### `property` and `propertyText`
+
+- **In plain words:** Gives any property from any supported pair of inputs. `property` takes integer codes, `propertyText` takes short names such as `"D"`, `"P"`, `"T"` or long names such as `"density"`.
+- **Call:** `double property(int output, int input1, double value1, int input2, double value2)` and `double propertyText(String output, String input1, double value1, String input2, double value2)`, each also with `float`.
+- **Result:** the property in the unit of the state fields.
+- **Errors:** `INVALID_INPUT` for an unknown name or code or a pair that is not supported.
+
 ### `statePh`
 
 - **In plain words:** Tells you the state of single-phase water, when you know its pressure and enthalpy. The function finds the temperature for you.
@@ -728,6 +810,8 @@ The conductivity, metastable vapor, dielectric and refractive functions are avai
 
 ## Numbers with an uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
+
 You can skip this section. The plain calls above do not change: they take the same arguments and give the same bits as before. A program that has a measured number with a standard deviation can use the `Measured` form of the same method. Give each input as `new Measured(value, stdDev)`, in the order of the plain call. A standard deviation of 0 means an exact input.
 
 The plain call and the uncertain call side by side:
@@ -744,6 +828,10 @@ double[] gradient = hu.gradient(); // the derivative with respect to each input
 ```
 
 Plain calls do not change. A method with several outputs gives an `UncertainState` (or an array of `UncertainResult`). An optional last argument `double[][] corr` gives the correlation matrix of the inputs. When a result is within 2 standard deviations of an input limit, `warnings()` holds `near_limit: <input>`. When an output jumps at a seam, that output is unavailable and `reason()` says why; the other outputs stay normal. A call that the C library rejects throws a `SteamException` that names the reason and the input. The list of covered methods is in [docs/uncertainty-scope.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/uncertainty-scope.md).
+
+## Bulk call for a whole column
+
+`Steam.bulk(name, columns...)` runs one of the 45 functions of the bulk table on a whole column with one call into the C library. Each input is a `double[]` of the rows, or of one value that is used for every row. It returns `BulkResult` with `outputs()` (one `double[]` for each result) and `status()` (one code for each row: 0 good, 1 invalid_input, 2 out_of_range, 3 no_value). A bad row has NaN results. An unknown name, a wrong number of columns or a length that is not the rows and not 1 throws `IllegalArgumentException`. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md).
 
 ## Release notes
 

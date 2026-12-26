@@ -6,6 +6,8 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 
+use ricemath_steam::bulk;
+use ricemath_steam::by_name::{self, Property};
 use ricemath_steam::select::PropField;
 use ricemath_steam::select::{self, Region};
 use ricemath_steam::uncertain::{Propagated, UncertainError};
@@ -14,6 +16,7 @@ use ricemath_steam::{b23, conductivity, region1, region2, region3, region4, regi
 use ricemath_steam::{
     conductivity_critical, dielectric, refractive, region2_metastable as metastable,
 };
+use ricemath_steam::{ionization, state_pairs};
 use ricemath_steam::{surface, viscosity};
 use ricemath_steam_capi::{RmSteamErrorDetail, fault_of, region_code};
 
@@ -25,8 +28,8 @@ pub const MAX_VALUES: usize = 16_777_216;
 macro_rules! table {
     ($(($name:literal, [$($arg:literal),*])),+ $(,)?) => {
         /// The name of each function; the index is the function number.
-        pub const FUNCTION_NAMES: [&CStr; 34] = [$($name),+];
-        const INPUTS: [&[&str]; 34] = [$(&[$($arg),*]),+];
+        pub const FUNCTION_NAMES: [&CStr; 47] = [$($name),+];
+        const INPUTS: [&[&str]; 47] = [$(&[$($arg),*]),+];
     };
 }
 
@@ -65,6 +68,22 @@ table!(
     (c"refractive_index", ["t", "rho", "wavelength"]),
     (c"region2_metastable", ["p", "t"]),
     (c"thermal_conductivity_rho_t", ["rho", "t"]),
+    (c"state_px", ["p", "x"]),
+    (c"state_tx", ["t", "x"]),
+    (c"state_ts", ["t", "s"]),
+    (c"state_tv", ["t", "v"]),
+    (c"state_trho", ["t", "rho"]),
+    (c"state_pv", ["p", "v"]),
+    (c"state_hs", ["h", "s"]),
+    (c"pressures_ts", ["t", "s"]),
+    (c"ionization_pkw", ["t", "rho"]),
+    (c"ionization_pkw_pt", ["p", "t"]),
+    (c"ionization_pkw_saturated_liquid", ["t"]),
+    (c"neutral_ph", ["p", "t"]),
+    (
+        c"property",
+        ["output", "input1", "value1", "input2", "value2"]
+    ),
 );
 
 /// A failed call.
@@ -221,16 +240,95 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         30 => emit(one(dielectric::dielectric_constant(a, b)), inputs, out),
         31 => emit(one(refractive::refractive_index(a, b, x(2))), inputs, out),
         32 => emit(metastable::region2_metastable(a, b), inputs, out),
-        _ => emit(
+        33 => emit(
             one(conductivity_critical::thermal_conductivity_rho_t(a, b)),
             inputs,
             out,
         ),
+        _ => call_pairs::<T>(function, args, inputs, out),
     };
     if r.is_err() {
         out.clear();
     }
     r
+}
+
+/// The property codes of the `property` call, in the order of the Rust enum.
+const PROPS: [Property; 15] = [
+    Property::Temperature,
+    Property::Pressure,
+    Property::Enthalpy,
+    Property::Entropy,
+    Property::Volume,
+    Property::Density,
+    Property::InternalEnergy,
+    Property::Cp,
+    Property::Cv,
+    Property::SpeedOfSound,
+    Property::Quality,
+    Property::Viscosity,
+    Property::ThermalConductivity,
+    Property::SurfaceTension,
+    Property::PrandtlNumber,
+];
+
+const PROP_REASON: &str = "a property code: 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal_energy, 7 cp, 8 cv, 9 speed_of_sound, 10 quality, 11 viscosity, 12 thermal_conductivity, 13 surface_tension, 14 prandtl";
+
+fn property_of(code: f64, name: &'static str) -> Core<Property> {
+    PROPS
+        .iter()
+        .zip(0_u8..)
+        .find(|(_, k)| (f64::from(*k) - code).abs() < f64::MIN_POSITIVE)
+        .map(|(p, _)| *p)
+        .ok_or(Error::InvalidInput {
+            name,
+            reason: PROP_REASON,
+        })
+}
+
+/// The functions 34 and above: states from more pairs, the ionization constant and the
+/// property call with integer codes. `pressures_ts` gives two values: the second is NaN when
+/// there is one state.
+fn call_pairs<T: Float>(
+    function: u32,
+    args: &[f64],
+    inputs: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let x = |i: usize| T::from_f64(args.get(i).copied().unwrap_or(0.0));
+    let (a, b) = (x(0), x(1));
+    match function {
+        34 => emit(state_pairs::state_px(a, b), inputs, out),
+        35 => emit(state_pairs::state_tx(a, b), inputs, out),
+        36 => emit(state_pairs::state_ts(a, b), inputs, out),
+        37 => emit(state_pairs::state_tv(a, b), inputs, out),
+        38 => emit(state_pairs::state_trho(a, b), inputs, out),
+        39 => emit(state_pairs::state_pv(a, b), inputs, out),
+        40 => emit(state_pairs::state_hs(a, b), inputs, out),
+        41 => emit(
+            state_pairs::pressures_ts(a, b)
+                .map(|(p1, p2)| [p1, p2.unwrap_or_else(|| T::from_f64(f64::NAN))]),
+            inputs,
+            out,
+        ),
+        42 => emit(one(ionization::ionization_pkw(a, b)), inputs, out),
+        43 => emit(one(ionization::ionization_pkw_pt(a, b)), inputs, out),
+        44 => emit(
+            one(ionization::ionization_pkw_saturated_liquid(a)),
+            inputs,
+            out,
+        ),
+        45 => emit(one(ionization::neutral_ph(a, b)), inputs, out),
+        _ => {
+            let r =
+                property_of(args.first().copied().unwrap_or(f64::NAN), "output").and_then(|o| {
+                    let i1 = property_of(args.get(1).copied().unwrap_or(f64::NAN), "input1")?;
+                    let i2 = property_of(args.get(3).copied().unwrap_or(f64::NAN), "input2")?;
+                    by_name::property(o, i1, x(2), i2, x(4))
+                });
+            emit(one(r), inputs, out)
+        }
+    }
 }
 
 /// The std-dev forms: the number of values per output in the result of `call_u` is `4 + inputs`:
@@ -480,11 +578,18 @@ struct Store {
     result: Vec<f64>,
     reasons: Vec<u8>,
     detail: RmSteamErrorDetail,
+    bulk_in: Vec<f64>,
+    bulk_out: Vec<f64>,
+    bulk_status: Vec<i32>,
+    bulk_lens: [usize; 3],
+    bulk_rows: usize,
+    bulk_name: Vec<u8>,
+    calls: u32,
 }
 
 thread_local! {
     static STORE: RefCell<Store> = const {
-        RefCell::new(Store { args: Vec::new(), result: Vec::new(), reasons: Vec::new(), detail: RmSteamErrorDetail {
+        RefCell::new(Store { args: Vec::new(), result: Vec::new(), reasons: Vec::new(), bulk_in: Vec::new(), bulk_out: Vec::new(), bulk_status: Vec::new(), bulk_lens: [0; 3], bulk_rows: 0, bulk_name: Vec::new(), calls: 0, detail: RmSteamErrorDetail {
             code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
             found_value: 0.0, field: [0; 32], reason: [0; 128],
         } })
@@ -501,6 +606,7 @@ fn address<T>(p: *const T) -> u32 {
 
 fn run<T: Float>(function: u32) -> i32 {
     with_store(|s| {
+        s.calls = s.calls.wrapping_add(1);
         let r = call::<T>(function, &s.args, &mut s.result);
         s.detail = r.err().map_or_else(empty_detail, |f| f.detail());
         s.detail.code
@@ -524,6 +630,7 @@ pub extern "C" fn rm_steam_wasm_args(count: u32) -> u32 {
 
 fn run_u<T: Float>(function: u32) -> i32 {
     with_store(|s| {
+        s.calls = s.calls.wrapping_add(1);
         let r = call_u::<T>(function, &s.args, &mut s.result, &mut s.reasons);
         s.detail = r.err().map_or_else(empty_detail, |f| f.detail());
         s.detail.code
@@ -607,6 +714,143 @@ pub extern "C" fn rm_steam_wasm_status_name(status: i32) -> u32 {
         return address(c"bad_call".as_ptr());
     }
     address(ricemath_steam_capi::rm_steam_error_kind_name(status))
+}
+
+/// The number of calculation calls (`rm_steam_wasm_call*` and `rm_steam_wasm_bulk_call`) so far.
+/// A bulk call for a whole column counts as one.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_calculation_calls() -> u32 {
+    with_store(|s| s.calls)
+}
+
+/// The number of functions of the bulk table (`ricemath_steam::bulk::FUNCTIONS`).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_count() -> u32 {
+    u32::try_from(bulk::FUNCTIONS.len()).unwrap_or(0)
+}
+
+/// The address of the name (zero-ended text) of bulk function `id`; 0 for an unknown id. The text
+/// is valid until the next call of this function.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_name(id: u32) -> u32 {
+    with_store(|s| {
+        let Some(f) = usize::try_from(id)
+            .ok()
+            .and_then(|i| bulk::FUNCTIONS.get(i))
+        else {
+            return 0;
+        };
+        s.bulk_name.clear();
+        s.bulk_name.extend_from_slice(f.name.as_bytes());
+        s.bulk_name.push(0);
+        address(s.bulk_name.as_ptr())
+    })
+}
+
+/// The shape of bulk function `id`: `inputs * 256 + outputs`; 0 for an unknown id.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_shape(id: u32) -> u32 {
+    usize::try_from(id)
+        .ok()
+        .and_then(|i| bulk::FUNCTIONS.get(i))
+        .map_or(0, |f| {
+            u32::try_from(f.inputs.len() * 256 + f.outputs.len()).unwrap_or(0)
+        })
+}
+
+/// Sets the sizes of one bulk call: `rows` rows and the length of each of up to three inputs
+/// (the rows, or 1). Makes room for the inputs (all columns one after another, zero filled), the
+/// results and the row status, and returns the address of the inputs; 0 for an unknown function
+/// or a size above `MAX_VALUES`. The addresses are valid until the next call of this function.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_prepare(
+    id: u32,
+    rows: u32,
+    len0: u32,
+    len1: u32,
+    len2: u32,
+) -> u32 {
+    with_store(|s| {
+        let Some(f) = usize::try_from(id)
+            .ok()
+            .and_then(|i| bulk::FUNCTIONS.get(i))
+        else {
+            return 0;
+        };
+        let rows = usize::try_from(rows).unwrap_or(usize::MAX);
+        let sizes = [len0, len1, len2].map(|n| usize::try_from(n).unwrap_or(usize::MAX));
+        let used = f.inputs.len().min(3);
+        let total = sizes
+            .iter()
+            .take(used)
+            .fold(0_usize, |a, n| a.saturating_add(*n));
+        let out_total = rows.saturating_mul(f.outputs.len());
+        if total > MAX_VALUES || out_total > MAX_VALUES || rows > MAX_VALUES {
+            return 0;
+        }
+        s.bulk_lens = sizes;
+        s.bulk_rows = rows;
+        s.bulk_in.clear();
+        s.bulk_in.resize(total.max(1), 0.0);
+        s.bulk_out.clear();
+        s.bulk_out.resize(out_total.max(1), 0.0);
+        s.bulk_status.clear();
+        s.bulk_status.resize(rows.max(1), 0);
+        address(s.bulk_in.as_ptr())
+    })
+}
+
+/// The one call into the calculation for a whole column: runs `rm_steam_call_batch` on the sizes
+/// and the values set since `rm_steam_wasm_bulk_prepare`. Returns 0, -1 (unknown function), -2
+/// (null pointer) or -3 (a length that is not the rows and not 1), as the C library does.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_call(id: u32) -> i32 {
+    with_store(|s| {
+        s.calls = s.calls.wrapping_add(1);
+        let Some(f) = usize::try_from(id)
+            .ok()
+            .and_then(|i| bulk::FUNCTIONS.get(i))
+        else {
+            return -1;
+        };
+        let used = f.inputs.len().min(3);
+        let mut starts = [core::ptr::null::<f64>(); 3];
+        let mut at = 0_usize;
+        for (slot, len) in starts.iter_mut().zip(s.bulk_lens).take(used) {
+            *slot = s.bulk_in.as_ptr().wrapping_add(at);
+            at = at.saturating_add(len);
+        }
+        let out_base = s.bulk_out.as_mut_ptr();
+        let mut outs = [core::ptr::null_mut::<f64>(); 10];
+        for (k, slot) in outs.iter_mut().enumerate().take(f.outputs.len().min(10)) {
+            *slot = out_base.wrapping_add(k * s.bulk_rows);
+        }
+        // SAFETY: `bulk_prepare` sized the input list to the sum of the lengths, each output to
+        // `rows` values and the status to `rows` codes; the pointer arrays have one entry for
+        // each input and result of the function, and the lists do not overlap.
+        unsafe {
+            ricemath_steam_capi::rm_steam_call_batch(
+                i32::try_from(id).unwrap_or(-1),
+                s.bulk_rows,
+                starts.as_ptr(),
+                s.bulk_lens.as_ptr(),
+                outs.as_ptr(),
+                s.bulk_status.as_mut_ptr(),
+            )
+        }
+    })
+}
+
+/// The address of the results of the last bulk call: one column of `rows` values for each result.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_out_ptr() -> u32 {
+    with_store(|s| address(s.bulk_out.as_ptr()))
+}
+
+/// The address of the row status codes of the last bulk call (`rows` values of 4 bytes).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_steam_wasm_bulk_status_ptr() -> u32 {
+    with_store(|s| address(s.bulk_status.as_ptr()))
 }
 
 /// The address of the library version (zero-ended text).
@@ -801,9 +1045,66 @@ mod tests {
         assert!(matches!(f, Fault::Core(_)));
     }
 
+    /// Given the new functions, when called, then the bits equal the core function and an invalid
+    /// input gives a core error with an empty list.
+    #[test]
+    fn pair_functions_give_the_core_bits() {
+        let a = region2(1.0_f64, 700.0).unwrap();
+        same::<f64>(34, &[1.0, 0.5], &flat(state_pairs::state_px(1.0_f64, 0.5)));
+        same::<f64>(
+            35,
+            &[373.15, 1.0],
+            &flat(state_pairs::state_tx(373.15_f64, 1.0)),
+        );
+        same::<f64>(36, &[a.t, a.s], &flat(state_pairs::state_ts(a.t, a.s)));
+        same::<f64>(37, &[a.t, a.v], &flat(state_pairs::state_tv(a.t, a.v)));
+        same::<f64>(
+            38,
+            &[a.t, a.rho],
+            &flat(state_pairs::state_trho(a.t, a.rho)),
+        );
+        same::<f64>(39, &[a.p, a.v], &flat(state_pairs::state_pv(a.p, a.v)));
+        same::<f64>(40, &[a.h, a.s], &flat(state_pairs::state_hs(a.h, a.s)));
+        same::<f64>(41, &[a.t, a.s], &[1.0, f64::NAN]);
+        same::<f64>(
+            42,
+            &[300.0, 1000.0],
+            &flat(ionization::ionization_pkw(300.0_f64, 1000.0)),
+        );
+        same::<f64>(
+            43,
+            &[10.0, 400.0],
+            &flat(ionization::ionization_pkw_pt(10.0_f64, 400.0)),
+        );
+        same::<f64>(
+            44,
+            &[300.0],
+            &flat(ionization::ionization_pkw_saturated_liquid(300.0_f64)),
+        );
+        same::<f64>(
+            45,
+            &[10.0, 400.0],
+            &flat(ionization::neutral_ph(10.0_f64, 400.0)),
+        );
+        let d = select::state_pt(10.0_f64, 700.0).unwrap().rho;
+        same::<f64>(46, &[5.0, 1.0, 10.0, 0.0, 700.0], &[d]);
+        let mut out = vec![1.0];
+        for (n, args) in [
+            (34_u32, &[1.0, 1.5][..]),
+            (37, &[300.0, -1.0]),
+            (42, &[200.0, 1000.0]),
+            (46, &[99.0, 1.0, 10.0, 0.0, 700.0]),
+            (46, &[5.0, 1.0, 10.0, 1.0, 700.0]),
+        ] {
+            let f = call::<f64>(n, args, &mut out).unwrap_err();
+            assert!(matches!(f, Fault::Core(_)), "function {n}");
+            assert_eq!(out.len(), 0);
+        }
+    }
+
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_list() {
-        for (function, count) in [(3_u32, 1_usize), (3, 3), (34, 2), (u32::MAX, 0)] {
+        for (function, count) in [(3_u32, 1_usize), (3, 3), (47, 2), (34, 1), (u32::MAX, 0)] {
             let mut out = vec![1.0];
             let f = call::<f64>(function, &vec![1.0; count], &mut out).unwrap_err();
             assert!(matches!(f, Fault::BadCall(_)));
@@ -817,16 +1118,16 @@ mod tests {
         // A native address may not fit in 32 bits, so the tests read the store, not the address.
         rm_steam_wasm_args(2);
         assert_eq!(with_store(|s| s.args.len()), 2);
-        assert_eq!(rm_steam_wasm_call(34), 100);
+        assert_eq!(rm_steam_wasm_call(47), 100);
         assert_eq!(rm_steam_wasm_call_f32(5), 100);
         assert_eq!(rm_steam_wasm_result_len(), 0);
     }
 
     #[test]
     fn names_count_and_state_exports() {
-        assert_eq!(FUNCTION_NAMES.len(), 34);
-        assert_eq!(rm_steam_wasm_function_count(), 34);
-        assert_eq!(rm_steam_wasm_function_name(34), 0);
+        assert_eq!(FUNCTION_NAMES.len(), 47);
+        assert_eq!(rm_steam_wasm_function_count(), 47);
+        assert_eq!(rm_steam_wasm_function_name(47), 0);
         rm_steam_wasm_args(1);
         with_store(|s| s.args = vec![300.0]);
         assert_eq!(rm_steam_wasm_call(5), 0);

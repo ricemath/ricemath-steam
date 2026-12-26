@@ -41,6 +41,74 @@ await test("Given region1, when called, then fields spill in documented order", 
     ]);
   }
 });
+await test("Given the new pair functions, when called, then bits match the engine", (): void => {
+  const pairs = [
+    [
+      functions.state_px,
+      (a: number, b: number): ReturnType<typeof steam.f64.statePx> => steam.f64.statePx(a, b),
+      3,
+      0.5,
+    ],
+    [
+      functions.state_tx,
+      (a: number, b: number): ReturnType<typeof steam.f64.stateTx> => steam.f64.stateTx(a, b),
+      400,
+      0.5,
+    ],
+    [
+      functions.state_ts,
+      (a: number, b: number): ReturnType<typeof steam.f64.stateTs> => steam.f64.stateTs(a, b),
+      300,
+      0.5,
+    ],
+    [
+      functions.state_tv,
+      (a: number, b: number): ReturnType<typeof steam.f64.stateTv> => steam.f64.stateTv(a, b),
+      300,
+      0.001,
+    ],
+    [
+      functions.state_trho,
+      (a: number, b: number): ReturnType<typeof steam.f64.stateTrho> => steam.f64.stateTrho(a, b),
+      300,
+      998,
+    ],
+    [
+      functions.state_pv,
+      (a: number, b: number): ReturnType<typeof steam.f64.statePv> => steam.f64.statePv(a, b),
+      3,
+      0.001,
+    ],
+    [
+      functions.state_hs,
+      (a: number, b: number): ReturnType<typeof steam.f64.stateHs> => steam.f64.stateHs(a, b),
+      2800,
+      6.5,
+    ],
+  ] as const;
+  for (const [cell, direct, a, b] of pairs) {
+    const s = direct(a, b);
+    assert.deepEqual(cell(a, b), [[s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w]]);
+  }
+  assert.deepEqual(functions.pressures_ts(500, 7), [[...steam.f64.pressuresTs(500, 7)]]);
+  assert.equal(functions.ionization_pkw(300, 1000), steam.f64.ionizationPkw(300, 1000));
+  assert.equal(functions.ionization_pkw_pt(10, 300), steam.f64.ionizationPkwPt(10, 300));
+  assert.equal(
+    functions.ionization_pkw_saturated_liquid(300),
+    steam.f64.ionizationPkwSaturatedLiquid(300),
+  );
+  assert.equal(functions.neutral_ph(10, 300), steam.f64.neutralPh(10, 300));
+});
+await test("Given the by-name call, when called, then it matches the code form and bad names fail", (): void => {
+  assert.equal(functions.property("D", "P", 10, "T", 700), steam.f64.property(5, 1, 10, 0, 700));
+  assert.equal(
+    functions.property("density", "pressure", 10, "temperature", 700),
+    functions.property("d", "p", 10, "t", 700),
+  );
+  assert.throws((): number => functions.property("Z", "P", 10, "T", 700), /#NUM!.*output/);
+  assert.throws((): unknown => functions.state_px(3, 2), /#VALUE!.*x/);
+  assert.throws((): unknown => functions.state_px(NaN, 0.5), /#NUM!.*p/);
+});
 await test("Given invalid input, when called, then NUM names the input", (): void => {
   for (const t of [NaN, Infinity, -1]) {
     assert.throws((): number => functions.b23_pressure(t), /#NUM!.*t/);

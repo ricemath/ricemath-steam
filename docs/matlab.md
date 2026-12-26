@@ -1,6 +1,6 @@
 # ricemath.steam, for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-steam/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-steam/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-steam/blob/main/cobol/README.md)
 
 This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K. The library says the water is liquid and gives its density and its energy. The library uses the standard equations of IAPWS (the International Association for the Properties of Water and Steam).
 
@@ -1509,7 +1509,15 @@ Printed result:
 
 - **Method:** Evaluates the IAPWS R9-97 Lorentz-Lorenz equation. Pass mass density directly; IF97 density can differ slightly from the IAPWS-95 density used by the release.
 
+## Bulk call for a column
+
+`[outs, status] = ricemath_steam_bulk('saturation_pressure', t)` runs a function on a whole column with
+one call into the C library; `outs` is a cell of column vectors and `status` an `int32` column (0 good,
+1, 2 or 3 for a failed row, which has NaN results). See [docs/guide/bulk-data.md](guide/bulk-data.md).
+
 ## Numbers with an uncertainty
+
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
 
 Each function above also accepts a scalar struct with the fields `value` and `std_dev` for any argument, mixed with plain numbers. The plain call does not change: same signature, same error messages, same return type and same result bits.
 
@@ -1711,3 +1719,107 @@ region1(-1, 300): status 257 kind invalid_input field p
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `state_px`
+
+- **In plain words:** Gives the full state at a pressure and a vapor fraction (wet steam on the saturation line).
+- **Call:** `r = ricemath.steam.state_px(p, x)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `p` in MPa, `x` in vapor fraction, no unit.
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_tx`
+
+- **In plain words:** Gives the full state at a temperature and a vapor fraction (wet steam on the saturation line).
+- **Call:** `r = ricemath.steam.state_tx(t, x)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `x` in vapor fraction, no unit.
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_tv`
+
+- **In plain words:** Gives the full state at a temperature and a specific volume.
+- **Call:** `r = ricemath.steam.state_tv(t, v)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `v` in m³/kg.
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_trho`
+
+- **In plain words:** Gives the full state at a temperature and a density.
+- **Call:** `r = ricemath.steam.state_trho(t, rho)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `rho` in kg/m³.
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_pv`
+
+- **In plain words:** Gives the full state at a pressure and a specific volume.
+- **Call:** `r = ricemath.steam.state_pv(p, v)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `p` in MPa, `v` in m³/kg.
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_hs`
+
+- **In plain words:** Gives the full state at an enthalpy and an entropy.
+- **Call:** `r = ricemath.steam.state_hs(h, s)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `h` in kJ/kg, `s` in kJ/(kg K).
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `state_ts`
+
+- **In plain words:** Gives the full state at a temperature and an entropy.
+- **Call:** `r = ricemath.steam.state_ts(t, s)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `s` in kJ/(kg K).
+- **Result:** A struct with the fields p, t, rho, v, u, h, s, cp, cv, w.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `pressures_ts`
+
+- **In plain words:** Gives the pressures that match a temperature and an entropy; the last dimension has 2 values.
+- **Call:** `r = ricemath.steam.pressures_ts(t, s)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `s` in kJ/(kg K).
+- **Result:** An array with the input shape and a last dimension of 2, in MPa.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `ionization_pkw`
+
+- **In plain words:** Gives pKw, the negative decimal logarithm of the ionization constant of water (IAPWS).
+- **Call:** `r = ricemath.steam.ionization_pkw(t, rho)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K, `rho` in kg/m³.
+- **Result:** A double or single array, without unit.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `ionization_pkw_pt`
+
+- **In plain words:** Gives pKw at a pressure and a temperature.
+- **Call:** `r = ricemath.steam.ionization_pkw_pt(p, t)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `p` in MPa, `t` in K.
+- **Result:** A double or single array, without unit.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `ionization_pkw_saturated_liquid`
+
+- **In plain words:** Gives pKw of saturated liquid water at a temperature.
+- **Call:** `r = ricemath.steam.ionization_pkw_saturated_liquid(t)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `t` in K.
+- **Result:** A double or single array, without unit.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `neutral_ph`
+
+- **In plain words:** Gives the neutral pH, which is half of pKw, at a pressure and a temperature.
+- **Call:** `r = ricemath.steam.neutral_ph(p, t)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `p` in MPa, `t` in K.
+- **Result:** A double or single array, without unit.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.
+
+### `property`
+
+- **In plain words:** Gives any property from any supported pair of inputs, by integer property code (0 to 14, order of the Rust enum). The text form with short names is not offered in MATLAB; the C export `rm_steam_property_text` takes a text, and MEX has no string path for it.
+- **Call:** `r = ricemath.steam.property(output, input1, value1, input2, value2)`. Use `[r, err]` to receive an error instead of throwing it. Single inputs select single precision; arrays broadcast scalars.
+- **Inputs:** `output`, `input1` and `input2` are integer property codes. `value1` and `value2` are in the unit of their code.
+- **Result:** A double or single array in the unit of the output code.
+- **Errors:** `ricemath:steam:invalid_input` for nonfinite inputs or an unknown code, `ricemath:steam:out_of_range` outside the valid range, and `ricemath:steam:no_value` when no value exists. An ambiguous result reports both roots in the error text.

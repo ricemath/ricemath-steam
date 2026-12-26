@@ -12,6 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = (
     pathlib.Path("capi/include/ricemath_steam.h"),
     pathlib.Path("capi/include/ricemath_steam_uncertain.h"),
+    pathlib.Path("capi/include/ricemath_steam_bulk.h"),
 )
 TARGET = pathlib.Path("python/pyo3/src/keep.rs")
 DECLARATION = re.compile(r"^(?!typedef)[A-Za-z_][\w ]*?[ *](rm_steam_\w+)\(", re.MULTILINE)

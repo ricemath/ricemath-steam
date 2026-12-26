@@ -29,3 +29,8 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(code, `${error.input}: ${error.reason}`);
   }
 }
+
+/** The #N/A value of an output that is unavailable, with its reason as text. */
+export function unavailable(reason: string): unknown {
+  return errorFactory("#N/A", reason);
+}

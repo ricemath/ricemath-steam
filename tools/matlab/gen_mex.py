@@ -17,14 +17,21 @@ HEADER = ROOT / "capi" / "include" / "ricemath_steam.h"
 UNCERTAIN_HEADER = ROOT / "capi" / "include" / "ricemath_steam_uncertain.h"
 OUT = ROOT / "matlab" / "generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice"
-SKIP = ("error_kind", "error_kind_name", "version")
+SKIP = ("error_kind", "error_kind_name", "version", "property_text")
+CODES = ("output", "input1", "input2")
 UNITS = {
     "p": "pressure in MPa",
     "t": "temperature in K",
     "rho": "density in kg/m^3",
     "h": "specific enthalpy in kJ/kg",
     "s": "specific entropy in kJ/(kg K)",
+    "v": "specific volume in m^3/kg",
     "x": "vapor fraction (dimensionless)",
+    "output": "property code of the result (integer 0 to 14, order of the Rust enum)",
+    "input1": "property code of the first input (integer, same codes)",
+    "input2": "property code of the second input (integer, same codes)",
+    "value1": "first input value, in the unit of its input code",
+    "value2": "second input value, in the unit of its input code",
     "wavelength": "vacuum wavelength in micrometres",
 }
 KINDS = "invalid_input, out_of_range, no_value, null_pointer, panic, unknown_error"
@@ -41,7 +48,11 @@ def parse(text: str) -> tuple[list[Func], list[str]]:
         if not m or m.group(1).endswith("_f32") or m.group(1) in SKIP:
             continue
         args = [a.strip() for a in m.group(2).split(",")]
-        inputs = [a.split()[-1] for a in args if a.startswith("double ") and "*" not in a]
+        inputs = [
+            a.split()[-1]
+            for a in args
+            if a.startswith(("double ", "int32_t ")) and "*" not in a
+        ]
         out = next(a for a in args if " *out" in a or "(*out)" in a)
         size = re.search(r"\[(\d)\]", out)
         if "rm_steam_state" in out:
@@ -91,7 +102,10 @@ def caller(func: Func, names: list[str]) -> str:
     lines += ["    rm_steam_error_detail *d)", "{"]
     for single in (True, False):
         suffix, ctype = ("_f32", "float") if single else ("", "double")
-        args = ", ".join(f"(float)a[{i}]" if single else f"a[{i}]" for i in range(len(inputs)))
+        args = ", ".join(
+            f"(int32_t)a[{i}]" if n in CODES else f"(float)a[{i}]" if single else f"a[{i}]"
+            for i, n in enumerate(inputs)
+        )
         decl = {
             "state": f"rm_steam_state{suffix} o = {{0}};",
             "array": f"{ctype} o[{count}] = {{0}};",
@@ -168,6 +182,49 @@ def wrapper(func: Func, names: list[str], props: set[str]) -> str:
     return "\n".join(lines)
 
 
+def text_wrapper() -> str:
+    """Write the wrapper of property_text: the names become codes, then property is called."""
+    names = [
+        "temperature t", "pressure p", "enthalpy h", "entropy s", "volume", "density d",
+        "internal_energy internalenergy u", "cp c", "cv o", "speed_of_sound speedofsound a",
+        "quality q", "viscosity v", "thermal_conductivity conductivity l",
+        "surface_tension surfacetension i", "prandtl prandtl_number",
+    ]
+    lines = [
+        "function varargout = property_text(output, input1, value1, input2, value2)",
+        "%PROPERTY_TEXT the property by name (C export rm_steam_property_text).",
+        "%   r = ricemath.steam.property_text('D', 'P', 10, 'T', 700)", "%",
+        "%   output, input1, input2  property names as text, case free (for example D, P, T)",
+        "%     value1, value2  the values, in the SI units of the crate", "%",
+        f"%   Errors: ricemath:steam:<kind> with kind one of {KINDS}.", "%", COPYRIGHT,
+        "    names = {",
+    ]
+    lines += [f"        '{n}'" for n in names]
+    lines += [
+        "    };",
+        "    codes = zeros(1, 3);",
+        "    given = {output, input1, input2};",
+        "    labels = {'output', 'input1', 'input2'};",
+        "    for k = 1:3",
+        "        codes(k) = -1;",
+        "        word = lower(strtrim(char(given{k})));",
+        "        for j = 1:numel(names)",
+        "            if any(strcmp(word, strsplit(names{j}, ' ')))",
+        "                codes(k) = j - 1;",
+        "            end",
+        "        end",
+        "        if codes(k) < 0",
+        "            error('ricemath:steam:invalid_input', ...",
+        "                'invalid_input, argument %s: unknown property name', labels{k});",
+        "        end",
+        "    end",
+        "    [varargout{1:nargout}] = ricemath_steam_call('property', codes(1), codes(2), ...",
+        "        value1, codes(3), value2);",
+        "end", "",
+    ]
+    return "\n".join(lines)
+
+
 def version_wrapper() -> str:
     """Write the wrapper of the version function."""
     lines = [
@@ -188,6 +245,7 @@ def generate() -> tuple[list[Func], dict[Path, str]]:
     for f in funcs:
         files[pkg / f"{f[0]}.m"] = wrapper(f, names, props)
     files[pkg / "version.m"] = version_wrapper()
+    files[pkg / "property_text.m"] = text_wrapper()
     return funcs, files
 
 

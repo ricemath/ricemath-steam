@@ -18,3 +18,6 @@ a `_propagate` form (the `_f32` form counts with its f64 form) has no `-U` call 
 reason in the list of the test. The list is empty: no function is excluded (see `docs/uncertainty-scope.md`). The
 gate runs it with `cargo test`. The functions, a plain call and a call with an uncertainty are on
 `docs/pages/functions.md`, section "COBOL: uncertainty forms".
+
+The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) are missing in COBOL; they can come later.
+Not in this language: call_batch, call_batch_f32

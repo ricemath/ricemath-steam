@@ -112,9 +112,33 @@ export interface Functions {
   region2Metastable(p: Input, t: Input): UncertainState;
   thermalConductivityRhoT(rho: number, t: number): number;
   thermalConductivityRhoT(rho: Input, t: Input): UncertainValue;
+  statePx(p: number, x: number): State;
+  stateTx(t: number, x: number): State;
+  stateTs(t: number, s: number): State;
+  stateTv(t: number, v: number): State;
+  stateTrho(t: number, rho: number): State;
+  statePv(p: number, v: number): State;
+  stateHs(h: number, s: number): State;
+  /** The pressures (MPa) for one entropy: [p1, p2]; p2 is NaN when only one state has it. */
+  pressuresTs(t: number, s: number): readonly [number, number];
+  ionizationPkw(t: number, rho: number): number;
+  ionizationPkwPt(p: number, t: number): number;
+  ionizationPkwSaturatedLiquid(t: number): number;
+  neutralPh(p: number, t: number): number;
+  /** Codes: 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension, 14 Prandtl number. */
+  property(output: number, input1: number, value1: number, input2: number, value2: number): number;
+  propertyText(output: string, input1: string, value1: number, input2: string, value2: number): number;
 }
 export interface SteamExports extends WebAssembly.Exports {
   memory: WebAssembly.Memory;
+  rm_steam_wasm_calculation_calls(): number;
+  rm_steam_wasm_bulk_count(): number;
+  rm_steam_wasm_bulk_name(id: number): number;
+  rm_steam_wasm_bulk_shape(id: number): number;
+  rm_steam_wasm_bulk_prepare(id: number, rows: number, len0: number, len1: number, len2: number): number;
+  rm_steam_wasm_bulk_call(id: number): number;
+  rm_steam_wasm_bulk_out_ptr(): number;
+  rm_steam_wasm_bulk_status_ptr(): number;
   rm_steam_wasm_args(count: number): number;
   rm_steam_wasm_args(count: Input): UncertainValue;
   rm_steam_wasm_call(fn: number): number;
@@ -136,8 +160,17 @@ export interface SteamExports extends WebAssembly.Exports {
   rm_steam_wasm_version(): number;
   rm_steam_wasm_version(): UncertainValue;
 }
+/** The result of a bulk call: one Float64Array for each result, and one status code for each row. */
+export interface BulkResult {
+  readonly outputs: readonly Float64Array[];
+  /** 0 good, 1 invalid_input, 2 out_of_range, 3 no_value. */
+  readonly status: Int32Array;
+}
 export interface Steam {
   readonly version: string;
+  readonly bulkNames: readonly string[];
+  /** One call into the module for a whole column (Float64Array or array for each input). */
+  bulk(name: string, ...columns: (Float64Array | readonly number[])[]): BulkResult;
   readonly exports: SteamExports;
   readonly functionNames: readonly string[];
   readonly f64: Functions;
