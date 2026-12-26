@@ -5,3 +5,4 @@ Plan: add C stats struct fn + merge, python kwargs for call_array/call_batch, te
 - capi tests lint clean; writing python/pyrmathsteam/_bulk_stats.py
 - python _bulk_stats.py + call_batch/call_array kwargs written; next python test, rust driver test, spec, docs
 - python tests pass; fixing docs/python.md api table, adding spec + docs
+- final: capi+python tests pass, docs/spec written; done
