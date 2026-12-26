@@ -8,7 +8,7 @@ import struct
 import pytest
 from pyrmathsteam import Statistics, call_array, call_batch
 
-np = pytest.importorskip("numpy")
+pytest.importorskip("numpy")
 
 T = [280.0 + i * 5.3 if i % 7 != 3 else -1.0 for i in range(60)]
 LIMITS = [0.01, 1.0]
@@ -30,6 +30,7 @@ def test_summary_equals_second_pass_and_failed_rows_are_counted() -> None:
     """Given failed rows, when summary=True, then the summary equals a second pass."""
     good, failed = second_pass(T)
     _, _, stats = call_array("saturation_pressure", [T], summary=True)
+    assert stats is not None
     s = stats.summary
     assert failed > 0
     assert (s.count, s.failed) == (len(good), failed)
@@ -45,11 +46,14 @@ def test_values_false_makes_no_result_array_and_the_statistics_are_the_same() ->
     only = call_array("saturation_pressure", [T], summary=True, values=False)
     assert only[0] is None
     assert with_values[0] is not None
+    assert only[2] is not None
+    assert with_values[2] is not None
     assert only[2].summary == with_values[2].summary
     status = array.array("i", [0] * len(T))
     stats = call_batch(
         "saturation_pressure", [array.array("d", T)], None, status, summary=True, values=False
     )
+    assert stats is not None
     assert stats.summary == with_values[2].summary
 
 
@@ -80,6 +84,7 @@ def test_limits_histogram_and_groups_equal_a_second_pass() -> None:
         histogram=(0.0, 10_000.0, 5),
         groups=groups,
     )
+    assert stats is not None
     for limit, below, at_or_above in stats.limits:
         assert below == sum(1 for _, v in good if v < limit)
         assert at_or_above == sum(1 for _, v in good if v >= limit)
