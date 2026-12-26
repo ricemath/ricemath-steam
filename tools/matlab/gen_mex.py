@@ -17,7 +17,7 @@ HEADER = ROOT / "capi" / "include" / "ricemath_steam.h"
 UNCERTAIN_HEADER = ROOT / "capi" / "include" / "ricemath_steam_uncertain.h"
 OUT = ROOT / "matlab" / "generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice"
-SKIP = ("error_kind", "error_kind_name", "version", "property_text")
+SKIP = ("error_kind", "error_kind_name", "version", "property_text", "steam_state", "steam_state_f32")
 CODES = ("output", "input1", "input2")
 UNITS = {
     "p": "pressure in MPa",

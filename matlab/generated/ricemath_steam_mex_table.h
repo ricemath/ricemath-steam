@@ -1441,27 +1441,6 @@ static int32_t rmx_state_ts(int single, const double *a, double *res,
     }
 }
 
-static int32_t rmx_steam_state(int single, const double *a, double *res,
-    rm_steam_error_detail *d)
-{
-    if (single) {
-        float o = 0;
-        int32_t c = rm_steam_steam_state_f32((float)a[0], (float)a[1], &o, d);
-        if (c == 0) {
-            res[0] = (double)o;
-        }
-        return c;
-    }
-    {
-        double o = 0;
-        int32_t c = rm_steam_steam_state(a[0], a[1], &o, d);
-        if (c == 0) {
-            res[0] = o;
-        }
-        return c;
-    }
-}
-
 static const char *const rmx_in_region1[] = {"p", "t"};
 static const char *const rmx_out_region1[] = {"p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"};
 static int32_t rmp_region1(int single, const double *v, const double *s,
@@ -1850,7 +1829,6 @@ static const char *const rmx_in_neutral_ph[] = {"p", "t"};
 static const char *const rmx_in_property[] = {"output", "input1", "value1", "input2", "value2"};
 static const char *const rmx_in_pressures_ts[] = {"t", "s"};
 static const char *const rmx_in_state_ts[] = {"t", "s"};
-static const char *const rmx_in_steam_state[] = {"p", "t"};
 
 static const rmx_entry rmx_table[] = {
     {"region1", 2, 10, 1, rmx_region1, rmp_region1, rmx_in_region1, rmx_out_region1},
@@ -1901,7 +1879,6 @@ static const rmx_entry rmx_table[] = {
     {"property", 5, 1, 0, rmx_property, NULL, rmx_in_property, NULL},
     {"pressures_ts", 2, 2, 0, rmx_pressures_ts, NULL, rmx_in_pressures_ts, NULL},
     {"state_ts", 2, 10, 1, rmx_state_ts, NULL, rmx_in_state_ts, NULL},
-    {"steam_state", 2, 1, 0, rmx_steam_state, NULL, rmx_in_steam_state, NULL},
 };
-#define RMX_COUNT 49
+#define RMX_COUNT 48
 #endif
