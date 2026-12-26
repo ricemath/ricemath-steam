@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the vendored copy of ricemath-core against its SNAPSHOT file.
 
 Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
@@ -7,73 +6,90 @@ Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
 Each `file <sha256> <path>` line of SNAPSHOT names one file. A missing, extra, changed or
 linked file is an error, and the message names the file.
 """
+
 import hashlib
-import os
 import shutil
 import sys
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT = os.path.join(ROOT, "vendor", "generated", "num-core")
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT = ROOT / "vendor" / "generated" / "num-core"
+
+
+def read_listed(snap):
+    """Return {path: sha256} from the SNAPSHOT lines."""
+    listed = {}
+    for line in snap.read_text(encoding="utf-8").splitlines():
+        parts = line.split(" ", 2)
+        if parts[0] == "file" and len(parts) == 3:
+            listed[parts[2]] = parts[1]
+    return listed
+
+
+def check_listed(folder, listed):
+    """Check each listed file: link, missing or changed."""
+    errors = []
+    for name, digest in sorted(listed.items()):
+        path = folder / name
+        if path.is_symlink():
+            errors.append(f"{name}: is a link")
+        elif not path.is_file():
+            errors.append(f"{name}: is missing")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            errors.append(f"{name}: is changed")
+    return errors
+
+
+def check_extra(folder, listed, known):
+    """Find links and files that SNAPSHOT does not list."""
+    errors = []
+    for full in sorted(folder.rglob("*")):
+        rel = full.relative_to(folder).as_posix()
+        if full.is_symlink():
+            if not any(e.startswith(rel + ":") for e in known):
+                errors.append(f"{rel}: is a link")
+        elif full.is_file() and rel != "SNAPSHOT" and rel not in listed:
+            errors.append(f"{rel}: is not in SNAPSHOT")
+    return errors
 
 
 def check(folder):
     """Return a list of error texts for the folder."""
-    errors = []
-    snap = os.path.join(folder, "SNAPSHOT")
-    if not os.path.isfile(snap) or os.path.islink(snap):
+    folder = Path(folder)
+    snap = folder / "SNAPSHOT"
+    if not snap.is_file() or snap.is_symlink():
         return [f"{snap}: SNAPSHOT is missing"]
-    listed = {}
-    with open(snap, encoding="utf-8") as f:
-        for line in f:
-            parts = line.rstrip("\n").split(" ", 2)
-            if parts[0] == "file" and len(parts) == 3:
-                digest, name = parts[1].split(" ")[0], parts[2]
-                listed[name] = digest
-    for name, digest in sorted(listed.items()):
-        path = os.path.join(folder, name)
-        if os.path.islink(path):
-            errors.append(f"{name}: is a link")
-        elif not os.path.isfile(path):
-            errors.append(f"{name}: is missing")
-        else:
-            with open(path, "rb") as f:
-                if hashlib.sha256(f.read()).hexdigest() != digest:
-                    errors.append(f"{name}: is changed")
-    for dirpath, dirnames, filenames in os.walk(folder):
-        for entry in dirnames + filenames:
-            full = os.path.join(dirpath, entry)
-            rel = os.path.relpath(full, folder).replace(os.sep, "/")
-            if os.path.islink(full):
-                if not any(e.startswith(rel + ":") for e in errors):
-                    errors.append(f"{rel}: is a link")
-            elif os.path.isfile(full) and rel != "SNAPSHOT" and rel not in listed:
-                errors.append(f"{rel}: is not in SNAPSHOT")
-    return errors
+    listed = read_listed(snap)
+    errors = check_listed(folder, listed)
+    return errors + check_extra(folder, listed, errors)
+
+
+def damage(case, copy):
+    """Apply one kind of damage to a copy."""
+    target = copy / "src" / "rules.rs"
+    if case == "change":
+        with target.open("ab") as f:
+            f.write(b"x")
+    elif case == "remove":
+        target.unlink()
+    elif case == "extra":
+        (copy / "src" / "extra.rs").write_text("\n", encoding="utf-8")
+    else:
+        target.unlink()
+        target.symlink_to(copy / "src" / "lib.rs")
 
 
 def self_test():
     """Change, remove, add and link a file in copies below target/; each must fail."""
-    base = os.path.join(ROOT, "target", "core-snapshot-selftest")
-    if os.path.isdir(base):
+    base = ROOT / "target" / "core-snapshot-selftest"
+    if base.is_dir():
         shutil.rmtree(base)
-    os.makedirs(base)
+    base.mkdir(parents=True)
     ok = True
-    cases = ("change", "remove", "extra", "link")
-    for case in cases:
-        copy = os.path.join(base, case)
+    for case in ("change", "remove", "extra", "link"):
+        copy = base / case
         shutil.copytree(DEFAULT, copy)
-        target = os.path.join(copy, "src", "rules.rs")
-        if case == "change":
-            with open(target, "ab") as f:
-                f.write(b"x")
-        elif case == "remove":
-            os.remove(target)
-        elif case == "extra":
-            with open(os.path.join(copy, "src", "extra.rs"), "w", encoding="utf-8") as f:
-                f.write("\n")
-        else:
-            os.remove(target)
-            os.symlink(os.path.join(copy, "src", "lib.rs"), target)
+        damage(case, copy)
         errors = check(copy)
         if not any("rules.rs" in e or "extra.rs" in e for e in errors):
             print(f"self-test: case {case} was not found")
