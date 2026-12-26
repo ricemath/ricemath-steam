@@ -89,8 +89,11 @@ def test_limits_histogram_and_groups_equal_a_second_pass() -> None:
         assert below == sum(1 for _, v in good if v < limit)
         assert at_or_above == sum(1 for _, v in good if v >= limit)
     h = stats.histogram
+    assert h is not None
+    counts = h["counts"]
+    assert isinstance(counts, list)
     edges = [10_000.0 * k / 5 for k in range(6)]
-    for k, count in enumerate(h["counts"]):
+    for k, count in enumerate(counts):
         assert count == sum(1 for _, v in good if edges[k] <= v < edges[k + 1])
     assert (h["below"], h["above"]) == (0, sum(1 for _, v in good if v >= 10_000.0))
     for g, summary in enumerate(stats.groups):
