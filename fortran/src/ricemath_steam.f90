@@ -2014,8 +2014,24 @@ contains
   !> is result k (rows entries each); status(:) has one code per row (0 good, 1 invalid_input,
   !> 2 out_of_range, 3 no_value; a bad row has NaN results). The result is 0, -1 unknown function,
   !> -2 wrong number of columns, -3 length not rows and not 1.
-  function steam_bulk(name, inputs, input_lens, outputs, status) result(code)
+  !>
+  !> Statistics (optional arguments; with none of them the call is the plain call): summary = .true.
+  !> asks for the statistics of result column `column` (1 is the first); limits(:) counts rows below
+  !> and at or above each limit (at most 16); histogram = [low, high, bins]; groups(:) holds one
+  !> group number (0 to 63) for each row of the file, indexed by first_row + row (first_row is the
+  !> file row of row 1, default 0); values = .false. stores no result column (outputs is not
+  !> written and its shape is not checked). The library makes the statistics inside the one call and
+  !> they come back in `stats` (type steam_statistics). Statistics asked for with no `stats`
+  !> argument give -4. Unknown names of an option are a compile error. steam_stats_merge joins two.
+  function steam_bulk(name, inputs, input_lens, outputs, status, summary, limits, histogram, &
+      groups, values, column, first_row, stats) result(code)
     character(len=*), intent(in) :: name
+    logical, intent(in), optional :: summary, values
+    real(c_double), intent(in), optional :: limits(:), histogram(3)
+    integer(c_int32_t), intent(in), optional :: groups(:)
+    integer, intent(in), optional :: column
+    integer(c_int64_t), intent(in), optional :: first_row
+    type(steam_statistics), intent(out), optional :: stats
     real(c_double), intent(in), target :: inputs(:, :)
     integer, intent(in) :: input_lens(:)
     real(c_double), intent(inout), target :: outputs(:, :)
@@ -2027,6 +2043,11 @@ contains
     real(c_double), target :: dummy(1)
     integer(c_int32_t), target :: dummy_status(1)
     integer :: i, rows
+    logical :: wanted, keep
+    keep = .true.
+    if (present(values)) keep = values
+    wanted = .not. keep .or. present(limits) .or. present(histogram) .or. present(groups)
+    if (present(summary)) wanted = wanted .or. summary
     dummy = 0.0_c_double
     dummy_status = 0_c_int32_t
     rows = size(status)
@@ -2039,8 +2060,12 @@ contains
       code = -1
       return
     end if
+    if (wanted .and. .not. present(stats)) then
+      code = -4
+      return
+    end if
     if (size(inputs, 2) /= int(n_in) .or. size(input_lens) /= int(n_in) &
-        .or. size(outputs, 2) /= int(n_out) .or. size(outputs, 1) /= rows) then
+        .or. (keep .and. (size(outputs, 2) /= int(n_out) .or. size(outputs, 1) /= rows))) then
       code = -2
       return
     end if
@@ -2057,17 +2082,171 @@ contains
       end if
     end do
     do i = 1, int(n_out)
-      if (rows == 0) then
+      if (.not. keep) then
+        out_ptr(i) = c_null_ptr
+      else if (rows == 0) then
         out_ptr(i) = c_loc(dummy)
       else
         out_ptr(i) = c_loc(outputs(1, i))
       end if
     end do
     bulk_call_count = bulk_call_count + 1
+    if (wanted) then
+      code = stats_call(id, rows, in_ptr, lens, out_ptr, status, dummy_status, limits, &
+          histogram, groups, column, first_row, stats)
+      return
+    end if
     if (rows == 0) then
       code = int(c_call_batch(id, 0_c_size_t, in_ptr, lens, out_ptr, dummy_status))
     else
       code = int(c_call_batch(id, int(rows, c_size_t), in_ptr, lens, out_ptr, status))
     end if
   end function steam_bulk
+
+  !> The bulk call with statistics: fills `stats` from the C structure the library fills.
+  function stats_call(id, rows, in_ptr, lens, out_ptr, status, dummy_status, limits, histogram, &
+      groups, column, first_row, stats) result(code)
+    integer(c_int32_t), intent(in) :: id
+    integer, intent(in) :: rows
+    type(c_ptr), intent(in) :: in_ptr(:), out_ptr(:)
+    integer(c_size_t), intent(in) :: lens(:)
+    integer(c_int32_t), intent(inout) :: status(:), dummy_status(:)
+    real(c_double), intent(in), optional :: limits(:), histogram(3)
+    integer(c_int32_t), intent(in), optional, target :: groups(:)
+    integer, intent(in), optional :: column
+    integer(c_int64_t), intent(in), optional :: first_row
+    type(steam_statistics), intent(out) :: stats
+    integer :: code, n_lim, n_bins, n_grp
+    type(c_stats), target :: cs
+    real(c_double), target :: lim(16)
+    integer(c_int64_t), target :: below(16), above(16)
+    integer(c_int64_t), allocatable, target :: counts(:)
+    type(steam_summary), allocatable, target :: grp(:)
+    integer(c_int32_t), target :: no_ids(1)
+    n_lim = 0
+    n_bins = 0
+    n_grp = 0
+    no_ids = 0_c_int32_t
+    lim = 0.0_c_double
+    below = 0_c_int64_t
+    above = 0_c_int64_t
+    if (present(limits)) then
+      n_lim = size(limits)
+      if (n_lim > 16) then
+        code = -5
+        return
+      end if
+      lim(1:n_lim) = limits
+    end if
+    if (present(histogram)) then
+      if (.not. (histogram(1) < histogram(2)) .or. histogram(3) < 1.0_c_double) then
+        code = -5
+        return
+      end if
+      n_bins = nint(histogram(3))
+    end if
+    allocate (counts(max(n_bins, 1)), source=0_c_int64_t)
+    if (present(groups)) then
+      if (size(groups) > 0) n_grp = int(maxval(groups)) + 1
+      if (n_grp > 64) then
+        code = -5
+        return
+      end if
+    end if
+    allocate (grp(max(n_grp, 1)))
+    cs%size = int(storage_size(cs) / 8, c_size_t)
+    cs%column = 0
+    if (present(column)) cs%column = int(max(column - 1, 0), c_size_t)
+    cs%first_row = 0_c_int64_t
+    if (present(first_row)) cs%first_row = first_row
+    cs%n_limits = int(n_lim, c_size_t)
+    cs%limits = c_loc(lim)
+    cs%below = c_loc(below)
+    cs%at_or_above = c_loc(above)
+    cs%bins = int(n_bins, c_size_t)
+    cs%low = 0.0_c_double
+    cs%high = 0.0_c_double
+    if (present(histogram)) then
+      cs%low = histogram(1)
+      cs%high = histogram(2)
+    end if
+    cs%bin_counts = c_loc(counts)
+    cs%hist_below = 0_c_int64_t
+    cs%hist_above = 0_c_int64_t
+    cs%n_groups = int(n_grp, c_size_t)
+    cs%n_group_ids = 0
+    cs%group_ids = c_loc(no_ids)
+    if (n_grp > 0) then
+      cs%n_group_ids = int(size(groups), c_size_t)
+      cs%group_ids = c_loc(groups(1))
+    end if
+    cs%groups = c_loc(grp)
+    if (rows == 0) then
+      code = int(c_call_batch_stats(id, 0_c_size_t, in_ptr, lens, out_ptr, dummy_status, cs))
+    else
+      code = int(c_call_batch_stats(id, int(rows, c_size_t), in_ptr, lens, out_ptr, status, cs))
+    end if
+    if (code /= 0) return
+    stats%summary = cs%summary
+    stats%limits = lim(1:n_lim)
+    stats%below = below(1:n_lim)
+    stats%at_or_above = above(1:n_lim)
+    stats%bins = n_bins
+    stats%low = cs%low
+    stats%high = cs%high
+    stats%bin_counts = counts(1:n_bins)
+    stats%hist_below = cs%hist_below
+    stats%hist_above = cs%hist_above
+    stats%groups = grp(1:n_grp)
+    stats%column = int(cs%column) + 1
+    stats%first_row = cs%first_row
+  end function stats_call
+
+  !> Joins `other` into `a`: the library adds the counts, the sums and the extremes. The shapes
+  !> (limits, histogram edges and bins, groups) must be equal. The result is 0, or -5 for a
+  !> different shape. The result equals the statistics of the joined input (the last bits of the
+  !> mean and of the deviation can differ).
+  function steam_stats_merge(a, other) result(code)
+    type(steam_statistics), intent(inout), target :: a
+    type(steam_statistics), intent(in), target :: other
+    integer :: code
+    type(c_stats), target :: ca, cb
+    call link_stats(a, ca)
+    call link_stats(other, cb)
+    code = int(c_stats_merge(ca, cb))
+    if (code /= 0) return
+    a%summary = ca%summary
+    a%hist_below = ca%hist_below
+    a%hist_above = ca%hist_above
+  end function steam_stats_merge
+
+  subroutine link_stats(st, cs)
+    type(steam_statistics), intent(in), target :: st
+    type(c_stats), intent(out) :: cs
+    cs%size = int(storage_size(cs) / 8, c_size_t)
+    cs%column = 0
+    cs%first_row = st%first_row
+    cs%summary = st%summary
+    cs%n_limits = int(size(st%limits), c_size_t)
+    cs%limits = c_null_ptr
+    cs%below = c_null_ptr
+    cs%at_or_above = c_null_ptr
+    if (size(st%limits) > 0) then
+      cs%limits = c_loc(st%limits)
+      cs%below = c_loc(st%below)
+      cs%at_or_above = c_loc(st%at_or_above)
+    end if
+    cs%bins = int(st%bins, c_size_t)
+    cs%low = st%low
+    cs%high = st%high
+    cs%bin_counts = c_null_ptr
+    if (st%bins > 0) cs%bin_counts = c_loc(st%bin_counts)
+    cs%hist_below = st%hist_below
+    cs%hist_above = st%hist_above
+    cs%n_groups = int(size(st%groups), c_size_t)
+    cs%group_ids = c_null_ptr
+    cs%n_group_ids = 0
+    cs%groups = c_null_ptr
+    if (size(st%groups) > 0) cs%groups = c_loc(st%groups)
+  end subroutine link_stats
 end module ricemath_steam
