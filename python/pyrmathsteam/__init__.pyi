@@ -11,10 +11,12 @@ __all__ = [
     "NullPointerError",
     "OutOfRangeError",
     "PanicError",
+    "Phase",
     "Region",
     "State",
     "Statistics",
     "SteamError",
+    "SteamState",
     "Summary",
     "UnknownError",
     "__version__",
@@ -94,6 +96,8 @@ __all__ = [
     "state_pv_f32",
     "state_px",
     "state_px_f32",
+    "steam_state",
+    "steam_state_f32",
     "state_trho",
     "state_trho_f32",
     "state_ts",
@@ -148,6 +152,11 @@ class Region(enum.IntEnum):
     DENSE_FLUID = 3
     HIGH_TEMPERATURE_STEAM = 5
 
+class Phase(enum.IntEnum):
+    LIQUID = 1
+    VAPOR = 2
+    SUPERCRITICAL = 3
+
 @dataclass(frozen=True)
 class Summary:
     count: int
@@ -190,6 +199,21 @@ class State:
     cp: float
     cv: float
     w: float
+
+@dataclass(frozen=True)
+class SteamState:
+    """All properties at (p, t) in one record: units p MPa, t K, rho kg/m^3, h kJ/kg,
+    viscosity Pa s, thermal_conductivity W/(m K), saturation values K and MPa.
+    An absent field is None. Example: steam_state(p=1.0, t=300.0).phase is Phase.LIQUID."""
+
+    phase: Phase
+    region: Region
+    state: State
+    saturation_temperature: float | None
+    saturation_pressure: float | None
+    difference_to_saturation: float | None
+    viscosity: float
+    thermal_conductivity: float | None
 
 def b23_pressure(t: float) -> float: ...
 def b23_pressure_f32(t: float) -> float: ...
@@ -288,6 +312,8 @@ def state_hs_f32(h: float, s: float) -> State: ...
 def state_ts(t: float, s: float) -> State: ...
 def state_ts_f32(t: float, s: float) -> State: ...
 def pressures_ts(t: float, s: float) -> tuple[float, ...]: ...
+def steam_state(p: float, t: float) -> SteamState: ...
+def steam_state_f32(p: float, t: float) -> SteamState: ...
 def pressures_ts_f32(t: float, s: float) -> tuple[float, ...]: ...
 def ionization_pkw(t: float, rho: float) -> float: ...
 def ionization_pkw_f32(t: float, rho: float) -> float: ...
