@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- CI: the GitHub gate runs on pushes to `main`, `dev-*` and `release/**`, on tags and on pull requests, not on each `task/...` branch push; a new push cancels the older run of the same ref except for tags and release branches.
 - C#: methods with the same name accept `Measured(value, stdDev)` for each input and give `MeasuredResult` (value, `StdDev`, `Gradient`, `Warnings`); the `...Propagate` methods take spans and a correlation matrix; new error kinds `InvalidStdDev`, `UncertainUnsupported` and `Unavailable`. Plain calls do not change.
 - Docs: new guide page `docs/guide/numbers-with-an-uncertainty.md` (when to use it, `std_dev`, a worked example, warnings, unavailable outputs, correlated inputs, first order), a README section, an "Uncertain form" line for each function in `docs/pages/functions.md`, and links from the language pages. `tools/check_pages.py` checks the guide page; `tests/uncertain_guide.rs` runs its Rust examples.
 - Bulk call in Java and C#: Java `Steam.bulk`, `Steam.bulkCalls` and `BulkResult` (one call of `rm_steam_call_batch` through the foreign function interface); C# `Steam.Bulk`, `Steam.BulkCalls` and `BulkResult` (one call through `LibraryImport`). Same function table, status codes and rule for a constant input as the C bulk call; guide `docs/guide/bulk-data.md` has a section for each. Ada, Perl, COBOL and Excel list `call_batch` and `call_batch_f32` as missing; the lists, the guide, `docs/bulk-facts.json`, `docs/pages/functions.md` and `README.md` name the same languages.
