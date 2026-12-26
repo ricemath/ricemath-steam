@@ -6,6 +6,11 @@
 use std::fs;
 use std::path::PathBuf;
 
+/// The crates.io package holds no `wasm/` folder: these checks are for the repository only.
+fn in_repository() -> bool {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("wasm").is_dir()
+}
+
 fn read(rel: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(rel);
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
@@ -13,6 +18,9 @@ fn read(rel: &str) -> String {
 
 #[test]
 fn language_tests_name_each_scenario() {
+    if !in_repository() {
+        return;
+    }
     // Given the two language tests, when they are read, then each has the scenarios of BULK-4.
     let js = read("wasm/tests/bulk_stats.mjs");
     let f = read("fortran/test/bulk_stats.f90");
@@ -48,6 +56,9 @@ fn language_tests_name_each_scenario() {
 
 #[test]
 fn statistics_are_made_by_the_library_not_the_slow_language() {
+    if !in_repository() {
+        return;
+    }
     // Given the source of both languages, when it is searched, then it calls the library and
     // holds no mean, deviation or sum loop.
     let js = read("wasm/js/steam.js");
@@ -87,6 +98,9 @@ fn statistics_are_made_by_the_library_not_the_slow_language() {
 
 #[test]
 fn user_pages_and_changelog_name_the_option_and_the_merge() {
+    if !in_repository() {
+        return;
+    }
     // Given the user page of each language and CHANGELOG.md, then each names the statistics
     // option and the merge function.
     for (rel, option, merge) in [
