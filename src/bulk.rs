@@ -38,6 +38,9 @@
 //! Functions: `b23_pressure`, `b23_temperature`, `saturation_pressure`, `saturation_temperature`, `saturation_pressure_slope`, `saturation_temperature_slope`, `vaporization_enthalpy`, `surface_tension`, `viscosity`, `thermal_conductivity_background`, `thermal_conductivity`, `thermal_conductivity_rho_t`, `dielectric_constant`, `refractive_index`, `ionization_pkw`, `ionization_pkw_pt`, `ionization_pkw_saturated_liquid`, `neutral_ph`, `region5_thermal_coefficients`, `thermal_coefficients_pt`, `quality_ph`, `quality_ps`, `wet_properties_px`, `region1`, `region2`, `region2_metastable`, `region3`, `region3_pt`, `region5`, `region5_ph`, `region5_ps`, `saturated_liquid_region3`, `saturated_vapor_region3`, `state_pt`, `saturated_liquid`, `saturated_vapor`, `state_ph`, `state_ps`, `state_px`, `state_tx`, `state_ts`, `state_tv`, `state_trho`, `state_pv`, `state_hs`.
 
 use crate::{Error, Float, State};
+pub use num_core::bulk::{
+    BulkError, BulkStatistics, Groups, Histogram, LimitCount, RunningSummary,
+};
 
 /// One row of the function table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -369,6 +372,17 @@ pub enum CallError {
         /// The bad length.
         got: usize,
     },
+    /// The number of statistics is not 0 and not the number of outputs.
+    StatisticsCount {
+        /// Outputs of the function.
+        expected: usize,
+        /// Statistics given.
+        got: usize,
+    },
+    /// A statistics part refused its input (a group number, for example).
+    Statistics(BulkError),
+    /// Two statistics have other parts (present or absent, limits, bins or groups) and do not merge.
+    StatisticsShape,
 }
 
 impl core::fmt::Display for CallError {
@@ -384,6 +398,11 @@ impl core::fmt::Display for CallError {
             Self::LengthMismatch { rows, got } => {
                 write!(f, "length {got} is not allowed for {rows} rows")
             }
+            Self::StatisticsCount { expected, got } => {
+                write!(f, "{got} statistics given, 0 or {expected} needed")
+            }
+            Self::Statistics(e) => write!(f, "statistics: {e}"),
+            Self::StatisticsShape => f.write_str("statistics with other parts do not merge"),
         }
     }
 }
@@ -634,4 +653,200 @@ pub fn call_batch_f32(
     row_status: &mut [i32],
 ) -> Result<(), CallError> {
     run(function, inputs, outputs, row_status)
+}
+
+/// Runs a function of [`FUNCTIONS`] on a column of rows, in `f64`, and records statistics of
+/// the result columns.
+/// # Usage
+/// `outputs` has one entry for each result of the function; `None` means the column is not
+/// stored (only its statistics are wanted) and nothing is allocated. `stats` is empty or has one
+/// [`BulkStatistics`] for each result column; a default value records nothing. Row `r` of the
+/// call is row `first_row + r` of the file: pass the row where a chunk starts, and the
+/// statistics continue over the chunks. The group numbers of a [`Groups`] are indexed by that
+/// row number. A bad row is counted as failed and left out. The statistics describe the results
+/// of the formula, not the uncertainty of the inputs.
+/// # Errors
+/// Returns [`CallError`] before any write for the errors of [`call_batch`], for a wrong number
+/// of statistics, and for a group number that is out of range.
+/// # Examples
+/// ```
+/// use ricemath_steam::bulk::{BulkStatistics, RunningSummary, call_batch_stats, find};
+/// let id = find("saturation_pressure").unwrap().id;
+/// let t = [300.0, -1.0, 400.0];
+/// let mut s = RunningSummary::new();
+/// let mut stats = [BulkStatistics { summary: Some(&mut s), ..Default::default() }];
+/// let mut status = [0; 3];
+/// call_batch_stats(id, &[&t], &mut [None], &mut status, 10, &mut stats).unwrap();
+/// assert_eq!((s.count(), s.failed()), (2, 1));
+/// assert_eq!(s.min().map(|m| m.0), Some(10));
+/// ```
+/// # References
+/// The running mean and variance use the update of Welford (1962) and the merge of two parts
+/// of Chan, Golub and `LeVeque` (1983), in the shared number crate (`num_core::bulk`).
+/// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
+///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022
+/// - Chan, T. F., Golub, G. H. and `LeVeque`, R. J. (1983). Algorithms for Computing the Sample
+///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
+///   doi:10.1080/00031305.1983.10483115
+///
+/// The text of both works was not read for this row; no page or equation is cited.
+/// # See also
+/// [`call_batch`], [`merge_statistics`].
+pub fn call_batch_stats(
+    function: u16,
+    inputs: &[&[f64]],
+    outputs: &mut [Option<&mut [f64]>],
+    row_status: &mut [i32],
+    first_row: u64,
+    stats: &mut [BulkStatistics<'_, '_>],
+) -> Result<(), CallError> {
+    let f = FUNCTIONS
+        .get(usize::from(function))
+        .ok_or(CallError::UnknownFunction(function))?;
+    if inputs.len() != f.inputs.len() {
+        return Err(CallError::InputCount {
+            expected: f.inputs.len(),
+            got: inputs.len(),
+        });
+    }
+    if outputs.len() != f.outputs.len() {
+        return Err(CallError::OutputCount {
+            expected: f.outputs.len(),
+            got: outputs.len(),
+        });
+    }
+    if !stats.is_empty() && stats.len() != outputs.len() {
+        return Err(CallError::StatisticsCount {
+            expected: outputs.len(),
+            got: stats.len(),
+        });
+    }
+    let n = row_status.len();
+    for i in inputs {
+        if i.len() != n && i.len() != 1 {
+            return Err(CallError::LengthMismatch {
+                rows: n,
+                got: i.len(),
+            });
+        }
+    }
+    for o in outputs.iter().flatten() {
+        if o.len() != n {
+            return Err(CallError::LengthMismatch {
+                rows: n,
+                got: o.len(),
+            });
+        }
+    }
+    let end = first_row
+        .checked_add(n as u64)
+        .ok_or(CallError::Statistics(BulkError::RowOutOfRange {
+            row: first_row,
+        }))?;
+    for s in stats.iter() {
+        s.check().map_err(CallError::Statistics)?;
+        if let Some(g) = &s.groups
+            && (g.ids.len() as u64) < end
+            && n > 0
+        {
+            return Err(CallError::Statistics(BulkError::RowOutOfRange {
+                row: g.ids.len() as u64,
+            }));
+        }
+    }
+    let nan = f64::NAN;
+    for (r, status) in row_status.iter_mut().enumerate() {
+        let mut x = [nan; 3];
+        for (slot, i) in x.iter_mut().zip(inputs) {
+            let at = if i.len() == 1 { 0 } else { r };
+            *slot = i.get(at).copied().unwrap_or(nan);
+        }
+        let row = first_row + r as u64;
+        let result = row_values(function, x);
+        *status = result.as_ref().err().map_or(0, status_code);
+        let v = result.unwrap_or([nan; NO]);
+        for (c, o) in outputs.iter_mut().enumerate() {
+            if let Some(cell) = o.as_mut().and_then(|o| o.get_mut(r)) {
+                *cell = v.get(c).copied().unwrap_or(nan);
+            }
+        }
+        for (c, s) in stats.iter_mut().enumerate() {
+            let value = if *status == 0 {
+                v.get(c).copied()
+            } else {
+                None
+            };
+            s.record(row, value).map_err(CallError::Statistics)?;
+        }
+    }
+    Ok(())
+}
+
+/// Adds the statistics `other` to `target`: the join of two chunks or of the parts of four
+/// threads.
+/// # Usage
+/// Both values need the same parts: a summary in both or in none, the same limits in the same
+/// order, histograms with equal edges and bins, and the same number of group summaries. A
+/// failed row is counted and left out. The count, the failed count, the smallest and the largest
+/// value with their rows equal one call over all rows; the last bits of the mean and the standard
+/// deviation can differ. A percentile from a histogram is a range between two bin edges:
+/// [`Histogram::quantile_bounds`].
+/// # Errors
+/// Returns [`CallError::StatisticsShape`] when the parts differ. `target` is not changed then.
+/// # Examples
+/// ```
+/// use ricemath_steam::bulk::{BulkStatistics, RunningSummary, merge_statistics};
+/// let (mut a, mut b) = (RunningSummary::new(), RunningSummary::new());
+/// a.push(0, 1.0);
+/// b.push(1, 3.0);
+/// let mut x = BulkStatistics { summary: Some(&mut a), ..Default::default() };
+/// let y = BulkStatistics { summary: Some(&mut b), ..Default::default() };
+/// merge_statistics(&mut x, &y).unwrap();
+/// assert_eq!(a.mean(), Some(2.0));
+/// ```
+/// # References
+/// The merge of two running summaries is the pairwise update of Chan, Golub and `LeVeque` (1983).
+/// The text was not read for this row; no page or equation is cited.
+/// - Chan, T. F., Golub, G. H. and `LeVeque`, R. J. (1983). Algorithms for Computing the Sample
+///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
+///   doi:10.1080/00031305.1983.10483115
+/// # See also
+/// [`call_batch_stats`].
+pub fn merge_statistics(
+    target: &mut BulkStatistics<'_, '_>,
+    other: &BulkStatistics<'_, '_>,
+) -> Result<(), CallError> {
+    let same_limits = target.limits.len() == other.limits.len()
+        && target
+            .limits
+            .iter()
+            .zip(other.limits.iter())
+            .all(|(a, b)| a.limit.to_bits() == b.limit.to_bits());
+    let same_groups = match (&target.groups, &other.groups) {
+        (None, None) => true,
+        (Some(a), Some(b)) => a.summaries.len() == b.summaries.len(),
+        _ => false,
+    };
+    if !same_limits
+        || !same_groups
+        || target.summary.is_some() != other.summary.is_some()
+        || target.histogram.is_some() != other.histogram.is_some()
+    {
+        return Err(CallError::StatisticsShape);
+    }
+    if let (Some(a), Some(b)) = (target.histogram.as_deref_mut(), other.histogram.as_deref()) {
+        a.merge(b).map_err(|_| CallError::StatisticsShape)?;
+    }
+    if let (Some(a), Some(b)) = (target.summary.as_deref_mut(), other.summary.as_deref()) {
+        a.merge(b);
+    }
+    for (a, b) in target.limits.iter_mut().zip(other.limits.iter()) {
+        a.merge(b).map_err(|_| CallError::StatisticsShape)?;
+    }
+    if let (Some(a), Some(b)) = (target.groups.as_mut(), other.groups.as_ref()) {
+        for (x, y) in a.summaries.iter_mut().zip(b.summaries.iter()) {
+            x.merge(y);
+        }
+    }
+    Ok(())
 }
