@@ -53,8 +53,5 @@ bindings = "pyo3"
 module-name = "pyrmathsteam._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathsteam"]
-include = [
-  { path = "pyrmathsteam/_lib/*", format = "wheel" },
-  { path = "../vendor/generated/num-core/**/*", format = "sdist" },
-]
+include = [{ path = "pyrmathsteam/_lib/*", format = "wheel" }]
 locked = true
