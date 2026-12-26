@@ -17,6 +17,7 @@ use ricemath_steam::{
     conductivity_critical, dielectric, refractive, region2_metastable as metastable,
 };
 use ricemath_steam::{ionization, state_pairs};
+use ricemath_steam::whole_task::{self, Phase, SteamState};
 use ricemath_steam::{surface, viscosity};
 use ricemath_steam_capi::{RmSteamErrorDetail, fault_of, region_code};
 
@@ -28,8 +29,8 @@ pub const MAX_VALUES: usize = 16_777_216;
 macro_rules! table {
     ($(($name:literal, [$($arg:literal),*])),+ $(,)?) => {
         /// The name of each function; the index is the function number.
-        pub const FUNCTION_NAMES: [&CStr; 47] = [$($name),+];
-        const INPUTS: [&[&str]; 47] = [$(&[$($arg),*]),+];
+        pub const FUNCTION_NAMES: [&CStr; 48] = [$($name),+];
+        const INPUTS: [&[&str]; 48] = [$(&[$($arg),*]),+];
     };
 }
 
@@ -84,6 +85,7 @@ table!(
         c"property",
         ["output", "input1", "value1", "input2", "value2"]
     ),
+    (c"steam_state", ["p", "t"]),
 );
 
 /// A failed call.
@@ -159,6 +161,41 @@ impl<T: Float, const N: usize> Values for [T; N] {
 impl<T: Float> Values for State<T> {
     fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
         state(self, out);
+        Ok(())
+    }
+}
+
+/// The whole state: phase code, region code, the ten state fields, the saturation temperature,
+/// the saturation pressure, the difference to saturation (NaN when absent), the viscosity and the
+/// thermal conductivity (NaN when absent).
+impl<T: Float> Values for SteamState<T> {
+    fn write(&self, out: &mut Vec<f64>) -> Result<(), Error> {
+        let phase = match self.phase {
+            Phase::Liquid => 1.0,
+            Phase::Vapor => 2.0,
+            Phase::Supercritical => 3.0,
+            _ => {
+                return Err(Error::NoValue {
+                    reason: "the phase is not known to this version",
+                });
+            }
+        };
+        let code = region_code(self.region);
+        if code == ricemath_steam_capi::RM_STEAM_UNKNOWN_ERROR {
+            return Err(Error::NoValue {
+                reason: "the region is not known to this version",
+            });
+        }
+        out.push(phase);
+        out.push(f64::from(code));
+        state(&self.state, out);
+        let nan = f64::NAN;
+        let opt = |v: Option<T>| v.map_or(nan, |x| x.to_f64());
+        out.push(opt(self.saturation_temperature));
+        out.push(opt(self.saturation_pressure));
+        out.push(opt(self.difference_to_saturation));
+        out.push(self.viscosity.to_f64());
+        out.push(opt(self.thermal_conductivity));
         Ok(())
     }
 }
@@ -319,6 +356,7 @@ fn call_pairs<T: Float>(
             out,
         ),
         45 => emit(one(ionization::neutral_ph(a, b)), inputs, out),
+        47 => emit(whole_task::steam_state(a, b), inputs, out),
         _ => {
             let r =
                 property_of(args.first().copied().unwrap_or(f64::NAN), "output").and_then(|o| {
@@ -1107,7 +1145,7 @@ mod tests {
 
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_list() {
-        for (function, count) in [(3_u32, 1_usize), (3, 3), (47, 2), (34, 1), (u32::MAX, 0)] {
+        for (function, count) in [(3_u32, 1_usize), (3, 3), (48, 2), (34, 1), (u32::MAX, 0)] {
             let mut out = vec![1.0];
             let f = call::<f64>(function, &vec![1.0; count], &mut out).unwrap_err();
             assert!(matches!(f, Fault::BadCall(_)));
@@ -1121,16 +1159,16 @@ mod tests {
         // A native address may not fit in 32 bits, so the tests read the store, not the address.
         rm_steam_wasm_args(2);
         assert_eq!(with_store(|s| s.args.len()), 2);
-        assert_eq!(rm_steam_wasm_call(47), 100);
+        assert_eq!(rm_steam_wasm_call(48), 100);
         assert_eq!(rm_steam_wasm_call_f32(5), 100);
         assert_eq!(rm_steam_wasm_result_len(), 0);
     }
 
     #[test]
     fn names_count_and_state_exports() {
-        assert_eq!(FUNCTION_NAMES.len(), 47);
-        assert_eq!(rm_steam_wasm_function_count(), 47);
-        assert_eq!(rm_steam_wasm_function_name(47), 0);
+        assert_eq!(FUNCTION_NAMES.len(), 48);
+        assert_eq!(rm_steam_wasm_function_count(), 48);
+        assert_eq!(rm_steam_wasm_function_name(48), 0);
         rm_steam_wasm_args(1);
         with_store(|s| s.args = vec![300.0]);
         assert_eq!(rm_steam_wasm_call(5), 0);

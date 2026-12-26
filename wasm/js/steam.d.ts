@@ -21,6 +21,24 @@ export interface State {
   readonly cv: number;
   readonly w: number;
 }
+/** All properties of water or steam at (p, t) in one record. An absent field is null. */
+export interface SteamState {
+  /** The phase. */
+  readonly phase: 'liquid' | 'vapor' | 'supercritical';
+  /** The IF97 region: 1, 2, 3 or 5. */
+  readonly region: number;
+  readonly state: State;
+  /** Saturation temperature at p, K; null above the critical pressure. */
+  readonly saturationTemperature: number | null;
+  /** Saturation pressure at t, MPa; null at or above the critical temperature. */
+  readonly saturationPressure: number | null;
+  /** t minus the saturation temperature, K; null when there is no saturation temperature. */
+  readonly differenceToSaturation: number | null;
+  /** Dynamic viscosity, Pa s. */
+  readonly viscosity: number;
+  /** Thermal conductivity, W/(m K); null when it has no value at the point. */
+  readonly thermalConductivity: number | null;
+}
 export type ThermalCoefficients = readonly [alpha: number, kappa: number, mu: number];
 export type WetProperties = readonly [v: number, u: number, h: number, s: number];
 /** An input with a standard deviation. A plain number is exact (stdDev 0). */
@@ -127,6 +145,9 @@ export interface Functions {
   neutralPh(p: number, t: number): number;
   /** Codes: 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension, 14 Prandtl number. */
   property(output: number, input1: number, value1: number, input2: number, value2: number): number;
+  /** All properties at (p, t) in one record; plain numbers only (p MPa, t K). */
+  steamState(p: number, t: number): SteamState;
+  steamState(inputs: { readonly p: number; readonly t: number }): SteamState;
   propertyText(output: string, input1: string, value1: number, input2: string, value2: number): number;
 }
 export interface SteamExports extends WebAssembly.Exports {
