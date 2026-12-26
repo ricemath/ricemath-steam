@@ -8,7 +8,9 @@ use std::path::PathBuf;
 
 /// The crates.io package holds no `wasm/` folder: these checks are for the repository only.
 fn in_repository() -> bool {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("wasm").is_dir()
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("wasm")
+        .is_dir()
 }
 
 fn read(rel: &str) -> String {

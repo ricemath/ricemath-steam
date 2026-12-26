@@ -8,7 +8,9 @@ use std::path::PathBuf;
 
 /// The crates.io package holds no `go/` folder: these checks are for the repository only.
 fn in_repository() -> bool {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("go").is_dir()
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("go")
+        .is_dir()
 }
 
 fn read(rel: &str) -> String {
