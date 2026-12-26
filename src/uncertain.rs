@@ -4,7 +4,6 @@
 //! for each real input, in the order of the plain function, and returns an [`Uncertain`] result.
 //! The value has the same bits as the plain result. The standard deviation is
 //! `sqrt(sum g[i] g[j] u[i] u[j] r[i][j])` with the exact partial derivatives `g`.
-
 //!
 //! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are shared
 //! by the ricemath libraries: they are the types of `ricemath_core::measured`, re-exported here.
@@ -17,7 +16,7 @@ use crate::error::Error;
 use crate::float::Float;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

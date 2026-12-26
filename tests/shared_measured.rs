@@ -13,10 +13,14 @@ fn shared_measured_goes_into_a_u_function() {
 
 #[test]
 fn from_fraction_gives_an_input_with_no_uncertainty() {
-    let t = Measured::<f64>::from_fraction(Fraction::new(400, 1).expect("fraction")).expect("float");
+    let t =
+        Measured::<f64>::from_fraction(Fraction::new(400, 1).expect("fraction")).expect("float");
     assert_eq!(t.std_dev(), 0.0);
     let r = saturation_pressure_u(t).expect("in range");
-    assert_eq!(r.value, ricemath_steam::region4::saturation_pressure(400.0).expect("plain"));
+    assert_eq!(
+        r.value,
+        ricemath_steam::region4::saturation_pressure(400.0).expect("plain")
+    );
 }
 
 #[test]
