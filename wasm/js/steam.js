@@ -358,9 +358,8 @@ export async function load(source) {
     if (groups.length > 0 && groups.some((g) => !Number.isInteger(g) || g < 0 || g > 63)) {
       throw bad('a group number is a whole number from 0 to 63');
     }
-    const wantsGroups = groups.length > 0;
     const ptr = e.rm_steam_wasm_stats_prepare(column, firstRow, limits.length,
-      histogram ? histogram[2] : 0, wantsGroups ? Math.max(...groups) + 1 : 0, groups.length, options.values === false ? 0 : 1);
+      histogram ? histogram[2] : 0, groups.length, options.values === false ? 0 : 1);
     if (!ptr) throw bad('statistics allocation failed');
     const aux = new Float64Array(e.memory.buffer, ptr, 2 + limits.length);
     aux[0] = histogram ? histogram[0] : 0;

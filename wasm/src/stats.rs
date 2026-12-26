@@ -159,7 +159,9 @@ impl Owned {
         let hist_below = r.one()?;
         let hist_above = r.one()?;
         let n_groups = usize::try_from(r.one()?).ok()?;
-        if n > RM_STEAM_STATS_MAX_LIMITS || n_groups > RM_STEAM_STATS_MAX_GROUPS || bins > MAX_VALUES
+        if n > RM_STEAM_STATS_MAX_LIMITS
+            || n_groups > RM_STEAM_STATS_MAX_GROUPS
+            || bins > MAX_VALUES
         {
             return None;
         }
@@ -279,31 +281,26 @@ fn with_work<R>(f: impl FnOnce(&mut Work) -> R) -> R {
 }
 
 /// Sets the statistics wanted by the next `rm_steam_wasm_bulk_call_stats`: the result column
-/// (0 is the first), the first row number, the number of limits, the histogram bins (0 for none)
-/// the number of groups, the length of the group list and `values` (0 to store no
-/// result column). Returns the address of a list of `2 + n_limits` numbers (the histogram
-/// low and high edges, then the limits); the group numbers go to `rm_steam_wasm_stats_ids_ptr` that the host fills; 0 for a size that is too large.
+/// (0 is the first), the first row number, the number of limits, the histogram bins (0 for none),
+/// the length of the group list and `values` (0 to store no result column). The number of groups
+/// is the largest group number plus 1. Returns the address of a list of `2 + n_limits` numbers
+/// (the histogram low and high edges, then the limits) that the host fills; the group numbers go
+/// to the address of `rm_steam_wasm_stats_ids_ptr`. Returns 0 for a size that is too large.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_steam_wasm_stats_prepare(
     column: u32,
     first_row: u32,
     n_limits: u32,
     bins: u32,
-    n_groups: u32,
     n_ids: u32,
     values: u32,
 ) -> u32 {
-    let (n_limits, bins, n_groups, n_ids) = (
+    let (n_limits, bins, n_ids) = (
         usize::try_from(n_limits).unwrap_or(usize::MAX),
         usize::try_from(bins).unwrap_or(usize::MAX),
-        usize::try_from(n_groups).unwrap_or(usize::MAX),
         usize::try_from(n_ids).unwrap_or(usize::MAX),
     );
-    if n_limits > RM_STEAM_STATS_MAX_LIMITS
-        || n_groups > RM_STEAM_STATS_MAX_GROUPS
-        || bins > MAX_VALUES
-        || n_ids > MAX_VALUES
-    {
+    if n_limits > RM_STEAM_STATS_MAX_LIMITS || bins > MAX_VALUES || n_ids > MAX_VALUES {
         return 0;
     }
     with_work(|w| {
@@ -317,7 +314,7 @@ pub extern "C" fn rm_steam_wasm_stats_prepare(
             vec![0.0; n_limits],
             Vec::new(),
         )
-        .with_shape(bins, 0.0, 0.0, n_groups);
+        .with_shape(bins, 0.0, 0.0, 0);
         w.config = Some(cfg);
         w.values = values != 0;
         address(w.aux.as_ptr())
@@ -337,6 +334,11 @@ pub extern "C" fn rm_steam_wasm_bulk_call_stats(id: u32) -> i32 {
             *dst = *src;
         }
         cfg.ids.clone_from(&w.ids);
+        let groups = cfg.ids.iter().max().map_or(0, |m| {
+            usize::try_from(*m).unwrap_or(usize::MAX).saturating_add(1)
+        });
+        cfg.n_groups = groups.min(RM_STEAM_STATS_MAX_GROUPS + 1);
+        cfg.groups = vec![blank(); cfg.n_groups];
         Some((cfg, w.values))
     }) else {
         return -2;

@@ -139,7 +139,7 @@ export interface SteamExports extends WebAssembly.Exports {
   rm_steam_wasm_bulk_call(id: number): number;
   rm_steam_wasm_bulk_out_ptr(): number;
   rm_steam_wasm_bulk_status_ptr(): number;
-  rm_steam_wasm_stats_prepare(column: number, firstRow: number, nLimits: number, bins: number, nGroups: number, nIds: number, values: number): number;
+  rm_steam_wasm_stats_prepare(column: number, firstRow: number, nLimits: number, bins: number, nIds: number, values: number): number;
   rm_steam_wasm_bulk_call_stats(id: number): number;
   rm_steam_wasm_stats_ids_ptr(): number;
   rm_steam_wasm_stats_words_ptr(): number;
