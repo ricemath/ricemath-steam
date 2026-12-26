@@ -1028,7 +1028,7 @@ mod tests {
         let d = f.detail();
         assert_eq!(
             d.field.first(),
-            Some(&core::ffi::c_char::from_ne_bytes([b'p']))
+            Some(&core::ffi::c_char::from_ne_bytes(*b"p"))
         );
         let f = call::<f64>(28, &[1.0], &mut out).unwrap_err();
         let want = surface::surface_tension(1.0_f64).unwrap_err();
