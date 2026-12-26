@@ -8,6 +8,8 @@
     "rust": ["call_batch_stats", "merge_statistics"],
     "c": ["rm_steam_call_batch_stats", "rm_steam_stats_merge", "rm_steam_summary_merge"],
     "python": ["summary", "limits", "histogram", "groups", "values", "first_row"],
+    "go": ["BulkStats", "StatsOptions", "StatsMerge"],
+    "java": ["bulkStats", "BulkStatistics.Options", "merge"],
     "citations": ["10.1080/00401706.1962.10490022", "10.1080/00031305.1983.10483115"]
   },
   "unit": "ns for each row, best of five runs",

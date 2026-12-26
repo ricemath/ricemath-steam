@@ -1066,7 +1066,7 @@ A failed call throws an object. It is derived from `Math::RiceMath::Steam::Error
 The Perl result is the result of the C library, which is the result of the Rust code. The `_f32` functions keep the rounding of the C library. The tests compare the Perl results, bit for bit, with the Rust results for many test points, and they compare the error details too. The test points do not cover every possible input. The measured error of each function is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, call_batch, call_batch_f32
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, call_batch, call_batch_f32, call_batch_stats, merge_statistics
 Not in this language yet: `thermal_conductivity`.
 
 ## Release notes

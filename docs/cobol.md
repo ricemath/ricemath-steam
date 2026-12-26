@@ -19,5 +19,5 @@ reason in the list of the test. The list is empty: no function is excluded (see 
 gate runs it with `cargo test`. The functions, a plain call and a call with an uncertainty are on
 `docs/pages/functions.md`, section "COBOL: uncertainty forms".
 
-The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) are missing in COBOL; they can come later.
-Not in this language: call_batch, call_batch_f32
+The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) and the bulk statistics functions (`call_batch_stats`, `merge_statistics`) are missing in COBOL; they can come later.
+Not in this language: call_batch, call_batch_f32, call_batch_stats, merge_statistics

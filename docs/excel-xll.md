@@ -62,8 +62,8 @@ All inputs and results are double precision. The table lists arguments in call o
 
 The direct region functions do not check phase boundaries: region 1 does not check the saturation side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary. `STATE_PT` excludes region 3; use `REGION3` with density or `REGION3_PT` in its supercritical range. `STATE_PH`, `STATE_PS` and `THERMAL_COEFFICIENTS_PT` cover regions 1 and 2 only; the region 5 inverse functions have separate names. Quality and wet properties use saturation through 623.15 K. `VISCOSITY` uses the industrial form, with no critical enhancement. The background conductivity also omits critical enhancement; the caller must choose a physically valid density and temperature.
 
-The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) are missing in the Excel XLL; they can come later.
-Not in this language: call_batch, call_batch_f32
+The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) and the bulk statistics functions (`call_batch_stats`, `merge_statistics`) are missing in the Excel XLL; they can come later.
+Not in this language: call_batch, call_batch_f32, call_batch_stats, merge_statistics
 
 ## Errors
 

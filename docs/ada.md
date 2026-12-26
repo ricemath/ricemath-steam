@@ -128,8 +128,8 @@ D : constant Unc.Vector_Result :=
 
 Not in Ada: `thermal_conductivity` of the C library (p, t). Ada has no plain call of (p, t); it has the parts `Thermal_Conductivity_Background` and `Thermal_Conductivity_Rho_T`, and both have a `Measured` form. The correlation matrix of every Ada form is also not in Ada.
 
-The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) are missing in Ada; they are not available in Ada yet.
-Not in this language: call_batch, call_batch_f32
+The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) and the bulk statistics functions (`call_batch_stats`, `merge_statistics`) are missing in Ada; they are not available in Ada yet.
+Not in this language: call_batch, call_batch_f32, call_batch_stats, merge_statistics
 
 ## Release notes
 
