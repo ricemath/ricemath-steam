@@ -491,7 +491,80 @@ void Bulk()
     }
 }
 
-foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes, Pairs, Bulk, PlainCalls, UncertainReference, UncertainBehaviour, ReadmeExample })
+void BulkStatistics()
+{
+    // Given rows with failed rows, when the statistics are asked for, then each equals a second pass over the stored results.
+    double[] t = Enumerable.Range(0, 60).Select(i => i % 7 == 3 ? -1.0 : 280.0 + (i * 5.3)).ToArray();
+    double[] limits = { 0.01, 1.0 };
+    BulkResult plain = Steam.Bulk("saturation_pressure", t);
+    int[] good = Enumerable.Range(0, t.Length).Where(i => plain.Status[i] == 0).ToArray();
+    double[] v = good.Select(i => plain.Outputs[0][i]).ToArray();
+    int[] g = Enumerable.Range(0, t.Length).Select(i => i % 3).ToArray();
+    Require(good.Length < t.Length, "bulk statistics: the test input has failed rows");
+    Require(plain.Statistics == null, "bulk statistics: none asked for, none given");
+
+    BulkResult r = Steam.Bulk("saturation_pressure", new[] { t }, summary: true, limits: limits, histogram: (0.0, 2.0, 4), groups: g);
+    Statistics s = r.Statistics!;
+    Require(s.Summary.Count == (ulong)good.Length && s.Summary.Failed == (ulong)(t.Length - good.Length), "bulk statistics: counts");
+    Require(Math.Abs(s.Summary.Mean - v.Average()) <= 1e-12 * Math.Abs(v.Average()), "bulk statistics: mean");
+    Require(s.Summary.Min!.Value.Value == v.Min() && s.Summary.Max!.Value.Value == v.Max(), "bulk statistics: min and max");
+    Require(s.Summary.Min!.Value.Row == (ulong)good[Array.IndexOf(v, v.Min())], "bulk statistics: min row");
+    double sd = Math.Sqrt(v.Sum(x => (x - v.Average()) * (x - v.Average())) / (v.Length - 1));
+    Require(Math.Abs(s.Summary.StdDev - sd) <= 1e-9 * sd, "bulk statistics: standard deviation");
+    for (int k = 0; k < limits.Length; k++)
+    {
+        Require(s.Limits[k].Limit == limits[k] && s.Limits[k].Below == (ulong)v.Count(x => x < limits[k]) && s.Limits[k].AtOrAbove == (ulong)v.Count(x => x >= limits[k]), $"bulk statistics: limit {k}");
+    }
+
+    Histogram h = s.Histogram!;
+    Require(h.Counts.Length == 4 && (ulong)h.Counts.Sum(c => (long)c) + h.Below + h.Above == (ulong)v.Length, "bulk statistics: histogram total");
+    Require(h.Counts[0] == (ulong)v.Count(x => x >= 0 && x < 0.5), "bulk statistics: first bin");
+    Require(s.Groups.Count == 3, "bulk statistics: three groups");
+    for (int k = 0; k < 3; k++)
+    {
+        double[] gv = good.Where(i => g[i] == k).Select(i => plain.Outputs[0][i]).ToArray();
+        Require(s.Groups[k].Count == (ulong)gv.Length && Math.Abs(s.Groups[k].Mean - gv.Average()) <= 1e-12 * gv.Average(), $"bulk statistics: group {k}");
+    }
+
+    // Given values: false, then no result column is kept and the statistics are the same.
+    BulkResult only = Steam.Bulk("saturation_pressure", new[] { t }, summary: true, values: false);
+    Require(only.Outputs[0].Length == 0 && only.Status.Length == t.Length && only.Statistics!.Summary == s.Summary, "bulk statistics: values false");
+
+    // Given two parts, when Merge joins them, then the result equals the statistics of the joined input.
+    BulkResult a = Steam.Bulk("saturation_pressure", new[] { t[..25] }, summary: true, limits: limits, histogram: (0.0, 2.0, 4));
+    BulkResult b = Steam.Bulk("saturation_pressure", new[] { t[25..] }, summary: true, limits: limits, histogram: (0.0, 2.0, 4));
+    Statistics whole = Steam.Bulk("saturation_pressure", new[] { t }, summary: true, limits: limits, histogram: (0.0, 2.0, 4)).Statistics!;
+    Statistics m = a.Statistics!.Merge(b.Statistics!);
+    Require(m.Summary.Count == whole.Summary.Count && m.Summary.Failed == whole.Summary.Failed, "bulk statistics: merge counts");
+    Require(Math.Abs(m.Summary.Mean - whole.Summary.Mean) <= 1e-12 * whole.Summary.Mean, "bulk statistics: merge mean");
+    Require(Math.Abs(m.Summary.Variance - whole.Summary.Variance) <= 1e-9 * whole.Summary.Variance, "bulk statistics: merge variance");
+    Require(m.Summary.Min!.Value.Value == whole.Summary.Min!.Value.Value && m.Summary.Max!.Value.Value == whole.Summary.Max!.Value.Value, "bulk statistics: merge min and max");
+    Require(m.Limits.SequenceEqual(whole.Limits) && m.Histogram!.Counts.SequenceEqual(whole.Histogram!.Counts), "bulk statistics: merge limits and histogram");
+    bool refused = false;
+    try
+    {
+        a.Statistics.Merge(Steam.Bulk("saturation_pressure", new[] { t }, limits: new[] { 5.0 }).Statistics!);
+    }
+    catch (ArgumentException)
+    {
+        refused = true;
+    }
+
+    Require(refused, "bulk statistics: shapes that differ were merged");
+
+    // Given empty or all-failed input, then no value is invented.
+    Summary none = Steam.Bulk("saturation_pressure", new[] { Array.Empty<double>() }, summary: true).Statistics!.Summary;
+    Require(none.Count == 0 && double.IsNaN(none.Mean) && none.Min == null, "bulk statistics: empty input");
+    Summary bad = Steam.Bulk("saturation_pressure", new[] { new[] { -1.0, -2.0 } }, summary: true).Statistics!.Summary;
+    Require(bad.Count == 0 && bad.Failed == 2 && double.IsNaN(bad.Mean), "bulk statistics: all rows failed");
+
+    // Given 1000 rows with statistics, then the library is called once.
+    long before = Steam.BulkCalls;
+    Steam.Bulk("saturation_pressure", new[] { Enumerable.Range(0, 1000).Select(i => 280.0 + (0.3 * i)).ToArray() }, summary: true);
+    Require(Steam.BulkCalls - before == 1, "bulk statistics: one call into the C library");
+}
+
+foreach (Action test in new Action[] { Coverage, Errors, Threads, Shapes, Pairs, Bulk, BulkStatistics, PlainCalls, UncertainReference, UncertainBehaviour, ReadmeExample })
 {
     test();
 }

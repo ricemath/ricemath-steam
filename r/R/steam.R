@@ -181,9 +181,33 @@ refractive_index_f32 <- function(t, rho, wavelength) call_steam("refractive_inde
 # each input of the function (length rows, or length 1 for one value used in every row). The
 # result is a data frame with one column for each result and a column "status" (0 good,
 # 1 invalid_input, 2 out_of_range, 3 no_value). A failed row has NA in each result column.
-steam_bulk <- function(name, ...) {
+#
+# Statistics (optional named parameters; with none of them the call is the plain call):
+#   summary = TRUE        ask for the statistics of result column `column` (1 is the first)
+#   limits = c(...)       counts of rows below each limit and at or above it (at most 16)
+#   histogram = c(low, high, bins)
+#   groups = integer vector, one group number (0 to 63) for each row, from row `first_row`
+#   values = FALSE        keep no result column; only the statistics (and the status) come back
+# The library calculates them inside the one call. They are the attribute "statistics" of the
+# data frame, an object of class "ricemathsteam_statistics" with the named fields summary, limits,
+# histogram and groups; steam_stats_merge(a, b) joins two of them.
+steam_bulk <- function(name, ..., summary = FALSE, limits = NULL, histogram = NULL, groups = NULL,
+                       values = TRUE, column = 1L, first_row = 0) {
   inputs <- lapply(list(...), as.numeric)
-  res <- .Call(rm_bulk, name, unname(inputs))
+  wanted <- isTRUE(summary) || !is.null(limits) || !is.null(histogram) || !is.null(groups) || !isTRUE(values)
+  opts <- NULL
+  if (wanted) {
+    if (!is.null(histogram) && (length(histogram) != 3L || !(histogram[1] < histogram[2]) || histogram[3] < 1)) {
+      stop("histogram needs c(low, high, bins) with low < high and at least 1 bin")
+    }
+    opts <- list(column = as.numeric(column) - 1, first_row = as.numeric(first_row),
+                 limits = as.numeric(limits),
+                 bins = if (is.null(histogram)) 0 else as.numeric(histogram[3]),
+                 low = if (is.null(histogram)) 0 else as.numeric(histogram[1]),
+                 high = if (is.null(histogram)) 0 else as.numeric(histogram[2]),
+                 group_ids = as.integer(groups), values = isTRUE(values))
+  }
+  res <- .Call(rm_bulk, name, unname(inputs), opts)
   if (res$code != 0L) {
     stop(structure(
       class = c("ricemathsteam_error", "error", "condition"),
@@ -191,12 +215,36 @@ steam_bulk <- function(name, ...) {
            status = res$code, kind = "bulk", field = NA_character_, position = NA_integer_)
     ))
   }
-  values <- res$values
-  n <- length(values)
-  names(values) <- if (n == 10L) state_names else if (n == 1L) "value" else paste0("v", seq_len(n))
-  out <- lapply(values, function(v) { v[is.nan(v)] <- NA_real_; v })
+  vals <- res$values
+  n <- length(vals)
+  names(vals) <- if (n == 10L) state_names else if (n == 1L) "value" else paste0("v", seq_len(n))
+  out <- lapply(vals, function(v) { v[is.nan(v)] <- NA_real_; v })
+  if (!isTRUE(values)) out <- list()
   out$status <- res$status
-  as.data.frame(out, stringsAsFactors = FALSE)
+  df <- as.data.frame(out, stringsAsFactors = FALSE)
+  if (wanted) attr(df, "statistics") <- stats_object(res$stats, isTRUE(histogram[3] >= 1))
+  df
+}
+
+stats_object <- function(raw, has_histogram) {
+  st <- list(
+    summary = raw$summary[names(raw$summary) != "state"],
+    limits = data.frame(limit = raw$limits, below = raw$below, at_or_above = raw$at_or_above),
+    histogram = if (has_histogram) list(low = raw$low, high = raw$high, counts = raw$counts,
+                                        below = raw$hist_below, above = raw$hist_above) else NULL,
+    groups = lapply(raw$groups, function(g) g[names(g) != "state"])
+  )
+  attr(st, "raw") <- raw
+  class(st) <- "ricemathsteam_statistics"
+  st
+}
+
+# Join two statistics of equal shape (same limits, histogram edges and bins, groups). The library
+# does the arithmetic; the result equals the statistics of the joined input (the last bits of the
+# mean and the deviation can differ). A different shape is an error.
+steam_stats_merge <- function(a, b) {
+  stopifnot(inherits(a, "ricemathsteam_statistics"), inherits(b, "ricemathsteam_statistics"))
+  stats_object(.Call(rm_stats_merge, attr(a, "raw"), attr(b, "raw")), !is.null(a$histogram))
 }
 
 # Number of calls of the bulk entry of the C library since the package was loaded.

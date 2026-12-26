@@ -707,6 +707,8 @@ Results agree with the test values of this project within the bound of each valu
 
 ## Bulk call for a whole column
 
+The same method has optional named parameters that ask for the statistics of the results: `Steam.Bulk(name, columns, summary: true, limits: ..., histogram: (low, high, bins), groups: ..., values: false, column: 0, firstRow: 0)`. The library calculates them inside the one call; nothing is calculated in C#. `BulkResult.Statistics` is a `Statistics` with the named fields `Summary` (`Count`, `Failed`, `Mean`, `Variance`, `StdDev`, `Min`, `Max`), `Limits`, `Histogram` and `Groups`, and the method `Merge(other)` that joins the statistics of two parts of equal shape. A call with none of these parameters works as before and `Statistics` is null.
+
 `Steam.Bulk(name, columns)` runs one of the 45 functions of the bulk table on a whole column with one call into the C library. Each input is a `double[]` of the rows, or of one value that is used for every row. It returns `BulkResult` with `Outputs` (one `double[]` for each result) and `Status` (one code for each row: 0 good, 1 invalid_input, 2 out_of_range, 3 no_value). A bad row has NaN results. An unknown name, a wrong number of columns or a length that is not the rows and not 1 throws `ArgumentException`. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md).
 
 ## Release notes
