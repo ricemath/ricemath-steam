@@ -507,6 +507,13 @@ refractive index:    1.33309
 call into the C library; `status(i)` is 0 for a good row. A bad row has NaN results. See
 [docs/guide/bulk-data.md](../docs/guide/bulk-data.md).
 
+Statistics are optional arguments of `steam_bulk`: `summary=.true.`, `limits=lim`,
+`histogram=[low, high, bins]`, `groups=ids`, `values=.false.`, `column`, `first_row` and the result
+`stats=st` (type `steam_statistics`, with the named fields `summary`, `limits`, `below`,
+`at_or_above`, `bin_counts`, `hist_below`, `hist_above` and `groups`). The library makes them in the one
+call. `code = steam_stats_merge(a, b)` joins `b` into `a` (the shapes must be equal, else -5). A call
+with none of these arguments does not change.
+
 ## Inputs with an uncertainty
 The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
 

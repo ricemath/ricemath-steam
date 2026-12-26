@@ -368,9 +368,20 @@ each group. A bad row is counted as failed and left out. Nothing is calculated i
 - C#: `Steam.Bulk(name, columns, summary: true, limits: ..., histogram: (low, high, bins),
   groups: ..., values: false)`; `BulkResult.Statistics` has `Summary`, `Limits`, `Histogram`,
   `Groups` and the method `Merge`.
+- JavaScript (wasm): `steam.bulk(name, ...columns, {summary: true, limits: [...], histogram: [low, high,
+  bins], groups: [...], values: false, column, firstRow})`; the options are an object after the
+  columns, and `result.statistics` has the fields `summary`, `limits`, `histogram`, `groups` and the
+  method `merge` (`steam.statsMerge(a, b)` is the same function). An unknown key in the options
+  object throws a `SteamError` of kind `bad_call` (the other languages refuse an unknown option as
+  well: an unused argument in R and Python, an unknown name in MATLAB and C#).
+- Fortran: `steam_bulk(name, inputs, input_lens, outputs, status, summary=.true., limits=lim,
+  histogram=[low, high, bins], groups=ids, values=.false., stats=st)`; `st` is a `steam_statistics`
+  with the fields `summary`, `limits`, `below`, `at_or_above`, `bin_counts`, `groups`, and
+  `steam_stats_merge(a, b)` joins two of them. Statistics asked for with no `stats` argument give -4.
 
-In these three languages a call with none of these options works as before. In R, MATLAB and C#
-the library makes every statistic in the one call; the language only copies the result.
+In these five languages a call with none of these options works as before. In R, MATLAB, C#,
+JavaScript and Fortran the library makes every statistic in the one call; the language only copies
+the result.
 
 The running mean and variance use the update of Welford (1962) and the merge of Chan, Golub and
 LeVeque (1983); see `spec/bulk_statistics_bindings.yml`.
