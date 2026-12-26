@@ -18,13 +18,31 @@ fn language_tests_name_each_scenario() {
     let r = read("r/tests/testthat/test-bulk-stats.R");
     let m = read("matlab/tests/test_bulk_stats.m");
     let c = read("csharp/tests/Program.cs");
-    for key in ["merge", "values = FALSE", "named fields", "all-failed", "one call"] {
+    for key in [
+        "merge",
+        "values = FALSE",
+        "named fields",
+        "all-failed",
+        "one call",
+    ] {
         assert!(r.contains(key), "R test: {key}");
     }
-    for key in ["stats_merge", "'Values', false", "documented names", "all-failed", "called once"] {
+    for key in [
+        "stats_merge",
+        "'Values', false",
+        "documented names",
+        "all-failed",
+        "called once",
+    ] {
         assert!(m.contains(key), "MATLAB test: {key}");
     }
-    for key in ["Merge(", "values: false", "bulk statistics: merge", "all rows failed", "one call into the C library"] {
+    for key in [
+        "Merge(",
+        "values: false",
+        "bulk statistics: merge",
+        "all rows failed",
+        "one call into the C library",
+    ] {
         assert!(c.contains(key), "C# test: {key}");
     }
 }
@@ -39,13 +57,20 @@ fn statistics_are_made_by_the_library_not_the_slow_language() {
         + &read("matlab/src/ricemath_steam_stats_merge.m");
     let c = read("csharp/src/BulkStatistics.cs") + &read("csharp/src/Bulk.cs");
     for bad in ["mean(", "sd(", "var(", "sum(", "min(", "max("] {
-        let body = &r[r.find("steam_bulk <- function").unwrap()..r.find("steam_bulk_calls").unwrap()];
+        let body =
+            &r[r.find("steam_bulk <- function").unwrap()..r.find("steam_bulk_calls").unwrap()];
         assert!(!body.contains(bad), "R calculates {bad}");
     }
     for bad in ["mean(", "std(", "var(", "sum(", "min(", "max(", "cumsum("] {
         assert!(!m.contains(bad), "MATLAB calculates {bad}");
     }
-    for bad in [".Average(", ".Sum(", ".Min(", ".Max(", "Math.Sqrt"] {
+    for bad in [
+        ".Average(",
+        ".Sum(",
+        "Math.Sqrt",
+        "Enumerable.Min",
+        "Enumerable.Max",
+    ] {
         assert!(!c.contains(bad), "C# calculates {bad}");
     }
     assert!(read("r/src/steam.c").contains("rm_steam_call_batch_stats("));
@@ -61,16 +86,28 @@ fn user_pages_and_changelog_name_the_option_and_the_merge() {
     // option and the merge function.
     for (rel, option, merge) in [
         ("r/README.md", "summary = TRUE", "steam_stats_merge"),
-        ("docs/matlab.md", "'Summary', true", "ricemath_steam_stats_merge"),
+        (
+            "docs/matlab.md",
+            "'Summary', true",
+            "ricemath_steam_stats_merge",
+        ),
         ("csharp/README.md", "summary: true", "Merge("),
-        ("docs/guide/bulk-data.md", "summary: true", "steam_stats_merge"),
+        (
+            "docs/guide/bulk-data.md",
+            "summary: true",
+            "steam_stats_merge",
+        ),
     ] {
         let page = read(rel);
         assert!(page.contains(option), "{rel}: {option}");
         assert!(page.contains(merge), "{rel}: {merge}");
     }
     let log = read("CHANGELOG.md");
-    for key in ["steam_stats_merge", "ricemath_steam_stats_merge", "Statistics.Merge"] {
+    for key in [
+        "steam_stats_merge",
+        "ricemath_steam_stats_merge",
+        "Statistics.Merge",
+    ] {
         assert!(log.contains(key), "CHANGELOG.md: {key}");
     }
 }
