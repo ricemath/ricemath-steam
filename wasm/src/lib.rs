@@ -11,13 +11,13 @@ use ricemath_steam::by_name::{self, Property};
 use ricemath_steam::select::PropField;
 use ricemath_steam::select::{self, Region};
 use ricemath_steam::uncertain::{Propagated, UncertainError};
+use ricemath_steam::whole_task::{self, Phase, SteamState};
 use ricemath_steam::{Error, Float, State};
 use ricemath_steam::{b23, conductivity, region1, region2, region3, region4, region5};
 use ricemath_steam::{
     conductivity_critical, dielectric, refractive, region2_metastable as metastable,
 };
 use ricemath_steam::{ionization, state_pairs};
-use ricemath_steam::whole_task::{self, Phase, SteamState};
 use ricemath_steam::{surface, viscosity};
 use ricemath_steam_capi::{RmSteamErrorDetail, fault_of, region_code};
 
@@ -190,7 +190,7 @@ impl<T: Float> Values for SteamState<T> {
         out.push(f64::from(code));
         state(&self.state, out);
         let nan = f64::NAN;
-        let opt = |v: Option<T>| v.map_or(nan, |x| x.to_f64());
+        let opt = |v: Option<T>| v.map_or(nan, Float::to_f64);
         out.push(opt(self.saturation_temperature));
         out.push(opt(self.saturation_pressure));
         out.push(opt(self.difference_to_saturation));
@@ -1162,6 +1162,32 @@ mod tests {
         assert_eq!(rm_steam_wasm_call(48), 100);
         assert_eq!(rm_steam_wasm_call_f32(5), 100);
         assert_eq!(rm_steam_wasm_result_len(), 0);
+    }
+
+    /// Given the points of the task, when function 47 runs, then the list has the bits of `steam_state`.
+    #[test]
+    fn whole_state_has_the_bits_of_rust() {
+        for (p, t) in [
+            (1.0, 300.0),
+            (1.0, 573.15),
+            (25.0, 650.0),
+            (0.101_325, 373.15),
+        ] {
+            let r = whole_task::steam_state(p, t).unwrap();
+            let mut expected = Vec::new();
+            r.write(&mut expected).unwrap();
+            assert_eq!(expected.len(), 17);
+            same::<f64>(47, &[p, t], &expected);
+            let r32 =
+                whole_task::steam_state(<f32 as Float>::from_f64(p), <f32 as Float>::from_f64(t))
+                    .unwrap();
+            let mut expected32 = Vec::new();
+            r32.write(&mut expected32).unwrap();
+            same::<f32>(47, &[p, t], &expected32);
+            let mut out = Vec::new();
+            assert!(call::<f64>(47, &[p, f64::NAN], &mut out).is_err());
+            assert_eq!(out.len(), 0);
+        }
     }
 
     #[test]
