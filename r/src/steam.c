@@ -331,15 +331,200 @@ static int bulk_calls = 0;
 
 SEXP rm_bulk_calls(void) { return Rf_ScalarInteger(bulk_calls); }
 
-/* One call for a whole column: inputs is a list of double vectors; returns list(code, status, values). */
-SEXP rm_bulk(SEXP name, SEXP inputs) {
+/* Look a field up by name in a list; R_NilValue when it is not there. */
+static SEXP field(SEXP list, const char *name) {
+  SEXP names = Rf_getAttrib(list, R_NamesSymbol);
+  R_xlen_t i;
+  if (TYPEOF(list) != VECSXP || TYPEOF(names) != STRSXP) {
+    return R_NilValue;
+  }
+  for (i = 0; i < XLENGTH(list); i++) {
+    if (strcmp(CHAR(STRING_ELT(names, i)), name) == 0) {
+      return VECTOR_ELT(list, i);
+    }
+  }
+  return R_NilValue;
+}
+
+static SEXP named_list(const char *const *names, R_xlen_t n) {
+  SEXP res = PROTECT(Rf_allocVector(VECSXP, n));
+  SEXP nm = PROTECT(Rf_allocVector(STRSXP, n));
+  R_xlen_t i;
+  for (i = 0; i < n; i++) {
+    SET_STRING_ELT(nm, i, Rf_mkChar(names[i]));
+  }
+  Rf_setAttrib(res, R_NamesSymbol, nm);
+  UNPROTECT(2);
+  return res;
+}
+
+static double num(SEXP x) { return (TYPEOF(x) == REALSXP && XLENGTH(x) == 1) ? REAL(x)[0] : NA_REAL; }
+
+static SEXP real_or_na(double v) { return Rf_ScalarReal(ISNAN(v) ? NA_REAL : v); }
+
+/* A summary of the library as an R list; "state" is private (raw bytes), used only by the merge. */
+static SEXP summary_to_r(const rm_steam_summary *s) {
+  static const char *const names[] = {"count", "failed", "mean", "variance", "std_dev",
+                                      "min_row", "min", "max_row", "max", "state"};
+  SEXP res = PROTECT(named_list(names, 10));
+  SEXP state = PROTECT(Rf_allocVector(RAWSXP, (R_xlen_t)sizeof s->state));
+  memcpy(RAW(state), s->state, sizeof s->state);
+  SET_VECTOR_ELT(res, 0, Rf_ScalarReal((double)s->count));
+  SET_VECTOR_ELT(res, 1, Rf_ScalarReal((double)s->failed));
+  SET_VECTOR_ELT(res, 2, real_or_na(s->mean));
+  SET_VECTOR_ELT(res, 3, real_or_na(s->variance));
+  SET_VECTOR_ELT(res, 4, real_or_na(s->std_dev));
+  SET_VECTOR_ELT(res, 5, s->has_min ? Rf_ScalarReal((double)s->min_row) : Rf_ScalarReal(NA_REAL));
+  SET_VECTOR_ELT(res, 6, s->has_min ? Rf_ScalarReal(s->min) : Rf_ScalarReal(NA_REAL));
+  SET_VECTOR_ELT(res, 7, s->has_max ? Rf_ScalarReal((double)s->max_row) : Rf_ScalarReal(NA_REAL));
+  SET_VECTOR_ELT(res, 8, s->has_max ? Rf_ScalarReal(s->max) : Rf_ScalarReal(NA_REAL));
+  SET_VECTOR_ELT(res, 9, state);
+  UNPROTECT(2);
+  return res;
+}
+
+static void summary_from_r(SEXP x, rm_steam_summary *s) {
+  SEXP state = field(x, "state");
+  memset(s, 0, sizeof *s);
+  s->size = sizeof *s;
+  if (TYPEOF(state) != RAWSXP || (size_t)XLENGTH(state) != sizeof s->state) {
+    Rf_error("a summary needs the field state of the library");
+  }
+  memcpy(s->state, RAW(state), sizeof s->state);
+  s->count = (uint64_t)num(field(x, "count"));
+  s->failed = (uint64_t)num(field(x, "failed"));
+  s->mean = num(field(x, "mean"));
+  s->variance = num(field(x, "variance"));
+  s->std_dev = num(field(x, "std_dev"));
+  s->has_min = !ISNAN(num(field(x, "min")));
+  s->has_max = !ISNAN(num(field(x, "max")));
+  s->min_row = s->has_min ? (uint64_t)num(field(x, "min_row")) : 0;
+  s->max_row = s->has_max ? (uint64_t)num(field(x, "max_row")) : 0;
+  s->min = s->has_min ? num(field(x, "min")) : 0.0;
+  s->max = s->has_max ? num(field(x, "max")) : 0.0;
+}
+
+static SEXP counts_to_r(const uint64_t *c, size_t n) {
+  SEXP res = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+  size_t i;
+  for (i = 0; i < n; i++) {
+    REAL(res)[i] = (double)c[i];
+  }
+  UNPROTECT(1);
+  return res;
+}
+
+/* The filled structure as the list that the R wrapper reads (and that rm_stats_merge takes). */
+static SEXP stats_to_r(const rm_steam_bulk_stats *st) {
+  static const char *const names[] = {"column", "first_row", "summary", "limits", "below", "at_or_above",
+                                      "bins", "low", "high", "counts", "hist_below", "hist_above", "groups"};
+  SEXP res = PROTECT(named_list(names, 13));
+  SEXP lim = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)st->n_limits));
+  SEXP groups = PROTECT(Rf_allocVector(VECSXP, (R_xlen_t)st->n_groups));
+  size_t k;
+  for (k = 0; k < st->n_limits; k++) {
+    REAL(lim)[k] = st->limits[k];
+  }
+  for (k = 0; k < st->n_groups; k++) {
+    SET_VECTOR_ELT(groups, (R_xlen_t)k, summary_to_r(&st->groups[k]));
+  }
+  SET_VECTOR_ELT(res, 0, Rf_ScalarReal((double)st->column));
+  SET_VECTOR_ELT(res, 1, Rf_ScalarReal((double)st->first_row));
+  SET_VECTOR_ELT(res, 2, summary_to_r(&st->summary));
+  SET_VECTOR_ELT(res, 3, lim);
+  SET_VECTOR_ELT(res, 4, counts_to_r(st->below, st->n_limits));
+  SET_VECTOR_ELT(res, 5, counts_to_r(st->at_or_above, st->n_limits));
+  SET_VECTOR_ELT(res, 6, Rf_ScalarReal((double)st->bins));
+  SET_VECTOR_ELT(res, 7, Rf_ScalarReal(st->low));
+  SET_VECTOR_ELT(res, 8, Rf_ScalarReal(st->high));
+  SET_VECTOR_ELT(res, 9, counts_to_r(st->bin_counts, st->bins));
+  SET_VECTOR_ELT(res, 10, Rf_ScalarReal((double)st->hist_below));
+  SET_VECTOR_ELT(res, 11, Rf_ScalarReal((double)st->hist_above));
+  SET_VECTOR_ELT(res, 12, groups);
+  UNPROTECT(3);
+  return res;
+}
+
+/* Memory of one structure; R_alloc frees it at the end of the .Call. */
+static void stats_arrays(rm_steam_bulk_stats *st, size_t n_limits, size_t bins, size_t n_groups) {
+  memset(st, 0, sizeof *st);
+  st->size = sizeof *st;
+  st->n_limits = n_limits;
+  st->bins = bins;
+  st->n_groups = n_groups;
+  st->limits = (double *)R_alloc(n_limits + 1, sizeof(double));
+  st->below = (uint64_t *)R_alloc(n_limits + 1, sizeof(uint64_t));
+  st->at_or_above = (uint64_t *)R_alloc(n_limits + 1, sizeof(uint64_t));
+  st->bin_counts = (uint64_t *)R_alloc(bins + 1, sizeof(uint64_t));
+  st->groups = (rm_steam_summary *)R_alloc(n_groups + 1, sizeof(rm_steam_summary));
+  memset((void *)st->below, 0, (n_limits + 1) * sizeof(uint64_t));
+  memset((void *)st->at_or_above, 0, (n_limits + 1) * sizeof(uint64_t));
+  memset((void *)st->bin_counts, 0, (bins + 1) * sizeof(uint64_t));
+  memset((void *)st->groups, 0, (n_groups + 1) * sizeof(rm_steam_summary));
+}
+
+/* Rebuild the structure from the list that stats_to_r made. */
+static void stats_from_r(SEXP x, rm_steam_bulk_stats *st) {
+  SEXP lim = field(x, "limits"), below = field(x, "below"), above = field(x, "at_or_above");
+  SEXP counts = field(x, "counts"), groups = field(x, "groups");
+  size_t k, n_l, bins, n_g;
+  if (TYPEOF(lim) != REALSXP || TYPEOF(below) != REALSXP || TYPEOF(above) != REALSXP ||
+      TYPEOF(counts) != REALSXP || TYPEOF(groups) != VECSXP) {
+    Rf_error("not a statistics object of the library");
+  }
+  n_l = (size_t)XLENGTH(lim);
+  bins = (size_t)XLENGTH(counts);
+  n_g = (size_t)XLENGTH(groups);
+  if ((size_t)XLENGTH(below) != n_l || (size_t)XLENGTH(above) != n_l) {
+    Rf_error("not a statistics object of the library");
+  }
+  stats_arrays(st, n_l, bins, n_g);
+  st->column = (size_t)num(field(x, "column"));
+  st->first_row = (uint64_t)num(field(x, "first_row"));
+  summary_from_r(field(x, "summary"), &st->summary);
+  for (k = 0; k < n_l; k++) {
+    ((double *)st->limits)[k] = REAL(lim)[k];
+    st->below[k] = (uint64_t)REAL(below)[k];
+    st->at_or_above[k] = (uint64_t)REAL(above)[k];
+  }
+  for (k = 0; k < bins; k++) {
+    st->bin_counts[k] = (uint64_t)REAL(counts)[k];
+  }
+  for (k = 0; k < n_g; k++) {
+    summary_from_r(VECTOR_ELT(groups, (R_xlen_t)k), &st->groups[k]);
+  }
+  st->low = num(field(x, "low"));
+  st->high = num(field(x, "high"));
+  st->hist_below = (uint64_t)num(field(x, "hist_below"));
+  st->hist_above = (uint64_t)num(field(x, "hist_above"));
+}
+
+/* Add the second statistics to the first (same shape); the library does the arithmetic. */
+SEXP rm_stats_merge(SEXP a, SEXP b) {
+  rm_steam_bulk_stats ta, tb;
+  int32_t code;
+  stats_from_r(a, &ta);
+  stats_from_r(b, &tb);
+  code = rm_steam_stats_merge(&ta, &tb);
+  if (code != 0) {
+    Rf_error("statistics cannot be merged (code %d): the shapes differ", (int)code);
+  }
+  return stats_to_r(&ta);
+}
+
+/* One call for a whole column: inputs is a list of double vectors; opts is NULL or the statistics
+   request list(column, first_row, limits, bins, low, high, group_ids, values). Returns
+   list(code, status, values, stats). */
+SEXP rm_bulk(SEXP name, SEXP inputs, SEXP opts) {
   size_t n_in = 0, n_out = 0, rows = 1, i, k;
   const double *in_ptr[16];
   size_t in_len[16];
   double *out_ptr[16];
   double dummy = 0.0;
   int32_t id, code, dummy_status = 0;
-  SEXP res, names, status, values;
+  int want_values = 1;
+  rm_steam_bulk_stats st;
+  SEXP res, names, status, values, stats_r = R_NilValue;
   if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1 || TYPEOF(inputs) != VECSXP) {
     Rf_error("bulk call needs a function name and a list of columns");
   }
@@ -364,25 +549,69 @@ SEXP rm_bulk(SEXP name, SEXP inputs) {
       break;
     }
   }
-  res = PROTECT(Rf_allocVector(VECSXP, 3));
-  names = PROTECT(Rf_allocVector(STRSXP, 3));
+  if (opts != R_NilValue) {
+    SEXP lim = field(opts, "limits"), ids = field(opts, "group_ids");
+    size_t n_l = TYPEOF(lim) == REALSXP ? (size_t)XLENGTH(lim) : 0;
+    size_t bins = (size_t)num(field(opts, "bins")), n_ids = TYPEOF(ids) == INTSXP ? (size_t)XLENGTH(ids) : 0;
+    size_t n_g = 0;
+    uint32_t *c_ids = (uint32_t *)R_alloc(n_ids + 1, sizeof(uint32_t));
+    if (n_l > 16) {
+      Rf_error("at most 16 limits");
+    }
+    for (k = 0; k < n_ids; k++) {
+      if (INTEGER(ids)[k] == NA_INTEGER || INTEGER(ids)[k] < 0 || INTEGER(ids)[k] > 63) {
+        Rf_error("group numbers are 0 to 63");
+      }
+      c_ids[k] = (uint32_t)INTEGER(ids)[k];
+      if ((size_t)c_ids[k] + 1 > n_g) {
+        n_g = (size_t)c_ids[k] + 1;
+      }
+    }
+    stats_arrays(&st, n_l, bins, n_g);
+    for (k = 0; k < n_l; k++) {
+      ((double *)st.limits)[k] = REAL(lim)[k];
+    }
+    st.column = (size_t)num(field(opts, "column"));
+    st.first_row = (uint64_t)num(field(opts, "first_row"));
+    st.low = num(field(opts, "low"));
+    st.high = num(field(opts, "high"));
+    st.group_ids = c_ids;
+    st.n_group_ids = n_ids;
+    want_values = Rf_asLogical(field(opts, "values")) != 0;
+  }
+  res = PROTECT(Rf_allocVector(VECSXP, 4));
+  names = PROTECT(Rf_allocVector(STRSXP, 4));
   SET_STRING_ELT(names, 0, Rf_mkChar("code"));
   SET_STRING_ELT(names, 1, Rf_mkChar("status"));
   SET_STRING_ELT(names, 2, Rf_mkChar("values"));
+  SET_STRING_ELT(names, 3, Rf_mkChar("stats"));
   Rf_setAttrib(res, R_NamesSymbol, names);
   status = PROTECT(Rf_allocVector(INTSXP, (R_xlen_t)rows));
   values = PROTECT(Rf_allocVector(VECSXP, (R_xlen_t)n_out));
   for (k = 0; k < n_out; k++) {
-    SEXP col = Rf_allocVector(REALSXP, (R_xlen_t)rows);
+    SEXP col = Rf_allocVector(REALSXP, want_values ? (R_xlen_t)rows : 0);
     SET_VECTOR_ELT(values, (R_xlen_t)k, col);
-    out_ptr[k] = rows == 0 ? &dummy : REAL(col);
+    out_ptr[k] = (rows == 0 || !want_values) ? &dummy : REAL(col);
   }
   bulk_calls++;
-  code = rm_steam_call_batch(id, rows, in_ptr, in_len, out_ptr, rows == 0 ? &dummy_status : INTEGER(status));
+  if (opts == R_NilValue) {
+    code = rm_steam_call_batch(id, rows, in_ptr, in_len, out_ptr, rows == 0 ? &dummy_status : INTEGER(status));
+  } else {
+    double *outs[16];
+    for (k = 0; k < n_out; k++) {
+      outs[k] = want_values ? out_ptr[k] : NULL;
+    }
+    code = rm_steam_call_batch_stats(id, rows, in_ptr, in_len, outs, rows == 0 ? &dummy_status : INTEGER(status), &st);
+    if (code == 0) {
+      stats_r = stats_to_r(&st);
+    }
+  }
+  PROTECT(stats_r);
   SET_VECTOR_ELT(res, 0, Rf_ScalarInteger(code));
   SET_VECTOR_ELT(res, 1, status);
   SET_VECTOR_ELT(res, 2, values);
-  UNPROTECT(4);
+  SET_VECTOR_ELT(res, 3, stats_r);
+  UNPROTECT(5);
   return res;
 }
 
@@ -392,7 +621,8 @@ static const R_CallMethodDef CALLS[] = {
     {"rm_call", (DL_FUNC)&rm_call, 2},
     {"rm_propagate", (DL_FUNC)&rm_propagate, 4},
     {"rm_version", (DL_FUNC)&rm_version, 0},
-    {"rm_bulk", (DL_FUNC)&rm_bulk, 2},
+    {"rm_bulk", (DL_FUNC)&rm_bulk, 3},
+    {"rm_stats_merge", (DL_FUNC)&rm_stats_merge, 2},
     {"rm_bulk_calls", (DL_FUNC)&rm_bulk_calls, 0},
     {NULL, NULL, 0},
 };

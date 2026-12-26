@@ -359,6 +359,18 @@ each group. A bad row is counted as failed and left out. Nothing is calculated i
   `stats` has the fields `summary`, `limits`, `histogram`, `groups` and the method `merge`. With no
   such keyword the return value is as before. With no good row the mean, the deviation, the smallest
   and the largest value are None.
+- R: `steam_bulk(name, ..., summary = TRUE, limits = , histogram = c(low, high, bins), groups = ,
+  values = FALSE)`; the statistics are the attribute `"statistics"` of the data frame (fields
+  `summary`, `limits`, `histogram`, `groups`), and `steam_stats_merge(a, b)` joins two of them.
+- MATLAB: `[outs, status, stats] = ricemath_steam_bulk(name, x, 'Summary', true, 'Limits', ...,
+  'Histogram', [low high bins], 'Groups', ids, 'Values', false)`; `stats` has the fields `summary`,
+  `limits`, `histogram`, `groups`, and `ricemath_steam_stats_merge(a, b)` joins two of them.
+- C#: `Steam.Bulk(name, columns, summary: true, limits: ..., histogram: (low, high, bins),
+  groups: ..., values: false)`; `BulkResult.Statistics` has `Summary`, `Limits`, `Histogram`,
+  `Groups` and the method `Merge`.
+
+In these three languages a call with none of these options works as before. In R, MATLAB and C#
+the library makes every statistic in the one call; the language only copies the result.
 
 The running mean and variance use the update of Welford (1962) and the merge of Chan, Golub and
 LeVeque (1983); see `spec/bulk_statistics_bindings.yml`.

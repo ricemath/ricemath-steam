@@ -5,13 +5,14 @@ namespace RiceMath.Steam;
 /// <summary>The columns of one bulk call.</summary>
 /// <param name="Outputs">One column for each result of the function; a state function gives p, t, rho, v, u, h, s, cp, cv, w.</param>
 /// <param name="Status">One code for each row: 0 good, 1 invalid_input, 2 out_of_range, 3 no_value. A bad row has NaN results.</param>
-public sealed record BulkResult(double[][] Outputs, int[] Status);
+/// <param name="Statistics">The statistics of the call, or null when none was asked for.</param>
+public sealed record BulkResult(double[][] Outputs, int[] Status, Statistics? Statistics = null);
 
 public static unsafe partial class Steam
 {
     private static long bulkCalls;
 
-    /// <summary>Gets the number of calls into the C library that <see cref="Bulk"/> has made.</summary>
+    /// <summary>Gets the number of calls into the C library that <see cref="Bulk(string, double[][])"/> has made.</summary>
     public static long BulkCalls => Interlocked.Read(ref bulkCalls);
 
     [LibraryImport(Lib, EntryPoint = "rm_steam_function_id", StringMarshalling = StringMarshalling.Utf8)]
@@ -19,6 +20,9 @@ public static unsafe partial class Steam
 
     [LibraryImport(Lib, EntryPoint = "rm_steam_function_shape")]
     private static partial int rm_steam_function_shape(int function, nuint* inputs, nuint* outputs);
+
+    [LibraryImport(Lib, EntryPoint = "rm_steam_call_batch_stats")]
+    internal static partial int CallBatchStats(int function, nuint rows, double** inputs, nuint* lens, double** outputs, int* status, CStats* stats);
 
     [LibraryImport(Lib, EntryPoint = "rm_steam_call_batch")]
     private static partial int rm_steam_call_batch(int function, nuint rows, double** inputs, nuint* lens, double** outputs, int* status);
@@ -32,6 +36,40 @@ public static unsafe partial class Steam
     /// <returns>The result columns and one status code for each row.</returns>
     /// <exception cref="ArgumentException">An unknown name, a wrong number of columns, or a length that is not the rows and not 1.</exception>
     public static BulkResult Bulk(string name, params double[][] columns)
+    {
+        return Bulk(name, columns, new StatisticsRequest());
+    }
+
+    /// <summary>
+    /// The bulk call with statistics. The library calculates them inside the same one call; with no
+    /// statistics asked for, the call is the plain bulk call.
+    /// </summary>
+    /// <param name="name">The function name, as in the table of the bulk call.</param>
+    /// <param name="columns">One array for each input.</param>
+    /// <param name="summary">True to ask for the summary of result column <paramref name="column"/>.</param>
+    /// <param name="limits">At most 16 limits: rows below each and rows at or above it.</param>
+    /// <param name="histogram">Low edge, high edge and number of bins.</param>
+    /// <param name="groups">One group number (0 to 63) for each row from <paramref name="firstRow"/>.</param>
+    /// <param name="values">False to keep no result column: only the statistics and the status come back.</param>
+    /// <param name="column">The result column to summarize, from 0.</param>
+    /// <param name="firstRow">The row number of the first row of the call (for group numbers and row numbers).</param>
+    /// <returns>The result, with <see cref="BulkResult.Statistics"/> set when statistics were asked for.</returns>
+    /// <exception cref="ArgumentException">As the plain bulk call, or a statistics parameter that is not allowed.</exception>
+    public static BulkResult Bulk(
+        string name,
+        double[][] columns,
+        bool summary = false,
+        double[]? limits = null,
+        (double Low, double High, int Bins)? histogram = null,
+        int[]? groups = null,
+        bool values = true,
+        int column = 0,
+        long firstRow = 0)
+    {
+        return Bulk(name, columns, new StatisticsRequest(summary, limits, histogram, groups, values, column, firstRow));
+    }
+
+    private static BulkResult Bulk(string name, double[][] columns, StatisticsRequest request)
     {
         Loader.Ensure();
         int id = rm_steam_function_id(name);
@@ -77,6 +115,7 @@ public static unsafe partial class Steam
         double*[] outputPtrs = new double*[Math.Max(outCount, 1)];
         System.Buffers.MemoryHandle[] pins = new System.Buffers.MemoryHandle[inCount];
         double[] spare = new double[1];
+        StatisticsCall? statsCall = null;
         try
         {
             for (int i = 0; i < inCount; i++)
@@ -99,7 +138,17 @@ public static unsafe partial class Steam
                 }
 
                 Interlocked.Increment(ref bulkCalls);
-                int rc = rm_steam_call_batch(id, (nuint)rows, inputs, lensPtr, outputs, status);
+                int rc;
+                if (request.Wanted)
+                {
+                    statsCall = new StatisticsCall(request);
+                    rc = statsCall.Run(id, (nuint)rows, inputs, lensPtr, request.Values ? outputs : null, status);
+                }
+                else
+                {
+                    rc = rm_steam_call_batch(id, (nuint)rows, inputs, lensPtr, outputs, status);
+                }
+
                 if (rc != 0)
                 {
                     throw new ArgumentException($"bulk call {name} failed with code {rc} (-3: a length is not the rows and not 1)");
@@ -108,6 +157,7 @@ public static unsafe partial class Steam
         }
         finally
         {
+            statsCall?.Dispose();
             foreach (System.Buffers.MemoryHandle pin in pins)
             {
                 pin.Dispose();
@@ -117,9 +167,9 @@ public static unsafe partial class Steam
         double[][] result = new double[outCount][];
         for (int k = 0; k < outCount; k++)
         {
-            result[k] = flat.AsSpan(k * rows, rows).ToArray();
+            result[k] = request.Wanted && !request.Values ? Array.Empty<double>() : flat.AsSpan(k * rows, rows).ToArray();
         }
 
-        return new BulkResult(result, codes.AsSpan(0, rows).ToArray());
+        return new BulkResult(result, codes.AsSpan(0, rows).ToArray(), statsCall?.Result());
     }
 }
