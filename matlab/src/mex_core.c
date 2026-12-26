@@ -566,8 +566,8 @@ static void run_stats_merge(int nrhs, mxArray *plhs[], const mxArray *prhs[])
 
 /* The request of a statistics call: struct with column, first_row, limits, bins, low, high,
    group_ids (uint32 or double row of group numbers) and values (logical). */
-static int stats_request(const mxArray *opts, rmx_stats_room *r, uint64_t *counts, uint32_t *ids, size_t *n_ids,
-                         int *want_values)
+static int stats_request(const mxArray *opts, rmx_stats_room *r, uint64_t *counts, uint32_t **ids_out,
+                         size_t *n_ids, int *want_values)
 {
     const mxArray *lim = mxGetField(opts, 0, "limits");
     const mxArray *gid = mxGetField(opts, 0, "group_ids");
@@ -576,6 +576,8 @@ static int stats_request(const mxArray *opts, rmx_stats_room *r, uint64_t *count
     const size_t bins = (mxIsNaN(bins_d) || bins_d < 0.0 || bins_d > (double)RMX_MAX_BINS) ? 0 : (size_t)bins_d;
     size_t n_g = 0;
     *n_ids = gid == NULL ? 0 : mxGetNumberOfElements(gid);
+    uint32_t *ids = (uint32_t *)mxCalloc(*n_ids + 1U, sizeof(uint32_t));
+    *ids_out = ids;
     if (n_l > RMX_MAX_LIMITS || (lim != NULL && !mxIsDouble(lim)) || (gid != NULL && !mxIsDouble(gid))) {
         return -1;
     }
@@ -617,7 +619,7 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[],
     static double dummy_out;
     static int32_t dummy_status;
     static uint64_t counts[RMX_MAX_BINS];
-    static uint32_t ids[1 << 20];
+    uint32_t *ids = NULL;
     static rmx_stats_room room;
     size_t n_ids = 0;
     int want_values = 1;
@@ -634,8 +636,7 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[],
     }
     if (with_stats != 0 &&
         (!mxIsStruct(prhs[2]) || mxGetNumberOfElements(prhs[2]) != 1 ||
-         (mxGetNumberOfElements(mxGetField(prhs[2], 0, "group_ids")) > (sizeof ids / sizeof ids[0])) ||
-         stats_request(prhs[2], &room, counts, ids, &n_ids, &want_values) != 0)) {
+         stats_request(prhs[2], &room, counts, &ids, &n_ids, &want_values) != 0)) {
         fail(RMX_ID, "bad statistics request (limits: at most 16; groups: 0 to 63)");
         return;
     }
