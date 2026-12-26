@@ -148,6 +148,11 @@ def _property_text_function(*, single: bool) -> Callable[..., float]:
     return call
 
 
+def _optional(record: ctypes.Structure, name: str) -> float | None:
+    """Return the field `name` of a whole-state record, or None when its flag is zero."""
+    return float(getattr(record, name)) if getattr(record, "has_" + name) else None
+
+
 def _steam_state_function(*, single: bool) -> Callable[..., SteamState]:
     """Make `steam_state`: all properties at (p, t) with the phase, in one record."""
     scalar = ctypes.c_float if single else ctypes.c_double
@@ -162,18 +167,15 @@ def _steam_state_function(*, single: bool) -> Callable[..., SteamState]:
         out, detail = out_type(), Detail()
         check(function(p, t, ctypes.byref(out), ctypes.byref(detail)), detail)
 
-        def optional(name: str) -> float | None:
-            return float(getattr(out, name)) if getattr(out, "has_" + name) else None
-
         return SteamState(
             phase=Phase(out.phase),
             region=Region(out.region),
             state=State(**{field: getattr(out.state, field) for field in _FIELDS}),
-            saturation_temperature=optional("saturation_temperature"),
-            saturation_pressure=optional("saturation_pressure"),
-            difference_to_saturation=optional("difference_to_saturation"),
+            saturation_temperature=_optional(out, "saturation_temperature"),
+            saturation_pressure=_optional(out, "saturation_pressure"),
+            difference_to_saturation=_optional(out, "difference_to_saturation"),
             viscosity=float(out.viscosity),
-            thermal_conductivity=optional("thermal_conductivity"),
+            thermal_conductivity=_optional(out, "thermal_conductivity"),
         )
 
     call.__name__ = public
