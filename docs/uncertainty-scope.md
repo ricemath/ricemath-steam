@@ -202,6 +202,8 @@ cut can create a conductivity step at S4 even if the state seam is a corner.
 | `viscosity::viscosity` | in scope | rho >= 0; 273.15 <= t <= 1173.15 | No interior branch; domain edges E and float rounding F |
 | `viscosity::viscosity_u` | in scope | rho >= 0; 273.15 <= t <= 1173.15; uncertain form of `viscosity::viscosity` | Same as the plain function |
 | `viscosity::viscosity_propagate` | in scope | rho >= 0; 273.15 <= t <= 1173.15; gradient form of `viscosity::viscosity` | Same as the plain function |
+| `whole_task::steam_state` | out of scope: the result is a record; each part has its own form for uncertain numbers | — | — |
+| `whole_task::steam_state_u` | out of scope: the result is a record; each part has its own form for uncertain numbers | — | — |
 | `uncertain::new` | out of scope: constructor or accessor of the uncertain number type | — | — |
 | `uncertain::exact` | out of scope: constructor or accessor of the uncertain number type | — | — |
 | `uncertain::value` | out of scope: constructor or accessor of the uncertain number type | — | — |
