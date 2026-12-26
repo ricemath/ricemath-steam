@@ -62,7 +62,9 @@ The 23 functions that had no COBOL test are called in the same way: `b23_pressur
 (`RM-STEAM-STATE`) or a table of `COMP-2`. `sh cobol/tests/run_missing.sh` checks them. See
 `docs/pages/functions.md`.
 
-## Test
+## Technical notes
+
+### Test
 
 `sh cobol/tests/run_four.sh` builds `tests/four.cob` with `cobc` and checks each function against
 `tests/data/` (read in place): bit equality for dielectric and refractive index, relative 1e-8 for the
