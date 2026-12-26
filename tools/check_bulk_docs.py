@@ -44,7 +44,7 @@ LANGUAGES = (
     (
         "matlab",
         "matlab/src/ricemath_steam_bulk.m",
-        "function [outs, status] = ricemath_steam_bulk(",
+        "function [outs, status, stats] = ricemath_steam_bulk(",
     ),
     ("fortran", "fortran/src/ricemath_steam.f90", "function steam_bulk("),
     ("go", "go/cgo/bulk.go", "func Bulk("),
