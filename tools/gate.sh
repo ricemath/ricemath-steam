@@ -707,6 +707,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 cp target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm target/wasm/steam.wasm
 node wasm/tests/check-types.mjs target/wasm/steam.wasm
 node wasm/tests/new_functions.mjs target/wasm/steam.wasm
+node wasm/tests/whole_state.mjs target/wasm/steam.wasm
 node wasm/tests/bulk.mjs target/wasm/steam.wasm
 node wasm/tests/pairs.mjs target/wasm/steam.wasm
 RICEMATH_STEAM_WASM=target/wasm/steam.wasm node --test wasm/tests/uncertain.mjs
