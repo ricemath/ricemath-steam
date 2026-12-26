@@ -279,6 +279,15 @@ call). An input of one element is used for every row. It returns `{outputs, stat
 for each result and an `Int32Array` with one code for each row (0, 1 invalid_input, 2 out_of_range,
 3 no_value). A bad row has NaN results. `steam.bulkNames` lists the names. A call error throws a
 `SteamError` with status 100. The module counts calculation calls: `rm_steam_wasm_calculation_calls()`.
+Statistics: an options object after the columns, `steam.bulk(name, t, {summary: true, limits: [1e5],
+histogram: [0, 2e7, 8], groups: ids, values: false})`, asks the module for the statistics of one result
+column (`column`, 0 is the first; `firstRow` is the file row of row 0). The module makes them in the same
+call (`rm_steam_wasm_bulk_call_stats`, which calls `rm_steam_call_batch_stats`); `result.statistics` has
+the named fields `summary` (`count`, `failed`, `mean`, `variance`, `stdDev`, `min`, `max`; `null` when not
+defined), `limits`, `histogram`, `groups` and the method `merge`. `steam.statsMerge(a, b)` or
+`a.merge(b)` joins two results of equal shape. An unknown key in the options object throws a `bad_call`
+error. A call with no options object does not change.
+
 See [docs/guide/bulk-data.md](guide/bulk-data.md).
 
 ## Tests and proof of equal bits

@@ -708,6 +708,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm target/wasm/st
 node wasm/tests/check-types.mjs target/wasm/steam.wasm
 node wasm/tests/new_functions.mjs target/wasm/steam.wasm
 node wasm/tests/bulk.mjs target/wasm/steam.wasm
+node wasm/tests/bulk_stats.mjs target/wasm/steam.wasm
 node wasm/tests/pairs.mjs target/wasm/steam.wasm
 RICEMATH_STEAM_WASM=target/wasm/steam.wasm node --test wasm/tests/uncertain.mjs
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/wasm/fixture_results.tsv

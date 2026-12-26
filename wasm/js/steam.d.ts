@@ -139,6 +139,13 @@ export interface SteamExports extends WebAssembly.Exports {
   rm_steam_wasm_bulk_call(id: number): number;
   rm_steam_wasm_bulk_out_ptr(): number;
   rm_steam_wasm_bulk_status_ptr(): number;
+  rm_steam_wasm_stats_prepare(column: number, firstRow: number, nLimits: number, bins: number, nIds: number, values: number): number;
+  rm_steam_wasm_bulk_call_stats(id: number): number;
+  rm_steam_wasm_stats_ids_ptr(): number;
+  rm_steam_wasm_stats_words_ptr(): number;
+  rm_steam_wasm_stats_words_len(): number;
+  rm_steam_wasm_stats_slot(slot: number, n: number): number;
+  rm_steam_wasm_stats_merge(): number;
   rm_steam_wasm_args(count: number): number;
   rm_steam_wasm_args(count: Input): UncertainValue;
   rm_steam_wasm_call(fn: number): number;
@@ -160,9 +167,46 @@ export interface SteamExports extends WebAssembly.Exports {
   rm_steam_wasm_version(): number;
   rm_steam_wasm_version(): UncertainValue;
 }
+/** Count, failed rows, mean, deviation, smallest and largest value (with its row); null when not defined. */
+export interface Summary {
+  readonly count: number;
+  readonly failed: number;
+  readonly mean: number | null;
+  readonly variance: number | null;
+  readonly stdDev: number | null;
+  readonly min: {readonly row: number; readonly value: number} | null;
+  readonly max: {readonly row: number; readonly value: number} | null;
+}
+/** Options of the bulk call. An unknown key throws a bad_call error. */
+export interface BulkOptions {
+  summary?: boolean;
+  /** At most 16 limits: rows below and at or above each. */
+  limits?: readonly number[];
+  /** [low, high, bins] */
+  histogram?: readonly [number, number, number];
+  /** One group number (0 to 63) for each row of the file, indexed by file row number (`firstRow` + row). */
+  groups?: readonly number[];
+  /** false: keep no result column. */
+  values?: boolean;
+  /** Result column to summarize (0 is the first). */
+  column?: number;
+  firstRow?: number;
+}
+/** The statistics the library made in the bulk call. */
+export interface Statistics {
+  readonly summary: Summary;
+  readonly limits: readonly {readonly limit: number; readonly below: number; readonly atOrAbove: number}[];
+  readonly histogram: {readonly low: number; readonly high: number; readonly counts: readonly number[]; readonly below: number; readonly above: number} | null;
+  readonly groups: readonly Summary[];
+  /** Joins this result and `other` (equal shape); the library does the arithmetic. */
+  merge(other: Statistics): Statistics;
+}
 /** The result of a bulk call: one Float64Array for each result, and one status code for each row. */
 export interface BulkResult {
+  /** One column for each result; empty when the options say `values: false`. */
   readonly outputs: readonly Float64Array[];
+  /** Present when the options asked for statistics. */
+  readonly statistics?: Statistics;
   /** 0 good, 1 invalid_input, 2 out_of_range, 3 no_value. */
   readonly status: Int32Array;
 }
@@ -171,6 +215,9 @@ export interface Steam {
   readonly bulkNames: readonly string[];
   /** One call into the module for a whole column (Float64Array or array for each input). */
   bulk(name: string, ...columns: (Float64Array | readonly number[])[]): BulkResult;
+  bulk(name: string, ...args: [...(Float64Array | readonly number[])[], BulkOptions]): BulkResult;
+  /** Joins two statistics results: the merge function (same as `a.merge(b)`). */
+  statsMerge(a: Statistics, b: Statistics): Statistics;
   readonly exports: SteamExports;
   readonly functionNames: readonly string[];
   readonly f64: Functions;

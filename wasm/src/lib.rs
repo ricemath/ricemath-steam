@@ -20,6 +20,8 @@ use ricemath_steam::{ionization, state_pairs};
 use ricemath_steam::{surface, viscosity};
 use ricemath_steam_capi::{RmSteamErrorDetail, fault_of, region_code};
 
+pub mod stats;
+
 /// Status of a call that the module refuses: wrong count, unknown number or list too long.
 pub const RM_STEAM_WASM_BAD_CALL: i32 = 100;
 /// The largest argument list, in values.
@@ -805,6 +807,12 @@ pub extern "C" fn rm_steam_wasm_bulk_prepare(
 /// (null pointer) or -3 (a length that is not the rows and not 1), as the C library does.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_steam_wasm_bulk_call(id: u32) -> i32 {
+    bulk_run(id, core::ptr::null_mut(), true)
+}
+
+/// The bulk call of the module. A null `stats` is the plain call; otherwise the library fills
+/// the statistics in the same call, and `values` false stores no result column.
+fn bulk_run(id: u32, summary: *mut ricemath_steam_capi::RmSteamBulkStats, values: bool) -> i32 {
     with_store(|s| {
         s.calls = s.calls.wrapping_add(1);
         let Some(f) = usize::try_from(id)
@@ -822,20 +830,24 @@ pub extern "C" fn rm_steam_wasm_bulk_call(id: u32) -> i32 {
         }
         let out_base = s.bulk_out.as_mut_ptr();
         let mut outs = [core::ptr::null_mut::<f64>(); 10];
-        for (k, slot) in outs.iter_mut().enumerate().take(f.outputs.len().min(10)) {
-            *slot = out_base.wrapping_add(k * s.bulk_rows);
+        if values {
+            for (k, slot) in outs.iter_mut().enumerate().take(f.outputs.len().min(10)) {
+                *slot = out_base.wrapping_add(k * s.bulk_rows);
+            }
         }
         // SAFETY: `bulk_prepare` sized the input list to the sum of the lengths, each output to
         // `rows` values and the status to `rows` codes; the pointer arrays have one entry for
-        // each input and result of the function, and the lists do not overlap.
+        // each input and result of the function, and the lists do not overlap. A non-null
+        // `stats` points to a structure of the `stats` module that owns its arrays.
         unsafe {
-            ricemath_steam_capi::rm_steam_call_batch(
+            ricemath_steam_capi::rm_steam_call_batch_stats(
                 i32::try_from(id).unwrap_or(-1),
                 s.bulk_rows,
                 starts.as_ptr(),
                 s.bulk_lens.as_ptr(),
                 outs.as_ptr(),
                 s.bulk_status.as_mut_ptr(),
+                summary,
             )
         }
     })
