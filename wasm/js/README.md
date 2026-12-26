@@ -1346,10 +1346,11 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 - The full binding description is in [docs/wasm.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/wasm.md).
 - The gate runs `wasm/tests/replay.mjs` (replay with equal bits), `wasm/tests/check-types.mjs` (types) and `wasm/tests/readme.mjs` (the examples of this page).
 
+- **Method:** Calls the function `property_text` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-- **Method:** Calls the function `property_text` of the Rust crate. The section of this function in docs/pages/functions.md gives the method and the sources.

@@ -325,13 +325,6 @@ The source is in the folder [r](https://github.com/ricemath/ricemath-steam/tree/
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-steam/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Added functions
 
 ### thermal_conductivity_rho_t
@@ -389,3 +382,14 @@ Gives the state of metastable steam (steam that is cooler than its saturation te
 **Errors:** an R error of class `ricemathsteam_error` that names the argument.
 
 **Example:** `refractive_index(293.15, 998.0, 0.589)` gives `1.333290917` (the field `rho` for a state).
+
+## Technical notes
+
+The source of the functions above is in the Source section.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
