@@ -1,0 +1,415 @@
+["b23_pressure"]
+kind = "published"
+method = "docs/methods/b23.md#b23_pressure"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+note = "coefficients recalled by the seed author and not checked against the release"
+
+["b23_temperature"]
+kind = "derived"
+method = "docs/methods/b23.md#b23_temperature"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "see-also" },
+]
+note = "derived from the quadratic of b23_pressure; the equation of b23_pressure is itself a gap"
+
+["b23_pressure_u"]
+kind = "same-as"
+of = "b23_pressure"
+
+["b23_pressure_propagate"]
+kind = "same-as"
+of = "b23_pressure"
+
+["b23_temperature_u"]
+kind = "same-as"
+of = "b23_temperature"
+
+["b23_temperature_propagate"]
+kind = "same-as"
+of = "b23_temperature"
+
+["b23_pressure_batch"]
+kind = "same-as"
+of = "b23_pressure"
+
+["b23_temperature_batch"]
+kind = "same-as"
+of = "b23_temperature"
+
+["saturation_pressure_batch"]
+kind = "same-as"
+of = "saturation_pressure"
+
+["saturation_temperature_batch"]
+kind = "same-as"
+of = "saturation_temperature"
+
+["surface_tension_u"]
+kind = "same-as"
+of = "surface_tension"
+
+["surface_tension_propagate"]
+kind = "same-as"
+of = "surface_tension"
+
+["viscosity_u"]
+kind = "same-as"
+of = "viscosity"
+
+["viscosity_propagate"]
+kind = "same-as"
+of = "viscosity"
+
+["region5_thermal_coefficients_u"]
+kind = "same-as"
+of = "region5_thermal_coefficients"
+
+["region5_thermal_coefficients_propagate"]
+kind = "same-as"
+of = "region5_thermal_coefficients"
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#force_scalar_kernel"
+refs = []
+
+["state_from"]
+kind = "definition"
+method = "docs/methods/by_name.md#state_from"
+refs = []
+
+["property"]
+kind = "definition"
+method = "docs/methods/by_name.md#property"
+refs = []
+
+["property_text"]
+kind = "definition"
+method = "docs/methods/by_name.md#property_text"
+refs = []
+
+["thermal_conductivity_background"]
+kind = "published"
+method = "docs/methods/conductivity.md#thermal_conductivity_background"
+refs = [
+  { work = "iapws_r15_11", locator = "missing", read = "none", role = "formula" },
+]
+note = "the release was read directly later for thermal_conductivity; this spec keeps read none"
+
+["thermal_conductivity"]
+kind = "published"
+method = "docs/methods/conductivity_critical.md#thermal_conductivity"
+refs = [
+  { work = "iapws_r15_11", locator = "Eq. (15), (18) to (26), Table 3, Table 6, Tables 7, 8 and 9", read = "direct", role = "formula" },
+]
+
+["thermal_conductivity_rho_t"]
+kind = "published"
+method = "docs/methods/conductivity_critical.md#thermal_conductivity_rho_t"
+refs = [
+  { work = "iapws_r15_11", locator = "Eq. (15), (18) to (26), Table 3, Table 6, Tables 7, 8 and 9", read = "direct", role = "formula" },
+]
+
+["dielectric_constant"]
+kind = "published"
+method = "docs/methods/dielectric.md#dielectric_constant"
+refs = [
+  { work = "iapws_r8_97", locator = "Equations 3, 4, 5 and 7, Tables 1, 2 and 4", read = "direct", role = "formula" },
+]
+
+["refractive_index"]
+kind = "published"
+method = "docs/methods/refractive.md#refractive_index"
+refs = [
+  { work = "iapws_r9_97", locator = "Equation 1 and Tables 1 and 3", read = "direct", role = "formula" },
+]
+
+["ionization_pkw"]
+kind = "published"
+method = "docs/methods/ionization.md#ionization_pkw"
+refs = [
+  { work = "iapws_r11_24", locator = "missing", read = "none", role = "formula" },
+]
+note = "module doc names Eqs. 2 to 4 and Table 1; the read state is not recorded in spec/ or PROVENANCE.md"
+
+["ionization_pkw_pt"]
+kind = "published"
+method = "docs/methods/ionization.md#ionization_pkw_pt"
+refs = [
+  { work = "iapws_r11_24", locator = "missing", read = "none", role = "formula" },
+]
+note = "module doc names Eqs. 2 to 4 and Table 1; the read state is not recorded in spec/ or PROVENANCE.md"
+
+["ionization_pkw_saturated_liquid"]
+kind = "published"
+method = "docs/methods/ionization.md#ionization_pkw_saturated_liquid"
+refs = [
+  { work = "iapws_r11_24", locator = "missing", read = "none", role = "formula" },
+]
+note = "module doc names Eqs. 2 to 4 and Table 1; the read state is not recorded in spec/ or PROVENANCE.md"
+
+["neutral_ph"]
+kind = "published"
+method = "docs/methods/ionization.md#neutral_ph"
+refs = [
+  { work = "iapws_r11_24", locator = "missing", read = "none", role = "formula" },
+]
+note = "module doc names Eqs. 2 to 4 and Table 1; the read state is not recorded in spec/ or PROVENANCE.md"
+
+["region1"]
+kind = "published"
+method = "docs/methods/region1.md#region1"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["region2"]
+kind = "published"
+method = "docs/methods/region2.md#region2"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["region5"]
+kind = "published"
+method = "docs/methods/region5.md#region5"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["region3"]
+kind = "published"
+method = "docs/methods/region3.md#region3"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["region3_pt"]
+kind = "published"
+method = "docs/methods/region3.md#region3_pt"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+note = "spec cites the equations as recalled in region3 and the oracle"
+
+["saturated_liquid_region3"]
+kind = "published"
+method = "docs/methods/region3.md#saturated_liquid_region3"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["saturated_vapor_region3"]
+kind = "published"
+method = "docs/methods/region3.md#saturated_vapor_region3"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["region2_metastable"]
+kind = "published"
+method = "docs/methods/region2_metastable.md#region2_metastable"
+refs = [
+  { work = "iapws_r7_97", locator = "section 6.2; equations (18), (19); table 10 including footnote (ideal coefficients); tables 12, 16, 17; table 18; equations (1), (9)", read = "direct", role = "formula" },
+]
+
+["saturation_pressure"]
+kind = "published"
+method = "docs/methods/region4.md#saturation_pressure"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["saturation_temperature"]
+kind = "published"
+method = "docs/methods/region4.md#saturation_temperature"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["saturation_pressure_slope"]
+kind = "published"
+method = "docs/methods/region4.md#saturation_pressure_slope"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+note = "the derivative is the repository's; the equation it differentiates is a gap"
+
+["saturation_temperature_slope"]
+kind = "published"
+method = "docs/methods/region4.md#saturation_temperature_slope"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+note = "the derivative is the repository's; the equation it differentiates is a gap"
+
+["vaporization_enthalpy"]
+kind = "published"
+method = "docs/methods/region4.md#vaporization_enthalpy"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+note = "depends on regions 1 and 2, which are gaps"
+
+["region5_thermal_coefficients"]
+kind = "published"
+method = "docs/methods/region5.md#region5_thermal_coefficients"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+note = "the spec cites the equations as recalled in region modules"
+
+["region5_ph"]
+kind = "algorithm"
+method = "docs/methods/region5.md#region5_ph"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+note = "the solver is the repository's; the forward equation is a gap"
+
+["region5_ps"]
+kind = "algorithm"
+method = "docs/methods/region5.md#region5_ps"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+note = "as region5_ph"
+
+["region_of"]
+kind = "published"
+method = "docs/methods/select.md#region_of"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["state_pt"]
+kind = "published"
+method = "docs/methods/select.md#state_pt"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["saturated_liquid"]
+kind = "published"
+method = "docs/methods/select.md#saturated_liquid"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["saturated_vapor"]
+kind = "published"
+method = "docs/methods/select.md#saturated_vapor"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["state_ph"]
+kind = "published"
+method = "docs/methods/select.md#state_ph"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["state_ps"]
+kind = "published"
+method = "docs/methods/select.md#state_ps"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["thermal_coefficients_pt"]
+kind = "published"
+method = "docs/methods/select.md#thermal_coefficients_pt"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "formula" },
+]
+
+["quality_ph"]
+kind = "definition"
+method = "docs/methods/select.md#quality_ph"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "see-also" },
+]
+
+["quality_ps"]
+kind = "definition"
+method = "docs/methods/select.md#quality_ps"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "see-also" },
+]
+
+["wet_properties_px"]
+kind = "definition"
+method = "docs/methods/select.md#wet_properties_px"
+refs = [
+  { work = "iapws_r7_97", locator = "missing", read = "none", role = "see-also" },
+]
+
+["state_px"]
+kind = "definition"
+method = "docs/methods/state_pairs.md#state_px"
+refs = []
+note = "no source named; the forward equations are gaps"
+
+["state_tx"]
+kind = "definition"
+method = "docs/methods/state_pairs.md#state_tx"
+refs = []
+note = "no source named; the forward equations are gaps"
+
+["pressures_ts"]
+kind = "algorithm"
+method = "docs/methods/state_pairs.md#pressures_ts"
+refs = []
+note = "no source named; the forward equations are gaps"
+
+["state_ts"]
+kind = "algorithm"
+method = "docs/methods/state_pairs.md#state_ts"
+refs = []
+note = "no source named; the forward equations are gaps"
+
+["state_tv"]
+kind = "algorithm"
+method = "docs/methods/state_pairs.md#state_tv"
+refs = []
+note = "no source named; the forward equations are gaps"
+
+["state_trho"]
+kind = "definition"
+method = "docs/methods/state_pairs.md#state_trho"
+refs = []
+note = "no source named; the forward equations are gaps"
+
+["state_pv"]
+kind = "algorithm"
+method = "docs/methods/state_pairs.md#state_pv"
+refs = []
+note = "no source named; the forward equations are gaps"
+
+["state_hs"]
+kind = "algorithm"
+method = "docs/methods/state_pairs.md#state_hs"
+refs = []
+note = "no source named; the forward equations are gaps"
+
+["viscosity"]
+kind = "published"
+method = "docs/methods/viscosity.md#viscosity"
+refs = [
+  { work = "iapws_r12_08", locator = "missing", read = "none", role = "formula" },
+]
+
+["surface_tension"]
+kind = "published"
+method = "docs/methods/surface.md#surface_tension"
+refs = [
+  { work = "iapws_r1_76", locator = "missing", read = "none", role = "formula" },
+]
