@@ -5,6 +5,10 @@
 //! The value has the same bits as the plain result. The standard deviation is
 //! `sqrt(sum g[i] g[j] u[i] u[j] r[i][j])` with the exact partial derivatives `g`.
 
+//!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are shared
+//! by the ricemath libraries: they are the types of `ricemath_core::measured`, re-exported here.
+
 use core::fmt;
 
 use num_core::measured::UncertainError as CoreUncertainError;
