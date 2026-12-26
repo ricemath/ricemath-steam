@@ -20,7 +20,7 @@ The supported build system is Linux with Node 22, Cargo and the Rust target `was
 ### Build and sideload the Office add-in
 
 
-These are **owner steps**, not sideload operations run by the gate. Run commands from the repository
+Do these steps by hand on your computer. Run commands from the repository
 root. Node 22 with TypeScript stripping, Rust with the wasm target, and the host tools below are needed.
 The build compiles TypeScript and copies local assets; it does not start a server or install the add-in.
 
@@ -43,11 +43,11 @@ hosted Microsoft URL, so the Excel host needs access to that resource.
 
 In a compatible Excel host with CustomFunctionsRuntime and SharedRuntime support, use
 Insert > Add-ins > Upload My Add-in and select `target/excel/dist/excel/manifest.xml`.
-Enter `=STEAM.SATURATION_PRESSURE(300)` in a cell. The owner checks registration, spill rows
+Enter `=STEAM.SATURATION_PRESSURE(300)` in a cell. Check registration, spill rows
 and error hover messages in Excel. Host menus and sideload availability depend on the Excel host.
 
-The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an owner check,
-with that tool supplied by the owner. It is not run by the offline gate. Local manifest checks do not
+The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is a check that you can run,
+with a copy of that tool from the maker of this library. Local manifest checks do not
 replace validation in the host. Nothing here publishes or uploads a package.
 
 

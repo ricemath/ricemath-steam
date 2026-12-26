@@ -128,11 +128,13 @@ D : constant Unc.Vector_Result :=
 
 Not in Ada: `thermal_conductivity` of the C library (p, t). Ada has no plain call of (p, t); it has the parts `Thermal_Conductivity_Background` and `Thermal_Conductivity_Rho_T`, and both have a `Measured` form. The correlation matrix of every Ada form is also not in Ada.
 
-The test `tests/ada_uncertain_coverage.rs` (in the gate) reads `capi/include/ricemath_steam_uncertain.h` and fails when a function with a `_u` or `_propagate` form has no same-name `Measured` overload in `ada/src/` and is not in its short reasoned list.
-
-The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) are missing in Ada; they can come later.
+The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) are missing in Ada; they are not available in Ada yet.
 Not in this language: call_batch, call_batch_f32
 
 ## Release notes
 
 `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` have `Measured` overloads in `Generic_State_Uncertain`.
+
+## Technical notes
+
+The test `tests/ada_uncertain_coverage.rs` (in the gate) reads `capi/include/ricemath_steam_uncertain.h` and fails when a function with a `_u` or `_propagate` form has no same-name `Measured` overload in `ada/src/` and is not in its short reasoned list.

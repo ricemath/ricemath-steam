@@ -2,10 +2,6 @@
 
 This page holds the install steps and the technical text of the XLL add-in for Excel. The [main Excel page](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) describes every function in plain words, with its inputs, errors and an example. Choose the XLL for 64-bit Excel for Windows. Choose the Office add-in on the main page for Excel on the web or on Mac.
 
-## Status
-
-The XLL supports **64-bit Excel for Windows only**. It is not signed and not published. Owner decision D55: the XLL is never code-signed. The gate builds and tests it without installing it in Excel; installation and checks in the Excel host are owner steps.
-
 ## Which route
 
 Use the [Office.js add-in](excel.md) where its required host features exist: Excel on the web, Mac and Windows. Use the XLL for Windows desktop Excel when a local add-in without a web server is preferred. The native route is intended to be faster on large sheets; comparative performance has not been measured here. Both routes register the same `STEAM.<ID>` names, so load only one route at a time.
@@ -129,14 +125,16 @@ The functions that have no uncertain form: `STEAM.REGION_OF` (it returns a regio
 
 ## Build
 
-Run from the repository root with Rust, mingw-w64 (`x86_64-w64-mingw32-gcc`), the `x86_64-pc-windows-gnu` Rust target, and Wine already installed. Run `nice -n 10 tools/gate.sh`. The gate uses offline, locked Cargo builds with `-j 2`, builds the C static library for `x86_64-pc-windows-gnu`, obtains native libraries with `cargo rustc -- --print native-static-libs`, then links with mingw-w64. Outputs are `target/xll/ricemath_steam.xll` and `target/xll/harness.exe`. Missing prerequisites print `SKIPPED`; this does not prove the XLL ran. A complete gate ends with `GATE GREEN`. There is no signing step or certificate placeholder.
+Run from the repository root with Rust, mingw-w64 (`x86_64-w64-mingw32-gcc`), the `x86_64-pc-windows-gnu` Rust target, and Wine already installed. Builds use offline, locked Cargo with `-j 2`. They build the C static library for `x86_64-pc-windows-gnu`, obtain native libraries with `cargo rustc -- --print native-static-libs`, then link with mingw-w64. Outputs are `target/xll/ricemath_steam.xll` and `target/xll/harness.exe`. There is no signing step or certificate placeholder.
 
 ## Install and unblock
 
-**Owner steps** on Windows; the gate never installs an add-in:
+The XLL supports **64-bit Excel for Windows only**. It is not signed and not published. The add-in is never code-signed. It is built and tested without Excel; you do the installation and the checks in the Excel host yourself.
+
+Do these steps by hand on Windows:
 
 1. Copy `ricemath_steam.xll` to a trusted folder that you control.
-2. The add-in is never signed (D55). Right-click the downloaded file, select **Properties**, tick **Unblock**, and select **Apply** or **OK** before adding it. If the checkbox is absent, the file may already be unblocked. Preserve the file only if you trust its origin; organization policy can still prevent loading it.
+2. The add-in is never code-signed. Right-click the downloaded file, select **Properties**, tick **Unblock**, and select **Apply** or **OK** before adding it. If the checkbox is absent, the file may already be unblocked. Preserve the file only if you trust its origin; organization policy can still prevent loading it.
 3. In 64-bit Excel, open **File > Options > Add-ins**. Select **Excel Add-ins** in the Manage list, select **Go**, then **Browse** and choose the XLL. Enable its checkbox.
 4. Windows SmartScreen or Excel may warn about an unsigned add-in. Follow your organization's policy; Unblock does not override policy restrictions.
 5. Enter `=STEAM.SATURATION_PRESSURE(373.15)` and check the example below. Check a state row and an error cell too. Unload the Office.js route before loading the XLL.
@@ -144,22 +142,6 @@ Run from the repository root with Rust, mingw-w64 (`x86_64-w64-mingw32-gcc`), th
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains our own declarations written from interoperability facts in the public reference for the Excel C API, recorded in `PROVENANCE.md`. These declarations are project text under MIT OR Apache-2.0, as declared for this repository. No Microsoft SDK file is in the tree or fetched by the build; there is no SDK source copied into these declarations. The compile-time size checks pin 64-bit pointers, two-byte `XCHAR`, the `XLOPER12` tag at offset 24 and total size 32. This deliberately supports only the required 64-bit ABI. Registration strings and callbacks are checked by the harness.
-
-## Lint and tests
-
-1. **XLL: capi static library (windows-gnu)**: build the Rust C boundary.
-2. **XLL: cross build with -Werror**: compile `xll.c` and `tests/harness.c` with mingw-w64. The latter contains fixture replay and includes `docs.h` in one translation unit.
-3. **XLL: clang-tidy and cppcheck**: use `excel-xll/.clang-tidy` with warnings as errors, and cppcheck with the win64 platform, C11, warning/style/performance/ portability checks and `--error-exitcode=1`. Missing tools print `SKIPPED`.
-4. **XLL: UDF harness under wine**: load the actual XLL, validate registrations, callback behavior, output shape, error mapping and lifecycle, replay the fixtures, and compare the example and function table with this document. The first differing example line is printed. Run from the repository root so the document path resolves.
-
-Compiler flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src`.
-The XLL additionally uses `-static-libgcc -shared`. Exceptions use only `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`. Never use a blanket lint suppression. The gate runs the harness as follows after creating its native fixture result stream:
-
-```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-steam-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_steam.xll target/xll/fixture_results.tsv tests/fixtures
-```
-Wine uses the isolated prefix `target/xll/wine`; the DLL overrides disable Mono and MSHTML loading. The harness checks the ABI without Excel. Actual registration, installation, array behavior and policy warnings in Excel remain owner checks.
 
 ## Example
 
@@ -189,3 +171,25 @@ for an input outside its stated bounds. A nonfinite result gives `#NUM!`.
 Metastable vapor is an explicit equation choice; equilibrium calls keep their behavior.
 
 The property-by-name calls `rm_steam_property` and `rm_steam_property_text` have no worksheet function: they take property codes or text names, and the worksheet functions above already name each pair. Use the pair functions in Excel.
+
+## Technical notes
+
+### Build in the gate
+
+Run `nice -n 10 tools/gate.sh`. The gate uses offline, locked Cargo builds with `-j 2`. Missing prerequisites print `SKIPPED`; this does not prove the XLL ran. A complete gate ends with `GATE GREEN`.
+
+### Lint and tests
+
+1. **XLL: capi static library (windows-gnu)**: build the Rust C boundary.
+2. **XLL: cross build with -Werror**: compile `xll.c` and `tests/harness.c` with mingw-w64. The latter contains fixture replay and includes `docs.h` in one translation unit.
+3. **XLL: clang-tidy and cppcheck**: use `excel-xll/.clang-tidy` with warnings as errors, and cppcheck with the win64 platform, C11, warning/style/performance/ portability checks and `--error-exitcode=1`. Missing tools print `SKIPPED`.
+4. **XLL: UDF harness under wine**: load the actual XLL, validate registrations, callback behavior, output shape, error mapping and lifecycle, replay the fixtures, and compare the example and function table with this document. The first differing example line is printed. Run from the repository root so the document path resolves.
+
+Compiler flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src`.
+The XLL additionally uses `-static-libgcc -shared`. Exceptions use only `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`. Never use a blanket lint suppression. The gate runs the harness as follows after creating its native fixture result stream:
+
+```sh
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-steam-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_steam.xll target/xll/fixture_results.tsv tests/fixtures
+```
+Wine uses the isolated prefix `target/xll/wine`; the DLL overrides disable Mono and MSHTML loading. The harness checks the ABI without Excel. Actual registration, installation, array behavior and policy warnings in Excel remain owner checks.
