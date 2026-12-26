@@ -5,7 +5,8 @@ namespace RiceMath.Steam;
 /// <summary>The columns of one bulk call.</summary>
 /// <param name="Outputs">One column for each result of the function; a state function gives p, t, rho, v, u, h, s, cp, cv, w.</param>
 /// <param name="Status">One code for each row: 0 good, 1 invalid_input, 2 out_of_range, 3 no_value. A bad row has NaN results.</param>
-public sealed record BulkResult(double[][] Outputs, int[] Status);
+/// <param name="Statistics">The statistics of the call, or null when none was asked for.</param>
+public sealed record BulkResult(double[][] Outputs, int[] Status, Statistics? Statistics = null);
 
 public static unsafe partial class Steam
 {
@@ -32,6 +33,11 @@ public static unsafe partial class Steam
     /// <returns>The result columns and one status code for each row.</returns>
     /// <exception cref="ArgumentException">An unknown name, a wrong number of columns, or a length that is not the rows and not 1.</exception>
     public static BulkResult Bulk(string name, params double[][] columns)
+    {
+        return Bulk(name, columns, new StatisticsRequest());
+    }
+
+    private static BulkResult Bulk(string name, double[][] columns, StatisticsRequest request)
     {
         Loader.Ensure();
         int id = rm_steam_function_id(name);

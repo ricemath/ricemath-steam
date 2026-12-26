@@ -41,7 +41,8 @@
 %!test
 %! t = linspace(280, 640, 100)';
 %! [~, ~, a] = ricemath_steam_bulk('saturation_pressure', t, 'Summary', true);
-%! [outs, status, b] = ricemath_steam_bulk('saturation_pressure', t, 'Summary', true, 'Values', false);
+%! [outs, status, b] = ricemath_steam_bulk('saturation_pressure', t, 'Summary', true, ...
+%!                                          'Values', false);
 %! assert(isempty(outs{1}) && numel(status) == 100);
 %! assert(isequal(a.summary, b.summary));
 % Given no option, then the call returns what it returned before.
@@ -54,7 +55,8 @@
 %!test
 %! [~, ~, st] = ricemath_steam_bulk('saturation_pressure', [300; 400], 'Summary', true, ...
 %!                                  'Limits', 1, 'Histogram', [0 2 2], 'Groups', [0; 0]);
-%! assert(fieldnames(st.summary)', {'count', 'failed', 'mean', 'variance', 'std_dev', 'min_row', 'min', 'max_row', 'max'});
+%! assert(fieldnames(st.summary)', {'count', 'failed', 'mean', 'variance', 'std_dev', ...
+%!                                   'min_row', 'min', 'max_row', 'max'});
 %! assert(fieldnames(st.limits)', {'limit', 'below', 'at_or_above'});
 %! assert(fieldnames(st.histogram)', {'low', 'high', 'counts', 'below', 'above'});
 % Given two parts, when the merge function joins them, then the result equals the joined input.
@@ -87,6 +89,7 @@
 % Given 1000 rows with statistics, then the library is called once.
 %!test
 %! before = ricemath_steam_mex('bulk_calls');
-%! [~, ~, st] = ricemath_steam_bulk('saturation_pressure', linspace(280, 640, 1000)', 'Summary', true);
+%! t = linspace(280, 640, 1000)';
+%! [~, ~, st] = ricemath_steam_bulk('saturation_pressure', t, 'Summary', true);
 %! assert(ricemath_steam_mex('bulk_calls') - before == 1);
 %! assert(st.summary.count, 1000);
