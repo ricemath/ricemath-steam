@@ -168,7 +168,7 @@ func ThermalConductivityRhoTU[T Numeric](rho, t Measured[T]) (Uncertain[T], erro
 
 // ThermalConductivityRhoTPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func ThermalConductivityRhoTPropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	r, err := propagateOne(conductivityRhoTFormula(), func() error {
+	r, err := propagateOne(ptrTo(conductivityRhoTFormula()), func() error {
 		_, e := ThermalConductivityRhoT(value[0], value[1])
 		return e
 	}, value, stdDev, corr)

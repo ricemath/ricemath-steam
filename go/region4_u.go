@@ -64,7 +64,7 @@ func SaturationPressureU[T Numeric](t Measured[T]) (Uncertain[T], error) {
 
 // SaturationPressurePropagate takes slices of values and standard deviations and an optional correlation matrix.
 func SaturationPressurePropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(satPressureFormula(), func() error {
+	return propagateOne(ptrTo(satPressureFormula()), func() error {
 		_, e := SaturationPressure(value[0])
 		return e
 	}, value, stdDev, corr)
@@ -77,7 +77,7 @@ func SaturationPressureSlopeU[T Numeric](t Measured[T]) (Uncertain[T], error) {
 
 // SaturationPressureSlopePropagate takes slices of values and standard deviations and an optional correlation matrix.
 func SaturationPressureSlopePropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(satPressureSlopeFormula(), func() error {
+	return propagateOne(ptrTo(satPressureSlopeFormula()), func() error {
 		_, e := SaturationPressureSlope(value[0])
 		return e
 	}, value, stdDev, corr)
@@ -90,7 +90,7 @@ func SaturationTemperatureU[T Numeric](p Measured[T]) (Uncertain[T], error) {
 
 // SaturationTemperaturePropagate takes slices of values and standard deviations and an optional correlation matrix.
 func SaturationTemperaturePropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(satTemperatureFormula(), func() error {
+	return propagateOne(ptrTo(satTemperatureFormula()), func() error {
 		_, e := SaturationTemperature(value[0])
 		return e
 	}, value, stdDev, corr)
@@ -103,7 +103,7 @@ func SaturationTemperatureSlopeU[T Numeric](p Measured[T]) (Uncertain[T], error)
 
 // SaturationTemperatureSlopePropagate takes slices of values and standard deviations and an optional correlation matrix.
 func SaturationTemperatureSlopePropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(satTemperatureSlopeFormula(), func() error {
+	return propagateOne(ptrTo(satTemperatureSlopeFormula()), func() error {
 		_, e := SaturationTemperatureSlope(value[0])
 		return e
 	}, value, stdDev, corr)
@@ -121,7 +121,7 @@ func vaporizationFormula() Formula {
 			t := DualVar(x[0], 0, 1)
 			pi1, tau1, g1 := region1GibbsDual(p, t)
 			pi2, tau2, g2 := region2GibbsDual(p, t)
-			h := stateDuals(p, t, pi2, tau2, g2)[5].Sub(stateDuals(p, t, pi1, tau1, g1)[5])
+			h := stateDuals(p, t, pi2, tau2, &g2)[5].Sub(stateDuals(p, t, pi1, tau1, &g1)[5])
 			return []float64{v}, [][]float64{h.D}, nil
 		},
 	}
@@ -134,7 +134,7 @@ func VaporizationEnthalpyU[T Numeric](t Measured[T]) (Uncertain[T], error) {
 
 // VaporizationEnthalpyPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func VaporizationEnthalpyPropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(vaporizationFormula(), func() error {
+	return propagateOne(ptrTo(vaporizationFormula()), func() error {
 		_, e := VaporizationEnthalpy(value[0])
 		return e
 	}, value, stdDev, corr)

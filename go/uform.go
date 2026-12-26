@@ -17,7 +17,7 @@ func measuredOf[T Numeric](value, stdDev []T, n int) ([]Measured[T], error) {
 }
 
 // propagateOne checks the std_dev, runs the plain function for its error, and propagates.
-func propagateOne[T Numeric](f Formula, plain func() error, value, stdDev []T, corr [][]float64) (Propagated[T], error) {
+func propagateOne[T Numeric](f *Formula, plain func() error, value, stdDev []T, corr [][]float64) (Propagated[T], error) {
 	in, err := measuredOf(value, stdDev, len(f.Inputs))
 	if err != nil {
 		return Propagated[T]{}, err
@@ -32,7 +32,7 @@ func propagateOne[T Numeric](f Formula, plain func() error, value, stdDev []T, c
 	if err := plain(); err != nil {
 		return Propagated[T]{}, err
 	}
-	return Propagate1(f, in, corr)
+	return Propagate1(*f, in, corr)
 }
 
 // uncertainOf is the output of a Propagate1 result, or the error.
@@ -116,3 +116,6 @@ func (a Dual) Exp() Dual {
 
 // Log returns the natural logarithm (the caller keeps V > 0).
 func (a Dual) Log() Dual { return a.lin(a, math.Log(a.V), 1/a.V, 0) }
+
+// ptrTo returns the address of a copy of v, so that a large value can be passed by pointer.
+func ptrTo[V any](v V) *V { return &v }
