@@ -1,7 +1,6 @@
 //! Repository tests of the bulk table check (`tools/check_bulk.py`); they start python3 and read `tools/`, so the crate package leaves them out.
 #![cfg(test)]
 
-use ricemath_steam::{Error, Float, State};
 mod tool_present;
 use tool_present::tool_present;
 
