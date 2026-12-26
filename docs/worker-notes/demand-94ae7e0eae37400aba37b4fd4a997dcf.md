@@ -4,3 +4,4 @@ t1: read AGENTS/specs; plan tool+data; --write rustdoc part likely partial
 t2: wrote nothing yet; writing tools/bibliography.py then data. rustdoc/README/functions.md --write parts likely left partial
 t3: tool+data written, checks run
 t4: tests pass; running related checks, then commit
+t5: lint fixed; final tests run

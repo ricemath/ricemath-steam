@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SRC: &str = "pub fn alpha<T: Float>(t: T) -> Result<T, Error> {\n}\n";
-const WORKS: &str = "[w2000]\nkind = \"paper\"\nauthors = [\"A\"]\ntitle = \"T\"\nyear = 2000\nchecked = \"no\"\n";
+const WORKS: &str =
+    "[w2000]\nkind = \"paper\"\nauthors = [\"A\"]\ntitle = \"T\"\nyear = 2000\nchecked = \"no\"\n";
 const METHOD: &str = "# m\n\n## alpha\n\nDefinition: alpha is t.\n";
 
 fn tool() -> PathBuf {
@@ -54,10 +55,14 @@ fn check(root: &Path) -> (bool, String) {
         .arg(root)
         .output()
         .unwrap();
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
-const DEFINITION: &str = "[alpha]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = []\n";
+const DEFINITION: &str =
+    "[alpha]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = []\n";
 
 #[test]
 fn a_complete_sample_passes() {
@@ -84,7 +89,10 @@ fn a_function_with_no_entry_is_named() {
     }
     let (ok, text) = check(&sample("noentry", "", "", ""));
     assert!(!ok);
-    assert!(text.contains("alpha: public function of m with no entry"), "{text}");
+    assert!(
+        text.contains("alpha: public function of m with no entry"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -95,10 +103,16 @@ fn a_function_with_read_none_must_be_in_the_gap_list_and_first_gaps() {
     let funcs = "[alpha]\nkind = \"published\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = [{ work = \"w2000\", locator = \"missing\", read = \"none\", role = \"formula\" }]\n";
     let (ok, text) = check(&sample("gap1", funcs, "", ""));
     assert!(!ok);
-    assert!(text.contains("alpha: is not complete and is not in docs/missing-citations.txt"), "{text}");
+    assert!(
+        text.contains("alpha: is not complete; add `name<TAB>reason`"),
+        "{text}"
+    );
     let (ok, text) = check(&sample("gap2", funcs, "alpha\tnot read\n", ""));
     assert!(!ok);
-    assert!(text.contains("not in docs/bibliography/first-gaps.txt"), "{text}");
+    assert!(
+        text.contains("not in docs/bibliography/first-gaps.txt"),
+        "{text}"
+    );
     let (ok, text) = check(&sample("gap3", funcs, "alpha\tnot read\n", "alpha\n"));
     assert!(ok, "{text}");
 }
@@ -110,7 +124,10 @@ fn a_complete_function_in_the_gap_list_fails() {
     }
     let (ok, text) = check(&sample("stale", DEFINITION, "alpha\told\n", "alpha\n"));
     assert!(!ok);
-    assert!(text.contains("alpha: is complete and is still in"), "{text}");
+    assert!(
+        text.contains("alpha: is complete and is still in"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -121,7 +138,10 @@ fn a_ref_to_an_unknown_work_a_missing_via_and_a_missing_heading_fail() {
     let ref_bad = "[alpha]\nkind = \"published\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = [{ work = \"nobody1\", locator = \"p. 1\", read = \"direct\", role = \"formula\" }]\n";
     let (ok, text) = check(&sample("nowork", ref_bad, "", ""));
     assert!(!ok);
-    assert!(text.contains("work 'nobody1' that is not in works.toml"), "{text}");
+    assert!(
+        text.contains("work 'nobody1' that is not in works.toml"),
+        "{text}"
+    );
     let via_bad = "[alpha]\nkind = \"published\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = [{ work = \"w2000\", locator = \"p. 1\", read = \"via\", via = \"zz\", role = \"formula\" }]\n";
     let (ok, text) = check(&sample("novia", via_bad, "", ""));
     assert!(!ok);
@@ -151,12 +171,18 @@ fn a_name_that_is_not_in_src_and_a_stale_generated_file_fail() {
     let funcs = format!("{DEFINITION}\n[ghost]\nkind = \"same-as\"\nof = \"alpha\"\n");
     let (ok, text) = check(&sample("ghost", &funcs, "", ""));
     assert!(!ok);
-    assert!(text.contains("ghost: no function of this name in src/"), "{text}");
+    assert!(
+        text.contains("ghost: no function of this name in src/"),
+        "{text}"
+    );
     let root = sample("stale-bib", DEFINITION, "", "");
     fs::write(root.join("docs/bibliography/works.bib"), "old").unwrap();
     let (ok, text) = check(&root);
     assert!(!ok);
-    assert!(text.contains("works.bib: differs from what --write gives"), "{text}");
+    assert!(
+        text.contains("works.bib: differs from what --write gives"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -166,7 +192,11 @@ fn a_spec_read_above_the_register_fails() {
     }
     let funcs = "[alpha]\nkind = \"published\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = [{ work = \"w2000\", locator = \"missing\", read = \"none\", role = \"formula\" }]\n";
     let root = sample("spec", funcs, "alpha\tx\n", "alpha\n");
-    put(&root, "spec/m.yaml", "functions: [alpha]\ncitations:\n  - source: \"S\"\n    locator: \"p. 1\"\n    read: direct\n    work: w2000\nvalidation:\n  - route: O\n");
+    put(
+        &root,
+        "spec/m.yaml",
+        "functions: [alpha]\ncitations:\n  - source: \"S\"\n    locator: \"p. 1\"\n    read: direct\n    work: w2000\nvalidation:\n  - route: O\n",
+    );
     let (ok, text) = check(&root);
     assert!(!ok);
     assert!(text.contains("is more than the register says"), "{text}");

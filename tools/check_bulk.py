@@ -60,7 +60,7 @@ def missing_list(root: pathlib.Path) -> set[str]:
 
 
 def registered(root: pathlib.Path) -> set[str]:
-    """Return the names in docs/bibliography/functions.toml; tools/bibliography.py keeps their gap lines."""
+    """Return the names in docs/bibliography/functions.toml (bibliography.py keeps their gaps)."""
     path = root / "docs/bibliography/functions.toml"
     return set(tomllib.loads(path.read_text(encoding="utf-8"))) if path.exists() else set()
 
