@@ -25,8 +25,13 @@ fn call(p: f64, t: f64) -> (i32, RmSteamWholeState<f64>, RmSteamErrorDetail) {
 }
 
 fn field_of(d: &RmSteamErrorDetail) -> String {
-    let bytes: Vec<u8> = d.field.iter().take_while(|b| **b != 0).map(|b| *b as u8).collect();
-    String::from_utf8(bytes).unwrap()
+    let bytes: Vec<u8> = d
+        .field
+        .iter()
+        .take_while(|b| **b != 0)
+        .map(|&b| u8::try_from(b & 0x7f).unwrap_or(0))
+        .collect();
+    String::from_utf8_lossy(&bytes).into_owned()
 }
 
 fn same(c_value: f64, has: i32, r: Option<f64>) {
@@ -40,7 +45,13 @@ fn same(c_value: f64, has: i32, r: Option<f64>) {
 /// Given the points of the task, when C and Rust run, then each field has the same bits.
 #[test]
 fn same_bits_as_rust() {
-    for (p, t) in [(1.0, 300.0), (1.0, 573.15), (25.0, 650.0), (0.101_325, 373.15), (10.0, 1100.0)] {
+    for (p, t) in [
+        (1.0, 300.0),
+        (1.0, 573.15),
+        (25.0, 650.0),
+        (0.101_325, 373.15),
+        (10.0, 1100.0),
+    ] {
         let (code, o, _) = call(p, t);
         assert_eq!(code, 0);
         let r = steam_state(p, t).unwrap();
@@ -57,10 +68,26 @@ fn same_bits_as_rust() {
         assert_eq!(o.state.cp.to_bits(), r.state.cp.to_bits());
         assert_eq!(o.state.w.to_bits(), r.state.w.to_bits());
         assert_eq!(o.viscosity.to_bits(), r.viscosity.to_bits());
-        same(o.saturation_temperature, o.has_saturation_temperature, r.saturation_temperature);
-        same(o.saturation_pressure, o.has_saturation_pressure, r.saturation_pressure);
-        same(o.difference_to_saturation, o.has_difference_to_saturation, r.difference_to_saturation);
-        same(o.thermal_conductivity, o.has_thermal_conductivity, r.thermal_conductivity);
+        same(
+            o.saturation_temperature,
+            o.has_saturation_temperature,
+            r.saturation_temperature,
+        );
+        same(
+            o.saturation_pressure,
+            o.has_saturation_pressure,
+            r.saturation_pressure,
+        );
+        same(
+            o.difference_to_saturation,
+            o.has_difference_to_saturation,
+            r.difference_to_saturation,
+        );
+        same(
+            o.thermal_conductivity,
+            o.has_thermal_conductivity,
+            r.thermal_conductivity,
+        );
     }
 }
 
@@ -78,7 +105,11 @@ fn absent_field_is_nan_with_flag_zero() {
 /// Given an invalid input, when the call runs, then the error names the argument.
 #[test]
 fn invalid_input_names_the_argument() {
-    for (p, t, name, position) in [(f64::NAN, 300.0, "p", 0), (1.0, f64::INFINITY, "t", 1), (-1.0, 300.0, "p", 0)] {
+    for (p, t, name, position) in [
+        (f64::NAN, 300.0, "p", 0),
+        (1.0, f64::INFINITY, "t", 1),
+        (-1.0, 300.0, "p", 0),
+    ] {
         let (code, o, d) = call(p, t);
         assert_ne!(code, 0);
         assert_eq!(code, d.code);
@@ -103,6 +134,7 @@ fn null_pointer_is_refused() {
 /// Given the f32 twin, when it runs, then the result is the f64 result rounded once.
 #[test]
 fn f32_twin_rounds_once() {
+    // SAFETY: the struct holds integers and floats only; all zero is valid.
     let mut o: RmSteamWholeState<f32> = unsafe { core::mem::zeroed() };
     let mut d = detail();
     // SAFETY: both pointers are valid for one write.
