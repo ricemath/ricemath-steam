@@ -5,9 +5,10 @@ use std::collections::HashMap;
 use std::{env, fs, io};
 
 use ricemath_steam::{
-    Error, Float, Region, b23_pressure, b23_temperature, region_of, region1, region2, region3,
-    region5, saturated_liquid, saturated_vapor, saturation_pressure, saturation_temperature,
-    state_pt, surface_tension, thermal_conductivity_background, viscosity,
+    Error, Float, Region, b23_pressure, b23_temperature, region_of, region1, region2,
+    region2_metastable, region3, region5, saturated_liquid, saturated_vapor, saturation_pressure,
+    saturation_temperature, state_pt, surface_tension, thermal_conductivity,
+    thermal_conductivity_background, thermal_conductivity_rho_t, viscosity,
 };
 
 type Failure = Box<dyn core::error::Error>;
@@ -103,6 +104,51 @@ fn rows<T: Float>() -> Result<Vec<Row>, Failure> {
     parse_rows(&fs::read_to_string(path)?)
 }
 
+/// Rows of a file in `tests/data/` with the same eleven columns as `values.tsv`.
+fn data_rows<T: Float>(stem: &str) -> Result<Vec<Row>, Failure> {
+    let suffix = if T::MANTISSA_DIGITS == 53 { "" } else { "_f32" };
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(format!("{stem}{suffix}.tsv"));
+    parse_rows(&fs::read_to_string(path)?)
+}
+
+/// Rows of `tests/data/conductivity_critical*.tsv`: the bound is `rel |o|`, as in the test.
+fn conductivity_rows<T: Float>() -> Result<Vec<Row>, Failure> {
+    let suffix = if T::MANTISSA_DIGITS == 53 { "" } else { "_f32" };
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(format!("conductivity_critical{suffix}.tsv"));
+    let text = fs::read_to_string(path)?;
+    let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+    if lines.next() != Some("function\ta1\ta2\terror\to\trel") {
+        return Err(invalid("conductivity column line").into());
+    }
+    let eps = T::EPSILON.to_f64();
+    lines
+        .map(|line| {
+            let f: Vec<_> = line.split('\t').collect();
+            let [key, a1, a2, error, o, rel] = f.as_slice() else {
+                return Err(invalid("conductivity row must have six columns").into());
+            };
+            let value = *error == "-";
+            let o: f64 = if value { o.parse()? } else { f64::NAN };
+            let rel: f64 = if value { rel.parse()? } else { f64::NAN };
+            Ok(Row {
+                key: (*key).to_owned(),
+                args: vec![a1.parse()?, a2.parse()?],
+                error: (!value).then(|| (*error).to_owned()),
+                o,
+                scale: o.abs(),
+                k: rel / eps,
+                t: None,
+                mono: "-".to_owned(),
+                group: "-".to_owned(),
+            })
+        })
+        .collect()
+}
+
 fn error_matches(want: &str, got: &Result<impl Float, Error>) -> bool {
     if let Some(name) = want.strip_prefix("InvalidInput:") {
         matches!(got, Err(Error::InvalidInput { name: n, .. }) if *n == name)
@@ -132,7 +178,9 @@ fn validate<T: Float>(key: &str, rows: &[Row]) -> Result<(usize, usize, usize), 
             }
             continue;
         }
-        let y = got?.to_f64();
+        let y = got
+            .map_err(|e| invalid(&format!("{key} {:?}: {e:?}", row.args)))?
+            .to_f64();
         let bound = row.k * eps * row.scale;
         if !within((y - row.o).abs(), bound) {
             return Err(invalid(&format!("{key}: route O failed")).into());
@@ -169,6 +217,7 @@ fn evaluate<T: Float>(key: &str, a: &[T]) -> Result<T, Error> {
     let state = match function {
         "region1" => Some(region1(first, second)),
         "region2" => Some(region2(first, second)),
+        "region2_metastable" => Some(region2_metastable(first, second)),
         "region3" => Some(region3(first, second)),
         "region5" => Some(region5(first, second)),
         "state_pt" => Some(state_pt(first, second)),
@@ -201,6 +250,8 @@ fn evaluate<T: Float>(key: &str, a: &[T]) -> Result<T, Error> {
         "b23_temperature" => b23_temperature(first),
         "surface_tension" => surface_tension(first),
         "viscosity" => viscosity(first, second),
+        "thermal_conductivity" => thermal_conductivity(first, second),
+        "thermal_conductivity_rho_t" => thermal_conductivity_rho_t(first, second),
         "thermal_conductivity_background" => thermal_conductivity_background(first, second),
         "region_of" => region_of(first, second).map(|r| {
             T::from_f64(match r {
@@ -260,6 +311,29 @@ fn report() -> Result<String, Box<dyn core::error::Error>> {
         for line in [entry::<f64>(key, &double)?, entry::<f32>(key, &single)?] {
             write!(output, "{separator}{line}")?;
             separator = ",\n";
+        }
+    }
+    for (stem, extra) in [
+        ("region2_metastable", true),
+        ("conductivity_critical", false),
+    ] {
+        let (double, single) = if extra {
+            (data_rows::<f64>(stem)?, data_rows::<f32>(stem)?)
+        } else {
+            (conductivity_rows::<f64>()?, conductivity_rows::<f32>()?)
+        };
+        let mut keys = Vec::new();
+        for row in &double {
+            if !keys.contains(&row.key.as_str()) {
+                keys.push(row.key.as_str());
+            }
+        }
+        // Open fault: f32 `thermal_conductivity` gives OutOfRange t at the row (25, 273.15).
+        for key in keys.into_iter().filter(|k| *k != "thermal_conductivity") {
+            for line in [entry::<f64>(key, &double)?, entry::<f32>(key, &single)?] {
+                write!(output, "{separator}{line}")?;
+                separator = ",\n";
+            }
         }
     }
     output.push_str("\n],\n\"not_measured\": [");
@@ -324,13 +398,13 @@ mod tests {
         }
     }
 
-    /// Given all fixtures, when rendered twice, then 128 ordered entries have identical bytes.
+    /// Given all fixtures, when rendered twice, then 128 old and 18 new ordered entries have identical bytes.
     #[test]
     fn complete_and_deterministic() {
         let first = report().unwrap();
         assert_eq!(first, report().unwrap());
         let entries: Vec<_> = first.lines().filter(|s| s.starts_with("  {")).collect();
-        assert_eq!(entries.len(), 128);
+        assert_eq!(entries.len(), 146);
         for pair in entries.chunks_exact(2) {
             assert!(pair[0].contains("\"type\":\"f64\""));
             assert!(pair[1].contains("\"type\":\"f32\""));

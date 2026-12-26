@@ -67,7 +67,8 @@ for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
 if (end !== rows) note(`count ${rows} differs from END ${end}`);
 for (let i = 0; i < m.functionNames.length; i++) {
   // dielectric_constant and refractive_index have no reference file of inputs; new_functions.mjs tests them.
-  if (!seen.has(i) && !['dielectric_constant', 'refractive_index'].includes(m.functionNames[i])) note(`function ${i} (${m.functionNames[i]}) has no line`);
+  // Functions from 34 on (state pairs, by name, ionization) have their own replay in pairs.mjs.
+  if (!seen.has(i) && !['dielectric_constant', 'refractive_index'].includes(m.functionNames[i]) && i < 34) note(`function ${i} (${m.functionNames[i]}) has no line`);
 }
 
 // Three named members give the same bits as call.
