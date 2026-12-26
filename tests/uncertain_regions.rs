@@ -181,7 +181,7 @@ fn near_limit_names_each_input() {
 #[test]
 fn bad_inputs_are_errors() {
     assert!(matches!(
-        Measured::new(1.0_f64, -1.0),
+        Measured::new(1.0_f64, -1.0).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { .. })
     ));
     // A nominal value outside the range is the plain error.
