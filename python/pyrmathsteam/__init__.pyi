@@ -2,7 +2,7 @@
 import enum
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TypedDict, Unpack
 
 __all__ = [
     "InvalidInputError",
@@ -158,6 +158,15 @@ class Summary:
     min: tuple[int, float] | None
     max: tuple[int, float] | None
 
+class StatsOptions(TypedDict, total=False):
+    summary: bool
+    limits: Sequence[float] | None
+    histogram: tuple[float, float, int] | None
+    groups: Sequence[int] | None
+    values: bool
+    column: int
+    first_row: int
+
 class Statistics:
     @property
     def summary(self) -> Summary | None: ...
@@ -255,27 +264,13 @@ def call_batch(
     inputs: Sequence[object],
     outputs: Sequence[object] | None,
     status: object,
-    *,
-    summary: bool = False,
-    limits: Sequence[float] | None = None,
-    histogram: tuple[float, float, int] | None = None,
-    groups: Sequence[int] | None = None,
-    values: bool = True,
-    column: int = 0,
-    first_row: int = 0,
+    **options: Unpack[StatsOptions],
 ) -> Statistics | None: ...
 def call_array(
     function: str,
     inputs: Sequence[object],
-    *,
-    summary: bool = False,
-    limits: Sequence[float] | None = None,
-    histogram: tuple[float, float, int] | None = None,
-    groups: Sequence[int] | None = None,
-    values: bool = True,
-    column: int = 0,
-    first_row: int = 0,
-) -> Any: ...
+    **options: Unpack[StatsOptions],
+) -> tuple[Any, ...]: ...
 
 # State pairs, by name and ionization (ctypes layer; need the C library).
 def state_px(p: float, x: float) -> State: ...

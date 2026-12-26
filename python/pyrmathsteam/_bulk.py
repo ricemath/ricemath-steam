@@ -18,10 +18,10 @@ import ctypes
 import importlib
 from collections.abc import Sequence
 from types import ModuleType
-from typing import Any, cast
+from typing import Any, Unpack, cast
 
 from . import _bulk_stats
-from ._bulk_stats import Statistics
+from ._bulk_stats import Statistics, StatsOptions
 
 EXTRA_MESSAGE = (
     "call_array needs NumPy, an optional extra of pyrmathsteam: "
@@ -143,8 +143,7 @@ def call_batch_stats_ctypes(
     outs = None
     if outputs is not None:
         outs = [
-            _pointer(_view(x, _FLOAT64_FORMATS, 8), ctypes.c_double, writable=True)
-            for x in outputs
+            _pointer(_view(x, _FLOAT64_FORMATS, 8), ctypes.c_double, writable=True) for x in outputs
         ]
     out_ptrs = (ctypes.c_void_p * max(n_out, 1))(
         *([ctypes.addressof(a) for a, _ in outs] if outs else [])
@@ -170,14 +169,7 @@ def call_batch(
     inputs: Sequence[object],
     outputs: Sequence[object] | None,
     status: object,
-    *,
-    summary: bool = False,
-    limits: Sequence[float] | None = None,
-    histogram: tuple[float, float, int] | None = None,
-    groups: Sequence[int] | None = None,
-    values: bool = True,
-    column: int = 0,
-    first_row: int = 0,
+    **options: Unpack[StatsOptions],
 ) -> Statistics | None:
     """Run `function` on a column of rows; one call into the library for the whole array.
 
@@ -193,9 +185,10 @@ def call_batch(
     and left out. `first_row` is the row of the file where this chunk starts. With `values=False`
     no result is stored: `outputs` is ignored (it can be None) and only the statistics are made.
     """
-    if _bulk_stats.wanted(summary, limits, histogram, groups, values=values):
-        stats = _bulk_stats.build(column, first_row, summary, limits, histogram, groups)
-        call_batch_stats_ctypes(function, inputs, outputs if values else None, status, stats)
+    if _bulk_stats.wanted(options):
+        stats = _bulk_stats.build(options)
+        keep_values = options.get("values", True)
+        call_batch_stats_ctypes(function, inputs, outputs if keep_values else None, status, stats)
         return stats
     if outputs is None:
         msg = "outputs is needed when values is True"
@@ -211,15 +204,8 @@ def call_batch(
 def call_array(
     function: str,
     inputs: Sequence[object],
-    *,
-    summary: bool = False,
-    limits: Sequence[float] | None = None,
-    histogram: tuple[float, float, int] | None = None,
-    groups: Sequence[int] | None = None,
-    values: bool = True,
-    column: int = 0,
-    first_row: int = 0,
-) -> Any:
+    **options: Unpack[StatsOptions],
+) -> tuple[Any, ...]:
     """Run `function` on lists, NumPy arrays or pandas columns; return `(outputs, status)`.
 
     `outputs` is a tuple of NumPy arrays, one for each result of the function; `status` is an
@@ -244,24 +230,14 @@ def call_array(
     ]
     rows = max((len(c) for c in columns), default=1)
     status = numpy.empty(rows, dtype=numpy.int32)
-    if not _bulk_stats.wanted(summary, limits, histogram, groups, values=values):
+    if not _bulk_stats.wanted(options):
         outputs = tuple(numpy.empty(rows, dtype=numpy.float64) for _ in range(n_out))
         call_batch(function, columns, outputs, status)
         return outputs, status
     kept = (
-        tuple(numpy.empty(rows, dtype=numpy.float64) for _ in range(n_out)) if values else None
+        tuple(numpy.empty(rows, dtype=numpy.float64) for _ in range(n_out))
+        if options.get("values", True)
+        else None
     )
-    stats = call_batch(
-        function,
-        columns,
-        kept,
-        status,
-        summary=summary,
-        limits=limits,
-        histogram=histogram,
-        groups=groups,
-        values=values,
-        column=column,
-        first_row=first_row,
-    )
+    stats = call_batch(function, columns, kept, status, **options)
     return kept, status, stats

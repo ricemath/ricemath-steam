@@ -12,6 +12,7 @@ import ctypes
 import importlib
 import math
 from collections.abc import Sequence
+from typing import TypedDict
 from dataclasses import dataclass
 
 MAX_LIMITS = 16
@@ -198,28 +199,36 @@ def lib() -> ctypes.CDLL:
     return found
 
 
-def wanted(
-    summary: bool,
-    limits: Sequence[float] | None,
-    histogram: tuple[float, float, int] | None,
-    groups: Sequence[int] | None,
-    *,
-    values: bool,
-) -> bool:
+class StatsOptions(TypedDict, total=False):
+    """Keyword parameters of `call_batch` and `call_array` that ask for statistics."""
+
+    summary: bool
+    limits: Sequence[float] | None
+    histogram: tuple[float, float, int] | None
+    groups: Sequence[int] | None
+    values: bool
+    column: int
+    first_row: int
+
+
+def wanted(options: StatsOptions) -> bool:
     """Return True when any statistics parameter is given (or `values` is False)."""
-    given = (limits, histogram, groups)
-    return bool(summary) or any(x is not None for x in given) or not values
+    given = (options.get("limits"), options.get("histogram"), options.get("groups"))
+    return (
+        bool(options.get("summary", False))
+        or any(x is not None for x in given)
+        or not options.get("values", True)
+    )
 
 
-def build(
-    column: int,
-    first_row: int,
-    summary: bool,
-    limits: Sequence[float] | None,
-    histogram: tuple[float, float, int] | None,
-    groups: Sequence[int] | None,
-) -> Statistics:
+def build(options: StatsOptions) -> Statistics:
     """Make the C structure and its arrays from the keyword parameters (before the call)."""
+    column = options.get("column", 0)
+    first_row = options.get("first_row", 0)
+    summary = options.get("summary", False)
+    limits = options.get("limits")
+    histogram = options.get("histogram")
+    groups = options.get("groups")
     lim = [float(x) for x in (limits or ())]
     if len(lim) > MAX_LIMITS:
         msg = f"at most {MAX_LIMITS} limits"

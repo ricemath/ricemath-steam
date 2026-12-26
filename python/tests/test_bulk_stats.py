@@ -58,7 +58,7 @@ def test_values_false_makes_no_result_array_and_the_statistics_are_the_same() ->
 
 
 def test_no_statistics_parameter_gives_the_same_return_value_and_bits() -> None:
-    """Given no statistics parameter, when the call runs, then the return value and bits are as before."""
+    """Given no statistics parameter, then the return value and bits are as before."""
     outputs, status = call_array("saturation_pressure", [T])
     assert isinstance(outputs, tuple)
     assert len(outputs) == 1
