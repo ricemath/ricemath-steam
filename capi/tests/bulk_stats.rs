@@ -179,28 +179,27 @@ mod tests {
         let (pa, pb) = ([a.as_mut_ptr()], [b.as_mut_ptr()]);
         // SAFETY: one input and one result with `n` rows.
         let r1 = unsafe {
-            
-                rm_steam_call_batch(
-                    i32::from(id()),
-                    n,
-                    ins.as_ptr(),
-                    lens.as_ptr(),
-                    pa.as_ptr(),
-                    sa.as_mut_ptr()
-                )
+            rm_steam_call_batch(
+                i32::from(id()),
+                n,
+                ins.as_ptr(),
+                lens.as_ptr(),
+                pa.as_ptr(),
+                sa.as_mut_ptr(),
+            )
         };
         assert_eq!(r1, 0);
         // SAFETY: as above; a NULL stats pointer is allowed.
         let r2 = unsafe {
             rm_steam_call_batch_stats(
-                    i32::from(id()),
-                    n,
-                    ins.as_ptr(),
-                    lens.as_ptr(),
-                    pb.as_ptr(),
-                    sb.as_mut_ptr(),
-                    null_mut()
-                )
+                i32::from(id()),
+                n,
+                ins.as_ptr(),
+                lens.as_ptr(),
+                pb.as_ptr(),
+                sb.as_mut_ptr(),
+                null_mut(),
+            )
         };
         assert_eq!(r2, 0);
         assert_eq!(sa, sb);
