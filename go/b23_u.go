@@ -30,7 +30,7 @@ func B23PressureU[T Numeric](t Measured[T]) (Uncertain[T], error) {
 
 // B23PressurePropagate takes slices of values and standard deviations and an optional correlation matrix.
 func B23PressurePropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(b23PressureFormula(), func() error {
+	return propagateOne(ptrTo(b23PressureFormula()), func() error {
 		_, e := B23Pressure(value[0])
 		return e
 	}, value, stdDev, corr)
@@ -43,7 +43,7 @@ func B23TemperatureU[T Numeric](p Measured[T]) (Uncertain[T], error) {
 
 // B23TemperaturePropagate takes slices of values and standard deviations and an optional correlation matrix.
 func B23TemperaturePropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(b23TemperatureFormula(), func() error {
+	return propagateOne(ptrTo(b23TemperatureFormula()), func() error {
 		_, e := B23Temperature(value[0])
 		return e
 	}, value, stdDev, corr)

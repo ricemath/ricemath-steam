@@ -14,7 +14,7 @@ func regionDuals(r Region, p, t Dual) [10]Dual {
 		gd = region5GibbsDual
 	}
 	pi, tau, g := gd(p, t)
-	return stateDuals(p, t, pi, tau, g)
+	return stateDuals(p, t, pi, tau, &g)
 }
 
 func valuesOf(d [10]Dual) []float64 {
@@ -374,7 +374,7 @@ func qualityOf[T Numeric](name string, value, stdDev []T, corr [][]float64) (Pro
 	if name == "s" {
 		plain = func() error { _, e := QualityPs(value[0], value[1]); return e }
 	}
-	r, err := propagateOne(qualityFormula(name), plain, value, stdDev, corr)
+	r, err := propagateOne(ptrTo(qualityFormula(name)), plain, value, stdDev, corr)
 	if err != nil || r.Output.Warning != nil {
 		return r, err
 	}

@@ -16,9 +16,9 @@ func stateFrom[T Float](f [10]Propagated[T]) UncertainState[T] {
 }
 
 // seriesDual is the sum of n*x^i*y^j and its partial derivatives with dual arguments.
-func seriesDual(table []term, x, y Dual) (f, fx, fxx, fy, fyy, fxy Dual) {
+func seriesDual(table []term, x, y Dual) [6]Dual {
 	n := len(x.D)
-	f, fx, fxx, fy, fyy, fxy = DualConst(0, n), DualConst(0, n), DualConst(0, n), DualConst(0, n), DualConst(0, n), DualConst(0, n)
+	f, fx, fxx, fy, fyy, fxy := DualConst(0, n), DualConst(0, n), DualConst(0, n), DualConst(0, n), DualConst(0, n), DualConst(0, n)
 	for _, t := range table {
 		i, j, c := float64(t.i), float64(t.j), t.n
 		add := func(acc Dual, k float64, ei, ej float64) Dual {
@@ -34,7 +34,7 @@ func seriesDual(table []term, x, y Dual) (f, fx, fxx, fy, fyy, fxy Dual) {
 		fyy = add(fyy, j*(j-1), i, j-2)
 		fxy = add(fxy, i*j, i-1, j-1)
 	}
-	return
+	return [6]Dual{f, fx, fxx, fy, fyy, fxy}
 }
 
 // idealDual is the sum of n*y^j and its first and second derivatives.
@@ -58,20 +58,23 @@ type gibbsDual [6]Dual
 
 func region1GibbsDual(p, t Dual) (pi, tau Dual, g gibbsDual) {
 	pi, tau = p.Scale(1/16.53), DualConst(1386, len(t.D)).Div(t)
-	f, fx, fxx, fy, fyy, fxy := seriesDual(region1Table, pi.Scale(-1).Shift(7.1), tau.Shift(-1.222))
+	sd := seriesDual(region1Table, pi.Scale(-1).Shift(7.1), tau.Shift(-1.222))
+	f, fx, fxx, fy, fyy, fxy := sd[0], sd[1], sd[2], sd[3], sd[4], sd[5]
 	return pi, tau, gibbsDual{f, fx.Scale(-1), fxx, fy, fyy, fxy.Scale(-1)}
 }
 
 func region2GibbsDual(p, t Dual) (pi, tau Dual, g gibbsDual) {
 	tau = DualConst(540, len(t.D)).Div(t)
-	f, fx, fxx, fy, fyy, fxy := seriesDual(region2Residual, p, tau.Shift(-0.5))
+	sd := seriesDual(region2Residual, p, tau.Shift(-0.5))
+	f, fx, fxx, fy, fyy, fxy := sd[0], sd[1], sd[2], sd[3], sd[4], sd[5]
 	i0, i1, i2 := idealDual(region2Ideal, tau)
 	return p, tau, idealGibbs(p, f, fx, fxx, fy, fyy, fxy, i0, i1, i2)
 }
 
 func region5GibbsDual(p, t Dual) (pi, tau Dual, g gibbsDual) {
 	tau = DualConst(1000, len(t.D)).Div(t)
-	f, fx, fxx, fy, fyy, fxy := seriesDual(region5Residual, p, tau)
+	sd := seriesDual(region5Residual, p, tau)
+	f, fx, fxx, fy, fyy, fxy := sd[0], sd[1], sd[2], sd[3], sd[4], sd[5]
 	i0, i1, i2 := idealDual(region5Ideal, tau)
 	return p, tau, idealGibbs(p, f, fx, fxx, fy, fyy, fxy, i0, i1, i2)
 }
@@ -82,7 +85,7 @@ func idealGibbs(pi, f, fx, fxx, fy, fyy, fxy, i0, i1, i2 Dual) gibbsDual {
 }
 
 // stateDuals are the ten state fields with derivatives, from the Gibbs derivatives.
-func stateDuals(p, t, pi, tau Dual, d gibbsDual) [10]Dual {
+func stateDuals(p, t, pi, tau Dual, d *gibbsDual) [10]Dual {
 	g, gp, gpp, gt, gtt, gpt := d[0], d[1], d[2], d[3], d[4], d[5]
 	rt := t.Scale(gasConstant)
 	v := rt.Mul(pi.Mul(gp)).Div(p.Scale(1000))
@@ -107,7 +110,7 @@ func stateFormula(in []Input, plain func(p, t float64) (State[float64], error), 
 			}
 			p, t := DualVar(x[0], 0, 2), DualVar(x[1], 1, 2)
 			pi, tau, g := gd(p, t)
-			d := stateDuals(p, t, pi, tau, g)
+			d := stateDuals(p, t, pi, tau, &g)
 			vals := []float64{s.P, s.T, s.Rho, s.V, s.U, s.H, s.S, s.Cp, s.Cv, s.W}
 			grads := make([][]float64, 10)
 			for k := range grads {
@@ -130,19 +133,19 @@ func region5Formula() Formula {
 	return stateFormula([]Input{{"p", 0, 50}, {"t", 1073.15, 2273.15}}, Region5[float64], region5GibbsDual)
 }
 
-func propagateState[T Numeric](f Formula, plain func() error, value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
+func propagateState[T Numeric](f *Formula, plain func() error, value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
 	in, err := measuredOf(value, stdDev, 2)
 	if err != nil {
 		return UncertainState[T]{}, err
 	}
 	u := []float64{toF64(in[0].StdDev), toF64(in[1].StdDev)}
-	if err := CheckInputs(u, []string{"p", "t"}, corr); err != nil {
+	if err = CheckInputs(u, []string{"p", "t"}, corr); err != nil {
 		return UncertainState[T]{}, err
 	}
-	if err := plain(); err != nil {
+	if err = plain(); err != nil {
 		return UncertainState[T]{}, err
 	}
-	out, err := PropagateAll(f, in, corr)
+	out, err := PropagateAll(*f, in, corr)
 	if err != nil {
 		return UncertainState[T]{}, err
 	}
