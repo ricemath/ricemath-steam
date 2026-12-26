@@ -35,6 +35,8 @@ NO_FUNCTIONS = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
 GUIDE = "numbers-with-an-uncertainty.md"
 GUIDE_SECOND = "## Without uncertainty nothing changes"
+TOP_PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+             "java/README.md", "csharp/README.md", "fortran/README.md")
 
 
 def read(path: Path) -> str:
@@ -173,9 +175,7 @@ def main(root: Path) -> int:
                ("**Bindings:** Rust only.", "**Bindings:** Rust and native Go."))
     }
     bad = [(page, f) for f in faults]
-    top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-           "java/README.md", "csharp/README.md")
-    files = [root / f for f in top]
+    files = [root / f for f in TOP_PAGES]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     files.append(root / "docs/guide" / GUIDE)
     for path in files:
@@ -251,6 +251,9 @@ def self_test() -> int:
     assert check_user_page(silent, "README.md", names, paras)
     linked = page.replace("None.", "uncertain " + GUIDE)
     assert not check_user_page(linked, "README.md", names, paras)
+    assert "fortran/README.md" in TOP_PAGES
+    gap = page.replace("Not in this language: slope", "Not in this language: other")
+    assert any("slope has no section" in x for x in check_user_page(gap, "README.md", names, paras))
     assert root_functions("pub use a::{b, Type, c};\npub use d::e;\n") == ["b", "c", "e"]
     print("check_pages self-test ok")
     return 0
