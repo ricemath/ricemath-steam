@@ -13,10 +13,28 @@ assert.ok(wasm, "RICEMATH_STEAM_WASM must name the wasm module");
 const steam = await load(readFileSync(wasm));
 setEngine(steam);
 setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
-const bound: Record<string, ((...args: number[]) => number | number[][]) | undefined> = functions;
+const bound: Record<string, ((...args: number[]) => number | number[][]) | undefined> =
+  functions as unknown as Record<string, ((...args: number[]) => number | number[][]) | undefined>;
 const snake = (member: string): string => member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 const rows = results(path);
-const tableChecked = new Set(["dielectric_constant", "refractive_index"]);
+// The 13 names from state_px on are replayed by pairs.test.ts, from tests/data/state_pairs.tsv and ionization_reference.tsv.
+const tableChecked = new Set([
+  "dielectric_constant",
+  "refractive_index",
+  "state_px",
+  "state_tx",
+  "state_ts",
+  "state_tv",
+  "state_trho",
+  "state_pv",
+  "state_hs",
+  "pressures_ts",
+  "ionization_pkw",
+  "ionization_pkw_pt",
+  "ionization_pkw_saturated_liquid",
+  "neutral_ph",
+  "property",
+]);
 const num = (text: string): number => Number(text.replaceAll("_", ""));
 const rust = (name: string): string =>
   readFileSync(new URL(`../../tests/${name}`, import.meta.url), "utf8");
@@ -24,6 +42,8 @@ const rust = (name: string): string =>
 await test("Given wrapper members, when bindings are checked, then each member has a custom function", (): void => {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const member of Object.keys(steam.f64).filter((name) => name !== "call")) {
+    // STEAM.PROPERTY takes the names as text, so propertyText has no function of its own.
+    if (member === "propertyText") continue;
     const name = snake(member);
     assert.equal(typeof bound[name], "function", `missing custom function for ${member}`);
     assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length, 2, member);

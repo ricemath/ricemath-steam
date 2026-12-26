@@ -112,6 +112,22 @@ export interface Functions {
   region2Metastable(p: Input, t: Input): UncertainState;
   thermalConductivityRhoT(rho: number, t: number): number;
   thermalConductivityRhoT(rho: Input, t: Input): UncertainValue;
+  statePx(p: number, x: number): State;
+  stateTx(t: number, x: number): State;
+  stateTs(t: number, s: number): State;
+  stateTv(t: number, v: number): State;
+  stateTrho(t: number, rho: number): State;
+  statePv(p: number, v: number): State;
+  stateHs(h: number, s: number): State;
+  /** The pressures (MPa) for one entropy: [p1, p2]; p2 is NaN when only one state has it. */
+  pressuresTs(t: number, s: number): readonly [number, number];
+  ionizationPkw(t: number, rho: number): number;
+  ionizationPkwPt(p: number, t: number): number;
+  ionizationPkwSaturatedLiquid(t: number): number;
+  neutralPh(p: number, t: number): number;
+  /** Codes: 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension, 14 Prandtl number. */
+  property(output: number, input1: number, value1: number, input2: number, value2: number): number;
+  propertyText(output: string, input1: string, value1: number, input2: string, value2: number): number;
 }
 export interface SteamExports extends WebAssembly.Exports {
   memory: WebAssembly.Memory;

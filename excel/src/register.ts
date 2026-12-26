@@ -5,7 +5,7 @@ import * as functions_u from "./functions_u.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (...args: number[]) => number | number[][]): void;
+  associate(id: string, fn: (...args: never[]) => number | number[][]): void;
   Error: new (code: string, message: string) => object;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
@@ -45,6 +45,19 @@ export const associations = {
   REFRACTIVE_INDEX: functions.refractive_index,
   REGION2_METASTABLE: functions.region2_metastable,
   THERMAL_CONDUCTIVITY_RHO_T: functions.thermal_conductivity_rho_t,
+  STATE_PX: functions.state_px,
+  STATE_TX: functions.state_tx,
+  STATE_TS: functions.state_ts,
+  STATE_TV: functions.state_tv,
+  STATE_TRHO: functions.state_trho,
+  STATE_PV: functions.state_pv,
+  STATE_HS: functions.state_hs,
+  PRESSURES_TS: functions.pressures_ts,
+  IONIZATION_PKW: functions.ionization_pkw,
+  IONIZATION_PKW_PT: functions.ionization_pkw_pt,
+  IONIZATION_PKW_SATURATED_LIQUID: functions.ionization_pkw_saturated_liquid,
+  NEUTRAL_PH: functions.neutral_ph,
+  PROPERTY: functions.property,
   B23_PRESSURE_U: functions_u.b23_pressure_u,
   B23_TEMPERATURE_U: functions_u.b23_temperature_u,
   THERMAL_CONDUCTIVITY_BACKGROUND_U: functions_u.thermal_conductivity_background_u,
