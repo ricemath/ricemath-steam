@@ -11,5 +11,13 @@ null pointer is the identity). `cobol/examples/uncertain_half.cob` shows each ca
 (`saturated_liquid_region3` to `wet_properties_px`) are called the same way; see
 `cobol/examples/uncertain_rest.cob`.
 
+## Coverage test
+
+`tests/cobol_uncertainty_coverage.rs` reads `capi/include/ricemath_steam_uncertain.h` and fails when a function with
+a `_propagate` form (the `_f32` form counts with its f64 form) has no `-U` call in `cobol/` and no entry with a
+reason in the list of the test. The list is empty: no function is excluded (see `docs/uncertainty-scope.md`). The
+gate runs it with `cargo test`. The functions, a plain call and a call with an uncertainty are on
+`docs/pages/functions.md`, section "COBOL: uncertainty forms".
+
 The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) are missing in COBOL; they can come later.
 Not in this language: call_batch, call_batch_f32
