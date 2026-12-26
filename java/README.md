@@ -827,6 +827,10 @@ double[] gradient = hu.gradient(); // the derivative with respect to each input
 
 Plain calls do not change. A method with several outputs gives an `UncertainState` (or an array of `UncertainResult`). An optional last argument `double[][] corr` gives the correlation matrix of the inputs. When a result is within 2 standard deviations of an input limit, `warnings()` holds `near_limit: <input>`. When an output jumps at a seam, that output is unavailable and `reason()` says why; the other outputs stay normal. A call that the C library rejects throws a `SteamException` that names the reason and the input. The list of covered methods is in [docs/uncertainty-scope.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/uncertainty-scope.md).
 
+## Bulk call for a whole column
+
+`Steam.bulk(name, columns...)` runs one of the 45 functions of the bulk table on a whole column with one call into the C library. Each input is a `double[]` of the rows, or of one value that is used for every row. It returns `BulkResult` with `outputs()` (one `double[]` for each result) and `status()` (one code for each row: 0 good, 1 invalid_input, 2 out_of_range, 3 no_value). A bad row has NaN results. An unknown name, a wrong number of columns or a length that is not the rows and not 1 throws `IllegalArgumentException`. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md).
+
 ## Release notes
 
 Newest first. The Java package uses the version of the Rust crate. Version 0 makes no stability promise.

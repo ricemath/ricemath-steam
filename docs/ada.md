@@ -112,6 +112,9 @@ The tests replay `tests/data/uncertain_reference.tsv` in `ada/tests/state_uncert
 Not in Ada: `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` (the plain calls do not exist yet,
 so no uncertain form can have the plain value) and the correlation matrix of every Ada form.
 
+The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) are missing in Ada; they can come later.
+Not in this language: call_batch, call_batch_f32
+
 ## Release notes
 
 The uncertain overloads for `State_Ph`, `State_Ps` and `Thermal_Coefficients_Pt` follow with their plain calls.

@@ -303,6 +303,36 @@ const {outputs, status} = steam.bulk('saturation_pressure', Float64Array.of(300,
 // status is [0, 1, 2, 0]; outputs[0][1] and outputs[0][2] are NaN
 ```
 
+## Java
+
+`Steam.bulk(name, columns...)` of the package `com.ricemath.steam` makes one call into the C library
+(through the foreign function interface) for the whole column. Each input is a `double[]` of the rows,
+or of one value that is used for every row. It returns `BulkResult`: `outputs()` has one `double[]` for
+each result and `status()` has one `int` code for each row (the codes above). `Steam.bulkCalls()` counts
+the calls into the C library. An unknown name, a wrong number of columns or a length that is not the
+rows and not 1 throws `IllegalArgumentException` and writes nothing.
+
+```java
+BulkResult out = Steam.bulk("saturation_pressure", new double[] {300, -1, 700, 450});
+// out.status() is {0, 1, 2, 0}; out.outputs()[0][1] and out.outputs()[0][2] are NaN
+BulkResult mu = Steam.bulk("viscosity", rho, new double[] {400}); // one constant input and one column
+```
+
+## C#
+
+`Steam.Bulk(name, columns)` of the namespace `RiceMath.Steam` makes one call into the C library for the
+whole column. Each input is a `double[]` of the rows, or of one value that is used for every row. It
+returns `BulkResult`: `Outputs` has one `double[]` for each result and `Status` has one `int` code for
+each row (the codes above). `Steam.BulkCalls` counts the calls into the C library. An unknown name, a
+wrong number of columns or a length that is not the rows and not 1 throws `ArgumentException` and
+writes nothing.
+
+```csharp
+BulkResult output = Steam.Bulk("saturation_pressure", new[] { 300.0, -1.0, 700.0, 450.0 });
+// output.Status is { 0, 1, 2, 0 }; output.Outputs[0][1] and output.Outputs[0][2] are NaN
+BulkResult mu = Steam.Bulk("viscosity", rho, new[] { 400.0 }); // one constant input and one column
+```
+
 ## Speed
 
 See [docs/benchmarks.md](../benchmarks.md) for the measured time of the loop and of the bulk call, and
