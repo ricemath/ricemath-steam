@@ -342,6 +342,27 @@ BulkResult output = Steam.Bulk("saturation_pressure", new[] { 300.0, -1.0, 700.0
 BulkResult mu = Steam.Bulk("viscosity", rho, new[] { 400.0 }); // one constant input and one column
 ```
 
+## Statistics in the call
+
+The library can record statistics of one result column while it makes the rows: the count of good
+rows, the failed rows, the mean, the standard deviation, the smallest and the largest value with
+their row, the rows below and at or above each limit, the bins of a histogram and one summary for
+each group. A bad row is counted as failed and left out. Nothing is calculated in a Python loop.
+
+- C: `rm_steam_call_batch_stats` has the arguments of `rm_steam_call_batch` and a last pointer to
+  an `rm_steam_bulk_stats`, whose first field is its own size. NULL means none, and the call is then
+  the call of `rm_steam_call_batch` with the same bits. `outputs[k]` may be NULL: that result is not
+  stored. `rm_steam_stats_merge` and `rm_steam_summary_merge` join two structures.
+- Python: the keywords `summary=True`, `limits=[...]`, `histogram=(low, high, bins)`, `groups=...`
+  and `values=False` of `call_array` and `call_batch`. `call_array` then returns
+  `(outputs, status, stats)`; with `values=False` `outputs` is None and no result array is made.
+  `stats` has the fields `summary`, `limits`, `histogram`, `groups` and the method `merge`. With no
+  such keyword the return value is as before. With no good row the mean, the deviation, the smallest
+  and the largest value are None.
+
+The running mean and variance use the update of Welford (1962) and the merge of Chan, Golub and
+LeVeque (1983); see `spec/bulk_statistics_bindings.yml`.
+
 ## Speed
 
 See [docs/benchmarks.md](../benchmarks.md) for the measured time of the loop and of the bulk call, and

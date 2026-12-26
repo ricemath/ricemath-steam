@@ -223,7 +223,7 @@ def test_stub_matches_signatures() -> None:
     stub: dict[str, list[str] | None] = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
-            stub[node.name] = [a.arg for a in node.args.args]
+            stub[node.name] = [a.arg for a in node.args.args + node.args.kwonlyargs]
         elif isinstance(node, ast.ClassDef):
             stub[node.name] = None
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
