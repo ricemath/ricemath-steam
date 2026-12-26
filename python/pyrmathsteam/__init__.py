@@ -9,7 +9,7 @@ import importlib
 
 from ._bulk import call_array, call_batch
 from ._bulk_stats import Statistics, Summary
-from ._types import NAMES, LibraryNotFoundError, Region, State
+from ._types import NAMES, LibraryNotFoundError, Phase, Region, State, SteamState
 
 _ERRORS = (
     "InvalidInputError",
