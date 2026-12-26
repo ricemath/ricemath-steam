@@ -68,7 +68,8 @@ func TestIndependentAndCorrelated(t *testing.T) {
 		t.Fatalf("correlated: %v want %v", got.Output.StdDev, want)
 	}
 	// An explicit identity matrix equals the default.
-	id, _ := Propagate1(product(), in, [][]float64{{1, 0}, {0, 1}})
+	id, errID := Propagate1(product(), in, [][]float64{{1, 0}, {0, 1}})
+	fatalOn(t, errID)
 	if id.Output.StdDev != StdDevOf(g, u, nil) {
 		t.Fatal("identity differs from default")
 	}
@@ -114,7 +115,8 @@ func TestRangeWarningsAndErrors(t *testing.T) {
 	if s := got.Output.String(); !strings.Contains(s, "near_limit: x") {
 		t.Fatal(s)
 	}
-	quiet, _ := Propagate1(product(), []Measured[float64]{{5, 0.4}, {4, 0.2}}, nil)
+	quiet, errQ := Propagate1(product(), []Measured[float64]{{5, 0.4}, {4, 0.2}}, nil)
+	fatalOn(t, errQ)
 	if quiet.Output.Warning != nil || strings.Contains(quiet.Output.String(), "warning") {
 		t.Fatal("unexpected warning")
 	}
@@ -165,7 +167,8 @@ func TestCornersWithLinkedAndExactInputs(t *testing.T) {
 		t.Fatalf("exact x: %+v %v", ys, err)
 	}
 	// Far from the seam: no warning.
-	far, _ := PropagateAll(seamed(5), []Measured[float64]{{8, 0.1}, {4, 0.2}}, nil)
+	far, errF := PropagateAll(seamed(5), []Measured[float64]{{8, 0.1}, {4, 0.2}}, nil)
+	fatalOn(t, errF)
 	if far[0].Err != nil || far[0].Output.Warning != nil {
 		t.Fatalf("far: %+v", far[0])
 	}
@@ -226,5 +229,13 @@ func TestPropagationGuardrails(t *testing.T) {
 	}
 	if _, err := Propagate1(product(), []Measured[float64]{{1, 0}}, nil); !errors.Is(err, ErrInvalidInput) {
 		t.Fatal("wrong input count must fail")
+	}
+}
+
+// fatalOn stops the test when err is set.
+func fatalOn(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
 	}
 }

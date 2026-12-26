@@ -77,12 +77,12 @@ func region5InverseState(name string) Formula {
 			}
 			p, t := DualVar(x[0], 0, 2), DualVar(s.T, 1, 2)
 			_, _, g := region5GibbsDual(p, t)
-			xd := stateDuals(p, t, p, DualConst(1000, 2).Div(t), g)[idx].D
+			xd := stateDuals(p, t, p, DualConst(1000, 2).Div(t), &g)[idx].D
 			// Implicit derivative of X(p,t)=x: dt/dp = -X_p/X_t, dt/dx = 1/X_t.
 			tn := Dual{V: s.T, D: []float64{-xd[0] / xd[1], 1 / xd[1]}}
 			pn := DualVar(x[0], 0, 2)
 			_, tau, gn := region5GibbsDual(pn, tn)
-			d := stateDuals(pn, tn, pn, tau, gn)
+			d := stateDuals(pn, tn, pn, tau, &gn)
 			vals := []float64{s.P, s.T, s.Rho, s.V, s.U, s.H, s.S, s.Cp, s.Cv, s.W}
 			grads := make([][]float64, 10)
 			for k := range grads {

@@ -287,7 +287,7 @@ func PropagateAll[T Numeric](f Formula, in []Measured[T], corr [][]float64) ([]P
 }
 
 // sides evaluates every combination of the seams near the nominal point.
-func (f Formula) sides(x, u []float64, corr [][]float64, warn **Warning) []sideSet {
+func (f *Formula) sides(x, u []float64, corr [][]float64, warn **Warning) []sideSet {
 	var near []int
 	if f.Side != nil {
 		for s, sm := range f.Seams {
