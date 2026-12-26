@@ -1,6 +1,6 @@
 {
   "functions_with_bulk_call": 45,
-  "languages": ["rust", "c", "python", "r", "matlab", "fortran"],
+  "languages": ["rust", "c", "python", "r", "matlab", "fortran", "go", "javascript"],
   "unit": "ns for each row, best of five runs",
   "commands": [
     "cargo bench --offline --locked --bench bulk",

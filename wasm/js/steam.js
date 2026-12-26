@@ -287,5 +287,44 @@ export async function load(source) {
         [propertyCode(output, 'output'), propertyCode(input1, 'input1'), value1, propertyCode(input2, 'input2'), value2])});
     return /** @type {import('./steam.d.ts').Functions} */ (Object.freeze(functions));
   };
-  return Object.freeze({version, exports: e, functionNames, f64: precision(false), f32: precision(true)});
+  const bulkNames = Object.freeze(Array.from({length: e.rm_steam_wasm_bulk_count()},
+    (_, i) => text(e.rm_steam_wasm_bulk_name(i))));
+  /**
+   * One call into the module for a whole column. Each input is a Float64Array (or an array) of
+   * the rows, or of one value that is used for every row.
+   * @param {string} name @param {...(Float64Array | readonly number[])} columns
+   * @returns {import('./steam.d.ts').BulkResult}
+   */
+  const bulk = (name, ...columns) => {
+    const id = bulkNames.indexOf(name);
+    if (id < 0) throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', 'unknown function name');
+    const shape = e.rm_steam_wasm_bulk_shape(id);
+    const inputs = shape >> 8;
+    const results = shape & 255;
+    if (columns.length !== inputs) {
+      throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', `expected ${inputs} columns`);
+    }
+    const lens = columns.map((c) => c.length);
+    // The rows are the longest column; a column with another length is refused by the module.
+    const rows = lens.reduce((a, n) => (n === 1 ? a : n), lens.every((n) => n === 1) ? 1 : 0);
+    const ptr = e.rm_steam_wasm_bulk_prepare(id, rows, lens[0] ?? 0, lens[1] ?? 0, lens[2] ?? 0);
+    if (!ptr) throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', 'bulk allocation failed');
+    let at = ptr;
+    for (const c of columns) {
+      new Float64Array(e.memory.buffer, at, c.length).set(c);
+      at += 8 * c.length;
+    }
+    const rc = e.rm_steam_wasm_bulk_call(id);
+    if (rc !== 0) {
+      const reason = rc === -3 ? 'an input length is not the rows and not 1' : 'the bulk call failed';
+      throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', reason);
+    }
+    const out = e.rm_steam_wasm_bulk_out_ptr();
+    const outputs = Array.from({length: results},
+      (_, k) => new Float64Array(e.memory.buffer, out + 8 * k * rows, rows).slice());
+    const status = new Int32Array(e.memory.buffer, e.rm_steam_wasm_bulk_status_ptr(), rows).slice();
+    return Object.freeze({outputs, status});
+  };
+  return Object.freeze({version, exports: e, functionNames, bulkNames, bulk,
+    f64: precision(false), f32: precision(true)});
 }
