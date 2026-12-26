@@ -110,7 +110,7 @@ fn a_function_with_read_none_must_be_in_the_gap_list_and_first_gaps() {
     let (ok, text) = check(&sample("gap2", funcs, "alpha\tnot read\n", ""));
     assert!(!ok);
     assert!(
-        text.contains("not in docs/bibliography/first-gaps.txt"),
+        text.contains("not in first-gaps.txt"),
         "{text}"
     );
     let (ok, text) = check(&sample("gap3", funcs, "alpha\tnot read\n", "alpha\n"));
