@@ -6,6 +6,11 @@
 use std::fs;
 use std::path::PathBuf;
 
+/// The crates.io package holds no `go/` folder: these checks are for the repository only.
+fn in_repository() -> bool {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("go").is_dir()
+}
+
 fn read(rel: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(rel);
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
@@ -13,6 +18,9 @@ fn read(rel: &str) -> String {
 
 #[test]
 fn language_tests_exist_and_gate_runs_them() {
+    if !in_repository() {
+        return;
+    }
     // Given the Go and Java tests, when they are read, then each has the scenarios of BULK-4.
     let go = read("go/cgo/bulk_stats_test.go");
     let java = read("java/src/test/java/com/ricemath/steam/BulkStatsTest.java");
@@ -41,6 +49,9 @@ fn language_tests_exist_and_gate_runs_them() {
 
 #[test]
 fn statistics_are_made_by_the_library_not_the_slow_language() {
+    if !in_repository() {
+        return;
+    }
     // Given the source of Go and Java, when it is searched, then it calls the library and holds
     // no mean, deviation or sum loop.
     let go = read("go/cgo/bulk_stats.go");
@@ -70,6 +81,9 @@ fn statistics_are_made_by_the_library_not_the_slow_language() {
 
 #[test]
 fn present_functions_keep_their_signature() {
+    if !in_repository() {
+        return;
+    }
     // Given Go and Java, when the plain bulk function is read, then its signature is as before.
     assert!(
         read("go/cgo/bulk.go")
@@ -83,6 +97,9 @@ fn present_functions_keep_their_signature() {
 
 #[test]
 fn missing_lists_name_the_statistics_functions() {
+    if !in_repository() {
+        return;
+    }
     // Given the lists of missing functions of Ada, Perl, COBOL and Excel, when read, then each
     // names the statistics functions.
     for page in [
@@ -106,6 +123,9 @@ fn missing_lists_name_the_statistics_functions() {
 
 #[test]
 fn documents_name_the_statistics_of_go_and_java() {
+    if !in_repository() {
+        return;
+    }
     // Given the guide, the facts, the function page, README.md, the user pages and CHANGELOG.md,
     // then each names the Go and Java functions.
     for (rel, keys) in [
