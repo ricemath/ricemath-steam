@@ -1294,6 +1294,8 @@ console.log(steam.f64.propertyText('D', 'P', 10, 'T', 700));
 ```text
 35.35069987497606
 ```
+- **Method:** Calls the function `propertyText` of the Rust crate. It reads the names of the properties as text and then calls `property`. The section of this function in docs/pages/functions.md gives the method and the sources.
+
 ### `steamState`
 
 - **In plain words:** Gives the whole answer for a pressure and a temperature in one record: the phase, the region, the state, the saturation values, the viscosity and the thermal conductivity. You do not need to join small functions.

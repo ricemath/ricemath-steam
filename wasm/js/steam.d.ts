@@ -22,6 +22,12 @@ export interface State {
   readonly w: number;
 }
 /** All properties of water or steam at (p, t) in one record. An absent field is null. */
+/** Named inputs of `steamState`: p in MPa, t in K. */
+export interface SteamStateInputs {
+  readonly p: number;
+  readonly t: number;
+}
+
 export interface SteamState {
   /** The phase. */
   readonly phase: 'liquid' | 'vapor' | 'supercritical';
@@ -147,7 +153,7 @@ export interface Functions {
   property(output: number, input1: number, value1: number, input2: number, value2: number): number;
   /** All properties at (p, t) in one record; plain numbers only (p MPa, t K). */
   steamState(p: number, t: number): SteamState;
-  steamState(inputs: { readonly p: number; readonly t: number }): SteamState;
+  steamState(inputs: SteamStateInputs): SteamState;
   propertyText(output: string, input1: string, value1: number, input2: string, value2: number): number;
 }
 export interface SteamExports extends WebAssembly.Exports {
