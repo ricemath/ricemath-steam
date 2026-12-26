@@ -325,6 +325,38 @@ if __name__ == "__main__":
     main()
 PY
 
+step "crates.io package: unpack it in an empty folder and run its tests there (no python3, node, git)"
+# The core crate 0.1.3 is not on crates.io yet and cargo ignores [patch.crates-io] of a packaged manifest:
+# the --config patch and the copy of vendor/generated/num-core into the unpacked folder are for this test only.
+PATCH_CFG='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+PKG_REPO=$PWD
+cargo package --no-verify --allow-dirty --offline --config "$PATCH_CFG" || fail "cargo package failed"
+shopt -s nullglob
+PKG_FILES=("$PKG_REPO"/target/package/ricemath-steam-*.crate)
+shopt -u nullglob
+[ "${#PKG_FILES[@]}" -eq 1 ] || fail "expected exactly one .crate file of ricemath-steam, found ${#PKG_FILES[@]}"
+PKG_TMP=$(mktemp -d)
+PKG_BIN=$(mktemp -d)
+tar -xzf "${PKG_FILES[0]}" -C "$PKG_TMP"
+PKG_DIR=("$PKG_TMP"/ricemath-steam-*)
+[ "${#PKG_DIR[@]}" -eq 1 ] || fail "the package did not unpack to one folder"
+mkdir -p "${PKG_DIR[0]}/vendor/generated"
+cp -r "$PKG_REPO/vendor/generated/num-core" "${PKG_DIR[0]}/vendor/generated/num-core"
+for tool in cargo rustc cc gcc ld as ar; do
+  tool_path=$(command -v "$tool") || continue
+  ln -s "$tool_path" "$PKG_BIN/$tool"
+done
+CARGO_BIN=$(command -v cargo)
+(
+  cd "${PKG_DIR[0]}"
+  PATH="$PKG_BIN" CARGO_TARGET_DIR="$PKG_REPO/target/package-test" \
+    "$CARGO_BIN" test --offline --config "$PATCH_CFG" 2>&1 | tee "$PKG_TMP/test.log"
+  exit "${PIPESTATUS[0]}"
+) || fail "tests in the unpacked package failed"
+PKG_RUN=$(grep -E '^test result: ok\. [0-9]+ passed' "$PKG_TMP/test.log" | awk '{n += $4} END {print n + 0}')
+[ "$PKG_RUN" -gt 0 ] || fail "no test ran in the unpacked package"
+echo "package tests: $PKG_RUN passed"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
