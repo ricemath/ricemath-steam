@@ -114,7 +114,7 @@ def inventory() -> list[str]:
                 seams = "Same as the plain function"
             elif path.stem == "whole_task":
                 decision = (
-                    "not in scope for the C forms: the result is a record; "
+                    "out of scope: the result is a record; "
                     "each part has its own form for uncertain numbers"
                 )
                 limits, seams = "—", "—"
