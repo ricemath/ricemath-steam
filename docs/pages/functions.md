@@ -720,6 +720,18 @@ Go (native port, no cgo): all functions of this section, as `StatePx`, `StateTx`
 
 Ada (native port): the generic packages `Generic_State_Pairs` (`State_Px`, `State_Tx`, `State_Ts`, `State_Tv`, `State_Trho`, `State_Pv`, `State_Hs`, `Pressures_Ts`), `Generic_By_Name` (`State_From`, `Property_Of`, `Property_Text`) and `Generic_Ionization` (`Pkw`, `Pkw_Pt`, `Pkw_Saturated_Liquid`, `Neutral_Ph`) have all of the functions of this section. Example: `Pkw (300.0, 1000.0)` gives 13.906672; the AUnit test checks it against the reference file. The page `docs/ada.md` has the details.
 
+## Bulk statistics in the call
+
+`ricemath_steam::bulk::call_batch_stats` and `merge_statistics` (C: `rm_steam_call_batch_stats`,
+`rm_steam_stats_merge`; Python: the keywords `summary`, `limits`, `histogram`, `groups`, `values`
+and `first_row` of `call_array` and `call_batch`) record the bulk statistics of one result column
+in the same pass. The statistics describe the results of the formula, not the uncertainty of the
+inputs; a failed row is counted and left out; a percentile from a histogram is a range between two
+bin edges. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md).
+
+- `call_batch_stats`: **Sources:** Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (locator: missing; read: none); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115 (locator: missing; read: none) The source is not yet read.
+- `merge_statistics`: **Sources:** Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115 (locator: missing; read: none) The source is not yet read.
+
 ## Bulk functions in R, MATLAB, Fortran, Go and JavaScript
 
 The 45 functions of the bulk table are available as one call for a whole column in R (`steam_bulk`),

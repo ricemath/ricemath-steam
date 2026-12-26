@@ -77,6 +77,8 @@ bad row gives NaN and a status that is not 0. In one test a loop of plain calls 
 for each row and one bulk call about 100 ns for each row. See the guide
 [bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md).
 
+Bulk statistics: the keywords `summary=True`, `limits`, `histogram`, `groups`, `values=False` and `first_row` of `call_array` and `call_batch` give statistics of the results in the same call (see `call_batch_stats` in Rust). They describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges.
+
 ## Functions
 
 Each function also has an `_f32` form, for example `state_pt_f32`. It takes and gives single precision numbers. Its inputs, limits and errors are the same.

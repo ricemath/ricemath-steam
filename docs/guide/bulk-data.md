@@ -363,6 +363,40 @@ each group. A bad row is counted as failed and left out. Nothing is calculated i
 The running mean and variance use the update of Welford (1962) and the merge of Chan, Golub and
 LeVeque (1983); see `spec/bulk_statistics_bindings.yml`.
 
+Three plain statements hold for all the statistics:
+
+- The statistics describe the results of the formula, not the uncertainty of the inputs. For the
+  uncertainty of the inputs see [numbers with an uncertainty](numbers-with-an-uncertainty.md).
+- A failed row is counted and left out. It is in `failed`, and not in the mean, the deviation, the
+  limits or the histogram.
+- A percentile from a histogram is a range between two bin edges, not one exact number.
+
+### Example: the statistics only, in chunks
+
+With a very large table you may want only the answer about the results, for example the
+saturation pressure of a plant log. `values=False` makes no result array. `first_row` is the
+row number of the first row of a chunk, so the row of the largest value is the row in the whole
+file. The summary of the chunks, joined with `merge`, equals one pass over the stored results.
+
+```python
+import numpy
+from pyrmathsteam import call_array
+
+t = numpy.array([300.0, 400.0, -1.0, 500.0, 450.0, 350.0])
+out, status = call_array("saturation_pressure", [t])
+good = out[0][status == 0]
+a = call_array("saturation_pressure", [t[:3]], summary=True, values=False, first_row=0)[2]
+b = call_array("saturation_pressure", [t[3:]], summary=True, values=False, first_row=3)[2]
+s = a.merge(b).summary
+print(s.count, s.failed, s.max[0], s.max[1] == good.max())
+print(abs(s.mean - good.mean()) < 1e-12, abs(s.std_dev - good.std(ddof=1)) < 1e-12)
+```
+
+```text
+5 1 3 True
+True True
+```
+
 ## Speed
 
 See [docs/benchmarks.md](../benchmarks.md) for the measured time of the loop and of the bulk call, and
