@@ -15,7 +15,9 @@ def test_liquid_record() -> None:
     assert s.state == steam.state_pt(1.0, 300.0)
     assert s.saturation_temperature == steam.saturation_temperature(1.0)
     assert s.saturation_pressure == steam.saturation_pressure(300.0)
+    assert s.saturation_temperature is not None
     assert s.difference_to_saturation == pytest.approx(300.0 - s.saturation_temperature)
+    assert s.thermal_conductivity is None or s.thermal_conductivity > 0.0
     assert s.viscosity > 0.0
 
 
