@@ -91,7 +91,7 @@ def test_limits_histogram_and_groups_equal_a_second_pass() -> None:
     h = stats.histogram
     assert h is not None
     counts = h["counts"]
-    assert isinstance(counts, list)
+    assert isinstance(counts, tuple)
     edges = [10_000.0 * k / 5 for k in range(6)]
     for k, count in enumerate(counts):
         assert count == sum(1 for _, v in good if edges[k] <= v < edges[k + 1])
