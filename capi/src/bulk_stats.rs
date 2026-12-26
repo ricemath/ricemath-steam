@@ -416,7 +416,9 @@ pub unsafe extern "C" fn rm_steam_stats_merge(
     }
     for k in 0..a.bins {
         // SAFETY: the bin arrays hold `bins` counts.
-        unsafe { *a.bin_counts.add(k) = (*a.bin_counts.add(k)).saturating_add(*b.bin_counts.add(k)) };
+        unsafe {
+            *a.bin_counts.add(k) = (*a.bin_counts.add(k)).saturating_add(*b.bin_counts.add(k))
+        };
     }
     a.hist_below = a.hist_below.saturating_add(b.hist_below);
     a.hist_above = a.hist_above.saturating_add(b.hist_above);

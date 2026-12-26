@@ -5,7 +5,7 @@
 mod tests {
 
     use core::mem::size_of;
-    use core::ptr::{null, null_mut};
+    use core::ptr::null_mut;
     use ricemath_steam::bulk::{
         BulkStatistics, Groups, Histogram, LimitCount, RunningSummary, call_batch,
         call_batch_stats, find,
@@ -33,62 +33,26 @@ mod tests {
     }
 
     /// The stats structure over the buffers; `size` is the size of the structure.
-    #[allow(clippy::too_many_arguments)]
-    fn make(
-        first_row: u64,
-        limits: &[f64],
-        below: &mut [u64],
-        above: &mut [u64],
-        bins: &mut [u64],
-        ids: &[u32],
-        groups: &mut [RmSteamSummary],
-    ) -> RmSteamBulkStats {
-        let zero: RmSteamSummary = {
-            let mut s = RunningSummary::new();
-            s.push(0, 0.0);
-            let mut c = RmSteamBulkStats {
-                size: size_of::<RmSteamBulkStats>(),
-                column: 0,
-                first_row,
-                // placeholder, replaced by the call
-                summary: dummy(),
-                n_limits: 0,
-                limits: null(),
-                below: null_mut(),
-                at_or_above: null_mut(),
-                bins: 0,
-                low: 0.0,
-                high: 0.0,
-                bin_counts: null_mut(),
-                hist_below: 0,
-                hist_above: 0,
-                n_groups: 0,
-                group_ids: null(),
-                n_group_ids: 0,
-                groups: null_mut(),
-            };
-            c.n_limits = 0;
-            c.summary
-        };
+    fn make(first_row: u64, b: &mut Bufs, ids: &[u32]) -> RmSteamBulkStats {
         RmSteamBulkStats {
             size: size_of::<RmSteamBulkStats>(),
             column: 0,
             first_row,
-            summary: zero,
-            n_limits: limits.len(),
-            limits: limits.as_ptr(),
-            below: below.as_mut_ptr(),
-            at_or_above: above.as_mut_ptr(),
-            bins: bins.len(),
+            summary: dummy(),
+            n_limits: LIMITS.len(),
+            limits: LIMITS.as_ptr(),
+            below: b.below.as_mut_ptr(),
+            at_or_above: b.above.as_mut_ptr(),
+            bins: b.bins.len(),
             low: 0.0,
             high: 10_000.0,
-            bin_counts: bins.as_mut_ptr(),
+            bin_counts: b.bins.as_mut_ptr(),
             hist_below: 0,
             hist_above: 0,
-            n_groups: groups.len(),
+            n_groups: b.groups.len(),
             group_ids: ids.as_ptr(),
             n_group_ids: ids.len(),
-            groups: groups.as_mut_ptr(),
+            groups: b.groups.as_mut_ptr(),
         }
     }
 
@@ -142,7 +106,11 @@ mod tests {
     }
 
     /// The Rust statistics of rows `from..to` (first row `from`), as the second pass.
-    fn rust_stats(t: &[f64], from: usize, to: usize) -> (RunningSummary, Vec<LimitCount>, Vec<u64>) {
+    fn rust_stats(
+        t: &[f64],
+        from: usize,
+        to: usize,
+    ) -> (RunningSummary, Vec<LimitCount>, Vec<u64>) {
         let all = ids(t.len());
         let mut s = RunningSummary::new();
         let mut lc: Vec<LimitCount> = LIMITS.iter().map(|l| LimitCount::new(*l)).collect();
@@ -159,8 +127,15 @@ mod tests {
                 summaries: &mut gs,
             }),
         }];
-        call_batch_stats(id(), &[&t[from..to]], &mut [None], &mut status, from as u64, &mut stats)
-            .unwrap();
+        call_batch_stats(
+            id(),
+            &[&t[from..to]],
+            &mut [None],
+            &mut status,
+            from as u64,
+            &mut stats,
+        )
+        .unwrap();
         drop(stats);
         let _ = h.below();
         (s, lc, counts)
@@ -181,7 +156,7 @@ mod tests {
         // Given a C call with a stats structure whose first field is its size, when it runs, then the fields equal the Rust statistics.
         let t = temps();
         let (g, mut b) = (ids(t.len()), bufs());
-        let mut st = make(0, &LIMITS, &mut b.below, &mut b.above, &mut b.bins, &g, &mut b.groups);
+        let mut st = make(0, &mut b, &g);
         assert_eq!(st.size, size_of::<RmSteamBulkStats>());
         c_stats(&t, 0, t.len(), &mut st);
         let (s, lc, counts) = rust_stats(&t, 0, t.len());
@@ -207,11 +182,26 @@ mod tests {
         // SAFETY: one input and one result with `n` rows.
         unsafe {
             assert_eq!(
-                rm_steam_call_batch(i32::from(id()), n, ins.as_ptr(), lens.as_ptr(), pa.as_ptr(), sa.as_mut_ptr()),
+                rm_steam_call_batch(
+                    i32::from(id()),
+                    n,
+                    ins.as_ptr(),
+                    lens.as_ptr(),
+                    pa.as_ptr(),
+                    sa.as_mut_ptr()
+                ),
                 0
             );
             assert_eq!(
-                rm_steam_call_batch_stats(i32::from(id()), n, ins.as_ptr(), lens.as_ptr(), pb.as_ptr(), sb.as_mut_ptr(), null_mut()),
+                rm_steam_call_batch_stats(
+                    i32::from(id()),
+                    n,
+                    ins.as_ptr(),
+                    lens.as_ptr(),
+                    pb.as_ptr(),
+                    sb.as_mut_ptr(),
+                    null_mut()
+                ),
                 0
             );
         }
@@ -229,31 +219,55 @@ mod tests {
         let t = temps();
         let g = ids(t.len());
         let (mut b1, mut b2, mut all) = (bufs(), bufs(), bufs());
-        let mut s1 = make(0, &LIMITS, &mut b1.below, &mut b1.above, &mut b1.bins, &g, &mut b1.groups);
-        let mut s2 = make(25, &LIMITS, &mut b2.below, &mut b2.above, &mut b2.bins, &g, &mut b2.groups);
-        let mut sa = make(0, &LIMITS, &mut all.below, &mut all.above, &mut all.bins, &g, &mut all.groups);
+        let mut s1 = make(0, &mut b1, &g);
+        let mut s2 = make(25, &mut b2, &g);
+        let mut sa = make(0, &mut all, &g);
         c_stats(&t, 0, 25, &mut s1);
         c_stats(&t, 25, 60, &mut s2);
         c_stats(&t, 0, 60, &mut sa);
         // SAFETY: both structures were filled by the call.
-        assert_eq!(unsafe { rm_steam_stats_merge(&raw mut s1, &raw const s2) }, 0);
-        assert_eq!((s1.summary.count, s1.summary.failed), (sa.summary.count, sa.summary.failed));
-        assert_eq!((s1.summary.min.to_bits(), s1.summary.min_row), (sa.summary.min.to_bits(), sa.summary.min_row));
-        assert_eq!((s1.summary.max.to_bits(), s1.summary.max_row), (sa.summary.max.to_bits(), sa.summary.max_row));
+        assert_eq!(
+            unsafe { rm_steam_stats_merge(&raw mut s1, &raw const s2) },
+            0
+        );
+        assert_eq!(
+            (s1.summary.count, s1.summary.failed),
+            (sa.summary.count, sa.summary.failed)
+        );
+        assert_eq!(
+            (s1.summary.min.to_bits(), s1.summary.min_row),
+            (sa.summary.min.to_bits(), sa.summary.min_row)
+        );
+        assert_eq!(
+            (s1.summary.max.to_bits(), s1.summary.max_row),
+            (sa.summary.max.to_bits(), sa.summary.max_row)
+        );
         assert!((s1.summary.mean - sa.summary.mean).abs() <= 1e-9 * sa.summary.mean.abs());
-        assert_eq!((b1.below, b1.above, b1.bins), (all.below, all.above, all.bins));
+        assert_eq!(
+            (b1.below, b1.above, b1.bins),
+            (all.below, all.above, all.bins)
+        );
         for (x, y) in b1.groups.iter().zip(&all.groups) {
             assert_eq!((x.count, x.failed), (y.count, y.failed));
         }
         // the summary merge alone, and a size that is too small
         let (mut x, y) = (b2.groups[0], b2.groups[1]);
         // SAFETY: both summaries were made by the call.
-        assert_eq!(unsafe { rm_steam_summary_merge(&raw mut x, &raw const y) }, 0);
+        assert_eq!(
+            unsafe { rm_steam_summary_merge(&raw mut x, &raw const y) },
+            0
+        );
         x.size = 8;
         // SAFETY: as above.
-        assert_eq!(unsafe { rm_steam_summary_merge(&raw mut x, &raw const y) }, RM_STEAM_BULK_BAD_STATS);
+        assert_eq!(
+            unsafe { rm_steam_summary_merge(&raw mut x, &raw const y) },
+            RM_STEAM_BULK_BAD_STATS
+        );
         s2.size = 8;
         // SAFETY: as above.
-        assert_eq!(unsafe { rm_steam_stats_merge(&raw mut s1, &raw const s2) }, RM_STEAM_BULK_BAD_STATS);
+        assert_eq!(
+            unsafe { rm_steam_stats_merge(&raw mut s1, &raw const s2) },
+            RM_STEAM_BULK_BAD_STATS
+        );
     }
 }
