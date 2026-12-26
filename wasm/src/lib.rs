@@ -812,7 +812,7 @@ pub extern "C" fn rm_steam_wasm_bulk_call(id: u32) -> i32 {
 
 /// The bulk call of the module. A null `stats` is the plain call; otherwise the library fills
 /// the statistics in the same call, and `values` false stores no result column.
-fn bulk_run(id: u32, stats: *mut ricemath_steam_capi::RmSteamBulkStats, values: bool) -> i32 {
+fn bulk_run(id: u32, summary: *mut ricemath_steam_capi::RmSteamBulkStats, values: bool) -> i32 {
     with_store(|s| {
         s.calls = s.calls.wrapping_add(1);
         let Some(f) = usize::try_from(id)
@@ -847,7 +847,7 @@ fn bulk_run(id: u32, stats: *mut ricemath_steam_capi::RmSteamBulkStats, values: 
                 s.bulk_lens.as_ptr(),
                 outs.as_ptr(),
                 s.bulk_status.as_mut_ptr(),
-                stats,
+                summary,
             )
         }
     })
