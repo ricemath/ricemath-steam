@@ -20,6 +20,9 @@ from collections.abc import Sequence
 from types import ModuleType
 from typing import Any, cast
 
+from . import _bulk_stats
+from ._bulk_stats import Statistics
+
 EXTRA_MESSAGE = (
     "call_array needs NumPy, an optional extra of pyrmathsteam: "
     'install it with pip install "pyrmathsteam[numpy]"'
@@ -114,6 +117,43 @@ def call_batch_ctypes(
     result = lib.rm_steam_call_batch(found, rows, in_ptrs, in_lens, out_ptrs, code)
     if result != 0:
         msg = f"bulk call of {function} failed: code {result} (input or output length is wrong)"
+        raise ValueError(msg)
+
+
+def call_batch_stats_ctypes(
+    function: str,
+    inputs: Sequence[object],
+    outputs: Sequence[object] | None,
+    status: object,
+    stats: Statistics,
+) -> None:
+    """Run `function` through `rm_steam_call_batch_stats`; `outputs` None stores no result."""
+    lib = _bulk_stats.lib()
+    found, n_in, n_out = shape_ctypes(function)
+    if len(inputs) != n_in or (outputs is not None and len(outputs) != n_out):
+        msg = f"{function} needs {n_in} inputs and {n_out} outputs"
+        raise ValueError(msg)
+    if stats.raw.column >= n_out:
+        msg = f"{function} has {n_out} results; column {stats.raw.column} does not exist"
+        raise ValueError(msg)
+    ins = [_pointer(_view(x, _FLOAT64_FORMATS, 8), ctypes.c_double, writable=False) for x in inputs]
+    code, rows = _pointer(_view(status, _INT32_FORMATS, 4), ctypes.c_int32, writable=True)
+    in_ptrs = (ctypes.c_void_p * max(n_in, 1))(*[ctypes.addressof(a) for a, _ in ins])
+    in_lens = (ctypes.c_size_t * max(n_in, 1))(*[n for _, n in ins])
+    outs = None
+    if outputs is not None:
+        outs = [
+            _pointer(_view(x, _FLOAT64_FORMATS, 8), ctypes.c_double, writable=True)
+            for x in outputs
+        ]
+    out_ptrs = (ctypes.c_void_p * max(n_out, 1))(
+        *([ctypes.addressof(a) for a, _ in outs] if outs else [])
+    )
+    result = lib.rm_steam_call_batch_stats(
+        found, rows, in_ptrs, in_lens, out_ptrs, code, ctypes.byref(stats.raw)
+    )
+    if result != 0:
+        msg = f"bulk statistics call of {function} failed: code {result}"
         raise ValueError(msg)
 
 
