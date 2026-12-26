@@ -14,6 +14,7 @@ Run: python3 -I tools/check_bulk.py [root].
 import pathlib
 import re
 import sys
+import tomllib
 
 FITS = re.compile(
     r"^pub fn (\w+)<T: Float>\(([^)]*)\)\s*->\s*Result<(T|State<T>|\[T; \d+\]),\s*Error>\s*\{",
@@ -58,6 +59,12 @@ def missing_list(root: pathlib.Path) -> set[str]:
     return {name for name in stripped if name}
 
 
+def registered(root: pathlib.Path) -> set[str]:
+    """Return the names in docs/bibliography/functions.toml; tools/bibliography.py keeps their gap lines."""
+    path = root / "docs/bibliography/functions.toml"
+    return set(tomllib.loads(path.read_text(encoding="utf-8"))) if path.exists() else set()
+
+
 def faults_of(root: pathlib.Path) -> list[str]:
     """Return one line for each fault."""
     in_table = set(table(root))
@@ -70,6 +77,10 @@ def faults_of(root: pathlib.Path) -> list[str]:
     faults += [
         f"{name}: in the bulk table, no citation in spec/ and not in docs/missing-citations.txt"
         for name in sorted(in_table - have - gaps)
+    ]
+    faults += [
+        f"{name}: has a citation in spec/ and is still in docs/missing-citations.txt"
+        for name in sorted((in_table & have & gaps) - registered(root))
     ]
     return faults
 
