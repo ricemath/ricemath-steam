@@ -16,7 +16,7 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
-pub trait Float: Copy + Debug + Display + PartialOrd + private::Sealed {
+pub trait Float: num_core::measured::MeasuredFloat + Copy + Debug + Display + PartialOrd + private::Sealed {
     /// The machine epsilon (the distance from 1 to the next larger value).
     const EPSILON: Self;
     /// The number of significand bits, the hidden bit included (24 or 53).

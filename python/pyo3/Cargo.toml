@@ -24,6 +24,9 @@ free-threaded = []
 [lints]
 workspace = true
 
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 [workspace]
 
 [workspace.lints.rust]
