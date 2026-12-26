@@ -665,6 +665,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 cp target/wasm32-unknown-unknown/release/ricemath_steam_wasm.wasm target/wasm/steam.wasm
 node wasm/tests/check-types.mjs target/wasm/steam.wasm
 node wasm/tests/new_functions.mjs target/wasm/steam.wasm
+node wasm/tests/pairs.mjs target/wasm/steam.wasm
 RICEMATH_STEAM_WASM=target/wasm/steam.wasm node --test wasm/tests/uncertain.mjs
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/wasm/fixture_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results -- --new > target/wasm/fixture_results_new.tsv
@@ -800,6 +801,7 @@ rm -rf "$PERL_BUILD" "$PERL_UNPACK"
 step "R: header copy matches capi, package builds, testthat replay"
 cmp capi/include/ricemath_steam.h r/src/ricemath_steam.h
 cmp capi/include/ricemath_steam_uncertain.h r/src/ricemath_steam_uncertain.h
+cmp capi/include/ricemath_steam_bulk.h r/src/ricemath_steam_bulk.h
 cargo build --offline --locked $J --release -p ricemath-steam-capi
 mkdir -p target/r/lib
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results > target/r/fixture_results.tsv

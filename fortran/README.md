@@ -501,6 +501,12 @@ dielectric constant:   77.85479
 refractive index:    1.33309
 ```
 
+## Bulk call for a column
+
+`code = steam_bulk("saturation_pressure", t, [n], p, status)` runs a function on a whole column with one
+call into the C library; `status(i)` is 0 for a good row. A bad row has NaN results. See
+[docs/guide/bulk-data.md](../docs/guide/bulk-data.md).
+
 ## Inputs with an uncertainty
 
 Give each input as one `measured` (`value`, `std_dev`), in the order of the plain procedure. The

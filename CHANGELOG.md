@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+- Bulk call in R, MATLAB and Fortran: R `steam_bulk` (data frame result, `NA` for a failed row, status column) and `steam_bulk_calls`; MATLAB `ricemath_steam_bulk` over the MEX command `bulk`; Fortran `steam_bulk` in `ricemath_steam`. Each makes one call of `rm_steam_call_batch` with the rules and status codes of the C call. Tests: `r/tests/testthat/test-bulk.R`, `matlab/tests/test_bulk.m`, `fortran/test/bulk.f90`, `tests/bulk_r_matlab_fortran.rs`. Guide: [docs/guide/bulk-data.md](docs/guide/bulk-data.md). Go, JavaScript, Java and C# have no bulk call yet.
 - Go: native ports of the state pairs (`StatePx` to `StateHs`, `PressuresTs`), the by-name calls (`StateFrom`, `PropertyOf`, `PropertyText`) and the ionization functions, with README examples and replay tests of `tests/data/state_pairs.tsv` and `tests/data/ionization_reference.tsv`. 
 - JavaScript and Excel: the state pairs, `pressuresTs`, the ionization functions and the by-name call (`propertyText`; `STEAM.PROPERTY` with five arguments) in `wasm/js` and the Office.js add-in (13 new worksheet functions), with replay tests.
 - Ada: native ports `Generic_State_Pairs`, `Generic_By_Name` and `Generic_Ionization` with AUnit tests (`ada/tests/pairs_tests.adb`) that replay `tests/data/state_pairs.tsv` and `tests/data/ionization_reference.tsv`.

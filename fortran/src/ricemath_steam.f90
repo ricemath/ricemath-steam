@@ -5,10 +5,11 @@
 !> viscosity Pa s, thermal conductivity W/(m K), surface tension N/m.
 module ricemath_steam
   use, intrinsic :: iso_c_binding, only: c_double, c_float, c_int32_t, c_int64_t, c_char, &
-       c_ptr, c_null_char, c_associated, c_f_pointer, c_null_ptr, c_loc
+       c_ptr, c_null_char, c_associated, c_f_pointer, c_null_ptr, c_loc, c_size_t
   implicit none
   private
   public :: rm_steam_error_detail, rm_steam_state, rm_steam_state_f32
+  public :: steam_bulk, steam_bulk_calls
   public :: steam_kind, steam_kind_name, steam_version, steam_field_name, steam_reason
   public :: RM_STEAM_OK, RM_STEAM_INVALID_INPUT, RM_STEAM_OUT_OF_RANGE, RM_STEAM_NO_VALUE
   public :: measured, measured_out, steam_note_text, RM_STEAM_INVALID_STD_DEV
@@ -1295,6 +1296,33 @@ module ricemath_steam
   end interface
   ! END GENERATED c_interfaces
 
+  interface
+    function c_function_id(name) bind(c, name="rm_steam_function_id") result(id)
+      import :: c_char, c_int32_t
+      character(kind=c_char), dimension(*), intent(in) :: name
+      integer(c_int32_t) :: id
+    end function c_function_id
+    function c_function_shape(id, n_in, n_out) bind(c, name="rm_steam_function_shape") result(code)
+      import :: c_int32_t, c_size_t
+      integer(c_int32_t), value :: id
+      integer(c_size_t), intent(out) :: n_in, n_out
+      integer(c_int32_t) :: code
+    end function c_function_shape
+    function c_call_batch(id, rows, inputs, input_lens, outputs, row_status) &
+        bind(c, name="rm_steam_call_batch") result(code)
+      import :: c_int32_t, c_size_t, c_ptr
+      integer(c_int32_t), value :: id
+      integer(c_size_t), value :: rows
+      type(c_ptr), dimension(*), intent(in) :: inputs
+      integer(c_size_t), dimension(*), intent(in) :: input_lens
+      type(c_ptr), dimension(*), intent(in) :: outputs
+      integer(c_int32_t), dimension(*), intent(inout) :: row_status
+      integer(c_int32_t) :: code
+    end function c_call_batch
+  end interface
+
+  integer, save :: bulk_call_count = 0
+
 contains
 
   !> Surface tension with an uncertain temperature (plain: rm_steam_surface_tension).
@@ -1905,4 +1933,72 @@ contains
     end do
   end function text_of
 
+
+  !> Number of calls of the bulk entry of the C library made by steam_bulk so far.
+  function steam_bulk_calls() result(n)
+    integer :: n
+    n = bulk_call_count
+  end function steam_bulk_calls
+
+  !> One call for a whole column. inputs(:, i) is input i; input_lens(i) is its length (rows, or 1
+  !> for one value used in every row; only the first input_lens(i) entries are read). outputs(:, k)
+  !> is result k (rows entries each); status(:) has one code per row (0 good, 1 invalid_input,
+  !> 2 out_of_range, 3 no_value; a bad row has NaN results). The result is 0, -1 unknown function,
+  !> -2 wrong number of columns, -3 length not rows and not 1.
+  function steam_bulk(name, inputs, input_lens, outputs, status) result(code)
+    character(len=*), intent(in) :: name
+    real(c_double), intent(in), target :: inputs(:, :)
+    integer, intent(in) :: input_lens(:)
+    real(c_double), intent(inout), target :: outputs(:, :)
+    integer(c_int32_t), intent(inout), target :: status(:)
+    integer :: code
+    integer(c_int32_t) :: id
+    integer(c_size_t) :: n_in, n_out, lens(16)
+    type(c_ptr) :: in_ptr(16), out_ptr(16)
+    real(c_double), target :: dummy(1)
+    integer(c_int32_t), target :: dummy_status(1)
+    integer :: i, rows
+    dummy = 0.0_c_double
+    dummy_status = 0_c_int32_t
+    rows = size(status)
+    id = c_function_id(trim(name)//c_null_char)
+    if (id < 0) then
+      code = -1
+      return
+    end if
+    if (c_function_shape(id, n_in, n_out) /= 0 .or. n_in > 16 .or. n_out > 16) then
+      code = -1
+      return
+    end if
+    if (size(inputs, 2) /= int(n_in) .or. size(input_lens) /= int(n_in) &
+        .or. size(outputs, 2) /= int(n_out) .or. size(outputs, 1) /= rows) then
+      code = -2
+      return
+    end if
+    do i = 1, int(n_in)
+      lens(i) = int(input_lens(i), c_size_t)
+      if (input_lens(i) <= 0 .or. input_lens(i) > size(inputs, 1)) then
+        in_ptr(i) = c_loc(dummy)
+        if (input_lens(i) < 0 .or. input_lens(i) > size(inputs, 1)) then
+          code = -3
+          return
+        end if
+      else
+        in_ptr(i) = c_loc(inputs(1, i))
+      end if
+    end do
+    do i = 1, int(n_out)
+      if (rows == 0) then
+        out_ptr(i) = c_loc(dummy)
+      else
+        out_ptr(i) = c_loc(outputs(1, i))
+      end if
+    end do
+    bulk_call_count = bulk_call_count + 1
+    if (rows == 0) then
+      code = int(c_call_batch(id, 0_c_size_t, in_ptr, lens, out_ptr, dummy_status))
+    else
+      code = int(c_call_batch(id, int(rows, c_size_t), in_ptr, lens, out_ptr, status))
+    end if
+  end function steam_bulk
 end module ricemath_steam

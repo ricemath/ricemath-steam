@@ -36,6 +36,13 @@ fn copy_tree(name: &str) -> PathBuf {
     }
     for file in [
         "docs/bulk-facts.json",
+        "docs/guide/bulk-data.md",
+        "r/R/steam.R",
+        "r/README.md",
+        "matlab/src/ricemath_steam_bulk.m",
+        "docs/matlab.md",
+        "fortran/src/ricemath_steam.f90",
+        "fortran/README.md",
         "docs/benchmarks.md",
         "docs/missing-citations.txt",
         "docs/c-api.md",

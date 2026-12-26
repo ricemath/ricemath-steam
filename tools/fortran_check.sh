@@ -7,7 +7,7 @@ out=target/fortran
 mkdir -p "$out"
 lib=target/release/libricemath_steam_capi.a
 [ -f "$lib" ] || cargo build --offline --locked --release -p ricemath-steam-capi
-if [ "$#" -gt 0 ]; then progs=("$@"); else progs=(fortran/test/errors.f90 fortran/test/uncertain.f90 fortran/test/uncertain_more.f90 fortran/test/pages.f90); fi
+if [ "$#" -gt 0 ]; then progs=("$@"); else progs=(fortran/test/errors.f90 fortran/test/uncertain.f90 fortran/test/uncertain_more.f90 fortran/test/pages.f90 fortran/test/bulk.f90); fi
 gfortran -J "$out" -c fortran/src/ricemath_steam.f90 -o "$out/ricemath_steam.o"
 for prog in "${progs[@]}" fortran/examples/steam_example.f90; do
   name=$(basename "$prog" .f90)
