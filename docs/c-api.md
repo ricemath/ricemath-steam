@@ -1701,6 +1701,8 @@ rows. `rm_steam_function_id` gives the id of a function name (-4 for an unknown 
 `rm_steam_function_shape` gives its number of inputs and results. The Rust form is `call_batch`.
 See the guide [bulk-data.md](guide/bulk-data.md).
 
+`rm_steam_call_batch_stats` makes the bulk statistics in the same call (the Rust form is `call_batch_stats`): see the guide. They describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out.
+
 ## Optional uncertainty header
 
 `include/ricemath_steam_uncertain.h` is optional and includes the plain header, which is unchanged. It defines `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32`, each in its own guard (`RM_MEASURED_DEFINED` and the like), so a header of another ricemath library can define the same type in either order. Frozen sizes: 16, 24, 8 and 12 bytes; `note` is at offset 16 and 8.

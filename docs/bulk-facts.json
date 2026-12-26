@@ -1,6 +1,15 @@
 {
   "functions_with_bulk_call": 45,
   "languages": ["rust", "c", "python", "r", "matlab", "fortran", "go", "javascript", "java", "csharp"],
+  "statistics": {
+    "describe": "the results of the formula, not the uncertainty of the inputs",
+    "failed_row": "counted and left out",
+    "histogram_percentile": "a range between two bin edges",
+    "rust": ["call_batch_stats", "merge_statistics"],
+    "c": ["rm_steam_call_batch_stats", "rm_steam_stats_merge", "rm_steam_summary_merge"],
+    "python": ["summary", "limits", "histogram", "groups", "values", "first_row"],
+    "citations": ["10.1080/00401706.1962.10490022", "10.1080/00031305.1983.10483115"]
+  },
   "unit": "ns for each row, best of five runs",
   "commands": [
     "cargo bench --offline --locked --bench bulk",
