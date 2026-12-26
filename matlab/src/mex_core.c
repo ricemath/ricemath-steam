@@ -358,7 +358,7 @@ static long bulk_inputs(size_t n_in, const mxArray *prhs[], const double *in_ptr
     static const double dummy_in = 0.0;
     long rows = 1;
     for (size_t i = 0; i < n_in; i++) {
-        const mxArray *col = prhs[i + 2];
+        const mxArray *col = prhs[i];
         if (!mxIsDouble(col) || mxIsComplex(col)) {
             fail(RMX_ID, "each column must be a real double array");
             return -1;
@@ -375,8 +375,238 @@ static long bulk_inputs(size_t n_in, const mxArray *prhs[], const double *in_ptr
     return rows;
 }
 
-/* One call of the C library for a whole column: outs is a cell of column vectors, status an int32 column. */
-static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+/* Statistics of the library as MATLAB structures. The statistics are calculated in the library;
+   this gateway only copies them. A summary keeps the private state of the library as bytes. */
+#define RMX_MAX_LIMITS 16
+#define RMX_MAX_GROUPS 64
+
+static double field_number(const mxArray *s, const char *name)
+{
+    const mxArray *f = s == NULL ? NULL : mxGetField(s, 0, name);
+    return (f != NULL && mxIsDouble(f) && mxGetNumberOfElements(f) == 1) ? mxGetScalar(f) : mxGetNaN();
+}
+
+static mxArray *number_or_nan(double v)
+{
+    return mxCreateDoubleScalar(v);
+}
+
+static mxArray *summary_to_matlab(const rm_steam_summary *s)
+{
+    static const char *const names[] = {"count", "failed", "mean", "variance", "std_dev",
+                                        "min_row", "min", "max_row", "max", "state"};
+    mxArray *res = mxCreateStructMatrix(1, 1, 10, names);
+    mxArray *state = mxCreateNumericMatrix(sizeof s->state, 1, mxUINT8_CLASS, mxREAL);
+    memcpy(mxGetData(state), s->state, sizeof s->state);
+    mxSetField(res, 0, "count", mxCreateDoubleScalar((double)s->count));
+    mxSetField(res, 0, "failed", mxCreateDoubleScalar((double)s->failed));
+    mxSetField(res, 0, "mean", number_or_nan(s->mean));
+    mxSetField(res, 0, "variance", number_or_nan(s->variance));
+    mxSetField(res, 0, "std_dev", number_or_nan(s->std_dev));
+    mxSetField(res, 0, "min_row", number_or_nan(s->has_min != 0 ? (double)s->min_row : mxGetNaN()));
+    mxSetField(res, 0, "min", number_or_nan(s->has_min != 0 ? s->min : mxGetNaN()));
+    mxSetField(res, 0, "max_row", number_or_nan(s->has_max != 0 ? (double)s->max_row : mxGetNaN()));
+    mxSetField(res, 0, "max", number_or_nan(s->has_max != 0 ? s->max : mxGetNaN()));
+    mxSetField(res, 0, "state", state);
+    return res;
+}
+
+static int summary_from_matlab(const mxArray *x, rm_steam_summary *s)
+{
+    const mxArray *state = x == NULL ? NULL : mxGetField(x, 0, "state");
+    memset(s, 0, sizeof *s);
+    s->size = sizeof *s;
+    if (state == NULL || !mxIsUint8(state) || mxGetNumberOfElements(state) != sizeof s->state) {
+        return -1;
+    }
+    memcpy(s->state, mxGetData(state), sizeof s->state);
+    s->count = (uint64_t)field_number(x, "count");
+    s->failed = (uint64_t)field_number(x, "failed");
+    s->mean = field_number(x, "mean");
+    s->variance = field_number(x, "variance");
+    s->std_dev = field_number(x, "std_dev");
+    s->has_min = mxIsNaN(field_number(x, "min")) ? 0 : 1;
+    s->has_max = mxIsNaN(field_number(x, "max")) ? 0 : 1;
+    if (s->has_min != 0) {
+        s->min_row = (uint64_t)field_number(x, "min_row");
+        s->min = field_number(x, "min");
+    }
+    if (s->has_max != 0) {
+        s->max_row = (uint64_t)field_number(x, "max_row");
+        s->max = field_number(x, "max");
+    }
+    return 0;
+}
+
+static mxArray *counts_to_matlab(const uint64_t *c, size_t n)
+{
+    mxArray *res = mxCreateDoubleMatrix((mwSize)n, 1, mxREAL);
+    double *p = mxGetPr(res);
+    for (size_t i = 0; i < n; i++) {
+        p[i] = (double)c[i];
+    }
+    return res;
+}
+
+static mxArray *stats_to_matlab(const rm_steam_bulk_stats *st)
+{
+    static const char *const names[] = {"column", "first_row", "summary", "limits", "below", "at_or_above", "bins",
+                                        "low", "high", "counts", "hist_below", "hist_above", "groups"};
+    mxArray *res = mxCreateStructMatrix(1, 1, 13, names);
+    mxArray *lim = mxCreateDoubleMatrix((mwSize)st->n_limits, 1, mxREAL);
+    mxArray *groups = mxCreateCellMatrix((mwSize)st->n_groups, 1);
+    for (size_t k = 0; k < st->n_limits; k++) {
+        mxGetPr(lim)[k] = st->limits[k];
+    }
+    for (size_t k = 0; k < st->n_groups; k++) {
+        mxSetCell(groups, (mwIndex)k, summary_to_matlab(&st->groups[k]));
+    }
+    mxSetField(res, 0, "column", mxCreateDoubleScalar((double)st->column));
+    mxSetField(res, 0, "first_row", mxCreateDoubleScalar((double)st->first_row));
+    mxSetField(res, 0, "summary", summary_to_matlab(&st->summary));
+    mxSetField(res, 0, "limits", lim);
+    mxSetField(res, 0, "below", counts_to_matlab(st->below, st->n_limits));
+    mxSetField(res, 0, "at_or_above", counts_to_matlab(st->at_or_above, st->n_limits));
+    mxSetField(res, 0, "bins", mxCreateDoubleScalar((double)st->bins));
+    mxSetField(res, 0, "low", mxCreateDoubleScalar(st->low));
+    mxSetField(res, 0, "high", mxCreateDoubleScalar(st->high));
+    mxSetField(res, 0, "counts", counts_to_matlab(st->bin_counts, st->bins));
+    mxSetField(res, 0, "hist_below", mxCreateDoubleScalar((double)st->hist_below));
+    mxSetField(res, 0, "hist_above", mxCreateDoubleScalar((double)st->hist_above));
+    mxSetField(res, 0, "groups", groups);
+    return res;
+}
+
+/* Fixed room for one structure: the limits are at most 16 and the groups at most 64. */
+typedef struct {
+    rm_steam_bulk_stats st;
+    double limits[RMX_MAX_LIMITS];
+    uint64_t below[RMX_MAX_LIMITS];
+    uint64_t above[RMX_MAX_LIMITS];
+    rm_steam_summary groups[RMX_MAX_GROUPS];
+    uint32_t ids_unused;
+} rmx_stats_room;
+
+static void room_init(rmx_stats_room *r, uint64_t *counts, size_t n_limits, size_t bins, size_t n_groups)
+{
+    memset(r, 0, sizeof *r);
+    r->st.size = sizeof r->st;
+    r->st.n_limits = n_limits;
+    r->st.limits = r->limits;
+    r->st.below = r->below;
+    r->st.at_or_above = r->above;
+    r->st.bins = bins;
+    r->st.bin_counts = counts;
+    r->st.n_groups = n_groups;
+    r->st.groups = r->groups;
+}
+
+/* Rebuild the structure from the MATLAB structure; bin counts go to `counts` (bins values). */
+static int stats_from_matlab(const mxArray *x, rmx_stats_room *r, uint64_t *counts, size_t max_bins)
+{
+    const mxArray *lim = mxGetField(x, 0, "limits");
+    const mxArray *below = mxGetField(x, 0, "below");
+    const mxArray *above = mxGetField(x, 0, "at_or_above");
+    const mxArray *cnt = mxGetField(x, 0, "counts");
+    const mxArray *groups = mxGetField(x, 0, "groups");
+    if (lim == NULL || below == NULL || above == NULL || cnt == NULL || groups == NULL || !mxIsCell(groups)) {
+        return -1;
+    }
+    const size_t n_l = mxGetNumberOfElements(lim);
+    const size_t bins = mxGetNumberOfElements(cnt);
+    const size_t n_g = mxGetNumberOfElements(groups);
+    if (n_l > RMX_MAX_LIMITS || n_g > RMX_MAX_GROUPS || bins > max_bins || mxGetNumberOfElements(below) != n_l ||
+        mxGetNumberOfElements(above) != n_l) {
+        return -1;
+    }
+    room_init(r, counts, n_l, bins, n_g);
+    r->st.column = (size_t)field_number(x, "column");
+    r->st.first_row = (uint64_t)field_number(x, "first_row");
+    r->st.low = field_number(x, "low");
+    r->st.high = field_number(x, "high");
+    r->st.hist_below = (uint64_t)field_number(x, "hist_below");
+    r->st.hist_above = (uint64_t)field_number(x, "hist_above");
+    for (size_t k = 0; k < n_l; k++) {
+        r->limits[k] = mxGetPr(lim)[k];
+        r->below[k] = (uint64_t)mxGetPr(below)[k];
+        r->above[k] = (uint64_t)mxGetPr(above)[k];
+    }
+    for (size_t k = 0; k < bins; k++) {
+        counts[k] = (uint64_t)mxGetPr(cnt)[k];
+    }
+    for (size_t k = 0; k < n_g; k++) {
+        if (summary_from_matlab(mxGetCell(groups, (mwIndex)k), &r->groups[k]) != 0) {
+            return -1;
+        }
+    }
+    return summary_from_matlab(mxGetField(x, 0, "summary"), &r->st.summary);
+}
+
+#define RMX_MAX_BINS 100000
+
+/* ricemath_steam_mex('stats_merge', a, b): the sum of two statistics of equal shape. */
+static void run_stats_merge(int nrhs, mxArray *plhs[], const mxArray *prhs[])
+{
+    static uint64_t counts_a[RMX_MAX_BINS];
+    static uint64_t counts_b[RMX_MAX_BINS];
+    static rmx_stats_room a;
+    static rmx_stats_room b;
+    if (nrhs != 3 || !mxIsStruct(prhs[1]) || !mxIsStruct(prhs[2]) ||
+        stats_from_matlab(prhs[1], &a, counts_a, RMX_MAX_BINS) != 0 ||
+        stats_from_matlab(prhs[2], &b, counts_b, RMX_MAX_BINS) != 0) {
+        fail(RMX_ID, "not a statistics structure of the library");
+        return;
+    }
+    if (rm_steam_stats_merge(&a.st, &b.st) != 0) {
+        fail(RMX_ID, "statistics cannot be merged: the shapes differ");
+        return;
+    }
+    plhs[0] = stats_to_matlab(&a.st);
+}
+
+/* The request of a statistics call: struct with column, first_row, limits, bins, low, high,
+   group_ids (uint32 or double row of group numbers) and values (logical). */
+static int stats_request(const mxArray *opts, rmx_stats_room *r, uint64_t *counts, uint32_t *ids, size_t *n_ids,
+                         int *want_values)
+{
+    const mxArray *lim = mxGetField(opts, 0, "limits");
+    const mxArray *gid = mxGetField(opts, 0, "group_ids");
+    const size_t n_l = lim == NULL ? 0 : mxGetNumberOfElements(lim);
+    const double bins_d = field_number(opts, "bins");
+    const size_t bins = (mxIsNaN(bins_d) || bins_d < 0.0 || bins_d > (double)RMX_MAX_BINS) ? 0 : (size_t)bins_d;
+    size_t n_g = 0;
+    *n_ids = gid == NULL ? 0 : mxGetNumberOfElements(gid);
+    if (n_l > RMX_MAX_LIMITS || (lim != NULL && !mxIsDouble(lim)) || (gid != NULL && !mxIsDouble(gid))) {
+        return -1;
+    }
+    for (size_t k = 0; k < *n_ids; k++) {
+        const double g = mxGetPr(gid)[k];
+        if (!(g >= 0.0 && g < (double)RMX_MAX_GROUPS)) {
+            return -1;
+        }
+        ids[k] = (uint32_t)g;
+        if ((size_t)ids[k] + 1U > n_g) {
+            n_g = (size_t)ids[k] + 1U;
+        }
+    }
+    room_init(r, counts, n_l, bins, n_g);
+    for (size_t k = 0; k < n_l; k++) {
+        r->limits[k] = mxGetPr(lim)[k];
+    }
+    r->st.column = (size_t)field_number(opts, "column");
+    r->st.first_row = (uint64_t)field_number(opts, "first_row");
+    r->st.low = field_number(opts, "low");
+    r->st.high = field_number(opts, "high");
+    r->st.group_ids = ids;
+    r->st.n_group_ids = *n_ids;
+    *want_values = field_number(opts, "values") != 0.0 ? 1 : 0;
+    return 0;
+}
+
+/* One call of the C library for a whole column: outs is a cell of column vectors, status an int32 column.
+   With stats_arg >= 0 the argument at that place is the statistics request, the columns follow it, and
+   the third result is the statistics structure. */
+static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[], int with_stats)
 {
     char fname[64];
     size_t n_in = 0;
@@ -386,30 +616,50 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     double *out_ptr[RMX_MAXCOL] = {NULL};
     static double dummy_out;
     static int32_t dummy_status;
-    if (nrhs < 2 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], fname, sizeof fname) != 0) {
+    static uint64_t counts[RMX_MAX_BINS];
+    static uint32_t ids[1 << 20];
+    static rmx_stats_room room;
+    size_t n_ids = 0;
+    int want_values = 1;
+    const int first = with_stats != 0 ? 3 : 2;
+    if (nrhs < first || !mxIsChar(prhs[1]) || mxGetString(prhs[1], fname, sizeof fname) != 0) {
         fail(RMX_ID, "the bulk call needs a function name");
         return;
     }
     const int32_t id = rm_steam_function_id(fname);
     if (id < 0 || rm_steam_function_shape(id, &n_in, &n_out) != 0 || n_in > RMX_MAXCOL || n_out > RMX_MAXCOL ||
-        (size_t)(nrhs - 2) != n_in) {
+        (size_t)(nrhs - first) != n_in) {
         fail(RMX_ID, "unknown function or wrong number of input arguments");
         return;
     }
-    const long rows = bulk_inputs(n_in, prhs, in_ptr, lens);
+    if (with_stats != 0 &&
+        (!mxIsStruct(prhs[2]) || mxGetNumberOfElements(prhs[2]) != 1 ||
+         (mxGetNumberOfElements(mxGetField(prhs[2], 0, "group_ids")) > (sizeof ids / sizeof ids[0])) ||
+         stats_request(prhs[2], &room, counts, ids, &n_ids, &want_values) != 0)) {
+        fail(RMX_ID, "bad statistics request (limits: at most 16; groups: 0 to 63)");
+        return;
+    }
+    const long rows = bulk_inputs(n_in, &prhs[first], in_ptr, lens);
     if (rows < 0) {
         return;
     }
     mxArray *outs = mxCreateCellMatrix((mwSize)n_out, 1);
     for (size_t k = 0; k < n_out; k++) {
-        mxArray *col = mxCreateDoubleMatrix((mwSize)rows, 1, mxREAL);
+        mxArray *col = mxCreateDoubleMatrix((mwSize)(want_values != 0 ? rows : 0), 1, mxREAL);
         mxSetCell(outs, (mwIndex)k, col);
-        out_ptr[k] = rows == 0 ? &dummy_out : mxGetPr(col);
+        out_ptr[k] = (rows == 0 || want_values == 0) ? &dummy_out : mxGetPr(col);
     }
     mxArray *status = mxCreateNumericMatrix((mwSize)rows, 1, mxINT32_CLASS, mxREAL);
     bulk_calls++;
-    const int32_t code = rm_steam_call_batch(id, (size_t)rows, in_ptr, lens, out_ptr,
-                                             rows == 0 ? &dummy_status : (int32_t *)mxGetData(status));
+    int32_t *codes = rows == 0 ? &dummy_status : (int32_t *)mxGetData(status);
+    int32_t code;
+    if (with_stats != 0) {
+        double *none[RMX_MAXCOL] = {NULL};
+        code = rm_steam_call_batch_stats(id, (size_t)rows, in_ptr, lens, want_values != 0 ? out_ptr : none, codes,
+                                         &room.st);
+    } else {
+        code = rm_steam_call_batch(id, (size_t)rows, in_ptr, lens, out_ptr, codes);
+    }
     if (code != 0) {
         mxDestroyArray(outs);
         mxDestroyArray(status);
@@ -421,6 +671,9 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         plhs[1] = status;
     } else {
         mxDestroyArray(status);
+    }
+    if (with_stats != 0 && nlhs > 2) {
+        plhs[2] = stats_to_matlab(&room.st);
     }
 }
 
@@ -437,7 +690,15 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         return;
     }
     if (strcmp(name, "bulk") == 0) {
-        run_bulk(nlhs, plhs, nrhs, prhs);
+        run_bulk(nlhs, plhs, nrhs, prhs, 0);
+        return;
+    }
+    if (strcmp(name, "bulk_stats") == 0) {
+        run_bulk(nlhs, plhs, nrhs, prhs, 1);
+        return;
+    }
+    if (strcmp(name, "stats_merge") == 0) {
+        run_stats_merge(nrhs, plhs, prhs);
         return;
     }
     if (strcmp(name, "bulk_calls") == 0) {
