@@ -880,6 +880,8 @@ Thus the crate accepts an `f32` that equals the `f32` form of a bound.
 
 You can skip this section. The plain calls above do not change. If an input is a measured number with a standard deviation, call the `_u` form of the same function. Give each input as one `Measured`, in the order of the plain call.
 
+The `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` types are shared by the ricemath libraries (they come from `ricemath_core::measured`), so a measured value of one library goes into a `_u` function of another with no conversion. `Measured::from_fraction` makes an input with no uncertainty from an exact `Fraction`.
+
 ```rust,noplayground
 use ricemath_steam::select::{state_pt, state_pt_u};
 use ricemath_steam::uncertain::{Measured, UncertainError};

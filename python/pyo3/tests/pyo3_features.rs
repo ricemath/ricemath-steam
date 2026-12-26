@@ -119,6 +119,8 @@ kept = ("src/", "capi/", "wasm/", "tests/fixtures/", "tools/oracle/")
 manifests = {"capi/Cargo.toml", "wasm/Cargo.toml", "wasm/js/package.json"}
 # The bulk C call and its header are the work of the bulk task, not of the pyo3 module.
 manifests |= {"capi/src/bulk.rs", "capi/include/ricemath_steam_bulk.h"}
+# The shared measured-value task changes these two files in the same commit as the pyo3 lock.
+manifests |= {"src/float.rs", "src/uncertain.rs"}
 assert not [p for p in changed if p.startswith(kept) and p not in manifests], changed
 sources = [*pathlib.Path("python/pyo3/src").glob("*.rs"), *pathlib.Path("python/pyo3/src").glob("*.py")]
 assert sources and not [p for p in sources if re.search(r"\bunsafe\b(?!_)", p.read_text())]

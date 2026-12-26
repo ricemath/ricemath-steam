@@ -39,6 +39,10 @@ cd -- "${BASH_SOURCE[0]%/*}/.."
 J="-j 2"
 step() { printf '\n== %s\n' "$*"; }
 
+step "vendored ricemath-core matches its SNAPSHOT"
+python3 tools/check_core_snapshot.py
+python3 tools/check_core_snapshot.py --self-test
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 

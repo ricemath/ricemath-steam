@@ -4,6 +4,8 @@
 
 You can skip this page. Use it when your pressure, temperature or density comes from a measurement, and you want to know how far the result can be wrong.
 
+The `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` types are shared by the ricemath libraries (they come from `ricemath_core::measured`), so a measured value of one library goes into a `_u` function of another with no conversion.
+
 ## When to use it
 
 Use a number with an uncertainty when an input is measured and has a known spread. Give each such input as a pair: the value and its standard deviation (`std_dev`). The call then gives each result with a `std_dev` too.
