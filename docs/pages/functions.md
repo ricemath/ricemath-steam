@@ -652,11 +652,6 @@ MATLAB (`ricemath_steam_bulk`) and Fortran (`steam_bulk`), as in Rust, C and Pyt
 plain function of the same name, so the sources below are the sources of the row. Go, JavaScript,
 Java and C# do not have the bulk call yet.
 
-## Sources of the other functions of the bulk table
-
-These functions have no section above. Each row of a bulk call uses the plain
-function of the same name.
-
 - `saturation_pressure_slope`: **Sources:** IAPWS-IF97 (locator: missing; read: none) The source is not yet read.
 - `saturation_temperature_slope`: **Sources:** IAPWS-IF97 (locator: missing; read: none) The source is not yet read.
 - `vaporization_enthalpy`: **Sources:** IAPWS-IF97 (locator: missing; read: none) The source is not yet read.
