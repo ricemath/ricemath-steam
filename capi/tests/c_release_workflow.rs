@@ -198,6 +198,60 @@ mod tests {
         assert!(!text.contains("-eq 5"));
     }
 
+    fn public_headers() -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../capi/include"),
+        )
+        .expect("capi/include exists")
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| name.ends_with(".h"))
+        .collect();
+        names.sort();
+        names
+    }
+
+    fn missing_from_archive(public: &[String], archive: &[String]) -> Vec<String> {
+        public
+            .iter()
+            .filter(|name| !archive.contains(name))
+            .cloned()
+            .collect()
+    }
+
+    #[test]
+    fn archive_lists_every_public_header() {
+        // Given capi/include and the archive step, when compared, then no public header is left out.
+        let text = workflow();
+        let public = public_headers();
+        assert!(public.len() >= 3);
+        assert!(public.iter().any(|name| name == "ricemath_steam_bulk.h"));
+        assert!(text.contains("cp capi/include/*.h \"$package/include/\""));
+        assert!(text.contains("for header in capi/include/*.h; do"));
+        assert!(text.contains(
+            r#"grep -Fq "include/$(basename "$header")" listing.txt"#
+        ));
+        // A stopped archive check: the archive list equal to the public list has no gap.
+        assert!(missing_from_archive(&public, &public).is_empty());
+        // A header left out of the archive list is reported.
+        let short: Vec<String> = public.iter().skip(1).cloned().collect();
+        assert_eq!(missing_from_archive(&public, &short), vec![public[0].clone()]);
+    }
+
+    #[test]
+    fn headers_compile_alone_and_together_in_c99_and_cxx11() {
+        // Given the static library step, when read, then each header is compiled alone and together.
+        let text = workflow();
+        for required in [
+            "target/header-check",
+            "cc -std=c99 -Wall -Wextra -Werror -pedantic",
+            "c++ -std=c++11 -Wall -Wextra -Werror -pedantic",
+            "all_headers.c",
+            "all_headers.cpp",
+        ] {
+            assert!(text.contains(required), "missing {required}");
+        }
+    }
+
     #[test]
     fn archive_table_lists_normal_archive_first() {
         // Given the C page, when read, then the table has every level and baseline comes first.
