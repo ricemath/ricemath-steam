@@ -123,7 +123,7 @@ func statePtFormula(pmax float64) Formula {
 	}
 }
 
-func stateOfRegion[T Numeric](f Formula, plain func() error, value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
+func stateOfRegion[T Numeric](f *Formula, plain func() error, value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
 	return stateOf(f, plain, value, stdDev, corr)
 }
 
@@ -138,7 +138,7 @@ func StatePtPropagate[T Numeric](value, stdDev []T, corr [][]float64) (Uncertain
 	if len(value) == 2 && toF64(value[1]) > 1073.15 {
 		pmax = 50
 	}
-	return stateOfRegion(statePtFormula(pmax), func() error { _, e := StatePt(value[0], value[1]); return e }, value, stdDev, corr)
+	return stateOfRegion(ptr(statePtFormula(pmax)), func() error { _, e := StatePt(value[0], value[1]); return e }, value, stdDev, corr)
 }
 
 func coefDuals(r Region, p, t Dual) []Dual {
@@ -207,7 +207,7 @@ func ThermalCoefficientsPtU[T Numeric](p, t Measured[T]) ([3]Propagated[T], erro
 
 // ThermalCoefficientsPtPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func ThermalCoefficientsPtPropagate[T Numeric](value, stdDev []T, corr [][]float64) ([3]Propagated[T], error) {
-	out, err := propagateMulti(thermalCoefficientsPtFormula(), func() error {
+	out, err := propagateMulti(ptr(thermalCoefficientsPtFormula()), func() error {
 		_, e := ThermalCoefficientsPt(value[0], value[1])
 		return e
 	}, value, stdDev, corr)
@@ -242,7 +242,7 @@ func SaturatedLiquidU[T Numeric](t Measured[T]) (UncertainState[T], error) {
 
 // SaturatedLiquidPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func SaturatedLiquidPropagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	return stateOf(saturatedFormula(true), func() error { _, e := SaturatedLiquid(value[0]); return e }, value, stdDev, corr)
+	return stateOf(ptr(saturatedFormula(true)), func() error { _, e := SaturatedLiquid(value[0]); return e }, value, stdDev, corr)
 }
 
 // SaturatedVaporU is SaturatedVapor with the uncertainty of t. The slope of p is the saturation slope.
@@ -252,7 +252,7 @@ func SaturatedVaporU[T Numeric](t Measured[T]) (UncertainState[T], error) {
 
 // SaturatedVaporPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func SaturatedVaporPropagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	return stateOf(saturatedFormula(false), func() error { _, e := SaturatedVapor(value[0]); return e }, value, stdDev, corr)
+	return stateOf(ptr(saturatedFormula(false)), func() error { _, e := SaturatedVapor(value[0]); return e }, value, stdDev, corr)
 }
 
 // gapWarning is the near_limit warning of the inverse input x against the limits of its phase at p.
@@ -312,7 +312,7 @@ func inverseOf[T Numeric](name string, value, stdDev []T, corr [][]float64) (Unc
 	if name == "s" {
 		plain = func() error { _, e := StatePs(value[0], value[1]); return e }
 	}
-	s, err := stateOf(inverseFormula(name), plain, value, stdDev, corr)
+	s, err := stateOf(ptr(inverseFormula(name)), plain, value, stdDev, corr)
 	if err != nil {
 		return s, err
 	}
@@ -460,7 +460,7 @@ func WetPropertiesPxU[T Numeric](p, x Measured[T]) ([4]Propagated[T], error) {
 
 // WetPropertiesPxPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func WetPropertiesPxPropagate[T Numeric](value, stdDev []T, corr [][]float64) ([4]Propagated[T], error) {
-	out, err := propagateMulti(wetFormula(), func() error {
+	out, err := propagateMulti(ptr(wetFormula()), func() error {
 		_, e := WetPropertiesPx(value[0], value[1])
 		return e
 	}, value, stdDev, corr)
@@ -468,3 +468,6 @@ func WetPropertiesPxPropagate[T Numeric](value, stdDev []T, corr [][]float64) ([
 	copy(r[:], out)
 	return r, err
 }
+
+// ptr is the address of a copy of v: it passes a Formula by pointer.
+func ptr[V any](v V) *V { return &v }

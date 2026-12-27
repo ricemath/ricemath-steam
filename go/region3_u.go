@@ -88,7 +88,7 @@ func saturatedRegion3Formula(liquid bool) Formula {
 	}
 }
 
-func stateOf[T Numeric](f Formula, plain func() error, value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
+func stateOf[T Numeric](f *Formula, plain func() error, value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
 	out, err := propagateMulti(f, plain, value, stdDev, corr)
 	if err != nil {
 		return UncertainState[T]{}, err
@@ -105,7 +105,7 @@ func Region3U[T Numeric](rho, t Measured[T]) (UncertainState[T], error) {
 
 // Region3Propagate takes slices of values and standard deviations and an optional correlation matrix.
 func Region3Propagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	return stateOf(region3Formula(), func() error { _, e := Region3(value[0], value[1]); return e }, value, stdDev, corr)
+	return stateOf(ptr(region3Formula()), func() error { _, e := Region3(value[0], value[1]); return e }, value, stdDev, corr)
 }
 
 // Region3PtU is Region3Pt with the uncertainty of p and t. The slope of the density is implicit.
@@ -115,7 +115,7 @@ func Region3PtU[T Numeric](p, t Measured[T]) (UncertainState[T], error) {
 
 // Region3PtPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func Region3PtPropagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	s, err := stateOf(region3PtFormula(), func() error { _, e := Region3Pt(value[0], value[1]); return e }, value, stdDev, corr)
+	s, err := stateOf(ptr(region3PtFormula()), func() error { _, e := Region3Pt(value[0], value[1]); return e }, value, stdDev, corr)
 	if err != nil {
 		return s, err
 	}
@@ -140,7 +140,7 @@ func SaturatedLiquidRegion3U[T Numeric](t Measured[T]) (UncertainState[T], error
 
 // SaturatedLiquidRegion3Propagate takes slices of values and standard deviations and an optional correlation matrix.
 func SaturatedLiquidRegion3Propagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	return stateOf(saturatedRegion3Formula(true), func() error { _, e := SaturatedLiquidRegion3(value[0]); return e }, value, stdDev, corr)
+	return stateOf(ptr(saturatedRegion3Formula(true)), func() error { _, e := SaturatedLiquidRegion3(value[0]); return e }, value, stdDev, corr)
 }
 
 // SaturatedVaporRegion3U is SaturatedVaporRegion3 with the uncertainty of t.
@@ -150,7 +150,7 @@ func SaturatedVaporRegion3U[T Numeric](t Measured[T]) (UncertainState[T], error)
 
 // SaturatedVaporRegion3Propagate takes slices of values and standard deviations and an optional correlation matrix.
 func SaturatedVaporRegion3Propagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	return stateOf(saturatedRegion3Formula(false), func() error { _, e := SaturatedVaporRegion3(value[0]); return e }, value, stdDev, corr)
+	return stateOf(ptr(saturatedRegion3Formula(false)), func() error { _, e := SaturatedVaporRegion3(value[0]); return e }, value, stdDev, corr)
 }
 
 // setWarning puts w on every usable output that has no warning.
@@ -181,7 +181,7 @@ func Region2MetastableU[T Numeric](p, t Measured[T]) (UncertainState[T], error) 
 // Region2MetastablePropagate takes slices of values and standard deviations and an optional correlation matrix.
 func Region2MetastablePropagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
 	f := stateFormula([]Input{{"p", 0.000611657, 10}, {"t", -1e300, 1e300}}, Region2Metastable[float64], metastableGibbsDual)
-	s, err := stateOf(f, func() error { _, e := Region2Metastable(value[0], value[1]); return e }, value, stdDev, corr)
+	s, err := stateOf(&f, func() error { _, e := Region2Metastable(value[0], value[1]); return e }, value, stdDev, corr)
 	if err != nil {
 		return s, err
 	}
