@@ -1,6 +1,7 @@
 //! The Python `steam_state` over the C library: `python/tests/test_whole_state.py` and the bits of
 //! the Rust result.
 
+use std::io;
 use std::path::PathBuf;
 use std::process::Command;
 #[path = "support/library.rs"]
@@ -9,20 +10,22 @@ use library::library;
 
 use ricemath_steam::whole_task::steam_state;
 
-fn setup() -> Option<(PathBuf, PathBuf)> {
+fn setup() -> io::Result<Option<(PathBuf, PathBuf)>> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    let lib = library(&root, "libricemath_steam_capi.so").unwrap();
+    let lib = library(&root, "libricemath_steam_capi.so")?;
     let have_pytest = Command::new("python3")
         .args(["-c", "import pytest"])
         .status()
         .is_ok_and(|s| s.success());
-    if have_pytest { Some((root, lib)) } else { None }
+    Ok(if have_pytest { Some((root, lib)) } else { None })
 }
 
 /// Given the C library of this build, when the Python tests of `steam_state` run, then they pass.
 #[test]
 fn python_whole_state_tests_pass() {
-    let Some((root, lib)) = setup() else { return };
+    let Some((root, lib)) = setup().expect("C library build succeeds") else {
+        return;
+    };
     let done = Command::new("python3")
         .args([
             "-m",
@@ -43,7 +46,9 @@ fn python_whole_state_tests_pass() {
 /// Given the points of the task, when Python and Rust run, then each number has the same bits.
 #[test]
 fn python_numbers_have_the_bits_of_rust() {
-    let Some((root, lib)) = setup() else { return };
+    let Some((root, lib)) = setup().expect("C library build succeeds") else {
+        return;
+    };
     let script = "import struct, sys\nimport pyrmathsteam as s\n\
         for p, t in [(1.0, 300.0), (1.0, 573.15), (25.0, 650.0), (0.101325, 373.15)]:\n\
         \x20   r = s.steam_state(p=p, t=t)\n\
