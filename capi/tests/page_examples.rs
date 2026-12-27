@@ -98,7 +98,7 @@ mod tests {
         assert!(all.len() >= 37, "found {} examples", all.len());
         let dir = std::env::temp_dir().join(format!("ricemath-steam-page-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
-        let lib = library(&root(), "libricemath_steam_capi.a");
+        let lib = library(&root(), "libricemath_steam_capi.a").unwrap();
         for (index, example) in all.iter().enumerate() {
             let out = run_example(&dir, &lib, index, &example.code);
             assert_eq!(out, example.expected, "example {index}");

@@ -14,7 +14,7 @@ mod tests {
     fn guide_examples_print_what_the_guide_shows() {
         // Given the guide and the C library of this build, when its Python examples run, then each prints the shown text.
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-        let lib = library(&root, "libricemath_steam_capi.so");
+        let lib = library(&root, "libricemath_steam_capi.so").unwrap();
         let done = Command::new("python3")
             .args(["tools/check_bulk_docs.py", "--examples"])
             .current_dir(&root)

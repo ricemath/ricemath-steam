@@ -15,7 +15,7 @@ mod tests {
     fn python_bulk_statistics_tests_pass_over_the_c_library() {
         // Given the C library of this build, when the Python statistics tests run, then they all pass.
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-        let lib = library(&root, "libricemath_steam_capi.so");
+        let lib = library(&root, "libricemath_steam_capi.so").unwrap();
         let have_pytest = Command::new("python3")
             .args(["-c", "import pytest"])
             .status()

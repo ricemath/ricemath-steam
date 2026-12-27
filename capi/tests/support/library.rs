@@ -1,16 +1,13 @@
 //! Helpers for integration tests that need the built C library.
 
+use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-#[expect(
-    clippy::panic,
-    reason = "a failed helper build must fail the integration test with its error"
-)]
-pub(crate) fn library(root: &Path, name: &str) -> PathBuf {
+pub(crate) fn library(root: &Path, name: &str) -> io::Result<PathBuf> {
     let target = root.join("target/capi-tests");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
-    let output = match Command::new(cargo)
+    let output = Command::new(cargo)
         .args([
             "build",
             "--offline",
@@ -23,18 +20,20 @@ pub(crate) fn library(root: &Path, name: &str) -> PathBuf {
         .arg(&target)
         .current_dir(root)
         .env_remove("CARGO_BUILD_TARGET")
-        .output()
-    {
-        Ok(output) => output,
-        Err(error) => panic!("failed to start cargo build: {error}"),
-    };
-    assert!(
-        output.status.success(),
-        "C library build failed:\n{}\n{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
+        .output()?;
+    if !output.status.success() {
+        return Err(io::Error::other(format!(
+            "C library build failed:\n{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )));
+    }
     let lib = target.join("release").join(name);
-    assert!(lib.is_file(), "C library is missing: {}", lib.display());
-    lib
+    if !lib.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::NotFound,
+            format!("C library is missing: {}", lib.display()),
+        ));
+    }
+    Ok(lib)
 }

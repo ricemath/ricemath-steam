@@ -11,7 +11,7 @@ use ricemath_steam::whole_task::steam_state;
 
 fn setup() -> Option<(PathBuf, PathBuf)> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    let lib = library(&root, "libricemath_steam_capi.so");
+    let lib = library(&root, "libricemath_steam_capi.so").unwrap();
     let have_pytest = Command::new("python3")
         .args(["-c", "import pytest"])
         .status()
