@@ -1,0 +1,1 @@
+- Plan: make tools/python/build_sdist.sh (copy-out/restore trap, maturin sdist), point gate + workflows at it, add tests/build_sdist_script.rs (exists, fails: python/ or script missing).
