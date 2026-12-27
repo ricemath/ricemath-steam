@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Licence texts: `NOTICE` has the licence text of each crate that a compiled package contains (`tools/third_party_notices.py --write`; the gate runs `--check`). `libm` is listed as MIT only. The wheel, the npm package, the C archive and `go/NOTICE` carry the same `NOTICE`.
 - Bulk statistics in Go and Java: a second function takes a statistics options value (Go `steamcgo.BulkStats` with `StatsOptions`, result `BulkStatsResult` with `Stats`, `steamcgo.StatsMerge`; Java `Steam.bulkStats` with `BulkStatistics.Options`, result `BulkStatsResult`, `BulkStatistics.merge`); `steamcgo.Bulk` and `Steam.bulk` do not change; the library calculates every statistic in the call; Ada, Perl, COBOL and Excel list `call_batch_stats` and `merge_statistics` as missing; new tests `go/cgo/bulk_stats_test.go`, `java/src/test/java/com/ricemath/steam/BulkStatsTest.java` and `tests/bulk_statistics_go_java.rs`.
 - The library builds with the minimum Rust version of `Cargo.toml` (`rust-version = "1.85"`): `src/bulk.rs` and `capi/src/pairs.rs` no longer use let chains (stable only from 1.88). Results are unchanged. `tools/gate.sh` checks `cargo check --lib` with that toolchain; the step names the version it reads from `Cargo.toml`.
 - C integration tests build the shared or static library into `target/capi-tests/release` before running Python and documentation examples, independent of `CARGO_TARGET_DIR`; failed builds now fail the tests.

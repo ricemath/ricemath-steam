@@ -21,7 +21,7 @@ repository: the Rust code is written new from the equations.
    factors of the fixtures. No code of it is in this repository.
 
 4. libm (Rust crate), the only dependency, MIT (its Cargo.toml says so). Its licence text is in the
-   last section of this file: see "---- libm 0.2.16 (MIT) ----" below the line of the marks.
+   section "---- libm 0.2.16 (MIT) ----" at the end of this file.
 
 ==== Licence texts of the code that compiled packages contain ====
 
