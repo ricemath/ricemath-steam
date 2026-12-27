@@ -785,6 +785,18 @@ if command -v maturin >/dev/null 2>&1; then
   cmp LICENSE-MIT python/LICENSE-MIT
   cmp LICENSE-APACHE python/LICENSE-APACHE
   cmp NOTICE python/NOTICE
+  MATURIN=maturin bash tools/python/build_sdist.sh target/sdist
+  cmp LICENSE-MIT python/LICENSE-MIT
+  cmp LICENSE-APACHE python/LICENSE-APACHE
+  cmp NOTICE python/NOTICE
+  python3 -I -c 'import glob, tarfile
+archives = glob.glob("target/sdist/pyrmathsteam-*.tar.gz")
+assert len(archives) == 1, archives
+names = tarfile.open(archives[0]).getnames()
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    hits = [n for n in names if n.count("/") == 1 and n.split("/")[1] == name]
+    assert len(hits) == 1, (name, hits)
+'
   cargo build --offline --locked $J --release -p ricemath-steam-capi
   mkdir -p python/pyrmathsteam/_lib target/wheels
   cp target/release/libricemath_steam_capi.so python/pyrmathsteam/_lib/
