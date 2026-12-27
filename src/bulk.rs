@@ -655,6 +655,33 @@ pub fn call_batch_f32(
     run(function, inputs, outputs, row_status)
 }
 
+fn check_batch_counts(
+    f: &Function,
+    inputs: &[&[f64]],
+    outputs: &[Option<&mut [f64]>],
+    stats: &[BulkStatistics<'_, '_>],
+) -> Result<(), CallError> {
+    if inputs.len() != f.inputs.len() {
+        return Err(CallError::InputCount {
+            expected: f.inputs.len(),
+            got: inputs.len(),
+        });
+    }
+    if outputs.len() != f.outputs.len() {
+        return Err(CallError::OutputCount {
+            expected: f.outputs.len(),
+            got: outputs.len(),
+        });
+    }
+    if !stats.is_empty() && stats.len() != outputs.len() {
+        return Err(CallError::StatisticsCount {
+            expected: outputs.len(),
+            got: stats.len(),
+        });
+    }
+    Ok(())
+}
+
 /// Runs a function of [`FUNCTIONS`] on a column of rows, in `f64`, and records statistics of
 /// the result columns.
 /// # Usage
@@ -703,24 +730,7 @@ pub fn call_batch_stats(
     let f = FUNCTIONS
         .get(usize::from(function))
         .ok_or(CallError::UnknownFunction(function))?;
-    if inputs.len() != f.inputs.len() {
-        return Err(CallError::InputCount {
-            expected: f.inputs.len(),
-            got: inputs.len(),
-        });
-    }
-    if outputs.len() != f.outputs.len() {
-        return Err(CallError::OutputCount {
-            expected: f.outputs.len(),
-            got: outputs.len(),
-        });
-    }
-    if !stats.is_empty() && stats.len() != outputs.len() {
-        return Err(CallError::StatisticsCount {
-            expected: outputs.len(),
-            got: stats.len(),
-        });
-    }
+    check_batch_counts(f, inputs, outputs, stats)?;
     let n = row_status.len();
     for i in inputs {
         if i.len() != n && i.len() != 1 {
@@ -745,9 +755,10 @@ pub fn call_batch_stats(
         }))?;
     for s in stats.iter() {
         s.check().map_err(CallError::Statistics)?;
-        if let Some(g) = &s.groups
-            && (g.ids.len() as u64) < end
-            && n > 0
+        if let Some(g) = s
+            .groups
+            .as_ref()
+            .filter(|g| (g.ids.len() as u64) < end && n > 0)
         {
             return Err(CallError::Statistics(BulkError::RowOutOfRange {
                 row: g.ids.len() as u64,
