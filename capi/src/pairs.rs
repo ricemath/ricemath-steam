@@ -148,9 +148,9 @@ unsafe fn state_ts_generic<T: Float>(
     // SAFETY: the caller upholds the contract of `out`.
     let result = unsafe { run(&inputs, out, || state_pairs::state_ts(t, s)) };
     let ambiguous = match &result {
-        Err(fault) if fault.reason.starts_with("ambiguous") => {
-            state_pairs::pressures_ts(t, s).ok().map(|pair| (fault, pair))
-        }
+        Err(fault) if fault.reason.starts_with("ambiguous") => state_pairs::pressures_ts(t, s)
+            .ok()
+            .map(|pair| (fault, pair)),
         _ => None,
     };
     if let Some((fault, (a, b))) = ambiguous {
