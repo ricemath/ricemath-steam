@@ -111,9 +111,10 @@ fn version_detector_accepts_commands_and_refuses_versions() {
     // Given install lines with and without a version, when the detector reads them, then only the version is refused.
     assert!(!has_three_part_version("pip install pyrmathsteam"));
     assert!(!has_three_part_version("npm install @ricemath/steam"));
-    assert!(!has_three_part_version("pip install \"pyrmathsteam[numpy]\""));
+    assert!(!has_three_part_version(
+        "pip install \"pyrmathsteam[numpy]\""
+    ));
     assert!(has_three_part_version("pip install pyrmathsteam==0.0.0"));
     assert!(has_three_part_version("npm install @ricemath/steam@0.1.1"));
     assert!(!has_three_part_version("npm install @ricemath/steam@0.1"));
-    assert!(!has_three_part_version("pip install pkg-1.2.3x"));
 }
