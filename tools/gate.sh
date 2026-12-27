@@ -771,6 +771,17 @@ if command -v maturin >/dev/null 2>&1; then
   wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsteam-0.1.2-cp311-abi3-*.whl')
   [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathsteam-0.1.2-cp311-abi3-*.whl, found: $wheels"
   case "$wheels" in *-any.whl) fail "wheel is pure (-any): $wheels" ;; esac
+  python3 - "$wheels" <<'WHEEL_LICENSES'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    files = {Path(name).name: wheel.read(name) for name in wheel.namelist() if Path(name).name in {"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}}
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if files.get(name) != Path(name).read_bytes():
+        raise SystemExit(f"wheel has missing or stale {name}")
+WHEEL_LICENSES
   listing=$(python3 -m zipfile -l "$wheels")
   for member in pyrmathsteam/_lib/ pyrmathsteam/_native_pyo3.abi3.so pyrmathsteam/_functions.py pyrmathsteam/_native.py; do
     grep -qF "$member" <<< "$listing" || fail "wheel has no $member: $wheels"
@@ -790,7 +801,13 @@ step "Python: source package holds the Rust sources and no built library; keep.r
 python3 -I tools/gen_keep.py --check
 rm -rf target/sdist-out 2>/dev/null || true
 mkdir -p target/sdist-out
-(cd python && maturin sdist --out ../target/sdist-out)
+mkdir -p target/sdist-python-licenses
+mv python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE target/sdist-python-licenses/
+if ! (cd python && maturin sdist --out ../target/sdist-out); then
+  mv target/sdist-python-licenses/LICENSE-MIT target/sdist-python-licenses/LICENSE-APACHE target/sdist-python-licenses/NOTICE python/
+  fail "maturin source distribution failed"
+fi
+mv target/sdist-python-licenses/LICENSE-MIT target/sdist-python-licenses/LICENSE-APACHE target/sdist-python-licenses/NOTICE python/
 python3 -I - target/sdist-out <<'GATEPY'
 import sys
 import tarfile
