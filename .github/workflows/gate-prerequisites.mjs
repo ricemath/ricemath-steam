@@ -14,10 +14,7 @@ const targetMatch = gate.match(/for target in ([^;]+); do\n  require_target/);
 if (!toolMatch || !targetMatch) throw new Error('prerequisite loops not found in tools/gate.sh');
 const tools = toolMatch[1].trim().split(/\s+/);
 const targets = targetMatch[1].trim().split(/\s+/);
-const prefixStart = gate.indexOf('step "workflow actions are pinned by full commit hash"');
-const prefixEnd = gate.indexOf('step "wheels publish job:', prefixStart);
-if (prefixStart < 0 || prefixEnd < 0) throw new Error('workflow pin steps not found in tools/gate.sh');
-const prefix = `set -euo pipefail\nfail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\nstep() { printf '\\n== %s\\n' "$*"; }\n${gate.slice(prefixStart, prefixEnd)}`;
+const prefix = gate.slice(0, gate.indexOf('step "crates.io package: unpack'));
 const pinMessage = 'workflow action must use a full commit hash and tag comment';
 
 function stubBody(tool, opts) {
