@@ -363,6 +363,7 @@ python3 -I tools/third_party_notices.py --check
 cmp NOTICE go/NOTICE
 grep -q "NOTICE" wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy NOTICE into the npm package"
 grep -q "NOTICE" .github/workflows/c-release.yml || fail "c-release.yml does not copy NOTICE into the C archive"
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cmp "$f" "wasm/js/$f"; done
 
 python3 -I tools/check_fixtures.py
 
@@ -734,6 +735,23 @@ cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results -- --new > target/wasm/fixture_results_new.tsv
 node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results_new.tsv
 node --test wasm/tests/readme.mjs
+step "WebAssembly: npm package contains root licence files"
+mkdir -p target/wasm/npm-package
+(cd wasm/js && npm pack --silent --pack-destination ../../target/wasm/npm-package >/dev/null)
+python3 -I - target/wasm/npm-package <<'NPM_LICENSES'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tgz"))
+if len(archives) != 1:
+    raise SystemExit(f"expected one npm archive, found {archives}")
+with tarfile.open(archives[0], "r:gz") as package:
+    files = {Path(name).name: package.extractfile(name).read() for name in package.getnames() if Path(name).name in {"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}}
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if files.get(name) != Path(name).read_bytes():
+        raise SystemExit(f"npm package has missing or stale {name}")
+NPM_LICENSES
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/steam.wasm > target/wasm/example.out
