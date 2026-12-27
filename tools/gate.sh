@@ -358,6 +358,12 @@ PKG_RUN=$(grep -E '^test result: ok\. [0-9]+ passed' "$PKG_TMP/test.log" | awk '
 echo "package tests: $PKG_RUN passed"
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
+step "third-party notices: NOTICE has the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+grep -q "NOTICE" wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy NOTICE into the npm package"
+grep -q "NOTICE" .github/workflows/c-release.yml || fail "c-release.yml does not copy NOTICE into the C archive"
+
 python3 -I tools/check_fixtures.py
 
 step "fixture headers name oracle versions that PROVENANCE.md states (SVERIF F7)"
@@ -728,6 +734,28 @@ cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results -- --new > target/wasm/fixture_results_new.tsv
 node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results_new.tsv
 node --test wasm/tests/readme.mjs
+if command -v npm >/dev/null 2>&1; then
+  step "WebAssembly: npm package contains root licence files"
+  RUSTUP_TOOLCHAIN=stable bash wasm/build-npm.sh --offline --locked
+  mkdir -p target/wasm/npm-package
+  (cd wasm/js && npm_config_cache="$PWD/../../target/npm-cache" npm pack --silent --pack-destination ../../target/wasm/npm-package >/dev/null)
+  python3 -I - target/wasm/npm-package <<'NPM_LICENSES'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tgz"))
+if len(archives) != 1:
+    raise SystemExit(f"expected one npm archive, found {archives}")
+with tarfile.open(archives[0], "r:gz") as package:
+    files = {Path(name).name: package.extractfile(name).read() for name in package.getnames() if Path(name).name in {"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}}
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if files.get(name) != Path(name).read_bytes():
+        raise SystemExit(f"npm package has missing or stale {name}")
+NPM_LICENSES
+else
+  echo "SKIPPED: npm is not installed"
+fi
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/steam.wasm > target/wasm/example.out
@@ -753,8 +781,10 @@ cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target
 
 step "Python: maturin wheel build, install in a fresh venv, compiled module and replay"
 if command -v maturin >/dev/null 2>&1; then
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   cmp LICENSE-MIT python/LICENSE-MIT
   cmp LICENSE-APACHE python/LICENSE-APACHE
+  cmp NOTICE python/NOTICE
   cargo build --offline --locked $J --release -p ricemath-steam-capi
   mkdir -p python/pyrmathsteam/_lib target/wheels
   cp target/release/libricemath_steam_capi.so python/pyrmathsteam/_lib/
@@ -763,6 +793,17 @@ if command -v maturin >/dev/null 2>&1; then
   wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsteam-0.1.2-cp311-abi3-*.whl')
   [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathsteam-0.1.2-cp311-abi3-*.whl, found: $wheels"
   case "$wheels" in *-any.whl) fail "wheel is pure (-any): $wheels" ;; esac
+  python3 - "$wheels" <<'WHEEL_LICENSES'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    files = {Path(name).name: wheel.read(name) for name in wheel.namelist() if Path(name).name in {"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}}
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if files.get(name) != Path(name).read_bytes():
+        raise SystemExit(f"wheel has missing or stale {name}")
+WHEEL_LICENSES
   listing=$(python3 -m zipfile -l "$wheels")
   for member in pyrmathsteam/_lib/ pyrmathsteam/_native_pyo3.abi3.so pyrmathsteam/_functions.py pyrmathsteam/_native.py; do
     grep -qF "$member" <<< "$listing" || fail "wheel has no $member: $wheels"
@@ -782,7 +823,13 @@ step "Python: source package holds the Rust sources and no built library; keep.r
 python3 -I tools/gen_keep.py --check
 rm -rf target/sdist-out 2>/dev/null || true
 mkdir -p target/sdist-out
-(cd python && maturin sdist --out ../target/sdist-out)
+mkdir -p target/sdist-python-licenses
+mv python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE target/sdist-python-licenses/
+if ! (cd python && maturin sdist --out ../target/sdist-out); then
+  mv target/sdist-python-licenses/LICENSE-MIT target/sdist-python-licenses/LICENSE-APACHE target/sdist-python-licenses/NOTICE python/
+  fail "maturin source distribution failed"
+fi
+mv target/sdist-python-licenses/LICENSE-MIT target/sdist-python-licenses/LICENSE-APACHE target/sdist-python-licenses/NOTICE python/
 python3 -I - target/sdist-out <<'GATEPY'
 import sys
 import tarfile
