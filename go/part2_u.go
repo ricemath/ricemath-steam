@@ -156,7 +156,7 @@ func coefDuals(r Region, p, t Dual) []Dual {
 	return []Dual{alpha, kappa, mu}
 }
 
-func coefOut(d []Dual) ([]float64, [][]float64, error) {
+func coefOut(d []Dual) (vals []float64, jac [][]float64, err error) {
 	g := make([][]float64, len(d))
 	v := make([]float64, len(d))
 	for i, x := range d {
@@ -356,7 +356,7 @@ func wetDuals(p, t float64) (lo, hi [4]Dual) {
 	return pick(regionDuals(RegionOne, pv, tv)), pick(regionDuals(RegionTwo, pv, tv))
 }
 
-func wetPBounds() (float64, float64) { return satPressure64(273.15), satPressure64(623.15) }
+func wetPBounds() (pmin, pmax float64) { return satPressure64(273.15), satPressure64(623.15) }
 
 func qualityFormula(name string) Formula {
 	pmin, pmax := wetPBounds()

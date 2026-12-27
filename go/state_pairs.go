@@ -165,8 +165,8 @@ func pairsScan(x func(int) float64, n int, f pairsFn) (pairsRoots, error) {
 		if hasBefore && hasPrev {
 			same := (beforeF < 0) == (prevF < 0) && (prevF < 0) == (fi < 0)
 			if same && math.Abs(prevF) < math.Abs(beforeF) && math.Abs(prevF) < math.Abs(fi) && math.Abs(prevF) < 1.0e-3 {
-				if err = pairsExtremum(f, [3]float64{beforeX, prevX, xi}, [3]float64{beforeF, prevF, fi}, &roots); err != nil {
-					return roots, err
+				if perr := pairsExtremum(f, [3]float64{beforeX, prevX, xi}, [3]float64{beforeF, prevF, fi}, &roots); perr != nil {
+					return roots, perr
 				}
 			}
 		}
@@ -373,8 +373,8 @@ func PressuresTs[T Float](t, s T) (PressuresTsResult[T], error) {
 		return PressuresTsResult[T]{}, err
 	}
 	f := func(p float64) (float64, error) {
-		st, err := pairsPt(p, tv)
-		return (st.S - sv) / math.Max(math.Abs(sv), 0.461526), err
+		st, perr := pairsPt(p, tv)
+		return (st.S - sv) / math.Max(math.Abs(sv), 0.461526), perr
 	}
 	found, err := pairsScan(pairsGeometric(pairsPTop(tv), 600), 600, f)
 	if err != nil {
