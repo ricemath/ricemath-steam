@@ -9,14 +9,19 @@ You do not need to know Rust to use it.
 
 ## Install
 
-The package has C code, so you need R and a C compiler. Install it from the source folder `r` with this command:
+You need R, a C compiler and Rust (`cargo`). The package uses the C library of the project, so first build that library, then install the package. Run these commands from a terminal, in an empty folder:
 
 ```sh
+git clone https://github.com/ricemath/ricemath-steam.git
+cd ricemath-steam
+cargo build --release -p ricemath-steam-capi
+export RICEMATH_STEAM_LIB_DIR="$PWD/target/release"
 R CMD INSTALL r
 ```
 
 - The package needs the `testthat` package only to run its tests.
 - It has no other R package to install.
+- The library is linked into the package when you install it. You can then delete the folder `ricemath-steam`.
 
 Load it like this:
 
@@ -300,8 +305,6 @@ Plain calls do not change. A call with plain numbers has the same type and the s
 You can also pass a measured value in place of a number, under the same function name. The package uses the S3 functions `nominal_value`, `std_dev` and `covariance` of the object that you pass. The call then gives a result that has a nominal value and a standard deviation for each output.
 
 ```r
-library(ricemathsteam)
-
 plain <- state_pt(3.0, 300.0)
 # `t` and `p` are measured objects of your own uncertainty package.
 measured <- state_pt(p, t)
