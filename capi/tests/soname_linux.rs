@@ -5,35 +5,50 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+type TestResult = Result<(), String>;
+
 const SHORT: &str = "libricemath_steam_capi.so";
 
-fn readelf_dynamic(path: &Path) -> String {
+fn readelf_dynamic(path: &Path) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(path)
         .output()
-        .expect("readelf runs");
-    assert!(out.status.success(), "readelf -d failed on {}", path.display());
-    String::from_utf8(out.stdout).expect("readelf output is UTF-8")
+        .map_err(|e| format!("readelf runs: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("readelf -d failed on {}", path.display()));
+    }
+    String::from_utf8(out.stdout).map_err(|e| format!("readelf output is UTF-8: {e}"))
 }
 
-fn shared_library() -> PathBuf {
+fn shared_library() -> Result<PathBuf, String> {
     // The cdylib is not always in the test profile folder, so build the package once when it is missing.
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root.join("target"));
+    let target =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root.join("target"), PathBuf::from);
     let lib = target.join("debug").join(SHORT);
     if !lib.is_file() {
         let status = Command::new(env!("CARGO"))
-            .args(["build", "--offline", "--locked", "-j", "2", "-p", "ricemath-steam-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "-j",
+                "2",
+                "-p",
+                "ricemath-steam-capi",
+            ])
             .current_dir(&root)
             .status()
-            .expect("cargo build runs");
-        assert!(status.success(), "cargo build of the C library failed");
+            .map_err(|e| format!("cargo build runs: {e}"))?;
+        if !status.success() {
+            return Err("cargo build of the C library failed".to_string());
+        }
     }
-    assert!(lib.is_file(), "shared library missing: {}", lib.display());
-    lib
+    if !lib.is_file() {
+        return Err(format!("shared library missing: {}", lib.display()));
+    }
+    Ok(lib)
 }
 
 fn soname_of(dynamic: &str) -> Option<String> {
@@ -55,20 +70,29 @@ fn needed_of(dynamic: &str) -> Vec<String> {
 }
 
 #[test]
-fn shared_library_has_soname_short_name() {
-    let lib = shared_library();
-    let dynamic = readelf_dynamic(&lib);
-    assert_eq!(soname_of(&dynamic).as_deref(), Some(SHORT));
+fn shared_library_has_soname_short_name() -> TestResult {
+    let lib = shared_library()?;
+    let dynamic = readelf_dynamic(&lib)?;
+    let soname = soname_of(&dynamic);
+    if soname.as_deref() == Some(SHORT) {
+        Ok(())
+    } else {
+        Err(format!("SONAME is {soname:?}, expected {SHORT}"))
+    }
 }
 
 #[test]
-fn program_linked_with_full_path_needs_only_short_name() {
-    let lib = shared_library();
+fn program_linked_with_full_path_needs_only_short_name() -> TestResult {
+    let lib = shared_library()?;
     let dir = std::env::temp_dir().join(format!("soname-link-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp folder");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("temp folder: {e}"))?;
     let src = dir.join("main.c");
     let exe = dir.join("main");
-    std::fs::write(&src, "const char *rm_steam_version(void);\nint main(void) { return rm_steam_version() == 0; }\n").expect("write source");
+    std::fs::write(
+        &src,
+        "const char *rm_steam_version(void);\nint main(void) { return rm_steam_version() == 0; }\n",
+    )
+    .map_err(|e| format!("write source: {e}"))?;
     let status = Command::new("cc")
         .arg("-std=c99")
         .arg(&src)
@@ -77,13 +101,18 @@ fn program_linked_with_full_path_needs_only_short_name() {
         .arg("-o")
         .arg(&exe)
         .status()
-        .expect("cc runs");
-    assert!(status.success(), "cc failed");
-    let needed = needed_of(&readelf_dynamic(&exe));
+        .map_err(|e| format!("cc runs: {e}"))?;
+    if !status.success() {
+        return Err("cc failed".to_string());
+    }
+    let dynamic = readelf_dynamic(&exe);
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(needed.iter().any(|n| n == SHORT), "NEEDED is {needed:?}");
-    assert!(
-        needed.iter().all(|n| !n.contains('/')),
-        "NEEDED has a path: {needed:?}"
-    );
+    let needed = needed_of(&dynamic?);
+    if !needed.iter().any(|n| n == SHORT) {
+        return Err(format!("NEEDED is {needed:?}"));
+    }
+    if needed.iter().any(|n| n.contains('/')) {
+        return Err(format!("NEEDED has a path: {needed:?}"));
+    }
+    Ok(())
 }
