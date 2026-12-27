@@ -1,7 +1,7 @@
 // Proves the gate fails closed before a build, and that workflow actions are pinned.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -257,47 +257,64 @@ test('an empty doi string in CITATION.cff still passes the release step', () => 
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+
 test('ci workflow runs the gate on push and pull request with pinned actions', () => {
   const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(ci, /^name: gate$/m);
   assert.match(ci, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
   assert.match(ci, /^permissions:\n  contents: read$/m);
   assert.match(ci, /^    runs-on: ubuntu-24\.04$/m);
-  assert.match(ci, /toolchain: 1\.100\.1/);
-  assert.match(ci, /components: clippy, rustfmt/);
-  assert.match(ci, /node-version: 22/);
-  assert.match(ci, /go-version: '1\.26\.11'/);
-  assert.match(ci, /cache: false/);
   assert.ok(ci.includes('bash .github/workflows/gate-setup.sh'));
   assert.ok(ci.includes('node --test .github/workflows/gate-prerequisites.mjs'));
   assert.ok(ci.includes('nice -n 10 tools/gate.sh'));
   const uses = ci.split('\n').filter((line) => line.includes('uses:'));
-  assert.match(ci, /fetch-depth: 0/);
-  assert.equal(uses.length, 4);
+  assert.equal(uses.length, 1);
   for (const line of uses) {
     assert.match(line, /^      - uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
   }
 });
 
-test('gate setup installs the prerequisite tools and fetches locked crates', () => {
+test('the gate job uses the shared image by its sha256 digest', () => {
+  const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.ok(ci.includes(`image: ${gateImage}`));
+  assert.equal(ci.includes('ghcr.io/ricemath/ricemath-gate:'), false);
+});
+
+test('the gate checkout has fetch-depth 0', () => {
+  const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(ci, /fetch-depth: 0/);
+});
+
+test('the gate job marks the workspace as a safe directory', () => {
+  const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.ok(ci.includes('git config --global --add safe.directory "$GITHUB_WORKSPACE"'));
+});
+
+test('gate setup installs no tool and fetches each tracked lockfile', () => {
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
   const syntax = spawnSync('bash', ['-n', new URL('./gate-setup.sh', import.meta.url).pathname], { encoding: 'utf8' });
   assert.equal(syntax.status, 0, syntax.stderr);
-  assert.ok(setup.includes('sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64'));
-  assert.ok(setup.includes('rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu'));
-  assert.ok(setup.includes('sudo npm install --global typescript@5.9.3'));
-  for (const pkg of ['eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7']) {
-    assert.ok(setup.includes(pkg), `setup does not install ${pkg}`);
+  for (const word of ['apt-get', 'apt install', 'rustup', 'npm install', 'pip install', 'go install', 'cargo install', 'curl ', 'wget ', 'sudo']) {
+    assert.equal(setup.includes(word), false, `setup installs a tool: ${word}`);
   }
-  assert.ok(setup.includes('ruff==0.17.6'));
-  assert.ok(setup.includes('pytest==9.2.0'));
-  assert.ok(setup.includes('miss_hit==0.9.44'));
-  assert.ok(setup.includes('mvdan.cc/gofumpt@v0.8.0'));
-  assert.ok(setup.includes('golang.org/x/tools/cmd/goimports@v0.31.0'));
-  assert.ok(setup.includes('honnef.co/go/tools/cmd/staticcheck@v0.8.2'));
-  assert.ok(setup.includes('github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0'));
-  assert.ok(setup.includes('cargo fetch --locked'));
-  assert.ok(setup.includes('--manifest-path'));
+  assert.ok(setup.includes("git ls-files '*Cargo.lock'"));
+  assert.ok(setup.includes('cargo fetch --locked --manifest-path'));
+});
+
+test('every workflow job that runs the gate uses the shared image', () => {
+  const dir = fileURLToPath(new URL('./', import.meta.url));
+  const runners = readdirSync(dir).filter((name) => name.endsWith('.yml') && readFileSync(join(dir, name), 'utf8').includes('tools/gate.sh'));
+  assert.ok(runners.includes('ci.yml'));
+  for (const name of runners) {
+    const text = readFileSync(join(dir, name), 'utf8');
+    assert.ok(text.includes(`image: ${gateImage}`), name);
+    assert.match(text, /fetch-depth: 0/, name);
+    assert.ok(text.includes('git config --global --add safe.directory "$GITHUB_WORKSPACE"'), name);
+    assert.equal(text.includes('dtolnay/rust-toolchain'), false, name);
+    assert.equal(text.includes('actions/setup-node'), false, name);
+    assert.equal(text.includes('actions/setup-go'), false, name);
+  }
 });
 
 function runVersionCheck(pythonVersion) {
