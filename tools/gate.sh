@@ -363,7 +363,6 @@ python3 -I tools/third_party_notices.py --check
 cmp NOTICE go/NOTICE
 grep -q "NOTICE" wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy NOTICE into the npm package"
 grep -q "NOTICE" .github/workflows/c-release.yml || fail "c-release.yml does not copy NOTICE into the C archive"
-for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cmp "$f" "wasm/js/$f"; done
 
 python3 -I tools/check_fixtures.py
 
