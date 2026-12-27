@@ -26,14 +26,14 @@ ricemath-steam = "0.1"
 ```
 
 For `no_std`, set `default-features = false` on the dependency.
-The crate has three releases on crates.io: 0.1.0, 0.1.1 and 0.1.2.
+The crate is on crates.io.
 It works on every platform that Rust supports, because it has no native code.
 Import the items from the crate root, for example `use ricemath_steam::{Error, state_pt};`.
 
 This page is for Rust. The other languages are in the Languages line at the top:
 
-- Python: `pip install pyrmathsteam` (PyPI, version 0.1.2).
-- JavaScript and TypeScript: `npm install @ricemath/steam` (npm, version 0.1.1, Node 22 or later).
+- Python: `pip install pyrmathsteam` (PyPI).
+- JavaScript and TypeScript: `npm install @ricemath/steam` (npm, Node 22 or later).
 - Go: `go get ricemath.com/steam@v0.1.2` (proxy.golang.org). To build it from a checkout instead, see [the Go page](https://github.com/ricemath/ricemath-steam/blob/main/docs/go.md).
 - Perl: `cpanm Math::RiceMath::Steam` (CPAN). See [the Perl page](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) for the C library and the install steps.
 - C, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build them from a checkout.

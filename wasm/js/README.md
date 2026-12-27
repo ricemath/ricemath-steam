@@ -10,7 +10,6 @@ This library tells you the properties of water and steam. A property is a measur
 npm install @ricemath/steam
 ```
 
-- Version 0.1.1 is on npm (released 2026-12-10).
 - The package needs Node 22 or later, or a browser with WebAssembly and ES modules.
 - The package is an ES module only, has no dependency and has TypeScript types (`steam.d.ts`).
 - The code is a WebAssembly module (`steam.wasm`). It has no native part, so it runs on every platform that runs Node or a browser.
