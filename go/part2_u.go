@@ -17,6 +17,15 @@ func regionDuals(r Region, p, t Dual) [10]Dual {
 	return stateDuals(p, t, pi, tau, &g)
 }
 
+// regionOrZero is the region of p and t; an input outside the range gives the zero region, as the plain call has rejected it before.
+func regionOrZero(p, t float64) Region {
+	r, err := RegionOf(p, t)
+	if err != nil {
+		return 0
+	}
+	return r
+}
+
 func valuesOf(d [10]Dual) []float64 {
 	v := make([]float64, len(d))
 	for i, x := range d {
@@ -60,7 +69,7 @@ func ptSeams(nStep func(r, o Region, p, t float64) []float64) []Seam {
 			return x[0] - satPressure64(x[1]), []float64{1, -satSlope64(x[1])}
 		},
 		Step: func(x []float64) []float64 {
-			r, _ := RegionOf(x[0], x[1])
+			r := regionOrZero(x[0], x[1])
 			return nStep(r, otherRegion(r, true), satPressure64(x[1]), x[1])
 		},
 	}, {
@@ -72,7 +81,7 @@ func ptSeams(nStep func(r, o Region, p, t float64) []float64) []Seam {
 			return x[1] - 1073.15, []float64{0, 1}
 		},
 		Step: func(x []float64) []float64 {
-			r, _ := RegionOf(x[0], x[1])
+			r := regionOrZero(x[0], x[1])
 			return nStep(r, otherRegion(r, false), x[0], 1073.15)
 		},
 	}}
@@ -80,7 +89,7 @@ func ptSeams(nStep func(r, o Region, p, t float64) []float64) []Seam {
 
 // seamRegion is the region of the formula on the other side of the seam flagged in flip.
 func seamRegion(x []float64, flip []bool) Region {
-	r, _ := RegionOf(x[0], x[1])
+	r := regionOrZero(x[0], x[1])
 	return otherRegion(r, flip[0])
 }
 
@@ -96,8 +105,11 @@ func statePtFormula(pmax float64) Formula {
 			if err != nil {
 				return nil, nil, err
 			}
-			r, _ := RegionOf(x[0], x[1])
-			_, g, _ := eval(x, r)
+			r := regionOrZero(x[0], x[1])
+			_, g, err := eval(x, r)
+			if err != nil {
+				return nil, nil, err
+			}
 			return stateVals(s), g, nil
 		},
 		Seams: ptSeams(func(r, o Region, p, t float64) []float64 {
@@ -173,8 +185,11 @@ func thermalCoefficientsPtFormula() Formula {
 			if err != nil {
 				return nil, nil, err
 			}
-			r, _ := RegionOf(x[0], x[1])
-			_, g, _ := eval(x, r)
+			r := regionOrZero(x[0], x[1])
+			_, g, err := eval(x, r)
+			if err != nil {
+				return nil, nil, err
+			}
 			return c[:], g, nil
 		},
 		Seams: seams,
@@ -280,7 +295,7 @@ func inverseFormula(name string) Formula {
 			if err != nil {
 				return nil, nil, err
 			}
-			r, _ := RegionOf(x[0], s.T)
+			r := regionOrZero(x[0], s.T)
 			d := regionDuals(r, DualVar(x[0], 0, 2), DualVar(s.T, 1, 2))
 			fx := d[idx].D
 			tn := Dual{V: s.T, D: []float64{-fx[0] / fx[1], 1 / fx[1]}}

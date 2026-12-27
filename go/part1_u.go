@@ -105,7 +105,10 @@ func region5InverseOf[T Numeric](name string, value, stdDev []T, corr [][]float6
 	// The limits of h and s depend on p: add their near_limit warning.
 	p, x, ux := toF64(value[0]), toF64(value[1]), toF64(stdDev[1])
 	prop := func(t float64) float64 {
-		s, _ := region5Eval[float64](p, t)
+		s, err := region5Eval[float64](p, t)
+		if err != nil {
+			return 0
+		}
 		if name == "s" {
 			return s.S
 		}

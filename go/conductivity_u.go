@@ -196,7 +196,7 @@ func conductivityRegionDuals(r Region, p, t Dual) [10]Dual {
 }
 
 func conductivityPtState(x []float64) [10]Dual {
-	r, _ := RegionOf(x[0], x[1])
+	r := regionOrZero(x[0], x[1])
 	return conductivityRegionDuals(r, DualVar(x[0], 0, 2), DualVar(x[1], 1, 2))
 }
 
@@ -226,7 +226,7 @@ func conductivityPtFormula(pmax float64, regionSeams, density bool) Formula {
 			if err != nil {
 				return nil, nil, err
 			}
-			r, _ := RegionOf(x[0], x[1])
+			r := regionOrZero(x[0], x[1])
 			return []float64{v}, [][]float64{conductivityOf(r, conductivityPtState(x)).D}, nil
 		},
 		Seams: append(seams, dens...),
@@ -260,7 +260,7 @@ func ThermalConductivityPropagate[T Numeric](value, stdDev []T, corr [][]float64
 	if _, err := ThermalConductivity(value[0], value[1]); err != nil {
 		return Propagated[T]{}, err
 	}
-	region, _ := RegionOf(x[0], x[1])
+	region := regionOrZero(x[0], x[1])
 	pmax := 100.0
 	if x[1] > 1073.15 {
 		pmax = 50
