@@ -203,13 +203,32 @@ func (opts StatsOptions) shape() (bins, nGroups int, low, high float64, err erro
 	return bins, nGroups, low, high, nil
 }
 
+func (opts StatsOptions) prepare() (*cStats, error) {
+	bins, nGroups, low, high, err := opts.shape()
+	if err != nil {
+		return nil, err
+	}
+	cs := newCStats(len(opts.Limits), len(opts.Groups), nGroups, bins)
+	cs.p.column, cs.p.first_row = C.size_t(opts.Column), C.uint64_t(opts.FirstRow)
+	cs.p.n_limits, cs.p.bins, cs.p.low, cs.p.high = C.size_t(len(opts.Limits)), C.size_t(bins), C.double(low), C.double(high)
+	cs.p.n_groups, cs.p.n_group_ids = C.size_t(nGroups), C.size_t(len(opts.Groups))
+	for k, v := range opts.Limits {
+		*(*C.double)(unsafe.Add(unsafe.Pointer(cs.limits), 8*k)) = C.double(v)
+	}
+	for k, v := range opts.Groups {
+		*(*C.uint32_t)(unsafe.Add(unsafe.Pointer(cs.ids), 4*k)) = C.uint32_t(v)
+	}
+	return cs, nil
+}
+
 // BulkStats is Bulk with statistics: the same call into the C library, with a statistics options
 // value. Bulk is unchanged. The statistics are calculated in the library.
 func BulkStats(name string, opts StatsOptions, columns ...[]float64) (BulkStatsResult, error) {
-	bins, nGroups, low, high, err := opts.shape()
+	cs, err := opts.prepare()
 	if err != nil {
 		return BulkStatsResult{}, err
 	}
+	defer cs.free()
 	cname := C.CString(name)
 	defer C.free(unsafe.Pointer(cname))
 	id := C.rm_steam_function_id(cname)
@@ -244,17 +263,6 @@ func BulkStats(name string, opts StatsOptions, columns ...[]float64) (BulkStatsR
 		if i < len(columns) {
 			lens[i] = C.size_t(len(columns[i]))
 		}
-	}
-	cs := newCStats(len(opts.Limits), len(opts.Groups), nGroups, bins)
-	defer cs.free()
-	cs.p.column, cs.p.first_row = C.size_t(opts.Column), C.uint64_t(opts.FirstRow)
-	cs.p.n_limits, cs.p.bins, cs.p.low, cs.p.high = C.size_t(len(opts.Limits)), C.size_t(bins), C.double(low), C.double(high)
-	cs.p.n_groups, cs.p.n_group_ids = C.size_t(nGroups), C.size_t(len(opts.Groups))
-	for k, v := range opts.Limits {
-		*(*C.double)(unsafe.Add(unsafe.Pointer(cs.limits), 8*k)) = C.double(v)
-	}
-	for k, v := range opts.Groups {
-		*(*C.uint32_t)(unsafe.Add(unsafe.Pointer(cs.ids), 4*k)) = C.uint32_t(v)
 	}
 	out := make([]float64, max(10*rows, 1))
 	status := make([]int32, max(rows, 1))

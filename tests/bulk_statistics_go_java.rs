@@ -32,7 +32,7 @@ fn language_tests_exist_and_gate_runs_them() {
         "NoValues",
         "AllFailed",
         "UnchangedAndStatsWithNoOptionsSameBits",
-        "var plain func(string, ...[]float64) (BulkResult, error)\n\tplain = Bulk",
+        "var _ func(string, ...[]float64) (BulkResult, error) = Bulk",
     ] {
         assert!(go.contains(key), "Go test: {key}");
     }

@@ -7,6 +7,8 @@ import (
 	"testing"
 )
 
+var _ func(string, ...[]float64) (BulkResult, error) = Bulk
+
 func temps(n int) []float64 {
 	t := make([]float64, n)
 	for i := range t {
@@ -91,8 +93,7 @@ func TestBulkStatsAgreeWithPlainResults(t *testing.T) {
 
 // Scenario: the plain function is unchanged and a call with no statistics gives the same bits.
 func TestBulkUnchangedAndStatsWithNoOptionsSameBits(t *testing.T) {
-	var plain func(string, ...[]float64) (BulkResult, error)
-	plain = Bulk
+	plain := Bulk
 	x := temps(100)
 	a, err := plain("saturation_pressure", x)
 	if err != nil {
