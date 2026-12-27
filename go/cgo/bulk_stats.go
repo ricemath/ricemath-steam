@@ -181,29 +181,34 @@ func (s *cStats) read(hasHist bool) Statistics {
 	return st
 }
 
-// BulkStats is Bulk with statistics: the same call into the C library, with a statistics options
-// value. Bulk is unchanged. The statistics are calculated in the library.
-func BulkStats(name string, opts StatsOptions, columns ...[]float64) (BulkStatsResult, error) {
+func (opts StatsOptions) shape() (bins, nGroups int, low, high float64, err error) {
 	if len(opts.Limits) > maxLimits {
-		return BulkStatsResult{}, fmt.Errorf("steamcgo: at most %d limits", maxLimits)
+		return 0, 0, 0, 0, fmt.Errorf("steamcgo: at most %d limits", maxLimits)
 	}
-	bins := 0
-	var low, high float64
 	if h := opts.Histogram; h != nil {
 		if h.Bins < 1 || !(h.Low < h.High) {
-			return BulkStatsResult{}, errors.New("steamcgo: the histogram needs Low < High and at least 1 bin")
+			return 0, 0, 0, 0, errors.New("steamcgo: the histogram needs Low < High and at least 1 bin")
 		}
 		bins, low, high = h.Bins, h.Low, h.High
 	}
-	nGroups := 0
 	for _, g := range opts.Groups {
 		if g < 0 || g >= maxGroups {
-			return BulkStatsResult{}, fmt.Errorf("steamcgo: group numbers are 0 to %d", maxGroups-1)
+			return 0, 0, 0, 0, fmt.Errorf("steamcgo: group numbers are 0 to %d", maxGroups-1)
 		}
 		nGroups = max(nGroups, g+1)
 	}
 	if opts.Column < 0 || opts.FirstRow < 0 {
-		return BulkStatsResult{}, errors.New("steamcgo: Column and FirstRow must not be negative")
+		return 0, 0, 0, 0, errors.New("steamcgo: Column and FirstRow must not be negative")
+	}
+	return bins, nGroups, low, high, nil
+}
+
+// BulkStats is Bulk with statistics: the same call into the C library, with a statistics options
+// value. Bulk is unchanged. The statistics are calculated in the library.
+func BulkStats(name string, opts StatsOptions, columns ...[]float64) (BulkStatsResult, error) {
+	bins, nGroups, low, high, err := opts.shape()
+	if err != nil {
+		return BulkStatsResult{}, err
 	}
 	cname := C.CString(name)
 	defer C.free(unsafe.Pointer(cname))

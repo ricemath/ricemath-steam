@@ -16,8 +16,8 @@ func temps(n int) []float64 {
 }
 
 // referenceOf calculates the figures of the plain results in the test, to check the library.
-func referenceOf(t *testing.T, x []float64, from, to int) (count, failed uint64, min, max, mean float64) {
-	min, max = math.Inf(1), math.Inf(-1)
+func referenceOf(x []float64, from, to int) (count, failed uint64, minimum, maximum, mean float64) {
+	minimum, maximum = math.Inf(1), math.Inf(-1)
 	var sum float64
 	for _, v := range x[from:to] {
 		p, err := SaturationPressure(v)
@@ -27,12 +27,23 @@ func referenceOf(t *testing.T, x []float64, from, to int) (count, failed uint64,
 		}
 		count++
 		sum += p
-		min, max = math.Min(min, p), math.Max(max, p)
+		minimum, maximum = math.Min(minimum, p), math.Max(maximum, p)
 	}
-	return count, failed, min, max, sum / float64(count)
+	return count, failed, minimum, maximum, sum / float64(count)
 }
 
-func close(a, b float64) bool { return math.Abs(a-b) <= 1e-12*math.Max(1, math.Abs(b)) }
+func statsClose(a, b float64) bool { return math.Abs(a-b) <= 1e-12*math.Max(1, math.Abs(b)) }
+
+func checkReferenceSummary(t *testing.T, s Summary, x []float64) {
+	t.Helper()
+	count, failed, minimum, maximum, mean := referenceOf(x, 0, len(x))
+	if s.Count != count || s.Failed != failed || !s.HasMin || !s.HasMax || !bitsEqual(s.Min, minimum) || !bitsEqual(s.Max, maximum) || !statsClose(s.Mean, mean) {
+		t.Fatalf("summary %+v, want %d %d %v %v %v", s, count, failed, minimum, maximum, mean)
+	}
+	if failed == 0 {
+		t.Fatal("the rows must have failed rows")
+	}
+}
 
 // Scenario: the statistics of the reference rows equal the Rust result (summary, limits, histogram, groups).
 func TestBulkStatsAgreeWithPlainResults(t *testing.T) {
@@ -46,14 +57,8 @@ func TestBulkStatsAgreeWithPlainResults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	count, failed, min, max, mean := referenceOf(t, x, 0, len(x))
-	s := r.Stats.Summary
-	if s.Count != count || s.Failed != failed || !s.HasMin || !s.HasMax || !bitsEqual(s.Min, min) || !bitsEqual(s.Max, max) || !close(s.Mean, mean) {
-		t.Fatalf("summary %+v, want %d %d %v %v %v", s, count, failed, min, max, mean)
-	}
-	if failed == 0 {
-		t.Fatal("the rows must have failed rows")
-	}
+	checkReferenceSummary(t, r.Stats.Summary, x)
+	count := r.Stats.Summary.Count
 	if len(r.Stats.Limits) != 2 || r.Stats.Limits[0].Below+r.Stats.Limits[0].AtOrAbove != count {
 		t.Fatalf("limits %+v", r.Stats.Limits)
 	}
@@ -86,7 +91,8 @@ func TestBulkStatsAgreeWithPlainResults(t *testing.T) {
 
 // Scenario: the plain function is unchanged and a call with no statistics gives the same bits.
 func TestBulkUnchangedAndStatsWithNoOptionsSameBits(t *testing.T) {
-	var plain func(string, ...[]float64) (BulkResult, error) = Bulk
+	var plain func(string, ...[]float64) (BulkResult, error)
+	plain = Bulk
 	x := temps(100)
 	a, err := plain("saturation_pressure", x)
 	if err != nil {
@@ -147,7 +153,7 @@ func TestBulkStatsMerge(t *testing.T) {
 	w, s := whole.Stats, m
 	if s.Summary.Count != w.Summary.Count || s.Summary.Failed != w.Summary.Failed ||
 		!bitsEqual(s.Summary.Min, w.Summary.Min) || !bitsEqual(s.Summary.Max, w.Summary.Max) ||
-		s.Summary.MinRow != w.Summary.MinRow || !close(s.Summary.Mean, w.Summary.Mean) || !close(s.Summary.StdDev, w.Summary.StdDev) {
+		s.Summary.MinRow != w.Summary.MinRow || !statsClose(s.Summary.Mean, w.Summary.Mean) || !statsClose(s.Summary.StdDev, w.Summary.StdDev) {
 		t.Fatalf("merged %+v, whole %+v", s.Summary, w.Summary)
 	}
 	if s.Limits[0] != w.Limits[0] || s.Histogram.Below != w.Histogram.Below {
