@@ -3,18 +3,19 @@
 
 use std::path::PathBuf;
 use std::process::Command;
+mod library;
+use library::library;
 
 use ricemath_steam::whole_task::steam_state;
 
 fn setup() -> Option<(PathBuf, PathBuf)> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    let exe = std::env::current_exe().ok()?;
-    let lib = exe.parent()?.parent()?.join("libricemath_steam_capi.so");
+    let lib = library(&root, "libricemath_steam_capi.so");
     let have_pytest = Command::new("python3")
         .args(["-c", "import pytest"])
         .status()
         .is_ok_and(|s| s.success());
-    if have_pytest && lib.is_file() {
+    if have_pytest {
         Some((root, lib))
     } else {
         None

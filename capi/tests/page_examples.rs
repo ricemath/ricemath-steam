@@ -3,6 +3,8 @@
 #[cfg(test)]
 #[cfg(all(unix, not(target_env = "musl")))]
 mod tool_present;
+#[cfg(test)]
+mod library;
 
 #[cfg(test)]
 #[cfg(all(unix, not(target_env = "musl")))]
@@ -11,6 +13,7 @@ mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;
+    use super::library::library;
 
     const PAGE: &str = include_str!("../../docs/c-api.md");
     const HEADER: &str = include_str!("../include/ricemath_steam.h");
@@ -49,19 +52,6 @@ mod tests {
 
     fn root() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
-    }
-
-    fn library() -> PathBuf {
-        let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
-        let status = Command::new(cargo)
-            .args(["build", "--offline", "-p", "ricemath-steam-capi", "--lib"])
-            .current_dir(root())
-            .status()
-            .unwrap();
-        assert!(status.success(), "the C library builds");
-        let lib = root().join("target/debug/libricemath_steam_capi.a");
-        assert!(lib.is_file(), "the static library exists");
-        lib
     }
 
     fn run_example(dir: &Path, lib: &Path, index: usize, code: &str) -> String {
@@ -107,7 +97,7 @@ mod tests {
         assert!(all.len() >= 37, "found {} examples", all.len());
         let dir = std::env::temp_dir().join(format!("ricemath-steam-page-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
-        let lib = library();
+        let lib = library(&root(), "libricemath_steam_capi.a");
         for (index, example) in all.iter().enumerate() {
             let out = run_example(&dir, &lib, index, &example.code);
             assert_eq!(out, example.expected, "example {index}");
