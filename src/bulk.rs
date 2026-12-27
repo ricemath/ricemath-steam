@@ -655,7 +655,6 @@ pub fn call_batch_f32(
     run(function, inputs, outputs, row_status)
 }
 
- 
 fn check_batch_counts(
     f: &Function,
     inputs: &[&[f64]],
