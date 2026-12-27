@@ -165,7 +165,7 @@ func pairsScan(x func(int) float64, n int, f pairsFn) (pairsRoots, error) {
 		if hasBefore && hasPrev {
 			same := (beforeF < 0) == (prevF < 0) && (prevF < 0) == (fi < 0)
 			if same && math.Abs(prevF) < math.Abs(beforeF) && math.Abs(prevF) < math.Abs(fi) && math.Abs(prevF) < 1.0e-3 {
-				if err := pairsExtremum(f, [3]float64{beforeX, prevX, xi}, [3]float64{beforeF, prevF, fi}, &roots); err != nil {
+				if err = pairsExtremum(f, [3]float64{beforeX, prevX, xi}, [3]float64{beforeF, prevF, fi}, &roots); err != nil {
 					return roots, err
 				}
 			}

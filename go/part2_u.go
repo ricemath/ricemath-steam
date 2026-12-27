@@ -17,7 +17,16 @@ func regionDuals(r Region, p, t Dual) [10]Dual {
 	return stateDuals(p, t, pi, tau, &g)
 }
 
-func valuesOf(d [10]Dual) []float64 {
+// regionOrZero is the region of p and t; an input outside the range gives the zero region, as the plain call has rejected it before.
+func regionOrZero(p, t float64) Region {
+	r, err := RegionOf(p, t)
+	if err != nil {
+		return 0
+	}
+	return r
+}
+
+func valuesOf(d *[10]Dual) []float64 {
 	v := make([]float64, len(d))
 	for i, x := range d {
 		v[i] = x.V
@@ -25,7 +34,7 @@ func valuesOf(d [10]Dual) []float64 {
 	return v
 }
 
-func stepBetween(a, b [10]Dual) []float64 {
+func stepBetween(a, b *[10]Dual) []float64 {
 	s := make([]float64, len(a))
 	for i := range a {
 		s[i] = math.Abs(a[i].V - b[i].V)
@@ -60,7 +69,7 @@ func ptSeams(nStep func(r, o Region, p, t float64) []float64) []Seam {
 			return x[0] - satPressure64(x[1]), []float64{1, -satSlope64(x[1])}
 		},
 		Step: func(x []float64) []float64 {
-			r, _ := RegionOf(x[0], x[1])
+			r := regionOrZero(x[0], x[1])
 			return nStep(r, otherRegion(r, true), satPressure64(x[1]), x[1])
 		},
 	}, {
@@ -72,7 +81,7 @@ func ptSeams(nStep func(r, o Region, p, t float64) []float64) []Seam {
 			return x[1] - 1073.15, []float64{0, 1}
 		},
 		Step: func(x []float64) []float64 {
-			r, _ := RegionOf(x[0], x[1])
+			r := regionOrZero(x[0], x[1])
 			return nStep(r, otherRegion(r, false), x[0], 1073.15)
 		},
 	}}
@@ -80,14 +89,14 @@ func ptSeams(nStep func(r, o Region, p, t float64) []float64) []Seam {
 
 // seamRegion is the region of the formula on the other side of the seam flagged in flip.
 func seamRegion(x []float64, flip []bool) Region {
-	r, _ := RegionOf(x[0], x[1])
+	r := regionOrZero(x[0], x[1])
 	return otherRegion(r, flip[0])
 }
 
 func statePtFormula(pmax float64) Formula {
 	eval := func(x []float64, r Region) ([]float64, [][]float64, error) {
 		d := regionDuals(r, DualVar(x[0], 0, 2), DualVar(x[1], 1, 2))
-		return valuesOf(d), gradsOf(d), nil
+		return valuesOf(&d), gradsOf(&d), nil
 	}
 	return Formula{
 		Inputs: []Input{{"p", 0, pmax}, {"t", 273.15, 2273.15}},
@@ -96,13 +105,17 @@ func statePtFormula(pmax float64) Formula {
 			if err != nil {
 				return nil, nil, err
 			}
-			r, _ := RegionOf(x[0], x[1])
-			_, g, _ := eval(x, r)
+			r := regionOrZero(x[0], x[1])
+			_, g, err := eval(x, r)
+			if err != nil {
+				return nil, nil, err
+			}
 			return stateVals(s), g, nil
 		},
 		Seams: ptSeams(func(r, o Region, p, t float64) []float64 {
 			c := func(q Region) [10]Dual { return regionDuals(q, DualConst(p, 2), DualConst(t, 2)) }
-			return stepBetween(c(r), c(o))
+			cr, co := c(r), c(o)
+			return stepBetween(&cr, &co)
 		}),
 		Side: func(x []float64, flip []bool) ([]float64, [][]float64, error) {
 			return eval(x, seamRegion(x, flip))
@@ -110,7 +123,7 @@ func statePtFormula(pmax float64) Formula {
 	}
 }
 
-func stateOfRegion[T Numeric](f Formula, plain func() error, value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
+func stateOfRegion[T Numeric](f *Formula, plain func() error, value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
 	return stateOf(f, plain, value, stdDev, corr)
 }
 
@@ -125,7 +138,7 @@ func StatePtPropagate[T Numeric](value, stdDev []T, corr [][]float64) (Uncertain
 	if len(value) == 2 && toF64(value[1]) > 1073.15 {
 		pmax = 50
 	}
-	return stateOfRegion(statePtFormula(pmax), func() error { _, e := StatePt(value[0], value[1]); return e }, value, stdDev, corr)
+	return stateOfRegion(ptr(statePtFormula(pmax)), func() error { _, e := StatePt(value[0], value[1]); return e }, value, stdDev, corr)
 }
 
 func coefDuals(r Region, p, t Dual) []Dual {
@@ -173,8 +186,11 @@ func thermalCoefficientsPtFormula() Formula {
 			if err != nil {
 				return nil, nil, err
 			}
-			r, _ := RegionOf(x[0], x[1])
-			_, g, _ := eval(x, r)
+			r := regionOrZero(x[0], x[1])
+			_, g, err := eval(x, r)
+			if err != nil {
+				return nil, nil, err
+			}
 			return c[:], g, nil
 		},
 		Seams: seams,
@@ -191,7 +207,7 @@ func ThermalCoefficientsPtU[T Numeric](p, t Measured[T]) ([3]Propagated[T], erro
 
 // ThermalCoefficientsPtPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func ThermalCoefficientsPtPropagate[T Numeric](value, stdDev []T, corr [][]float64) ([3]Propagated[T], error) {
-	out, err := propagateMulti(thermalCoefficientsPtFormula(), func() error {
+	out, err := propagateMulti(ptr(thermalCoefficientsPtFormula()), func() error {
 		_, e := ThermalCoefficientsPt(value[0], value[1])
 		return e
 	}, value, stdDev, corr)
@@ -213,7 +229,8 @@ func saturatedFormula(liquid bool) Formula {
 				return nil, nil, err
 			}
 			pv := Dual{V: satPressure64(x[0]), D: []float64{satSlope64(x[0])}}
-			return stateVals(s), gradsOf(regionDuals(r, pv, DualVar(x[0], 0, 1))), nil
+			dv := regionDuals(r, pv, DualVar(x[0], 0, 1))
+			return stateVals(s), gradsOf(&dv), nil
 		},
 	}
 }
@@ -225,7 +242,7 @@ func SaturatedLiquidU[T Numeric](t Measured[T]) (UncertainState[T], error) {
 
 // SaturatedLiquidPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func SaturatedLiquidPropagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	return stateOf(saturatedFormula(true), func() error { _, e := SaturatedLiquid(value[0]); return e }, value, stdDev, corr)
+	return stateOf(ptr(saturatedFormula(true)), func() error { _, e := SaturatedLiquid(value[0]); return e }, value, stdDev, corr)
 }
 
 // SaturatedVaporU is SaturatedVapor with the uncertainty of t. The slope of p is the saturation slope.
@@ -235,7 +252,7 @@ func SaturatedVaporU[T Numeric](t Measured[T]) (UncertainState[T], error) {
 
 // SaturatedVaporPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func SaturatedVaporPropagate[T Numeric](value, stdDev []T, corr [][]float64) (UncertainState[T], error) {
-	return stateOf(saturatedFormula(false), func() error { _, e := SaturatedVapor(value[0]); return e }, value, stdDev, corr)
+	return stateOf(ptr(saturatedFormula(false)), func() error { _, e := SaturatedVapor(value[0]); return e }, value, stdDev, corr)
 }
 
 // gapWarning is the near_limit warning of the inverse input x against the limits of its phase at p.
@@ -280,11 +297,12 @@ func inverseFormula(name string) Formula {
 			if err != nil {
 				return nil, nil, err
 			}
-			r, _ := RegionOf(x[0], s.T)
+			r := regionOrZero(x[0], s.T)
 			d := regionDuals(r, DualVar(x[0], 0, 2), DualVar(s.T, 1, 2))
 			fx := d[idx].D
 			tn := Dual{V: s.T, D: []float64{-fx[0] / fx[1], 1 / fx[1]}}
-			return stateVals(s), gradsOf(regionDuals(r, DualVar(x[0], 0, 2), tn)), nil
+			dv := regionDuals(r, DualVar(x[0], 0, 2), tn)
+			return stateVals(s), gradsOf(&dv), nil
 		},
 	}
 }
@@ -294,7 +312,7 @@ func inverseOf[T Numeric](name string, value, stdDev []T, corr [][]float64) (Unc
 	if name == "s" {
 		plain = func() error { _, e := StatePs(value[0], value[1]); return e }
 	}
-	s, err := stateOf(inverseFormula(name), plain, value, stdDev, corr)
+	s, err := stateOf(ptr(inverseFormula(name)), plain, value, stdDev, corr)
 	if err != nil {
 		return s, err
 	}
@@ -442,7 +460,7 @@ func WetPropertiesPxU[T Numeric](p, x Measured[T]) ([4]Propagated[T], error) {
 
 // WetPropertiesPxPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func WetPropertiesPxPropagate[T Numeric](value, stdDev []T, corr [][]float64) ([4]Propagated[T], error) {
-	out, err := propagateMulti(wetFormula(), func() error {
+	out, err := propagateMulti(ptr(wetFormula()), func() error {
 		_, e := WetPropertiesPx(value[0], value[1])
 		return e
 	}, value, stdDev, corr)
@@ -450,3 +468,6 @@ func WetPropertiesPxPropagate[T Numeric](value, stdDev []T, corr [][]float64) ([
 	copy(r[:], out)
 	return r, err
 }
+
+// ptr is the address of a copy of v: it passes a Formula by pointer.
+func ptr[V any](v V) *V { return &v }

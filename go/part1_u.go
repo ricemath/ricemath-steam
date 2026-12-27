@@ -3,7 +3,7 @@ package steam
 // This file holds the U and Propagate forms of the first half of the missing list (see CHANGELOG.md).
 
 // propagateMulti checks the inputs, runs the plain call for its error, and propagates all outputs.
-func propagateMulti[T Numeric](f Formula, plain func() error, value, stdDev []T, corr [][]float64) ([]Propagated[T], error) {
+func propagateMulti[T Numeric](f *Formula, plain func() error, value, stdDev []T, corr [][]float64) ([]Propagated[T], error) {
 	in, err := measuredOf(value, stdDev, len(f.Inputs))
 	if err != nil {
 		return nil, err
@@ -18,7 +18,7 @@ func propagateMulti[T Numeric](f Formula, plain func() error, value, stdDev []T,
 	if err := plain(); err != nil {
 		return nil, err
 	}
-	return PropagateAll(f, in, corr)
+	return PropagateAll(*f, in, corr)
 }
 
 func region5CoefficientsFormula() Formula {
@@ -51,7 +51,7 @@ func Region5ThermalCoefficientsU[T Numeric](p, t Measured[T]) ([3]Propagated[T],
 
 // Region5ThermalCoefficientsPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func Region5ThermalCoefficientsPropagate[T Numeric](value, stdDev []T, corr [][]float64) ([3]Propagated[T], error) {
-	out, err := propagateMulti(region5CoefficientsFormula(), func() error {
+	out, err := propagateMulti(ptr(region5CoefficientsFormula()), func() error {
 		_, e := Region5ThermalCoefficients(value[0], value[1])
 		return e
 	}, value, stdDev, corr)
@@ -98,14 +98,17 @@ func region5InverseOf[T Numeric](name string, value, stdDev []T, corr [][]float6
 	if name == "s" {
 		plain = func() error { _, e := Region5Ps(value[0], value[1]); return e }
 	}
-	out, err := propagateMulti(region5InverseState(name), plain, value, stdDev, corr)
+	out, err := propagateMulti(ptr(region5InverseState(name)), plain, value, stdDev, corr)
 	if err != nil {
 		return UncertainState[T]{}, err
 	}
 	// The limits of h and s depend on p: add their near_limit warning.
 	p, x, ux := toF64(value[0]), toF64(value[1]), toF64(stdDev[1])
 	prop := func(t float64) float64 {
-		s, _ := region5Eval[float64](p, t)
+		s, err := region5Eval[float64](p, t)
+		if err != nil {
+			return 0
+		}
 		if name == "s" {
 			return s.S
 		}
