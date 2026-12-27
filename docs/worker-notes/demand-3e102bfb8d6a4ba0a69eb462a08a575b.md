@@ -4,3 +4,4 @@
 - Workflow sdist job calls the script; gate calls it too; add tests/build_sdist_script.rs (script + workflow scan).
 - script, workflow, gate step, tests/build_sdist_script.rs written; running focused test
 - committed; running lint_standard + workflow test
+- last: committed 0141a5e6; tests 3/3 pass; lint_standard pass; full gate not run. Done.
