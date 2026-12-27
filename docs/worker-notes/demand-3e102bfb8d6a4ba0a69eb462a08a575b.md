@@ -3,3 +3,4 @@
 - Plan: add build_sdist.sh (move the 3 licence files out of python/, run maturin sdist, restore in EXIT trap).
 - Workflow sdist job calls the script; gate calls it too; add tests/build_sdist_script.rs (script + workflow scan).
 - script, workflow, gate step, tests/build_sdist_script.rs written; running focused test
+- committed; running lint_standard + workflow test
