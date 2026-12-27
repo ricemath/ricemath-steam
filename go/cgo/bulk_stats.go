@@ -221,6 +221,21 @@ func (opts StatsOptions) prepare() (*cStats, error) {
 	return cs, nil
 }
 
+func statsInputs(columns [][]float64) (ptr [3]*C.double, lens [3]C.size_t) {
+	spare := make([]float64, 1)
+	for i := range ptr {
+		c := spare
+		if i < len(columns) && len(columns[i]) > 0 {
+			c = columns[i]
+		}
+		ptr[i] = (*C.double)(unsafe.Pointer(&c[0]))
+		if i < len(columns) {
+			lens[i] = C.size_t(len(columns[i]))
+		}
+	}
+	return ptr, lens
+}
+
 // BulkStats is Bulk with statistics: the same call into the C library, with a statistics options
 // value. Bulk is unchanged. The statistics are calculated in the library.
 func BulkStats(name string, opts StatsOptions, columns ...[]float64) (BulkStatsResult, error) {
@@ -251,19 +266,7 @@ func BulkStats(name string, opts StatsOptions, columns ...[]float64) (BulkStatsR
 	if rows == 0 && allOne(columns) {
 		rows = 1
 	}
-	var ptr [3]*C.double
-	var lens [3]C.size_t
-	spare := make([]float64, 1)
-	for i := range ptr {
-		c := spare
-		if i < len(columns) && len(columns[i]) > 0 {
-			c = columns[i]
-		}
-		ptr[i] = (*C.double)(unsafe.Pointer(&c[0]))
-		if i < len(columns) {
-			lens[i] = C.size_t(len(columns[i]))
-		}
-	}
+	ptr, lens := statsInputs(columns)
 	out := make([]float64, max(10*rows, 1))
 	status := make([]int32, max(rows, 1))
 	store := C.int(1)
