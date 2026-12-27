@@ -11,12 +11,12 @@ LANGS = [
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
-    ("Ada", BASE + "docs/ada.md"), ("Kotlin (under construction)", UC + "kotlin"),
+    ("Ada", BASE + "docs/ada.md"), ("Kotlin", BASE + "kotlin/README.md"),
     ("Fortran", BASE + "fortran/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"), ("Excel", BASE + "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("PHP", BASE + "php/README.md"), ("Swift", BASE + "swift/README.md"),
+    ("Visual Basic", BASE + "vb/README.md"),
     ("COBOL", BASE + "cobol/README.md"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANGS)
@@ -32,11 +32,13 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 NO_FUNCTIONS = ("functions.md", "under-construction.md")
+PREP = "<!-- package: in preparation -->"
 PLAIN = "**In plain words:**"
 GUIDE = "numbers-with-an-uncertainty.md"
 GUIDE_SECOND = "## Without uncertainty nothing changes"
 TOP_PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-             "java/README.md", "csharp/README.md", "fortran/README.md")
+             "java/README.md", "csharp/README.md", "fortran/README.md", "kotlin/README.md",
+             "php/README.md", "swift/README.md", "vb/README.md")
 
 
 def read(path: Path) -> str:
@@ -140,7 +142,7 @@ def check_user_page(
     faults = page_faults(text, fname) + link_faults(text, fname)
     if fname == GUIDE:
         return faults + guide_faults(text)
-    if fname == "under-construction.md":
+    if fname == "under-construction.md" or PREP in text.split("\n"):
         return faults
     return faults + check_functions_present(text, names, paras, fname)
 
@@ -252,6 +254,11 @@ def self_test() -> int:
     linked = page.replace("None.", "uncertain " + GUIDE)
     assert not check_user_page(linked, "README.md", names, paras)
     assert "fortran/README.md" in TOP_PAGES
+    assert all(p + "/README.md" in TOP_PAGES for p in ("kotlin", "php", "swift", "vb"))
+    prep = page.replace("### RafterLength", "### Other").replace("Not in this language: slope", "")
+    prep = prep.replace("# X\n", "# X\n\n" + PREP + "\n", 1)
+    assert not check_user_page(prep, "README.md", names, paras)
+    assert check_user_page(prep.replace(PREP, ""), "README.md", names, paras)
     gap = page.replace("Not in this language: slope", "Not in this language: other")
     assert any("slope has no section" in x for x in check_user_page(gap, "README.md", names, paras))
     assert root_functions("pub use a::{b, Type, c};\npub use d::e;\n") == ["b", "c", "e"]

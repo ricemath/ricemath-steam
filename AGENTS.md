@@ -127,3 +127,5 @@ There is no stored error state; each call in progress uses its own non-overlappi
    (and was in `docs/bibliography/first-gaps.txt` at the start). `python3 -I tools/bibliography.py --check`
    is in the gate. The form is in `docs/bibliography/README.md`.
 2. Write "the formula is published in ...". Do not write that a paper makes a work public domain.
+
+- Language folders `kotlin/`, `php/`, `swift/` and `vb/`: each has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
