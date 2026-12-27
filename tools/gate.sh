@@ -734,11 +734,12 @@ cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results -- --new > target/wasm/fixture_results_new.tsv
 node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results_new.tsv
 node --test wasm/tests/readme.mjs
-step "WebAssembly: npm package contains root licence files"
-RUSTUP_TOOLCHAIN=stable bash wasm/build-npm.sh --offline --locked
-mkdir -p target/wasm/npm-package
-(cd wasm/js && npm_config_cache="$PWD/../../target/npm-cache" npm pack --silent --pack-destination ../../target/wasm/npm-package >/dev/null)
-python3 -I - target/wasm/npm-package <<'NPM_LICENSES'
+if command -v npm >/dev/null 2>&1; then
+  step "WebAssembly: npm package contains root licence files"
+  RUSTUP_TOOLCHAIN=stable bash wasm/build-npm.sh --offline --locked
+  mkdir -p target/wasm/npm-package
+  (cd wasm/js && npm_config_cache="$PWD/../../target/npm-cache" npm pack --silent --pack-destination ../../target/wasm/npm-package >/dev/null)
+  python3 -I - target/wasm/npm-package <<'NPM_LICENSES'
 import sys
 import tarfile
 from pathlib import Path
@@ -752,6 +753,9 @@ for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     if files.get(name) != Path(name).read_bytes():
         raise SystemExit(f"npm package has missing or stale {name}")
 NPM_LICENSES
+else
+  echo "SKIPPED: npm is not installed"
+fi
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/steam.wasm > target/wasm/example.out
