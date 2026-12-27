@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Perl distribution: `perl/LICENSE` has the full Apache-2.0 text (from `LICENSE-APACHE`) in place of the pointer to it, next to the MIT text. Test `perl/t/21-dist.t` reads the distribution `LICENSE` and checks the Apache terms heading and the MIT permission line.
 - C archives: every public header of `capi/include/` is in the archive (`ricemath_steam_bulk.h` was left out before). `.github/workflows/c-release.yml` copies `capi/include/*.h`, stops when an archive lacks one, and compiles each header alone and all together in C99 and C++11 with the static library. Test `capi/tests/c_release_workflow.rs` (`archive_lists_every_public_header`, `headers_compile_alone_and_together_in_c99_and_cxx11`).
 - Source package: `tools/python/build_sdist.sh OUT_FOLDER` builds the Python source package for the gate and the `sdist` job of `wheels.yml`. It moves `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` out of `python/` for the build (maturin refuses them: "already added") and puts them back on exit, also after a failure. The `sdist` job copies no licence file. The gate step "tools/python/build_sdist.sh builds with the licence copies in python/" checks the copies, the archive and the workflows (no `maturin sdist` line outside the script).
 - Licence texts: `NOTICE` has the licence text of each crate that a compiled package contains (`tools/third_party_notices.py --write`; the gate runs `--check`). `libm` is listed as MIT only. The wheel, the npm package, the C archive and `go/NOTICE` carry the same `NOTICE`.
