@@ -19,7 +19,7 @@ Then compile and link your program on Linux:
 cc -std=c99 -I capi/include prog.c target/release/libricemath_steam_capi.a -ldl -lpthread -lm
 ```
 
-For the shared library, use `-L target/release -lricemath_steam_capi -lm` and set `LD_LIBRARY_PATH=target/release` to run the program.
+For the shared library, use `-L target/release -lricemath_steam_capi -lm` and set `LD_LIBRARY_PATH=target/release` to run the program. A program finds the shared library through its name (Linux SONAME `libricemath_steam_capi.so`, macOS install name `@rpath/libricemath_steam_capi.dylib`), so an installed library needs no build folder: place it in a standard folder or link with an rpath (`-Wl,-rpath,<folder>`).
 
 - Tools: a Rust toolchain (version 1.85 or later) and a C99 compiler.
 - Platforms: Linux (tested), and a static library without `std` for bare-metal `thumbv7em-none-eabihf` (see Technical notes).
