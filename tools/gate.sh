@@ -358,6 +358,12 @@ PKG_RUN=$(grep -E '^test result: ok\. [0-9]+ passed' "$PKG_TMP/test.log" | awk '
 echo "package tests: $PKG_RUN passed"
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
+step "third-party notices: NOTICE has the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+grep -q "NOTICE" wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy NOTICE into the npm package"
+grep -q "NOTICE" .github/workflows/c-release.yml || fail "c-release.yml does not copy NOTICE into the C archive"
+
 python3 -I tools/check_fixtures.py
 
 step "fixture headers name oracle versions that PROVENANCE.md states (SVERIF F7)"
@@ -753,8 +759,10 @@ cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target
 
 step "Python: maturin wheel build, install in a fresh venv, compiled module and replay"
 if command -v maturin >/dev/null 2>&1; then
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   cmp LICENSE-MIT python/LICENSE-MIT
   cmp LICENSE-APACHE python/LICENSE-APACHE
+  cmp NOTICE python/NOTICE
   cargo build --offline --locked $J --release -p ricemath-steam-capi
   mkdir -p python/pyrmathsteam/_lib target/wheels
   cp target/release/libricemath_steam_capi.so python/pyrmathsteam/_lib/
