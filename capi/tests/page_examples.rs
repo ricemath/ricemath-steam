@@ -1,19 +1,19 @@
 //! The C examples of `docs/c-api.md` compile, run and print the text block that follows each one.
 
 #[cfg(test)]
+mod library;
+#[cfg(test)]
 #[cfg(all(unix, not(target_env = "musl")))]
 mod tool_present;
-#[cfg(test)]
-mod library;
 
 #[cfg(test)]
 #[cfg(all(unix, not(target_env = "musl")))]
 mod tests {
+    use super::library::library;
     use super::tool_present::tool_present;
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;
-    use super::library::library;
 
     const PAGE: &str = include_str!("../../docs/c-api.md");
     const HEADER: &str = include_str!("../include/ricemath_steam.h");

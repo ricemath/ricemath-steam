@@ -15,11 +15,7 @@ fn setup() -> Option<(PathBuf, PathBuf)> {
         .args(["-c", "import pytest"])
         .status()
         .is_ok_and(|s| s.success());
-    if have_pytest {
-        Some((root, lib))
-    } else {
-        None
-    }
+    if have_pytest { Some((root, lib)) } else { None }
 }
 
 /// Given the C library of this build, when the Python tests of `steam_state` run, then they pass.

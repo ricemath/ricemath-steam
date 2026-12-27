@@ -20,9 +20,7 @@ mod tests {
             .status()
             .is_ok_and(|s| s.success());
         if !have_pytest {
-            eprintln!(
-                "skipped: python3 with pytest is missing"
-            );
+            eprintln!("skipped: python3 with pytest is missing");
             return;
         }
         let done = Command::new("python3")
