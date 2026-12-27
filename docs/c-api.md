@@ -57,7 +57,9 @@ On Linux, run `/lib64/ld-linux-x86-64.so.2 --help` and read the lines `x86-64-v3
 A program stops on a processor below the level of its archive.
 When a release runner has no x86-64-v4, the archive is built and not run; the release text says so.
 
-Each archive has `include/ricemath_steam.h` and the libraries in `lib/`.
+Each archive has every public header of `capi/include/` in `include/`: `ricemath_steam.h`, `ricemath_steam_bulk.h` and `ricemath_steam_uncertain.h`.
+The archive step copies each header by pattern, and the archive check stops when a header is missing.
+The libraries are in `lib/`.
 It also has `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 Linux and macOS have shared and static libraries.
 Windows has a DLL, its `.dll.lib` import library, and a `.lib` static library.
