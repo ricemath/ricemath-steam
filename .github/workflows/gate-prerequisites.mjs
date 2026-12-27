@@ -14,7 +14,10 @@ const targetMatch = gate.match(/for target in ([^;]+); do\n  require_target/);
 if (!toolMatch || !targetMatch) throw new Error('prerequisite loops not found in tools/gate.sh');
 const tools = toolMatch[1].trim().split(/\s+/);
 const targets = targetMatch[1].trim().split(/\s+/);
-const prefix = gate.slice(0, gate.indexOf('step "crates.io package: unpack'));
+const prefixStart = gate.indexOf('step "workflow actions are pinned by full commit hash"');
+const prefixEnd = gate.indexOf('step "wheels publish job:', prefixStart);
+if (prefixStart < 0 || prefixEnd < 0) throw new Error('workflow pin steps not found in tools/gate.sh');
+const prefix = `set -euo pipefail\nfail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\nstep() { printf '\\n== %s\\n' "$*"; }\n${gate.slice(prefixStart, prefixEnd)}`;
 const pinMessage = 'workflow action must use a full commit hash and tag comment';
 
 function stubBody(tool, opts) {
@@ -52,12 +55,10 @@ function run(opts) {
       const realGrep = (process.env.PATH ?? '').split(':').map((folder) => join(folder, 'grep')).find(existsSync);
       if (realGrep) symlinkSync(realGrep, join(bin, 'grep'));
       mkdirSync(join(dir, 'tools'));
+      mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+      writeFileSync(join(dir, '.github/workflows/ci.yml'), opts.workflow ?? '');
       script = join(dir, 'tools/gate.sh');
       writeFileSync(script, prefix);
-      if (opts.workflow !== undefined) {
-        mkdirSync(join(dir, '.github/workflows'), { recursive: true });
-        writeFileSync(join(dir, '.github/workflows/ci.yml'), opts.workflow);
-      }
     }
     return spawnSync('/bin/bash', [script], {
       cwd: dir,
