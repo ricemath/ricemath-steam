@@ -745,9 +745,10 @@ pub fn call_batch_stats(
         }))?;
     for s in stats.iter() {
         s.check().map_err(CallError::Statistics)?;
-        if let Some(g) = &s.groups
-            && (g.ids.len() as u64) < end
-            && n > 0
+        if let Some(g) = s
+            .groups
+            .as_ref()
+            .filter(|g| (g.ids.len() as u64) < end && n > 0)
         {
             return Err(CallError::Statistics(BulkError::RowOutOfRange {
                 row: g.ids.len() as u64,

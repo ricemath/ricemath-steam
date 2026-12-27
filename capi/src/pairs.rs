@@ -147,10 +147,13 @@ unsafe fn state_ts_generic<T: Float>(
     let inputs = ["t", "s"];
     // SAFETY: the caller upholds the contract of `out`.
     let result = unsafe { run(&inputs, out, || state_pairs::state_ts(t, s)) };
-    if let Err(fault) = result
-        && fault.reason.starts_with("ambiguous")
-        && let Ok((a, b)) = state_pairs::pressures_ts(t, s)
-    {
+    let ambiguous = match &result {
+        Err(fault) if fault.reason.starts_with("ambiguous") => {
+            state_pairs::pressures_ts(t, s).ok().map(|pair| (fault, pair))
+        }
+        _ => None,
+    };
+    if let Some((fault, (a, b))) = ambiguous {
         let mut d = fault.detail();
         d.set |= RM_STEAM_DETAIL_EXPECTED_VALUE | RM_STEAM_DETAIL_FOUND_VALUE;
         d.expected_value = a.to_f64();
