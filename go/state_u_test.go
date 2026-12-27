@@ -47,15 +47,15 @@ func TestStateGroups(t *testing.T) {
 		}
 		// Correlated and independent inputs differ; U equals Propagate.
 		s := []float64{0.01 * c.x[0], 0.5}
-		ind, _ := c.prop(c.x, s, nil)
+		ind, errInd := c.prop(c.x, s, nil)
 		cor, err := c.prop(c.x, s, [][]float64{{1, 0.8}, {0.8, 1}})
-		if err != nil || cor.H.Output.StdDev == ind.H.Output.StdDev {
+		if errInd != nil || err != nil || cor.H.Output.StdDev == ind.H.Output.StdDev {
 			t.Fatalf("%s correlation %v", c.name, err)
 		}
 	}
 	u, err := Region1U(Measured[float64]{Value: 10, StdDev: 0.01}, Measured[float64]{Value: 500, StdDev: 1})
-	p, _ := Region1Propagate([]float64{10, 500}, []float64{0.01, 1}, nil)
-	if err != nil || u.H.Output != p.H.Output || u.H.Output.StdDev <= 0 {
+	p, errP := Region1Propagate([]float64{10, 500}, []float64{0.01, 1}, nil)
+	if errP != nil || err != nil || u.H.Output != p.H.Output || u.H.Output.StdDev <= 0 {
 		t.Fatalf("U: %+v %v", u.H, err)
 	}
 }
@@ -71,7 +71,10 @@ func TestStateGroupDiagnostics(t *testing.T) {
 		t.Fatalf("%+v %v", u.H, err)
 	}
 	// float32 values have the bits of the plain call.
-	want, _ := Region5(float32(1), float32(1500))
+	want, errW := Region5(float32(1), float32(1500))
+	if errW != nil {
+		t.Fatal(errW)
+	}
 	r, err := Region5U(Measured[float32]{Value: 1, StdDev: 0.01}, Measured[float32]{Value: 1500, StdDev: 1})
 	if err != nil || r.Cp.Output.Value != want.Cp || r.W.Output.Value != want.W {
 		t.Fatalf("%+v %v", r.Cp, err)

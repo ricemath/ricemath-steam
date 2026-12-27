@@ -306,6 +306,8 @@ Both precisions use the same limits and seams as the corresponding Rust row.
 | `rm_steam_property_text_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
 | `rm_steam_state_hs` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
 | `rm_steam_state_hs_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
+| `rm_steam_steam_state` | out of scope: the result is a record; each part has its own form for uncertain numbers | — | — |
+| `rm_steam_steam_state_f32` | out of scope: the result is a record; each part has its own form for uncertain numbers | — | — |
 | `rm_steam_state_pv` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
 | `rm_steam_state_pv_f32` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |
 | `rm_steam_state_px` | out of scope: solved state or by-name call; no `_u` form yet, see docs/expansion/states-from-other-pairs-rs.md | — | — |

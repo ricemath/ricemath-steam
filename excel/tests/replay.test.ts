@@ -44,6 +44,8 @@ await test("Given wrapper members, when bindings are checked, then each member h
   for (const member of Object.keys(steam.f64).filter((name) => name !== "call")) {
     // STEAM.PROPERTY takes the names as text, so propertyText has no function of its own.
     if (member === "propertyText") continue;
+    // steamState gives a record of several results; the single functions that it joins are in Excel.
+    if (member === "steamState") continue;
     const name = snake(member);
     assert.equal(typeof bound[name], "function", `missing custom function for ${member}`);
     assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length, 2, member);

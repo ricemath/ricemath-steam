@@ -5,7 +5,8 @@ func region3Duals(rho, t Dual) [10]Dual {
 	n := len(t.D)
 	one := DualConst(1, n)
 	delta, tau := rho.Scale(1.0/322), DualConst(647.096, n).Div(t)
-	f, fd, fdd, ft, ftt, fdt := seriesDual(region3Table, delta, tau)
+	sd := seriesDual(region3Table, delta, tau)
+	f, fd, fdd, ft, ftt, fdt := sd[0], sd[1], sd[2], sd[3], sd[4], sd[5]
 	f = f.Add(delta.Log().Scale(region3N1))
 	fd = fd.Add(one.Div(delta).Scale(region3N1))
 	fdd = fdd.Sub(one.Div(delta.Mul(delta)).Scale(region3N1))
@@ -165,7 +166,8 @@ func setWarning[T Float](out []Propagated[T], w *Warning) {
 
 func metastableGibbsDual(p, t Dual) (pi, tau Dual, g gibbsDual) {
 	tau = DualConst(540, len(t.D)).Div(t)
-	f, fx, fxx, fy, fyy, fxy := seriesDual(metastableResidual, p, tau.Shift(-0.5))
+	sd := seriesDual(metastableResidual, p, tau.Shift(-0.5))
+	f, fx, fxx, fy, fyy, fxy := sd[0], sd[1], sd[2], sd[3], sd[4], sd[5]
 	i0, i1, i2 := idealDual(metastableIdeal, tau)
 	return p, tau, idealGibbs(p, f, fx, fxx, fy, fyy, fxy, i0, i1, i2)
 }

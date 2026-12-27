@@ -100,10 +100,12 @@ A *state* is a `State` record struct (or a `StateF32` record struct for `float`)
 
 Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho` in kg/m³, enthalpy `h` in kJ/kg, entropy `s` in kJ/(kg K), vapor mass fraction `x` with no unit. `Version()` gives the version of the C library.
 
-No function of the C library takes a callback, so no function needs the special handling of an exception in a callback. A slice of the C library is always an array of fixed length: you get a `double[]` (or `float[]`) back. Two functions of the C library have no C# method of the same name:
+No function of the C library takes a callback, so no function needs the special handling of an exception in a callback. A slice of the C library is always an array of fixed length: you get a `double[]` (or `float[]`) back. Four functions of the C library have no C# method of the same name:
 
 - `rm_steam_error_kind`: the package reads the status of each call itself and gives you `ErrorKind`, never a number.
 - `rm_steam_error_kind_name`: `ErrorKind` is an enum and has its own name.
+- `rm_steam_steam_state`: It gives a record of several results; the single functions that it joins are in this language.
+- `rm_steam_steam_state_f32`: It gives a record of several results; the single functions that it joins are in this language.
 
 The batch functions and `batch_kernel` are in the Rust library only.
 Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel

@@ -37,6 +37,36 @@ class Region(enum.IntEnum):
     HIGH_TEMPERATURE_STEAM = 5
 
 
+class Phase(enum.IntEnum):
+    """Phase codes of the C library."""
+
+    LIQUID = 1
+    VAPOR = 2
+    SUPERCRITICAL = 3
+
+
+@dataclasses.dataclass(frozen=True)
+class SteamState:
+    """All properties of water or steam at a pressure and a temperature, in one record.
+
+    Units: `p` MPa, `t` K, `rho` kg/m^3, `h` kJ/kg, `viscosity` Pa s, `thermal_conductivity`
+    W/(m K), `saturation_temperature` and `difference_to_saturation` K, `saturation_pressure` MPa.
+    A field that has no value at the point is `None`.
+
+    Example: `steam_state(p=1.0, t=300.0)` gives `phase` `Phase.LIQUID`, `region` `Region.LIQUID`,
+    `state.rho` 996.96 and `saturation_temperature` 453.04.
+    """
+
+    phase: Phase
+    region: Region
+    state: State
+    saturation_temperature: float | None
+    saturation_pressure: float | None
+    difference_to_saturation: float | None
+    viscosity: float
+    thermal_conductivity: float | None
+
+
 # (name, parameter names in C order); each name also exists with the suffix `_f32`.
 TABLE = (
     ("b23_pressure", ("t",)),

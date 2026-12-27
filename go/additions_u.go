@@ -68,7 +68,7 @@ func DielectricConstantU[T Numeric](t, rho Measured[T]) (Uncertain[T], error) {
 
 // DielectricConstantPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func DielectricConstantPropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(dielectricFormula(), func() error {
+	return propagateOne(ptrTo(dielectricFormula()), func() error {
 		_, e := DielectricConstant(value[0], value[1])
 		return e
 	}, value, stdDev, corr)
@@ -82,7 +82,7 @@ func RefractiveIndexU[T Numeric](t, rho, wavelength Measured[T]) (Uncertain[T], 
 
 // RefractiveIndexPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func RefractiveIndexPropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(refractiveFormula(), func() error {
+	return propagateOne(ptrTo(refractiveFormula()), func() error {
 		_, e := RefractiveIndex(value[0], value[1], value[2])
 		return e
 	}, value, stdDev, corr)

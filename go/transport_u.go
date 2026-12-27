@@ -77,7 +77,10 @@ func surfaceFormula() Formula {
 	return Formula{
 		Inputs: []Input{{"t", 273.15, 647.096}},
 		Eval: lift1(func(t float64) (float64, float64) {
-			v, _ := SurfaceTension(t)
+			v, err := SurfaceTension(t)
+			if err != nil {
+				return v, 0
+			}
 			tau := (647.096 - t) / 647.096
 			if tau <= 0 {
 				return v, 0
@@ -95,7 +98,7 @@ func SurfaceTensionU[T Numeric](t Measured[T]) (Uncertain[T], error) {
 
 // SurfaceTensionPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func SurfaceTensionPropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(surfaceFormula(), func() error {
+	return propagateOne(ptrTo(surfaceFormula()), func() error {
 		_, e := SurfaceTension(value[0])
 		return e
 	}, value, stdDev, corr)
@@ -108,7 +111,7 @@ func ViscosityU[T Numeric](rho, t Measured[T]) (Uncertain[T], error) {
 
 // ViscosityPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func ViscosityPropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(viscosityFormula(), func() error {
+	return propagateOne(ptrTo(viscosityFormula()), func() error {
 		_, e := Viscosity(value[0], value[1])
 		return e
 	}, value, stdDev, corr)
@@ -121,7 +124,7 @@ func ThermalConductivityBackgroundU[T Numeric](rho, t Measured[T]) (Uncertain[T]
 
 // ThermalConductivityBackgroundPropagate takes slices of values and standard deviations and an optional correlation matrix.
 func ThermalConductivityBackgroundPropagate[T Numeric](value, stdDev []T, corr [][]float64) (Propagated[T], error) {
-	return propagateOne(backgroundFormula(), func() error {
+	return propagateOne(ptrTo(backgroundFormula()), func() error {
 		_, e := ThermalConductivityBackground(value[0], value[1])
 		return e
 	}, value, stdDev, corr)

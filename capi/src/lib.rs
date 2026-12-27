@@ -16,12 +16,14 @@ mod measured;
 mod pairs;
 mod propagate;
 mod uncertain;
+mod whole;
 pub use bulk::*;
 pub use bulk_stats::*;
 pub use measured::*;
 pub use pairs::*;
 pub use propagate::*;
 pub use uncertain::*;
+pub use whole::*;
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -55,6 +57,13 @@ pub const RM_STEAM_REGION_2: i32 = 2;
 pub const RM_STEAM_REGION_3: i32 = 3;
 /// IF97 region 5: high-temperature steam.
 pub const RM_STEAM_REGION_5: i32 = 5;
+
+/// Phase 1: liquid water.
+pub const RM_STEAM_PHASE_LIQUID: i32 = 1;
+/// Phase 2: steam.
+pub const RM_STEAM_PHASE_VAPOR: i32 = 2;
+/// Phase 3: above the critical pressure and the critical temperature.
+pub const RM_STEAM_PHASE_SUPERCRITICAL: i32 = 3;
 
 /// Maps an IF97 region to its C code, or the unknown-error code for a future variant.
 #[must_use]
