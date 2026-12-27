@@ -1,3 +1,5 @@
+//! Helpers for integration tests that need the built C library.
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -18,7 +20,7 @@ pub(crate) fn library(root: &Path, name: &str) -> PathBuf {
         .current_dir(root)
         .env_remove("CARGO_BUILD_TARGET")
         .output()
-        .expect("cargo starts");
+        .unwrap_or_else(|error| panic!("failed to start cargo build: {error}"));
     assert!(
         output.status.success(),
         "C library build failed:\n{}\n{}",
