@@ -6,7 +6,7 @@ use std::process::Command;
 pub(crate) fn library(root: &Path, name: &str) -> PathBuf {
     let target = root.join("target/capi-tests");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
-    let output = Command::new(cargo)
+    let output = match Command::new(cargo)
         .args([
             "build",
             "--offline",
@@ -20,7 +20,13 @@ pub(crate) fn library(root: &Path, name: &str) -> PathBuf {
         .current_dir(root)
         .env_remove("CARGO_BUILD_TARGET")
         .output()
-        .unwrap_or_else(|error| panic!("failed to start cargo build: {error}"));
+    {
+        Ok(output) => output,
+        Err(error) => {
+            eprintln!("failed to start cargo build: {error}");
+            std::process::exit(1);
+        }
+    };
     assert!(
         output.status.success(),
         "C library build failed:\n{}\n{}",

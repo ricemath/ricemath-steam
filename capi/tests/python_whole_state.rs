@@ -3,6 +3,7 @@
 
 use std::path::PathBuf;
 use std::process::Command;
+#[path = "support/library.rs"]
 mod library;
 use library::library;
 

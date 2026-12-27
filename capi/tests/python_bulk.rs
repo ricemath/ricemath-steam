@@ -1,6 +1,7 @@
 //! The Python bulk calls (ctypes form and, when built, the compiled form): `python/tests/test_bulk.py`.
 
 #[cfg(test)]
+#[path = "support/library.rs"]
 mod library;
 
 #[cfg(test)]

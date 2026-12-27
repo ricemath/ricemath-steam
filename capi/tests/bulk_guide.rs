@@ -1,6 +1,7 @@
 //! The Python examples of docs/guide/bulk-data.md run and print what the guide shows.
 
 #[cfg(test)]
+#[path = "support/library.rs"]
 mod library;
 
 #[cfg(test)]

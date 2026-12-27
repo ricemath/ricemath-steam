@@ -1,6 +1,7 @@
 //! The Python statistics tests over the C library: `python/tests/test_bulk_stats.py`.
 
 #[cfg(test)]
+#[path = "support/library.rs"]
 mod library;
 
 #[cfg(test)]

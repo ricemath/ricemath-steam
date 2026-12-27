@@ -1,6 +1,7 @@
 //! The C examples of `docs/c-api.md` compile, run and print the text block that follows each one.
 
 #[cfg(test)]
+#[path = "support/library.rs"]
 mod library;
 #[cfg(test)]
 #[cfg(all(unix, not(target_env = "musl")))]
