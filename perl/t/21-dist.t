@@ -27,9 +27,12 @@ plan skip_all => 'make is not installed; distribution check needs make' if !$mak
     my @lines = <$in>;
     close $in;
     chomp @lines;
-    ok( scalar( grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @lines ),
-        'LICENSE has the Apache-2.0 terms heading' );
-    ok( scalar( grep { /^Permission is hereby granted, free of charge/ } @lines ),
+    ok( scalar(
+            grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @lines
+        ),
+        'LICENSE has the Apache-2.0 terms heading'
+    );
+    ok( scalar( grep {/\APermission\ is\ hereby\ granted,\ free\ of\ charge/x} @lines ),
         'LICENSE has the MIT permission text' );
 }
 
