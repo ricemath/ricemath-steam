@@ -736,8 +736,9 @@ cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture
 node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results_new.tsv
 node --test wasm/tests/readme.mjs
 step "WebAssembly: npm package contains root licence files"
+RUSTUP_TOOLCHAIN=stable bash wasm/build-npm.sh --offline --locked
 mkdir -p target/wasm/npm-package
-(cd wasm/js && npm pack --silent --pack-destination ../../target/wasm/npm-package >/dev/null)
+(cd wasm/js && npm_config_cache="$PWD/../../target/npm-cache" npm pack --silent --pack-destination ../../target/wasm/npm-package >/dev/null)
 python3 -I - target/wasm/npm-package <<'NPM_LICENSES'
 import sys
 import tarfile
