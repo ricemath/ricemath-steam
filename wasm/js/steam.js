@@ -67,7 +67,11 @@ const members = [
   ['ionizationPkwSaturatedLiquid', 'ionization_pkw_saturated_liquid', ['t']],
   ['neutralPh', 'neutral_ph', ['p', 't']],
   ['property', 'property', ['output', 'input1', 'value1', 'input2', 'value2']],
+  ['steamState', 'steam_state', ['p', 't']],
 ];
+const phaseNames = [null, 'liquid', 'vapor', 'supercritical'];
+/** @param {number} x */
+const orNull = (x) => (Number.isNaN(x) ? null : x);
 // Property names of propertyText and their codes (the order of the Rust enum). Letters as in CoolProp.
 /** @type {Record<string, number>} */
 const propertyCodes = {
@@ -185,6 +189,16 @@ export async function load(source) {
       const length = e.rm_steam_wasm_result_len();
       const values = Array.from(new Float64Array(e.memory.buffer, resultPtr, length));
       if (length === 1) return values[0];
+      if (name === 'steam_state') {
+        // The module writes: phase, region, the ten state fields, then the five other fields.
+        return Object.freeze({
+          phase: phaseNames[values[0]], region: values[1],
+          state: Object.freeze(Object.fromEntries(stateFields.map((field, i) => [field, values[2 + i]]))),
+          saturationTemperature: orNull(values[12]), saturationPressure: orNull(values[13]),
+          differenceToSaturation: orNull(values[14]), viscosity: values[15],
+          thermalConductivity: orNull(values[16]),
+        });
+      }
       if (length === stateFields.length) {
         // The field list and checked result length supply every State property.
         return /** @type {import('./steam.d.ts').State} */ (
@@ -268,6 +282,22 @@ export async function load(source) {
       Object.defineProperty(functions, member, {enumerable: true,
         /** @param {...number} args */
         value: (...args) => {
+          if (member === 'steamState') {
+            // One object with the named inputs, or the two arguments; plain numbers only.
+            const o = args.length === 1 && args[0] !== null && typeof args[0] === 'object' ?
+              /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (args[0])) : null;
+            const list = o ? inputs.map((n) => o[n]) : args;
+            if (list.length !== inputs.length) {
+              throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', `expected arguments: ${inputs.join(', ')}`);
+            }
+            for (let i = 0; i < list.length; i++) {
+              if (typeof list[i] !== 'number') {
+                throw new SteamError(STATUS.BAD_CALL, 'bad_call', inputs[i],
+                  'expected a number; for measured inputs call statePt, saturationTemperature and the other functions with { value, stdDev }');
+              }
+            }
+            return call(name, /** @type {number[]} */ (list));
+          }
           if (args.length !== inputs.length) {
             throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', `expected arguments: ${inputs.join(', ')}`);
           }

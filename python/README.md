@@ -1498,6 +1498,38 @@ pH = 6.997176
 
 - **Method:** Half of `ionization_pkw_pt`.
 
+### `steam_state`
+
+- **In plain words:** Gives all properties of water or steam at a pressure and a temperature, with the phase, in one record. You do not need to join small functions.
+- **Call:** `steam.steam_state(p: float, t: float) -> SteamState`; keyword arguments `p=` and `t=` work. The single precision form is `steam.steam_state_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `float` | MPa | pressure | more than 0 and at most 100 (at most 50 when `t` is above 1073.15) |
+  | `t` | `float` | K | temperature | from 273.15 to 1173.15 |
+
+  The inputs are plain numbers. A caller with measured inputs uses `state_pt_u`, `saturation_temperature_u` and the other `_u` functions.
+
+- **Result:** A frozen `SteamState` with `phase` (`Phase.LIQUID`, `Phase.VAPOR` or `Phase.SUPERCRITICAL`), `region` (`Region`), `state` (`State`), `saturation_temperature` (K), `saturation_pressure` (MPa), `difference_to_saturation` (K; above 0 is superheat), `viscosity` (Pa s) and `thermal_conductivity` (W/(m K)). A field that has no value at the point is `None`.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is NaN, infinite or not more than 0. The `name` field names the argument. Pass a finite number.
+  - `OutOfRangeError` (a `ValueError`): an input is outside its limits, or the point is in region 3 below 647.096 K (it needs the density). Change the input.
+- **Example:**
+
+```python
+import pyrmathsteam as steam
+
+s = steam.steam_state(p=1.0, t=300.0)
+print(s.phase.name, s.region.name, f"{s.state.rho:.6f}", f"{s.saturation_temperature:.6f}")
+```
+
+```text
+LIQUID LIQUID 996.960320 453.035632
+```
+
+- **Method:** Calls the C function `rm_steam_steam_state`: the region, then the state function of the region, then the saturation, viscosity and conductivity functions.
+
 ### `property_code`
 
 - **In plain words:** Gives any property from any supported pair of inputs, by integer code (0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension, 14 Prandtl).

@@ -93,10 +93,12 @@ A *state* is a `State` record (or a `StateF32` record for `float`). It has the f
 
 Units for all functions: pressure `p` in MPa, temperature `t` in K, density `rho` in kg/m³, enthalpy `h` in kJ/kg, entropy `s` in kJ/(kg K), vapor mass fraction `x` with no unit. `version()` gives the version of the C library.
 
-No function takes a callback or a slice, so none of them needs the special handling for those. Two functions of the C library have no Java method of the same name:
+No function takes a callback or a slice, so none of them needs the special handling for those. Four functions of the C library have no Java method of the same name:
 
 - `rm_steam_error_kind`: the package reads the status of each call itself and gives you `ErrorKind`, never a number.
 - `rm_steam_error_kind_name`: `ErrorKind` is an enum and has its own name.
+- `rm_steam_steam_state`: It gives a record of several results; the single functions that it joins are in this language.
+- `rm_steam_steam_state_f32`: It gives a record of several results; the single functions that it joins are in this language.
 
 ### `region1`
 

@@ -42,7 +42,7 @@ void Coverage()
 {
     string header = File.ReadAllText(Path.Combine(root, "capi/include/ricemath_steam.h"));
     string readme = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
-    string[] excused = { "rm_steam_error_kind", "rm_steam_error_kind_name" };
+    string[] excused = { "rm_steam_error_kind", "rm_steam_error_kind_name", "rm_steam_steam_state", "rm_steam_steam_state_f32" };
     MatchCollection found = Regex.Matches(header, @"^(?:const char \*|int32_t )(rm_steam_\w+)\(", RegexOptions.Multiline);
     Require(found.Count > 60, "too few functions in the header: " + found.Count);
     foreach (Match m in found)

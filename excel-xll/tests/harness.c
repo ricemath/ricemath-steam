@@ -164,7 +164,9 @@ static void coverage(void) {
     while (fgets(line, sizeof line, header) != NULL) {
         if (sscanf(line, "int32_t rm_steam_%127[^ (]", name) != 1 ||
             strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0 ||
-            strcmp(name, "property") == 0 || strcmp(name, "property_text") == 0) { continue; }
+            strcmp(name, "property") == 0 || strcmp(name, "property_text") == 0 ||
+            strcmp(name, "steam_state") == 0) { continue; }
+        /* steam_state gives a record of several results; the single functions it joins are UDFs. */
         int found = 0;
         for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
             if (strcmp(rows[i].symbol + 4, name) == 0) { found = 1; }

@@ -9,7 +9,9 @@ public final class CoverageTest {
     /** Functions with no Java method of the same name, and the reason. */
     private static final Map<String, String> NO_METHOD = Map.of(
             "rm_steam_error_kind", "the package turns a status into ErrorKind itself",
-            "rm_steam_error_kind_name", "ErrorKind is an enum and has its own name");
+            "rm_steam_error_kind_name", "ErrorKind is an enum and has its own name",
+            "rm_steam_steam_state", "It gives a record of several results; the single functions that it joins are in this language.",
+            "rm_steam_steam_state_f32", "It gives a record of several results; the single functions that it joins are in this language.");
 
     private CoverageTest() {
     }
