@@ -3,6 +3,10 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[expect(
+    clippy::panic,
+    reason = "a failed helper build must fail the integration test with its error"
+)]
 pub(crate) fn library(root: &Path, name: &str) -> PathBuf {
     let target = root.join("target/capi-tests");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
@@ -22,10 +26,7 @@ pub(crate) fn library(root: &Path, name: &str) -> PathBuf {
         .output()
     {
         Ok(output) => output,
-        Err(error) => {
-            eprintln!("failed to start cargo build: {error}");
-            std::process::exit(1);
-        }
+        Err(error) => panic!("failed to start cargo build: {error}"),
     };
     assert!(
         output.status.success(),
