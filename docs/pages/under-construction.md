@@ -5,29 +5,7 @@
 <a id="java"></a>
 Java is available. See the [Java user page](../../java/README.md).
 
-<a id="kotlin"></a>
-
-## Kotlin
-
-Under construction. A Kotlin package will let you call the water and steam functions of this library from Kotlin code. Until then, use the Python page. Pick it in the Languages line above.
-
-<a id="php"></a>
-
-## PHP
-
-Under construction. A PHP package will let you call the water and steam functions of this library from PHP code. Until then, use the Perl page. Pick it in the Languages line above.
-
-<a id="swift"></a>
-
-## Swift
-
-Under construction. A Swift package will let you call the water and steam functions of this library from Swift code. Until then, use the C page. Pick it in the Languages line above.
-
-<a id="vb"></a>
-
-## Visual Basic
-
-Under construction. A Visual Basic package will let you call the water and steam functions of this library from Visual Basic code. Until then, use the Excel page. Pick it in the Languages line above.
+Each language has its own page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
