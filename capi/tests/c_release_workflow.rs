@@ -203,7 +203,11 @@ mod tests {
             fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../capi/include"))
                 .expect("capi/include exists")
                 .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-                .filter(|name| name.ends_with(".h"))
+                .filter(|name| {
+                    Path::new(name)
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("h"))
+                })
                 .collect();
         names.sort();
         names
@@ -228,7 +232,7 @@ mod tests {
         assert!(text.contains("for header in capi/include/*.h; do"));
         assert!(text.contains(r#"grep -Fq "include/$(basename "$header")" listing.txt"#));
         // A stopped archive check: the archive list equal to the public list has no gap.
-        assert!(missing_from_archive(&public, &public).is_empty());
+        assert_eq!(missing_from_archive(&public, &public), Vec::<String>::new());
         // A header left out of the archive list is reported.
         let short: Vec<String> = public.iter().skip(1).cloned().collect();
         assert_eq!(
