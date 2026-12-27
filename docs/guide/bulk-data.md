@@ -378,9 +378,18 @@ each group. A bad row is counted as failed and left out. Nothing is calculated i
   histogram=[low, high, bins], groups=ids, values=.false., stats=st)`; `st` is a `steam_statistics`
   with the fields `summary`, `limits`, `below`, `at_or_above`, `bin_counts`, `groups`, and
   `steam_stats_merge(a, b)` joins two of them. Statistics asked for with no `stats` argument give -4.
+- Go: the second function `steamcgo.BulkStats(name, steamcgo.StatsOptions{Summary: true, Limits: ...,
+  Histogram: &steamcgo.HistogramSpec{Low, High, Bins}, Groups: ids, NoValues: true, Column, FirstRow},
+  columns...)`; `steamcgo.Bulk` does not change. The result has the fields of `Bulk` and `Stats` with
+  `Summary`, `Limits`, `Histogram` and `Groups`, and `steamcgo.StatsMerge(a, b)` joins two of them.
+- Java: the second method `Steam.bulkStats(name, BulkStatistics.Options.none().withSummary()
+  .withLimits(...).withHistogram(low, high, bins).withGroups(ids).withValues(false), columns...)`;
+  `Steam.bulk` does not change. `BulkStatsResult.statistics()` has `summary`, `limits`, `histogram`
+  and `groups`, and the method `merge` joins two of them.
 
-In these five languages a call with none of these options works as before. In R, MATLAB, C#,
-JavaScript and Fortran the library makes every statistic in the one call; the language only copies
+Go and Java have no optional or named parameters, so each has a second function that takes an options
+value. In these seven languages a call with none of these options works as before. In R, MATLAB, C#,
+JavaScript, Fortran, Go and Java the library makes every statistic in the one call; the language only copies
 the result.
 
 The running mean and variance use the update of Welford (1962) and the merge of Chan, Golub and

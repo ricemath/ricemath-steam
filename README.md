@@ -952,7 +952,7 @@ rows are good. Each value has the same bits as the plain call. The call is also 
 [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md) and the numbers in
 [docs/benchmarks.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/benchmarks.md).
 
-Bulk statistics (`call_batch_stats`; in Python `summary=True`, `limits`, `histogram`, `groups`, `values=False`, `first_row`) give the count, mean, deviation, smallest and largest value of the results in the same pass, with no result array if you want none. They describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md).
+Bulk statistics (`call_batch_stats`; in Go `steamcgo.BulkStats` with `StatsOptions`, in Java `Steam.bulkStats` with `BulkStatistics.Options`; in Python `summary=True`, `limits`, `histogram`, `groups`, `values=False`, `first_row`) give the count, mean, deviation, smallest and largest value of the results in the same pass, with no result array if you want none. They describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/bulk-data.md).
 
 ## Rust batch functions
 

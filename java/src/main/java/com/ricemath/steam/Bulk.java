@@ -34,7 +34,17 @@ final class Bulk {
         }
     }
 
+    static int callStatsMerge(MemorySegment target, MemorySegment other) {
+        return call("rm_steam_stats_merge", target, other);
+    }
+
     static BulkResult run(String name, double[][] columns) {
+        BulkStatsResult r = run(name, columns, null);
+        return new BulkResult(r.outputs(), r.status());
+    }
+
+    /** One call; with options the call is rm_steam_call_batch_stats, without it rm_steam_call_batch. */
+    static BulkStatsResult run(String name, double[][] columns, BulkStatistics.Options options) {
         try (Arena arena = Arena.ofConfined()) {
             int id = call("rm_steam_function_id", arena.allocateFrom(name));
             if (id < 0) {
@@ -70,23 +80,29 @@ final class Bulk {
             }
             MemorySegment out = arena.allocate(8L * Math.max((long) nOut * rows, 1), 8);
             MemorySegment outputs = arena.allocate(8L * Math.max(nOut, 1), 8);
+            boolean keep = options == null || options.values();
             for (int k = 0; k < nOut; k++) {
                 outputs.setAtIndex(ValueLayout.ADDRESS, k, out.asSlice(8L * k * rows));
             }
             MemorySegment status = arena.allocate(4L * Math.max(rows, 1), 4);
             CALLS.incrementAndGet();
-            int rc = call("rm_steam_call_batch", id, (long) rows, inputs, lens, outputs, status);
+            BulkStatistics.Memory mem = options == null ? null : BulkStatistics.request(arena, options);
+            int rc = mem == null
+                    ? call("rm_steam_call_batch", id, (long) rows, inputs, lens, outputs, status)
+                    : call("rm_steam_call_batch_stats", id, (long) rows, inputs, lens,
+                            keep ? outputs : MemorySegment.NULL, status, mem.stats);
             if (rc != 0) {
                 throw new IllegalArgumentException("bulk call " + name + " failed with code " + rc
-                        + " (-3: a length is not the rows and not 1)");
+                        + " (-3: a length is not the rows and not 1; -5: bad statistics options)");
             }
-            double[][] result = new double[nOut][rows];
-            for (int k = 0; k < nOut; k++) {
+            double[][] result = new double[keep ? nOut : 0][rows];
+            for (int k = 0; k < result.length; k++) {
                 MemorySegment.copy(out, ValueLayout.JAVA_DOUBLE, 8L * k * rows, result[k], 0, rows);
             }
             int[] codes = new int[rows];
             MemorySegment.copy(status, ValueLayout.JAVA_INT, 0, codes, 0, rows);
-            return new BulkResult(result, codes);
+            BulkStatistics stats = mem == null ? null : BulkStatistics.read(mem, options.histogram() != null);
+            return new BulkStatsResult(result, codes, stats);
         }
     }
 }

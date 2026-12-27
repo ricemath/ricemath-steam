@@ -7,6 +7,11 @@
 use std::fs;
 use std::path::PathBuf;
 
+/// The crates.io package holds no `r/` folder: these checks are for the repository only.
+fn in_repository() -> bool {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("r").is_dir()
+}
+
 fn read(rel: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(rel);
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
@@ -14,6 +19,9 @@ fn read(rel: &str) -> String {
 
 #[test]
 fn language_tests_name_each_scenario() {
+    if !in_repository() {
+        return;
+    }
     // Given the three language tests, when they are read, then each has the scenarios of BULK-4.
     let r = read("r/tests/testthat/test-bulk-stats.R");
     let m = read("matlab/tests/test_bulk_stats.m");
@@ -49,6 +57,9 @@ fn language_tests_name_each_scenario() {
 
 #[test]
 fn statistics_are_made_by_the_library_not_the_slow_language() {
+    if !in_repository() {
+        return;
+    }
     // Given the source of R, MATLAB and C#, when it is searched, then it calls the library and
     // holds no mean, deviation or sum loop.
     let r = read("r/R/steam.R");
@@ -82,6 +93,9 @@ fn statistics_are_made_by_the_library_not_the_slow_language() {
 
 #[test]
 fn user_pages_and_changelog_name_the_option_and_the_merge() {
+    if !in_repository() {
+        return;
+    }
     // Given the user page of each language and CHANGELOG.md, then each names the statistics
     // option and the merge function.
     for (rel, option, merge) in [

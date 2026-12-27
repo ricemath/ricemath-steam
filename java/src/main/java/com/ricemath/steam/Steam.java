@@ -219,6 +219,20 @@ public final class Steam {
     }
 
     /**
+     * Calculates one function for a whole column with one call into the C library, with statistics.
+     * {@link #bulk} does not change. The library calculates the statistics.
+     *
+     * @param name the function name, as in the table of the bulk call
+     * @param options what statistics to ask for
+     * @param columns one array for each input, of the rows, or of one value used for every row
+     * @return the result columns (none with {@code values} false), the status codes and the statistics
+     * @throws IllegalArgumentException for an unknown name, wrong columns or lengths, or bad options
+     */
+    public static BulkStatsResult bulkStats(String name, BulkStatistics.Options options, double[]... columns) {
+        return Bulk.run(name, columns, java.util.Objects.requireNonNull(options));
+    }
+
+    /**
      * Returns the number of calls into the C library that {@link #bulk} has made.
      *
      * @return the count
