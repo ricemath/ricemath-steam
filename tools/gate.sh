@@ -835,13 +835,13 @@ step "Python: source package holds the Rust sources and no built library; keep.r
 python3 -I tools/gen_keep.py --check
 rm -rf target/sdist-out 2>/dev/null || true
 mkdir -p target/sdist-out
-mkdir -p target/sdist-python-licenses
-mv python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE target/sdist-python-licenses/
-if ! (cd python && maturin sdist --out ../target/sdist-out); then
-  mv target/sdist-python-licenses/LICENSE-MIT target/sdist-python-licenses/LICENSE-APACHE target/sdist-python-licenses/NOTICE python/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+if ! MATURIN=maturin bash tools/python/build_sdist.sh target/sdist-out; then
   fail "maturin source distribution failed"
 fi
-mv target/sdist-python-licenses/LICENSE-MIT target/sdist-python-licenses/LICENSE-APACHE target/sdist-python-licenses/NOTICE python/
+cmp LICENSE-MIT python/LICENSE-MIT
+cmp LICENSE-APACHE python/LICENSE-APACHE
+cmp NOTICE python/NOTICE
 python3 -I - target/sdist-out <<'GATEPY'
 import sys
 import tarfile
@@ -866,6 +866,93 @@ if bad:
     sys.stderr.write(f"gate: ERROR: source package holds built files: {bad}\n")
     raise SystemExit(1)
 GATEPY
+step "Python: tools/python/build_sdist.sh builds with the licence copies in python/, and puts them back; no workflow runs maturin sdist directly"
+python3 -I - "$PWD" <<'SDISTSCRIPT'
+import os, pathlib, shutil, subprocess, sys, tarfile, tempfile
+
+root = pathlib.Path(sys.argv[1])
+names = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
+python_dir = root / "python"
+work = pathlib.Path(tempfile.mkdtemp(prefix="gate-sdist-"))
+existed = {n: (python_dir / n).exists() for n in names}
+
+def fake(name, body):
+    path = work / name
+    path.write_text(body, encoding="utf-8")
+    return f"python3 -I {path}"
+
+# A fake maturin: it fails when a licence copy is still in python/ (the cwd of the build), and
+# otherwise writes an archive with the three licence files at its root, one time each.
+ok = fake("fake_ok.py", f'''import pathlib, sys, tarfile
+root = pathlib.Path({str(root)!r})
+names = {names!r}
+if any(pathlib.Path(n).exists() for n in names):
+    sys.stderr.write("licence copy still in python/ during the build\\n")
+    raise SystemExit(3)
+if sys.argv[1:3] != ["sdist", "--out"]:
+    raise SystemExit(4)
+out = pathlib.Path(sys.argv[3])
+out.mkdir(parents=True, exist_ok=True)
+with tarfile.open(out / "pyrmathsteam-0.0.0.tar.gz", "w:gz") as tar:
+    for n in names:
+        tar.add(root / n, arcname="pyrmathsteam-0.0.0/" + n)
+''')
+failing = fake("fake_fail.py", "raise SystemExit(1)\n")
+
+def run(maturin, out):
+    env = dict(os.environ, MATURIN=maturin)
+    return subprocess.run(["bash", str(root / "tools/python/build_sdist.sh"), str(out)],
+                          env=env, capture_output=True, text=True)
+
+def same_as_root():
+    return all((python_dir / n).exists() and (python_dir / n).read_bytes() == (root / n).read_bytes()
+               for n in names)
+
+problems = []
+try:
+    for n in names:
+        shutil.copyfile(root / n, python_dir / n)
+    done = run(ok, work / "out")
+    if done.returncode != 0:
+        problems.append(f"script with copies failed: {done.stderr}")
+    archive = work / "out" / "pyrmathsteam-0.0.0.tar.gz"
+    if archive.exists():
+        with tarfile.open(archive) as tar:
+            listed = tar.getnames()
+        for n in names:
+            hits = [m for m in listed if m.count("/") == 1 and m.split("/")[1] == n]
+            if len(hits) != 1:
+                problems.append(f"archive has {hits} for {n}, want one")
+    else:
+        problems.append("script wrote no archive")
+    if not same_as_root():
+        problems.append("licence copies are not back in python/ after a build")
+
+    for n in names:
+        shutil.copyfile(root / n, python_dir / n)
+    failed = run(failing, work / "out2")
+    if failed.returncode == 0:
+        problems.append("script exited 0 after a failed maturin")
+    if not same_as_root():
+        problems.append("licence copies are not back in python/ after a failed build")
+finally:
+    for n in names:
+        if not existed[n]:
+            (python_dir / n).unlink(missing_ok=True)
+    shutil.rmtree(work, ignore_errors=True)
+
+offenders = []
+for wf in sorted((root / ".github/workflows").glob("*.yml")):
+    for number, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), 1):
+        if "maturin sdist" in line and "build_sdist.sh" not in line:
+            offenders.append(f"{wf.name}:{number}")
+if offenders:
+    problems.append(f"workflow runs maturin sdist directly: {offenders}")
+if problems:
+    for p in problems:
+        sys.stderr.write(f"gate: ERROR: {p}\n")
+    raise SystemExit(1)
+SDISTSCRIPT
 if command -v maturin >/dev/null 2>&1; then
   step "Python: install the source package with no built C library, then the replay"
   bash tools/python/sdist_install_check.sh target/sdist-out "$PWD/target/python/fixture_results.tsv"
