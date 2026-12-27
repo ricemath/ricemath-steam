@@ -20,6 +20,19 @@ my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
 plan skip_all => 'make is not installed; distribution check needs make' if !$make;
 
+# Given the distribution LICENSE, when read, then it has the full Apache-2.0 and MIT texts.
+{
+    my $license = File::Spec->catfile( $Bin, '..', 'LICENSE' );
+    open my $in, '<', $license or croak "open $license: $!";
+    my @lines = <$in>;
+    close $in;
+    chomp @lines;
+    ok( scalar( grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @lines ),
+        'LICENSE has the Apache-2.0 terms heading' );
+    ok( scalar( grep { /^Permission is hereby granted, free of charge/ } @lines ),
+        'LICENSE has the MIT permission text' );
+}
+
 # Given the dist sources, when packaging, then all artifacts stay outside the tree.
 my $source    = File::Spec->rel2abs("$Bin/..");
 my $temporary = tempdir( TMPDIR => 1, CLEANUP => 1 );
