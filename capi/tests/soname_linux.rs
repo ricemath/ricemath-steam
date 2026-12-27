@@ -18,13 +18,20 @@ fn readelf_dynamic(path: &Path) -> String {
 }
 
 fn shared_library() -> PathBuf {
-    // The test binary lives in target/<profile>/deps/; the cdylib is in target/<profile>/.
-    let exe = std::env::current_exe().expect("test binary path");
-    let profile = exe
-        .parent()
-        .and_then(Path::parent)
-        .expect("target profile folder");
-    let lib = profile.join(SHORT);
+    // The cdylib is not always in the test profile folder, so build the package once when it is missing.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("target"));
+    let lib = target.join("debug").join(SHORT);
+    if !lib.is_file() {
+        let status = Command::new(env!("CARGO"))
+            .args(["build", "--offline", "--locked", "-j", "2", "-p", "ricemath-steam-capi"])
+            .current_dir(&root)
+            .status()
+            .expect("cargo build runs");
+        assert!(status.success(), "cargo build of the C library failed");
+    }
     assert!(lib.is_file(), "shared library missing: {}", lib.display());
     lib
 }
@@ -61,7 +68,7 @@ fn program_linked_with_full_path_needs_only_short_name() {
     std::fs::create_dir_all(&dir).expect("temp folder");
     let src = dir.join("main.c");
     let exe = dir.join("main");
-    std::fs::write(&src, "int main(void) { return 0; }\n").expect("write source");
+    std::fs::write(&src, "const char *rm_steam_version(void);\nint main(void) { return rm_steam_version() == 0; }\n").expect("write source");
     let status = Command::new("cc")
         .arg("-std=c99")
         .arg(&src)
