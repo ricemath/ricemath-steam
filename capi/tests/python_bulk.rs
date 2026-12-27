@@ -1,8 +1,13 @@
 //! The Python bulk calls (ctypes form and, when built, the compiled form): `python/tests/test_bulk.py`.
 
 #[cfg(test)]
+#[path = "support/library.rs"]
+mod library;
+
+#[cfg(test)]
 mod tests {
 
+    use super::library::library;
     use std::path::PathBuf;
     use std::process::Command;
 
@@ -10,18 +15,13 @@ mod tests {
     fn python_bulk_tests_pass_over_the_c_library() {
         // Given the C library of this build, when the Python bulk tests run, then they all pass.
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-        let exe = std::env::current_exe().unwrap();
-        let target = exe.parent().unwrap().parent().unwrap().to_path_buf();
-        let lib = target.join("libricemath_steam_capi.so");
+        let lib = library(&root, "libricemath_steam_capi.so").unwrap();
         let have_pytest = Command::new("python3")
             .args(["-c", "import pytest"])
             .status()
             .is_ok_and(|s| s.success());
-        if !have_pytest || !lib.is_file() {
-            eprintln!(
-                "skipped: python3 with pytest or {} is missing",
-                lib.display()
-            );
+        if !have_pytest {
+            eprintln!("skipped: python3 with pytest is missing");
             return;
         }
         let done = Command::new("python3")
