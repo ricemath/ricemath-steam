@@ -163,9 +163,9 @@ mod tests {
     #[test]
     fn package_and_verify_the_optional_abi() {
         let flow = read(".github/workflows/c-release.yml");
-        assert!(flow.contains("LIB_HEADER_UNCERTAIN: ricemath_steam_uncertain.h"));
-        assert!(flow.contains("\"$LIB_HEADER_UNCERTAIN\" \"$package/include/\""));
-        assert!(flow.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
+        assert!(flow.contains("cp capi/include/*.h \"$package/include/\""));
+        assert!(flow.contains("for header in capi/include/*.h; do"));
+        assert!(flow.contains("grep -Fq \"include/$(basename \"$header\")\" listing.txt"));
         // Each function declared in the optional header is an export of the library.
         let header = read("capi/include/ricemath_steam_uncertain.h");
         let declared: Vec<&str> = header

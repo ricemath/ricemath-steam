@@ -67,7 +67,8 @@ mod tests {
         for required in [
             "fail-fast: false",
             "cargo build --offline --locked --release",
-            "include/$LIB_HEADER",
+            "cp capi/include/*.h \"$package/include/\"",
+            "for header in capi/include/*.h; do",
             "LICENSE-MIT",
             "LICENSE-APACHE",
             "NOTICE",

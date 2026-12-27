@@ -12,8 +12,6 @@ permissions:
 env:
   LIB_CAPI_PACKAGE: ricemath-steam-capi
   LIB_CAPI_FILE: ricemath_steam_capi
-  LIB_HEADER: ricemath_steam.h
-  LIB_HEADER_UNCERTAIN: ricemath_steam_uncertain.h
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
@@ -164,22 +162,22 @@ jobs:
           if [[ "$TARGET" == x86_64-apple-darwin ]]; then flags+=(-arch x86_64); fi
           # Each public header compiles alone, and all of them together, in C99 and C++11, and links with the static library.
           mkdir -p target/header-check
-          all_src=target/header-check/all_headers.c
-          : > "$all_src"
+          all_c=target/header-check/all_headers.c
+          all_cpp=target/header-check/all_headers.cpp
+          : > "$all_c"
+          : > "$all_cpp"
           for header in capi/include/*.h; do
             name=$(basename "$header")
             printf '#include "%s"\nint main(void) { return 0; }\n' "$name" > target/header-check/alone.c
             cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" target/header-check/alone.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/header-check/alone
-            printf '#include "%s"\n' "$name" >> "$all_src"
             printf '#include "%s"\nint main() { return 0; }\n' "$name" > target/header-check/alone.cpp
             c++ -std=c++11 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" target/header-check/alone.cpp "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/header-check/alone-cpp
+            printf '#include "%s"\n' "$name" | tee -a "$all_c" >> "$all_cpp"
           done
-          printf 'int main(void) { return 0; }\n' >> "$all_src"
-          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" "$all_src" "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/header-check/all
-          printf '#include <stdio.h>\n' > target/header-check/all.cpp
-          cat "$all_src" | grep -v 'int main(void)' >> target/header-check/all.cpp
-          printf 'int main() { return 0; }\n' >> target/header-check/all.cpp
-          c++ -std=c++11 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" target/header-check/all.cpp "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/header-check/all-cpp
+          printf 'int main(void) { return 0; }\n' >> "$all_c"
+          printf 'int main() { return 0; }\n' >> "$all_cpp"
+          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" "$all_c" "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/header-check/all
+          c++ -std=c++11 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" "$all_cpp" "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/header-check/all-cpp
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-smoke-static
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c -L "$PACKAGE/lib" "-l${LIB_CAPI_FILE}" "${libs[@]}" -o target/capi-smoke-shared
           if [[ "$TARGET" != x86_64-apple-darwin ]]; then
@@ -242,8 +240,10 @@ jobs:
               *.zip) python -m zipfile -l "$f" > listing.txt ;;
               *) tar -tzf "$f" > listing.txt ;;
             esac
-            grep -q "include/$LIB_HEADER" listing.txt
-            grep -q "include/$LIB_HEADER_UNCERTAIN" listing.txt
+            # Every header of capi/include/ must be in the archive; stop at the first one that is missing.
+            for header in capi/include/*.h; do
+              grep -Fq "include/$(basename "$header")" listing.txt || { echo "ERROR: $f lacks include/$(basename "$header")" >&2; exit 1; }
+            done
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
             rm -f listing.txt
