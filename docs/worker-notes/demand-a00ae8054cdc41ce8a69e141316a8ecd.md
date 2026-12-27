@@ -1,2 +1,4 @@
 - Plan: fix clippy too_many_lines in src/bulk.rs:695 (81/80) by splitting a helper; check msrv let-chain at bulk.rs:748; add gate step for Rust 1.85; run cargo check on 1.85 and clippy on touched file.
 - split check_batch_counts helper out of call_batch_stats; lib builds. next: 1.85 check, clippy, gate step
+- fmt ok, clippy workspace -D warnings ok, msrv check ok, gate step already present. next: bulk tests, commit
+- last: committing; tests bulk_statistics* pass
