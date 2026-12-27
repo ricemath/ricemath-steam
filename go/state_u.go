@@ -139,10 +139,10 @@ func propagateState[T Numeric](f *Formula, plain func() error, value, stdDev []T
 		return UncertainState[T]{}, err
 	}
 	u := []float64{toF64(in[0].StdDev), toF64(in[1].StdDev)}
-	if err := CheckInputs(u, []string{"p", "t"}, corr); err != nil {
+	if err = CheckInputs(u, []string{"p", "t"}, corr); err != nil {
 		return UncertainState[T]{}, err
 	}
-	if err := plain(); err != nil {
+	if err = plain(); err != nil {
 		return UncertainState[T]{}, err
 	}
 	out, err := PropagateAll(*f, in, corr)
