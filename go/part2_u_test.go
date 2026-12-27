@@ -10,31 +10,49 @@ func bitsEqual(a, b float64) bool { return math.Float64bits(a) == math.Float64bi
 
 func TestPart2ValuesHaveThePlainBits(t *testing.T) {
 	s, err := StatePtU(Measured[float64]{10, 0.01}, Measured[float64]{500, 1})
-	plain, _ := StatePt(10.0, 500.0)
+	plain, plainErr := StatePt(10.0, 500.0)
+	if plainErr != nil {
+		t.Fatal(plainErr)
+	}
 	if err != nil || !bitsEqual(s.H.Output.Value, plain.H) || !bitsEqual(s.W.Output.Value, plain.W) {
 		t.Fatalf("StatePtU: %v %v", s.H, err)
 	}
-	h, _ := StatePh(10.0, plain.H)
+	h, hErr := StatePh(10.0, plain.H)
+	if hErr != nil {
+		t.Fatal(hErr)
+	}
 	ph, err := StatePhU(Measured[float64]{10, 0.01}, Measured[float64]{plain.H, 1})
 	if err != nil || !bitsEqual(ph.T.Output.Value, h.T) {
 		t.Fatalf("StatePhU: %v", err)
 	}
-	l, _ := SaturatedLiquid(400.0)
+	l, lErr := SaturatedLiquid(400.0)
+	if lErr != nil {
+		t.Fatal(lErr)
+	}
 	sl, err := SaturatedLiquidU(Measured[float64]{400, 0.5})
 	if err != nil || !bitsEqual(sl.H.Output.Value, l.H) || sl.P.Output.StdDev <= 0 {
 		t.Fatalf("SaturatedLiquidU: %v", err)
 	}
-	c, _ := ThermalCoefficientsPt(10.0, 500.0)
+	c, cErr := ThermalCoefficientsPt(10.0, 500.0)
+	if cErr != nil {
+		t.Fatal(cErr)
+	}
 	cu, err := ThermalCoefficientsPtU(Measured[float64]{10, 0.01}, Measured[float64]{500, 1})
 	if err != nil || !bitsEqual(cu[2].Output.Value, c[2]) {
 		t.Fatalf("ThermalCoefficientsPtU: %v", err)
 	}
-	w, _ := WetPropertiesPx(1.0, 0.5)
+	w, wErr := WetPropertiesPx(1.0, 0.5)
+	if wErr != nil {
+		t.Fatal(wErr)
+	}
 	wu, err := WetPropertiesPxU(Measured[float64]{1, 0.01}, Measured[float64]{0.5, 0.01})
 	if err != nil || !bitsEqual(wu[3].Output.Value, w[3]) {
 		t.Fatalf("WetPropertiesPxU: %v", err)
 	}
-	q, _ := QualityPh(1.0, 1500.0)
+	q, qErr := QualityPh(1.0, 1500.0)
+	if qErr != nil {
+		t.Fatal(qErr)
+	}
 	qu, err := QualityPhU(Measured[float64]{1, 0.01}, Measured[float64]{1500, 1})
 	if err != nil || !bitsEqual(qu.Value, q) {
 		t.Fatalf("QualityPhU: %v", err)
@@ -148,7 +166,10 @@ func TestPart2NearLimitWarnings(t *testing.T) {
 			return r[0].Output.Warning, e
 		}, "x"},
 		{"state_ph gap", func() (*Warning, error) {
-			l, _ := SaturatedLiquid(400.0)
+			l, lErr := SaturatedLiquid(400.0)
+			if lErr != nil {
+				t.Fatal(lErr)
+			}
 			r, e := StatePhPropagate([]float64{satPressure64(400), l.H}, []float64{0, 1}, nil)
 			return r.H.Output.Warning, e
 		}, "h"},
@@ -163,7 +184,10 @@ func TestPart2NearLimitWarnings(t *testing.T) {
 
 func TestPart2Float32(t *testing.T) {
 	s, err := StatePtU(Measured[float32]{10, 0.01}, Measured[float32]{500, 1})
-	plain, _ := StatePt(float32(10), float32(500))
+	plain, plainErr := StatePt(float32(10), float32(500))
+	if plainErr != nil {
+		t.Fatal(plainErr)
+	}
 	if err != nil || s.H.Output.Value != plain.H || s.H.Output.StdDev <= 0 {
 		t.Fatalf("float32: %v %v", s.H, err)
 	}

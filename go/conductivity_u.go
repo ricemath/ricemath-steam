@@ -86,7 +86,7 @@ func conductivityOf(r Region, st *[10]Dual) Dual {
 	return totalDual(st, -1, math.NaN())
 }
 
-func farSeam(n int) (float64, []float64) { return math.Inf(1), make([]float64, n) }
+func farSeam(n int) (distance float64, gradient []float64) { return math.Inf(1), make([]float64, n) }
 
 // densitySeams are the four density rows; state gives the state fields of the nominal point.
 func densitySeams(state func(x []float64) [10]Dual, input string) []Seam {
@@ -112,7 +112,7 @@ func densitySeams(state func(x []float64) [10]Dual, input string) []Seam {
 }
 
 // densitySide is the conductivity with the density rows flagged in flip (offset off) exchanged.
-func densitySide(state func(x []float64) [10]Dual, x []float64, flip []bool, off int) ([]float64, [][]float64, error) {
+func densitySide(state func(x []float64) [10]Dual, x []float64, flip []bool, off int) (values []float64, grads [][]float64, err error) {
 	st := state(x)
 	d := st[2].V / 322
 	nominal := 0
@@ -258,10 +258,10 @@ func ThermalConductivityPropagate[T Numeric](value, stdDev []T, corr [][]float64
 		return Propagated[T]{}, err
 	}
 	x, u := []float64{toF64(value[0]), toF64(value[1])}, []float64{toF64(stdDev[0]), toF64(stdDev[1])}
-	if err := CheckInputs(u, []string{"p", "t"}, corr); err != nil {
+	if err = CheckInputs(u, []string{"p", "t"}, corr); err != nil {
 		return Propagated[T]{}, err
 	}
-	if _, err := ThermalConductivity(value[0], value[1]); err != nil {
+	if _, err = ThermalConductivity(value[0], value[1]); err != nil {
 		return Propagated[T]{}, err
 	}
 	region := regionOrZero(x[0], x[1])
