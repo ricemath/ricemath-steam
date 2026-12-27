@@ -25,7 +25,7 @@ func stateVals(s State[float64]) []float64 {
 	return []float64{s.P, s.T, s.Rho, s.V, s.U, s.H, s.S, s.Cp, s.Cv, s.W}
 }
 
-func gradsOf(d [10]Dual) [][]float64 {
+func gradsOf(d *[10]Dual) [][]float64 {
 	g := make([][]float64, 10)
 	for k := range g {
 		g[k] = d[k].D
@@ -41,7 +41,8 @@ func region3Formula() Formula {
 			if err != nil {
 				return nil, nil, err
 			}
-			return stateVals(s), gradsOf(region3Duals(DualVar(x[0], 0, 2), DualVar(x[1], 1, 2))), nil
+			dv := region3Duals(DualVar(x[0], 0, 2), DualVar(x[1], 1, 2))
+			return stateVals(s), gradsOf(&dv), nil
 		},
 	}
 }
@@ -59,7 +60,7 @@ func region3PtFormula() Formula {
 			rho := Dual{V: s.Rho, D: []float64{1 / pd.D[0], -pd.D[1] / pd.D[0]}}
 			d := region3Duals(rho, DualVar(x[1], 1, 2))
 			d[0] = DualVar(x[0], 0, 2)
-			return stateVals(s), gradsOf(d), nil
+			return stateVals(s), gradsOf(&d), nil
 		},
 	}
 }
@@ -82,7 +83,7 @@ func saturatedRegion3Formula(liquid bool) Formula {
 			rho := Dual{V: s.Rho, D: []float64{(slope - pd.D[1]) / pd.D[0]}}
 			d := region3Duals(rho, DualVar(x[0], 0, 1))
 			d[0] = Dual{V: satPressure64(x[0]), D: []float64{slope}}
-			return stateVals(s), gradsOf(d), nil
+			return stateVals(s), gradsOf(&d), nil
 		},
 	}
 }

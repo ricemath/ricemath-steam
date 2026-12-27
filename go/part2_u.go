@@ -26,7 +26,7 @@ func regionOrZero(p, t float64) Region {
 	return r
 }
 
-func valuesOf(d [10]Dual) []float64 {
+func valuesOf(d *[10]Dual) []float64 {
 	v := make([]float64, len(d))
 	for i, x := range d {
 		v[i] = x.V
@@ -34,7 +34,7 @@ func valuesOf(d [10]Dual) []float64 {
 	return v
 }
 
-func stepBetween(a, b [10]Dual) []float64 {
+func stepBetween(a, b *[10]Dual) []float64 {
 	s := make([]float64, len(a))
 	for i := range a {
 		s[i] = math.Abs(a[i].V - b[i].V)
@@ -96,7 +96,7 @@ func seamRegion(x []float64, flip []bool) Region {
 func statePtFormula(pmax float64) Formula {
 	eval := func(x []float64, r Region) ([]float64, [][]float64, error) {
 		d := regionDuals(r, DualVar(x[0], 0, 2), DualVar(x[1], 1, 2))
-		return valuesOf(d), gradsOf(d), nil
+		return valuesOf(&d), gradsOf(&d), nil
 	}
 	return Formula{
 		Inputs: []Input{{"p", 0, pmax}, {"t", 273.15, 2273.15}},
@@ -114,7 +114,8 @@ func statePtFormula(pmax float64) Formula {
 		},
 		Seams: ptSeams(func(r, o Region, p, t float64) []float64 {
 			c := func(q Region) [10]Dual { return regionDuals(q, DualConst(p, 2), DualConst(t, 2)) }
-			return stepBetween(c(r), c(o))
+			cr, co := c(r), c(o)
+			return stepBetween(&cr, &co)
 		}),
 		Side: func(x []float64, flip []bool) ([]float64, [][]float64, error) {
 			return eval(x, seamRegion(x, flip))
@@ -228,7 +229,8 @@ func saturatedFormula(liquid bool) Formula {
 				return nil, nil, err
 			}
 			pv := Dual{V: satPressure64(x[0]), D: []float64{satSlope64(x[0])}}
-			return stateVals(s), gradsOf(regionDuals(r, pv, DualVar(x[0], 0, 1))), nil
+			dv := regionDuals(r, pv, DualVar(x[0], 0, 1))
+			return stateVals(s), gradsOf(&dv), nil
 		},
 	}
 }
@@ -299,7 +301,8 @@ func inverseFormula(name string) Formula {
 			d := regionDuals(r, DualVar(x[0], 0, 2), DualVar(s.T, 1, 2))
 			fx := d[idx].D
 			tn := Dual{V: s.T, D: []float64{-fx[0] / fx[1], 1 / fx[1]}}
-			return stateVals(s), gradsOf(regionDuals(r, DualVar(x[0], 0, 2), tn)), nil
+			dv := regionDuals(r, DualVar(x[0], 0, 2), tn)
+			return stateVals(s), gradsOf(&dv), nil
 		},
 	}
 }

@@ -41,12 +41,12 @@ func zetaRefDual(d Dual, row int, at float64) Dual {
 }
 
 // viscosityDual is the viscosity of a state in micro Pa s.
-func viscosityDual(st [10]Dual) Dual {
+func viscosityDual(st *[10]Dual) Dual {
 	return transportDual(st[2], st[1], viscosityH0, viscosityRows(), 1e-4).Scale(1e6)
 }
 
 // lambda2Dual is the critical enhancement; mu is in micro Pa s.
-func lambda2Dual(st [10]Dual, mu Dual, row int, at float64) Dual {
+func lambda2Dual(st *[10]Dual, mu Dual, row int, at float64) Dual {
 	n := len(mu.D)
 	t, rho, cp, cv, w := st[1], st[2], st[7], st[8], st[9]
 	zero := DualConst(0, n)
@@ -70,16 +70,16 @@ func lambda2Dual(st [10]Dual, mu Dual, row int, at float64) Dual {
 	return d.Mul(cpc.Scale(1 / criticalRelease)).Mul(tb).Div(mu).Mul(z).Scale(1e-3 * 177.8514)
 }
 
-func backgroundDual(st [10]Dual) Dual {
+func backgroundDual(st *[10]Dual) Dual {
 	return transportDual(st[2], st[1], conductivityL0, conductivityRows(), 1e-3)
 }
 
-func totalDual(st [10]Dual, row int, at float64) Dual {
+func totalDual(st *[10]Dual, row int, at float64) Dual {
 	return backgroundDual(st).Add(lambda2Dual(st, viscosityDual(st), row, at))
 }
 
 // conductivityOf is the conductivity of a state of region r: region 5 has no enhancement.
-func conductivityOf(r Region, st [10]Dual) Dual {
+func conductivityOf(r Region, st *[10]Dual) Dual {
 	if r == RegionFive {
 		return backgroundDual(st)
 	}
@@ -104,7 +104,7 @@ func densitySeams(state func(x []float64) [10]Dual, input string) []Seam {
 			},
 			Step: func(x []float64) []float64 {
 				st := state(x)
-				return []float64{math.Abs(totalDual(st, k, b).V - totalDual(st, k+1, b).V)}
+				return []float64{math.Abs(totalDual(&st, k, b).V - totalDual(&st, k+1, b).V)}
 			},
 		}
 	}
@@ -134,7 +134,7 @@ func densitySide(state func(x []float64) [10]Dual, x []float64, flip []bool, off
 			}
 		}
 	}
-	g := totalDual(st, row, math.NaN())
+	g := totalDual(&st, row, math.NaN())
 	return []float64{g.V}, [][]float64{g.D}, nil
 }
 
@@ -150,7 +150,8 @@ func conductivityRhoTFormula() Formula {
 			if err != nil {
 				return nil, nil, err
 			}
-			g := totalDual(conductivityRhoTState(x), -1, math.NaN())
+			st := conductivityRhoTState(x)
+			g := totalDual(&st, -1, math.NaN())
 			return []float64{v}, [][]float64{g.D}, nil
 		},
 		Seams: densitySeams(conductivityRhoTState, "rho"),
@@ -203,7 +204,8 @@ func conductivityPtState(x []float64) [10]Dual {
 // conductivityPtFormula has the region seams (when regionSeams) and the density rows (when density).
 func conductivityPtFormula(pmax float64, regionSeams, density bool) Formula {
 	cond := func(r Region, p, t float64) float64 {
-		return conductivityOf(r, conductivityRegionDuals(r, DualConst(p, 2), DualConst(t, 2))).V
+		st := conductivityRegionDuals(r, DualConst(p, 2), DualConst(t, 2))
+		return conductivityOf(r, &st).V
 	}
 	seams := ptSeams(func(r, o Region, p, t float64) []float64 {
 		return []float64{math.Abs(cond(r, p, t) - cond(o, p, t))}
@@ -227,13 +229,15 @@ func conductivityPtFormula(pmax float64, regionSeams, density bool) Formula {
 				return nil, nil, err
 			}
 			r := regionOrZero(x[0], x[1])
-			return []float64{v}, [][]float64{conductivityOf(r, conductivityPtState(x)).D}, nil
+			st := conductivityPtState(x)
+			return []float64{v}, [][]float64{conductivityOf(r, &st).D}, nil
 		},
 		Seams: append(seams, dens...),
 		Side: func(x []float64, flip []bool) ([]float64, [][]float64, error) {
 			if flip[0] || flip[1] {
 				o := seamRegion(x, flip)
-				g := conductivityOf(o, conductivityRegionDuals(o, DualVar(x[0], 0, 2), DualVar(x[1], 1, 2)))
+				st := conductivityRegionDuals(o, DualVar(x[0], 0, 2), DualVar(x[1], 1, 2))
+				g := conductivityOf(o, &st)
 				return []float64{g.V}, [][]float64{g.D}, nil
 			}
 			return densitySide(conductivityPtState, x, flip, 2)
