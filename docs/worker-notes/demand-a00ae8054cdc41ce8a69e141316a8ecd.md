@@ -1,0 +1,1 @@
+- Plan: fix clippy too_many_lines in src/bulk.rs:695 (81/80) by splitting a helper; check msrv let-chain at bulk.rs:748; add gate step for Rust 1.85; run cargo check on 1.85 and clippy on touched file.
