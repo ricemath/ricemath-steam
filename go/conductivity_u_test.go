@@ -75,12 +75,18 @@ func TestConductivityCorrelatedUsesFullGradient(t *testing.T) {
 
 func TestConductivityFloat32AndUForms(t *testing.T) {
 	u, err := ThermalConductivityU(Measured[float32]{Value: 10, StdDev: 0.01}, Measured[float32]{Value: 500, StdDev: 1})
-	plain, _ := ThermalConductivity(float32(10), float32(500))
+	plain, plainErr := ThermalConductivity(float32(10), float32(500))
+	if plainErr != nil {
+		t.Fatal(plainErr)
+	}
 	if err != nil || u.Value != plain || u.StdDev <= 0 {
 		t.Fatalf("%+v %v", u, err)
 	}
 	v, err := ThermalConductivityRhoTU(Measured[float64]{Value: 500, StdDev: 1}, Measured[float64]{Value: 650, StdDev: 0.5})
-	pv, _ := ThermalConductivityRhoT(500., 650.)
+	pv, pvErr := ThermalConductivityRhoT(500., 650.)
+	if pvErr != nil {
+		t.Fatal(pvErr)
+	}
 	if err != nil || v.Value != pv || v.StdDev <= 0 || v.Warning != nil {
 		t.Fatalf("%+v %v", v, err)
 	}

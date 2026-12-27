@@ -99,7 +99,10 @@ func TestStatePairsReplay(t *testing.T) {
 
 func TestStatePairsEndsTwoPressuresAndInvalid(t *testing.T) {
 	l, err := StateTx(400.0, 0)
-	sl, _ := SaturatedLiquid(400.0)
+	sl, slErr := SaturatedLiquid(400.0)
+	if slErr != nil {
+		t.Fatal(slErr)
+	}
 	expect(t, err == nil && l == sl, l, err)
 	st, err := Region1(2.0, 275.0)
 	expect(t, err == nil, err)
@@ -147,19 +150,31 @@ func TestIonizationReplay(t *testing.T) {
 	expect(t, err != nil, err)
 	_, err = IonizationPkwSaturatedLiquid(700.0)
 	expect(t, err != nil, err)
-	s, _ := StatePt(1.0, 350.0)
+	s, sErr := StatePt(1.0, 350.0)
+	if sErr != nil {
+		t.Fatal(sErr)
+	}
 	a, err := IonizationPkwPt(1.0, 350.0)
-	b, _ := IonizationPkw(350.0, s.Rho)
+	b, bErr := IonizationPkw(350.0, s.Rho)
+	if bErr != nil {
+		t.Fatal(bErr)
+	}
 	expect(t, err == nil && a == b, a, b)
 	h, err := NeutralPh(10.0, 400.0)
-	k, _ := IonizationPkwPt(10.0, 400.0)
+	k, kErr := IonizationPkwPt(10.0, 400.0)
+	if kErr != nil {
+		t.Fatal(kErr)
+	}
 	expect(t, err == nil && math.Abs(h-k/2) < 1e-15, h, k)
 }
 
 // Given a pair of inputs in either order, when the property is asked by name, then it equals the
 // direct function (tests/by_name.rs).
 func TestPropertyByName(t *testing.T) {
-	direct, _ := StatePt(10.0, 700.0)
+	direct, directErr := StatePt(10.0, 700.0)
+	if directErr != nil {
+		t.Fatal(directErr)
+	}
 	v, err := PropertyOf(PropVolume, PropPressure, 10.0, PropTemperature, 700.0)
 	expect(t, err == nil && v == direct.V, v, err)
 	v, err = PropertyText("D", "T", 700.0, "P", 10.0)
@@ -172,7 +187,10 @@ func TestPropertyByName(t *testing.T) {
 	expect(t, err == nil && math.Abs(hs.T-700) < 1e-6, hs, err)
 	td, err := StateFrom(PropTemperature, direct.T, PropDensity, direct.Rho)
 	expect(t, err == nil && math.Abs(td.P-10) < 1e-6, td, err)
-	wet, _ := StatePx(1.0, 0.5)
+	wet, wetErr := StatePx(1.0, 0.5)
+	if wetErr != nil {
+		t.Fatal(wetErr)
+	}
 	pq, err := StateFrom(PropPressure, 1.0, PropQuality, 0.5)
 	expect(t, err == nil && pq.T == wet.T && pq.H == wet.H && pq.V == wet.V, pq, err)
 	_, err = PropertyOf(PropQuality, PropPressure, 10.0, PropTemperature, 700.0)
