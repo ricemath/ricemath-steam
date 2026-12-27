@@ -199,13 +199,12 @@ mod tests {
     }
 
     fn public_headers() -> Vec<String> {
-        let mut names: Vec<String> = fs::read_dir(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../capi/include"),
-        )
-        .expect("capi/include exists")
-        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .filter(|name| name.ends_with(".h"))
-        .collect();
+        let mut names: Vec<String> =
+            fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../capi/include"))
+                .expect("capi/include exists")
+                .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+                .filter(|name| name.ends_with(".h"))
+                .collect();
         names.sort();
         names
     }
@@ -227,14 +226,15 @@ mod tests {
         assert!(public.iter().any(|name| name == "ricemath_steam_bulk.h"));
         assert!(text.contains("cp capi/include/*.h \"$package/include/\""));
         assert!(text.contains("for header in capi/include/*.h; do"));
-        assert!(text.contains(
-            r#"grep -Fq "include/$(basename "$header")" listing.txt"#
-        ));
+        assert!(text.contains(r#"grep -Fq "include/$(basename "$header")" listing.txt"#));
         // A stopped archive check: the archive list equal to the public list has no gap.
         assert!(missing_from_archive(&public, &public).is_empty());
         // A header left out of the archive list is reported.
         let short: Vec<String> = public.iter().skip(1).cloned().collect();
-        assert_eq!(missing_from_archive(&public, &short), vec![public[0].clone()]);
+        assert_eq!(
+            missing_from_archive(&public, &short),
+            vec![public[0].clone()]
+        );
     }
 
     #[test]
