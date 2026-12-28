@@ -363,14 +363,20 @@ function packageCheckSource() {
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
+// cargo waits on the shared package cache lock when another cargo runs in the gate, so the
+// listing is read once, with a timeout long enough to wait for that lock.
+let cachedRepositoryList;
 function repositoryList() {
-  const listed = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    timeout: 30000,
-  });
-  assert.equal(listed.status, 0, listed.stderr);
-  return listed.stdout.split('\n').filter((line) => line.trim() !== '');
+  if (cachedRepositoryList === undefined) {
+    const listed = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      timeout: 120000,
+    });
+    assert.equal(listed.status, 0, listed.stderr);
+    cachedRepositoryList = listed.stdout.split('\n').filter((line) => line.trim() !== '');
+  }
+  return [...cachedRepositoryList];
 }
 
 // The step runs in a temporary folder; a stub cargo prints `list` or exits with `exitCode`.
