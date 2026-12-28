@@ -1,0 +1,8 @@
+STEAM-GITHUB-GATE-USES-THE-FIXED-IMAGE: the GitHub gate uses the fixed tool image
+
+Set the digest of ghcr.io/ricemath/ricemath-gate in the gate job of ci.yml to
+sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9.
+gate-prerequisites.mjs holds the same digest as its expected value, so it is
+updated too. No other line changed. node --test .github/workflows/gate-prerequisites.mjs: 73 pass.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
