@@ -44,8 +44,7 @@ private fun wrapperName(c: String): String {
     val alias = mapOf("rm_steam_call_batch" to "bulk", "rm_steam_call_batch_stats" to "bulkStats")
     alias[c]?.let { return it }
     var base = c
-    if (base.endsWith("_u")) base = base.dropLast(2)
-    if (base.endsWith("_f32")) base = base.dropLast(4)
+    for (suffix in listOf("_u", "_propagate", "_f32", "_u", "_propagate")) base = base.removeSuffix(suffix)
     return camel(base.removePrefix("rm_steam_"))
 }
 
@@ -166,10 +165,10 @@ private fun replayUncertain(seen: MutableSet<String>): Int {
         val xs = c[1].split(",")
         val name = if (c[0] == "conductivity_background") "thermalConductivityBackground" else camel(c[0])
         val method = wrapperMethods().firstOrNull {
-            it.name == name && it.parameterCount == xs.size + 1 && it.parameterTypes[0] == Measured::class.java
+            it.name == name && it.parameterCount in xs.size..xs.size + 1 && it.parameterTypes[0] == Measured::class.java
         } ?: fail("no Measured function: $name/${xs.size}")
         seen.add(name)
-        val args = Array<Any?>(xs.size + 1) { if (it < xs.size) Measured.exact(xs[it].toDouble()) else null }
+        val args = Array<Any?>(method.parameterCount) { if (it < xs.size) Measured.exact(xs[it].toDouble()) else null }
         val result = try {
             method.invoke(null, *args)
         } catch (e: InvocationTargetException) {
