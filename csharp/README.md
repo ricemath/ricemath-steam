@@ -30,6 +30,8 @@ dotnet add package RiceMath.Steam
 
 The package will have the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built (the release workflows build no Windows Arm library), so the package has no library for it. On win-arm64, set `RICEMATH_STEAM_LIB` to a library that you built.
 
+To build and check the package yourself, run `bash csharp/pack.sh`. It packs the package into `target/csharp/pkg`, checks the metadata and runs the reference-value replay against that package from a local folder. The upload is not part of this repository: `ricemath/ricemath-publish` does it.
+
 The package looks for the C library in this order:
 
 1. The file named by the environment variable `RICEMATH_STEAM_LIB`.

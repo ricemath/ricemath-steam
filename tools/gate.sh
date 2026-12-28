@@ -611,8 +611,17 @@ env -u RICEMATH_STEAM_LIB -u LD_LIBRARY_PATH dotnet run -c Release \
 
 step "nuget.yml: only a v* tag publishes, pinned actions, no reusable workflow of another repository"
 grep -q "tags: \['v\*'\]" .github/workflows/nuget.yml || fail "nuget.yml must trigger on v* tags"
-grep -q "environment: nuget" .github/workflows/nuget.yml || fail "nuget.yml publish needs the environment nuget"
-grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/nuget.yml || fail "nuget.yml publish must test for a v* tag"
+if grep -E 'environment:|secrets\.|NUGET_API_KEY|nuget push|id-token|contents: write' .github/workflows/nuget.yml; then
+  fail "nuget.yml must have no publish job, no secret and no permission above contents: read"
+fi
+grep -q "name: nuget-package" .github/workflows/nuget.yml || fail "nuget.yml must upload the artifact nuget-package"
+grep -q "bash csharp/pack.sh" .github/workflows/nuget.yml || fail "nuget.yml must replay the package on each platform"
+if grep -E 'uses:[[:space:]]+[^[:space:]]+@' .github/workflows/nuget.yml | grep -vE '@[0-9a-f]{40}( |$)'; then
+  fail "nuget.yml: each action needs a full commit id"
+fi
+
+step "C#: csharp/pack.sh builds the package, checks it and replays the fixtures from it"
+bash csharp/pack.sh
 if grep -E 'uses:[[:space:]]+[^[:space:]]+/[^[:space:]]*\.ya?ml@' .github/workflows/nuget.yml; then
   fail "nuget.yml uses a workflow of another repository"
 fi
