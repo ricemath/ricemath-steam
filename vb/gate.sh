@@ -22,9 +22,9 @@ awk -v dir="$out/page" '
   /^```vb$/ { n++; code = sprintf("%s/ex%d.vb", dir, n); m = 1; next }
   m == 1 && /^```$/ { m = 2; next }
   m == 1 { print > code; next }
-  m == 2 && /^```text$/ { exp = sprintf("%s/ex%d.txt", dir, n); m = 3; next }
+  m == 2 && /^```text$/ { expf = sprintf("%s/ex%d.txt", dir, n); m = 3; next }
   m == 3 && /^```$/ { m = 0; next }
-  m == 3 { print > exp }
+  m == 3 { print > expf }
 ' vb/README.md
 count=$(find "$out/page" -name 'ex*.vb' | wc -l)
 [ "$count" -ge 2 ] || { echo "gate: ERROR: the page has fewer than 2 vb examples"; exit 1; }
