@@ -89,7 +89,8 @@ def parse_java(text: str) -> list[Method]:
     methods = []
     for m in METHOD.finditer(text):
         doc = m.group("doc") or ""
-        methods.append(Method(m.group("name"), m.group("ret"), parse_params(m.group("params")), doc))
+        params = parse_params(m.group("params"))
+        methods.append(Method(m.group("name"), m.group("ret"), params, doc))
     return methods
 
 
@@ -155,11 +156,12 @@ def render_one(members: list[Method]) -> str:
     if withcorr is None:
         return f"{kdoc(plain.doc)}{head} =\n    {call}\n"
     other = f"JavaSteam.{plain.name}({args}, corr)"
-    doc = plain.doc.rstrip() + "\n * @param corr the correlation matrix of the inputs, or null for none\n"
+    extra = "\n * @param corr the correlation matrix of the inputs, or null for none\n"
+    doc = plain.doc.rstrip() + extra
     return f"{kdoc(doc)}{head} =\n    if (corr == null) {call} else {other}\n"
 
 
-OPTIONS = '''
+OPTIONS = """
 /**
  * Makes the options of [bulkStats]. A value with nothing set asks for no statistics.
  *
@@ -182,14 +184,14 @@ fun bulkOptions(
     firstRow: Long = 0L,
 ): BulkStatistics.Options =
     BulkStatistics.Options(summary, limits, histogram, groups, values, column, firstRow)
-'''
+"""
 
 
 def wrapper_source(methods: list[Method]) -> str:
     """Return the text of Steam.kt."""
     head = (
         HEADER
-        + "@file:JvmName(\"SteamFunctions\")\n\n"
+        + '@file:JvmName("SteamFunctions")\n\n'
         + "package com.ricemath.steam.kotlin\n\n"
         + "import com.ricemath.steam.BulkResult\nimport com.ricemath.steam.BulkStatistics\n"
         + "import com.ricemath.steam.BulkStatsResult\nimport com.ricemath.steam.Measured\n"
@@ -239,7 +241,8 @@ def table_row(members: list[Method], java_text: str) -> str:
     ins = ", ".join(f"`{p.name}` {UNITS.get(p.name, 'no unit')}" for p in first.params
                     if p.name != "corr" and p.jtype in {"double", "float"})
     forms = sorted({ktype(m.ret) for m in members})
-    also = " and `Measured` form" if any(p.jtype == "Measured" for m in members for p in m.params) else ""
+    measured = any(p.jtype == "Measured" for m in members for p in m.params)
+    also = " and `Measured` form" if measured else ""
     if not ins:
         ins = ", ".join(f"`{p.name}`" for p in first.params) or "none"
     unit = result_unit(first.name, java_text, first.ret)
