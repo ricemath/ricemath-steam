@@ -307,7 +307,7 @@ extension Steam {
         return out
     }
 
-    public static func regionOf(_ p: Double, _ t: Double) throws -> Int32 {
+    public static func regionOf(_ p: Double, _ t: Double) throws -> Region {
         var out: Int32 = 0
         var detail = rm_steam_error_detail()
         let status = rm_steam_region_of(p, t, &out, &detail)
@@ -315,7 +315,7 @@ extension Steam {
         return try makeRegion(out)
     }
 
-    public static func regionOf(_ p: Float, _ t: Float) throws -> Int32 {
+    public static func regionOf(_ p: Float, _ t: Float) throws -> Region {
         var out: Int32 = 0
         var detail = rm_steam_error_detail()
         let status = rm_steam_region_of_f32(p, t, &out, &detail)

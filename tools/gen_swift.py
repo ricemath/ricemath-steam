@@ -36,7 +36,7 @@ IN_TYPES = {
 OUT_SCALAR = {
     "double *": ("Double", "0", "out"),
     "float *": ("Float", "0", "out"),
-    "int32_t *": ("Int32", "0", "try makeRegion(out)"),
+    "int32_t *": ("Region", "0", "try makeRegion(out)"),
     "rm_steam_state *": ("State", "rm_steam_state()", "State(out)"),
     "rm_steam_state_f32 *": ("StateF32", "rm_steam_state_f32()", "StateF32(out)"),
     "rm_steam_whole_state *": ("WholeState", "rm_steam_whole_state()", "try WholeState(out)"),
