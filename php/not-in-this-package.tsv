@@ -1,0 +1,4 @@
+# function	reason
+rm_steam_call_batch_stats	Needs C structures that hold pointers to arrays; this release has no PHP form.
+rm_steam_summary_merge	Works on the statistics structures of rm_steam_call_batch_stats; this release has no PHP form.
+rm_steam_stats_merge	Works on the statistics structures of rm_steam_call_batch_stats; this release has no PHP form.
