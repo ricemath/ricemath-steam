@@ -32,9 +32,9 @@ Module VbTests
     End Function
 
     ' Rows of a tab separated file that start with one of the wanted function names.
-    Private Function Rows(file As String, ParamArray names() As String) As List(Of String())
+    Private Function Rows(path As String, ParamArray names() As String) As List(Of String())
         Dim list As New List(Of String())
-        For Each line As String In File.ReadLines(file)
+        For Each line As String In File.ReadLines(path)
             If line.StartsWith("#", StringComparison.Ordinal) OrElse line.Length = 0 Then Continue For
             Dim r() As String = line.Split(ControlChars.Tab)
             If names.Contains(r(0)) Then list.Add(r)
