@@ -46,6 +46,31 @@ UNITS = {
 RESULT_UNIT = re.compile(
     r"\bin (MPa/K|K/MPa|MPa|kJ/\(kg K\)|kJ/kg|kg/m³|W/\(m K\)|N/m|Pa s|m³/kg|K)\b",
 )
+COEFF = "`DoubleArray` or `FloatArray` (alpha 1/K, kappa 1/MPa, mu K/MPa)"
+CONDUCT = "`Double` or `Float`, W/(m K)"
+PKW = "`Double` or `Float`, no unit"
+PROPERTY_IN = "`output`, `input1`, `value1`, `input2`, `value2` (each value in the unit of its input)"
+OVERRIDES = {
+    "libraryFileName": ("none", "`String`, the file name of the C library, no unit"),
+    "bulk": ("`name`, `columns` (units of the function)", "`BulkResult`, units of the function"),
+    "bulkStats": ("`name`, `options`, `columns` (units of the function)",
+                  "`BulkStatsResult`, units of the function"),
+    "bulkCalls": ("none", "`Long`, a count with no unit"),
+    "version": ("none", "`String`, the version text, no unit"),
+    "thermalConductivityBackground": (None, CONDUCT),
+    "thermalConductivity": (None, CONDUCT),
+    "thermalConductivityRhoT": (None, CONDUCT),
+    "region5ThermalCoefficients": (None, COEFF),
+    "thermalCoefficientsPt": (None, COEFF),
+    "ionizationPkw": (None, PKW),
+    "ionizationPkwPt": (None, PKW),
+    "ionizationPkwSaturatedLiquid": (None, PKW),
+    "neutralPh": (None, PKW),
+    "property": (PROPERTY_IN, "`Double` or `Float`, the unit of the state fields"),
+    "propertyText": (PROPERTY_IN, "`Double` or `Float`, the unit of the state fields"),
+    "wetPropertiesPx": (None, "`DoubleArray` or `FloatArray` (v m³/kg, u kJ/kg, h kJ/kg, "
+                              "s kJ/(kg K))"),
+}
 METHOD = re.compile(
     r"(?:/\*\*(?P<doc>(?:(?!\*/).)*)\*/\s*)?"
     r"public static (?P<ret>[\w\[\]]+) (?P<name>\w+)\((?P<params>[^)]*)\)\s*\{",
@@ -220,7 +245,7 @@ def sections_of(text: str) -> list[tuple[str, str]]:
 def result_unit(name: str, java_text: str, ret: str) -> str:
     """Return the unit text of the result of a function."""
     if ret in {"State", "StateF32"}:
-        return "fields of `State` (units in the table above)"
+        return "fields with the units listed above the table"
     if ret == "Region":
         return "no unit"
     secs = re.split(r"^### ", java_text, flags=re.MULTILINE)
@@ -246,7 +271,13 @@ def table_row(members: list[Method], java_text: str) -> str:
     if not ins:
         ins = ", ".join(f"`{p.name}`" for p in first.params) or "none"
     unit = result_unit(first.name, java_text, first.ret)
-    return f"| `{first.name}` | {ins}{also} | {' or '.join(f'`{f}`' for f in forms)}, {unit} |"
+    result = f"{' or '.join(f'`{f}`' for f in forms)}, {unit}"
+    over = OVERRIDES.get(first.name)
+    if over is not None:
+        ins = over[0] or ins
+        result = over[1]
+        also = also if over[0] is None else ""
+    return f"| `{first.name}` | {ins}{also} | {result} |"
 
 
 def page_block(methods: list[Method], java_text: str) -> str:

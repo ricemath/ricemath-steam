@@ -54,7 +54,9 @@ fun main() {
 ```
 
 ```text
-OUTPUT
+rho = 997.852940 kg/m3, h = 115.331273 kJ/kg
+INVALID_INPUT p: must be finite and greater than 0
+h = 115.331273 kJ/kg, std dev = 8.346151, note = []
 ```
 
 ## Functions
@@ -71,60 +73,60 @@ The `Double` form, the `Float` form and the `Measured` form of a function share 
 
 | Function | Inputs with units | Result with unit |
 |---|---|---|
-| `libraryFileName` | none | `String`, see the section |
-| `bulk` | `name`, `columns` | `BulkResult`, see the section |
-| `bulkStats` | `name`, `options`, `columns` | `BulkStatsResult`, see the section |
-| `bulkCalls` | none | `Long`, see the section |
-| `version` | none | `String`, see the section |
-| `region1` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `region2` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `region3` | `rho` kg/m³, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `region5` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `statePt` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `saturatedLiquid` | `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `saturatedVapor` | `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
+| `libraryFileName` | none | `String`, the file name of the C library, no unit |
+| `bulk` | `name`, `columns` (units of the function) | `BulkResult`, units of the function |
+| `bulkStats` | `name`, `options`, `columns` (units of the function) | `BulkStatsResult`, units of the function |
+| `bulkCalls` | none | `Long`, a count with no unit |
+| `version` | none | `String`, the version text, no unit |
+| `region1` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `region2` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `region3` | `rho` kg/m³, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `region5` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `statePt` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `saturatedLiquid` | `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `saturatedVapor` | `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
 | `saturationPressure` | `t` K and `Measured` form | `Double` or `Float` or `UncertainResult`, MPa |
 | `saturationTemperature` | `p` MPa and `Measured` form | `Double` or `Float` or `UncertainResult`, K |
 | `b23Pressure` | `t` K and `Measured` form | `Double` or `Float` or `UncertainResult`, MPa |
 | `b23Temperature` | `p` MPa and `Measured` form | `Double` or `Float` or `UncertainResult`, K |
 | `surfaceTension` | `t` K and `Measured` form | `Double` or `Float` or `UncertainResult`, N/m |
 | `viscosity` | `rho` kg/m³, `t` K and `Measured` form | `Double` or `Float` or `UncertainResult`, Pa s |
-| `thermalConductivityBackground` | `rho` kg/m³, `t` K and `Measured` form | `Double` or `Float` or `UncertainResult`, see the section |
-| `thermalConductivity` | `p` MPa, `t` K and `Measured` form | `Double` or `Float` or `UncertainResult`, see the section |
-| `thermalConductivityRhoT` | `rho` kg/m³, `t` K and `Measured` form | `Double` or `Float` or `UncertainResult`, see the section |
-| `region2Metastable` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
+| `thermalConductivityBackground` | `rho` kg/m³, `t` K and `Measured` form | `Double` or `Float`, W/(m K) |
+| `thermalConductivity` | `p` MPa, `t` K and `Measured` form | `Double` or `Float`, W/(m K) |
+| `thermalConductivityRhoT` | `rho` kg/m³, `t` K and `Measured` form | `Double` or `Float`, W/(m K) |
+| `region2Metastable` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
 | `dielectricConstant` | `t` K, `rho` kg/m³ and `Measured` form | `Double` or `Float` or `UncertainResult`, no unit |
 | `refractiveIndex` | `t` K, `rho` kg/m³, `wavelength` µm and `Measured` form | `Double` or `Float` or `UncertainResult`, no unit |
 | `regionOf` | `p` MPa, `t` K | `Region`, no unit |
 | `saturationPressureSlope` | `t` K and `Measured` form | `Double` or `Float` or `UncertainResult`, MPa/K |
 | `saturationTemperatureSlope` | `p` MPa and `Measured` form | `Double` or `Float` or `UncertainResult`, K/MPa |
 | `vaporizationEnthalpy` | `t` K and `Measured` form | `Double` or `Float` or `UncertainResult`, kJ/kg |
-| `region3Pt` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `saturatedLiquidRegion3` | `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `saturatedVaporRegion3` | `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `region5ThermalCoefficients` | `p` MPa, `t` K and `Measured` form | `Array<UncertainResult>` or `DoubleArray` or `FloatArray`, see the section |
-| `region5Ph` | `p` MPa, `h` kJ/kg and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `region5Ps` | `p` MPa, `s` kJ/(kg K) and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `statePx` | `p` MPa, `x` no unit | `State` or `StateF32`, fields of `State` (units in the table above) |
-| `stateTx` | `t` K, `x` no unit | `State` or `StateF32`, fields of `State` (units in the table above) |
-| `stateTv` | `t` K, `v` m³/kg | `State` or `StateF32`, fields of `State` (units in the table above) |
-| `stateTrho` | `t` K, `rho` kg/m³ | `State` or `StateF32`, fields of `State` (units in the table above) |
-| `statePv` | `p` MPa, `v` m³/kg | `State` or `StateF32`, fields of `State` (units in the table above) |
-| `stateHs` | `h` kJ/kg, `s` kJ/(kg K) | `State` or `StateF32`, fields of `State` (units in the table above) |
-| `stateTs` | `t` K, `s` kJ/(kg K) | `State` or `StateF32`, fields of `State` (units in the table above) |
+| `region3Pt` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `saturatedLiquidRegion3` | `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `saturatedVaporRegion3` | `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `region5ThermalCoefficients` | `p` MPa, `t` K and `Measured` form | `DoubleArray` or `FloatArray` (alpha 1/K, kappa 1/MPa, mu K/MPa) |
+| `region5Ph` | `p` MPa, `h` kJ/kg and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `region5Ps` | `p` MPa, `s` kJ/(kg K) and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `statePx` | `p` MPa, `x` no unit | `State` or `StateF32`, fields with the units listed above the table |
+| `stateTx` | `t` K, `x` no unit | `State` or `StateF32`, fields with the units listed above the table |
+| `stateTv` | `t` K, `v` m³/kg | `State` or `StateF32`, fields with the units listed above the table |
+| `stateTrho` | `t` K, `rho` kg/m³ | `State` or `StateF32`, fields with the units listed above the table |
+| `statePv` | `p` MPa, `v` m³/kg | `State` or `StateF32`, fields with the units listed above the table |
+| `stateHs` | `h` kJ/kg, `s` kJ/(kg K) | `State` or `StateF32`, fields with the units listed above the table |
+| `stateTs` | `t` K, `s` kJ/(kg K) | `State` or `StateF32`, fields with the units listed above the table |
 | `ionizationPkw` | `t` K, `rho` kg/m³ | `Double` or `Float`, no unit |
-| `ionizationPkwPt` | `p` MPa, `t` K | `Double` or `Float`, see the section |
-| `ionizationPkwSaturatedLiquid` | `t` K | `Double` or `Float`, see the section |
-| `neutralPh` | `p` MPa, `t` K | `Double` or `Float`, see the section |
+| `ionizationPkwPt` | `p` MPa, `t` K | `Double` or `Float`, no unit |
+| `ionizationPkwSaturatedLiquid` | `t` K | `Double` or `Float`, no unit |
+| `neutralPh` | `p` MPa, `t` K | `Double` or `Float`, no unit |
 | `pressuresTs` | `t` K, `s` kJ/(kg K) | `DoubleArray` or `FloatArray`, MPa |
-| `property` | `value1` no unit, `value2` no unit | `Double` or `Float`, see the section |
-| `propertyText` | `value1` no unit, `value2` no unit | `Double` or `Float`, see the section |
-| `statePh` | `p` MPa, `h` kJ/kg and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `statePs` | `p` MPa, `s` kJ/(kg K) and `Measured` form | `State` or `StateF32` or `UncertainState`, fields of `State` (units in the table above) |
-| `thermalCoefficientsPt` | `p` MPa, `t` K and `Measured` form | `Array<UncertainResult>` or `DoubleArray` or `FloatArray`, see the section |
+| `property` | `output`, `input1`, `value1`, `input2`, `value2` (each value in the unit of its input) | `Double` or `Float`, the unit of the state fields |
+| `propertyText` | `output`, `input1`, `value1`, `input2`, `value2` (each value in the unit of its input) | `Double` or `Float`, the unit of the state fields |
+| `statePh` | `p` MPa, `h` kJ/kg and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `statePs` | `p` MPa, `s` kJ/(kg K) and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
+| `thermalCoefficientsPt` | `p` MPa, `t` K and `Measured` form | `DoubleArray` or `FloatArray` (alpha 1/K, kappa 1/MPa, mu K/MPa) |
 | `qualityPh` | `p` MPa, `h` kJ/kg and `Measured` form | `Double` or `Float` or `UncertainResult`, no unit |
 | `qualityPs` | `p` MPa, `s` kJ/(kg K) and `Measured` form | `Double` or `Float` or `UncertainResult`, no unit |
-| `wetPropertiesPx` | `p` MPa, `x` no unit and `Measured` form | `Array<UncertainResult>` or `DoubleArray` or `FloatArray`, see the section |
+| `wetPropertiesPx` | `p` MPa, `x` no unit and `Measured` form | `DoubleArray` or `FloatArray` (v m³/kg, u kJ/kg, h kJ/kg, s kJ/(kg K)) |
 | `bulkOptions` | `summary`, `limits`, `histogram`, `groups`, `values`, `column`, `firstRow` (no unit) | `BulkStatistics.Options`, no unit |
 
 ### `region1`
@@ -478,7 +480,7 @@ A function throws `SteamException` when the C library rejects the input. It is a
 
 The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) says when to use this, what `std_dev` means and how a warning looks.
 
-You can skip this section. A program that has a measured number with a standard deviation gives each input as `Measured(value, stdDev)` to the same function. The function gives an `UncertainState` (or an `UncertainResult`, or an array of them). Each `UncertainResult` has `value()`, `stdDev()`, `gradient()` (the derivative with respect to each input) and `warnings()`. When the result is within 2 standard deviations of a limit of the formulation, `warnings()` holds a note that names it. When the result has no value, `isAvailable()` is false and `reason()` says why.
+In the example above, the last line shows the value, the standard deviation and the note: `note = []` means that there is no warning. You can skip this section. A program that has a measured number with a standard deviation gives each input as `Measured(value, stdDev)` to the same function. The function gives an `UncertainState` (or an `UncertainResult`, or an array of them). Each `UncertainResult` has `value()`, `stdDev()`, `gradient()` (the derivative with respect to each input) and `warnings()`. When the result is within 2 standard deviations of a limit of the formulation, `warnings()` holds a note that names it. When the result has no value, `isAvailable()` is false and `reason()` says why.
 
 ## Bulk call for a whole column
 
