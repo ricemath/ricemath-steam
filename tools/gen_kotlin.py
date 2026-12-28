@@ -256,6 +256,8 @@ def page_block(methods: list[Method], java_text: str) -> str:
         by_name.setdefault(m.name, []).append(m)
     rows = ["| Function | Inputs with units | Result with unit |", "|---|---|---|"]
     rows += [table_row(v, java_text) for v in by_name.values()]
+    rows.append("| `bulkOptions` | `summary`, `limits`, `histogram`, `groups`, `values`, "
+                "`column`, `firstRow` (no unit) | `BulkStatistics.Options`, no unit |")
     out = [BEGIN, "", *rows, ""]
     for header, para in sections_of(java_text):
         out += [f"### {header}", "", para, ""]

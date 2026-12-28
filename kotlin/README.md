@@ -125,6 +125,7 @@ The `Double` form, the `Float` form and the `Measured` form of a function share 
 | `qualityPh` | `p` MPa, `h` kJ/kg and `Measured` form | `Double` or `Float` or `UncertainResult`, no unit |
 | `qualityPs` | `p` MPa, `s` kJ/(kg K) and `Measured` form | `Double` or `Float` or `UncertainResult`, no unit |
 | `wetPropertiesPx` | `p` MPa, `x` no unit and `Measured` form | `Array<UncertainResult>` or `DoubleArray` or `FloatArray`, see the section |
+| `bulkOptions` | `summary`, `limits`, `histogram`, `groups`, `values`, `column`, `firstRow` (no unit) | `BulkStatistics.Options`, no unit |
 
 ### `region1`
 
