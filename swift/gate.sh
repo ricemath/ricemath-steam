@@ -49,6 +49,8 @@ if code.group(1) != Path("swift/Sources/RiceMathSteamExample/main.swift").read_t
     sys.exit("swift/gate.sh: ERROR: the example of the page differs from RiceMathSteamExample/main.swift")
 Path("target/swift/example.expected").write_text(code.group(2), encoding="utf-8")
 GATEPY
+swift build --package-path swift --scratch-path "$PWD/target/swift" --product RiceMathSteamExample \
+  -Xswiftc -warnings-as-errors -Xlinker -L -Xlinker "$lib" -Xlinker -rpath -Xlinker "$lib"
 LD_LIBRARY_PATH="$lib" target/swift/debug/RiceMathSteamExample > target/swift/example.out
 diff -u target/swift/example.expected target/swift/example.out || fail "the output of the example differs from the page"
 echo "swift/gate.sh: ok, $count tests"
