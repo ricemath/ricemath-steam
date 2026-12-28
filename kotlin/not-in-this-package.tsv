@@ -1,0 +1,10 @@
+rm_steam_error_kind	The package reads the status of each call itself and gives ErrorKind, never a number.
+rm_steam_error_kind_name	ErrorKind is an enum and has its own name.
+rm_steam_steam_state	It gives a record of several results; the single functions that it joins are in this language.
+rm_steam_steam_state_f32	It gives a record of several results; the single functions that it joins are in this language.
+rm_steam_function_count	The Java package keeps the table of bulk functions inside bulk; you give the function name.
+rm_steam_function_id	The Java package finds the id of a name inside bulk; you give the function name.
+rm_steam_function_shape	The Java package reads the shape of a bulk function inside bulk.
+rm_steam_note_text	The Java package turns the notes of a result into the text of warnings() itself.
+rm_steam_summary_merge	The Java package merges summaries with BulkStatistics.merge, which you call on a result.
+rm_steam_stats_merge	The Java package merges statistics with BulkStatistics.merge, which you call on a result.
