@@ -1,0 +1,6 @@
+# function	reason
+error_kind	the package gives an ErrorKind and never a status number
+error_kind_name	ErrorKind is an enum and has its own name
+call_batch_stats	the statistics structure holds raw pointers; use Steam.bulk and calculate the statistics in Swift
+summary_merge	the statistics structure is not in this package
+stats_merge	the statistics structure is not in this package

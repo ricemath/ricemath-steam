@@ -1,0 +1,7 @@
+module CRiceMathSteam [system] {
+    header "../../../capi/include/ricemath_steam.h"
+    header "../../../capi/include/ricemath_steam_bulk.h"
+    header "../../../capi/include/ricemath_steam_uncertain.h"
+    link "ricemath_steam_capi"
+    export *
+}
