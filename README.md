@@ -9,7 +9,6 @@ This library tells you the properties of water and steam. A property is a measur
 - No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - It accepts `f32` and `f64`.
 - It gives the same bits on every platform, because all transcendental math uses `libm`.
-- Its only dependency is `libm`.
 
 ## Install
 
@@ -904,6 +903,8 @@ rho = 838.033574 +/- 1.312901 kg/m³
 ```
 
 The value is the same as the plain value. A warning `near_limit` comes with the result when an input is within 2 standard deviations of its range. See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+The Rust crate has two dependencies: `libm` for elementary functions, and `ricemath-core` for shared numeric types, uncertainty propagation and bulk statistics.
 
 ## Accuracy
 
