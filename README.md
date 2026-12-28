@@ -9,7 +9,7 @@ This library tells you the properties of water and steam. A property is a measur
 - No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - It accepts `f32` and `f64`.
 - It gives the same bits on every platform, because all transcendental math uses `libm`.
-- Its only dependency is `libm`.
+- Its two dependencies are `libm`, for elementary functions, and `ricemath-core`, for shared numeric types, uncertainty propagation and bulk statistics.
 
 ## Install
 

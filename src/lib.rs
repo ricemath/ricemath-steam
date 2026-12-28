@@ -16,7 +16,8 @@
 //! in N/m. The functions compute in `f64` also for `f32` arguments and round the result.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
-//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! transcendental math goes through `libm`, so results are the same bits on every platform. The other
+//! dependency, `ricemath-core`, supplies shared numeric types, uncertainty propagation and bulk statistics.
 //!
 //! ```
 //! use ricemath_steam::{
