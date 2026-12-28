@@ -19,6 +19,53 @@ status = rm_steam_surface_tension(373.15_c_double, tension, detail)
 `status` is 0 and `tension` is the surface tension in N/m. Build and run the tests with
 `bash tools/fortran_check.sh` from the repository root (gfortran and the C library are needed).
 
+## Example
+
+A complete program. It is the file `fortran/examples/steam_example.f90`, and the two are equal. It calls three
+functions, prints the results and shows how an error is read. Save it as `steam_example.f90`, build the C
+library with `cargo build --release -p ricemath-steam-capi` from the repository root, then compile and run it:
+
+```fortran
+program steam_example
+  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
+  use ricemath_steam
+  implicit none
+  type(rm_steam_state) :: st
+  type(rm_steam_error_detail) :: detail
+  real(c_double) :: psat, tension
+  integer(c_int32_t) :: status
+
+  status = rm_steam_saturation_pressure(373.15_c_double, psat, detail)
+  print '(a,f10.6)', "saturation pressure MPa: ", psat
+  status = rm_steam_surface_tension(373.15_c_double, tension, detail)
+  print '(a,es12.5)', "surface tension N/m: ", tension
+  status = rm_steam_state_pt(3.0_c_double, 300.0_c_double, st, detail)
+  print '(a,f10.4)', "enthalpy kJ/kg: ", st%h
+  status = rm_steam_state_pt(-1.0_c_double, 300.0_c_double, st, detail)
+  if (status /= 0) then
+    print '(a,a,a,a)', "error: ", steam_kind_name(status), ", argument ", steam_field_name(detail)
+  end if
+end program steam_example
+```
+
+The output of the program:
+
+```text
+saturation pressure MPa:   0.101418
+surface tension N/m:  5.89119E-02
+enthalpy kJ/kg:   115.3313
+error: invalid_input, argument p
+```
+
+The command that compiles and runs it (gfortran is needed):
+
+```bash
+gfortran -I . -o steam_example fortran/src/ricemath_steam.f90 steam_example.f90 target/release/libricemath_steam_capi.a -lm -ldl -lpthread && ./steam_example
+```
+
+The last line of the error is the status that `steam_kind_name` gives (`invalid_input`) and the name of the
+argument that `steam_field_name` gives (`p`), because the pressure is -1 MPa.
+
 ## Functions
 
 The page lists each function of the library that this binding has, in the order of the [function pages](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/functions.md). Each name is `rm_steam_` and the name of the function. Each function also has an `_f32` form (`real(c_float)`) and a form with an uncertainty (see below).
