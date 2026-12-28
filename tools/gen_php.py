@@ -217,8 +217,10 @@ def method_lines(func: Func, name: str, *, uncertain: bool) -> list[str]:
     call_args = [f"${a.name}->toC('{ctype}')" if uncertain else f"${a.name}" for a in args]
     pointer = "$out" if kind in {"int", "float"} and not out.count else "\\FFI::addr($out)"
     call_args += [pointer, "\\FFI::addr($detail)"]
-    lines.append(f"        $status = $ffi->{func.name}({', '.join(call_args)});")
-    lines.append("        Native::check($status, $detail);")
+    lines.extend((
+        f"        $status = $ffi->{func.name}({', '.join(call_args)});",
+        "        Native::check($status, $detail);",
+    ))
     lines.append(f"        return {convert(kind, out, func.stem.removesuffix('_u'))};")
     lines.append("    }")
     return lines
@@ -298,6 +300,9 @@ def propagate_lines(f: Func, by_name: dict[str, Func]) -> list[str]:
 def struct_fields(text: str, name: str) -> list[tuple[str, str]]:
     """Return (ctype, field) pairs of the struct typedef called name."""
     m = re.search(r"\{(.*)\}\s*" + name + ";", text)
+    if m is None:
+        message = f"struct {name} not found"
+        raise ValueError(message)
     fields = []
     for raw in m[1].split(";"):
         item = raw.strip()
@@ -408,8 +413,7 @@ def table(funcs: list[Func], not_in: dict[str, str]) -> list[str]:
             continue
         forms = [f"`Steam::{camel(f.stem)}F32`"] if f"{f.stem}_f32" in names else []
         if f"{f.stem}_u" in names:
-            forms.append(f"`Uncertain::{camel(f.stem)}`")
-            forms.append(f"`Uncertain::{camel(f.stem)}F32`")
+            forms.extend((f"`Uncertain::{camel(f.stem)}`", f"`Uncertain::{camel(f.stem)}F32`"))
         if f"{f.stem}_propagate" in names:
             forms.append(f"`Uncertain::{camel(f.stem)}Propagate`")
         rows.append(f"| `Steam::{camel(f.stem)}` | {inputs_text(f)} | {result_text(f)} | "
