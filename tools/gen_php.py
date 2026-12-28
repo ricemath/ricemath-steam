@@ -136,9 +136,10 @@ def parse_headers() -> tuple[list[str], list[Func]]:
 
 def prototype(func: Func) -> str:
     """Return the C prototype on one line."""
-    parts = []
-    for p in func.params:
-        parts.append(f"{p.ctype} (*{p.name})[{p.count}]" if p.count else f"{p.ctype} {p.name}")
+    parts = [
+        f"{p.ctype} (*{p.name})[{p.count}]" if p.count else f"{p.ctype} {p.name}"
+        for p in func.params
+    ]
     ret = func.ret if func.ret.endswith("*") else func.ret + " "
     return f"{ret}{func.name}({', '.join(parts) or 'void'});"
 
@@ -183,9 +184,9 @@ def convert(kind: str, out: Param, name: str) -> str:
     """Return the PHP expression that turns the out holder into the result."""
     base = base_type(out.ctype)
     if out.count and base.startswith("rm_measured"):
-        return "array_map(Measured::fromC(...), iterator_to_array($out, false))"
+        return f"Native::measureds($out, {out.count})"
     if out.count:
-        return "array_map(floatval(...), iterator_to_array($out, false))"
+        return f"Native::floats($out, {out.count})"
     if kind in {"State", "WholeState", "StateMeasured", "Measured"}:
         return f"{kind}::fromC($out)"
     if kind == "int":

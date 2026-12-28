@@ -542,7 +542,7 @@ final class Steam
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_region5_thermal_coefficients($p, $t, \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(floatval(...), iterator_to_array($out, false));
+        return Native::floats($out, 3);
     }
 
     public static function region5ThermalCoefficientsF32(float $p, float $t): array
@@ -552,7 +552,7 @@ final class Steam
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_region5_thermal_coefficients_f32($p, $t, \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(floatval(...), iterator_to_array($out, false));
+        return Native::floats($out, 3);
     }
 
     public static function region5Ph(float $p, float $h): State
@@ -642,7 +642,7 @@ final class Steam
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_thermal_coefficients_pt($p, $t, \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(floatval(...), iterator_to_array($out, false));
+        return Native::floats($out, 3);
     }
 
     public static function thermalCoefficientsPtF32(float $p, float $t): array
@@ -652,7 +652,7 @@ final class Steam
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_thermal_coefficients_pt_f32($p, $t, \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(floatval(...), iterator_to_array($out, false));
+        return Native::floats($out, 3);
     }
 
     public static function qualityPh(float $p, float $h): float
@@ -702,7 +702,7 @@ final class Steam
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_wet_properties_px($p, $x, \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(floatval(...), iterator_to_array($out, false));
+        return Native::floats($out, 4);
     }
 
     public static function wetPropertiesPxF32(float $p, float $x): array
@@ -712,7 +712,7 @@ final class Steam
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_wet_properties_px_f32($p, $x, \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(floatval(...), iterator_to_array($out, false));
+        return Native::floats($out, 4);
     }
 
     public static function statePx(float $p, float $x): State
@@ -962,7 +962,7 @@ final class Steam
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_pressures_ts($t, $s, \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(floatval(...), iterator_to_array($out, false));
+        return Native::floats($out, 2);
     }
 
     public static function pressuresTsF32(float $t, float $s): array
@@ -972,7 +972,7 @@ final class Steam
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_pressures_ts_f32($t, $s, \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(floatval(...), iterator_to_array($out, false));
+        return Native::floats($out, 2);
     }
 
     public static function stateTs(float $t, float $s): State

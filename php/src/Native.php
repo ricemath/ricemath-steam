@@ -27,6 +27,34 @@ final class Native
         }
     }
 
+    /**
+     * Read a C array of numbers.
+     *
+     * @return list<float>
+     */
+    public static function floats(\FFI\CData $array, int $count): array
+    {
+        $list = [];
+        for ($i = 0; $i < $count; $i++) {
+            $list[] = (float) $array[$i];
+        }
+        return $list;
+    }
+
+    /**
+     * Read a C array of `rm_measured_out` values.
+     *
+     * @return list<Measured>
+     */
+    public static function measureds(\FFI\CData $array, int $count): array
+    {
+        $list = [];
+        for ($i = 0; $i < $count; $i++) {
+            $list[] = Measured::fromC($array[$i]);
+        }
+        return $list;
+    }
+
     /** The kind number of a status code. */
     public static function errorKind(int $status): int
     {

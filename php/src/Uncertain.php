@@ -517,7 +517,7 @@ final class Uncertain
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_region5_thermal_coefficients_u($p->toC('rm_measured'), $t->toC('rm_measured'), \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(Measured::fromC(...), iterator_to_array($out, false));
+        return Native::measureds($out, 3);
     }
 
     public static function region5ThermalCoefficientsF32(Measured $p, Measured $t): array
@@ -527,7 +527,7 @@ final class Uncertain
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_region5_thermal_coefficients_f32_u($p->toC('rm_measured_f32'), $t->toC('rm_measured_f32'), \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(Measured::fromC(...), iterator_to_array($out, false));
+        return Native::measureds($out, 3);
     }
 
     public static function region5Ph(Measured $p, Measured $h): StateMeasured
@@ -617,7 +617,7 @@ final class Uncertain
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_thermal_coefficients_pt_u($p->toC('rm_measured'), $t->toC('rm_measured'), \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(Measured::fromC(...), iterator_to_array($out, false));
+        return Native::measureds($out, 3);
     }
 
     public static function thermalCoefficientsPtF32(Measured $p, Measured $t): array
@@ -627,7 +627,7 @@ final class Uncertain
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_thermal_coefficients_pt_f32_u($p->toC('rm_measured_f32'), $t->toC('rm_measured_f32'), \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(Measured::fromC(...), iterator_to_array($out, false));
+        return Native::measureds($out, 3);
     }
 
     public static function qualityPh(Measured $p, Measured $h): Measured
@@ -677,7 +677,7 @@ final class Uncertain
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_wet_properties_px_u($p->toC('rm_measured'), $x->toC('rm_measured'), \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(Measured::fromC(...), iterator_to_array($out, false));
+        return Native::measureds($out, 4);
     }
 
     public static function wetPropertiesPxF32(Measured $p, Measured $x): array
@@ -687,7 +687,7 @@ final class Uncertain
         $detail = $ffi->new('rm_steam_error_detail');
         $status = $ffi->rm_steam_wet_properties_px_f32_u($p->toC('rm_measured_f32'), $x->toC('rm_measured_f32'), \FFI::addr($out), \FFI::addr($detail));
         Native::check($status, $detail);
-        return array_map(Measured::fromC(...), iterator_to_array($out, false));
+        return Native::measureds($out, 4);
     }
 
     /**
