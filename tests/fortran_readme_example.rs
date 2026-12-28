@@ -43,7 +43,7 @@ fn fenced_block(section: &str, lang: &str) -> String {
 /// Lines with the trailing spaces removed and the empty lines at the end removed.
 fn normal_lines(text: &str) -> Vec<String> {
     let mut lines: Vec<String> = text.lines().map(|l| l.trim_end().to_string()).collect();
-    while lines.last().is_some_and(|l| l.is_empty()) {
+    while lines.last().is_some_and(String::is_empty) {
         lines.pop();
     }
     lines
@@ -61,7 +61,7 @@ fn with_one_number_changed(block: &str) -> String {
     let digit = block.as_bytes()[index] - b'0';
     let next = (digit + 1) % 10;
     let mut changed = block.to_string();
-    changed.replace_range(index..index + 1, &next.to_string());
+    changed.replace_range(index..=index, &next.to_string());
     changed
 }
 
@@ -69,8 +69,7 @@ fn gfortran_available() -> bool {
     Command::new("gfortran")
         .arg("--version")
         .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
+        .is_ok_and(|o| o.status.success())
 }
 
 fn release_library(root: &Path) -> PathBuf {
