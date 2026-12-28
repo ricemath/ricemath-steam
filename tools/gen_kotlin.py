@@ -47,9 +47,10 @@ RESULT_UNIT = re.compile(
     r"\bin (MPa/K|K/MPa|MPa|kJ/\(kg K\)|kJ/kg|kg/m³|W/\(m K\)|N/m|Pa s|m³/kg|K)\b",
 )
 COEFF = "`DoubleArray` or `FloatArray` (alpha 1/K, kappa 1/MPa, mu K/MPa)"
+WET = "`DoubleArray` or `FloatArray` (v m³/kg, u kJ/kg, h kJ/kg, s kJ/(kg K))"
 CONDUCT = "`Double` or `Float`, W/(m K)"
 PKW = "`Double` or `Float`, no unit"
-PROPERTY_IN = "`output`, `input1`, `value1`, `input2`, `value2` (each value in the unit of its input)"
+PROPERTY_IN = "`output`, `input1`, `value1`, `input2`, `value2` (value units as the inputs)"
 OVERRIDES = {
     "libraryFileName": ("none", "`String`, the file name of the C library, no unit"),
     "bulk": ("`name`, `columns` (units of the function)", "`BulkResult`, units of the function"),
@@ -68,8 +69,7 @@ OVERRIDES = {
     "neutralPh": (None, PKW),
     "property": (PROPERTY_IN, "`Double` or `Float`, the unit of the state fields"),
     "propertyText": (PROPERTY_IN, "`Double` or `Float`, the unit of the state fields"),
-    "wetPropertiesPx": (None, "`DoubleArray` or `FloatArray` (v m³/kg, u kJ/kg, h kJ/kg, "
-                              "s kJ/(kg K))"),
+    "wetPropertiesPx": (None, WET),
 }
 METHOD = re.compile(
     r"(?:/\*\*(?P<doc>(?:(?!\*/).)*)\*/\s*)?"

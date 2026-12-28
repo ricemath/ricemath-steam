@@ -119,8 +119,8 @@ The `Double` form, the `Float` form and the `Measured` form of a function share 
 | `ionizationPkwSaturatedLiquid` | `t` K | `Double` or `Float`, no unit |
 | `neutralPh` | `p` MPa, `t` K | `Double` or `Float`, no unit |
 | `pressuresTs` | `t` K, `s` kJ/(kg K) | `DoubleArray` or `FloatArray`, MPa |
-| `property` | `output`, `input1`, `value1`, `input2`, `value2` (each value in the unit of its input) | `Double` or `Float`, the unit of the state fields |
-| `propertyText` | `output`, `input1`, `value1`, `input2`, `value2` (each value in the unit of its input) | `Double` or `Float`, the unit of the state fields |
+| `property` | `output`, `input1`, `value1`, `input2`, `value2` (value units as the inputs) | `Double` or `Float`, the unit of the state fields |
+| `propertyText` | `output`, `input1`, `value1`, `input2`, `value2` (value units as the inputs) | `Double` or `Float`, the unit of the state fields |
 | `statePh` | `p` MPa, `h` kJ/kg and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
 | `statePs` | `p` MPa, `s` kJ/(kg K) and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
 | `thermalCoefficientsPt` | `p` MPa, `t` K and `Measured` form | `DoubleArray` or `FloatArray` (alpha 1/K, kappa 1/MPa, mu K/MPa) |
