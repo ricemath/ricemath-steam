@@ -257,7 +257,7 @@ test('an empty doi string in CITATION.cff still passes the release step', () => 
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9';
 
 test('ci workflow runs the gate on push and pull request with pinned actions', () => {
   const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
@@ -363,14 +363,20 @@ function packageCheckSource() {
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
+// cargo waits on the shared package cache lock when another cargo runs in the gate, so the
+// listing is read once, with a timeout long enough to wait for that lock.
+let cachedRepositoryList;
 function repositoryList() {
-  const listed = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    timeout: 30000,
-  });
-  assert.equal(listed.status, 0, listed.stderr);
-  return listed.stdout.split('\n').filter((line) => line.trim() !== '');
+  if (cachedRepositoryList === undefined) {
+    const listed = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      timeout: 120000,
+    });
+    assert.equal(listed.status, 0, listed.stderr);
+    cachedRepositoryList = listed.stdout.split('\n').filter((line) => line.trim() !== '');
+  }
+  return [...cachedRepositoryList];
 }
 
 // The step runs in a temporary folder; a stub cargo prints `list` or exits with `exitCode`.
