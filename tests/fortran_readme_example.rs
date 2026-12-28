@@ -142,9 +142,13 @@ fn compile_and_run(root: &Path, dir: &Path, program: &Path) -> String {
     String::from_utf8_lossy(&ran.stdout).into_owned()
 }
 
+// The unpacked crate of the gate has no `fortran/` folder: these tests run only in the repository.
 #[test]
 fn readme_program_matches_example_file() {
     let root = repo_root();
+    if !root.join("fortran/README.md").exists() {
+        return;
+    }
     let readme = fs::read_to_string(root.join("fortran/README.md")).expect("README");
     let program = fenced_block(&example_section(&readme), "fortran");
     let file =
@@ -158,6 +162,9 @@ fn readme_program_compiles_runs_and_prints_the_output_block() {
         return;
     }
     let root = repo_root();
+    if !root.join("fortran/README.md").exists() {
+        return;
+    }
     let readme = fs::read_to_string(root.join("fortran/README.md")).expect("README");
     let section = example_section(&readme);
     let program = fenced_block(&section, "fortran");
