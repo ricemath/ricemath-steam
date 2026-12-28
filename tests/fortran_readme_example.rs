@@ -16,18 +16,27 @@ fn repo_root() -> PathBuf {
 }
 
 fn example_section(readme: &str) -> String {
-    let start = readme.find(SECTION_START).expect("the page has a section `## Example`");
+    let start = readme
+        .find(SECTION_START)
+        .expect("the page has a section `## Example`");
     let rest = &readme[start..];
-    let end = rest.find(SECTION_END).expect("a section `## Functions` follows the example");
+    let end = rest
+        .find(SECTION_END)
+        .expect("a section `## Functions` follows the example");
     rest[..end].to_string()
 }
 
 /// The body of the first fenced block with the language `lang` in `section`.
 fn fenced_block(section: &str, lang: &str) -> String {
     let open = format!("```{lang}\n");
-    let begin = section.find(&open).unwrap_or_else(|| panic!("a ```{lang} block")) + open.len();
+    let begin = section
+        .find(&open)
+        .unwrap_or_else(|| panic!("a ```{lang} block"))
+        + open.len();
     let body = &section[begin..];
-    let end = body.find("\n```").unwrap_or_else(|| panic!("the ```{lang} block is closed"));
+    let end = body
+        .find("\n```")
+        .unwrap_or_else(|| panic!("the ```{lang} block is closed"));
     body[..end].to_string()
 }
 
@@ -46,7 +55,9 @@ fn same_output(actual: &str, expected: &str) -> bool {
 
 /// The output block with one digit changed: the first digit becomes the next digit (mod 10).
 fn with_one_number_changed(block: &str) -> String {
-    let index = block.find(|c: char| c.is_ascii_digit()).expect("the output block has a number");
+    let index = block
+        .find(|c: char| c.is_ascii_digit())
+        .expect("the output block has a number");
     let digit = block.as_bytes()[index] - b'0';
     let next = (digit + 1) % 10;
     let mut changed = block.to_string();
@@ -55,14 +66,25 @@ fn with_one_number_changed(block: &str) -> String {
 }
 
 fn gfortran_available() -> bool {
-    Command::new("gfortran").arg("--version").output().map(|o| o.status.success()).unwrap_or(false)
+    Command::new("gfortran")
+        .arg("--version")
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false)
 }
 
 fn release_library(root: &Path) -> PathBuf {
     let lib = root.join("target/release/libricemath_steam_capi.a");
     if !lib.exists() {
         let status = Command::new("cargo")
-            .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-steam-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "--release",
+                "-p",
+                "ricemath-steam-capi",
+            ])
             .current_dir(root)
             .status()
             .expect("cargo runs");
@@ -79,18 +101,44 @@ fn compile_and_run(root: &Path, dir: &Path, program: &Path) -> String {
     let module = root.join("fortran/src/ricemath_steam.f90");
     let object = dir.join("ricemath_steam.o");
     let built = Command::new("gfortran")
-        .arg("-J").arg(dir).arg("-c").arg(&module).arg("-o").arg(&object)
-        .output().expect("gfortran runs");
-    assert!(built.status.success(), "module compiles: {}", String::from_utf8_lossy(&built.stderr));
+        .arg("-J")
+        .arg(dir)
+        .arg("-c")
+        .arg(&module)
+        .arg("-o")
+        .arg(&object)
+        .output()
+        .expect("gfortran runs");
+    assert!(
+        built.status.success(),
+        "module compiles: {}",
+        String::from_utf8_lossy(&built.stderr)
+    );
     let exe = dir.join("steam_example");
     let linked = Command::new("gfortran")
-        .arg("-I").arg(dir).arg("-J").arg(dir)
-        .arg("-o").arg(&exe).arg(program).arg(&object).arg(&lib)
+        .arg("-I")
+        .arg(dir)
+        .arg("-J")
+        .arg(dir)
+        .arg("-o")
+        .arg(&exe)
+        .arg(program)
+        .arg(&object)
+        .arg(&lib)
         .args(["-lm", "-ldl", "-lpthread"])
-        .output().expect("gfortran runs");
-    assert!(linked.status.success(), "program compiles: {}", String::from_utf8_lossy(&linked.stderr));
+        .output()
+        .expect("gfortran runs");
+    assert!(
+        linked.status.success(),
+        "program compiles: {}",
+        String::from_utf8_lossy(&linked.stderr)
+    );
     let ran = Command::new(&exe).output().expect("program runs");
-    assert!(ran.status.success(), "program stops with status {:?}", ran.status);
+    assert!(
+        ran.status.success(),
+        "program stops with status {:?}",
+        ran.status
+    );
     String::from_utf8_lossy(&ran.stdout).into_owned()
 }
 
@@ -99,7 +147,8 @@ fn readme_program_matches_example_file() {
     let root = repo_root();
     let readme = fs::read_to_string(root.join("fortran/README.md")).expect("README");
     let program = fenced_block(&example_section(&readme), "fortran");
-    let file = fs::read_to_string(root.join("fortran/examples/steam_example.f90")).expect("example file");
+    let file =
+        fs::read_to_string(root.join("fortran/examples/steam_example.f90")).expect("example file");
     assert_eq!(normal_lines(&program), normal_lines(&file));
 }
 
@@ -118,7 +167,10 @@ fn readme_program_compiles_runs_and_prints_the_output_block() {
     let source = dir.join("steam_example.f90");
     fs::write(&source, format!("{program}\n")).expect("write the program from the page");
     let actual = compile_and_run(&root, &dir, &source);
-    assert!(same_output(&actual, &expected), "output differs\nactual:\n{actual}\nexpected:\n{expected}");
+    assert!(
+        same_output(&actual, &expected),
+        "output differs\nactual:\n{actual}\nexpected:\n{expected}"
+    );
 }
 
 #[test]
@@ -134,6 +186,12 @@ fn changed_number_in_output_block_fails() {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fortran-example-file");
     let source = root.join("fortran/examples/steam_example.f90");
     let actual = compile_and_run(&root, &dir, &source);
-    assert!(same_output(&actual, &expected), "the output matches the block\n{actual}");
-    assert!(!same_output(&actual, &changed), "a changed number in the block must not match");
+    assert!(
+        same_output(&actual, &expected),
+        "the output matches the block\n{actual}"
+    );
+    assert!(
+        !same_output(&actual, &changed),
+        "a changed number in the block must not match"
+    );
 }
