@@ -258,11 +258,11 @@ func ThermalConductivityPropagate[T Numeric](value, stdDev []T, corr [][]float64
 		return Propagated[T]{}, err
 	}
 	x, u := []float64{toF64(value[0]), toF64(value[1])}, []float64{toF64(stdDev[0]), toF64(stdDev[1])}
-	if err := CheckInputs(u, []string{"p", "t"}, corr); err != nil {
-		return Propagated[T]{}, err
+	if inputErr := CheckInputs(u, []string{"p", "t"}, corr); inputErr != nil {
+		return Propagated[T]{}, inputErr
 	}
-	if _, err := ThermalConductivity(value[0], value[1]); err != nil {
-		return Propagated[T]{}, err
+	if _, plainErr := ThermalConductivity(value[0], value[1]); plainErr != nil {
+		return Propagated[T]{}, plainErr
 	}
 	region := regionOrZero(x[0], x[1])
 	pmax := 100.0
