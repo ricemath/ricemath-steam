@@ -143,7 +143,7 @@ foreach (array_merge($namesA, $namesB) as $n) {
 }
 foreach ($reflection->getMethods(ReflectionMethod::IS_STATIC) as $method) {
     $n = $method->getName();
-    if (!isset($withData[preg_replace('~F32$~', '', $n)])) {
+    if (!str_ends_with($n, "F32") && !isset($withData[$n])) {
         echo "no replay data for Steam::$n: the fixture files have no row for this function\n";
     }
 }
