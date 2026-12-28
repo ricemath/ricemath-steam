@@ -417,7 +417,7 @@ def table(funcs: list[Func], not_in: dict[str, str]) -> list[str]:
     for f in funcs:
         if f.name in HAND_ROWS:
             call, ins, res = HAND_ROWS[f.name]
-            rows.append(f"| `{call}` | {ins} | {res} | none |")
+            rows.append(f"| `{call}` (C: `{f.name}`) | {ins} | {res} | none |")
         elif f.name in not_in:
             rows.append(f"| `{f.name}` | not in this package | {not_in[f.name]} | none |")
     return rows

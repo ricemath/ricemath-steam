@@ -145,17 +145,17 @@ The table has one line for each function of the C library. The words are the sam
 | `Steam::pressuresTs` | t K, s kJ/(kg K) | list of 2 pressures, MPa | `Steam::pressuresTsF32` |
 | `Steam::stateTs` | t K, s kJ/(kg K) | State: p MPa, t K, rho kg/m³, v m³/kg, u kJ/kg, h kJ/kg, s kJ/(kg K), cp kJ/(kg K), cv kJ/(kg K), w m/s | `Steam::stateTsF32` |
 | `Steam::steamState` | p MPa, t K | WholeState (a State and the saturation data) | `Steam::steamStateF32` |
-| `Native::errorKind(status)` | status code | kind number | none |
-| `Native::errorKindName(status)` | status code | kind name | none |
-| `Steam::version()` | none | version text | none |
-| `Bulk::functionId(name)` | name | id, or -4 unknown | none |
-| `Bulk::functionCount()` | none | number of functions | none |
-| `Bulk::functionShape(id)` | id | [inputs, results] | none |
-| `Bulk::callBatch(name, columns)` | columns of numbers, one per input | result columns | none |
+| `Native::errorKind(status)` (C: `rm_steam_error_kind`) | status code | kind number | none |
+| `Native::errorKindName(status)` (C: `rm_steam_error_kind_name`) | status code | kind name | none |
+| `Steam::version()` (C: `rm_steam_version`) | none | version text | none |
+| `Bulk::functionId(name)` (C: `rm_steam_function_id`) | name | id, or -4 unknown | none |
+| `Bulk::functionCount()` (C: `rm_steam_function_count`) | none | number of functions | none |
+| `Bulk::functionShape(id)` (C: `rm_steam_function_shape`) | id | [inputs, results] | none |
+| `Bulk::callBatch(name, columns)` (C: `rm_steam_call_batch`) | columns of numbers, one per input | result columns | none |
 | `rm_steam_call_batch_stats` | not in this package | Needs C structures that hold pointers to arrays; this release has no PHP form. | none |
 | `rm_steam_summary_merge` | not in this package | Works on the statistics structures of rm_steam_call_batch_stats; this release has no PHP form. | none |
 | `rm_steam_stats_merge` | not in this package | Works on the statistics structures of rm_steam_call_batch_stats; this release has no PHP form. | none |
-| `Native::noteText(note)` | note code | note text | none |
+| `Native::noteText(note)` (C: `rm_steam_note_text`) | note code | note text | none |
 
 ### `region1`
 
