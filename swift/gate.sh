@@ -2,7 +2,9 @@
 # Gate step of the Swift package: generator check, build with warnings as errors, XCTest, and
 # the example of the page. A missing swift is the only reason for SKIPPED.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+here=${BASH_SOURCE[0]}
+case $here in */*) here=${here%/*} ;; *) here=. ;; esac
+cd "$here/.."
 
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
 
@@ -39,7 +41,8 @@ import sys
 from pathlib import Path
 
 page = Path("swift/README.md").read_text(encoding="utf-8")
-code = re.search(r"```swift\n(.*?)```\n\s*```text\n(.*?)```", page, re.DOTALL)
+quick = page.partition("\n## Quick start\n")[2].partition("\n## ")[0]
+code = re.search(r"```swift\n(.*?)```\n\s*```text\n(.*?)```", quick, re.DOTALL)
 if code is None:
     sys.exit("swift/gate.sh: ERROR: the page has no swift block followed by a text block")
 if code.group(1) != Path("swift/Sources/RiceMathSteamExample/main.swift").read_text(encoding="utf-8"):
