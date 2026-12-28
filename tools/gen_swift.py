@@ -83,6 +83,18 @@ RESULT_UNITS = {
 }
 
 
+PHASE_ENUM = (
+    "/// The phase of water.\npublic enum Phase: Int32, Sendable {\n"
+    "    case liquid = 1\n    case vapor = 2\n    case supercritical = 3\n}\n"
+)
+PHASE_FUNCTION = (
+    "func phase(_ code: Int32) throws -> Phase {\n"
+    "    guard let value = Phase(rawValue: code) else {\n"
+    '        throw SteamError(kind: .unknownError, field: "", reason: "unknown phase code",\n'
+    "                         argumentPosition: nil)\n    }\n    return value\n}\n"
+)
+
+
 @dataclass(frozen=True)
 class Param:
     """One parameter of a C function."""
@@ -129,9 +141,10 @@ def parse_param(text: str) -> Param:
 
 def parse_header(text: str) -> list[Func]:
     """Return the functions that a header declares."""
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
     found = []
-    for m in re.finditer(r"(?:int32_t|const char \*)\s*rm_steam_(\w+)\s*\((.*?)\);", text, re.S):
+    pattern = re.compile(r"(?:int32_t|const char \*)\s*rm_steam_(\w+)\s*\((.*?)\);", re.DOTALL)
+    for m in pattern.finditer(text):
         parts = [x.strip() for x in m.group(2).split(",")]
         params = tuple(parse_param(x) for x in parts if x and x != "void")
         found.append(Func(m.group(1), params))
@@ -185,7 +198,7 @@ def swift_out(out: Param) -> tuple[str, str, str]:
 
 def call_argument(param: Param) -> str:
     """Return the Swift expression that passes an input to the C call."""
-    if param.ctype == "rm_measured" or param.ctype == "rm_measured_f32":
+    if param.ctype in {"rm_measured", "rm_measured_f32"}:
         return f"{param.ctype}(value: {param.name}.value, std_dev: {param.name}.stdDev)"
     if param.ctype == "const char *":
         return "c_" + param.name
@@ -199,12 +212,13 @@ def swift_function(func: Func) -> str:
         message = "gen_swift: no output in " + func.name
         raise SystemExit(message)
     result, zero, expression = swift_out(out)
+    declared = f"({', '.join([result[1:-1]] * out.length)})" if out.length else result
     name = camel(stem(func.name))
     inputs = func.inputs
     signature = ", ".join(f"_ {p.name}: {IN_TYPES[p.ctype]}" for p in inputs)
     arguments = ", ".join([*map(call_argument, inputs), "&out", "&detail"])
     body = [
-        f"        var out = {zero}",
+        f"        var out: {declared} = {zero}",
         "        var detail = rm_steam_error_detail()",
         f"        let status = rm_steam_{func.name}({arguments})",
         "        try check(status, detail)",
@@ -285,12 +299,8 @@ def types_file() -> str:
     """Return the text of the file of result types."""
     parts = [
         f"{BANNER}import CRiceMathSteam\n",
-        "/// The phase of water.\npublic enum Phase: Int32, Sendable {\n"
-        "    case liquid = 1\n    case vapor = 2\n    case supercritical = 3\n}\n",
-        "func phase(_ code: Int32) throws -> Phase {\n"
-        "    guard let value = Phase(rawValue: code) else {\n"
-        '        throw SteamError(kind: .unknownError, field: "", reason: "unknown phase code",\n'
-        "                         argumentPosition: nil)\n    }\n    return value\n}\n",
+        PHASE_ENUM,
+        PHASE_FUNCTION,
         state_struct("State", "rm_steam_state", "Double", measured=False),
         state_struct("StateF32", "rm_steam_state_f32", "Float", measured=False),
         state_struct("UncertainState", "rm_steam_state_measured", "MeasuredResult",
@@ -335,9 +345,10 @@ def propagate_file(funcs: list[Func]) -> str:
         "extension Steam {\n"
         "    /// Propagate standard deviations through a function, and give the gradient.\n"
         '    /// The name is the snake case name of the function, and ends with `_f32` for the\n'
-        "    /// `Float` form. Inputs and results are `Double` values in the order of the plain call.\n"
+        "    /// `Float` form. Inputs and results are `Double` values, in the plain order.\n"
         "    public static func propagate(\n"
-        "        _ name: String, values: [Double], stdDevs: [Double], correlation: [Double]? = nil\n"
+        "        _ name: String, values: [Double], stdDevs: [Double],\n"
+        "        correlation: [Double]? = nil\n"
         "    ) throws -> Propagation {\n"
         "        guard let propagator = propagators()[name] else {\n"
         '            throw SteamError(kind: .invalidInput, field: "name",\n'

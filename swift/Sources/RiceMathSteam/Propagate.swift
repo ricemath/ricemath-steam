@@ -78,9 +78,10 @@ private func propagators() -> [String: Propagator] {
 extension Steam {
     /// Propagate standard deviations through a function, and give the gradient.
     /// The name is the snake case name of the function, and ends with `_f32` for the
-    /// `Float` form. Inputs and results are `Double` values in the order of the plain call.
+    /// `Float` form. Inputs and results are `Double` values, in the plain order.
     public static func propagate(
-        _ name: String, values: [Double], stdDevs: [Double], correlation: [Double]? = nil
+        _ name: String, values: [Double], stdDevs: [Double],
+        correlation: [Double]? = nil
     ) throws -> Propagation {
         guard let propagator = propagators()[name] else {
             throw SteamError(kind: .invalidInput, field: "name",
