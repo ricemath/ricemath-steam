@@ -2,7 +2,94 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-steam/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-steam/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-steam/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-steam/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-steam/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-steam/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-steam/blob/main/cobol/README.md)
 
-PLACEHOLDER
+This library tells you the properties of water and steam. A property is a measured fact, such as how dense, how hot or how sticky the water is. You give it a pressure and a temperature. It gives back the other facts about the water at that point. Engineers use it for boilers, turbines, pipes and heating plants. Scientists use it for models and checks. For example, you ask what water is like at 3 MPa and 300 K, and you learn its density and enthalpy.
+
+This package is the PHP version, with the package name `ricemath/steam` and the namespace `RiceMath\Steam`. It uses the C library of this project through the FFI extension of PHP. It needs PHP 8.2 or later and no other package. It was tested on PHP 8.2 to 8.5.
+
+## Install
+
+The package is not on Packagist. Build it from the source. You need the Rust tools, PHP with the extension `ffi`, and Composer.
+
+```sh
+git clone https://github.com/ricemath/ricemath-steam.git
+cd ricemath-steam
+cargo build --release -p ricemath-steam-capi
+```
+
+Copy the folder `php/` to your project (for example to `packages/steam`). Put the file `libricemath_steam_capi.so` (`.dylib` on macOS, `ricemath_steam_capi.dll` on Windows) from `target/release/` in the folder `packages/steam/lib/`. Then use a Composer path repository in the `composer.json` of your project:
+
+```json
+{
+    "repositories": [{"type": "path", "url": "packages/steam"}],
+    "require": {"ricemath/steam": "*"}
+}
+```
+
+Then run `composer update ricemath/steam`.
+
+The package looks for the C library in this order:
+
+1. The file named by the environment variable `RICEMATH_STEAM_LIB`.
+2. The folder `lib/` of the package.
+3. The system library path.
+
+When none works, the error message names each place that was tried.
+
+### The FFI extension
+
+The extension `ffi` must be on, and `ffi.enable` must allow it. The command line allows FFI by default. For a program on the command line, you can set it with `php -d ffi.enable=1 your.php`. A web server (PHP-FPM or Apache) has the default `ffi.enable=preload`: FFI works only in a file that the server preloads. In `php.ini` set:
+
+```ini
+ffi.enable=preload
+opcache.preload=/path/to/preload.php
+```
+
+and let `preload.php` do `require` on the file `vendor/autoload.php` and call `RiceMath\Steam\Steam::version()` one time. You can also set `ffi.enable=1` for a trusted server. Do not do this for code that you do not trust.
+
+## Quick start
+
+This program gets a result, shows an error and shows a result with a standard deviation. Run it from the folder of your project with `php -d ffi.enable=1`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\Steam\Measured;
+use RiceMath\Steam\Steam;
+use RiceMath\Steam\SteamException;
+use RiceMath\Steam\Uncertain;
+
+$s = Steam::region1(3.0, 300.0);
+printf("rho = %.6f kg/m3, h = %.6f kJ/kg\n", $s->rho, $s->h);
+try {
+    Steam::region1(-1.0, 300.0);
+} catch (SteamException $e) {
+    echo $e->kind->name, ' ', $e->field, ': ', $e->reason, "\n";
+}
+$m = Uncertain::region1(new Measured(3.0, 0.01), new Measured(300.0, 0.5));
+printf("rho = %.3f +- %.3f kg/m3, note %d\n", $m->rho->value, $m->rho->stdDev, $m->rho->note);
+```
+
+It prints:
+
+```text
+rho = 997.852940 kg/m3, h = 115.331273 kJ/kg
+InvalidInput p: must be finite and greater than 0
+rho = 997.853 +- 0.138 kg/m3, note 0
+```
+
+## Errors
+
+Each function throws one exception class, `RiceMath\Steam\SteamException`. It has these fields: `kind` (an `ErrorKind`: `InvalidInput`, `OutOfRange`, `NoValue`, `NullPointer`, `Panic`, `UnknownError`, `InvalidStdDev` or `UncertainUnsupported`), `field` (the name of the input that is wrong), `reason` (the text), `position` (the place of the input, from 0, or null), and, when the library gives them, `expected`, `found`, `index`, `expectedValue` and `foundValue`. `getMessage()` gives the kind, the field and the reason. Read `field` and `reason` to see what to change. A library that cannot load the C library throws a `RuntimeException` that names each place that was tried.
+
+## Functions
+
+Every plain function is a static method of the class `Steam`. A method with `F32` at its end is the `float` form: the C library calculates in `double` and rounds each result one time to `float`. PHP numbers are always `double`, so the `F32` result is the rounded value as a PHP `float`. Write your numbers with a decimal point (`3.0`). A *state* is a `State` object with the fields `p` pressure (MPa), `t` temperature (K), `rho` density (kg/m³), `v` volume (m³/kg), `u` energy (kJ/kg), `h` enthalpy (kJ/kg), `s` entropy (kJ/(kg K)), `cp` and `cv` heat capacities (kJ/(kg K)) and `w` speed of sound (m/s). `regionOf` gives a `Region`. `steamState` gives a `WholeState`: a state and the saturation data (a field is null when the library has no value for it). `Steam::version()` gives the version of the C library.
+
+The table has one line for each function of the C library. The words are the same as on the page [functions](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/functions.md).
 
 <!-- functions:begin -->
 
@@ -193,6 +280,14 @@ Call: `Steam::refractiveIndex`; see the table above for inputs and units.
 Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
 
 <!-- functions:end -->
+
+## Numbers with an uncertainty
+
+The class `Uncertain` has a method for each function that can give a standard deviation. Give each input as a `Measured` (`new Measured(value, stdDev)`, or `Measured::exact(value)` for a number with no uncertainty). The result is a `Measured` (or a `StateMeasured`, or a list of `Measured`) with `value`, `stdDev`, `note` and `noteText`. The inputs are independent. ALWAYS read `note`: 0 means nothing to report. A note `near_limit` (kind 1) means that an input is within 2 standard deviations of a limit of the function. A note `unavailable` (kind 2) means that the value and the `stdDev` are NaN. A negative, infinite or NaN `stdDev` throws `InvalidStdDev`. The methods with `Propagate` at the end take lists (`$value`, `$stdDev`, and a correlation matrix or null) and give a `Propagation` with `results` and, when you ask for it, the `gradient`. Read the guide [numbers with an uncertainty](https://github.com/ricemath/ricemath-steam/blob/main/docs/guide/numbers-with-an-uncertainty.md) before you use these numbers.
+
+## Bulk call for a whole column
+
+`Bulk::functionId($name)`, `Bulk::functionCount()` and `Bulk::functionShape($id)` tell you about the functions. `Bulk::callBatch($name, $columns)` calls one function for many rows: `$columns` has one list of numbers for each input (a list with one number is used for every row). It gives `results` (one list for each result) and `status` (one number for each row: 0 is good; a bad row has NaN results and a status above 0). The calls `rm_steam_call_batch_stats`, `rm_steam_summary_merge` and `rm_steam_stats_merge` are not in this package.
 
 ## Release notes
 
