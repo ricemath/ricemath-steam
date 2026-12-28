@@ -64,13 +64,13 @@ final class Native
     /** The static name of the kind of a status code. */
     public static function errorKindName(int $status): string
     {
-        return \FFI::string(self::ffi()->rm_steam_error_kind_name($status));
+        return self::ffi()->rm_steam_error_kind_name($status);
     }
 
     /** The version of the C library. */
     public static function version(): string
     {
-        return \FFI::string(self::ffi()->rm_steam_version());
+        return self::ffi()->rm_steam_version();
     }
 
     /** The text of a note code; an empty text for 0. */
@@ -79,7 +79,7 @@ final class Native
         if ($note === 0) {
             return '';
         }
-        return \FFI::string(self::ffi()->rm_steam_note_text($note));
+        return self::ffi()->rm_steam_note_text($note);
     }
 
     /**

@@ -10,6 +10,7 @@ use RiceMath\Steam\ErrorKind;
 use RiceMath\Steam\Measured;
 use RiceMath\Steam\Region;
 use RiceMath\Steam\Steam;
+use RiceMath\Steam\StateMeasured;
 use RiceMath\Steam\SteamException;
 use RiceMath\Steam\Uncertain;
 
@@ -119,8 +120,12 @@ function uncertain(): int
         // The Measured call must give the same value as the propagate call.
         $call = camel($name);
         $m = Uncertain::$call(...array_map(Measured::exact(...), $xs));
-        $list = is_array($m) ? $m : [$m];
-        $one = $list[$index] ?? $m->{['p', 't', 'rho', 'v', 'u', 'h', 's', 'cp', 'cv', 'w'][$index]};
+        $list = match (true) {
+            is_array($m) => $m,
+            $m instanceof StateMeasured => [$m->p, $m->t, $m->rho, $m->v, $m->u, $m->h, $m->s, $m->cp, $m->cv, $m->w],
+            default => [$m],
+        };
+        $one = $list[$index];
         check(near($one->value, $out->value, 0.0), "$line: Measured call differs from propagate");
         $rows++;
     }
