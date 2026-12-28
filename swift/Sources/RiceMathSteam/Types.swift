@@ -9,7 +9,7 @@ public enum Phase: Int32, Sendable {
     case supercritical = 3
 }
 
-func phase(_ code: Int32) throws -> Phase {
+func makePhase(_ code: Int32) throws -> Phase {
     guard let value = Phase(rawValue: code) else {
         throw SteamError(kind: .unknownError, field: "", reason: "unknown phase code",
                          argumentPosition: nil)
@@ -171,8 +171,8 @@ public struct WholeState: Sendable, Equatable {
     public let viscosity: Double
 
     init(_ c: rm_steam_whole_state) throws {
-        phase = try phase(c.phase)
-        region = try region(c.region)
+        phase = try makePhase(c.phase)
+        region = try makeRegion(c.region)
         state = State(c.state)
         saturationTemperature = c.has_saturation_temperature == 0 ? nil : c.saturation_temperature
         saturationPressure = c.has_saturation_pressure == 0 ? nil : c.saturation_pressure
@@ -194,8 +194,8 @@ public struct WholeStateF32: Sendable, Equatable {
     public let viscosity: Float
 
     init(_ c: rm_steam_whole_state_f32) throws {
-        phase = try phase(c.phase)
-        region = try region(c.region)
+        phase = try makePhase(c.phase)
+        region = try makeRegion(c.region)
         state = StateF32(c.state)
         saturationTemperature = c.has_saturation_temperature == 0 ? nil : c.saturation_temperature
         saturationPressure = c.has_saturation_pressure == 0 ? nil : c.saturation_pressure

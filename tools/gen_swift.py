@@ -36,7 +36,7 @@ IN_TYPES = {
 OUT_SCALAR = {
     "double *": ("Double", "0", "out"),
     "float *": ("Float", "0", "out"),
-    "int32_t *": ("Int32", "0", "try region(out)"),
+    "int32_t *": ("Int32", "0", "try makeRegion(out)"),
     "rm_steam_state *": ("State", "rm_steam_state()", "State(out)"),
     "rm_steam_state_f32 *": ("StateF32", "rm_steam_state_f32()", "StateF32(out)"),
     "rm_steam_whole_state *": ("WholeState", "rm_steam_whole_state()", "try WholeState(out)"),
@@ -88,7 +88,7 @@ PHASE_ENUM = (
     "    case liquid = 1\n    case vapor = 2\n    case supercritical = 3\n}\n"
 )
 PHASE_FUNCTION = (
-    "func phase(_ code: Int32) throws -> Phase {\n"
+    "func makePhase(_ code: Int32) throws -> Phase {\n"
     "    guard let value = Phase(rawValue: code) else {\n"
     '        throw SteamError(kind: .unknownError, field: "", reason: "unknown phase code",\n'
     "                         argumentPosition: nil)\n    }\n    return value\n}\n"
@@ -205,6 +205,13 @@ def call_argument(param: Param) -> str:
     return param.name
 
 
+def declared_type(out: Param) -> str:
+    """Return the Swift type of the variable that receives an output."""
+    base = out.ctype.removesuffix(" *").removesuffix(" ")
+    swift = IN_TYPES.get(base, base)
+    return f"({', '.join([swift] * out.length)})" if out.length else swift
+
+
 def swift_function(func: Func) -> str:
     """Return the Swift text of one plain or measured wrapper."""
     out = func.out
@@ -212,7 +219,7 @@ def swift_function(func: Func) -> str:
         message = "gen_swift: no output in " + func.name
         raise SystemExit(message)
     result, zero, expression = swift_out(out)
-    declared = f"({', '.join([result[1:-1]] * out.length)})" if out.length else result
+    declared = declared_type(out)
     name = camel(stem(func.name))
     inputs = func.inputs
     signature = ", ".join(f"_ {p.name}: {IN_TYPES[p.ctype]}" for p in inputs)
@@ -288,7 +295,7 @@ def whole_struct(name: str, state: str, scalar: str) -> str:
              f"    public let state: {state}"]
     lines += [f"    public let {a}: {scalar}?" for a, _ in optional]
     lines += [f"    public let viscosity: {scalar}", "", f"    init(_ c: {c_name}) throws {{",
-              "        phase = try phase(c.phase)", "        region = try region(c.region)",
+              "        phase = try makePhase(c.phase)", "        region = try makeRegion(c.region)",
               f"        state = {state}(c.state)"]
     lines += [f"        {a} = c.has_{b} == 0 ? nil : c.{b}" for a, b in optional]
     lines += ["        viscosity = c.viscosity", "    }", "}", ""]

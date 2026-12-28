@@ -71,7 +71,7 @@ func check(_ status: Int32, _ detail: rm_steam_error_detail) throws {
     )
 }
 
-func region(_ code: Int32) throws -> Region {
+func makeRegion(_ code: Int32) throws -> Region {
     guard let value = Region(rawValue: code) else {
         throw SteamError(kind: .unknownError, field: "", reason: "unknown region code", argumentPosition: nil)
     }

@@ -4,7 +4,7 @@ import CRiceMathSteam
 
 extension Steam {
     public static func region1(_ p: Double, _ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region1(p, t, &out, &detail)
         try check(status, detail)
@@ -12,7 +12,7 @@ extension Steam {
     }
 
     public static func region1(_ p: Float, _ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region1_f32(p, t, &out, &detail)
         try check(status, detail)
@@ -20,7 +20,7 @@ extension Steam {
     }
 
     public static func region2(_ p: Double, _ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region2(p, t, &out, &detail)
         try check(status, detail)
@@ -28,7 +28,7 @@ extension Steam {
     }
 
     public static func region2(_ p: Float, _ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region2_f32(p, t, &out, &detail)
         try check(status, detail)
@@ -36,7 +36,7 @@ extension Steam {
     }
 
     public static func region3(_ rho: Double, _ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region3(rho, t, &out, &detail)
         try check(status, detail)
@@ -44,7 +44,7 @@ extension Steam {
     }
 
     public static func region3(_ rho: Float, _ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region3_f32(rho, t, &out, &detail)
         try check(status, detail)
@@ -52,7 +52,7 @@ extension Steam {
     }
 
     public static func region5(_ p: Double, _ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region5(p, t, &out, &detail)
         try check(status, detail)
@@ -60,7 +60,7 @@ extension Steam {
     }
 
     public static func region5(_ p: Float, _ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region5_f32(p, t, &out, &detail)
         try check(status, detail)
@@ -68,7 +68,7 @@ extension Steam {
     }
 
     public static func statePt(_ p: Double, _ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_pt(p, t, &out, &detail)
         try check(status, detail)
@@ -76,7 +76,7 @@ extension Steam {
     }
 
     public static func statePt(_ p: Float, _ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_pt_f32(p, t, &out, &detail)
         try check(status, detail)
@@ -84,7 +84,7 @@ extension Steam {
     }
 
     public static func saturatedLiquid(_ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_saturated_liquid(t, &out, &detail)
         try check(status, detail)
@@ -92,7 +92,7 @@ extension Steam {
     }
 
     public static func saturatedLiquid(_ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_saturated_liquid_f32(t, &out, &detail)
         try check(status, detail)
@@ -100,7 +100,7 @@ extension Steam {
     }
 
     public static func saturatedVapor(_ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_saturated_vapor(t, &out, &detail)
         try check(status, detail)
@@ -108,7 +108,7 @@ extension Steam {
     }
 
     public static func saturatedVapor(_ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_saturated_vapor_f32(t, &out, &detail)
         try check(status, detail)
@@ -260,7 +260,7 @@ extension Steam {
     }
 
     public static func region2Metastable(_ p: Double, _ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region2_metastable(p, t, &out, &detail)
         try check(status, detail)
@@ -268,7 +268,7 @@ extension Steam {
     }
 
     public static func region2Metastable(_ p: Float, _ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region2_metastable_f32(p, t, &out, &detail)
         try check(status, detail)
@@ -312,7 +312,7 @@ extension Steam {
         var detail = rm_steam_error_detail()
         let status = rm_steam_region_of(p, t, &out, &detail)
         try check(status, detail)
-        return try region(out)
+        return try makeRegion(out)
     }
 
     public static func regionOf(_ p: Float, _ t: Float) throws -> Int32 {
@@ -320,7 +320,7 @@ extension Steam {
         var detail = rm_steam_error_detail()
         let status = rm_steam_region_of_f32(p, t, &out, &detail)
         try check(status, detail)
-        return try region(out)
+        return try makeRegion(out)
     }
 
     public static func saturationPressureSlope(_ t: Double) throws -> Double {
@@ -372,7 +372,7 @@ extension Steam {
     }
 
     public static func region3Pt(_ p: Double, _ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region3_pt(p, t, &out, &detail)
         try check(status, detail)
@@ -380,7 +380,7 @@ extension Steam {
     }
 
     public static func region3Pt(_ p: Float, _ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region3_pt_f32(p, t, &out, &detail)
         try check(status, detail)
@@ -388,7 +388,7 @@ extension Steam {
     }
 
     public static func saturatedLiquidRegion3(_ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_saturated_liquid_region3(t, &out, &detail)
         try check(status, detail)
@@ -396,7 +396,7 @@ extension Steam {
     }
 
     public static func saturatedLiquidRegion3(_ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_saturated_liquid_region3_f32(t, &out, &detail)
         try check(status, detail)
@@ -404,7 +404,7 @@ extension Steam {
     }
 
     public static func saturatedVaporRegion3(_ t: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_saturated_vapor_region3(t, &out, &detail)
         try check(status, detail)
@@ -412,7 +412,7 @@ extension Steam {
     }
 
     public static func saturatedVaporRegion3(_ t: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_saturated_vapor_region3_f32(t, &out, &detail)
         try check(status, detail)
@@ -436,7 +436,7 @@ extension Steam {
     }
 
     public static func region5Ph(_ p: Double, _ h: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region5_ph(p, h, &out, &detail)
         try check(status, detail)
@@ -444,7 +444,7 @@ extension Steam {
     }
 
     public static func region5Ph(_ p: Float, _ h: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region5_ph_f32(p, h, &out, &detail)
         try check(status, detail)
@@ -452,7 +452,7 @@ extension Steam {
     }
 
     public static func region5Ps(_ p: Double, _ s: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region5_ps(p, s, &out, &detail)
         try check(status, detail)
@@ -460,7 +460,7 @@ extension Steam {
     }
 
     public static func region5Ps(_ p: Float, _ s: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_region5_ps_f32(p, s, &out, &detail)
         try check(status, detail)
@@ -468,7 +468,7 @@ extension Steam {
     }
 
     public static func statePh(_ p: Double, _ h: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_ph(p, h, &out, &detail)
         try check(status, detail)
@@ -476,7 +476,7 @@ extension Steam {
     }
 
     public static func statePh(_ p: Float, _ h: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_ph_f32(p, h, &out, &detail)
         try check(status, detail)
@@ -484,7 +484,7 @@ extension Steam {
     }
 
     public static func statePs(_ p: Double, _ s: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_ps(p, s, &out, &detail)
         try check(status, detail)
@@ -492,7 +492,7 @@ extension Steam {
     }
 
     public static func statePs(_ p: Float, _ s: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_ps_f32(p, s, &out, &detail)
         try check(status, detail)
@@ -564,7 +564,7 @@ extension Steam {
     }
 
     public static func statePx(_ p: Double, _ x: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_px(p, x, &out, &detail)
         try check(status, detail)
@@ -572,7 +572,7 @@ extension Steam {
     }
 
     public static func statePx(_ p: Float, _ x: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_px_f32(p, x, &out, &detail)
         try check(status, detail)
@@ -580,7 +580,7 @@ extension Steam {
     }
 
     public static func stateTx(_ t: Double, _ x: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_tx(t, x, &out, &detail)
         try check(status, detail)
@@ -588,7 +588,7 @@ extension Steam {
     }
 
     public static func stateTx(_ t: Float, _ x: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_tx_f32(t, x, &out, &detail)
         try check(status, detail)
@@ -596,7 +596,7 @@ extension Steam {
     }
 
     public static func stateTv(_ t: Double, _ v: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_tv(t, v, &out, &detail)
         try check(status, detail)
@@ -604,7 +604,7 @@ extension Steam {
     }
 
     public static func stateTv(_ t: Float, _ v: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_tv_f32(t, v, &out, &detail)
         try check(status, detail)
@@ -612,7 +612,7 @@ extension Steam {
     }
 
     public static func stateTrho(_ t: Double, _ rho: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_trho(t, rho, &out, &detail)
         try check(status, detail)
@@ -620,7 +620,7 @@ extension Steam {
     }
 
     public static func stateTrho(_ t: Float, _ rho: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_trho_f32(t, rho, &out, &detail)
         try check(status, detail)
@@ -628,7 +628,7 @@ extension Steam {
     }
 
     public static func statePv(_ p: Double, _ v: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_pv(p, v, &out, &detail)
         try check(status, detail)
@@ -636,7 +636,7 @@ extension Steam {
     }
 
     public static func statePv(_ p: Float, _ v: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_pv_f32(p, v, &out, &detail)
         try check(status, detail)
@@ -644,7 +644,7 @@ extension Steam {
     }
 
     public static func stateHs(_ h: Double, _ s: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_hs(h, s, &out, &detail)
         try check(status, detail)
@@ -652,7 +652,7 @@ extension Steam {
     }
 
     public static func stateHs(_ h: Float, _ s: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_hs_f32(h, s, &out, &detail)
         try check(status, detail)
@@ -784,7 +784,7 @@ extension Steam {
     }
 
     public static func stateTs(_ t: Double, _ s: Double) throws -> State {
-        var out: State = rm_steam_state()
+        var out: rm_steam_state = rm_steam_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_ts(t, s, &out, &detail)
         try check(status, detail)
@@ -792,7 +792,7 @@ extension Steam {
     }
 
     public static func stateTs(_ t: Float, _ s: Float) throws -> StateF32 {
-        var out: StateF32 = rm_steam_state_f32()
+        var out: rm_steam_state_f32 = rm_steam_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_state_ts_f32(t, s, &out, &detail)
         try check(status, detail)
@@ -800,7 +800,7 @@ extension Steam {
     }
 
     public static func steamState(_ p: Double, _ t: Double) throws -> WholeState {
-        var out: WholeState = rm_steam_whole_state()
+        var out: rm_steam_whole_state = rm_steam_whole_state()
         var detail = rm_steam_error_detail()
         let status = rm_steam_steam_state(p, t, &out, &detail)
         try check(status, detail)
@@ -808,7 +808,7 @@ extension Steam {
     }
 
     public static func steamState(_ p: Float, _ t: Float) throws -> WholeStateF32 {
-        var out: WholeStateF32 = rm_steam_whole_state_f32()
+        var out: rm_steam_whole_state_f32 = rm_steam_whole_state_f32()
         var detail = rm_steam_error_detail()
         let status = rm_steam_steam_state_f32(p, t, &out, &detail)
         try check(status, detail)
