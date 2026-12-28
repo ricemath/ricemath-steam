@@ -221,8 +221,10 @@ def method_lines(func: Func, name: str, *, uncertain: bool) -> list[str]:
         f"        $status = $ffi->{func.name}({', '.join(call_args)});",
         "        Native::check($status, $detail);",
     ))
-    lines.append(f"        return {convert(kind, out, func.stem.removesuffix('_u'))};")
-    lines.append("    }")
+    lines.extend((
+        f"        return {convert(kind, out, func.stem.removesuffix('_u'))};",
+        "    }",
+    ))
     return lines
 
 
