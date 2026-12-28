@@ -183,7 +183,7 @@ def convert(kind: str, out: Param, name: str) -> str:
     """Return the PHP expression that turns the out holder into the result."""
     base = base_type(out.ctype)
     if out.count and base.startswith("rm_measured"):
-        return f"array_map(Measured::fromC(...), iterator_to_array($out, false))"
+        return "array_map(Measured::fromC(...), iterator_to_array($out, false))"
     if out.count:
         return "array_map(floatval(...), iterator_to_array($out, false))"
     if kind in {"State", "WholeState", "StateMeasured", "Measured"}:
@@ -193,7 +193,7 @@ def convert(kind: str, out: Param, name: str) -> str:
     return "(float) $out[0]"
 
 
-def method_lines(func: Func, name: str, uncertain: bool) -> list[str]:
+def method_lines(func: Func, name: str, *, uncertain: bool) -> list[str]:
     """Return the PHP lines of one generated method."""
     kind, base, out = holder(func)
     args = func.params[:-2]
@@ -298,11 +298,11 @@ def struct_fields(text: str, name: str) -> list[tuple[str, str]]:
     """Return (ctype, field) pairs of the struct typedef called name."""
     m = re.search(r"\{(.*)\}\s*" + name + ";", text)
     fields = []
-    for item in m[1].split(";"):
-        item = item.strip()
+    for raw in m[1].split(";"):
+        item = raw.strip()
         if not item:
             continue
-        ctype, names = item.split(None, 1)[0], item.split(None, 1)[1]
+        ctype, names = item.split(None, 1)
         if ctype in {"rm_measured_out", "rm_steam_state"} and "," in names:
             fields += [(ctype, x.strip()) for x in names.split(",")]
         else:
@@ -323,7 +323,7 @@ def struct_source(name: str, cname: str, typedefs: list[str]) -> str:
         if field == "region":
             ptype = "Region"
         params.append(f"        public {'?' if is_opt else ''}{ptype} ${camel(field)},")
-        conv.append(conv_expr(field, ptype, nested, is_opt))
+        conv.append(conv_expr(field, ptype, nested, optional=is_opt))
     head = ["<?php", BANNER, "", "declare(strict_types=1);", "", "namespace RiceMath\\Steam;", "",
             f"final readonly class {name}", "{", "    public function __construct("]
     mid = [*params, "    ) {", "    }", "",
@@ -333,7 +333,7 @@ def struct_source(name: str, cname: str, typedefs: list[str]) -> str:
                      "}", ""])
 
 
-def conv_expr(field: str, ptype: str, nested: str | None, optional: bool) -> str:
+def conv_expr(field: str, ptype: str, nested: str | None, *, optional: bool) -> str:
     """Return the PHP expression that reads one field of the C struct."""
     if nested:
         return f"{nested}::fromC($c->{field})"
