@@ -121,8 +121,23 @@ def render(text):
     return (json.dumps(notebook, indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
 
 
+def self_test():
+    """Run a small text twice, with no package: the bytes are the same and the outputs are stored."""
+    text = "Words.\n\n```python\n%pip install x\n```\n\n```python\nprint(1.5)\n2 + 3\n```\n"
+    first, second = render(text), render(text)
+    notebook = json.loads(first)
+    outputs = notebook["cells"][2]["outputs"]
+    ok = first == second and len(notebook["cells"]) == 3 and len(outputs) == 2
+    ok = ok and notebook["cells"][1]["outputs"] == [] and outputs[1]["data"]["text/plain"] == ["5"]
+    if not ok:
+        sys.stderr.write("gen_notebook: self-test failed\n")
+    return 0 if ok else 1
+
+
 def main(argv):
     """Write the notebook, or with --check compare it."""
+    if "--self-test" in argv:
+        return self_test()
     data = render(SOURCE.read_text(encoding="utf-8"))
     if "--check" in argv:
         if not TARGET.is_file() or TARGET.read_bytes() != data:
