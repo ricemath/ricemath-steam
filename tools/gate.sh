@@ -783,6 +783,12 @@ RICEMATH_STEAM_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=pytho
 step "bulk documents: the guide examples (statistics in the call) run and print what the guide shows"
 RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" PYTHONPATH=python python3 tools/check_bulk_docs.py --examples
 
+step "first-steps notebook: the file is the generator output and each stored output agrees with the package"
+python3 -I tools/gen_notebook.py --self-test
+python3 -I tools/check_notebook.py --self-test
+RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" PYTHONPATH=python python3 -I -c 'import os, runpy, sys; sys.path.insert(0, os.environ["PYTHONPATH"]); sys.argv = ["tools/gen_notebook.py", "--check"]; runpy.run_path("tools/gen_notebook.py", run_name="__main__")'
+RICEMATH_STEAM_LIB="$PWD/target/release/libricemath_steam_capi.so" PYTHONPATH=python python3 tools/check_notebook.py
+
 step "Python: pyo3 module tests (python/pyo3)"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-dev --all-targets -- -D warnings
