@@ -1,13 +1,15 @@
 """Make notebooks/first_steps.ipynb from notebooks/first_steps.md (standard library only).
 
 Usage: python3 tools/gen_notebook.py [--check]
-Run it with the package on the path (PYTHONPATH=python and RICEMATH_STEAM_LIB set, as the Python tests do).
-Without --check it writes the notebook. With --check it writes nothing and exits 1 when the file differs.
+Run it with the package on the path (PYTHONPATH=python and RICEMATH_STEAM_LIB set, as the
+Python tests do). Without --check it writes the notebook. With --check it writes nothing and
+exits 1 when the file differs.
 The code cells run in order in one namespace. The printed text and the value of the last expression
 are stored. A line that starts with % is left out of the run.
 """
 
 import ast
+import code
 import contextlib
 import io
 import json
@@ -21,7 +23,7 @@ TARGET = ROOT / "notebooks" / "first_steps.ipynb"
 FENCE = "```"
 
 
-def parse(text):
+def parse(text: str) -> list[tuple[str, str]]:
     """Return a list of (kind, source) pairs: kind is "markdown" or "code"."""
     cells = []
     prose = []
@@ -41,12 +43,13 @@ def parse(text):
         else:
             prose.append(line)
     if code is not None:
-        raise SystemExit("gen_notebook: a python block is not closed")
+        message = "gen_notebook: a python block is not closed"
+        raise SystemExit(message)
     flush(cells, prose)
     return cells
 
 
-def flush(cells, prose):
+def flush(cells: list[tuple[str, str]], prose: list[str]) -> None:
     """Move the collected prose lines to a markdown cell."""
     body = "\n".join(prose).strip("\n")
     if body.strip():
@@ -54,35 +57,53 @@ def flush(cells, prose):
     prose.clear()
 
 
-def lines(source):
+def lines(source: str) -> list[str]:
     """Split a source text for the notebook file: every line keeps its newline but the last."""
     return source.splitlines(keepends=True)
 
 
-def run_cell(source, namespace):
+class Cell(code.InteractiveInterpreter):
+    """An interpreter that raises the error of a cell and does not print it."""
+
+    def showtraceback(self) -> None:
+        """Raise the error that is being handled."""
+        raise sys.exception()  # type: ignore[misc]
+
+
+def run_cell(source: str, namespace: dict[str, object]) -> tuple[str, str | None]:
     """Run one code cell. Return (printed text, repr of the last expression or None)."""
     kept = "\n".join(ln for ln in source.splitlines() if not ln.startswith("%"))
     tree = ast.parse(kept)
-    last = None
-    if tree.body and isinstance(tree.body[-1], ast.Expr):
-        last = ast.Expression(tree.body.pop().value)
+    last = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
+    shown: list[str] = []
     buffer = io.StringIO()
-    value = None
-    with contextlib.redirect_stdout(buffer):
-        exec(compile(tree, "<cell>", "exec"), namespace)
-        if last is not None:
-            value = eval(compile(last, "<cell>", "eval"), namespace)
-    return buffer.getvalue(), None if value is None else repr(value)
+    old_hook = sys.displayhook
+    sys.displayhook = lambda value: shown.append(repr(value)) if value is not None else None
+    try:
+        interpreter = Cell(namespace)
+        with contextlib.redirect_stdout(buffer):
+            interpreter.runcode(compile(tree, "<cell>", "exec"))
+            if last is not None:
+                single = ast.Interactive([last])
+                interpreter.runcode(compile(ast.fix_missing_locations(single), "<cell>", "single"))
+    finally:
+        sys.displayhook = old_hook
+    return buffer.getvalue(), shown[0] if shown else None
 
 
-def build(text):
+def build(text: str) -> dict[str, object]:
     """Return the notebook as a dict."""
     os.environ.setdefault("MPLBACKEND", "Agg")
     namespace = {"__name__": "__main__"}
     cells = []
     count = 0
     for index, (kind, source) in enumerate(parse(text), start=1):
-        cell = {"cell_type": kind, "id": f"cell-{index:02d}", "metadata": {}, "source": lines(source)}
+        cell = {
+            "cell_type": kind,
+            "id": f"cell-{index:02d}",
+            "metadata": {},
+            "source": lines(source),
+        }
         if kind == "code":
             outputs = []
             if source.lstrip().startswith("%"):
@@ -92,7 +113,9 @@ def build(text):
                 printed, value = run_cell(source, namespace)
                 cell["execution_count"] = count
                 if printed:
-                    outputs.append({"name": "stdout", "output_type": "stream", "text": lines(printed)})
+                    outputs.append(
+                        {"name": "stdout", "output_type": "stream", "text": lines(printed)}
+                    )
                 if value is not None:
                     outputs.append(
                         {
@@ -115,14 +138,16 @@ def build(text):
     }
 
 
-def render(text):
+def render(text: str) -> bytes:
     """Return the bytes of the notebook file."""
     notebook = build(text)
-    return (json.dumps(notebook, indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+    return (json.dumps(notebook, indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode(
+        "utf-8"
+    )
 
 
-def self_test():
-    """Run a small text twice, with no package: the bytes are the same and the outputs are stored."""
+def self_test() -> int:
+    """Run a small text twice, with no package: same bytes, outputs stored."""
     text = "Words.\n\n```python\n%pip install x\n```\n\n```python\nprint(1.5)\n2 + 3\n```\n"
     first, second = render(text), render(text)
     notebook = json.loads(first)
@@ -134,14 +159,16 @@ def self_test():
     return 0 if ok else 1
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Write the notebook, or with --check compare it."""
     if "--self-test" in argv:
         return self_test()
     data = render(SOURCE.read_text(encoding="utf-8"))
     if "--check" in argv:
         if not TARGET.is_file() or TARGET.read_bytes() != data:
-            sys.stderr.write("gen_notebook: notebooks/first_steps.ipynb is not the output of the generator\n")
+            sys.stderr.write(
+                "gen_notebook: notebooks/first_steps.ipynb is not the output of the generator\n"
+            )
             return 1
         return 0
     TARGET.write_bytes(data)
