@@ -129,3 +129,7 @@ There is no stored error state; each call in progress uses its own non-overlappi
 2. Write "the formula is published in ...". Do not write that a paper makes a work public domain.
 
 - Language folders `kotlin/`, `php/`, `swift/` and `vb/`: each has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
+
+## 7. Notebook
+
+1. `notebooks/first_steps.ipynb` is made by `tools/gen_notebook.py` from `notebooks/first_steps.md`. Never edit the `.ipynb` by hand. Run `PYTHONPATH=python RICEMATH_STEAM_LIB=<release C library> python3 tools/gen_notebook.py` after a change of the text. The gate runs the generator with `--check` and `tools/check_notebook.py`.

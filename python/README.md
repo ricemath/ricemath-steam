@@ -19,6 +19,8 @@ pip install pyrmathsteam
 
 Read the [install guide](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-steam/blob/main/docs/python-notes.md) for more detail.
 
+Try it in a notebook: [Open the first-steps notebook in Colab](https://colab.research.google.com/github/ricemath/ricemath-steam/blob/main/notebooks/first_steps.ipynb).
+
 Import the package like this:
 
 ```python
