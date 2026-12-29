@@ -16,6 +16,8 @@ import json
 import os
 import sys
 from pathlib import Path
+from types import TracebackType
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "notebooks" / "first_steps.md"
@@ -62,39 +64,37 @@ def lines(source: str) -> list[str]:
     return source.splitlines(keepends=True)
 
 
-class Cell(code.InteractiveInterpreter):
-    """An interpreter that raises the error of a cell and does not print it."""
-
-    def showtraceback(self) -> None:
-        """Raise the error that is being handled."""
-        raise sys.exception()  # type: ignore[misc]
+def raise_error(kind: type[BaseException], value: BaseException, trace: object) -> None:
+    """Raise the error of a cell: the interpreter calls this and does not print it."""
+    raise value.with_traceback(trace if isinstance(trace, TracebackType) else None)
 
 
-def run_cell(source: str, namespace: dict[str, object]) -> tuple[str, str | None]:
+def run_cell(source: str, namespace: dict[str, Any]) -> tuple[str, str | None]:
     """Run one code cell. Return (printed text, repr of the last expression or None)."""
     kept = "\n".join(ln for ln in source.splitlines() if not ln.startswith("%"))
     tree = ast.parse(kept)
     last = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
     shown: list[str] = []
     buffer = io.StringIO()
-    old_hook = sys.displayhook
+    old_hook, old_except = sys.displayhook, sys.excepthook
     sys.displayhook = lambda value: shown.append(repr(value)) if value is not None else None
+    interpreter = code.InteractiveInterpreter(namespace)
+    sys.excepthook = raise_error
     try:
-        interpreter = Cell(namespace)
         with contextlib.redirect_stdout(buffer):
             interpreter.runcode(compile(tree, "<cell>", "exec"))
             if last is not None:
                 single = ast.Interactive([last])
                 interpreter.runcode(compile(ast.fix_missing_locations(single), "<cell>", "single"))
     finally:
-        sys.displayhook = old_hook
+        sys.displayhook, sys.excepthook = old_hook, old_except
     return buffer.getvalue(), shown[0] if shown else None
 
 
 def build(text: str) -> dict[str, object]:
     """Return the notebook as a dict."""
     os.environ.setdefault("MPLBACKEND", "Agg")
-    namespace = {"__name__": "__main__"}
+    namespace: dict[str, Any] = {"__name__": "__main__"}
     cells = []
     count = 0
     for index, (kind, source) in enumerate(parse(text), start=1):

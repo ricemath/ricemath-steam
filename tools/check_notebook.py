@@ -12,7 +12,10 @@ import importlib.util
 import json
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "notebooks" / "first_steps.ipynb"
@@ -21,11 +24,14 @@ NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 REL = 1e-12
 
 
-def load_generator() -> object:
+def load_generator() -> ModuleType:
     """Load tools/gen_notebook.py: it has the code that runs one cell."""
     spec = importlib.util.spec_from_file_location(
         "gen_notebook", ROOT / "tools" / "gen_notebook.py"
     )
+    if spec is None or spec.loader is None:
+        message = "check_notebook: cannot load tools/gen_notebook.py"
+        raise SystemExit(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -60,7 +66,7 @@ def fresh_texts(printed: str, value: str | None) -> list[str]:
     return texts
 
 
-def compare_cells(cells: list[dict], run_cell: object, namespace: dict) -> list[str]:
+def compare_cells(cells: list[dict], run_cell: Callable[[str, dict[str, Any]], tuple[str, str | None]], namespace: dict[str, Any]) -> list[str]:
     """Run the code cells; return a list of problems that name the cell."""
     problems = []
     for cell in cells:
@@ -152,7 +158,7 @@ def main(argv: list[str]) -> int:
     path = Path(argv[argv.index("--notebook") + 1]) if "--notebook" in argv else NOTEBOOK
     cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
     gen = load_generator()
-    namespace = {"__name__": "__main__"}
+    namespace: dict[str, Any] = {"__name__": "__main__"}
     problems = compare_cells(cells, gen.run_cell, namespace)
     problems += compare_fixtures(namespace["steam"], cells)
     for problem in problems:
