@@ -58,13 +58,35 @@ print(f"surface tension: {sigma:.5f} N/m")
 
 ## A result with an uncertainty
 
-A measured input has a spread. Give it as an object with the attributes `nominal` and `std_dev`. The unit of `std_dev` is the unit of the input. For a temperature it is a difference in kelvin. The result then has a `nominal` and a `std_dev` too.
+A measured input has a spread. Give it as an object with the attributes `nominal` and `std_dev`. The unit of `std_dev` is the unit of the input. For a temperature it is a difference in kelvin. The library also adds and scales these objects, so the small class below has these operations. The result then has a `nominal` and a `std_dev` too.
 
 ```python
+import math
+
+
 class Measured:
-    def __init__(self, nominal, std_dev):
+    def __init__(self, nominal, std_dev, terms=None):
         self.nominal = nominal
-        self.std_dev = std_dev
+        self.terms = {id(self): std_dev} if terms is None else terms
+        self.std_dev = math.sqrt(sum(v * v for v in self.terms.values()))
+
+    def _mix(self, other, sign):
+        if not isinstance(other, Measured):
+            other = Measured(other, 0.0, {})
+        keys = {*self.terms, *other.terms}
+        terms = {k: self.terms.get(k, 0.0) + sign * other.terms.get(k, 0.0) for k in keys}
+        return Measured(self.nominal + sign * other.nominal, 0.0, terms)
+
+    def __add__(self, other):
+        return self._mix(other, 1.0)
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        return self._mix(other, -1.0)
+
+    def __rmul__(self, factor):
+        return Measured(factor * self.nominal, 0.0, {k: factor * v for k, v in self.terms.items()})
 
 
 measured = steam.state_pt(Measured(3.0, 0.01), Measured(300.0, 0.5))
