@@ -64,7 +64,7 @@ def lines(source: str) -> list[str]:
     return source.splitlines(keepends=True)
 
 
-def raise_error(kind: type[BaseException], value: BaseException, trace: object) -> None:
+def raise_error(_kind: type[BaseException], value: BaseException, trace: object) -> None:
     """Raise the error of a cell: the interpreter calls this and does not print it."""
     raise value.with_traceback(trace if isinstance(trace, TracebackType) else None)
 

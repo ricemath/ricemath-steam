@@ -66,7 +66,11 @@ def fresh_texts(printed: str, value: str | None) -> list[str]:
     return texts
 
 
-def compare_cells(cells: list[dict], run_cell: Callable[[str, dict[str, Any]], tuple[str, str | None]], namespace: dict[str, Any]) -> list[str]:
+def compare_cells(
+    cells: list[dict],
+    run_cell: Callable[[str, dict[str, Any]], tuple[str, str | None]],
+    namespace: dict[str, Any],
+) -> list[str]:
     """Run the code cells; return a list of problems that name the cell."""
     problems = []
     for cell in cells:

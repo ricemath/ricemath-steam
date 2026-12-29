@@ -19,14 +19,22 @@ fn python(script: &str, arg: &str) -> std::process::Output {
 fn generator_gives_the_same_bytes_twice() {
     // Given a small text, when the generator runs twice, then the notebook has the same bytes.
     let out = python("tools/gen_notebook.py", "--self-test");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
 fn changed_stored_number_fails_and_names_the_cell() {
     // Given a stored number that is changed, when the check runs, then it fails and names the cell.
     let out = python("tools/check_notebook.py", "--self-test");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
