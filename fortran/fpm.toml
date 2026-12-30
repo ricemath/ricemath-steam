@@ -1,5 +1,5 @@
 name = "ricemath_steam"
-version = "0.1.1"
+version = "0.1.2"
 license = "MIT OR Apache-2.0"
 author = "Kevin J. Rice"
 description = "Water and steam properties (IAPWS-IF97): Fortran binding of the ricemath steam C library"

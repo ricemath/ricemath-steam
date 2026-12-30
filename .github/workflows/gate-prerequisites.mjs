@@ -464,7 +464,7 @@ test('release workflow publishes on a version tag through trusted publishing', (
   assert.ok(publish.includes('rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9'));
   assert.ok(check.includes('cargo test --workspace --locked --release'));
   assert.ok(check.includes('cargo package --locked'));
-  assert.equal(release.split('\n').filter((line) => line.includes('uses:')).length, 5);
+  assert.equal(release.split('\n').filter((line) => line.includes('uses:')).length, 7);
 });
 
 test('a release workflow with a stored token, a token in check, id-token in check, no environment or the gate fails the check', () => {
