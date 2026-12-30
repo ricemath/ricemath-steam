@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::process::Command;
 
-/// The self-test of tools/gate_scope.py passes.
+/// The self-test of `tools/gate_scope.py` passes.
 #[test]
 fn gate_scope_self_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
