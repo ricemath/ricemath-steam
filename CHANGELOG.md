@@ -113,3 +113,5 @@
   (without critical enhancement), and `surface_tension`.
 - One `Float`, `Error` and `State` API for `f32` and `f64`. It works with `no_std`, allocates nothing and uses `libm` for the math.
 - [Validation report](docs/validation-report.json): the measured error of every function for both float types.
+
+- Review gate: with SKYBUILD_REVIEW_BASE set, tools/gate.sh runs only the steps of the languages the change touches (tools/gate_scope.py); a failing short step runs the whole gate.
