@@ -6,7 +6,8 @@ The register is in docs/bibliography/ (works.toml, functions.toml, first-gaps.tx
 README.md), the method sections are in docs/methods/<module>.md and the gap list is
 docs/missing-citations.txt (`name<TAB>reason`). `--check` prints one line for each fault, with the
 name and what to write, and exits 1 when there is a fault. `--write` makes
-docs/bibliography/works.bib and docs/pages/bibliography.md from the register.
+docs/bibliography/works.bib and docs/pages/bibliography.md from the register; `--check`
+writes them too and does not compare them.
 """
 
 import pathlib
@@ -229,10 +230,6 @@ def faults(root: pathlib.Path) -> list[str]:
     out = gap_faults(root, funcs, public_functions(root))
     out += entry_faults(root, funcs, works, source_text(root))
     out += spec_faults(funcs, works, spec_citations(root))
-    for rel, text in rendered(works, funcs).items():
-        path = root / rel
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
-            out.append(f"{rel}: differs from what --write gives; run tools/bibliography.py --write")
     return out
 
 
@@ -290,18 +287,24 @@ def rendered(works: dict, funcs: dict) -> dict[str, str]:
     }
 
 
+def write(root: pathlib.Path) -> None:
+    """Write the generated files; they are not in git, so no check compares them."""
+    works = load(root / "docs/bibliography/works.toml")
+    funcs = load(root / "docs/bibliography/functions.toml")
+    for rel, text in rendered(works, funcs).items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
     """Run the command; return the exit code."""
     root = pathlib.Path(__file__).resolve().parent.parent
     if "--root" in argv:
         root = pathlib.Path(argv[argv.index("--root") + 1]).resolve()
     if "--write" in argv:
-        works = load(root / "docs/bibliography/works.toml")
-        funcs = load(root / "docs/bibliography/functions.toml")
-        for rel, text in rendered(works, funcs).items():
-            (root / rel).parent.mkdir(parents=True, exist_ok=True)
-            (root / rel).write_text(text, encoding="utf-8")
+        write(root)
         return 0
+    write(root)
     found = faults(root)
     for line in found:
         sys.stdout.write(line + "\n")

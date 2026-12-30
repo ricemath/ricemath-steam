@@ -13,6 +13,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 (tests/data), 2.3.5 (tests/fixtures) | BSD-3-Clause | documentation | the float mirror of the methods in the generator (tolerance factors) |
 | iapws (Python) | any | GPL-3 | no | not read, not run, not installed |
 | CoolProp, seuif97, if97, pyXSteam | any | various | no | not read, not run, not installed |
+<!-- parts -->
 
 Earlier values: tests/data/*.tsv were made with mpmath 1.4.1 and numpy 2.5.5 (Python 3.14.4) in the oracle environment of
 the owner. tests/fixtures/values.tsv and values_f32.tsv were made by tools/oracle/gen_fixtures.py with mpmath 1.3.0

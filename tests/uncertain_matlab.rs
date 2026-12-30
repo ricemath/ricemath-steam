@@ -3,7 +3,6 @@
 
 const PAGE: &str = include_str!("../docs/matlab.md");
 const SCOPE: &str = include_str!("../docs/uncertainty-scope.md");
-const CHANGELOG: &str = include_str!("../CHANGELOG.md");
 const GATEWAY: &str = include_str!("../matlab/src/mex_core.c");
 const TABLE: &str = include_str!("../matlab/generated/ricemath_steam_mex_table.h");
 const MATLAB_TEST: &str = include_str!("../matlab/tests/test_uncertain.m");
@@ -13,6 +12,21 @@ fn line_of(text: &str, needle: &str) -> usize {
     text.lines()
         .position(|line| line.contains(needle))
         .unwrap_or_else(|| panic!("missing: {needle}"))
+}
+
+/// Text of a joined file: made at run time, because a fresh clone has only the parts.
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{name}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
 }
 
 #[test]
@@ -69,7 +83,9 @@ fn page_shows_plain_first_then_both_calls_with_the_independence_statement() {
 fn scope_changelog_and_gate_record_the_matlab_status() {
     // Given the scope document, changelog and gate, when read, then each gives the MATLAB status.
     assert!(SCOPE.contains("## MATLAB status"));
-    assert!(CHANGELOG.contains("MATLAB: every in-scope function accepts a scalar struct"));
+    assert!(
+        joined("CHANGELOG.md").contains("MATLAB: every in-scope function accepts a scalar struct")
+    );
     assert!(GATE.contains("gen_mex.py --check"));
     assert!(GATE.contains("run_tests()"));
 }
