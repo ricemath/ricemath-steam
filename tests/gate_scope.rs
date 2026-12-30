@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py, the program that leaves out the gate steps of the
+//! Runs the self-test of `tools/gate_scope.py`, the program that leaves out the gate steps of the
 //! languages a review change does not touch. Skips with a message when python3 or the file is absent.
 use std::path::Path;
 use std::process::Command;
