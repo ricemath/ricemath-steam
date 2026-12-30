@@ -719,7 +719,7 @@ The same method has optional named parameters that ask for the statistics of the
 
 - 0.1.2: first C# release, with the same functions as the C library.
 
-The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.d/_frame.md).
+The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
 
 ## Help
 

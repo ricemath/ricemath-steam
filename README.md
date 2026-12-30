@@ -941,7 +941,7 @@ The crate uses these methods and sources:
 
 The authors wrote the Rust code new from these equations. They did not copy code of another steam library.
 Nobody read the release documents while writing the crate. The authors recalled the coefficients and checked them against each other and against the printed verification values.
-[PROVENANCE.md](https://github.com/ricemath/ricemath-steam/blob/main/PROVENANCE.d/_frame.md) has the details and the table of citations.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-steam/blob/main/PROVENANCE.md) has the details and the table of citations.
 The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
 
 ## Bulk call for a whole column
@@ -1023,7 +1023,7 @@ See [docs/benchmarks.md](https://github.com/ricemath/ricemath-steam/blob/main/do
 
 ## Release notes
 
-Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.d/_frame.md) has every change for all languages.
+Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md) has every change for all languages.
 
 ### 0.1.2 (2026-12-14)
 

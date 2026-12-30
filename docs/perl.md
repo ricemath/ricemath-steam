@@ -1077,7 +1077,7 @@ Newest first.
 - **0.1.1 (2026-12-13):** `Math::RiceMath::Steam` 0.1.1 is in this repository. Version 0.1.2 is on CPAN, so `cpanm Math::RiceMath::Steam` installs it. Build 0.1.1 from a checkout.
 - **0.1.0 (2026-12-08):** First release of the Rust crate. The Perl module follows its functions.
 
-The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.d/_frame.md).
+The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
 
 ## Help
 

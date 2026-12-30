@@ -315,7 +315,7 @@ Newest first. The Swift package uses the version of the Rust crate. Version 0 ma
 
 - **Unreleased:** The Swift package is in this repository, for Swift 6 on Linux. It is not in a package index. Build it from a checkout. The parts for iPhone and Mac are not in this release.
 
-The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.d/_frame.md).
+The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
 
 ## Help
 

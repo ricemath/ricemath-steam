@@ -73,7 +73,7 @@ fn has_release_notes_with_dates_and_the_footer() {
     let newest = notes.find("### 0.1.2 (2026-12-14)").unwrap();
     let oldest = notes.find("### 0.1.0 (2026-12-08)").unwrap();
     assert!(newest < oldest);
-    assert!(notes.contains("/blob/main/CHANGELOG.d/_frame.md"));
+    assert!(notes.contains("/blob/main/CHANGELOG.md"));
     assert!(README.contains("[justanyone.com](https://justanyone.com)"));
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
     assert!(README.contains("MIT licence"));
@@ -88,7 +88,7 @@ fn sources_do_not_claim_a_read_source() {
     let sources = README.split_once("\n## Sources\n").unwrap().1;
     let sources = sources.split_once("\n## ").unwrap().0;
     assert!(sources.contains("Nobody read the release documents"));
-    assert!(sources.contains("/blob/main/PROVENANCE.d/_frame.md"));
+    assert!(sources.contains("/blob/main/PROVENANCE.md"));
     let provenance = joined("PROVENANCE.md");
     assert!(provenance.contains("| Read |"));
 }

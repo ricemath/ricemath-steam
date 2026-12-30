@@ -105,5 +105,5 @@ def test_pyproject_points_to_the_readme_and_urls() -> None:
         "Install": f"{BASE}/blob/main/docs/python-install.md",
         "Wheels": f"{BASE}/blob/main/docs/python-wheels.md",
         "Python notes": f"{BASE}/blob/main/docs/python-notes.md",
-        "Changelog": f"{BASE}/blob/main/CHANGELOG.d/_frame.md",
+        "Changelog": f"{BASE}/blob/main/CHANGELOG.md",
     }

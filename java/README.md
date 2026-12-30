@@ -841,7 +841,7 @@ Newest first. The Java package uses the version of the Rust crate. Version 0 mak
 
 - **Unreleased:** The Java package is in this repository. It is not in a package registry. Build it from a checkout.
 
-The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.d/_frame.md).
+The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
 
 ## Help
 

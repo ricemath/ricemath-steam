@@ -1797,7 +1797,7 @@ These electrical and optical functions are available through the Rust API. This 
 - **0.1.1 (2026-12-13):** the Excel add-in and XLL is in this repository. It is not in a package registry. Build it from a checkout.
 - **0.1.0 (2026-12-08):** first release of the core. The functions of this page are the functions of the core: states of regions 1, 2, 3 and 5, saturation, the B23 boundary, region selection, viscosity, thermal conductivity and surface tension.
 
-See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.d/_frame.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
 
 ## Help
 

@@ -318,7 +318,7 @@ When a nominal value is inside its range but its interval of two standard deviat
 
 - **0.1.1** (2026-12-17): the first release of `ricemathsteam`. It wraps the C library of the project.
 
-The [full change log](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.d/_frame.md) has the rest.
+The [full change log](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md) has the rest.
 
 ## Source
 
