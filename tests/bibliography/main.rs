@@ -78,7 +78,15 @@ fn the_repository_passes() {
     if !available() {
         return;
     }
-    let (ok, text) = check(Path::new(env!("CARGO_MANIFEST_DIR")));
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // A fresh clone has only the parts: join them first, as the gate does.
+    let joined = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--write"])
+        .current_dir(root)
+        .status()
+        .unwrap();
+    assert!(joined.success());
+    let (ok, text) = check(root);
     assert!(ok, "{text}");
 }
 
