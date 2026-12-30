@@ -98,7 +98,8 @@ jobs:
           mkdir -p target/jar/classes
           javac --release 22 -Xlint:all -Werror -d target/jar/classes java/src/main/java/com/ricemath/steam/*.java
           jar --create --file target/jar/ricemath-steam.jar -C target/jar/classes . -C java/native-stage native
-          jar --list --file target/jar/ricemath-steam.jar | grep -c '^native/' | grep -q '^[5-9]'
+          native_count=$(jar --list --file target/jar/ricemath-steam.jar | grep -c '^native/')
+          test "$native_count" -ge 5
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: steam-jar
