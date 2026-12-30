@@ -78,7 +78,15 @@ fn the_repository_passes() {
     if !available() {
         return;
     }
-    let (ok, text) = check(Path::new(env!("CARGO_MANIFEST_DIR")));
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // A fresh clone has only the parts: join them first, as the gate does.
+    let joined = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--write"])
+        .current_dir(root)
+        .status()
+        .unwrap();
+    assert!(joined.success());
+    let (ok, text) = check(root);
     assert!(ok, "{text}");
 }
 
@@ -161,7 +169,7 @@ fn a_direct_ref_without_a_locator_fails() {
 }
 
 #[test]
-fn a_name_that_is_not_in_src_and_a_stale_generated_file_fail() {
+fn a_name_that_is_not_in_src_fails_and_a_stale_generated_file_is_rewritten() {
     if !available() {
         return;
     }
@@ -175,11 +183,9 @@ fn a_name_that_is_not_in_src_and_a_stale_generated_file_fail() {
     let root = sample("stale-bib", DEFINITION, "", "");
     fs::write(root.join("docs/bibliography/works.bib"), "old").unwrap();
     let (ok, text) = check(&root);
-    assert!(!ok);
-    assert!(
-        text.contains("works.bib: differs from what --write gives"),
-        "{text}"
-    );
+    assert!(ok, "{text}");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert_ne!(bib, "old");
 }
 
 #[test]

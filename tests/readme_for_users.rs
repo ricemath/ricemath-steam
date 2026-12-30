@@ -6,6 +6,21 @@ fn line_of(heading: &str) -> Option<usize> {
     README.lines().position(|line| line == heading)
 }
 
+/// Text of a joined file: made at run time, because a fresh clone has only the parts.
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{name}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+
 #[test]
 fn starts_with_the_name_the_languages_and_a_description() {
     // Given the README, when its start is read, then the name, the Languages line and the description come before Install.
@@ -74,7 +89,7 @@ fn sources_do_not_claim_a_read_source() {
     let sources = sources.split_once("\n## ").unwrap().0;
     assert!(sources.contains("Nobody read the release documents"));
     assert!(sources.contains("/blob/main/PROVENANCE.md"));
-    let provenance = include_str!("../PROVENANCE.md");
+    let provenance = joined("PROVENANCE.md");
     assert!(provenance.contains("| Read |"));
 }
 

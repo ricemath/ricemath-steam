@@ -3,7 +3,6 @@
 
 const PAGE: &str = include_str!("../docs/perl.md");
 const SCOPE: &str = include_str!("../docs/uncertainty-scope.md");
-const CHANGELOG: &str = include_str!("../CHANGELOG.md");
 const STEAM: &str = include_str!("../perl/lib/Math/RiceMath/Steam.pm");
 const UNCERTAIN: &str = include_str!("../perl/lib/Math/RiceMath/Steam/Uncertain.pm");
 const PERL_TEST: &str = include_str!("../perl/t/05-uncertain.t");
@@ -12,6 +11,21 @@ fn line_of(text: &str, needle: &str) -> usize {
     text.lines()
         .position(|line| line.contains(needle))
         .unwrap_or_else(|| panic!("missing: {needle}"))
+}
+
+/// Text of a joined file: made at run time, because a fresh clone has only the parts.
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{name}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
 }
 
 #[test]
@@ -64,5 +78,5 @@ fn page_shows_plain_first_then_both_calls_with_the_independence_statement() {
 fn scope_and_changelog_record_the_perl_status() {
     // Given the scope document and the changelog, when read, then both give the Perl status.
     assert!(SCOPE.contains("## Perl status"));
-    assert!(CHANGELOG.contains("Perl: every in-scope function accepts a record"));
+    assert!(joined("CHANGELOG.md").contains("Perl: every in-scope function accepts a record"));
 }
