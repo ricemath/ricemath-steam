@@ -1353,7 +1353,7 @@ These electrical and optical functions are available through the Rust API. This 
 - **0.1.1 (2026-12-10 on npm):** first release of `@ricemath/steam`. It holds the WebAssembly module and the functions of this page.
 
 The Rust crate had its first release (0.1.0) before the npm package, so no npm release has that number.
-The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
+The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

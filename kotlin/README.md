@@ -492,7 +492,7 @@ Newest first. The Kotlin package uses the version of the Rust crate. Version 0 m
 
 - **Unreleased:** The Kotlin package is in this repository. It is not in a package registry. Build it from a checkout.
 
-The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
+The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

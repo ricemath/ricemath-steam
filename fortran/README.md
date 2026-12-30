@@ -614,7 +614,7 @@ correlation matrix must have one row and one column for each input; else the sta
 
 - The Fortran page now has a section for each function of the binding.
 
-The [full change log](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md) has the rest.
+The [full change log](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.d/_frame.md) has the rest.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
