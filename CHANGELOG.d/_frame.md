@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+<!-- parts -->
 - Fortran page: `fortran/README.md` has an `## Example` section with one complete program (also `fortran/examples/steam_example.f90`, which the page shows and which is equal to it), its output block and the compile-and-run command. Test `tests/fortran_readme_example.rs` compiles the program from the page with gfortran against the release C library, runs it and compares the output with the block; a changed number in the block fails the comparison.
 - R package: the R page (`r/README.md`) has one install block that works in a fresh clone: it builds the C library with `cargo build --release -p ricemath-steam-capi`, sets `RICEMATH_STEAM_LIB_DIR` and runs `R CMD INSTALL r`. `r/src/Makevars` links the static library `libricemath_steam_capi.a` with `-ldl -lpthread -lm`, so the installed package loads after the build folder is gone. Test `r/tests/testthat/test-readme-examples.R` (`the examples of the R page run in order`) runs the example programs of the page in order.
 - Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line of every page links them; `tools/gate.sh` runs the `gate.sh` of each of the four folders when it exists.
