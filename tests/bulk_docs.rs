@@ -4,6 +4,21 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// Text of a joined file: made at run time, because a fresh clone has only the parts.
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{name}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -60,7 +75,11 @@ fn copy_tree(name: &str) -> PathBuf {
         "CHANGELOG.md",
     ] {
         fs::create_dir_all(dest.join(file).parent().unwrap()).unwrap();
-        fs::copy(root().join(file), dest.join(file)).unwrap();
+        if matches!(file, "CHANGELOG.md" | "docs/missing-citations.txt") {
+            fs::write(dest.join(file), joined(file)).unwrap();
+        } else {
+            fs::copy(root().join(file), dest.join(file)).unwrap();
+        }
     }
     dest
 }
