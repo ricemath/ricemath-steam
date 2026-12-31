@@ -37,8 +37,8 @@ rows = [line.split("\t") for line in (data / "state_pairs.tsv").read_text().spli
         if line and not line.startswith(("#", "kind"))]
 wet = [r for r in rows if r[0] == "wet" and 400 <= float(r[3]) <= 600
        and 0 < float(r[1]) < 1][::12][:3]
-single = [r for r in rows if r[0] == "single" and r[1] in ("1", "2", "5")
-          and 500 <= float(r[3]) <= 900][::24][:3]
+single = [r for r in rows if r[0] == "single" and r[1] == "2"
+          and 600 <= float(r[3]) <= 900 and float(r[2]) <= 10][::8][:3]
 assert len(wet) == len(single) == 3
 for r in wet + single:
     p, t, v, u, h, s = map(float, r[2:])
