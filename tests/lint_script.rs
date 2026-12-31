@@ -44,7 +44,7 @@ fn sandbox() -> Option<Sandbox> {
         fs::create_dir_all(dir.join(folder)).unwrap();
     }
     fs::copy(root.join("tools/lint.sh"), dir.join("tools/lint.sh")).unwrap();
-    for name in ["git", "dirname", "mktemp", "rm", "sort", "cut", "grep", "cat", "touch", "find", "sed"] {
+    for name in ["git", "dirname", "mktemp", "rm", "sort", "cut", "grep", "cat", "touch", "find", "sed", "tr"] {
         let target = Path::new("/usr/bin").join(name);
         assert!(target.exists(), "missing test utility: {name}");
         symlink(target, dir.join("bin").join(name)).unwrap();

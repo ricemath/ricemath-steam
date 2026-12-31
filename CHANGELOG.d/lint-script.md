@@ -1,0 +1,1 @@
+- Add tools/lint.sh for language lint checks, changed-folder selection, and mandatory all-language checks in the gate.
