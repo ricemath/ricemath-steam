@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-dielectric_constant	yes	native	yes	rounded	yes		?	
+dielectric_constant	yes	native	yes	rounded	yes		300.0_f64, 55.317_35 * 18.015_268	

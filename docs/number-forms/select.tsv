@@ -1,11 +1,11 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-region_of	yes	native	-	rounded	yes		3.0_f64, 300.0	?
+region_of	yes	native	-	rounded	yes		3.0_f64, 300.0	uncertain: the result is a region classification
 state_pt	yes	native	yes	rounded	yes		3.0_f64, 300.0	
 saturated_liquid	yes	native	yes	rounded	yes		300.0_f64	
 saturated_vapor	yes	native	yes	rounded	yes		300.0_f64	
-state_ph	yes	native	yes	rounded	yes		?	
-state_ps	yes	native	yes	rounded	yes		?	
+state_ph	yes	native	yes	rounded	yes		3.0_f64, 100.0	
+state_ps	yes	native	yes	rounded	yes		3.0_f64, 0.5	
 thermal_coefficients_pt	yes	native	yes	rounded	yes		0.1_f64, 300.0	
-quality_ph	yes	native	yes	rounded	yes		?	
-quality_ps	yes	native	yes	rounded	yes		?	
+quality_ph	yes	native	yes	rounded	yes		0.1_f64, 1500.0	
+quality_ps	yes	native	yes	rounded	yes		0.1_f64, 4.0	
 wet_properties_px	yes	native	yes	rounded	yes		1.0_f64, 0.5	

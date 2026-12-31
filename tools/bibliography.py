@@ -64,7 +64,12 @@ def public_functions(root: pathlib.Path) -> dict[str, str]:
 
 def source_text(root: pathlib.Path) -> str:
     """Return the text of all files in src/."""
-    return "\n".join(p.read_text(encoding="utf-8") for p in sorted((root / "src").rglob("*.rs")))
+    # Generated number forms inherit the citation of their plain function.
+    return "\n".join(
+        p.read_text(encoding="utf-8")
+        for p in sorted((root / "src").rglob("*.rs"))
+        if "generated" not in p.relative_to(root / "src").parts
+    )
 
 
 def section(root: pathlib.Path, method: str) -> str | None:

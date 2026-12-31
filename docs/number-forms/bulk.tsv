@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 status_code	-	-	-	-	-			no real number
 find	-	-	-	-	-			no real number
-call_batch	yes	-	-	-	-			?
-call_batch_stats	yes	-	-	-	-			?
+call_batch	yes	-	-	-	-			f32: call_batch_f32 provides single precision; ratio and integer: batch records keep their declared float type; uncertain: to do
+call_batch_stats	yes	-	-	-	-			f32: call_batch_f32 provides single precision; ratio and integer: batch records keep their declared float type; uncertain: to do
 merge_statistics	-	-	-	-	-			no real number
