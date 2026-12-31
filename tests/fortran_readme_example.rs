@@ -8,6 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "outside_program/mod.rs"]
 mod tool_present;
 use tool_present::tool_present;
 
