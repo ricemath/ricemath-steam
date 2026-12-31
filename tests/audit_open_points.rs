@@ -71,30 +71,22 @@ fn ada_and_cobol_have_complete_page_identity() {
     }
 }
 
-#[test]
-fn page_checker_requires_every_language_page() {
-    // Given an absent or unmarked language page, when checked, then the checker reports the fault.
-    let root = repository();
-    if !root.join("tools").is_dir() {
-        skip("tools is absent from this package");
-        return;
+struct PageTree(PathBuf);
+
+impl Drop for PageTree {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).ok();
     }
-    let script = r#"
-import pathlib, runpy, sys, tempfile
-m = runpy.run_path('tools/check_pages.py')
-with tempfile.TemporaryDirectory() as directory:
-    root = pathlib.Path(directory)
-    faults = m['required_page_faults'](root)
-    print('missing' if any(p == 'cobol/README.md' for p, _ in faults) else 'accepted')
-    page = root / 'cobol/README.md'
-    page.parent.mkdir()
-    page.write_text(m['LANGUAGES_LINE'] + '\n' + m['FOOTER'].replace('<!-- user-page -->', ''))
-    faults = m['required_page_faults'](root)
-    print('unmarked' if any(p == 'cobol/README.md' for p, _ in faults) else 'accepted')
-"#;
+}
+
+fn checker_faults(root: &Path) -> String {
+    let script = "import pathlib, runpy, sys; \
+        m = runpy.run_path('tools/check_pages.py'); \
+        print(m['required_page_faults'](pathlib.Path(sys.argv[1])))";
     let out = Command::new("python3")
         .args(["-I", "-c", script])
-        .current_dir(root)
+        .arg(root)
+        .current_dir(repository())
         .output()
         .expect("run page checker");
     assert!(
@@ -102,8 +94,46 @@ with tempfile.TemporaryDirectory() as directory:
         "{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert_eq!(
-        String::from_utf8(out.stdout).expect("checker output"),
-        "missing\nunmarked\n"
+    String::from_utf8(out.stdout).expect("checker output")
+}
+
+#[test]
+fn page_checker_requires_every_language_page() {
+    // Given a missing or damaged language page, when checked, then its identity fault is reported.
+    let root = repository();
+    if !root.join("tools").is_dir() {
+        skip("tools is absent from this package");
+        return;
+    }
+    let tree =
+        PageTree(std::env::temp_dir().join(format!("steam-rule-audit-{}", std::process::id())));
+    fs::create_dir(&tree.0).expect("new temporary page tree");
+    assert!(
+        checker_faults(&tree.0).contains("('cobol/README.md', 'required language page missing')")
     );
+    fs::create_dir(tree.0.join("cobol")).expect("temporary language folder");
+    let page = fs::read_to_string(root.join("cobol/README.md")).expect("COBOL page");
+    for (before, after, fault) in [
+        ("<!-- user-page -->", "", "user-page mark missing"),
+        (
+            "**Languages:**",
+            "**Other:**",
+            "Languages line missing or changed",
+        ),
+        (
+            "Copyright (c) 2026",
+            "Copyright",
+            "footer missing or changed",
+        ),
+    ] {
+        fs::write(tree.0.join("cobol/README.md"), page.replace(before, after))
+            .expect("damaged page");
+        let found = checker_faults(&tree.0);
+        assert!(
+            found.contains(&format!("('cobol/README.md', '{fault}')")),
+            "{found}"
+        );
+    }
+    fs::write(tree.0.join("cobol/README.md"), page).expect("valid page");
+    assert!(!checker_faults(&tree.0).contains("cobol/README.md"));
 }
