@@ -96,7 +96,7 @@ ARRAY_HELPER(4)
 static const struct { const char *symbol, *type, *name, *help; } rows[] = {
 #include "udf_list.h"
 #include "udf_u_list.h"
-#define MISC(name, type, help) {"xll_" #name, type, "STEAM." #name, help},
+#define MISC(name, id, type, help) {"xll_" #name, type, "STEAM." #id, help},
 #include "misc_list.h"
 #undef MISC
 };

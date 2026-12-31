@@ -61,7 +61,7 @@ static void misc_properties(HMODULE module) {
         if (index >= 3) { continue; }
         double expected = 0;
         check(hex_values(raw, &expected, 1) == 1, "property replay bits");
-        XLOPER12 args[5] = {{0}}; XCHAR strings[3][256];
+        XLOPER12 args[5] = {0}; XCHAR strings[3][256];
         for (size_t j = 0; j < 5; ++j) { args[j].xltype = xltypeNum; }
         args[0].val.num = 5; args[1].val.num = 1;
         args[2].val.num = pressure[index]; args[3].val.num = 0; args[4].val.num = temperature[index];
