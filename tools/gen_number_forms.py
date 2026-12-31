@@ -497,7 +497,10 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    # The `_ratio` result wraps the plain result in `Result<_, Error>` unless the plain one already is that.
+    ratio_result, _ = single_result(f, fallible=any(p.kind == "list" for p in f.params))
+    same = checked and ratio_result == f.result
+    lines = [f"        assert_eq!({call}, {plain if same else f'Ok({plain})'});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
@@ -519,6 +522,11 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
             size = arg.rsplit(";", 1)[-1].strip(" ]")
             names = f"(mut {p.name}_f64, mut {p.name}_f32)"
             lines += [f"        let {names} = ([0.0; {size}], [0.0; {size}]);"]
+    # An output slice of results: one slot per input number, named as in the example.
+    width = max((len(items_of(a)) for p, a in zip(f.params, args) if p.kind == "list"), default=1)
+    for p, arg in zip(f.params, args, strict=True):
+        if p.kind == "other" and arg.startswith("&mut "):
+            lines += [f"        let mut {arg[len('&mut ') :]} = [Ok(0.0); {width}];"]
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
     if row["ratio"] != "-":
