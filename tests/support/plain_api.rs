@@ -211,9 +211,8 @@ fn calls<T: Bits>(out: &mut Snapshot, typ: &str) {
 }
 
 /// Calls of the functions that the macro of `calls` cannot take: more than two arguments of other types, or a result of another form.
-fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
-    use ricemath_steam::by_name::{Property, property, property_text, state_from};
-    use ricemath_steam::{ionization, state_pairs, whole_task};
+fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) {
+    use ricemath_steam::{ionization, state_pairs};
     let f = T::from_f64;
     record_many(
         out,
@@ -255,6 +254,12 @@ fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
         [(300.0, 0.25), (450.0, 0.5), (600.0, 0.75)]
             .map(|(t, x)| state_pairs::state_tx(f(t), f(x))),
     );
+}
+
+/// Calls of the inverse functions: their inputs come from forward states, so that each one has a solution.
+fn inverse_calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
+    use ricemath_steam::{state_pairs, whole_task};
+    let f = T::from_f64;
     // Inputs of the inverse functions come from forward states of the library, so that each one has a solution.
     let forward: [State<f64>; 3] = [
         ricemath_steam::region2(1.0, 700.0)?,
@@ -308,6 +313,13 @@ fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
         [(3.0, 300.0), (0.1, 500.0), (10.0, 900.0)]
             .map(|(p, t)| whole_task::steam_state(f(p), f(t)).map(|s| s.state)),
     );
+    Ok(())
+}
+
+/// Calls of the functions that select by property name.
+fn by_name_calls<T: Bits>(out: &mut Snapshot, typ: &str) {
+    use ricemath_steam::by_name::{Property, property, property_text, state_from};
+    let f = T::from_f64;
     record_many(
         out,
         "by_name::state_from",
@@ -336,15 +348,18 @@ fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
         [(10.0, 700.0), (3.0, 300.0), (0.1, 500.0)]
             .map(|(p, t)| property_text("D", "P", f(p), "T", f(t))),
     );
-    Ok(())
 }
 
 pub(crate) fn snapshot() -> Result<Snapshot, Box<dyn core::error::Error>> {
     let mut out = signatures()?;
     calls::<f64>(&mut out, "f64");
     calls::<f32>(&mut out, "f32");
-    more_calls::<f64>(&mut out, "f64")?;
-    more_calls::<f32>(&mut out, "f32")?;
+    more_calls::<f64>(&mut out, "f64");
+    more_calls::<f32>(&mut out, "f32");
+    inverse_calls::<f64>(&mut out, "f64")?;
+    inverse_calls::<f32>(&mut out, "f32")?;
+    by_name_calls::<f64>(&mut out, "f64");
+    by_name_calls::<f32>(&mut out, "f32");
     Ok(out)
 }
 
