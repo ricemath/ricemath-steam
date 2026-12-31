@@ -299,3 +299,45 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+
+## Registry, bulk calls and statistics
+
+`COPY RMBULK` and `COPY RMSUM` supply the C record layouts for the 64-bit
+`size_t` ABI. Each `size_t` and `uint64_t` is `BINARY-DOUBLE UNSIGNED`;
+`int32_t` is `BINARY-LONG`; doubles are `COMP-2`. Initialize records and set
+all pointer fields to NULL, then set `RM-BULK-SIZE` to `LENGTH OF RM-BULK-STATS`.
+The summary's private state must be kept intact for merging.
+
+    CALL STATIC "rm_steam_version" RETURNING VERSION-PTR
+    CALL STATIC "rm_steam_function_count" RETURNING COUNT-FUNCTIONS
+    CALL STATIC "rm_steam_function_id"
+         USING BY REFERENCE Z"saturation_pressure" RETURNING FUNCTION-ID
+    CALL STATIC "rm_steam_function_shape"
+         USING BY VALUE FUNCTION-ID BY REFERENCE N-INPUTS N-OUTPUTS
+         RETURNING RC
+    CALL STATIC "rm_steam_call_batch"
+         USING BY VALUE FUNCTION-ID N-ROWS BY REFERENCE INPUT-POINTERS
+         INPUT-LENGTHS OUTPUT-POINTERS ROW-STATUS RETURNING RC
+    CALL STATIC "rm_steam_call_batch_stats"
+         USING BY VALUE FUNCTION-ID N-ROWS BY REFERENCE INPUT-POINTERS
+         INPUT-LENGTHS OUTPUT-POINTERS ROW-STATUS RM-BULK-STATS RETURNING RC
+    CALL STATIC "rm_steam_summary_merge"
+         USING BY REFERENCE TARGET-SUMMARY OTHER-SUMMARY RETURNING RC
+    CALL STATIC "rm_steam_stats_merge"
+         USING BY REFERENCE TARGET-STATS OTHER-STATS RETURNING RC
+
+The version result is a pointer to static NUL-terminated text, not a status.
+The count and id results are `BINARY-LONG`. The shape results and `N-ROWS`
+are `BINARY-DOUBLE UNSIGNED`. Each input/output pointer table contains one
+`USAGE POINTER` per column. Input lengths are 1 (broadcast) or `N-ROWS`.
+Row statuses are `BINARY-LONG` items: 0 success, otherwise a failed row
+whose results are NaN. Call errors are negative and write no row results.
+
+Statistics select the result with `RM-COLUMN` (zero-based); `RM-FIRST-ROW`
+sets global row indices. Optional limits, histogram and groups are described
+in `ricemath_steam_bulk.h`; their pointer fields must reference caller-owned
+arrays of the header's element types throughout the call. Merges require
+matching shapes and return -5 for invalid sizes or incompatible shapes.
+`tests/bulk.cob` replays a saturation pressure from `tests/data/plain_api.txt`,
+checks valid and invalid rows, summaries, merges and registry errors.
+`sh tests/run_gaps.sh` runs it together with the scalar and state-pair replay.

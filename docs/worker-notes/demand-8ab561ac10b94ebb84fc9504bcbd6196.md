@@ -4,3 +4,4 @@ I will regenerate only the COBOL gap list and run focused language and coverage 
 The full gate is reserved for the factory by the session instructions.
 Existing uncertainty examples already replay region1/2/5, saturation and conductivity propagation. Six measured-record-by-value calls need a GnuCOBOL ABI exception; plain state-pair, ionization and bulk calls need new replay coverage.
 The new Rust documentation regression failed on call_batch as expected. Added explicit plain and propagation CALL signatures and six measured-struct ABI reasons; implementing bulk records and fixture-driven replay next.
+Both new COBOL programs pass fixed-format syntax checking; all 40 requested names have left the generated COBOL gap file. Release C library built successfully. Next: run fixture replay and bulk ABI checks, then formatting and focused lint.
