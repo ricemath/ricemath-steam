@@ -16,7 +16,7 @@ static int ascii_name(const XLOPER12 *value, char buffer[256]) {
 static int code_arg(const XLOPER12 *value, int32_t *out) {
     if (value == NULL || value->xltype != xltypeNum) { return 0; }
     const double number = value->val.num;
-    if (!isfinite(number) || number < 0 || number > INT32_MAX || trunc(number) != number) { return 0; }
+    if (!(number >= 0 && number <= INT32_MAX) || trunc(number) != number) { return 0; }
     *out = (int32_t)number; return 1;
 }
 static XLOPER12 *misc_invalid(void) {
