@@ -15,6 +15,8 @@
 //! kJ/kg, entropies in kJ/(kg K); viscosity in Pa s, conductivity in W/(m K), surface tension
 //! in N/m. The functions compute in `f64` also for `f32` arguments and round the result.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform. The other
 //! dependency, `ricemath-core`, supplies shared numeric types, uncertainty propagation and bulk statistics.
@@ -51,6 +53,7 @@ mod conductivity_u;
 mod dual;
 mod error;
 mod float;
+mod number;
 mod region3_5_u;
 mod region_u;
 mod series;
@@ -95,6 +98,7 @@ pub struct BulkGuideExamples;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use state::State;
 
 // Root-level re-exports of the public property and selection API.

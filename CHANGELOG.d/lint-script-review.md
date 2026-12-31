@@ -1,0 +1,1 @@
+- Restore the direct Excel ESLint gate command and test that the gate retains it.

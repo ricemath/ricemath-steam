@@ -1,0 +1,2 @@
+- Add tools/lint.sh for language lint checks, changed-folder selection, and mandatory all-language checks in the gate.
+- Fix generated Fortran argument-name truncation and remove the unused, invalid sequences binding copied into the steam sources. Correct Ada rule names and document three existing complexity exemptions.

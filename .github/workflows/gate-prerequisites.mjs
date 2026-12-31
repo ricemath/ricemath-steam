@@ -177,7 +177,8 @@ test('workflows that name macos-15-intel and macos-15 pass the retired runner st
 });
 
 test('SKIPPED lines name only a repository file that is not there yet', () => {
-  const lines = gate.split('\n').filter((line) => line.includes('SKIPPED'));
+  const lint = readFileSync(fileURLToPath(new URL('../../tools/lint.sh', import.meta.url)), 'utf8');
+  const lines = (gate + lint).split('\n').filter((line) => line.includes('SKIPPED'));
   const allowed = [
     'SKIPPED: no C files',
     'SKIPPED: no JavaScript files',

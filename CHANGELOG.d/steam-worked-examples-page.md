@@ -1,0 +1,1 @@
+- Worked examples page: `docs/pages/examples.md` has four worked examples in Rust and Python, each with its units, its printed result and what the result means. Test `tests/examples_page.rs` runs the same calls through the crate and compares each printed result with the page; a wrong number fails the test.
