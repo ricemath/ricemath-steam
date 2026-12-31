@@ -1021,6 +1021,9 @@ RICEMATH_STEAM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui 
 echo "MATLAB steps: $((SECONDS - MATLAB_T0)) s"
 
 EXCEL_T0=$SECONDS
+step "Excel: ESLint with type checking"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+
 step "Excel: functions.json matches the JSDoc"
 if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
 else node excel/tools/addin.mjs functions-json --check; fi
