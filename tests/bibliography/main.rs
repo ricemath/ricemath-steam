@@ -14,6 +14,11 @@ fn tool() -> PathBuf {
 }
 
 fn available() -> bool {
+    let tools = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools");
+    if !tools.is_dir() {
+        println!("bibliography integration tests skipped: tools/ is absent");
+        return false;
+    }
     Command::new("python3").arg("--version").output().is_ok()
 }
 
