@@ -38,122 +38,80 @@ package body Ricemath_Steam.Generic_Bulk is
    function Bits is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
    Nan : constant Real := Real (Bits (16#7FF8_0000_0000_0000#));
-   function Function_Count return Natural is (45);
+   type Function_Record is record
+      Name : String (1 .. 40);
+      Last : Positive;
+      Dimensions : Shape;
+   end record;
+   function Entry (Name : String; N_In, N_Out : Positive)
+     return Function_Record;
+   function Entry (Name : String; N_In, N_Out : Positive)
+     return Function_Record is
+      R : Function_Record :=
+        ([others => ' '], Name'Length, (N_In, N_Out));
+   begin
+      R.Name (1 .. Name'Length) := Name;
+      return R;
+   end Entry;
+   Registry : constant array (0 .. 44) of Function_Record :=
+     [
+      Entry ("b23_pressure", 1, 1),
+      Entry ("b23_temperature", 1, 1),
+      Entry ("saturation_pressure", 1, 1),
+      Entry ("saturation_temperature", 1, 1),
+      Entry ("saturation_pressure_slope", 1, 1),
+      Entry ("saturation_temperature_slope", 1, 1),
+      Entry ("vaporization_enthalpy", 1, 1),
+      Entry ("surface_tension", 1, 1),
+      Entry ("viscosity", 2, 1),
+      Entry ("thermal_conductivity_background", 2, 1),
+      Entry ("thermal_conductivity", 2, 1),
+      Entry ("thermal_conductivity_rho_t", 2, 1),
+      Entry ("dielectric_constant", 2, 1),
+      Entry ("refractive_index", 3, 1),
+      Entry ("ionization_" & "pkw", 2, 1),
+      Entry ("ionization_" & "pkw_pt", 2, 1),
+      Entry ("ionization_" & "pkw_saturated_liquid", 1, 1),
+      Entry ("neutral_ph", 2, 1),
+      Entry ("region5_thermal_coefficients", 2, 3),
+      Entry ("thermal_coefficients_pt", 2, 3),
+      Entry ("quality_ph", 2, 1),
+      Entry ("quality_ps", 2, 1),
+      Entry ("wet_properties_px", 2, 4),
+      Entry ("region1", 2, 10),
+      Entry ("region2", 2, 10),
+      Entry ("region2_metastable", 2, 10),
+      Entry ("region3", 2, 10),
+      Entry ("region3_pt", 2, 10),
+      Entry ("region5", 2, 10),
+      Entry ("region5_ph", 2, 10),
+      Entry ("region5_ps", 2, 10),
+      Entry ("saturated_liquid_region3", 1, 10),
+      Entry ("saturated_vapor_region3", 1, 10),
+      Entry ("state_pt", 2, 10),
+      Entry ("saturated_liquid", 1, 10),
+      Entry ("saturated_vapor", 1, 10),
+      Entry ("state_ph", 2, 10),
+      Entry ("state_ps", 2, 10),
+      Entry ("state_px", 2, 10),
+      Entry ("state_tx", 2, 10),
+      Entry ("state_ts", 2, 10),
+      Entry ("state_tv", 2, 10),
+      Entry ("state_trho", 2, 10),
+      Entry ("state_pv", 2, 10),
+      Entry ("state_hs", 2, 10)];
+   function Function_Count return Natural is (Registry'Length);
    function Function_Id (Name : String) return Integer is
    begin
-      for Id in 0 .. Function_Count - 1 loop
-         declare
-            function Matches return Boolean;
-            function Matches return Boolean is
-            begin
-               case Id is
-                  when 0 => return Name = "b23_pressure";
-                  when 1 => return Name = "b23_temperature";
-                  when 2 => return Name = "saturation_pressure";
-                  when 3 => return Name = "saturation_temperature";
-                  when 4 => return Name = "saturation_pressure_slope";
-                  when 5 => return Name = "saturation_temperature_slope";
-                  when 6 => return Name = "vaporization_enthalpy";
-                  when 7 => return Name = "surface_tension";
-                  when 8 => return Name = "viscosity";
-                  when 9 => return Name = "thermal_conductivity_background";
-                  when 10 => return Name = "thermal_conductivity";
-                  when 11 => return Name = "thermal_conductivity_rho_t";
-                  when 12 => return Name = "dielectric_constant";
-                  when 13 => return Name = "refractive_index";
-                  when 14 => return Name = "ionization_" & "pkw";
-                  when 15 => return Name = "ionization_" & "pkw_pt";
-                  when 16 => return Name = "ionization_" & "pkw_saturated_liquid";
-                  when 17 => return Name = "neutral_ph";
-                  when 18 => return Name = "region5_thermal_coefficients";
-                  when 19 => return Name = "thermal_coefficients_pt";
-                  when 20 => return Name = "quality_ph";
-                  when 21 => return Name = "quality_ps";
-                  when 22 => return Name = "wet_properties_px";
-                  when 23 => return Name = "region1";
-                  when 24 => return Name = "region2";
-                  when 25 => return Name = "region2_metastable";
-                  when 26 => return Name = "region3";
-                  when 27 => return Name = "region3_pt";
-                  when 28 => return Name = "region5";
-                  when 29 => return Name = "region5_ph";
-                  when 30 => return Name = "region5_ps";
-                  when 31 => return Name = "saturated_liquid_region3";
-                  when 32 => return Name = "saturated_vapor_region3";
-                  when 33 => return Name = "state_pt";
-                  when 34 => return Name = "saturated_liquid";
-                  when 35 => return Name = "saturated_vapor";
-                  when 36 => return Name = "state_ph";
-                  when 37 => return Name = "state_ps";
-                  when 38 => return Name = "state_px";
-                  when 39 => return Name = "state_tx";
-                  when 40 => return Name = "state_ts";
-                  when 41 => return Name = "state_tv";
-                  when 42 => return Name = "state_trho";
-                  when 43 => return Name = "state_pv";
-                  when 44 => return Name = "state_hs";
-                  when others => return False;
-               end case;
-            end Matches;
-         begin
-            if Matches then
-               return Id;
-            end if;
-         end;
+      for Id in Registry'Range loop
+         if Registry (Id).Name (1 .. Registry (Id).Last) = Name then
+            return Id;
+         end if;
       end loop;
       return -4;
    end Function_Id;
    function Function_Shape (Id : Integer) return Shape is
-   begin
-      case Id is
-         when 0 => return (1, 1);
-         when 1 => return (1, 1);
-         when 2 => return (1, 1);
-         when 3 => return (1, 1);
-         when 4 => return (1, 1);
-         when 5 => return (1, 1);
-         when 6 => return (1, 1);
-         when 7 => return (1, 1);
-         when 8 => return (2, 1);
-         when 9 => return (2, 1);
-         when 10 => return (2, 1);
-         when 11 => return (2, 1);
-         when 12 => return (2, 1);
-         when 13 => return (3, 1);
-         when 14 => return (2, 1);
-         when 15 => return (2, 1);
-         when 16 => return (1, 1);
-         when 17 => return (2, 1);
-         when 18 => return (2, 3);
-         when 19 => return (2, 3);
-         when 20 => return (2, 1);
-         when 21 => return (2, 1);
-         when 22 => return (2, 4);
-         when 23 => return (2, 10);
-         when 24 => return (2, 10);
-         when 25 => return (2, 10);
-         when 26 => return (2, 10);
-         when 27 => return (2, 10);
-         when 28 => return (2, 10);
-         when 29 => return (2, 10);
-         when 30 => return (2, 10);
-         when 31 => return (1, 10);
-         when 32 => return (1, 10);
-         when 33 => return (2, 10);
-         when 34 => return (1, 10);
-         when 35 => return (1, 10);
-         when 36 => return (2, 10);
-         when 37 => return (2, 10);
-         when 38 => return (2, 10);
-         when 39 => return (2, 10);
-         when 40 => return (2, 10);
-         when 41 => return (2, 10);
-         when 42 => return (2, 10);
-         when 43 => return (2, 10);
-         when 44 => return (2, 10);
-         when others => return (0, 0);
-      end case;
-   end Function_Shape;
+     (if Id in Registry'Range then Registry (Id).Dimensions else (0, 0));
    type Flat is record
       Values : Vector (1 .. 10) := [others => 0.0];
       Status : Integer := 0;
