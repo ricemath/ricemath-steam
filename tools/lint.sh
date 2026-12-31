@@ -217,6 +217,7 @@ collect() {
 
 previous_pid=
 previous_language=
+[ "${1-}" = --list ] || require_tool git
 case "${1-}" in
     --all | --list) selected=$LANGUAGES ;;
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
