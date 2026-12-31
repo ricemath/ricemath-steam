@@ -243,3 +243,8 @@ pub use crate::conductivity_u::{
     thermal_conductivity_propagate, thermal_conductivity_rho_t_propagate,
     thermal_conductivity_rho_t_u, thermal_conductivity_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/conductivity_critical.rs"]
+mod forms;
+pub use forms::*;

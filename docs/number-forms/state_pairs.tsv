@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+state_px	yes	native	-	rounded	yes		1.0_f64, 0.0	uncertain: to do
+state_tx	yes	native	-	rounded	yes		373.15_f64, 1.0	uncertain: to do
+pressures_ts	yes	native	-	rounded	yes		700.0_f64, 7.0	uncertain: to do
+state_ts	yes	native	-	rounded	yes		700.0_f64, 7.0	uncertain: to do
+state_tv	yes	native	-	rounded	yes		700.0_f64, 0.3	uncertain: to do
+state_trho	yes	native	-	rounded	yes		700.0_f64, 3.0	uncertain: to do
+state_pv	yes	native	-	rounded	yes		1.0_f64, 0.3	uncertain: to do
+state_hs	yes	native	-	rounded	yes		3000.0_f64, 7.0	uncertain: to do

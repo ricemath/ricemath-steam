@@ -32,6 +32,9 @@ def fitting(root: pathlib.Path) -> set[str]:
     """Return the public functions with only `T` arguments and a real-number result."""
     names: set[str] = set()
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated number forms follow the documentation and coverage of the plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         for m in FITS.finditer(path.read_text()):
             args = [a.strip() for a in m.group(2).split(",") if a.strip()]
             if all(re.fullmatch(r"\w+: T", a) for a in args):

@@ -715,6 +715,11 @@ pub fn wet_properties_px<T: Float>(p: T, x: T) -> Result<[T; 4], Error> {
     ])
 }
 
+#[rustfmt::skip]
+#[path = "generated/select.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::wet_phases;

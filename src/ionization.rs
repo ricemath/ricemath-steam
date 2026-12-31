@@ -190,3 +190,8 @@ pub fn neutral_ph<T: Float>(p: T, t: T) -> Result<T, Error> {
     let pkw = ionization_pkw_pt(p, t)?;
     finish(pkw.to_f64() / 2.0)
 }
+
+#[rustfmt::skip]
+#[path = "generated/ionization.rs"]
+mod forms;
+pub use forms::*;

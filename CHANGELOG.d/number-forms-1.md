@@ -1,0 +1,1 @@
+- Add exact-ratio and integer input forms for the core property, region and state-selection modules, with complete number-form lists and generated example tests.

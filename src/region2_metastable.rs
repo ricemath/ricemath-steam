@@ -157,3 +157,8 @@ fn eval<T: Float>(p: f64, t: f64) -> Result<State<T>, Error> {
 }
 
 pub use crate::region_u::{region2_metastable_propagate, region2_metastable_u};
+
+#[rustfmt::skip]
+#[path = "generated/region2_metastable.rs"]
+mod forms;
+pub use forms::*;

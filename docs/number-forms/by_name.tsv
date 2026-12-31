@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+state_from	yes	native	-	rounded	yes		Property::Pressure, 10.0_f64, Property::Temperature, 700.0	uncertain: to do
+property	yes	native	-	rounded	yes		Property::Density, Property::Pressure, 10.0_f64, Property::Temperature, 700.0	uncertain: to do
+property_text	yes	native	-	rounded	yes		"D", "P", 10.0_f64, "t", 700.0	uncertain: to do

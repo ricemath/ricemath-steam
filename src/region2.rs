@@ -241,3 +241,8 @@ pub(crate) fn gibbs(p: f64, t: f64) -> (f64, f64, Gibbs) {
 }
 
 pub use crate::region_u::{region2_propagate, region2_u};
+
+#[rustfmt::skip]
+#[path = "generated/region2.rs"]
+mod forms;
+pub use forms::*;

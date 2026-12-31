@@ -306,3 +306,8 @@ pub fn b23_temperature_propagate<T: Float>(
     let g = [0.5 / (N[2] * libm::sqrt((p - N[4]) / N[2]))];
     Ok(finish(v, g, &u, corr, warning))
 }
+
+#[rustfmt::skip]
+#[path = "generated/b23.rs"]
+mod forms;
+pub use forms::*;

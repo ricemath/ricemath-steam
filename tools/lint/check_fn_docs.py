@@ -69,6 +69,9 @@ def check(root: Path) -> tuple[int, list[str]]:
     count = 0
     faults = []
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated number forms follow the documentation and coverage of the plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         text = path.read_text(encoding="utf-8")
         for match in PUB_FN.finditer(text):
             count += 1
