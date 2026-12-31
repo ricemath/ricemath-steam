@@ -68,7 +68,9 @@ await test("Given the bulk catalog, when worksheet helpers run, then ids and sha
     assert.throws(() => function_shape(id), /#VALUE!/);
   }
   // Replay the catalog shapes for the scalar fixture calls, whose inputs are p/t or rho/t.
-  for (const [name = ""] of fields(new URL("../../tests/data/conductivity_critical.tsv", import.meta.url))) {
+  for (const [name = ""] of fields(
+    new URL("../../tests/data/conductivity_critical.tsv", import.meta.url),
+  )) {
     assert.deepEqual(function_shape(function_id(name)), [[2, 1]]);
   }
 });

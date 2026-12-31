@@ -13,7 +13,13 @@ Pressure/temperature `thermal_conductivity` is already available as
 The conductivity fixture replay in `tests/coverage.test.ts` checks this mapping,
 including invalid inputs and out-of-range errors.
 
-The C bulk calls, bulk catalog helpers and statistics merge functions use native
+`STEAM.FUNCTION_COUNT()` returns the size of the native bulk catalog.
+`STEAM.FUNCTION_ID(name)` returns a zero-based id, or -4 for an unknown name.
+`STEAM.FUNCTION_SHAPE(id)` spills the input and output counts in one row; an
+invalid id gives `#VALUE!`. Names are case-sensitive. Catalog ids describe the
+native bulk functions, not the worksheet registration order.
+
+The C bulk calls and statistics merge functions use native
 buffers, handles or mutable records that the worksheet interface does not expose.
 The whole-state `steam_state` result is a nested record, while this interface
 returns scalar numbers or rectangular numeric spills. Use the individual state
@@ -23,7 +29,7 @@ using density uncertainty instead would lose input correlations.
 
 [Language coverage](../docs/language-coverage.md) records a separate technical
 reason or existing worksheet name for each of these C functions. The coverage
-test checks all eleven entries; the standard language checker verifies that the
+tests check all eight entries and all three catalog helpers; the standard language checker verifies that the
 Excel gap list contains no resolved entry. Other number forms remain in that list.
 
 ## Tests

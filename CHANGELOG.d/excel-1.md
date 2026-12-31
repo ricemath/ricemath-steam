@@ -1,1 +1,1 @@
-- Record the Excel Office.js mapping for pressure/temperature conductivity and technical boundaries for ten C bulk, record and uncertainty functions; replay conductivity fixtures through STEAM.PROPERTY.
+- Add Excel Office.js bulk catalog count, name lookup and shape functions with replay coverage. Document the existing pressure/temperature conductivity mapping and seven native record or uncertainty boundaries.

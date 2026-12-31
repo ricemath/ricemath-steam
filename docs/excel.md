@@ -147,6 +147,9 @@ Quality is dimensionless; region numbers are 1, 2, 3 or 5.
 | `STEAM.REFRACTIVE_INDEX` | `t`: Temperature in K; `rho`: Density in kg/m^3; `wavelength`: Wavelength in micrometres, 0.2 <= wavelength <= 1.1. | `refractive_index` |
 | `STEAM.REGION2_METASTABLE` | `p`: Pressure in MPa, 0.000611657 <= p <= 10; `t`: Temperature in K. | `region2_metastable` |
 | `STEAM.THERMAL_CONDUCTIVITY_RHO_T` | `rho`: Density in kg/m^3; `t`: Temperature in K, 623.15 <= t <= 863.15. | `thermal_conductivity_rho_t` |
+| `STEAM.FUNCTION_COUNT` | No arguments. | `function_count` |
+| `STEAM.FUNCTION_ID` | `name`: Native function name, for example region1. | `function_id` |
+| `STEAM.FUNCTION_SHAPE` | `id`: Integer catalog id, zero through FUNCTION_COUNT() minus one. | `function_shape` |
 
 The direct region functions do not check phase boundaries: region 1 does not check the saturation
 side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary.
@@ -1938,3 +1941,58 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+
+## Native bulk catalog
+
+### FUNCTION_COUNT
+
+`STEAM.FUNCTION_COUNT()` returns the number of native bulk functions. Catalog ids
+run from zero through this count minus one; they are not worksheet registration ids.
+The count comes from the loaded wasm module.
+
+```excel
+=STEAM.FUNCTION_ID("unknown function")
+```
+
+Cell values:
+
+```text
+-4
+```
+
+### FUNCTION_ID
+
+`STEAM.FUNCTION_ID(name)` resolves a case-sensitive native function name to its
+zero-based bulk catalog id. An unknown name returns -4, as in the C interface.
+
+```excel
+=STEAM.FUNCTION_COUNT()
+```
+
+Cell values:
+
+```text
+COUNT_PLACEHOLDER
+```
+
+### FUNCTION_SHAPE
+
+`STEAM.FUNCTION_SHAPE(id)` spills one row containing the input count and output
+count of a bulk function. A negative, fractional, non-finite or out-of-range id
+returns `#VALUE!` with the input name `id`.
+
+```excel
+=STEAM.FUNCTION_SHAPE(0)
+```
+
+Cell values:
+
+```text
+SHAPE_PLACEHOLDER
+```
+
+Pressure/temperature conductivity is available as
+`STEAM.PROPERTY("thermal_conductivity", "p", p, "t", t)`.
+See [the Office.js README](../excel/README.md) and
+[language coverage](language-coverage.md) for the C record and uncertainty
+interfaces that worksheet cells cannot represent through this wasm wrapper.
