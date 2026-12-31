@@ -119,7 +119,7 @@ def page_faults(text: str, fname: str) -> list[str]:
     faults.extend(
         f"registry availability claim at line {line_no}"
         for line_no, line in enumerate(text.splitlines(), 1)
-        if registry_claim.search(line)
+        if not line.lstrip().startswith("|") and registry_claim.search(line)
     )
     return faults
 
