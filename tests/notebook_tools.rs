@@ -59,3 +59,6 @@ fn python_page_links_the_notebook() {
         "https://colab.research.google.com/github/ricemath/ricemath-steam/blob/main/notebooks/first_steps.ipynb"
     ));
 }
+
+#[path = "tool_present/assistant.rs"]
+mod assistant;
