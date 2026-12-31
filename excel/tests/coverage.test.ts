@@ -8,11 +8,22 @@ import { fields } from "./lib/fixtures.ts";
 
 await test("Given the eleven Excel gaps, when coverage is checked, then each has an explicit mapping or technical reason", (): void => {
   const names = [
-    "call_batch", "call_batch_stats", "function_count", "function_id", "function_shape",
-    "stats_merge", "steam_state", "summary_merge", "thermal_conductivity",
-    "thermal_conductivity_propagate", "thermal_conductivity_u",
+    "call_batch",
+    "call_batch_stats",
+    "function_count",
+    "function_id",
+    "function_shape",
+    "stats_merge",
+    "steam_state",
+    "summary_merge",
+    "thermal_conductivity",
+    "thermal_conductivity_propagate",
+    "thermal_conductivity_u",
   ];
-  const coverage = readFileSync(new URL("../../docs/language-coverage.md", import.meta.url), "utf8");
+  const coverage = readFileSync(
+    new URL("../../docs/language-coverage.md", import.meta.url),
+    "utf8",
+  );
   for (const name of names) {
     const rows = coverage.split("\n").filter((row) => row.startsWith(`| excel | ${name} |`));
     assert.equal(rows.length, 1, name);
@@ -31,7 +42,9 @@ await test("Given conductivity fixtures, when STEAM.PROPERTY evaluates pressure 
     if (name !== "thermal_conductivity") continue;
     const invoke = (): number => property("thermal_conductivity", "p", Number(p), "t", Number(t));
     if (error === "-") {
-      assert.ok(Math.abs(invoke() - Number(expected)) <= Number(tolerance) * Math.abs(Number(expected)));
+      assert.ok(
+        Math.abs(invoke() - Number(expected)) <= Number(tolerance) * Math.abs(Number(expected)),
+      );
     } else {
       const [kind, input] = error.split(":");
       const code = kind === "InvalidInput" ? "#NUM!" : "#VALUE!";

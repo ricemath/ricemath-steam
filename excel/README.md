@@ -1,0 +1,36 @@
+# Excel Office.js functions
+
+The add-in registers custom functions in the `STEAM` namespace over the wasm
+wrapper. Functions take worksheet values and return numbers or rectangular
+numeric spill arrays. `_U` functions return rows of value, standard deviation
+and note. See [the Excel guide](../docs/excel.md) for installation, units,
+ranges, errors and the complete worksheet function list.
+
+## C header coverage
+
+Pressure/temperature `thermal_conductivity` is already available as
+`STEAM.PROPERTY("thermal_conductivity", "p", p, "t", t)`.
+The conductivity fixture replay in `tests/coverage.test.ts` checks this mapping,
+including invalid inputs and out-of-range errors.
+
+The C bulk calls, bulk catalog helpers and statistics merge functions use native
+buffers, handles or mutable records that the worksheet interface does not expose.
+The whole-state `steam_state` result is a nested record, while this interface
+returns scalar numbers or rectangular numeric spills. Use the individual state
+and property functions instead. Pressure/temperature conductivity uncertainty
+and covariance propagation are absent from the wasm uncertainty dispatcher;
+using density uncertainty instead would lose input correlations.
+
+[Language coverage](../docs/language-coverage.md) records a separate technical
+reason or existing worksheet name for each of these C functions. The coverage
+test checks all eleven entries; the standard language checker verifies that the
+Excel gap list contains no resolved entry. Other number forms remain in that list.
+
+## Tests
+
+From the repository root, with the wasm module and native replay results built:
+
+```sh
+RICEMATH_STEAM_WASM="$PWD/target/wasm/steam.wasm" RICEMATH_STEAM_RESULTS="$PWD/target/wasm/fixture_results_new.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+python3 -I tools/check_language_functions.py
+```
