@@ -3,10 +3,10 @@ b23	b23_pressure	yes	native	yes	rounded	yes		700.0_f64
 b23	b23_temperature	yes	native	yes	rounded	yes		30.0_f64	
 batch	batch_kernel	-	-	-	-	-			no real number
 batch	force_scalar_kernel	-	-	-	-	-			no real number
-batch	b23_pressure_batch	yes	native	-	rounded	yes		&[650.0, 700.0], &mut out	?
-batch	b23_temperature_batch	yes	native	-	rounded	yes		&[30.0], &mut out	?
-batch	saturation_pressure_batch	yes	native	-	rounded	yes		&[300.0], &mut out	?
-batch	saturation_temperature_batch	yes	native	-	rounded	yes		&[1.0], &mut out	?
+batch	b23_pressure_batch	yes	native	-	rounded	yes		&[650.0, 700.0], &mut out	no uncertain form: a list of scalar calls
+batch	b23_temperature_batch	yes	native	-	rounded	yes		&[30.0], &mut out	no uncertain form: a list of scalar calls
+batch	saturation_pressure_batch	yes	native	-	rounded	yes		&[300.0], &mut out	no uncertain form: a list of scalar calls
+batch	saturation_temperature_batch	yes	native	-	rounded	yes		&[1.0], &mut out	no uncertain form: a list of scalar calls
 bulk	status_code	-	-	-	-	-			no real number
 bulk	find	-	-	-	-	-			no real number
 bulk	call_batch	yes	-	-	-	-			f32: call_batch_f32 provides single precision; ratio and integer: batch records keep their declared float type; uncertain: to do

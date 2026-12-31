@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch_kernel	-	-	-	-	-			no real number
 force_scalar_kernel	-	-	-	-	-			no real number
-b23_pressure_batch	yes	native	-	rounded	yes		&[650.0, 700.0], &mut out	?
-b23_temperature_batch	yes	native	-	rounded	yes		&[30.0], &mut out	?
-saturation_pressure_batch	yes	native	-	rounded	yes		&[300.0], &mut out	?
-saturation_temperature_batch	yes	native	-	rounded	yes		&[1.0], &mut out	?
+b23_pressure_batch	yes	native	-	rounded	yes		&[650.0, 700.0], &mut out	no uncertain form: a list of scalar calls
+b23_temperature_batch	yes	native	-	rounded	yes		&[30.0], &mut out	no uncertain form: a list of scalar calls
+saturation_pressure_batch	yes	native	-	rounded	yes		&[300.0], &mut out	no uncertain form: a list of scalar calls
+saturation_temperature_batch	yes	native	-	rounded	yes		&[1.0], &mut out	no uncertain form: a list of scalar calls
