@@ -281,25 +281,6 @@ require `rm_measured` structs passed by value. GnuCOBOL cannot pass C structs by
 value through CALL; use the array ABI above. Each affected function has its own
 technical reason in `docs/language-coverage.md`.
 
-## Technical notes
-
-### Test
-
-`sh cobol/tests/run_four.sh` builds `tests/four.cob` with `cobc` and checks each function against
-`tests/data/` (read in place): bit equality for dielectric and refractive index, relative 1e-8 for the
-conductivity and the metastable volume, and the invalid-input rows.
-
-`sh cobol/tests/run_missing.sh` builds `tests/missing.cob` and checks every 4th reference row of the 23 functions
-above at `|y - o| <= k eps scale` (the bound of the Rust tests), plus one invalid input for each.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-
 ## Registry, bulk calls and statistics
 
 `COPY RMBULK` and `COPY RMSUM` supply the C record layouts for the 64-bit
@@ -340,4 +321,22 @@ arrays of the header's element types throughout the call. Merges require
 matching shapes and return -5 for invalid sizes or incompatible shapes.
 `tests/bulk.cob` replays a saturation pressure from `tests/data/plain_api.txt`,
 checks valid and invalid rows, summaries, merges and registry errors.
-`sh tests/run_gaps.sh` runs it together with the scalar and state-pair replay.
+`sh cobol/tests/run_gaps.sh` runs it together with the scalar and state-pair replay.
+
+## Technical notes
+
+### Test
+
+`sh cobol/tests/run_four.sh` builds `tests/four.cob` with `cobc` and checks each function against
+`tests/data/` (read in place): bit equality for dielectric and refractive index, relative 1e-8 for the
+conductivity and the metastable volume, and the invalid-input rows.
+
+`sh cobol/tests/run_missing.sh` builds `tests/missing.cob` and checks every 4th reference row of the 23 functions
+above at `|y - o| <= k eps scale` (the bound of the Rust tests), plus one invalid input for each.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

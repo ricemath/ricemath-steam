@@ -11,22 +11,32 @@ fn requested_cobol_calls_are_documented_or_have_an_abi_reason() {
         return;
     }
     let page = fs::read_to_string(root.join("cobol/README.md")).expect("COBOL page");
-    let coverage = fs::read_to_string(root.join("docs/language-coverage.md"))
-        .expect("language coverage");
+    let coverage =
+        fs::read_to_string(root.join("docs/language-coverage.md")).expect("language coverage");
     let gaps = fs::read_to_string(root.join("tools/language_gaps/cobol.txt"))
         .expect("remaining COBOL gaps");
     for name in FUNCTIONS.split_whitespace() {
         if name.ends_with("_u") {
             assert!(coverage.contains(&format!("| cobol | {name} |")), "{name}");
         } else {
-            assert!(page.contains(&format!("CALL STATIC \"rm_steam_{name}\"")), "{name}");
+            assert!(
+                page.contains(&format!("CALL STATIC \"rm_steam_{name}\"")),
+                "{name}"
+            );
         }
-        assert!(!gaps.lines().any(|line| line == name), "{name} still absent");
+        assert!(
+            !gaps.lines().any(|line| line == name),
+            "{name} still absent"
+        );
     }
     let check = Command::new("python3")
         .args(["-I", "tools/check_language_functions.py"])
         .current_dir(root)
         .output()
         .expect("language checker");
-    assert!(check.status.success(), "{}", String::from_utf8_lossy(&check.stderr));
+    assert!(
+        check.status.success(),
+        "{}",
+        String::from_utf8_lossy(&check.stderr)
+    );
 }
