@@ -72,3 +72,11 @@ conductivity and the metastable volume, and the invalid-input rows.
 
 `sh cobol/tests/run_missing.sh` builds `tests/missing.cob` and checks every 4th reference row of the 23 functions
 above at `|y - o| <= k eps scale` (the bound of the Rust tests), plus one invalid input for each.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
