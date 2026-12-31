@@ -136,3 +136,14 @@ fn seam_classifications_follow_the_stated_standard_deviation_rule() {
     }
     assert!(count >= 30, "missing seam slices");
 }
+
+#[test]
+fn libm_version_is_exact() {
+    // Given Cargo.toml, when read, then libm is pinned to the one version of all ricemath libraries.
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")).unwrap();
+    let line = text
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .expect("libm dependency line");
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+}

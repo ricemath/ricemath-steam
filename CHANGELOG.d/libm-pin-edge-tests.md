@@ -1,0 +1,1 @@
+- The version of libm is exact: `=0.2.16`. New tests: `tests/edge_inputs.rs` (special inputs of each plain function), `tests/properties.rs` (laws with a fixed seed) and `tests/api_names.rs` (each plain function is in the pins, the edge test and the validation report).
