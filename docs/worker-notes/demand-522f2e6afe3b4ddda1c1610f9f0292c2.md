@@ -2,3 +2,4 @@ Plan: add docs/pages/examples.md (3-6 worked examples, rust+python checked by ga
 - next: write tests/examples_page.rs (parse page, compare to crate output), page + README + CHANGELOG.d
 - page written with PENDING results; fill from test error
 - page filled; examples test run
+- last: tests pass, page checks pass, committing. Python blocks not run (no bindings offline).

@@ -1,6 +1,6 @@
 //! Worked examples page: each example's printed result equals the output of the crate.
 
-use ricemath_steam::{Error, state_pt, saturation_temperature, surface_tension, viscosity};
+use ricemath_steam::{Error, saturation_temperature, state_pt, surface_tension, viscosity};
 use std::path::PathBuf;
 
 /// Printed lines of each example, computed by the crate with the same calls as the page.
@@ -32,7 +32,11 @@ fn examples(page: &str) -> Vec<Example> {
     let body = page.split_once("\n## ").map_or("", |(_, rest)| rest);
     let mut out = Vec::new();
     for part in body.split("\n## ") {
-        let mut ex = Example { rust: None, python: None, result: None };
+        let mut ex = Example {
+            rust: None,
+            python: None,
+            result: None,
+        };
         let mut lang: Option<String> = None;
         let mut text = String::new();
         for line in part.lines() {
@@ -69,7 +73,11 @@ fn examples(page: &str) -> Vec<Example> {
 fn check_page(page: &str, expected: &[Vec<String>]) -> Result<(), String> {
     let found = examples(page);
     if found.len() != expected.len() || !(3..=6).contains(&found.len()) {
-        return Err(format!("expected {} examples, found {}", expected.len(), found.len()));
+        return Err(format!(
+            "expected {} examples, found {}",
+            expected.len(),
+            found.len()
+        ));
     }
     let mut faults = Vec::new();
     for (i, (ex, want)) in found.iter().zip(expected).enumerate() {
@@ -78,12 +86,18 @@ fn check_page(page: &str, expected: &[Vec<String>]) -> Result<(), String> {
             faults.push(format!("example {n}: a Rust or Python block is missing"));
         }
         let got = ex.result.clone().unwrap_or_default();
-        let want_text = want.iter().map(|l| format!("{l}\n")).collect::<String>();
+        let want_text = want.iter().fold(String::new(), |acc, l| acc + l + "\n");
         if got != want_text {
-            faults.push(format!("example {n}: printed result is {got:?}, crate gives {want_text:?}"));
+            faults.push(format!(
+                "example {n}: printed result is {got:?}, crate gives {want_text:?}"
+            ));
         }
     }
-    if faults.is_empty() { Ok(()) } else { Err(faults.join("\n")) }
+    if faults.is_empty() {
+        Ok(())
+    } else {
+        Err(faults.join("\n"))
+    }
 }
 
 fn page_path() -> Option<PathBuf> {
@@ -114,7 +128,10 @@ fn examples_page_wrong_number_fails() {
     let page = std::fs::read_to_string(&path).expect("docs/pages/examples.md is readable");
     let expected = outputs().expect("the example calls succeed");
     // The first printed result follows the first "```text" fence.
-    let at = page.find("```text\n").expect("the page has a printed result") + "```text\n".len();
+    let at = page
+        .find("```text\n")
+        .expect("the page has a printed result")
+        + "```text\n".len();
     let wrong = format!("{}{}", &page[..at], page[at..].replacen("t = ", "t = 9", 1));
     assert_ne!(wrong, page);
     assert!(check_page(&wrong, &expected).is_err());
