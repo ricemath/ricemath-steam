@@ -25,6 +25,7 @@ package body Gaps_Tests is
       N : Natural := 0;
       Total, First, Second : Stats.Statistics (1, 2, 2);
       Expected : Long_Float := 0.0;
+      Merge_Code : Integer;
       Ids : aliased Stats.Group_Vector := [0 .. 0 => 0];
       function Num (R : Fixture_Reader.Row; Col : Positive)
         return Long_Float is
@@ -111,14 +112,14 @@ package body Gaps_Tests is
         + Total.Hist_Below + Total.Hist_Above = Stats.Count (N),
         "histogram counts");
       Stats.Summary_Merge (First.Total, Second.Total);
-      Stats.Stats_Merge (First, Second, N);
-      Assert (N = 0, "equal statistics shapes merge");
+      Stats.Stats_Merge (First, Second, Merge_Code);
+      Assert (Merge_Code = 0, "equal statistics shapes merge");
       Second.Limit (1) := 999.0;
       declare
          Saved : constant Stats.Summary := First.Total;
       begin
-         Stats.Stats_Merge (First, Second, N);
-         Assert (N = -5 and then First.Total.N = Saved.N,
+         Stats.Stats_Merge (First, Second, Merge_Code);
+         Assert (Merge_Code = -5 and then First.Total.N = Saved.N,
                  "mismatched merge writes nothing");
       end;
    end Replay;
@@ -155,13 +156,13 @@ package body Gaps_Tests is
       Out_Col := [others => -99.0];
       Status := [others => 99];
       Stats.Bulk.Call_Batch (-1, X, Y, Status, Code);
-      Assert (Code = -1 and then Out_Col = [others => -99.0]
-        and then Status = [others => 99], "unknown id atomic");
+      Assert (Code = -1 and then Out_Col = [1 .. 4 => -99.0]
+        and then Status = [1 .. 4 => 99], "unknown id atomic");
       Stats.Bulk.Call_Batch (33, X, Y, Status, Code);
-      Assert (Code = -3 and then Status = [others => 99], "shape atomic");
+      Assert (Code = -3 and then Status = [1 .. 4 => 99], "shape atomic");
       Groups (5) := 2;
       Stats.Call_Batch_Stats (2, X, Y, Status, S, Code);
-      Assert (Code = -5 and then Status = [others => 99],
+      Assert (Code = -5 and then Status = [1 .. 4 => 99],
               "group range checked before writes");
       --  Given a singleton input and no outputs, when run, then it broadcasts.
       declare
@@ -169,7 +170,7 @@ package body Gaps_Tests is
          Discard : constant Stats.Bulk.Outputs := [1 => null];
       begin
          Stats.Bulk.Call_Batch (3, Inputs, Discard, Status, Code);
-         Assert (Code = 0 and then Status = [others => 0], "broadcast");
+         Assert (Code = 0 and then Status = [1 .. 4 => 0], "broadcast");
       end;
       Assert (not Whole.Steam_State (25.0, 640.0).Ok,
               "subcritical region three rejected");
