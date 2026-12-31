@@ -29,7 +29,8 @@ files() { # files FOLDER PATTERN...: include tracked and new files below the fol
         sort -u | while IFS= read -r file; do [ ! -f "$file" ] || printf '%s\n' "$file"; done
 }
 
-require_tool() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1" >&2; exit 1; }; }
+missing_tool() { echo "MISSING TOOL: $*" >&2; exit 1; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || missing_tool "$1"; }
 fail() { echo "lint: $*" >&2; exit 1; }
 
 lint_capi() {
@@ -106,7 +107,7 @@ lint_matlab() {
 lint_excel() {
     for tool in tsc eslint prettier; do require_tool "$tool"; done
     tsc -p excel/tsconfig.json --noEmit
-    [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "MISSING TOOL: Node module @types/node"
+    [ -d "$JS_TOOLS/node_modules/@types/node" ] || missing_tool "Node module @types/node"
     tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
     EXCEL_BAD=$(grep -rn 'eslint-disable' excel --include='*.ts' --include='*.js' --include='*.mjs' | grep -vE '// eslint-disable-next-line [@A-Za-z0-9_/-]+ -- [^[:space:]]' || true)
@@ -116,7 +117,7 @@ lint_excel() {
       exit 1
     fi
     require_tool eslint
-    [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "MISSING TOOL: Node module typescript-eslint"
+    [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || missing_tool "Node module typescript-eslint"
     eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
     require_tool prettier
     prettier --config excel/package.json --check excel

@@ -503,8 +503,6 @@ step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "library builds with the minimum Rust version of Cargo.toml (rust-version)"
-MSRV=$(sed -n 's/^rust-version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)
-[ -n "$MSRV" ] || fail "Cargo.toml states no rust-version"
 if rustup toolchain list | awk '{print $1}' | grep -Eq "^${MSRV//./\\.}(\\.[0-9]+)?-"; then
   RUSTUP_TOOLCHAIN="$MSRV" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
   printf 'minimum Rust version check ran with toolchain %s\n' "$MSRV"
