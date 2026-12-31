@@ -17,8 +17,13 @@ fn read(rel: &str) -> String {
 }
 
 fn tool_exists(name: &str) -> bool {
-    Command::new(name).arg("version").output().is_ok()
-        || Command::new(name).arg("--version").output().is_ok()
+    let present = Command::new(name).arg("version").output().is_ok()
+        || Command::new(name).arg("--version").output().is_ok();
+    assert!(
+        present || std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+        "MISSING TOOL: {name}"
+    );
+    present
 }
 
 #[test]

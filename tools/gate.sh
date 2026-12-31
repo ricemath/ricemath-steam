@@ -17,7 +17,8 @@ require_tool() { command -v "$1" >/dev/null 2>&1 || { missing_tool "$1"; exit 1;
 
 # Check every dependency before a build, reporting all failures in the same run.
 require_tools() {
-  local tool target installed toolchains module package component missing=0
+  local tool target installed toolchains module package component chain found ada_gpr_dir aunit_found missing=0
+  local -a ada_gpr_dirs
   for tool in "$@"; do
     command -v "$tool" >/dev/null 2>&1 || { missing_tool "$tool"; missing=1; }
   done
@@ -31,9 +32,11 @@ require_tools() {
     done
     toolchains=$(rustup toolchain list) || fail "cannot list installed Rust toolchains"
     for tool in "$MSRV" stable; do
-      if ! printf '%s\n' "$toolchains" | grep -Eq "^${tool//./\\.}([.-]|$)"; then
-        missing_tool "Rust toolchain $tool"; missing=1
-      fi
+      found=0
+      while IFS= read -r chain; do
+        case "$chain" in "$tool"|"$tool"[.-]*) found=1 ;; esac
+      done <<< "$toolchains"
+      if [ "$found" -eq 0 ]; then missing_tool "Rust toolchain $tool"; missing=1; fi
     done
   fi
   if command -v perl >/dev/null 2>&1; then
@@ -63,6 +66,14 @@ require_tools() {
   for module in @types/node typescript-eslint; do
     [ -d "$JS_TOOLS/node_modules/$module" ] || { missing_tool "Node module $module"; missing=1; }
   done
+  GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
+  export GPR_PROJECT_PATH
+  aunit_found=0
+  IFS=: read -r -a ada_gpr_dirs <<< "$GPR_PROJECT_PATH"
+  for ada_gpr_dir in "${ada_gpr_dirs[@]}"; do
+    if [ -n "$ada_gpr_dir" ] && [ -f "$ada_gpr_dir/aunit.gpr" ]; then aunit_found=1; fi
+  done
+  if [ "$aunit_found" -ne 1 ]; then missing_tool "Ada library AUnit (aunit.gpr)"; missing=1; fi
   [ "$missing" -eq 0 ] || exit 1
 }
 
@@ -76,7 +87,7 @@ while IFS= read -r line; do
   fi
 done < Cargo.toml
 [ -n "$MSRV" ] || fail "Cargo.toml states no rust-version"
-require_tools aarch64-linux-gnu-gcc qemu-aarch64 ar as awk bash c++ cargo cat cc chmod clang-tidy cmp cobc cp cppcheck cut diff dirname dotnet env eslint find g++ gcc gfortran git gnatcheck go gofmt gofumpt goimports golangci-lint gprbuild grep head jar java javac javadoc kotlinc ld ln make maturin mh_lint mh_metric mh_style mkdir mkoctfile mktemp mv nm node npm octave perl perlcritic perltidy php pkg-config podchecker prettier prove python3 R Rscript readlink rm rmdir ruff rustc rustup sed sh sleep sort staticcheck swift swiftc tail tar tee touch tr tsc uname wc wine x86_64-w64-mingw32-gcc xargs
+require_tools aarch64-linux-gnu-gcc qemu-aarch64 ar as awk bash c++ cargo cat cc clang-tidy cmp cobc cp cppcheck cut diff dirname dotnet env eslint find g++ gcc gfortran git gnatcheck go gofmt gofumpt goimports golangci-lint gprbuild grep head jar java javac javadoc kotlinc ld ln make maturin mh_lint mh_metric mh_style mkdir mkoctfile mktemp mv nm node npm octave perl perlcritic perltidy php pkg-config podchecker prettier prove python3 R Rscript readlink rm rmdir ruff rustc rustup sed sh sleep sort staticcheck swift swiftc tail tar tee touch tr tsc uname wc wine x86_64-w64-mingw32-gcc xargs
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
@@ -510,14 +521,7 @@ cargo test --offline --locked $J --test ada_uncertain_coverage
 
 step "Ada: AUnit tests of the library, clean build and run from the repository root (ada/)"
 require_tool gprbuild
-GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
-export GPR_PROJECT_PATH
-aunit_found=0
-IFS=: read -r -a ada_gpr_dirs <<< "$GPR_PROJECT_PATH"
-for ada_gpr_dir in "${ada_gpr_dirs[@]}"; do
-  if [ -n "$ada_gpr_dir" ] && [ -f "$ada_gpr_dir/aunit.gpr" ]; then aunit_found=1; fi
-done
-if [ "$aunit_found" -ne 1 ]; then missing_tool "Ada library AUnit (aunit.gpr)"; exit 1; fi
+
 rm -rf target/ada-obj
 gprbuild -P ada/tests/ricemath_steam_tests.gpr -XRICEMATH_ADA_OBJ="$PWD/target/ada-obj" -j2 -q
 ada_status=0

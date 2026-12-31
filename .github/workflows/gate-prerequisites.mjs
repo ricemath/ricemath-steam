@@ -1,7 +1,7 @@
 // Proves the gate fails closed before a build, and that workflow actions are pinned.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,14 +47,17 @@ function run(opts) {
       chmodSync(path, 0o755);
     }
     for (const name of ['@types/node', 'typescript-eslint']) mkdirSync(join(dir, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
+    mkdirSync(join(dir, 'gpr'));
+    writeFileSync(join(dir, 'gpr/aunit.gpr'), '');
     let script = gatePath;
     if (opts.prefixOnly) {
       // The retired-runner step calls grep; PATH holds only the stubs, so link the real grep in.
       const realGrep = (process.env.PATH ?? '').split(':').map((folder) => join(folder, 'grep')).find(existsSync);
-      if (realGrep) symlinkSync(realGrep, join(bin, 'grep'));
+      if (realGrep) { unlinkSync(join(bin, 'grep')); symlinkSync(realGrep, join(bin, 'grep')); }
       mkdirSync(join(dir, 'tools'));
       script = join(dir, 'tools/gate.sh');
       writeFileSync(script, prefix);
+      writeFileSync(join(dir, 'Cargo.toml'), 'rust-version = "1.85"\n');
       if (opts.workflow !== undefined) {
         mkdirSync(join(dir, '.github/workflows'), { recursive: true });
         writeFileSync(join(dir, '.github/workflows/ci.yml'), opts.workflow);
@@ -62,7 +65,7 @@ function run(opts) {
     }
     return spawnSync('/bin/bash', [script], {
       cwd: dir,
-      env: { HOME: dir, PATH: bin },
+      env: { HOME: dir, PATH: bin, GPR_PROJECT_PATH: join(dir, 'gpr') },
       encoding: 'utf8',
       timeout: 5000,
     });

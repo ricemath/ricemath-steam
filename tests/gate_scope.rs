@@ -13,6 +13,10 @@ fn gate_scope_self_test_passes() {
         return;
     }
     if Command::new("python3").arg("--version").output().is_err() {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3"
+        );
         eprintln!("skipped: python3 is not installed");
         return;
     }
