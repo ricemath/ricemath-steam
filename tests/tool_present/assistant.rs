@@ -88,3 +88,32 @@ assert not m['same']([1.0], [2.0])
 ",
     );
 }
+
+#[test]
+fn record_and_array_methods_and_keyword_options_are_supported() {
+    python(
+        r"
+import array, collections, runpy
+m = runpy.run_path('tools/check_assistant.py')
+Record = collections.namedtuple('Record', ['values'])
+assert m['simple'](Record(array.array('d', [1.0, 2.0]))) == {'values': [1.0, 2.0]}
+class NoncallableMethods:
+    _asdict = None
+    tolist = None
+    def __str__(self):
+        return 'plain object'
+assert m['simple'](NoncallableMethods()) == 'plain object'
+def scale(value: float, **options: float) -> float:
+    return value * options.get('factor', 1.0)
+entry = {'example': {'arguments': {'value': 3.0, 'options': {'factor': 2.0}}}}
+assert m['run'](scale, entry) == 6.0
+entry['example']['arguments']['options'] = []
+try:
+    m['run'](scale, entry)
+except TypeError as error:
+    assert str(error) == 'example options must be a dictionary'
+else:
+    raise AssertionError('non-dictionary options accepted')
+",
+    );
+}

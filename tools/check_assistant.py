@@ -82,16 +82,18 @@ def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         value = dataclasses.asdict(value)
-    if hasattr(value, "_asdict"):
-        value = value._asdict()
+    asdict = getattr(value, "_asdict", None)
+    if callable(asdict):
+        value = asdict()
     if isinstance(value, dict):
         return {k: simple(v) for k, v in value.items()}
     if isinstance(value, float) and math.isnan(value):
         return None  # wet-state cp, cv and w have no value; JSON has no NaN
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
-    if hasattr(value, "tolist"):  # NumPy arrays from call_array
-        return simple(value.tolist())
+    tolist = getattr(value, "tolist", None)
+    if callable(tolist):  # NumPy arrays from call_array
+        return simple(tolist())
     return value if isinstance(value, bool | int | float | str | None) else str(value)
 
 
@@ -114,6 +116,9 @@ def run(function: Function, entry: Entry) -> object:
     values = {k: build(kinds.get(k), v) for k, v in arguments.items()}
     positional = [values[k] for k, p in parameters.items() if p.kind != p.VAR_KEYWORD]
     options = values.get("options", {})
+    if not isinstance(options, dict):
+        msg = "example options must be a dictionary"
+        raise TypeError(msg)
     return simple(function(*positional, **options))
 
 
