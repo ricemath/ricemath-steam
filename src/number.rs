@@ -234,4 +234,12 @@ mod tests {
         assert!(single(1e39).is_err());
         assert!(narrow(&[1e39], &mut [0.0]).is_err());
     }
+
+    #[test]
+    fn a_pair_and_a_fraction_are_equal() {
+        let third = Fraction::new(1, 3);
+        assert_eq!((1_i64, 3_i64).to_fraction(), third);
+        assert_eq!(Fraction::new(1, 3).unwrap().to_fraction(), third);
+        assert_eq!((1_i64, 0_i64).to_fraction(), None);
+    }
 }
