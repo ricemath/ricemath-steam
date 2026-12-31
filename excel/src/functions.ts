@@ -489,3 +489,24 @@ export function function_shape(id: number): number[][] {
     return [[shape >> 8, shape & 255]];
   });
 }
+
+/** Thermal conductivity with critical enhancement from pressure and temperature.
+ * @customfunction THERMAL_CONDUCTIVITY
+ * @param p Pressure in MPa, 0 < p <= 100; p <= 50 above 1073.15 K.
+ * @param t Temperature in K, 273.15 <= t <= 1173.15.
+ * @returns Thermal conductivity in W/(m K). */
+export function thermal_conductivity(p: number, t: number): number {
+  return call(() => {
+    engine().f64.regionOf(p, t);
+    const result = engine().bulk("thermal_conductivity", [p], [t]);
+    const status = result.status[0] ?? STATUS.NO_VALUE;
+    if (status !== STATUS.OK) {
+      throw new SteamError(status, "thermal_conductivity", "", "conductivity calculation failed");
+    }
+    const value = result.outputs[0]?.[0];
+    if (value === undefined) {
+      throw new SteamError(STATUS.NO_VALUE, "no_value", "", "conductivity result unavailable");
+    }
+    return value;
+  });
+}

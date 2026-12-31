@@ -11,6 +11,7 @@ declare const CustomFunctions: {
 };
 
 export const associations = {
+  THERMAL_CONDUCTIVITY: functions.thermal_conductivity,
   FUNCTION_COUNT: functions.function_count,
   FUNCTION_ID: functions.function_id,
   FUNCTION_SHAPE: functions.function_shape,

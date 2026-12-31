@@ -8,12 +8,11 @@ ranges, errors and the complete worksheet function list.
 
 ## C header coverage
 
-Pressure/temperature `thermal_conductivity` has no wasm dispatcher entry.
-`STEAM.PROPERTY("thermal_conductivity", "p", p, "t", t)` uses the density
-form, whose temperature range is narrower than the C pressure/temperature
-function. It is not an equivalent name. The conductivity fixture replay in
-`tests/coverage.test.ts` checks the density form and demonstrates this boundary
-using valid C pressure/temperature inputs.
+`STEAM.THERMAL_CONDUCTIVITY(p, t)` returns conductivity in W/(m K), including
+the critical enhancement. It calls the native bulk dispatcher with one row.
+`STEAM.PROPERTY` uses a density form with a narrower temperature range, so it
+is not an equivalent name. `tests/coverage.test.ts` replays the pressure and
+density conductivity fixtures, including errors.
 
 `STEAM.FUNCTION_COUNT()` returns the size of the native bulk catalog.
 `STEAM.FUNCTION_ID(name)` returns a zero-based id, or -4 for an unknown name.
@@ -31,7 +30,7 @@ using density uncertainty instead would lose input correlations.
 
 [Language coverage](../docs/language-coverage.md) records a separate technical
 reason for each of these C functions. The coverage
-tests check all eight entries and all three catalog helpers; the standard language checker verifies that the
+tests check all seven entries, conductivity and all three catalog helpers; the standard language checker verifies that the
 Excel gap list contains no resolved entry. Other number forms remain in that list.
 
 ## Tests

@@ -7,7 +7,7 @@ import {
   function_count,
   function_id,
   function_shape,
-  property,
+  thermal_conductivity,
   thermal_conductivity_rho_t,
 } from "../src/functions.ts";
 import { fields } from "./lib/fixtures.ts";
@@ -19,7 +19,6 @@ await test("Given the Excel record and dispatcher gaps, when coverage is checked
     "stats_merge",
     "steam_state",
     "summary_merge",
-    "thermal_conductivity",
     "thermal_conductivity_propagate",
     "thermal_conductivity_u",
   ];
@@ -34,25 +33,22 @@ await test("Given the Excel record and dispatcher gaps, when coverage is checked
   }
 });
 
-await test("Given conductivity fixtures, when wasm coverage is checked, then density replay passes and pressure conductivity has no equivalent dispatcher", async (): Promise<void> => {
+await test("Given conductivity fixtures, when the worksheet functions replay them, then pressure and density values and errors match", async (): Promise<void> => {
   const wasm = process.env.RICEMATH_STEAM_WASM;
   assert.ok(wasm, "RICEMATH_STEAM_WASM must name the wasm module");
   const steam = await load(readFileSync(wasm));
   setEngine(steam);
   assert.ok(!steam.functionNames.includes("thermal_conductivity"));
-  assert.ok(!steam.bulkNames.includes("thermal_conductivity"));
+  assert.ok(steam.bulkNames.includes("thermal_conductivity"));
   let checked = 0;
   for (const [name, p = "", t = "", error = "", expected = "", tolerance = ""] of fields(
     new URL("../../tests/data/conductivity_critical.tsv", import.meta.url),
   )) {
-    if (name === "thermal_conductivity" && error === "-" && Number(t) < 623.15) {
-      assert.throws(
-        () => property("thermal_conductivity", "p", Number(p), "t", Number(t)),
-        /#VALUE!: t:/,
-      );
-    }
-    if (name !== "thermal_conductivity_rho_t") continue;
-    const invoke = (): number => thermal_conductivity_rho_t(Number(p), Number(t));
+    if (name !== "thermal_conductivity" && name !== "thermal_conductivity_rho_t") continue;
+    const invoke = (): number =>
+      name === "thermal_conductivity"
+        ? thermal_conductivity(Number(p), Number(t))
+        : thermal_conductivity_rho_t(Number(p), Number(t));
     if (error === "-") {
       assert.ok(
         Math.abs(invoke() - Number(expected)) <= Number(tolerance) * Math.abs(Number(expected)),
@@ -86,7 +82,7 @@ await test("Given the bulk catalog, when worksheet helpers run, then ids and sha
   for (const [name = ""] of fields(
     new URL("../../tests/data/conductivity_critical.tsv", import.meta.url),
   )) {
-    if (name === "thermal_conductivity_rho_t") {
+    if (name === "thermal_conductivity" || name === "thermal_conductivity_rho_t") {
       assert.deepEqual(function_shape(function_id(name)), [[2, 1]]);
     }
   }

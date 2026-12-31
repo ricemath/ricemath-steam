@@ -13,7 +13,6 @@ cannot be in a language has a row in the table below with the reason.
 | excel | stats_merge | This mutates a C statistics record with pointers to limit, histogram and group buffers; Office.js worksheet arguments cannot carry that native record or its buffer ownership. |
 | excel | steam_state | The whole-state result is a nested record with phase text, a state record and optional properties. The worksheet interface supports scalar numbers and rectangular numeric spill arrays, not this record; use the separate state and property functions. |
 | excel | summary_merge | This mutates a C summary record containing counts, moments and row indexes. The worksheet interface has no summary-record argument or mutable native-record cell type. |
-| excel | thermal_conductivity | The wasm plain dispatcher exposes only background and density/temperature conductivity. STEAM.PROPERTY uses the density form with its narrower temperature range, so it cannot reproduce the full pressure/temperature C function. |
 | excel | thermal_conductivity_propagate | The wasm uncertainty dispatcher does not expose pressure/temperature conductivity or a covariance input. STEAM.PROPERTY returns a plain scalar; applying density uncertainty would lose pressure/temperature correlations. |
 | excel | thermal_conductivity_u | The wasm uncertainty dispatcher does not expose pressure/temperature conductivity. STEAM.PROPERTY accepts plain numeric inputs only; THERMAL_CONDUCTIVITY_RHO_T_U takes density uncertainty and cannot preserve pressure/temperature correlations. |
 
