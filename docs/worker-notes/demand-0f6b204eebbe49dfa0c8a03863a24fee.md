@@ -8,3 +8,4 @@ Focused workflow tests (5) and Fortran tests (3) passed. mw-test cannot dispatch
 The first unpacked check was inside the source workspace and Cargo rejected the nested package; rerunning in an isolated temporary directory. Added a regression test for installation after use.
 The unpacked archive compiles and passes both affected suites without repository folders or optional programs. Missing-gfortran skip and strict-gate failure were both verified with an empty PATH.
 All seven suites importing the helper passed with RICEMATH_REPO_TESTS=1; focused Clippy and cargo fmt checks passed. The complete unpacked-crate test step is now running with the restricted program PATH.
+The isolated archive has compiled every packaged test target and is running its full test set; no missing-helper error remains. Cargo.toml and whitespace checks match the declared base requirements.
