@@ -188,3 +188,8 @@ pub fn saturation_temperature_batch<T: Float>(
         kernel::Op::SaturationTemperature,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
