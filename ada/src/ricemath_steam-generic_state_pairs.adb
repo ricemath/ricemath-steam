@@ -199,7 +199,7 @@ package body Ricemath_Steam.Generic_State_Pairs is
 
       pragma Annotate (Gnatcheck, Exempt_On,
         "Metrics_Cyclomatic_Complexity",
-        "Keep the existing numerical search order and floating-point results.");
+        "Preserve numerical search order and results.");
       function Scan (G : Grid) return Scan_Result is
          R : Roots;
          Prev_X, Prev_F, Before_X, Before_F : Long_Float := 0.0;
@@ -315,7 +315,7 @@ package body Ricemath_Steam.Generic_State_Pairs is
       end Scan;
       pragma Annotate (Gnatcheck, Exempt_Off,
         "Metrics_Cyclomatic_Complexity",
-        "Keep the existing numerical search order and floating-point results.");
+        "Preserve numerical search order and results.");
 
       function Find (G : Grid; Name : Text) return Brent_Result is
          Scanned : constant Scan_Result := Scan (G);
