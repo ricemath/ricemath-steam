@@ -8,6 +8,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const SECTION_START: &str = "## Example\n";
 const SECTION_END: &str = "## Functions\n";
 
@@ -66,10 +69,7 @@ fn with_one_number_changed(block: &str) -> String {
 }
 
 fn gfortran_available() -> bool {
-    Command::new("gfortran")
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
+    tool_present("gfortran", "--version")
 }
 
 fn release_library(root: &Path) -> PathBuf {
