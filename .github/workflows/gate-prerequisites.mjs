@@ -233,6 +233,7 @@ test('gate and called shell scripts contain no SKIPPED dependency paths', () => 
     const text = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
     assert.equal(text.includes('SKIPPED'), false, path);
   }
+  for (const legacy of ['have_go', 'xll_ready', 'have()']) assert.equal(gate.includes(legacy), false);
   assert.equal(gate.includes('minimum Rust version check was NOT run'), false);
   assert.equal(gate.includes('import maturin'), false);
   const race = gate.slice(gate.indexOf('step "Go: tests'), gate.indexOf('step "Go: cross'));
