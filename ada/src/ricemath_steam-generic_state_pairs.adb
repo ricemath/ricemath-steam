@@ -96,6 +96,9 @@ package body Ricemath_Steam.Generic_State_Pairs is
       with function F (X : Long_Float) return Ev;
    package Solver is
       function Brent (A0, B0, Fa0, Fb0 : Long_Float) return Brent_Result;
+      pragma Annotate (Gnatcheck, Exempt_On,
+        "Metrics_Cyclomatic_Complexity",
+        "Keep the existing numerical search order and floating-point results.");
       function Scan (G : Grid) return Scan_Result;
       function Find (G : Grid; Name : Text) return Brent_Result;
    end Solver;
@@ -310,6 +313,9 @@ package body Ricemath_Steam.Generic_State_Pairs is
          R.N := Natural'Min (R.N, 4);
          return (True, R);
       end Scan;
+      pragma Annotate (Gnatcheck, Exempt_Off,
+        "Metrics_Cyclomatic_Complexity",
+        "Keep the existing numerical search order and floating-point results.");
 
       function Find (G : Grid; Name : Text) return Brent_Result is
          Scanned : constant Scan_Result := Scan (G);
