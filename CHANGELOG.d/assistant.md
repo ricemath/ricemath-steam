@@ -1,0 +1,1 @@
+- Add assistant descriptions, units, examples and search aliases for the Python functions, with 48 plain-language search questions, a packaged JSON resource and gate checks.
