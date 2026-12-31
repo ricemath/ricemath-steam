@@ -90,18 +90,18 @@ function assertFailure(result, message) {
 
 test('prerequisite block includes the build and lint tools actually started', () => {
   assert.deepEqual(tools, [
-    'aarch64-linux-gnu-gcc', 'qemu-aarch64', 'ar', 'as', 'awk', 'bash', 'c++', 'cargo',
-    'cat', 'cc', 'clang-tidy', 'cmp', 'cobc', 'cp', 'cppcheck', 'cut',
-    'diff', 'dirname', 'dotnet', 'env', 'eslint', 'find', 'g++', 'gcc',
-    'gfortran', 'git', 'gnatcheck', 'go', 'gofmt', 'gofumpt', 'goimports', 'golangci-lint',
-    'gprbuild', 'grep', 'head', 'jar', 'java', 'javac', 'javadoc', 'kotlinc',
-    'ld', 'ln', 'make', 'maturin', 'mh_lint', 'mh_metric', 'mh_style', 'mkdir',
-    'mkoctfile', 'mktemp', 'mv', 'nm', 'node', 'npm', 'octave', 'perl',
-    'perlcritic', 'perltidy', 'php', 'pkg-config', 'podchecker', 'prettier', 'prove', 'python3',
-    'R', 'Rscript', 'readlink', 'rm', 'rmdir', 'ruff', 'rustc', 'rustup',
-    'sed', 'sh', 'sleep', 'sort', 'staticcheck', 'swift', 'swiftc', 'tail',
-    'tar', 'tee', 'touch', 'tr', 'tsc', 'uname', 'wc', 'wine',
-    'x86_64-w64-mingw32-gcc', 'xargs',
+    'aarch64-linux-gnu-gcc', 'qemu-aarch64', 'ar', 'as', 'awk', 'basename', 'bash', 'c++',
+    'cargo', 'cat', 'cc', 'clang-tidy', 'cmp', 'cobc', 'cp', 'cppcheck',
+    'cut', 'diff', 'dirname', 'dotnet', 'env', 'eslint', 'find', 'g++',
+    'gcc', 'gfortran', 'git', 'gnatcheck', 'go', 'gofmt', 'gofumpt', 'goimports',
+    'golangci-lint', 'gprbuild', 'grep', 'gzip', 'head', 'jar', 'java', 'javac',
+    'javadoc', 'kotlinc', 'ld', 'ln', 'make', 'maturin', 'mh_lint', 'mh_metric',
+    'mh_style', 'mkdir', 'mkoctfile', 'mktemp', 'mv', 'nice', 'nm', 'node',
+    'npm', 'octave', 'perl', 'perlcritic', 'perltidy', 'php', 'pkg-config', 'podchecker',
+    'prettier', 'prove', 'python3', 'R', 'Rscript', 'readlink', 'rm', 'rmdir',
+    'ruff', 'rustc', 'rustup', 'sed', 'sh', 'sleep', 'sort', 'staticcheck',
+    'swift', 'swiftc', 'tail', 'tar', 'tee', 'touch', 'tr', 'tsc',
+    'uname', 'wc', 'wine', 'x86_64-w64-mingw32-gcc', 'xargs',
   ]);
   assert.equal(new Set(tools).size, tools.length);
   assert.deepEqual(targets, ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu']);

@@ -87,7 +87,7 @@ while IFS= read -r line; do
   fi
 done < Cargo.toml
 [ -n "$MSRV" ] || fail "Cargo.toml states no rust-version"
-require_tools aarch64-linux-gnu-gcc qemu-aarch64 ar as awk bash c++ cargo cat cc clang-tidy cmp cobc cp cppcheck cut diff dirname dotnet env eslint find g++ gcc gfortran git gnatcheck go gofmt gofumpt goimports golangci-lint gprbuild grep head jar java javac javadoc kotlinc ld ln make maturin mh_lint mh_metric mh_style mkdir mkoctfile mktemp mv nm node npm octave perl perlcritic perltidy php pkg-config podchecker prettier prove python3 R Rscript readlink rm rmdir ruff rustc rustup sed sh sleep sort staticcheck swift swiftc tail tar tee touch tr tsc uname wc wine x86_64-w64-mingw32-gcc xargs
+require_tools aarch64-linux-gnu-gcc qemu-aarch64 ar as awk basename bash c++ cargo cat cc clang-tidy cmp cobc cp cppcheck cut diff dirname dotnet env eslint find g++ gcc gfortran git gnatcheck go gofmt gofumpt goimports golangci-lint gprbuild grep gzip head jar java javac javadoc kotlinc ld ln make maturin mh_lint mh_metric mh_style mkdir mkoctfile mktemp mv nice nm node npm octave perl perlcritic perltidy php pkg-config podchecker prettier prove python3 R Rscript readlink rm rmdir ruff rustc rustup sed sh sleep sort staticcheck swift swiftc tail tar tee touch tr tsc uname wc wine x86_64-w64-mingw32-gcc xargs
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
