@@ -17,7 +17,8 @@ fn python(script: &str) {
 
 #[test]
 fn missing_function_and_false_example_are_reported() {
-    python(r#"
+    python(
+        r"
 import runpy
 m = runpy.run_path('tools/check_assistant.py')
 def water(t: float) -> float:
@@ -31,12 +32,14 @@ assert m['self_test'](data, [['water temperature', 'water']] * 20, dict(water=wa
 assert 'water: no entry' in m['check'](dict(data, functions=[]), [], dict(water=water))
 entry['example']['result'] = 301.0
 assert any('water: the example' in e for e in m['check'](data, [], dict(water=water)))
-"#);
+",
+    );
 }
 
 #[test]
 fn every_question_finds_its_function() {
-    python(r#"
+    python(
+        r"
 import json, pathlib, runpy
 m = runpy.run_path('tools/check_assistant.py')
 data = json.loads(pathlib.Path(m['DATA']).read_text())
@@ -49,12 +52,14 @@ for line in questions:
     assert name in m['search'](data['functions'], question)[:3], line
     covered.add(next(e['group'] for e in data['functions'] if e['function'] == name))
 assert covered == {g['id'] for g in data['groups']}
-"#);
+",
+    );
 }
 
 #[test]
 fn dataclass_results_are_objects_and_copies_match() {
-    python(r#"
+    python(
+        r"
 import dataclasses, pathlib, runpy
 m = runpy.run_path('tools/check_assistant.py')
 @dataclasses.dataclass
@@ -62,5 +67,24 @@ class Record:
     p: float
 assert m['simple'](Record(3.0)) == {'p': 3.0}
 assert pathlib.Path(m['DATA']).read_bytes() == pathlib.Path('python/pyrmathsteam/assistant.json').read_bytes()
-"#);
+",
+    );
+}
+
+#[test]
+fn compiled_functions_and_forms_are_discovered() {
+    python(
+        r"
+import math, runpy, types
+m = runpy.run_path('tools/check_assistant.py')
+p = types.ModuleType('example')
+p.water = math.sin
+p.water_f32 = math.cos
+p.Record = dict
+assert set(m['public'](p)) == {'water'}
+assert m['simple']([float('nan'), 1.0]) == [None, 1.0]
+assert m['same']([1.0], [1.0 + 1e-14])
+assert not m['same']([1.0], [2.0])
+",
+    );
 }
