@@ -30,16 +30,22 @@ fn release_semver_problem(text: &str) -> Option<String> {
             && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
     });
     let action_index = job.find(ACTION);
-    let step_has_package = action_index.is_some_and(|action| {
+    let action_step_is_valid = action_index.is_some_and(|action| {
         let step_start = job[..action].rfind("      - ").unwrap_or(0);
         let step_end = job[action..]
             .find("\n      - ")
             .map_or(job.len(), |offset| action + offset);
-        job[step_start..step_end].contains("package: ricemath-steam")
+        let step = &job[step_start..step_end];
+        step.contains("package: ricemath-steam")
+            && step.contains("if: steps.exists.outputs.found == 'false'")
     });
+    let auth_index = job.find("Get a short-lived crates.io token");
+    let parts_index = job.find("Parts list");
     let publish_index = job.find("cargo publish");
     if !valid_action
-        || !step_has_package
+        || !action_step_is_valid
+        || auth_index.zip(action_index).is_none_or(|(auth, action)| auth > action)
+        || action_index.zip(parts_index).is_none_or(|(action, parts)| action > parts)
         || publish_index.is_none()
         || action_index
             .zip(publish_index)
