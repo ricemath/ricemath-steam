@@ -1,0 +1,1 @@
+- Adds the exact input types ExactNumber and Fraction (integers of 32 and 64 bits, ratios and pairs) for the _ratio forms; an integer that f64 cannot hold is refused, not rounded.
