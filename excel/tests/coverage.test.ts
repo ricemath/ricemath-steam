@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { load } from "../../wasm/js/steam.js";
+import { setEngine } from "../src/engine.ts";
+import { property } from "../src/functions.ts";
+import { fields } from "./lib/fixtures.ts";
+
+await test("Given the eleven Excel gaps, when coverage is checked, then each has an explicit mapping or technical reason", (): void => {
+  const names = [
+    "call_batch", "call_batch_stats", "function_count", "function_id", "function_shape",
+    "stats_merge", "steam_state", "summary_merge", "thermal_conductivity",
+    "thermal_conductivity_propagate", "thermal_conductivity_u",
+  ];
+  const coverage = readFileSync(new URL("../../docs/language-coverage.md", import.meta.url), "utf8");
+  for (const name of names) {
+    const rows = coverage.split("\n").filter((row) => row.startsWith(`| excel | ${name} |`));
+    assert.equal(rows.length, 1, name);
+    assert.ok(!/later|not yet|to do/i.test(rows[0] ?? ""), name);
+  }
+});
+
+await test("Given conductivity fixtures, when STEAM.PROPERTY evaluates pressure and temperature, then values and errors match", async (): Promise<void> => {
+  const wasm = process.env.RICEMATH_STEAM_WASM;
+  assert.ok(wasm, "RICEMATH_STEAM_WASM must name the wasm module");
+  setEngine(await load(readFileSync(wasm)));
+  let checked = 0;
+  for (const [name, p = "", t = "", error = "", expected = "", tolerance = ""] of fields(
+    new URL("../../tests/data/conductivity_critical.tsv", import.meta.url),
+  )) {
+    if (name !== "thermal_conductivity") continue;
+    const invoke = (): number => property("thermal_conductivity", "p", Number(p), "t", Number(t));
+    if (error === "-") {
+      assert.ok(Math.abs(invoke() - Number(expected)) <= Number(tolerance) * Math.abs(Number(expected)));
+    } else {
+      const [kind, input] = error.split(":");
+      const code = kind === "InvalidInput" ? "#NUM!" : "#VALUE!";
+      assert.throws(invoke, new RegExp(`${code}: ${input}:`));
+    }
+    checked++;
+  }
+  assert.ok(checked > 0);
+});
