@@ -29,7 +29,7 @@ files() { # files FOLDER PATTERN...: include tracked and new files below the fol
         sort -u | while IFS= read -r file; do [ ! -f "$file" ] || printf '%s\n' "$file"; done
 }
 
-require_tool() { command -v "$1" >/dev/null 2>&1 || { echo "lint: required tool $1 is not installed" >&2; exit 1; }; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1" >&2; exit 1; }; }
 fail() { echo "lint: $*" >&2; exit 1; }
 
 lint_capi() {
@@ -45,7 +45,7 @@ lint_capi() {
 lint_wasm() {
     for tool in node; do require_tool "$tool"; done
     JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-    if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
+    if [ -z "$JS_FILES" ]; then echo "no JavaScript files"; fi
     for f in $JS_FILES; do node --check "$f"; done
     if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 }
@@ -106,7 +106,7 @@ lint_matlab() {
 lint_excel() {
     for tool in tsc eslint prettier; do require_tool "$tool"; done
     tsc -p excel/tsconfig.json --noEmit
-    [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required Node module @types/node is missing"
+    [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "MISSING TOOL: Node module @types/node"
     tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
     EXCEL_BAD=$(grep -rn 'eslint-disable' excel --include='*.ts' --include='*.js' --include='*.mjs' | grep -vE '// eslint-disable-next-line [@A-Za-z0-9_/-]+ -- [^[:space:]]' || true)
@@ -116,7 +116,7 @@ lint_excel() {
       exit 1
     fi
     require_tool eslint
-    [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required Node module typescript-eslint is missing"
+    [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "MISSING TOOL: Node module typescript-eslint"
     eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
     require_tool prettier
     prettier --config excel/package.json --check excel

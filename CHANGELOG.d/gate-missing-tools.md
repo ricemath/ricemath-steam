@@ -1,0 +1,1 @@
+- The gate reports all missing build and lint tools before building, and fails missing dependency checks instead of skipping them.

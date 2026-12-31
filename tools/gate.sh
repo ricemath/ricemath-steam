@@ -5,38 +5,79 @@
 set -euo pipefail
 # Tool folders this gate used to add in later steps, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.local/opt/gnatcheck/gate-bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
-require_target() {
-  local installed target
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  while IFS= read -r target; do
-    if [ "$target" = "$1" ]; then return 0; fi
-  done <<< "$installed"
-  fail "required Rust target $1 is not installed (rustup target add $1)"
-}
+missing_tool() { printf 'MISSING TOOL: %s\n' "$*" >&2; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || { missing_tool "$1"; exit 1; }; }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
-for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
+# Check every dependency before a build, reporting all failures in the same run.
+require_tools() {
+  local tool target installed toolchains module package component missing=0
+  for tool in "$@"; do
+    command -v "$tool" >/dev/null 2>&1 || { missing_tool "$tool"; missing=1; }
+  done
+  if command -v rustup >/dev/null 2>&1; then
+    installed=$(rustup target list --installed) || { fail "cannot list installed Rust targets"; }
+    for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+      case $'\n'"$installed"$'\n' in
+        *$'\n'"$target"$'\n'*) ;;
+        *) missing_tool "Rust target $target"; missing=1 ;;
+      esac
+    done
+    toolchains=$(rustup toolchain list) || fail "cannot list installed Rust toolchains"
+    for tool in "$MSRV" stable; do
+      if ! printf '%s\n' "$toolchains" | grep -Eq "^${tool//./\\.}([.-]|$)"; then
+        missing_tool "Rust toolchain $tool"; missing=1
+      fi
+    done
+  fi
+  if command -v perl >/dev/null 2>&1; then
+    for module in FFI::Platypus Test2::V0; do
+      perl -M"$module" -e1 >/dev/null 2>&1 || { missing_tool "Perl module $module"; missing=1; }
+    done
+  fi
+  if command -v Rscript >/dev/null 2>&1; then
+    for package in testthat codetools; do
+      Rscript -e "library($package)" >/dev/null 2>&1 || { missing_tool "R package $package"; missing=1; }
+    done
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    for module in pytest pip venv; do
+      python3 -c "import $module" >/dev/null 2>&1 || { missing_tool "Python module $module"; missing=1; }
+    done
+  fi
+  if command -v cargo >/dev/null 2>&1; then
+    for component in fmt clippy; do
+      if ! cargo "$component" --version >/dev/null 2>&1; then
+        tool=$component
+        [ "$component" != fmt ] || tool=rustfmt
+        missing_tool "Rust component $tool"; missing=1
+      fi
+    done
+  fi
+  for module in @types/node typescript-eslint; do
+    [ -d "$JS_TOOLS/node_modules/$module" ] || { missing_tool "Node module $module"; missing=1; }
+  done
+  [ "$missing" -eq 0 ] || exit 1
+}
 
 _gate_path=${BASH_SOURCE[0]:-$0}
 cd -- "${_gate_path%/*}/.."
+MSRV=
+while IFS= read -r line; do
+  if [[ "$line" =~ ^rust-version[[:space:]]*=[[:space:]]*\"([^\"]+)\" ]]; then
+    MSRV=${BASH_REMATCH[1]}
+    break
+  fi
+done < Cargo.toml
+[ -n "$MSRV" ] || fail "Cargo.toml states no rust-version"
+require_tools aarch64-linux-gnu-gcc qemu-aarch64 ar as awk bash c++ cargo cat cc chmod clang-tidy cmp cobc cp cppcheck cut diff dirname dotnet env eslint find g++ gcc gfortran git gnatcheck go gofmt gofumpt goimports golangci-lint gprbuild grep head jar java javac javadoc kotlinc ld ln make maturin mh_lint mh_metric mh_style mkdir mkoctfile mktemp mv nm node npm octave perl perlcritic perltidy php pkg-config podchecker prettier prove python3 R Rscript readlink rm rmdir ruff rustc rustup sed sh sleep sort staticcheck swift swiftc tail tar tee touch tr tsc uname wc wine x86_64-w64-mingw32-gcc xargs
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -358,7 +399,7 @@ PKG_DIR=("$PKG_TMP"/ricemath-steam-*)
 mkdir -p "${PKG_DIR[0]}/vendor/generated"
 cp -r "$PKG_REPO/vendor/generated/num-core" "${PKG_DIR[0]}/vendor/generated/num-core"
 for tool in cargo rustc cc gcc ld as ar; do
-  tool_path=$(command -v "$tool") || continue
+  tool_path=$(command -v "$tool") || { missing_tool "$tool"; exit 1; }
   ln -s "$tool_path" "$PKG_BIN/$tool"
 done
 CARGO_BIN=$(command -v cargo)
@@ -433,7 +474,7 @@ python3 -I tools/lint/check_lints.py --self-test
 # File guards that stay: no C files, no JavaScript files, excel/tools/addin.mjs, excel/manifest.xml.
 step "C: sanitizer checks against the built library"
 C_INC="-I capi/include"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files"
 else
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
@@ -456,10 +497,9 @@ MSRV=$(sed -n 's/^rust-version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' Cargo
 if rustup toolchain list | awk '{print $1}' | grep -Eq "^${MSRV//./\\.}(\\.[0-9]+)?-"; then
   RUSTUP_TOOLCHAIN="$MSRV" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
   printf 'minimum Rust version check ran with toolchain %s\n' "$MSRV"
-elif [ "${CI:-}" = "true" ]; then
-  fail "Rust toolchain $MSRV (rust-version of Cargo.toml) is not installed; CI requires it"
 else
-  printf 'minimum Rust version check was NOT run: Rust toolchain %s is not installed\n' "$MSRV"
+  missing_tool "Rust toolchain $MSRV"
+  exit 1
 fi
 
 step "cargo test"
@@ -477,7 +517,7 @@ IFS=: read -r -a ada_gpr_dirs <<< "$GPR_PROJECT_PATH"
 for ada_gpr_dir in "${ada_gpr_dirs[@]}"; do
   if [ -n "$ada_gpr_dir" ] && [ -f "$ada_gpr_dir/aunit.gpr" ]; then aunit_found=1; fi
 done
-if [ "$aunit_found" -ne 1 ]; then fail "required Ada library AUnit (aunit.gpr) is not found in GPR_PROJECT_PATH=$GPR_PROJECT_PATH"; fi
+if [ "$aunit_found" -ne 1 ]; then missing_tool "Ada library AUnit (aunit.gpr)"; exit 1; fi
 rm -rf target/ada-obj
 gprbuild -P ada/tests/ricemath_steam_tests.gpr -XRICEMATH_ADA_OBJ="$PWD/target/ada-obj" -j2 -q
 ada_status=0
@@ -737,7 +777,8 @@ cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture
 cargo run --offline --locked $J --quiet -p ricemath-steam-wasm --example fixture_results -- --new > target/wasm/fixture_results_new.tsv
 node wasm/tests/replay.mjs target/wasm/steam.wasm target/wasm/fixture_results_new.tsv
 node --test wasm/tests/readme.mjs
-if command -v npm >/dev/null 2>&1; then
+require_tool npm
+{
   step "WebAssembly: npm package contains root licence files"
   RUSTUP_TOOLCHAIN=stable bash wasm/build-npm.sh --offline --locked
   mkdir -p target/wasm/npm-package
@@ -756,9 +797,7 @@ for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     if files.get(name) != Path(name).read_bytes():
         raise SystemExit(f"npm package has missing or stale {name}")
 NPM_LICENSES
-else
-  echo "SKIPPED: npm is not installed"
-fi
+}
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/steam.wasm > target/wasm/example.out
@@ -789,7 +828,8 @@ cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --targ
 cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-dev
 
 step "Python: maturin wheel build, install in a fresh venv, compiled module and replay"
-if command -v maturin >/dev/null 2>&1; then
+require_tool maturin
+{
   cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   cmp LICENSE-MIT python/LICENSE-MIT
   cmp LICENSE-APACHE python/LICENSE-APACHE
@@ -836,9 +876,7 @@ WHEEL_LICENSES
     ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
   (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH ../wheel-venv/bin/python -c \
     'import pathlib, pyrmathsteam, pyrmathsteam._native as n, pyrmathsteam._native_pyo3 as m; p = pathlib.Path(n.find()); assert p == n.wheel_path(), p; assert pyrmathsteam.region1 is m.region1; print("loaded", m.__file__, p)')
-else
-  echo "SKIPPED: maturin is not installed"
-fi
+}
 
 step "Python: source package holds the Rust sources and no built library; keep.rs matches the headers"
 python3 -I tools/gen_keep.py --check
@@ -962,10 +1000,11 @@ if problems:
         sys.stderr.write(f"gate: ERROR: {p}\n")
     raise SystemExit(1)
 SDISTSCRIPT
-if command -v maturin >/dev/null 2>&1; then
+require_tool maturin
+{
   step "Python: install the source package with no built C library, then the replay"
   bash tools/python/sdist_install_check.sh target/sdist-out "$PWD/target/python/fixture_results.tsv"
-fi
+}
 step "Python: pyo3 module checks with the free-threaded feature"
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-dev --no-default-features --features free-threaded
 
@@ -1022,12 +1061,12 @@ echo "MATLAB steps: $((SECONDS - MATLAB_T0)) s"
 
 EXCEL_T0=$SECONDS
 step "Excel: functions.json matches the JSDoc"
-if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+if [ ! -f excel/tools/addin.mjs ]; then echo "excel/tools/addin.mjs is not present"
 else node excel/tools/addin.mjs functions-json --check; fi
 
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required Node module @types/node is missing"
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || { missing_tool "Node module @types/node"; exit 1; }
 tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
@@ -1038,20 +1077,20 @@ if [ -n "$EXCEL_BAD" ]; then
   exit 1
 fi
 require_tool eslint
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required Node module typescript-eslint is missing"
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { missing_tool "Node module typescript-eslint"; exit 1; }
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 require_tool prettier
 prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
-if [ ! -f excel/manifest.xml ]; then echo "SKIPPED: excel/manifest.xml is not present"
+if [ ! -f excel/manifest.xml ]; then echo "excel/manifest.xml is not present"
 else node excel/tools/addin.mjs check-manifest; fi
 
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_STEAM_WASM="$PWD/target/wasm/steam.wasm" RICEMATH_STEAM_RESULTS="$PWD/target/wasm/fixture_results_new.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+if [ ! -f excel/tools/addin.mjs ]; then echo "excel/tools/addin.mjs is not present"
 else node excel/tools/addin.mjs build target/excel/dist; fi
 echo "Excel steps: $((SECONDS - EXCEL_T0)) s"
 
