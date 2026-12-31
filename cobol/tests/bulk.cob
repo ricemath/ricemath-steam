@@ -55,7 +55,6 @@
            IF VERSION-TEXT (VERSION-LEN:1) NOT = X"00"
                PERFORM FAIL
            END-IF
-           DISPLAY "checked version"
            CALL STATIC "rm_steam_function_count" RETURNING CNT
            IF CNT < 1 PERFORM FAIL END-IF
            CALL STATIC "rm_steam_function_id"
@@ -120,20 +119,17 @@
            CALL STATIC "rm_steam_function_id"
                USING BY REFERENCE Z"unknown" RETURNING RC
            IF RC NOT = -4 PERFORM FAIL END-IF
-           DISPLAY "checked malformed sizes"
            MOVE LENGTH OF OTHER-BULK-STATS TO OTHER-BULK-SIZE
-           MOVE 1 TO OTHER-COLUMN
+           MOVE 1 TO OTHER-N-LIMITS
            CALL STATIC "rm_steam_stats_merge"
                USING BY REFERENCE RM-BULK-STATS OTHER-BULK-STATS
                RETURNING RC
            IF RC NOT = -5 OR RM-COUNT NOT = 4 PERFORM FAIL END-IF
-           DISPLAY "checked shapes"
       * A null stats pointer preserves the ordinary batch values.
            CALL STATIC "rm_steam_call_batch_stats"
                USING BY VALUE FID NROWS BY REFERENCE INPUTS LENS
                OUTPUTS CODES BY VALUE 0 RETURNING RC
            PERFORM CHECK-ROWS
-           DISPLAY "checked null stats"
       * Broadcast a single input to all rows.
            MOVE 1 TO INPUT-LEN
            CALL STATIC "rm_steam_call_batch"
@@ -142,7 +138,6 @@
            IF RC NOT = 0 OR ROW-CODE (3) NOT = 0
                OR OUTPUT-I (3) NOT = EI PERFORM FAIL
            END-IF
-           DISPLAY "checked broadcast"
       * Bad lengths and null input tables are call errors.
            MOVE 2 TO INPUT-LEN
            CALL STATIC "rm_steam_call_batch"
