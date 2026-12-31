@@ -127,3 +127,46 @@ fn missing_tool_fails() {
     assert!(text.contains("node"), "{text}");
     assert!(text.contains("lint: wasm has findings"), "{text}");
 }
+
+#[test]
+fn committed_change_selects_only_its_language() {
+    let Some(dir) = sandbox() else { return };
+    linter(&dir.0, 0);
+    fs::write(dir.0.join("wasm/check.js"), "// changed\n").unwrap();
+    for args in [
+        vec!["add", "wasm/check.js"],
+        vec![
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "change",
+        ],
+    ] {
+        assert!(run(&dir.0, "bin/git", &args).status.success());
+    }
+    let out = run(&dir.0, "/bin/sh", &["tools/lint.sh"]);
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(
+        String::from_utf8(out.stdout).unwrap(),
+        "lint: wasm is done\n"
+    );
+}
+
+#[test]
+fn an_early_finding_cannot_be_hidden_by_a_later_success() {
+    let Some(dir) = sandbox() else { return };
+    let path = dir.0.join("bin/node");
+    fs::write(
+        &path,
+        "#!/bin/sh\ncase $2 in *check.js) exit 1 ;; *) exit 0 ;; esac\n",
+    )
+    .unwrap();
+    fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    fs::write(dir.0.join("wasm/z.js"), "// later success\n").unwrap();
+    let out = run(&dir.0, "/bin/sh", &["tools/lint.sh", "wasm"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("lint: wasm has findings"));
+}
