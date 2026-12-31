@@ -1576,7 +1576,7 @@ Conductivity with the critical enhancement, metastable vapor, dielectric constan
 ## Release notes
 
 - **Unreleased:** plain-language pages for every function.
-- **0.1.1 (2026-12-13):** the MATLAB and Octave package is in this repository. It is not in a package registry. Build it from a checkout.
+- **0.1.1 (2026-12-13):** build the MATLAB and Octave package from a checkout.
 - **0.1.0 (2026-12-08):** first release of the core. The functions of this page are the functions of the core: states of regions 1, 2, 3 and 5, saturation, the B23 boundary, region selection, viscosity, thermal conductivity and surface tension.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
