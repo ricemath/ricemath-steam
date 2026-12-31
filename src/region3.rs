@@ -474,6 +474,11 @@ pub use crate::region3_5_u::{
     saturated_vapor_region3_propagate, saturated_vapor_region3_u,
 };
 
+#[rustfmt::skip]
+#[path = "generated/region3.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{density_bracket, eval, region3_pt, saturation_root};

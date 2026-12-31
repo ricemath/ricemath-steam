@@ -117,3 +117,8 @@ pub(crate) fn n_dual<const K: usize>(t: Dual<K>, rho: Dual<K>, lam: Dual<K>) -> 
 }
 
 pub use crate::region_u::{refractive_index_propagate, refractive_index_u};
+
+#[rustfmt::skip]
+#[path = "generated/refractive.rs"]
+mod forms;
+pub use forms::*;

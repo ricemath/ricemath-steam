@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+saturation_pressure	yes	native	yes	rounded	yes		373.15_f64	
+saturation_pressure_slope	yes	native	yes	rounded	yes		373.15_f64	
+saturation_temperature_slope	yes	native	yes	rounded	yes		0.1_f64	
+vaporization_enthalpy	yes	native	yes	rounded	yes		373.15_f64	
+saturation_temperature	yes	native	yes	rounded	yes		0.1_f64	

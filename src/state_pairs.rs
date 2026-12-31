@@ -608,3 +608,8 @@ pub fn state_hs<T: Float>(h: T, s: T) -> Result<State<T>, Error> {
     let p = one_root("h", found)?;
     round(isentrope(p)?)
 }
+
+#[rustfmt::skip]
+#[path = "generated/state_pairs.rs"]
+mod forms;
+pub use forms::*;

@@ -368,3 +368,8 @@ pub fn property_text<T: Float>(
     let i2 = parse(input2, "input2")?;
     property(o, i1, value1, i2, value2)
 }
+
+#[rustfmt::skip]
+#[path = "generated/by_name.rs"]
+mod forms;
+pub use forms::*;

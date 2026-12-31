@@ -188,3 +188,8 @@ pub fn surface_tension_propagate<T: Float>(
     };
     Ok(finish(v, [g], &u, corr, warning))
 }
+
+#[rustfmt::skip]
+#[path = "generated/surface.rs"]
+mod forms;
+pub use forms::*;
