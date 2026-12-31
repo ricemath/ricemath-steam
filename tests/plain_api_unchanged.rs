@@ -157,3 +157,5 @@ fn libm_version_is_exact() {
 // not here: note_text: gives a text; checked in tests/uncertain.rs
 // not here: stats_merge: counts and sums of a bulk run; checked in tests/bulk_statistics.rs
 // not here: summary_merge: counts and sums of a bulk run; checked in tests/bulk_statistics.rs
+// not here: call_batch: raw pointers in the C interface; results compared bit for bit with the plain calls in tests/bulk.rs
+// not here: call_batch_stats: raw pointers in the C interface; checked in tests/bulk_statistics.rs
