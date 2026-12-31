@@ -5,8 +5,7 @@ use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_steam::by_name::{Property, property, property_text, state_from};
 use ricemath_steam::state_pairs::{
-    pressures_ts, state_hs, state_pv, state_px, state_trho, state_ts,
-    state_tv, state_tx,
+    pressures_ts, state_hs, state_pv, state_px, state_trho, state_ts, state_tv, state_tx,
 };
 use ricemath_steam::*;
 use std::panic::catch_unwind;
