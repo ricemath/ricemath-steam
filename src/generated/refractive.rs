@@ -21,7 +21,7 @@ mod tests {
 
     #[test]
     fn refractive_index_forms() {
-        assert_eq!(refractive_index_ratio((5_463, 20), (24_996, 25), (589, 1_000)), super::super::refractive_index(273.15, 999.84, 0.589));
+        assert_eq!(refractive_index_ratio((5_463, 20), (24_996, 25), (589, 1_000)), Ok(super::super::refractive_index(273.15, 999.84, 0.589)));
         let big = refractive_index_ratio(9_007_199_254_740_993_i64, (24_996, 25), (589, 1_000));
         assert_eq!(big.err(), Some(number::refused("t")));
     }

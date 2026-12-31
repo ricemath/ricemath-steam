@@ -58,14 +58,14 @@ mod tests {
 
     #[test]
     fn property_forms() {
-        assert_eq!(property_ratio(Property::Density, Property::Pressure, 10_i64, Property::Temperature, 700_i64), super::super::property(Property::Density, Property::Pressure, 10.0, Property::Temperature, 700.0));
+        assert_eq!(property_ratio(Property::Density, Property::Pressure, 10_i64, Property::Temperature, 700_i64), Ok(super::super::property(Property::Density, Property::Pressure, 10.0, Property::Temperature, 700.0)));
         let big = property_ratio(Property::Density, Property::Pressure, 9_007_199_254_740_993_i64, Property::Temperature, 700_i64);
         assert_eq!(big.err(), Some(number::refused("value1")));
     }
 
     #[test]
     fn property_text_forms() {
-        assert_eq!(property_text_ratio("D", "P", 10_i64, "t", 700_i64), super::super::property_text("D", "P", 10.0, "t", 700.0));
+        assert_eq!(property_text_ratio("D", "P", 10_i64, "t", 700_i64), Ok(super::super::property_text("D", "P", 10.0, "t", 700.0)));
         let big = property_text_ratio("D", "P", 9_007_199_254_740_993_i64, "t", 700_i64);
         assert_eq!(big.err(), Some(number::refused("value1")));
     }

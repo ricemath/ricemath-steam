@@ -41,28 +41,28 @@ mod tests {
 
     #[test]
     fn ionization_pkw_forms() {
-        assert_eq!(ionization_pkw_ratio(300_i64, 1_000_i64), super::super::ionization_pkw(300.0, 1_000.0));
+        assert_eq!(ionization_pkw_ratio(300_i64, 1_000_i64), Ok(super::super::ionization_pkw(300.0, 1_000.0)));
         let big = ionization_pkw_ratio(9_007_199_254_740_993_i64, 1_000_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 
     #[test]
     fn ionization_pkw_pt_forms() {
-        assert_eq!(ionization_pkw_pt_ratio((1, 10), (5_963, 20)), super::super::ionization_pkw_pt(0.1, 298.15));
+        assert_eq!(ionization_pkw_pt_ratio((1, 10), (5_963, 20)), Ok(super::super::ionization_pkw_pt(0.1, 298.15)));
         let big = ionization_pkw_pt_ratio(9_007_199_254_740_993_i64, (5_963, 20));
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 
     #[test]
     fn ionization_pkw_saturated_liquid_forms() {
-        assert_eq!(ionization_pkw_saturated_liquid_ratio((5_963, 20)), super::super::ionization_pkw_saturated_liquid(298.15));
+        assert_eq!(ionization_pkw_saturated_liquid_ratio((5_963, 20)), Ok(super::super::ionization_pkw_saturated_liquid(298.15)));
         let big = ionization_pkw_saturated_liquid_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 
     #[test]
     fn neutral_ph_forms() {
-        assert_eq!(neutral_ph_ratio((1, 10), (5_963, 20)), super::super::neutral_ph(0.1, 298.15));
+        assert_eq!(neutral_ph_ratio((1, 10), (5_963, 20)), Ok(super::super::neutral_ph(0.1, 298.15)));
         let big = neutral_ph_ratio(9_007_199_254_740_993_i64, (5_963, 20));
         assert_eq!(big.err(), Some(number::refused("p")));
     }

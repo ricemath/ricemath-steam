@@ -66,28 +66,32 @@ mod tests {
 
     #[test]
     fn b23_pressure_batch_forms() {
-        assert_eq!(b23_pressure_batch_ratio(&[650_i64, 700_i64], &mut out, &mut [0.0; 64]), super::super::b23_pressure_batch(&[650.0, 700.0], &mut out));
+        let mut out = [Ok(0.0); 2];
+        assert_eq!(b23_pressure_batch_ratio(&[650_i64, 700_i64], &mut out, &mut [0.0; 64]), Ok(super::super::b23_pressure_batch(&[650.0, 700.0], &mut out)));
         let big = b23_pressure_batch_ratio(&[9_007_199_254_740_993_i64, 700_i64], &mut out, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("input")));
     }
 
     #[test]
     fn b23_temperature_batch_forms() {
-        assert_eq!(b23_temperature_batch_ratio(&[30_i64], &mut out, &mut [0.0; 64]), super::super::b23_temperature_batch(&[30.0], &mut out));
+        let mut out = [Ok(0.0); 1];
+        assert_eq!(b23_temperature_batch_ratio(&[30_i64], &mut out, &mut [0.0; 64]), Ok(super::super::b23_temperature_batch(&[30.0], &mut out)));
         let big = b23_temperature_batch_ratio(&[9_007_199_254_740_993_i64], &mut out, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("input")));
     }
 
     #[test]
     fn saturation_pressure_batch_forms() {
-        assert_eq!(saturation_pressure_batch_ratio(&[300_i64], &mut out, &mut [0.0; 64]), super::super::saturation_pressure_batch(&[300.0], &mut out));
+        let mut out = [Ok(0.0); 1];
+        assert_eq!(saturation_pressure_batch_ratio(&[300_i64], &mut out, &mut [0.0; 64]), Ok(super::super::saturation_pressure_batch(&[300.0], &mut out)));
         let big = saturation_pressure_batch_ratio(&[9_007_199_254_740_993_i64], &mut out, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("input")));
     }
 
     #[test]
     fn saturation_temperature_batch_forms() {
-        assert_eq!(saturation_temperature_batch_ratio(&[1_i64], &mut out, &mut [0.0; 64]), super::super::saturation_temperature_batch(&[1.0], &mut out));
+        let mut out = [Ok(0.0); 1];
+        assert_eq!(saturation_temperature_batch_ratio(&[1_i64], &mut out, &mut [0.0; 64]), Ok(super::super::saturation_temperature_batch(&[1.0], &mut out)));
         let big = saturation_temperature_batch_ratio(&[9_007_199_254_740_993_i64], &mut out, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("input")));
     }

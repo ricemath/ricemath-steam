@@ -17,7 +17,7 @@ mod tests {
 
     #[test]
     fn surface_tension_forms() {
-        assert_eq!(surface_tension_ratio((7_463, 20)), super::super::surface_tension(373.15));
+        assert_eq!(surface_tension_ratio((7_463, 20)), Ok(super::super::surface_tension(373.15)));
         let big = surface_tension_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
     }

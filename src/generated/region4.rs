@@ -49,35 +49,35 @@ mod tests {
 
     #[test]
     fn saturation_pressure_forms() {
-        assert_eq!(saturation_pressure_ratio((7_463, 20)), super::super::saturation_pressure(373.15));
+        assert_eq!(saturation_pressure_ratio((7_463, 20)), Ok(super::super::saturation_pressure(373.15)));
         let big = saturation_pressure_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 
     #[test]
     fn saturation_pressure_slope_forms() {
-        assert_eq!(saturation_pressure_slope_ratio((7_463, 20)), super::super::saturation_pressure_slope(373.15));
+        assert_eq!(saturation_pressure_slope_ratio((7_463, 20)), Ok(super::super::saturation_pressure_slope(373.15)));
         let big = saturation_pressure_slope_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 
     #[test]
     fn saturation_temperature_slope_forms() {
-        assert_eq!(saturation_temperature_slope_ratio((1, 10)), super::super::saturation_temperature_slope(0.1));
+        assert_eq!(saturation_temperature_slope_ratio((1, 10)), Ok(super::super::saturation_temperature_slope(0.1)));
         let big = saturation_temperature_slope_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 
     #[test]
     fn vaporization_enthalpy_forms() {
-        assert_eq!(vaporization_enthalpy_ratio((7_463, 20)), super::super::vaporization_enthalpy(373.15));
+        assert_eq!(vaporization_enthalpy_ratio((7_463, 20)), Ok(super::super::vaporization_enthalpy(373.15)));
         let big = vaporization_enthalpy_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 
     #[test]
     fn saturation_temperature_forms() {
-        assert_eq!(saturation_temperature_ratio((1, 10)), super::super::saturation_temperature(0.1));
+        assert_eq!(saturation_temperature_ratio((1, 10)), Ok(super::super::saturation_temperature(0.1)));
         let big = saturation_temperature_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
