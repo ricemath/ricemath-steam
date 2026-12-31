@@ -21,6 +21,10 @@ mod tests {
             .status()
             .is_ok_and(|s| s.success());
         if !have_pytest {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: python3 with pytest"
+            );
             eprintln!("skipped: python3 with pytest is missing");
             return;
         }

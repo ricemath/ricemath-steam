@@ -1,0 +1,48 @@
+What pressure makes water boil at this temperature?	saturation_pressure
+What temperature does water boil at this pressure?	saturation_temperature
+How much latent heat turns boiling water into steam?	vaporization_enthalpy
+How quickly does boiling pressure change with temperature?	saturation_pressure_slope
+How sensitive is the boiling temperature to pressure?	saturation_temperature_slope
+What are the properties of boiling liquid water?	saturated_liquid
+What are the properties of dry saturated vapor?	saturated_vapor
+What is the boiling liquid state near the critical point?	saturated_liquid_region3
+What is the saturated vapor state near the critical point?	saturated_vapor_region3
+What are the properties of compressed liquid water?	region1
+What are the properties of superheated steam?	region2
+What happens to supercooled vapor before droplets form?	region2_metastable
+What are the properties of very hot steam?	region5
+What is the dense fluid state from density and temperature?	region3
+What is the dense fluid state from pressure and temperature?	region3_pt
+What are water properties from pressure and temperature?	state_pt
+What is the state from pressure and enthalpy?	state_ph
+What is the state from pressure and entropy?	state_ps
+What is the state from enthalpy and entropy?	state_hs
+What is the state from temperature and specific volume?	state_tv
+What is the state from pressure and specific volume?	state_pv
+What is the state from temperature and density?	state_trho
+What is the steam mass fraction from pressure and enthalpy?	quality_ph
+What is the steam mass fraction from pressure and entropy?	quality_ps
+What is the wet mixture state from pressure and vapor fraction?	state_px
+What is the wet mixture state from temperature and vapor fraction?	state_tx
+What are the volume and energies of a wet steam mixture?	wet_properties_px
+Which equation region holds this pressure and temperature?	region_of
+What pressure separates steam and dense water?	b23_pressure
+What temperature separates steam and dense water?	b23_temperature
+What is the thermal expansion and compressibility of water?	thermal_coefficients_pt
+What is the expansion and compressibility of very hot steam?	region5_thermal_coefficients
+How strongly does water resist flow?	viscosity
+How well does water conduct heat without the critical enhancement?	thermal_conductivity_background
+How well does dense fluid conduct heat including the critical effect?	thermal_conductivity_rho_t
+How strongly does the surface of water pull?	surface_tension
+How much does light slow down in water?	refractive_index
+How does water respond to a static electric field?	dielectric_constant
+What is the water dissociation constant from density and temperature?	ionization_pkw
+What is the water dissociation constant from pressure and temperature?	ionization_pkw_pt
+What is the ionization constant of boiling liquid?	ionization_pkw_saturated_liquid
+What pH is neutral at this pressure and temperature?	neutral_ph
+Can I get phase and all water properties in one call?	steam_state
+How do I look up density using text names for pressure and temperature?	property_text
+How do I look up a property using numeric identifier codes?	property_code
+How do I calculate properties for NumPy arrays?	call_array
+How do I write property columns into caller buffers?	call_batch
+What pressures match this temperature and entropy?	pressures_ts

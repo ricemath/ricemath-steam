@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Gate step of the Swift package: generator check, build with warnings as errors, XCTest, and
-# the example of the page. A missing swift is the only reason for SKIPPED.
+# the example of the page. A missing tool is an error.
 set -euo pipefail
 here=${BASH_SOURCE[0]}
 case $here in */*) here=${here%/*} ;; *) here=. ;; esac
 cd "$here/.."
 
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 
 fail() { echo "swift/gate.sh: ERROR: $*" >&2; exit 1; }
 

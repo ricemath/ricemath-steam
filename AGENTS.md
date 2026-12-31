@@ -83,8 +83,8 @@
 3. Every public function has a spec in `spec/` with the routes O, T and P, all three tested through
    `tests/common/` and the test file of the spec.
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
-   --locked` and needs only cargo and python3 (standard library); ruff, gcc and node steps print SKIPPED
-   when the tool is missing.
+   --locked` and checks its build and lint dependencies before any build. A missing tool, Rust target or
+   required language module prints `MISSING TOOL: name` and exits with code 1.
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
@@ -160,3 +160,11 @@ After a merge of the base that stops in a joined file or in a `_frame` file: tak
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
 
 `cargo test --offline` must also pass in a fresh clone where `tools/parts.py --write` never ran. A Rust test that reads a joined file gets the text at run time from `python3 -I tools/parts.py --show NAME` (std::process::Command, current_dir CARGO_MANIFEST_DIR); it never uses `include_str!` or `read_to_string` on a joined file. A test that reads files outside of the package gets a line `"!/tests/NAME.rs"` in `include` of Cargo.toml when it cannot pass in the package.
+
+## Number forms
+
+Each public function with real numbers has the forms `name` (`f64`), `name_f32`, `name_u` (measured numbers) and `name_ratio`
+(integers of 32 and 64 bits and exact ratios). `tools/gen_number_forms.py --write MODULE` writes `name_f32` and `name_ratio` to
+src/generated/ and the list to docs/number-forms/MODULE.tsv. Edit only the columns formula, example and reason of that list. Never
+edit a generated file. When you change a public function, run `--write` for its module, then `--join` when
+docs/number-forms.tsv exists.
