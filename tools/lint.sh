@@ -25,7 +25,8 @@ changed() {
 
 files() { # files FOLDER PATTERN...: include tracked and new files below the folder
     folder=$1; shift
-    for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u
+    for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done |
+        sort -u | while IFS= read -r file; do [ ! -f "$file" ] || printf '%s\n' "$file"; done
 }
 
 require_tool() { command -v "$1" >/dev/null 2>&1 || { echo "lint: required tool $1 is not installed" >&2; exit 1; }; }
@@ -204,6 +205,18 @@ lint_vb() {
     DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace vb --folder --verify-no-changes
 }
 
+# At most two language checks run at once; collect every failure before returning.
+collect() {
+    if ! wait "$1"; then
+        cat "$OUT/$2.txt"
+        echo "lint: $2 has findings"
+        touch "$OUT/red"
+    fi
+    echo "lint: $2 is done"
+}
+
+previous_pid=
+previous_language=
 case "${1-}" in
     --all | --list) selected=$LANGUAGES ;;
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
@@ -215,11 +228,9 @@ for language in $LANGUAGES; do
     function_name=$(printf '%s' "$language" | tr - _)
     (set -e; lint_"$function_name") >"$OUT/$language.txt" 2>&1 &
     lint_pid=$!
-    if ! wait "$lint_pid"; then
-        cat "$OUT/$language.txt"
-        echo "lint: $language has findings"
-        touch "$OUT/red"
-    fi
-    echo "lint: $language is done"
+    if [ -n "$previous_pid" ]; then collect "$previous_pid" "$previous_language"; fi
+    previous_pid=$lint_pid
+    previous_language=$language
 done
+if [ -n "$previous_pid" ]; then collect "$previous_pid" "$previous_language"; fi
 test ! -e "$OUT/red"
