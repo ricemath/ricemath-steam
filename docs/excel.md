@@ -150,6 +150,7 @@ Quality is dimensionless; region numbers are 1, 2, 3 or 5.
 | `STEAM.FUNCTION_COUNT` | No arguments. | `function_count` |
 | `STEAM.FUNCTION_ID` | `name`: Native function name, for example region1. | `function_id` |
 | `STEAM.FUNCTION_SHAPE` | `id`: Integer catalog id, zero through FUNCTION_COUNT() minus one. | `function_shape` |
+| `STEAM.THERMAL_CONDUCTIVITY` | `p`: Pressure in MPa, 0 < p <= 100; p <= 50 above 1073.15 K; `t`: Temperature in K, 273.15 <= t <= 1173.15. | `thermal_conductivity` |
 
 The direct region functions do not check phase boundaries: region 1 does not check the saturation
 side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary.
@@ -1972,7 +1973,7 @@ zero-based bulk catalog id. An unknown name returns -4, as in the C interface.
 Cell values:
 
 ```text
-COUNT_PLACEHOLDER
+45
 ```
 
 ### FUNCTION_SHAPE
@@ -1988,12 +1989,29 @@ returns `#VALUE!` with the input name `id`.
 Cell values:
 
 ```text
-SHAPE_PLACEHOLDER
+1, 1
 ```
 
-The C pressure/temperature conductivity function has no equivalent wasm
-dispatcher entry. `STEAM.PROPERTY` uses density/temperature conductivity, which
-has a narrower temperature range.
+`STEAM.THERMAL_CONDUCTIVITY(p, t)` calls the native bulk dispatcher with one row.
+`STEAM.PROPERTY` uses density/temperature conductivity with a narrower temperature
+range, so it is not an equivalent name.
 See [the Office.js README](../excel/README.md) and
 [language coverage](language-coverage.md) for the C record and uncertainty
 interfaces that worksheet cells cannot represent through this wasm wrapper.
+
+### THERMAL_CONDUCTIVITY
+
+Returns thermal conductivity in W/(m K), including the critical enhancement,
+from pressure in MPa and temperature in K. Inputs must be finite and positive;
+pressure is at most 100 MPa (50 MPa above 1073.15 K), and temperature is
+273.15 through 1173.15 K. Invalid inputs give `#NUM!`; range errors give `#VALUE!`.
+
+```excel
+=STEAM.THERMAL_CONDUCTIVITY(0.1,300)
+```
+
+Cell values:
+
+```text
+0.609500542331
+```
