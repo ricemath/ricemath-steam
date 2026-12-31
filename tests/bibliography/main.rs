@@ -19,7 +19,12 @@ fn available() -> bool {
         println!("bibliography integration tests skipped: tools/ is absent");
         return false;
     }
-    Command::new("python3").arg("--version").output().is_ok()
+    // The folder is here, so the script must be too: a missing file is a failure, not a skip.
+    assert!(
+        tool().is_file(),
+        "tools/ is present but tools/bibliography.py is missing"
+    );
+    true
 }
 
 fn put(root: &Path, rel: &str, text: &str) {
