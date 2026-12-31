@@ -223,6 +223,36 @@ test('gate and called shell scripts contain no SKIPPED dependency paths', () => 
   assert.equal(gate.split('\n').filter((line) => line.includes('rustup target list')).length, 1);
 });
 
+// Given a standalone language gate and no compiler, when it starts, then it fails before building.
+for (const [folder, name] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet'], ['csharp', 'dotnet']]) {
+  test(`${folder} script rejects its missing tool`, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'steam-language-gate-'));
+    try {
+      mkdirSync(join(dir, folder));
+      mkdirSync(join(dir, 'bin'));
+      symlinkSync('/usr/bin/dirname', join(dir, 'bin/dirname'));
+      const filename = folder === 'csharp' ? 'pack.sh' : 'gate.sh';
+      const script = join(dir, folder, filename);
+      writeFileSync(script, readFileSync(new URL(`../../${folder}/${filename}`, import.meta.url)));
+      const result = spawnSync('/bin/bash', [script], {
+        cwd: dir, env: { HOME: dir, PATH: join(dir, 'bin') }, encoding: 'utf8', timeout: 5000,
+      });
+      assertFailure(result, `MISSING TOOL: ${name}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+
+test('maturin Python module and build module are not prerequisites', () => {
+  const result = run({ prefixOnly: true, missingPythonModule: 'maturin' });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(gate.includes('import build'), false);
+  const sdist = readFileSync(new URL('../../tools/python/sdist_install_check.sh', import.meta.url), 'utf8');
+  assert.ok(sdist.includes("-c 'import maturin'"));
+  assert.ok(sdist.includes('maturin build --release --offline'));
+});
+
 function releaseCheckSource() {
   const marker = "python3 -I - <<'PY'\n";
   const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
