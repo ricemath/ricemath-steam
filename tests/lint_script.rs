@@ -181,3 +181,17 @@ fn all_collects_a_failure_and_finishes_the_other_language() {
     assert!(text.contains("lint: wasm is done"), "{text}");
     assert!(text.contains("lint: cobol has findings"), "{text}");
 }
+
+#[test]
+fn gate_keeps_excel_eslint_command() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        eprintln!("tools/ is absent from the unpacked crate; Excel gate check skipped");
+        return;
+    }
+    assert!(root.join("excel/eslint.config.mjs").is_file());
+    let gate = fs::read_to_string(root.join("tools/gate.sh")).unwrap();
+    assert!(gate.lines().any(|line| {
+        line == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"
+    }));
+}
