@@ -105,6 +105,11 @@ test('gnatcheck is found in its tool folder before preflight', () => {
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
+test('missing tools, targets and modules are collected in one failure', () => {
+  const result = run({ missingTools: ['npm', 'maturin'], missingTarget: targets[0], missingModule: 'Test2::V0', missingPythonModule: 'pytest', missingRPackage: 'testthat', component: 'clippy' });
+  for (const name of ['npm', 'maturin', `Rust target ${targets[0]}`, 'Perl module Test2::V0', 'Python module pytest', 'R package testthat', 'Rust component clippy']) assertFailure(result, `MISSING TOOL: ${name}`);
+});
+
 // Given the gate's cross builds, when Rust selects this checkout, then all targets are requested.
 test('toolchain declares every Rust target required by the gate', () => {
   const toolchain = readFileSync(new URL('../../rust-toolchain.toml', import.meta.url), 'utf8');

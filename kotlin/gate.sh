@@ -5,11 +5,11 @@ cd "$(dirname "$0")/.."
 
 command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 for tool in javac java; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool"; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
 done
 kotlin_home="$(dirname "$(dirname "$(readlink -f "$(command -v kotlinc)")")")"
 stdlib="$kotlin_home/lib/kotlin-stdlib.jar"
-[ -f "$stdlib" ] || { echo "gate: ERROR: $stdlib not found"; exit 1; }
+[ -f "$stdlib" ] || { echo "MISSING TOOL: Kotlin standard library ($stdlib)" >&2; exit 1; }
 
 python3 -I tools/gen_kotlin.py --check
 

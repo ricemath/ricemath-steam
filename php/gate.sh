@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 php -r 'if (PHP_VERSION_ID < 80200) { fwrite(STDERR, "php/gate.sh: ERROR: PHP is older than 8.2\n"); exit(1); }'
-php -r 'if (!extension_loaded("ffi")) { fwrite(STDERR, "php/gate.sh: ERROR: the PHP extension ffi is not loaded\n"); exit(1); }'
+php -r 'if (!extension_loaded("ffi")) { fwrite(STDERR, "MISSING TOOL: PHP extension ffi\n"); exit(1); }'
 
 cargo build --release --offline --locked -p ricemath-steam-capi
 lib="$PWD/target/release/libricemath_steam_capi.so"
