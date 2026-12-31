@@ -25,9 +25,7 @@ fn release_semver_problem(text: &str) -> Option<String> {
         let Some((name, sha)) = reference.split_once('@') else {
             return false;
         };
-        name == ACTION
-            && sha.len() == 40
-            && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
+        name == ACTION && sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
     });
     let action_index = job.find(ACTION);
     let action_step_is_valid = action_index.is_some_and(|action| {
@@ -44,8 +42,12 @@ fn release_semver_problem(text: &str) -> Option<String> {
     let publish_index = job.find("cargo publish");
     if !valid_action
         || !action_step_is_valid
-        || auth_index.zip(action_index).is_none_or(|(auth, action)| auth > action)
-        || action_index.zip(parts_index).is_none_or(|(action, parts)| action > parts)
+        || auth_index
+            .zip(action_index)
+            .is_none_or(|(auth, action)| auth > action)
+        || action_index
+            .zip(parts_index)
+            .is_none_or(|(action, parts)| action > parts)
         || publish_index.is_none()
         || action_index
             .zip(publish_index)
