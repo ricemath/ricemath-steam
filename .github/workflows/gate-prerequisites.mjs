@@ -9,9 +9,9 @@ import { test } from 'node:test';
 
 const gatePath = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const gate = readFileSync(gatePath, 'utf8');
-const toolMatch = gate.match(/for tool in ([^;]+); do\n  require_tool/);
-const targetMatch = gate.match(/for target in ([^;]+); do\n  require_target/);
-if (!toolMatch || !targetMatch) throw new Error('prerequisite loops not found in tools/gate.sh');
+const toolMatch = gate.match(/^require_tools (.+)$/m);
+const targetMatch = gate.match(/for target in ([^;]+); do/);
+if (!toolMatch || !targetMatch) throw new Error('prerequisite lists not found in tools/gate.sh');
 const tools = toolMatch[1].trim().split(/\s+/);
 const targets = targetMatch[1].trim().split(/\s+/);
 const prefix = gate.slice(0, gate.indexOf('step "crates.io package: unpack'));
@@ -25,7 +25,7 @@ function stubBody(tool, opts) {
   if (tool === 'rustup') {
     if (opts.rustupFails) return 'exit 9\n';
     const installed = targets.filter((name) => name !== opts.missingTarget);
-    return `printf '%s\\n' ${installed.join(' ')}\n`;
+    return `if [[ "$1" == toolchain ]]; then printf '%s\\n' 1.85.0-test stable-test; else printf '%s\\n' ${installed.join(' ')}; fi\n`;
   }
   if (tool === 'perl' && opts.missingModule) {
     return `if [[ "$1" == "-M${opts.missingModule}" ]]; then exit 1; fi\nexit 0\n`;
@@ -41,11 +41,12 @@ function run(opts) {
     const bin = join(dir, 'bin');
     mkdirSync(bin);
     for (const tool of tools) {
-      if (tool === opts.missingTool) continue;
+      if (tool === opts.missingTool || opts.missingTools?.includes(tool)) continue;
       const path = join(bin, tool);
       writeFileSync(path, `#!/bin/bash\n${stubBody(tool, opts)}`);
       chmodSync(path, 0o755);
     }
+    for (const name of ['@types/node', 'typescript-eslint']) mkdirSync(join(dir, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
     let script = gatePath;
     if (opts.prefixOnly) {
       // The retired-runner step calls grep; PATH holds only the stubs, so link the real grep in.
@@ -80,14 +81,16 @@ function assertFailure(result, message) {
   assert.equal(output.includes('unexpected cargo invocation'), false, output);
 }
 
-test('prerequisite block lists the tools and Rust targets', () => {
-  assert.deepEqual(tools, [
-    'aarch64-linux-gnu-gcc', 'qemu-aarch64', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
-    'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'node', 'octave', 'perl',
-    'perlcritic', 'perltidy', 'podchecker', 'prove', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck',
-    'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
-  ]);
+test('prerequisite block includes the build and lint tools actually started', () => {
+  for (const name of ['cargo', 'npm', 'maturin', 'gnatcheck', 'gprbuild', 'gfortran', 'cobc', 'dotnet', 'swift', 'swiftc', 'php', 'kotlinc', 'pkg-config', 'eslint', 'prettier']) assert.ok(tools.includes(name), name);
+  assert.equal(new Set(tools).size, tools.length);
   assert.deepEqual(targets, ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu']);
+});
+
+// Given several absent executables, when the preflight runs, then it names all before building.
+test('all missing tools are reported together', () => {
+  const result = run({ missingTools: ['npm', 'maturin', 'gnatcheck'] });
+  for (const name of ['npm', 'maturin', 'gnatcheck']) assertFailure(result, `MISSING TOOL: ${name}`);
 });
 
 // Given the gate's cross builds, when Rust selects this checkout, then all targets are requested.
@@ -101,13 +104,13 @@ test('toolchain declares every Rust target required by the gate', () => {
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, () => {
-    assertFailure(run({ missingTool: tool }), `required tool ${tool} is not installed`);
+    assertFailure(run({ missingTool: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 
 for (const target of targets) {
   test(`missing Rust target ${target} fails before cargo`, () => {
-    assertFailure(run({ missingTarget: target }), `required Rust target ${target} is not installed (rustup target add ${target})`);
+    assertFailure(run({ missingTarget: target }), `MISSING TOOL: Rust target ${target}`);
   });
 }
 
@@ -117,20 +120,20 @@ test('failing rustup reports that installed targets cannot be listed', () => {
 
 for (const moduleName of ['FFI::Platypus', 'Test2::V0']) {
   test(`missing Perl module ${moduleName} fails before cargo`, () => {
-    assertFailure(run({ missingModule: moduleName }), `required Perl module ${moduleName} is missing`);
+    assertFailure(run({ missingModule: moduleName }), `MISSING TOOL: Perl module ${moduleName}`);
   });
 }
 
 test('missing Python module pytest fails before cargo', () => {
-  assertFailure(run({ missingPytest: true }), 'required Python module pytest is missing');
+  assertFailure(run({ missingPytest: true }), 'MISSING TOOL: Python module pytest');
 });
 
 test('missing rustfmt fails before a build', () => {
-  assertFailure(run({ component: 'fmt' }), 'required Rust component rustfmt is missing');
+  assertFailure(run({ component: 'fmt' }), 'MISSING TOOL: Rust component rustfmt');
 });
 
 test('missing clippy fails before a build', () => {
-  assertFailure(run({ component: 'clippy' }), 'required Rust component clippy is missing');
+  assertFailure(run({ component: 'clippy' }), 'MISSING TOOL: Rust component clippy');
 });
 
 test('an unpinned uses line fails the pin step', () => {
@@ -176,30 +179,19 @@ test('workflows that name macos-15-intel and macos-15 pass the retired runner st
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-test('SKIPPED lines name only a repository file that is not there yet', () => {
-  const lint = readFileSync(fileURLToPath(new URL('../../tools/lint.sh', import.meta.url)), 'utf8');
-  const lines = (gate + lint).split('\n').filter((line) => line.includes('SKIPPED'));
-  const allowed = [
-    'SKIPPED: no C files',
-    'SKIPPED: no JavaScript files',
-    'SKIPPED: excel/tools/addin.mjs is not present',
-    'SKIPPED: excel/manifest.xml is not present',
-    'SKIPPED: maturin is not installed',
-    'SKIPPED: npm is not installed',
-  ];
-  assert.equal(lines.length, 7);
-  for (const line of lines) {
-    assert.ok(allowed.some((item) => line.includes(item)), line);
+// Given the gate scripts, when inspected, then missing dependencies never produce SKIPPED.
+test('gate and called shell scripts contain no SKIPPED dependency paths', () => {
+  const paths = ['tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh'];
+  for (const path of ['tools/gate.sh', ...paths]) {
+    const text = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+    assert.equal(text.includes('SKIPPED'), false, path);
   }
-  assert.equal(gate.includes('have_go'), false);
-  assert.equal(gate.includes('xll_ready'), false);
-  assert.equal(gate.includes('have()'), false);
+  assert.equal(gate.includes('minimum Rust version check was NOT run'), false);
+  assert.equal(gate.includes('import maturin'), false);
   const race = gate.slice(gate.indexOf('step "Go: tests'), gate.indexOf('step "Go: cross'));
-  assert.equal(race.includes('SKIPPED'), false);
   assert.equal(race.includes('CGO_ENABLED=0'), false);
   assert.ok(race.includes('CGO_ENABLED=1'));
-  const listed = gate.split('\n').filter((line) => line.includes('rustup target list'));
-  assert.equal(listed.length, 1);
+  assert.equal(gate.split('\n').filter((line) => line.includes('rustup target list')).length, 1);
 });
 
 function releaseCheckSource() {
