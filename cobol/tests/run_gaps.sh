@@ -8,6 +8,26 @@ mkdir -p target/cobol
 for name in gaps bulk; do
     cobc -x -Wall -I cobol/copy -o "target/cobol/$name" "cobol/tests/$name.cob" "$lib" -lm -ldl -lpthread
 done
+# Given a C measured struct, CALL BY VALUE falls back to BY CONTENT,
+# which passes a pointer instead of the C struct ABI. Prove the reason.
+cat > target/cobol/measured_abi.cob <<'COBOL'
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MEASURED-ABI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 MEASURED.
+          05 VAL USAGE COMP-2.
+          05 STD-DEV USAGE COMP-2.
+       PROCEDURE DIVISION.
+           CALL STATIC "rm_steam_saturation_pressure_u"
+              USING BY VALUE MEASURED
+           STOP RUN.
+COBOL
+if cobc -fsyntax-only -fixed -Werror target/cobol/measured_abi.cob 2> target/cobol/abi-diagnostic.txt; then
+    echo "unexpected measured struct BY VALUE support" >&2
+    exit 1
+fi
+grep -q "BY CONTENT assumed" target/cobol/abi-diagnostic.txt
 python3 -I - <<'PY'
 import math
 import struct
