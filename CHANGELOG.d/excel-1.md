@@ -1,1 +1,1 @@
-- Add Excel Office.js bulk catalog count, name lookup and shape functions with replay coverage. Document the existing pressure/temperature conductivity mapping and seven native record or uncertainty boundaries.
+- Add Excel Office.js bulk catalog count, name lookup and shape functions with replay coverage. Document eight native record or conductivity dispatcher boundaries and verify the density conductivity replay.

@@ -1991,8 +1991,9 @@ Cell values:
 SHAPE_PLACEHOLDER
 ```
 
-Pressure/temperature conductivity is available as
-`STEAM.PROPERTY("thermal_conductivity", "p", p, "t", t)`.
+The C pressure/temperature conductivity function has no equivalent wasm
+dispatcher entry. `STEAM.PROPERTY` uses density/temperature conductivity, which
+has a narrower temperature range.
 See [the Office.js README](../excel/README.md) and
 [language coverage](language-coverage.md) for the C record and uncertainty
 interfaces that worksheet cells cannot represent through this wasm wrapper.
