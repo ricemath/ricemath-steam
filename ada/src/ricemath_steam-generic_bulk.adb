@@ -43,63 +43,63 @@ package body Ricemath_Steam.Generic_Bulk is
       Last : Positive;
       Dimensions : Shape;
    end record;
-   function Entry (Name : String; N_In, N_Out : Positive)
+   function Make_Function (Name : String; N_In, N_Out : Positive)
      return Function_Record;
-   function Entry (Name : String; N_In, N_Out : Positive)
+   function Make_Function (Name : String; N_In, N_Out : Positive)
      return Function_Record is
       R : Function_Record :=
         ([others => ' '], Name'Length, (N_In, N_Out));
    begin
       R.Name (1 .. Name'Length) := Name;
       return R;
-   end Entry;
+   end Make_Function;
    Registry : constant array (0 .. 44) of Function_Record :=
      [
-      Entry ("b23_pressure", 1, 1),
-      Entry ("b23_temperature", 1, 1),
-      Entry ("saturation_pressure", 1, 1),
-      Entry ("saturation_temperature", 1, 1),
-      Entry ("saturation_pressure_slope", 1, 1),
-      Entry ("saturation_temperature_slope", 1, 1),
-      Entry ("vaporization_enthalpy", 1, 1),
-      Entry ("surface_tension", 1, 1),
-      Entry ("viscosity", 2, 1),
-      Entry ("thermal_conductivity_background", 2, 1),
-      Entry ("thermal_conductivity", 2, 1),
-      Entry ("thermal_conductivity_rho_t", 2, 1),
-      Entry ("dielectric_constant", 2, 1),
-      Entry ("refractive_index", 3, 1),
-      Entry ("ionization_" & "pkw", 2, 1),
-      Entry ("ionization_" & "pkw_pt", 2, 1),
-      Entry ("ionization_" & "pkw_saturated_liquid", 1, 1),
-      Entry ("neutral_ph", 2, 1),
-      Entry ("region5_thermal_coefficients", 2, 3),
-      Entry ("thermal_coefficients_pt", 2, 3),
-      Entry ("quality_ph", 2, 1),
-      Entry ("quality_ps", 2, 1),
-      Entry ("wet_properties_px", 2, 4),
-      Entry ("region1", 2, 10),
-      Entry ("region2", 2, 10),
-      Entry ("region2_metastable", 2, 10),
-      Entry ("region3", 2, 10),
-      Entry ("region3_pt", 2, 10),
-      Entry ("region5", 2, 10),
-      Entry ("region5_ph", 2, 10),
-      Entry ("region5_ps", 2, 10),
-      Entry ("saturated_liquid_region3", 1, 10),
-      Entry ("saturated_vapor_region3", 1, 10),
-      Entry ("state_pt", 2, 10),
-      Entry ("saturated_liquid", 1, 10),
-      Entry ("saturated_vapor", 1, 10),
-      Entry ("state_ph", 2, 10),
-      Entry ("state_ps", 2, 10),
-      Entry ("state_px", 2, 10),
-      Entry ("state_tx", 2, 10),
-      Entry ("state_ts", 2, 10),
-      Entry ("state_tv", 2, 10),
-      Entry ("state_trho", 2, 10),
-      Entry ("state_pv", 2, 10),
-      Entry ("state_hs", 2, 10)];
+      Make_Function ("b23_pressure", 1, 1),
+      Make_Function ("b23_temperature", 1, 1),
+      Make_Function ("saturation_pressure", 1, 1),
+      Make_Function ("saturation_temperature", 1, 1),
+      Make_Function ("saturation_pressure_slope", 1, 1),
+      Make_Function ("saturation_temperature_slope", 1, 1),
+      Make_Function ("vaporization_enthalpy", 1, 1),
+      Make_Function ("surface_tension", 1, 1),
+      Make_Function ("viscosity", 2, 1),
+      Make_Function ("thermal_conductivity_background", 2, 1),
+      Make_Function ("thermal_conductivity", 2, 1),
+      Make_Function ("thermal_conductivity_rho_t", 2, 1),
+      Make_Function ("dielectric_constant", 2, 1),
+      Make_Function ("refractive_index", 3, 1),
+      Make_Function ("ionization_" & "pkw", 2, 1),
+      Make_Function ("ionization_" & "pkw_pt", 2, 1),
+      Make_Function ("ionization_" & "pkw_saturated_liquid", 1, 1),
+      Make_Function ("neutral_ph", 2, 1),
+      Make_Function ("region5_thermal_coefficients", 2, 3),
+      Make_Function ("thermal_coefficients_pt", 2, 3),
+      Make_Function ("quality_ph", 2, 1),
+      Make_Function ("quality_ps", 2, 1),
+      Make_Function ("wet_properties_px", 2, 4),
+      Make_Function ("region1", 2, 10),
+      Make_Function ("region2", 2, 10),
+      Make_Function ("region2_metastable", 2, 10),
+      Make_Function ("region3", 2, 10),
+      Make_Function ("region3_pt", 2, 10),
+      Make_Function ("region5", 2, 10),
+      Make_Function ("region5_ph", 2, 10),
+      Make_Function ("region5_ps", 2, 10),
+      Make_Function ("saturated_liquid_region3", 1, 10),
+      Make_Function ("saturated_vapor_region3", 1, 10),
+      Make_Function ("state_pt", 2, 10),
+      Make_Function ("saturated_liquid", 1, 10),
+      Make_Function ("saturated_vapor", 1, 10),
+      Make_Function ("state_ph", 2, 10),
+      Make_Function ("state_ps", 2, 10),
+      Make_Function ("state_px", 2, 10),
+      Make_Function ("state_tx", 2, 10),
+      Make_Function ("state_ts", 2, 10),
+      Make_Function ("state_tv", 2, 10),
+      Make_Function ("state_trho", 2, 10),
+      Make_Function ("state_pv", 2, 10),
+      Make_Function ("state_hs", 2, 10)];
    function Function_Count return Natural is (Registry'Length);
    function Function_Id (Name : String) return Integer is
    begin
