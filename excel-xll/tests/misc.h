@@ -14,9 +14,9 @@ static const XLOPER12 *misc_call(HMODULE module, const char *name, const XLOPER1
     XLOPER12 *(*five)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, const XLOPER12 *) = NULL;
     check(address != NULL, name);
     if (address == NULL) { return NULL; }
-    if (count == 0) { memcpy(&zero, &address, sizeof zero); return zero(); }
-    if (count == 1) { memcpy(&one, &address, sizeof one); return one(args); }
-    memcpy(&five, &address, sizeof five); return five(args, args + 1, args + 2, args + 3, args + 4);
+    if (count == 0) { memcpy((void *)&zero, (const void *)&address, sizeof zero); return zero(); }
+    if (count == 1) { memcpy((void *)&one, (const void *)&address, sizeof one); return one(args); }
+    memcpy((void *)&five, (const void *)&address, sizeof five); return five(args, args + 1, args + 2, args + 3, args + 4);
 }
 static void misc_error(const XLOPER12 *got, int32_t error) {
     check(got != NULL && got->xltype == xltypeErr && got->val.err == error, "misc worksheet error");
@@ -33,7 +33,7 @@ static void misc_metadata(HMODULE module) {
     (void)misc_text(&arg, buffer, "unknown");
     misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
     for (int32_t id = 0; id < rm_steam_function_count(); ++id) {
-        size_t inputs = 0, outputs = 0;
+        size_t inputs = 0; size_t outputs = 0;
         check(rm_steam_function_shape(id, &inputs, &outputs) == 0, "C shape");
         arg.xltype = xltypeNum; arg.val.num = id;
         const double expected[] = {(double)inputs, (double)outputs};
@@ -63,11 +63,12 @@ static void misc_properties(HMODULE module) {
     FILE *input = fopen("tests/data/plain_api.txt", "r");
     check(input != NULL, "plain API replay data");
     if (input == NULL) { return; }
-    const double pressure[] = {10, 3, 0.1}, temperature[] = {700, 300, 500};
-    char line[2048], name[64], raw[64]; unsigned index = 0, replayed = 0;
+    const double pressure[] = {10, 3, 0.1}; const double temperature[] = {700, 300, 500};
+    char line[2048]; char name[64]; char raw[64]; char index_text[64]; unsigned replayed = 0;
     while (fgets(line, sizeof line, input) != NULL) {
-        if (sscanf(line, "bits by_name::%63s f64 %u %63s", name, &index, raw) != 3 ||
+        if (sscanf(line, "bits by_name::%63s f64 %63s %63s", name, index_text, raw) != 3 ||
             (strcmp(name, "property") != 0 && strcmp(name, "property_text") != 0)) { continue; }
+        const unsigned index = decimal(index_text);
         check(index < 3, "property replay index");
         if (index >= 3) { continue; }
         double expected = 0;
