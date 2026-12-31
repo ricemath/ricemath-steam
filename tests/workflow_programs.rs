@@ -112,9 +112,9 @@ fn job_problems(job: &str) -> Vec<String> {
             problems.push("cpanm has no PERL5LIB in GITHUB_ENV".to_string());
         }
     }
-    let pytest = lines
-        .iter()
-        .position(|l| l.contains("-m pytest") || runs_program(l, "pytest"));
+    let pytest = lines.iter().position(|l| {
+        !l.contains("pip install") && (l.contains("-m pytest") || runs_program(l, "pytest"))
+    });
     if let Some(i) = pytest {
         if !lines[..i]
             .iter()
@@ -176,8 +176,8 @@ fn step_run(text: &str, name: &str) -> String {
     let mut inside = false;
     for l in lines {
         if inside {
-            if l.starts_with("          ") {
-                out.push_str(&l[10..]);
+            if let Some(rest) = l.strip_prefix("          ") {
+                out.push_str(rest);
                 out.push('\n');
             } else if !l.trim().is_empty() {
                 break;
