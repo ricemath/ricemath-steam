@@ -1553,7 +1553,7 @@ contains
     type(rm_steam_error_detail), intent(inout) :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    status = propagate_n(4, 1, [character(len=8) :: "t", "rho", "wavelength"], [t, rho, wavelength], tmp, detail, corr)
+    status = propagate_n(4, 1, [character(len=10) :: "t", "rho", "wavelength"], [t, rho, wavelength], tmp, detail, corr)
     if (status == 0) out = tmp(1)
   end function rm_steam_refractive_index_u
 
