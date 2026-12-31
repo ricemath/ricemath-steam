@@ -81,13 +81,13 @@ def build(kind: object, value: object) -> object:
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        return {k: simple(v) for k, v in dataclasses.asdict(value).items()}
+        value = dataclasses.asdict(value)
+    if hasattr(value, "_asdict"):
+        value = value._asdict()
     if isinstance(value, dict):
         return {k: simple(v) for k, v in value.items()}
     if isinstance(value, float) and math.isnan(value):
         return None  # wet-state cp, cv and w have no value; JSON has no NaN
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     if hasattr(value, "tolist"):  # NumPy arrays from call_array
