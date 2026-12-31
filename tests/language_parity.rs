@@ -16,7 +16,11 @@ fn tree(name: &str) -> Option<PathBuf> {
     let root = std::env::temp_dir().join(format!("rm_language_gaps_{name}_{}", std::process::id()));
     fs::create_dir_all(root.join("tools")).unwrap();
     fs::copy(tool, root.join("tools/check_language_functions.py")).unwrap();
-    put(&root, "capi/include/demo.h", "void rm_demo_shared(void);\nvoid rm_demo_remaining(void);\n");
+    put(
+        &root,
+        "capi/include/demo.h",
+        "void rm_demo_shared(void);\nvoid rm_demo_remaining(void);\n",
+    );
     put(&root, "go/main.go", "");
     put(&root, "python/main.py", "");
     Some(root)
@@ -35,13 +39,18 @@ fn run(root: &Path, args: &[&str]) -> (bool, String) {
         .args(args)
         .output()
         .unwrap();
-    (out.status.success(), String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned(),
+    )
 }
 
 #[test]
 fn writes_two_sorted_files_and_changes_only_the_finished_language() {
     // Given two languages missing the same functions, initialization writes two files.
-    let Some(root) = tree("selective") else { return };
+    let Some(root) = tree("selective") else {
+        return;
+    };
     assert!(run(&root, &["--write"]).0);
     let go = root.join("tools/language_gaps/go.txt");
     let python = root.join("tools/language_gaps/python.txt");
@@ -52,11 +61,20 @@ fn writes_two_sorted_files_and_changes_only_the_finished_language() {
     // When one language gains a function, the check reports it and write removes only its entry.
     put(&root, "go/main.go", "shared");
     let (ok, text) = run(&root, &[]);
-    assert!(!ok && text.contains("go: shared is there: run --write"), "{text}");
+    assert!(
+        !ok && text.contains("go: shared is there: run --write"),
+        "{text}"
+    );
     assert!(run(&root, &["--write"]).0);
-    assert_eq!(fs::read_to_string(&go).unwrap(), format!("{HEADER}remaining\n"));
+    assert_eq!(
+        fs::read_to_string(&go).unwrap(),
+        format!("{HEADER}remaining\n")
+    );
     assert_eq!(fs::read_to_string(&python).unwrap(), original);
-    assert_eq!(fs::metadata(&python).unwrap().modified().unwrap(), untouched_time);
+    assert_eq!(
+        fs::metadata(&python).unwrap().modified().unwrap(),
+        untouched_time
+    );
     let changed_time = fs::metadata(&go).unwrap().modified().unwrap();
     assert!(run(&root, &["--write"]).0);
     assert_eq!(fs::metadata(&go).unwrap().modified().unwrap(), changed_time);
@@ -64,7 +82,10 @@ fn writes_two_sorted_files_and_changes_only_the_finished_language() {
     put(&root, "go/main.go", "");
     let (ok, text) = run(&root, &["--write"]);
     assert!(!ok && text.contains("go: shared is absent"), "{text}");
-    assert_eq!(fs::read_to_string(&go).unwrap(), format!("{HEADER}remaining\n"));
+    assert_eq!(
+        fs::read_to_string(&go).unwrap(),
+        format!("{HEADER}remaining\n")
+    );
     // Completing the language deletes its file; a subsequent regression cannot recreate it.
     put(&root, "go/main.go", "shared remaining");
     assert!(run(&root, &["--write"]).0);
@@ -91,7 +112,10 @@ fn rejects_wrong_file_names_and_the_legacy_register() {
         let (ok, text) = run(&root, args);
         assert!(!ok && text.contains("tools/language_gaps.txt"), "{text}");
         assert!(text.contains("git rm tools/language_gaps.txt"), "{text}");
-        assert!(text.contains("python3 -I tools/check_language_functions.py --write"), "{text}");
+        assert!(
+            text.contains("python3 -I tools/check_language_functions.py --write"),
+            "{text}"
+        );
     }
     fs::remove_dir_all(root).unwrap();
 }
@@ -102,34 +126,59 @@ fn keeps_absent_function_and_exception_checks_strict() {
     assert!(run(&root, &["--write"]).0);
     for (table, expected) in [
         ("| go | shared | later |\n", "this is no reason: later"),
-        ("| go | nonexistent | not applicable |\n", "the exception is not necessary"),
+        (
+            "| go | nonexistent | not applicable |\n",
+            "the exception is not necessary",
+        ),
     ] {
         put(&root, "docs/language-coverage.md", table);
         let (ok, text) = run(&root, &[]);
         assert!(!ok && text.contains(expected), "{text}");
     }
     put(&root, "docs/language-coverage.md", "");
-    put(&root, "capi/include/demo.h", "void rm_demo_shared(void);\nvoid rm_demo_remaining(void);\nvoid rm_demo_new(void);\n");
+    put(
+        &root,
+        "capi/include/demo.h",
+        "void rm_demo_shared(void);\nvoid rm_demo_remaining(void);\nvoid rm_demo_new(void);\n",
+    );
     let (ok, text) = run(&root, &["--write"]);
-    assert!(!ok && text.contains("go: new is absent") && text.contains("python: new is absent"), "{text}");
+    assert!(
+        !ok && text.contains("go: new is absent") && text.contains("python: new is absent"),
+        "{text}"
+    );
     fs::remove_dir_all(root).unwrap();
 }
 
 fn git(root: &Path, args: &[&str]) -> Output {
     let out = Command::new("git")
-        .arg("-C").arg(root)
-        .args(["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false"])
+        .arg("-C")
+        .arg(root)
+        .args([
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+        ])
         .args(args)
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE")
-        .output().unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     out
 }
 
 #[test]
 fn independent_language_updates_merge_without_conflicts() {
-    if Command::new("git").arg("--version").output().is_err() { return; }
+    if Command::new("git").arg("--version").output().is_err() {
+        return;
+    }
     let Some(root) = tree("merge") else { return };
     assert!(run(&root, &["--write"]).0);
     git(&root, &["init", "-q"]);
@@ -152,7 +201,10 @@ fn independent_language_updates_merge_without_conflicts() {
     // When Git merges the changes, both removals survive and the check passes.
     git(&root, &["merge", "--no-edit", first.trim()]);
     for language in ["go", "python"] {
-        assert_eq!(fs::read_to_string(root.join(format!("tools/language_gaps/{language}.txt"))).unwrap(), format!("{HEADER}remaining\n"));
+        assert_eq!(
+            fs::read_to_string(root.join(format!("tools/language_gaps/{language}.txt"))).unwrap(),
+            format!("{HEADER}remaining\n")
+        );
     }
     assert!(run(&root, &[]).0);
     fs::remove_dir_all(root).unwrap();
