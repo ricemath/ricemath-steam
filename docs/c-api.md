@@ -6,7 +6,7 @@ This library tells you the properties of water and steam. A property is a measur
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout:
+The C library source is in this repository. Build it from a checkout:
 
 ```sh
 cargo build --release -p ricemath-steam-capi
