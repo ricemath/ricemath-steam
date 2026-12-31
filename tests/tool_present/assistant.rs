@@ -103,7 +103,7 @@ class NoncallableMethods:
     def __str__(self):
         return 'plain object'
 assert m['simple'](NoncallableMethods()) == 'plain object'
-def scale(value: float, **options: float) -> float:
+def scale(value: float, **options) -> float:
     return value * options.get('factor', 1.0)
 entry = {'example': {'arguments': {'value': 3.0, 'options': {'factor': 2.0}}}}
 assert m['run'](scale, entry) == 6.0
