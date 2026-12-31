@@ -2,6 +2,7 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Steam.Generic_Ionization;
 with Ricemath_Steam.Generic_Region4;
+with Ricemath_Steam.Generic_Conductivity_Critical;
 with Ricemath_Steam.Generic_Bulk;
 with Ricemath_Steam.Generic_Whole;
 with Ricemath_Steam.Generic_Bulk_Stats;
@@ -11,6 +12,8 @@ package body Gaps_Tests is
    package Stats is new Ricemath_Steam.Generic_Bulk_Stats (Long_Float);
    package Whole is new Ricemath_Steam.Generic_Whole (Long_Float);
    package Ion is new Ricemath_Steam.Generic_Ionization (Long_Float);
+   package KC is new Ricemath_Steam.Generic_Conductivity_Critical
+     (Long_Float);
    package R4 is new Ricemath_Steam.Generic_Region4 (Long_Float);
    use type Whole.Phase;
    use type Stats.Bulk.Status_Vector;
@@ -110,9 +113,16 @@ package body Gaps_Tests is
       Assert (Total.Bin_Counts (1) + Total.Bin_Counts (2)
         + Total.Hist_Below + Total.Hist_Above = Stats.Count (N),
         "histogram counts");
-      Stats.Summary_Merge (First.Total, Second.Total);
-      Stats.Stats_Merge (First, Second, Merge_Code);
-      Assert (Merge_Code = 0, "equal statistics shapes merge");
+      declare
+         Merged : Stats.Summary := First.Total;
+      begin
+         Stats.Summary_Merge (Merged, Second.Total);
+         Stats.Stats_Merge (First, Second, Merge_Code);
+         Assert (Merge_Code = 0 and then Merged.N = First.Total.N
+           and then Near (Merged.Mean, First.Total.Mean)
+           and then Near (Merged.Variance, First.Total.Variance),
+           "summary and statistics merges agree");
+      end;
       Second.Limit (1) := 999.0;
       declare
          Saved : constant Stats.Summary := First.Total;
@@ -122,6 +132,35 @@ package body Gaps_Tests is
                  "mismatched merge writes nothing");
       end;
    end Replay;
+   procedure Conductivity_Replay;
+   procedure Conductivity_Replay is
+      Data : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/data/conductivity_critical.tsv");
+      N : Natural := 0;
+   begin
+      --  Given full-conductivity fixtures, when the new composition runs,
+      --  then pressure/temperature values include the critical enhancement.
+      for R of Data.Rows loop
+         if Fixture_Reader.Field (R, 1) = "thermal_conductivity"
+           and then Fixture_Reader.Field (R, 4) = "-"
+         then
+            declare
+               P : constant Long_Float := Fixture_Reader.Finite_Number
+                 (Fixture_Reader.Field (R, 2), R.Line);
+               T : constant Long_Float := Fixture_Reader.Finite_Number
+                 (Fixture_Reader.Field (R, 3), R.Line);
+               Want : constant Long_Float := Fixture_Reader.Finite_Number
+                 (Fixture_Reader.Field (R, 5), R.Line);
+               Got : constant KC.Core.Values.Real_Result := KC.At_Pt (P, T);
+            begin
+               Assert (Got.Ok and then Near (Got.Value, Want),
+                       "full conductivity replay");
+               N := N + 1;
+            end;
+         end if;
+      end loop;
+      Assert (N > 0, "full conductivity rows replayed");
+   end Conductivity_Replay;
    procedure Edges;
    procedure Edges is
       T : aliased Stats.Bulk.Vector := [300.0, -1.0, 400.0, 500.0];
@@ -185,9 +224,16 @@ package body Gaps_Tests is
       pragma Unreferenced (T);
    begin
       Replay;
+      Conductivity_Replay;
       Edges;
       Assert (Stats.Bulk.Function_Count = 45, "stats registry");
       Assert (Bulk.Function_Count = 45, "registry count");
+      Assert (Bulk.Function_Id ("unknown") = -4, "unknown name");
+      Assert (Bulk.Function_Shape (33).N_Inputs = 2
+        and then Bulk.Function_Shape (33).N_Outputs = 10,
+        "state function shape");
+      Assert (Bulk.Function_Shape (-1).N_Inputs = 0,
+              "unknown function shape");
       Assert (Bulk.Function_Id ("saturation_pressure") = 2, "stable id");
       Assert (Whole.Steam_State (1.0, 300.0).Ok, "whole state");
    end Run;
