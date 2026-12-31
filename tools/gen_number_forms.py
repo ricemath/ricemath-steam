@@ -264,7 +264,7 @@ class Formula:
                 out = self.step(f"{out}.checked_mul({base})")
             return out
         detail = ast.unparse(node)
-        raise SystemExit(f"gen_number_forms: invalid formula operation: {detail}")
+        sys.exit(f"gen_number_forms: invalid formula operation: {detail}")
 
     def text(self, formula: str) -> list[str]:
         """Return the lines of the exact calculation."""
@@ -423,7 +423,7 @@ def literal(value: Fraction) -> str:
 def exact_literal(value: Fraction, *, pair: bool = False) -> str:
     """Return the Rust text of an exact number."""
     if max(abs(value.numerator), value.denominator) >= LIMIT:
-        raise SystemExit("gen_number_forms: example exceeds the supported integer size")
+        sys.exit("gen_number_forms: example exceeds the supported integer size")
     if value.denominator == 1 and not pair:
         return f"{value.numerator:_}_i64"
     return f"({value.numerator:_}, {value.denominator:_})"
@@ -512,9 +512,7 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     """Return the test of the forms of one function."""
     args = example_of(f, row["example"])
     if args is None:
-        raise SystemExit(
-            f"gen_number_forms: {f.name}: example does not fit the parameters"
-        )
+        sys.exit(f"gen_number_forms: {f.name}: example does not fit the parameters")
     lines = []
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
