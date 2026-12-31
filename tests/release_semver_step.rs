@@ -30,12 +30,17 @@ fn release_semver_problem(text: &str) -> Option<String> {
             && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
     });
     let action_index = job.find(ACTION);
-    let package_index = job.find("package: ricemath-steam");
+    let step_has_package = action_index.is_some_and(|action| {
+        let step_start = job[..action].rfind("      - ").unwrap_or(0);
+        let step_end = job[action..]
+            .find("\n      - ")
+            .map_or(job.len(), |offset| action + offset);
+        job[step_start..step_end].contains("package: ricemath-steam")
+    });
     let publish_index = job.find("cargo publish");
     if !valid_action
-        || package_index.is_none()
+        || !step_has_package
         || publish_index.is_none()
-        || action_index.zip(package_index).is_none_or(|(action, package)| action > package)
         || action_index
             .zip(publish_index)
             .is_none_or(|(action, publish)| action > publish)
