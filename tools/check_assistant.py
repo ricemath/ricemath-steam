@@ -84,6 +84,8 @@ def simple(value: object) -> object:
         return {k: simple(v) for k, v in dataclasses.asdict(value).items()}
     if isinstance(value, dict):
         return {k: simple(v) for k, v in value.items()}
+    if isinstance(value, float) and math.isnan(value):
+        return None  # wet-state cp, cv and w have no value; JSON has no NaN
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
@@ -212,7 +214,14 @@ def main() -> None:
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
         # One entry per line keeps both copies within the task's added-line limit.
-        text = json.dumps(data, ensure_ascii=False) + "\n"
+        text = (
+            json.dumps({k: v for k, v in data.items() if k != "functions"}, ensure_ascii=False)[:-1]
+            + ', "functions": [\n'
+            + ",\n".join(
+                json.dumps(e, ensure_ascii=False, allow_nan=False) for e in data["functions"]
+            )
+            + "\n]}\n"
+        )
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
