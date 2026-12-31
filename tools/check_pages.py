@@ -167,6 +167,13 @@ def check_functions_present(
 def main(root: Path) -> int:
     """Check all user pages under root; print each fault; return the exit code."""
     names = root_functions(read(root / "src/lib.rs"))
+    # Generated forms share the section of their plain function.
+    generated = {
+        name
+        for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)\(", read(path), re.MULTILINE)
+    }
+    names = [name for name in names if name not in generated]
     page = "docs/pages/functions.md"
     canonical = read(root / page)
     faults, paras = check_functions_page(canonical, names)
