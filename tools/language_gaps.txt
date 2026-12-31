@@ -25,8 +25,6 @@ ionization_pkw_pt: ada cobol fortran perl r
 ionization_pkw_pt_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
 ionization_pkw_saturated_liquid: ada cobol fortran perl r
 ionization_pkw_saturated_liquid_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
-measured_out: ada cobol csharp excel excel-xll go java matlab perl python r wasm
-measured_out_f32: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 neutral_ph: cobol fortran perl r
 neutral_ph_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
 pressures_ts: cobol fortran perl r

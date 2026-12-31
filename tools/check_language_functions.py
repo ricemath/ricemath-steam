@@ -35,7 +35,7 @@ LANGUAGES = {  # folder: the endings of its source files
 }
 SKIP = re.compile(r"(^|/)(tests?|t|examples?|package-tests|target|node_modules|build|obj|man)/")
 TEST = re.compile(r"_test\.go$|Test\.java$|(^|/)test_|\.test\.")
-NAME = re.compile(r"\b(rm_\w+)\s*\(")
+NAME = re.compile(r"\b(rm_\w+)\s*\((?!\s*\*)")  # not a type before `(*out)[3]`
 WORD = re.compile(r"[A-Za-z0-9_]+")
 HELPER = re.compile(
     r"((status|detail|note|error)_?(message|text|name|kind|kind_name)|status|abi_version"
@@ -170,8 +170,14 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
-    done = subprocess.run(command, capture_output=True, text=True, check=True)
+    with Path(library).open("rb") as handle:  # the library is the input of nm
+        done = subprocess.run(
+            ["/usr/bin/env", "nm", "--dynamic", "--defined-only", "--format=posix", "/dev/stdin"],
+            stdin=handle,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
     there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
