@@ -209,3 +209,45 @@ fn independent_language_updates_merge_without_conflicts() {
     assert!(run(&root, &[]).0);
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn documents_the_conflict_recovery_command() {
+    // Given the repository guidance, both pages name the base-first recovery and its command.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/check_language_functions.py").is_file() {
+        return;
+    }
+    for path in ["AGENTS.md", "docs/language-coverage.md"] {
+        let text = fs::read_to_string(root.join(path)).unwrap();
+        assert!(text.contains("tools/language_gaps/LANGUAGE.txt"));
+        assert!(text.contains("take the version of the base"));
+        assert!(text.contains("`git rm`"));
+        assert!(text.contains("Never join both sides"));
+        assert!(text.contains("python3 -I tools/check_language_functions.py --write"));
+    }
+}
+
+#[test]
+fn complete_languages_have_no_gap_file_and_malformed_lines_are_errors() {
+    let Some(root) = tree("complete") else { return };
+    // Given complete language sources, initialization creates the folder without empty files.
+    for path in ["go/main.go", "python/main.py"] {
+        put(&root, path, "shared remaining");
+    }
+    assert!(run(&root, &["--write"]).0);
+    assert_eq!(
+        fs::read_dir(root.join("tools/language_gaps"))
+            .unwrap()
+            .count(),
+        0
+    );
+    // When a language regresses, write cannot seed a new list in an existing folder.
+    put(&root, "go/main.go", "");
+    let (ok, text) = run(&root, &["--write"]);
+    assert!(!ok && text.contains("go: shared is absent"), "{text}");
+    assert!(!root.join("tools/language_gaps/go.txt").exists());
+    put(&root, "tools/language_gaps/go.txt", "shared: python\n");
+    let (ok, text) = run(&root, &[]);
+    assert!(!ok && text.contains("invalid function name"), "{text}");
+    fs::remove_dir_all(root).unwrap();
+}
