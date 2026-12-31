@@ -92,7 +92,8 @@ fn temperature_entropy_and_density_round_trips() {
         close("p of ts", state_ts(a.t, a.s).unwrap().p, p, 1e-8);
         close("p of trho", state_trho(a.t, a.rho).unwrap().p, p, 1e-8);
         close("p of tv", state_tv(a.t, a.v).unwrap().p, p, 1e-8);
-        close("t of hs", state_hs(a.h, a.s).unwrap().t, t, 1e-8);
+        let back = state_hs(a.h, a.s).unwrap_or_else(|e| panic!("hs at p {p:e} t {t:e}: {e:?}"));
+        close("t of hs", back.t, t, 1e-8);
     });
 }
 
