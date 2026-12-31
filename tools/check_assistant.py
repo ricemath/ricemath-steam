@@ -57,7 +57,8 @@ def words(value: object) -> list[str]:
 def public(package: ModuleType) -> dict[str, Function]:
     """Return plain public functions, including the compiled pyo3 functions in a wheel."""
     every = {
-        n: f for n, f in vars(package).items()
+        n: f
+        for n, f in vars(package).items()
         if (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
@@ -144,7 +145,9 @@ def check_entry(entry: Entry, functions: dict[str, Function], groups: set[str]) 
         return [f"{name}: {'field ' + ', '.join(wrong) if wrong else 'the package lacks it'}"]
     out = []
     if not 0 < len(entry["summary"]) <= SUMMARY or entry["summary"].startswith("Compute"):
-        out.append(f"{name}: the summary has 1 to {SUMMARY} characters and starts with the quantity")
+        out.append(
+            f"{name}: the summary has 1 to {SUMMARY} characters and starts with the quantity"
+        )
     if len(entry["other_names"]) not in OTHER_NAMES:
         out.append(f"{name}: 2 to 8 other names")
     if entry["group"] not in groups:
@@ -165,7 +168,9 @@ def check(data: Entry, questions: list[list[str]], functions: dict[str, Function
     """Return all faults of the entries and questions."""
     entries = data["functions"]
     names = [e.get("function", "?") for e in entries]
-    out = [] if names == sorted(set(names)) else ["the entries are not sorted, or one is there twice"]
+    out = (
+        [] if names == sorted(set(names)) else ["the entries are not sorted, or one is there twice"]
+    )
     out += [f"{n}: no entry" for n in sorted(functions.keys() - set(names))]
     groups = {g["id"] for g in data["groups"]}
     out += [x for e in entries for x in check_entry(e, functions, groups)]
