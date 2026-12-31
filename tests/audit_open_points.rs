@@ -16,7 +16,9 @@ fn check_sources(path: &Path) {
     for entry in fs::read_dir(path).expect("read source directory") {
         let path = entry.expect("source entry").path();
         assert!(
-            !path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("pdf")),
+            !path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf")),
             "source PDF must stay outside the repository: {}",
             path.display()
         );
@@ -42,18 +44,30 @@ fn ada_and_cobol_have_complete_page_identity() {
     // Given each language folder, when its page is read, then its mark, navigation and footer exist.
     let root = repository();
     let readme = fs::read_to_string(root.join("README.md")).expect("crate README");
-    let navigation = readme.lines().find(|line| line.starts_with("**Languages:** "))
+    let navigation = readme
+        .lines()
+        .find(|line| line.starts_with("**Languages:** "))
         .expect("canonical language navigation");
-    let footer = readme.rsplit_once("\n---\n").expect("canonical footer").1.trim();
+    let footer = readme
+        .rsplit_once("\n---\n")
+        .expect("canonical footer")
+        .1
+        .trim();
     for (folder, page) in [("ada", "docs/ada.md"), ("cobol", "cobol/README.md")] {
         if !root.join(folder).is_dir() {
             skip(&format!("{folder} is absent from this package"));
             continue;
         }
         let text = fs::read_to_string(root.join(page)).expect("required language page");
-        assert!(text.lines().any(|line| line == navigation), "{page}: navigation");
+        assert!(
+            text.lines().any(|line| line == navigation),
+            "{page}: navigation"
+        );
         assert!(text.trim_end().ends_with(footer), "{page}: footer");
-        assert!(text.lines().any(|line| line == "<!-- user-page -->"), "{page}: mark");
+        assert!(
+            text.lines().any(|line| line == "<!-- user-page -->"),
+            "{page}: mark"
+        );
     }
 }
 
@@ -78,8 +92,18 @@ with tempfile.TemporaryDirectory() as directory:
     faults = m['required_page_faults'](root)
     print('unmarked' if any(p == 'cobol/README.md' for p, _ in faults) else 'accepted')
 "#;
-    let out = Command::new("python3").args(["-I", "-c", script])
-        .current_dir(root).output().expect("run page checker");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    assert_eq!(String::from_utf8(out.stdout).expect("checker output"), "missing\nunmarked\n");
+    let out = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root)
+        .output()
+        .expect("run page checker");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(
+        String::from_utf8(out.stdout).expect("checker output"),
+        "missing\nunmarked\n"
+    );
 }

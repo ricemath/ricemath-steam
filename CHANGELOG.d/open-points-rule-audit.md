@@ -1,0 +1,1 @@
+- Require every language navigation target, including Ada and COBOL, to have the user-page mark, language line and footer. Add Rust regression checks for missing or unmarked pages and source PDFs in nested directories; retain the existing source links and SHA-256 register.

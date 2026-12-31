@@ -96,8 +96,8 @@ def check_functions_page(text: str, names: list[str]) -> tuple[list[str], dict[s
     return faults, paras
 
 
-def page_faults(text: str, fname: str) -> list[str]:
-    """Check Languages line, footer, release notes and banned text."""
+def page_identity_faults(text: str) -> list[str]:
+    """Check the required mark, Languages line and footer of a language page."""
     faults = []
     # Existing pages may retain the old Java anchor until their own page update.
     navigation = text.replace(
@@ -108,6 +108,27 @@ def page_faults(text: str, fname: str) -> list[str]:
         faults.append("Languages line missing or changed")
     if FOOTER not in text:
         faults.append("footer missing or changed")
+    if "<!-- user-page -->" not in text.split("\n"):
+        faults.append("user-page mark missing")
+    return faults
+
+
+def required_page_faults(root: Path) -> list[tuple[str, str]]:
+    """Require a marked page for every language in the navigation."""
+    faults = []
+    for _, url in LANGS:
+        name = url.removeprefix(BASE)
+        path = root / name
+        if not path.is_file():
+            faults.append((name, "required language page missing"))
+        else:
+            faults.extend((name, fault) for fault in page_identity_faults(read(path)))
+    return faults
+
+
+def page_faults(text: str, fname: str) -> list[str]:
+    """Check Languages line, footer, release notes and banned text."""
+    faults = page_identity_faults(text)
     if fname not in NO_FUNCTIONS and "\n## Release notes" not in "\n" + text:
         faults.append("## Release notes missing")
     body = text.split("\n## Technical notes", 1)[0]
@@ -176,7 +197,7 @@ def main(root: Path) -> int:
         if any(mark in canonical_sections.get(norm(n), "") for mark in
                ("**Bindings:** Rust only.", "**Bindings:** Rust and native Go."))
     }
-    bad = [(page, f) for f in faults]
+    bad = required_page_faults(root) + [(page, f) for f in faults]
     files = [root / f for f in TOP_PAGES]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     files.append(root / "docs/guide" / GUIDE)
