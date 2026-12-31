@@ -44,21 +44,40 @@ fn sandbox() -> Option<Sandbox> {
         fs::create_dir_all(dir.join(folder)).unwrap();
     }
     fs::copy(root.join("tools/lint.sh"), dir.join("tools/lint.sh")).unwrap();
-    for name in ["git", "dirname", "mktemp", "rm", "sort", "cut", "grep", "cat", "touch", "find", "sed", "tr"] {
+    for name in [
+        "git", "dirname", "mktemp", "rm", "sort", "cut", "grep", "cat", "touch", "find", "sed",
+        "tr",
+    ] {
         let target = Path::new("/usr/bin").join(name);
         assert!(target.exists(), "missing test utility: {name}");
         symlink(target, dir.join("bin").join(name)).unwrap();
     }
     fs::write(dir.join("wasm/check.js"), "// syntax test\n").unwrap();
-    fs::write(dir.join("cobol/check.cbl"), "       IDENTIFICATION DIVISION.\n").unwrap();
+    fs::write(
+        dir.join("cobol/check.cbl"),
+        "       IDENTIFICATION DIVISION.\n",
+    )
+    .unwrap();
     for args in [
         vec!["init", "-q"],
         vec!["add", "."],
-        vec!["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "initial"],
+        vec![
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "initial",
+        ],
         vec!["update-ref", "refs/remotes/origin/main", "HEAD"],
     ] {
         let out = run(&dir, "bin/git", &args);
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
     Some(Sandbox(dir))
 }
@@ -84,7 +103,10 @@ fn untracked_file_selects_only_its_language() {
     fs::write(dir.0.join("wasm/new.js"), "// new\n").unwrap();
     let out = run(&dir.0, "/bin/sh", &["tools/lint.sh"]);
     assert!(out.status.success(), "{out:?}");
-    assert_eq!(String::from_utf8(out.stdout).unwrap(), "lint: wasm is done\n");
+    assert_eq!(
+        String::from_utf8(out.stdout).unwrap(),
+        "lint: wasm is done\n"
+    );
 }
 
 #[test]

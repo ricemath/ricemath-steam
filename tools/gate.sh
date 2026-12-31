@@ -700,6 +700,10 @@ for copy in go/testdata/fixtures/*; do
   cmp -s "$copy" "tests/fixtures/$name" || fail "$copy differs from tests/fixtures/$name"
 done
 
+step "Go: staticcheck and golangci-lint against the built C library"
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
+
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 

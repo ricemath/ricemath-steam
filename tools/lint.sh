@@ -55,8 +55,6 @@ lint_go() {
       if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
     done
     
-    (cd go && staticcheck -tags ricemath_capi ./...)
-    (cd go && golangci-lint run --build-tags ricemath_capi ./...)
 }
 
 lint_perl() {
