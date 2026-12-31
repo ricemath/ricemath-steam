@@ -28,6 +28,21 @@ const SPECIAL: [f64; 12] = [
 
 /// Runs the call; a panic gives the name of the function.
 fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
+    check(name, a, call, false);
+}
+
+/// As `run`, for the functions that can give a wet state. Their documentation says that `cp`, `cv` and `w` are
+/// NaN for a mixture of liquid and vapor, so a NaN in the result is allowed for these functions only.
+fn run_wet<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
+    check(name, a, call, true);
+}
+
+fn check<R: Debug, E: Debug>(
+    name: &str,
+    a: &[f64],
+    call: impl FnOnce() -> Result<R, E>,
+    nan_result_allowed: bool,
+) {
     let result = catch_unwind(AssertUnwindSafe(call));
     let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
     if let Ok(value) = result {
@@ -36,7 +51,10 @@ fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<
             "{name}{a:?}: NaN was accepted"
         );
         let text = format!("{value:?}");
-        assert!(!text.contains("NaN"), "{name}{a:?} gave {text}");
+        assert!(
+            nan_result_allowed || !text.contains("NaN"),
+            "{name}{a:?} gave {text}"
+        );
     }
 }
 
@@ -46,6 +64,24 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     good: [f64; N],
     call: impl Fn([f64; N]) -> Result<R, E>,
 ) {
+    sweep_with(name, good, call, false);
+}
+
+/// As `sweep`, with `run_wet` for the functions that can give a wet state.
+fn sweep_wet<const N: usize, R: Debug, E: Debug>(
+    name: &str,
+    good: [f64; N],
+    call: impl Fn([f64; N]) -> Result<R, E>,
+) {
+    sweep_with(name, good, call, true);
+}
+
+fn sweep_with<const N: usize, R: Debug, E: Debug>(
+    name: &str,
+    good: [f64; N],
+    call: impl Fn([f64; N]) -> Result<R, E>,
+    wet: bool,
+) {
     assert!(call(good).is_ok(), "{name}: the good input fails");
     for i in 0..N {
         for j in i..N {
@@ -54,7 +90,11 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
-                    run(name, &a, || call(a));
+                    if wet {
+                        run_wet(name, &a, || call(a));
+                    } else {
+                        run(name, &a, || call(a));
+                    }
                 }
             }
         }
@@ -64,6 +104,12 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
 macro_rules! sweeps {
     ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
         $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
+    };
+}
+
+macro_rules! sweeps_wet {
+    ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
+        $(sweep_wet(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
     };
 }
 
@@ -122,8 +168,6 @@ fn selection_and_state_pairs() {
         quality_ph(p = 1.0, h = 2000.0) => select::quality_ph(p, h);
         quality_ps(p = 1.0, s = 5.0) => select::quality_ps(p, s);
         wet_properties_px(p = 1.0, x = 0.5) => select::wet_properties_px(p, x);
-        state_px(p = 1.0, x = 0.5) => state_px(p, x);
-        state_tx(t = 450.0, x = 0.5) => state_tx(t, x);
         state_ts(t = a.t, s = a.s) => state_ts(t, s);
         state_tv(t = a.t, v = a.v) => state_tv(t, v);
         state_trho(t = a.t, rho = a.rho) => state_trho(t, rho);
@@ -131,6 +175,10 @@ fn selection_and_state_pairs() {
         state_hs(h = a.h, s = a.s) => state_hs(h, s);
         pressures_ts(t = a.t, s = a.s) => pressures_ts(t, s);
         steam_state(p = 3.0, t = 300.0) => whole_task::steam_state(p, t);
+    }
+    sweeps_wet! {
+        state_px(p = 1.0, x = 0.5) => state_px(p, x);
+        state_tx(t = 450.0, x = 0.5) => state_tx(t, x);
     }
 }
 
