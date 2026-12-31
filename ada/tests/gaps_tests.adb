@@ -3,13 +3,12 @@ with Fixture_Reader;
 with Ricemath_Steam.Generic_Ionization;
 with Ricemath_Steam.Generic_Region4;
 with Ricemath_Steam.Generic_Conductivity_Critical;
-with Ricemath_Steam.Generic_Bulk;
 with Ricemath_Steam.Generic_Whole;
 with Ricemath_Steam.Generic_Bulk_Stats;
 package body Gaps_Tests is
    use AUnit.Assertions;
-   package Bulk is new Ricemath_Steam.Generic_Bulk (Long_Float);
    package Stats is new Ricemath_Steam.Generic_Bulk_Stats (Long_Float);
+   package Bulk renames Stats.Bulk;
    package Whole is new Ricemath_Steam.Generic_Whole (Long_Float);
    package Ion is new Ricemath_Steam.Generic_Ionization (Long_Float);
    package KC is new Ricemath_Steam.Generic_Conductivity_Critical

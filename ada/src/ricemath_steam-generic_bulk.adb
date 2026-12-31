@@ -181,8 +181,10 @@ package body Ricemath_Steam.Generic_Bulk is
       case Id is
          when 0 .. 7 => return Small_Row (Id, A);
          when 8 => return FR_V (V.Viscosity (A (1), A (2)));
-         when 9 => return FR_K (K.Thermal_Conductivity_Background (A (1), A (2)));
-         when 11 => return FR_KC (KC.Thermal_Conductivity_Rho_T (A (1), A (2)));
+         when 9 =>
+            return FR_K (K.Thermal_Conductivity_Background (A (1), A (2)));
+         when 11 =>
+            return FR_KC (KC.Thermal_Conductivity_Rho_T (A (1), A (2)));
          when 12 => return FR_D (D.Dielectric_Constant (A (1), A (2)));
          when 13 => return FR_RF (RF.Refractive_Index (A (1), A (2), A (3)));
          when 14 => return FR_I (I.Pkw (A (1), A (2)));
