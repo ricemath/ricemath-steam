@@ -1,3 +1,5 @@
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with Ricemath_Steam.Generic_State;
 with Ricemath_Steam.Generic_B23;
 with Ricemath_Steam.Generic_Select;
@@ -15,7 +17,6 @@ with Ricemath_Steam.Generic_Ionization;
 with Ricemath_Steam.Generic_Refractive;
 with Ricemath_Steam.Generic_Surface;
 with Ricemath_Steam.Generic_State_Pairs;
-with Ricemath_Steam.Generic_Float;
 with Ricemath_Steam.Errors;
 package body Ricemath_Steam.Generic_Bulk is
    package B is new Generic_B23 (Real);
@@ -34,7 +35,9 @@ package body Ricemath_Steam.Generic_Bulk is
    package RF is new Generic_Refractive (Real);
    package SF is new Generic_Surface (Real);
    package P is new Generic_State_Pairs (Real);
-   package F is new Generic_Float (Real);
+   function Bits is new Ada.Unchecked_Conversion
+     (Interfaces.Unsigned_64, Long_Float);
+   Nan : constant Real := Real (Bits (16#7FF8_0000_0000_0000#));
    function Function_Count return Natural is (45);
    function Function_Id (Name : String) return Integer is
    begin
@@ -166,7 +169,7 @@ package body Ricemath_Steam.Generic_Bulk is
    function Flatten_State (R : Values.State_Result) return Flat is
    begin
       if not R.Ok then
-         return ([others => F.Nan], Error_Status (R.Failure));
+         return ([others => Nan], Error_Status (R.Failure));
       end if;
       return ([R.Value.P, R.Value.T, R.Value.Rho, R.Value.V,
                R.Value.U, R.Value.H, R.Value.S, R.Value.Cp,
@@ -178,7 +181,7 @@ package body Ricemath_Steam.Generic_Bulk is
    function Flatten_Real (R : Values.Real_Result) return Flat is
    begin
       if not R.Ok then
-         return ([others => F.Nan], Error_Status (R.Failure));
+         return ([others => Nan], Error_Status (R.Failure));
       end if;
       return ([1 => R.Value, others => 0.0], 0);
    end Flatten_Real;
@@ -228,7 +231,7 @@ package body Ricemath_Steam.Generic_Bulk is
                  S.State_Pt (A (1), A (2));
             begin
                if not St.Ok then
-                  return ([others => F.Nan], Error_Status (St.Failure));
+                  return ([others => Nan], Error_Status (St.Failure));
                end if;
                return FR_K (K.Thermal_Conductivity_Background
                  (St.Value.Rho, St.Value.T));
@@ -261,7 +264,7 @@ package body Ricemath_Steam.Generic_Bulk is
          when 42 => return FS_P (P.State_Trho (A (1), A (2)));
          when 43 => return FS_P (P.State_Pv (A (1), A (2)));
          when 44 => return FS_P (P.State_Hs (A (1), A (2)));
-         when others => return ([others => F.Nan], 3);
+         when others => return ([others => Nan], 3);
       end case;
    end State_Row;
    function Evaluate (Id : Integer; A : Vector) return Flat;
@@ -272,11 +275,11 @@ package body Ricemath_Steam.Generic_Bulk is
          return State_Row (Id, A);
       elsif Id = 18 then
          declare
-            R : constant R5.Thermal_Result :=
+            R : constant R5.Coefficients_Result :=
               R5.Region5_Thermal_Coefficients (A (1), A (2));
          begin
             if not R.Ok then
-               return ([others => F.Nan], Error_Status (R.Failure));
+               return ([others => Nan], Error_Status (R.Failure));
             end if;
             Answer.Values (1 .. 3) := Vector (R.Value);
          end;
@@ -286,7 +289,7 @@ package body Ricemath_Steam.Generic_Bulk is
               S.Thermal_Coefficients_Pt (A (1), A (2));
          begin
             if not R.Ok then
-               return ([others => F.Nan], Error_Status (R.Failure));
+               return ([others => Nan], Error_Status (R.Failure));
             end if;
             Answer.Values (1 .. 3) := Vector (R.Value);
          end;
@@ -296,7 +299,7 @@ package body Ricemath_Steam.Generic_Bulk is
               S.Wet_Properties_Px (A (1), A (2));
          begin
             if not R.Ok then
-               return ([others => F.Nan], Error_Status (R.Failure));
+               return ([others => Nan], Error_Status (R.Failure));
             end if;
             Answer.Values (1 .. 4) := Vector (R.Value);
          end;
