@@ -46,7 +46,7 @@ fn sandbox() -> Option<Sandbox> {
     fs::copy(root.join("tools/lint.sh"), dir.join("tools/lint.sh")).unwrap();
     for name in [
         "git", "dirname", "mktemp", "rm", "sort", "cut", "grep", "cat", "touch", "find", "sed",
-        "tr",
+        "tr", "sleep",
     ] {
         let target = Path::new("/usr/bin").join(name);
         assert!(target.exists(), "missing test utility: {name}");
@@ -169,4 +169,15 @@ fn an_early_finding_cannot_be_hidden_by_a_later_success() {
     let out = run(&dir.0, "/bin/sh", &["tools/lint.sh", "wasm"]);
     assert_eq!(out.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&out.stdout).contains("lint: wasm has findings"));
+}
+
+#[test]
+fn all_collects_a_failure_and_finishes_the_other_language() {
+    let Some(dir) = sandbox() else { return };
+    linter(&dir.0, 0);
+    let out = run(&dir.0, "/bin/sh", &["tools/lint.sh", "--all"]);
+    assert_eq!(out.status.code(), Some(1));
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("lint: wasm is done"), "{text}");
+    assert!(text.contains("lint: cobol has findings"), "{text}");
 }

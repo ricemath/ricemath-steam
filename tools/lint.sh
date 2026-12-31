@@ -215,8 +215,24 @@ collect() {
     echo "lint: $2 is done"
 }
 
-previous_pid=
-previous_language=
+# Refill either free slot, so a slow checker cannot hold up the other languages.
+pending=
+running=0
+drain() {
+    remaining=
+    for job in $pending; do
+        pid=${job%%:*}
+        name=${job#*:}
+        if [ -f "$OUT/$name.done" ]; then
+            collect "$pid" "$name"
+            running=$((running - 1))
+        else
+            remaining="$remaining $job"
+        fi
+    done
+    pending=$remaining
+}
+
 [ "${1-}" = --list ] || require_tool git
 case "${1-}" in
     --all | --list) selected=$LANGUAGES ;;
@@ -227,11 +243,20 @@ for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
     function_name=$(printf '%s' "$language" | tr - _)
-    (set -e; lint_"$function_name") >"$OUT/$language.txt" 2>&1 &
-    lint_pid=$!
-    if [ -n "$previous_pid" ]; then collect "$previous_pid" "$previous_language"; fi
-    previous_pid=$lint_pid
-    previous_language=$language
+    while [ "$running" -ge 2 ]; do
+        drain
+        [ "$running" -lt 2 ] || sleep 0.05
+    done
+    (
+        (set -e; lint_"$function_name") >"$OUT/$language.txt" 2>&1 &
+        worker=$!
+        status=0
+        wait "$worker" || status=$?
+        touch "$OUT/$language.done"
+        exit "$status"
+    ) &
+    pending="$pending $!:$language"
+    running=$((running + 1))
 done
-if [ -n "$previous_pid" ]; then collect "$previous_pid" "$previous_language"; fi
+for job in $pending; do collect "${job%%:*}" "${job#*:}"; done
 test ! -e "$OUT/red"
