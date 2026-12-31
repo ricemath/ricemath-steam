@@ -31,7 +31,7 @@ struct Example {
 fn examples(page: &str) -> Vec<Example> {
     let body = page.split_once("\n## ").map_or("", |(_, rest)| rest);
     let mut out = Vec::new();
-    for part in body.split("\n## ").skip(0) {
+    for part in body.split("\n## ") {
         let mut ex = Example { rust: None, python: None, result: None };
         let mut lang: Option<String> = None;
         let mut text = String::new();
@@ -45,7 +45,6 @@ fn examples(page: &str) -> Vec<Example> {
                     let slot = match name.as_str() {
                         "rust" => &mut ex.rust,
                         "python" => &mut ex.python,
-                        "text" => &mut ex.result,
                         _ => &mut ex.result,
                     };
                     if slot.is_none() {
@@ -72,18 +71,19 @@ fn check_page(page: &str, expected: &[Vec<String>]) -> Result<(), String> {
     if found.len() != expected.len() || !(3..=6).contains(&found.len()) {
         return Err(format!("expected {} examples, found {}", expected.len(), found.len()));
     }
+    let mut faults = Vec::new();
     for (i, (ex, want)) in found.iter().zip(expected).enumerate() {
         let n = i + 1;
         if ex.rust.is_none() || ex.python.is_none() {
-            return Err(format!("example {n}: a Rust or Python block is missing"));
+            faults.push(format!("example {n}: a Rust or Python block is missing"));
         }
         let got = ex.result.clone().unwrap_or_default();
         let want_text = want.iter().map(|l| format!("{l}\n")).collect::<String>();
         if got != want_text {
-            return Err(format!("example {n}: printed result is {got:?}, crate gives {want_text:?}"));
+            faults.push(format!("example {n}: printed result is {got:?}, crate gives {want_text:?}"));
         }
     }
-    Ok(())
+    if faults.is_empty() { Ok(()) } else { Err(faults.join("\n")) }
 }
 
 fn page_path() -> Option<PathBuf> {
@@ -113,7 +113,9 @@ fn examples_page_wrong_number_fails() {
     let Some(path) = page_path() else { return };
     let page = std::fs::read_to_string(&path).expect("docs/pages/examples.md is readable");
     let expected = outputs().expect("the example calls succeed");
-    let wrong = page.replacen("t = ", "t = 9", 1);
+    // The first printed result follows the first "```text" fence.
+    let at = page.find("```text\n").expect("the page has a printed result") + "```text\n".len();
+    let wrong = format!("{}{}", &page[..at], page[at..].replacen("t = ", "t = 9", 1));
     assert_ne!(wrong, page);
     assert!(check_page(&wrong, &expected).is_err());
 }
