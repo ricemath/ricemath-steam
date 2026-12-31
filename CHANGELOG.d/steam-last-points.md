@@ -1,0 +1,1 @@
+- Source PDFs are no longer in git (docs/sources/*.pdf is ignored); the register keeps the link and SHA-256. The Ada and COBOL pages have the Languages line and the footer.
