@@ -37,5 +37,7 @@ to check results and search rankings. `--self-test` proves that the checker dete
 a missing function, an incorrect example and an unsuccessful search. Gate part
 `tools/gate.d/40-assistant.sh` checks the source package and the installed wheel.
 Rust tests in `tests/tool_present/assistant.rs`, included by `tests/notebook_tools.rs`,
-exercise the checker without loading the native library. New tests complete in
+exercise the checker without loading the native library. The standalone Rust test
+`tests/tool_present/assistant_resource.rs` opens the source and installed resources
+with `importlib.resources.files` in the gate part. New tests complete in
 less than one second each.
