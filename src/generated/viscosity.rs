@@ -17,7 +17,7 @@ mod tests {
 
     #[test]
     fn viscosity_forms() {
-        assert_eq!(viscosity_ratio(998_i64, (5_963, 20)), Ok(super::super::viscosity(998.0, 298.15)));
+        assert_eq!(viscosity_ratio(998_i64, (5_963, 20)), super::super::viscosity(998.0, 298.15));
         let big = viscosity_ratio(9_007_199_254_740_993_i64, (5_963, 20));
         assert_eq!(big.err(), Some(number::refused("rho")));
     }

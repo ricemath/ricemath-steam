@@ -145,14 +145,14 @@ mod tests {
 
     #[test]
     fn quality_ph_forms() {
-        assert_eq!(quality_ph_ratio((1, 10), 1_500_i64), Ok(super::super::quality_ph(0.1, 1_500.0)));
+        assert_eq!(quality_ph_ratio((1, 10), 1_500_i64), super::super::quality_ph(0.1, 1_500.0));
         let big = quality_ph_ratio(9_007_199_254_740_993_i64, 1_500_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 
     #[test]
     fn quality_ps_forms() {
-        assert_eq!(quality_ps_ratio((1, 10), 4_i64), Ok(super::super::quality_ps(0.1, 4.0)));
+        assert_eq!(quality_ps_ratio((1, 10), 4_i64), super::super::quality_ps(0.1, 4.0));
         let big = quality_ps_ratio(9_007_199_254_740_993_i64, 4_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }

@@ -20,7 +20,7 @@ mod tests {
 
     #[test]
     fn thermal_conductivity_background_forms() {
-        assert_eq!(thermal_conductivity_background_ratio(0_i64, (5_963, 20)), Ok(super::super::thermal_conductivity_background(0.0, 298.15)));
+        assert_eq!(thermal_conductivity_background_ratio(0_i64, (5_963, 20)), super::super::thermal_conductivity_background(0.0, 298.15));
         let big = thermal_conductivity_background_ratio(9_007_199_254_740_993_i64, (5_963, 20));
         assert_eq!(big.err(), Some(number::refused("rho")));
     }

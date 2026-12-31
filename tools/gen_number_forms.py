@@ -497,9 +497,8 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    # The `_ratio` result wraps the plain result in `Result<_, Error>` unless the plain one already is that.
-    ratio_result, _ = single_result(f, fallible=any(p.kind == "list" for p in f.params))
-    same = checked and ratio_result == f.result
+    # The `_ratio` result is `Result<_, Error>`: it equals the plain result only when that one already ends so.
+    same = checked and f.result.endswith(", Error>")
     lines = [f"        assert_eq!({call}, {plain if same else f'Ok({plain})'});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:

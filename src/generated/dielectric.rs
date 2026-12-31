@@ -17,7 +17,7 @@ mod tests {
 
     #[test]
     fn dielectric_constant_forms() {
-        assert_eq!(dielectric_constant_ratio(300_i64, (4_982_784_426_499, 5_000_000_000)), Ok(super::super::dielectric_constant(300.0, 996.556_885_299_8)));
+        assert_eq!(dielectric_constant_ratio(300_i64, (4_982_784_426_499, 5_000_000_000)), super::super::dielectric_constant(300.0, 996.556_885_299_8));
         let big = dielectric_constant_ratio(9_007_199_254_740_993_i64, (4_982_784_426_499, 5_000_000_000));
         assert_eq!(big.err(), Some(number::refused("t")));
     }

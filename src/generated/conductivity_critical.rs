@@ -28,14 +28,14 @@ mod tests {
 
     #[test]
     fn thermal_conductivity_forms() {
-        assert_eq!(thermal_conductivity_ratio(20_i64, 620_i64), Ok(super::super::thermal_conductivity(20.0, 620.0)));
+        assert_eq!(thermal_conductivity_ratio(20_i64, 620_i64), super::super::thermal_conductivity(20.0, 620.0));
         let big = thermal_conductivity_ratio(9_007_199_254_740_993_i64, 620_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 
     #[test]
     fn thermal_conductivity_rho_t_forms() {
-        assert_eq!(thermal_conductivity_rho_t_ratio(222_i64, (12_947, 20)), Ok(super::super::thermal_conductivity_rho_t(222.0, 647.35)));
+        assert_eq!(thermal_conductivity_rho_t_ratio(222_i64, (12_947, 20)), super::super::thermal_conductivity_rho_t(222.0, 647.35));
         let big = thermal_conductivity_rho_t_ratio(9_007_199_254_740_993_i64, (12_947, 20));
         assert_eq!(big.err(), Some(number::refused("rho")));
     }

@@ -25,14 +25,14 @@ mod tests {
 
     #[test]
     fn b23_pressure_forms() {
-        assert_eq!(b23_pressure_ratio(700_i64), Ok(super::super::b23_pressure(700.0)));
+        assert_eq!(b23_pressure_ratio(700_i64), super::super::b23_pressure(700.0));
         let big = b23_pressure_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 
     #[test]
     fn b23_temperature_forms() {
-        assert_eq!(b23_temperature_ratio(30_i64), Ok(super::super::b23_temperature(30.0)));
+        assert_eq!(b23_temperature_ratio(30_i64), super::super::b23_temperature(30.0));
         let big = b23_temperature_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
