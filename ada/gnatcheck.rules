@@ -1,4 +1,4 @@
 +RGOTO_Statements
-+RAbortable_Parts
++RAbort_Statements
 +RRecursive_Subprograms
-+RComplexity_Statements : 20
++RMetrics_Cyclomatic_Complexity:20
