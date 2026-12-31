@@ -111,7 +111,17 @@ def page_faults(text: str, fname: str) -> list[str]:
     if fname not in NO_FUNCTIONS and "\n## Release notes" not in "\n" + text:
         faults.append("## Release notes missing")
     body = text.split("\n## Technical notes", 1)[0]
-    return faults + ["banned text: " + b for b in BANNED if b in body]
+    faults.extend("banned text: " + b for b in BANNED if b in body)
+    registry_claim = re.compile(
+        r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+        re.IGNORECASE,
+    )
+    faults.extend(
+        f"registry availability claim at line {line_no}"
+        for line_no, line in enumerate(text.splitlines(), 1)
+        if registry_claim.search(line)
+    )
+    return faults
 
 
 def guide_faults(text: str) -> list[str]:
@@ -232,6 +242,7 @@ def self_test() -> int:
         "differ": page.replace("Tells length.", "Gives length."),
         "no section": page.replace("### RafterLength", "### Other"),
         "excuse": page.replace("Not in this language: slope", ""),
+        "registry availability": page.replace("None.", "The package is not on NuGet yet."),
     }
     for key, bad in cases.items():
         assert check_user_page(bad, "README.md", names, paras), key
