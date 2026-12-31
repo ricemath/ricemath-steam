@@ -13,7 +13,8 @@ use tool_present::tool_present;
 
 fn workflows_dir() -> Option<PathBuf> {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
-    if dir.is_dir() {
+    if dir.parent().expect(".github folder").is_dir() {
+        assert!(dir.is_dir(), "the .github folder must contain workflows");
         Some(dir)
     } else {
         eprintln!("SKIP: no .github/workflows folder here");

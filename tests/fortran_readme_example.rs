@@ -19,6 +19,15 @@ fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+fn fortran_sources_present() -> bool {
+    if repo_root().join("fortran").is_dir() {
+        true
+    } else {
+        eprintln!("SKIP: no fortran folder here");
+        false
+    }
+}
+
 fn example_section(readme: &str) -> String {
     let start = readme
         .find(SECTION_START)
@@ -146,7 +155,7 @@ fn compile_and_run(root: &Path, dir: &Path, program: &Path) -> String {
 #[test]
 fn readme_program_matches_example_file() {
     let root = repo_root();
-    if !root.join("fortran/README.md").exists() {
+    if !fortran_sources_present() {
         return;
     }
     let readme = fs::read_to_string(root.join("fortran/README.md")).expect("README");
@@ -158,13 +167,10 @@ fn readme_program_matches_example_file() {
 
 #[test]
 fn readme_program_compiles_runs_and_prints_the_output_block() {
-    if !gfortran_available() {
+    if !fortran_sources_present() || !gfortran_available() {
         return;
     }
     let root = repo_root();
-    if !root.join("fortran/README.md").exists() {
-        return;
-    }
     let readme = fs::read_to_string(root.join("fortran/README.md")).expect("README");
     let section = example_section(&readme);
     let program = fenced_block(&section, "fortran");
@@ -182,7 +188,7 @@ fn readme_program_compiles_runs_and_prints_the_output_block() {
 
 #[test]
 fn changed_number_in_output_block_fails() {
-    if !gfortran_available() {
+    if !fortran_sources_present() || !gfortran_available() {
         return;
     }
     let root = repo_root();
