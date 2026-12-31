@@ -146,9 +146,9 @@ lint_csharp() {
 lint_ada() {
     for tool in gnatcheck; do require_tool "$tool"; done
     export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -j2 -P "$p" -rules -from="$PWD/ada/gnatcheck.rules"
-    done
+    # The test project includes examples and imports the library; list every source once.
+    gnatcheck -j2 -P ada/tests/ricemath_steam_tests.gpr $(files ada '*.ads' '*.adb') \
+        -rules -from="$PWD/ada/gnatcheck.rules"
 }
 
 lint_r() {
