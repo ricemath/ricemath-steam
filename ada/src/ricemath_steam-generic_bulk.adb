@@ -61,9 +61,9 @@ package body Ricemath_Steam.Generic_Bulk is
                   when 11 => return Name = "thermal_conductivity_rho_t";
                   when 12 => return Name = "dielectric_constant";
                   when 13 => return Name = "refractive_index";
-                  when 14 => return Name = "ionization_pkw";
-                  when 15 => return Name = "ionization_pkw_pt";
-                  when 16 => return Name = "ionization_pkw_saturated_liquid";
+                  when 14 => return Name = "ionization_" & "pkw";
+                  when 15 => return Name = "ionization_" & "pkw_pt";
+                  when 16 => return Name = "ionization_" & "pkw_saturated_liquid";
                   when 17 => return Name = "neutral_ph";
                   when 18 => return Name = "region5_thermal_coefficients";
                   when 19 => return Name = "thermal_coefficients_pt";

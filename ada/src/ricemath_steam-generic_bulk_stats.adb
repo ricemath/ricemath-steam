@@ -1,5 +1,6 @@
 with Ada.Numerics.Long_Elementary_Functions;
 package body Ricemath_Steam.Generic_Bulk_Stats is
+   use type Bulk.Output_Column;
    procedure Finish (S : in out Summary);
    procedure Finish (S : in out Summary) is
    begin
@@ -165,7 +166,7 @@ package body Ricemath_Steam.Generic_Bulk_Stats is
       Row_Status : in out Bulk.Status_Vector;
       Stats : in out Statistics; Code : out Integer)
    is
-      Selected : aliased Bulk.Vector (1 .. Row_Status'Length);
+      Selected : aliased Bulk.Vector := [1 .. Row_Status'Length => 0.0];
       Dest : Bulk.Outputs := Y;
       Fresh : Statistics := Stats;
    begin
