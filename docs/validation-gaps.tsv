@@ -1,0 +1,33 @@
+# function	reason (functions that docs/validation-report.json has no entry for)
+batch_kernel	gives a text
+call_batch	C interface with pointers; results compared bit for bit with the plain calls in tests/bulk.rs
+call_batch_stats	C interface with pointers; counts and sums checked in tests/bulk_statistics.rs
+dielectric_constant	no reference rows in a data file: the release table values are constants of tests/dielectric.rs
+error_kind	exact whole numbers: compared in tests/bulk.rs
+error_kind_name	gives a text
+force_scalar_kernel	switch of the kernel; no result value
+function_count	exact whole number: compared in tests/bulk.rs
+function_id	exact whole numbers: compared in tests/bulk.rs
+function_shape	exact whole numbers: compared in tests/bulk.rs
+ionization_pkw	no reference rows in a data file: the release values are constants of tests/ionization.rs
+ionization_pkw_pt	no reference rows in a data file: the release values are constants of tests/ionization.rs
+ionization_pkw_saturated_liquid	no reference rows in a data file: the release values are constants of tests/ionization.rs
+neutral_ph	derived from ionization_pkw; checked in tests/ionization.rs
+note_text	gives a text
+pressures_ts	inverse of the forward states; round trip in tests/state_pairs.rs
+property	selects a result of state_from; same bits as the state functions in tests/by_name.rs
+property_text	selects a result of state_from by name; same bits as property in tests/by_name.rs
+refractive_index	no reference rows in a data file: the release table values are constants of tests/refractive.rs
+state_from	selects a state function by the input pair; same bits in tests/by_name.rs
+state_hs	inverse of the forward states; round trip in tests/state_pairs.rs
+state_pv	inverse of the forward states; round trip in tests/state_pairs.rs
+state_px	wet state; checked against saturation values in tests/state_pairs.rs
+state_trho	inverse of the forward states; round trip in tests/state_pairs.rs
+state_ts	inverse of the forward states; round trip in tests/state_pairs.rs
+state_tv	inverse of the forward states; round trip in tests/state_pairs.rs
+state_tx	wet state; checked against saturation values in tests/state_pairs.rs
+stats_merge	counts and sums: exact whole numbers, checked in tests/bulk_statistics.rs
+steam_state	record of other results; checked in tests/whole_task.rs
+summary_merge	counts and sums: exact whole numbers, checked in tests/bulk_statistics.rs
+thermal_conductivity	open fault: the f32 reference row (p 25, t 273.15) gives OutOfRange t; no f32 entry is possible
+version	gives a text

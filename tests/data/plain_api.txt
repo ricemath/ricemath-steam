@@ -11,6 +11,24 @@ bits b23::b23_temperature f32 2	444eca62
 bits b23::b23_temperature f64 0	40844e47121ad6b1
 bits b23::b23_temperature f64 1	4086e40ab03ec702
 bits b23::b23_temperature f64 2	4089d94c39c56b0e
+bits by_name::property f32 0	4041ace3c0000000
+bits by_name::property f32 1	408f2ed2e0000000
+bits by_name::property f32 2	3fdbd92f60000000
+bits by_name::property f64 0	4041ace3bbc6dde2
+bits by_name::property f64 1	408f2ed2d242236c
+bits by_name::property f64 2	3fdbd92f49107caa
+bits by_name::property_text f32 0	4041ace3c0000000
+bits by_name::property_text f32 1	408f2ed2e0000000
+bits by_name::property_text f32 2	3fdbd92f60000000
+bits by_name::property_text f64 0	4041ace3bbc6dde2
+bits by_name::property_text f64 1	408f2ed2d242236c
+bits by_name::property_text f64 2	3fdbd92f49107caa
+bits by_name::state_from f32 0	41200000 442f0000 420d671e 3ce7bc33 4534e6b4 454694c8 40ca927b 4037f42c 3ff78a3d 44168e8f
+bits by_name::state_from f32 1	40400000 43960000 44797697 3a835aa1 42e0a64f 42e6a99d 3ec8dadd 40858951 4083e0e2 44bc77a8
+bits by_name::state_from f32 2	3dcccccd 43fa0000 3edec97b 40131509 4528ac50 4537095e 40fe3b4b 3ffd97b4 3fc10dc0 4409134f
+bits by_name::state_from f64 0	4024000000000000 4085e00000000000 4041ace3bbc6dde2 3f9cf78668d3efb8 40a69cd67d8b074f 40a8d298f6ba72b2 4019524f5a05dc6c 4006fe857e92b104 3ffef147abb10ff3 4082d1d1e3e625eb
+bits by_name::state_from f64 1	4008000000000000 4072c00000000000 408f2ed2d242236c 3f506b542c2716d9 405c14c9d15cdded 405cd53393c24800 3fd91b5b9df0aa11 4010b12a1b2185ce 40107c1c45ee85f3 40978ef4f361257f
+bits by_name::state_from f64 2	3fb999999999999a 407f400000000000 3fdbd92f49107caa 400262a12f8c451d 40a51589f319c43c 40a6e12bb0be76fc 401fc76959b8bdb2 3fffb2f67c3376a2 3ff821b7f487ad41 40812269efa7b0f4
 bits conductivity::thermal_conductivity_background f32 0	3c98153e
 bits conductivity::thermal_conductivity_background f32 1	3e0300fa
 bits conductivity::thermal_conductivity_background f32 2	3ec472e4
@@ -35,6 +53,30 @@ bits dielectric::dielectric_constant f32 2	3fdcb362
 bits dielectric::dielectric_constant f64 0	4053821f9758b0e2
 bits dielectric::dielectric_constant f64 1	403cc35ab3c4b659
 bits dielectric::dielectric_constant f64 2	3ffb966c4fd6c1ad
+bits ionization::ionization_pkw f32 0	415e81bb
+bits ionization::ionization_pkw f32 1	4136d5d8
+bits ionization::ionization_pkw f32 2	414737bf
+bits ionization::ionization_pkw f64 0	402bd037598a24e2
+bits ionization::ionization_pkw f64 1	4026dabb02f5ffa2
+bits ionization::ionization_pkw f64 2	4028e6f7d5cfa6ea
+bits ionization::ionization_pkw_pt f32 0	415d91c4
+bits ionization::ionization_pkw_pt f32 1	413162fc
+bits ionization::ionization_pkw_pt f32 2	413267e7
+bits ionization::ionization_pkw_pt f64 0	402bb23876441212
+bits ionization::ionization_pkw_pt f64 1	40262c5f8411295a
+bits ionization::ionization_pkw_pt f64 2	40264cfcddded9c2
+bits ionization::ionization_pkw_saturated_liquid f32 0	415ef1a2
+bits ionization::ionization_pkw_saturated_liquid f32 1	4136f0aa
+bits ionization::ionization_pkw_saturated_liquid f32 2	41377af5
+bits ionization::ionization_pkw_saturated_liquid f64 0	402bde344d28b582
+bits ionization::ionization_pkw_saturated_liquid f64 1	4026de153e00de62
+bits ionization::ionization_pkw_saturated_liquid f64 2	4026ef5ea74eb492
+bits ionization::neutral_ph f32 0	40dd91c4
+bits ionization::neutral_ph f32 1	40b162fc
+bits ionization::neutral_ph f32 2	40b267e7
+bits ionization::neutral_ph f64 0	401bb23876441212
+bits ionization::neutral_ph f64 1	40162c5f8411295a
+bits ionization::neutral_ph f64 2	40164cfcddded9c2
 bits refractive::refractive_index f32 0	3faab990
 bits refractive::refractive_index f32 1	3fa21dcb
 bits refractive::refractive_index f32 2	3f83fc47
@@ -197,6 +239,54 @@ bits select::wet_properties_px f32 2	3c638be8 450d1302 4515c124 40a1a9e7
 bits select::wet_properties_px f64 0	3fdb2788d201ddc2 408d5b167a468e02 408eae84a887a557 40068871015e9097
 bits select::wet_properties_px f64 1	3fb9055c8722c682 409a20a70c116edc 409ba79ad1d0ee3a 40117262d74e108e
 bits select::wet_properties_px f64 2	3f8c717cf4139f30 40a1a260392e7893 40a2b824816e0831 4014353ce2fa59cb
+bits state_pairs::pressures_ts f32 0	3f800000 00000000
+bits state_pairs::pressures_ts f32 1	411fffff 00000000
+bits state_pairs::pressures_ts f32 2	41200001 00000000
+bits state_pairs::pressures_ts f64 0	3ff0000000000000 0000000000000000
+bits state_pairs::pressures_ts f64 1	4024000000000000 0000000000000000
+bits state_pairs::pressures_ts f64 2	4024000000000000 0000000000000000
+bits state_pairs::state_hs f32 0	3f800002 442f0001 40485c1d 3ea38bb7 453ba358 454f9a26 40f19af4 4008ba89 3fd271fc 44202541
+bits state_pairs::state_hs f32 1	411ffffe 43960000 447a3cc2 3a82f29c 42df8267 42f37d8c 3ec7d8fc 4084ef0a 40832a7d 44bdddba
+bits state_pairs::state_hs f32 2	41200003 44610001 41c8fd28 3d2308ad 454ddb13 4566bb96 40df528e 401cae7b 3fec62e1 4431b090
+bits state_pairs::state_hs f64 0	3ff0000000000000 4085e00000000003 40090b8367b6b759 3fd4717719fcdd45 40a7746aed46a54a 40a9f344b732c34c 401e335e7f395f26 4001175123332be8 3ffa4e3f77faf85c 408404a819336768
+bits state_pairs::state_hs f64 1	4024000000000000 4072c00000000000 408f47983f445afa 3f505e5372021332 405bf04cec2643d2 405e6fb187bbb4e0 3fd8fb1f7fd3cb3f 40109de1400006c3 4010654f90a6a0c7 4097bbb74a628cbc
+bits state_pairs::state_hs f64 2	4024000000000000 408c200000000002 40391fa49a3195ba 3fa46115ea3ff0b3 40a9bb624fcc284a 40acd772b7da89f5 401bea51c29bd419 400395cf49f23511 3ffd8c5c12dc8b84 40863611f7444206
+bits state_pairs::state_pv f32 0	3f800000 442f0000 40485c1b 3ea38bb9 453ba357 454f9a26 40f19af4 4008ba89 3fd271fc 44202541
+bits state_pairs::state_pv f32 1	41200000 43960006 447a3cc1 3a82f29c 42df82c9 42f37dee 3ec7d94f 4084ef0a 40832a7b 44bdddbe
+bits state_pairs::state_pv f32 2	41200000 44610000 41c8fd25 3d2308af 454ddb12 4566bb96 40df528e 401cae7a 3fec62e1 4431b090
+bits state_pairs::state_pv f64 0	3ff0000000000000 4085e00000000000 40090b8367b6b75d 3fd4717719fcdd42 40a7746aed46a548 40a9f344b732c34a 401e335e7f395f26 4001175123332bed 3ffa4e3f77faf864 408404a819336765
+bits state_pairs::state_pv f64 1	4024000000000000 4072c00000000006 408f47983f445af8 3f505e5372021333 405bf04cec26446c 405e6fb187bbb57a 3fd8fb1f7fd3cbc6 40109de1400006c3 4010654f90a6a0c5 4097bbb74a628cc1
+bits state_pairs::state_pv f64 2	4024000000000000 408c200000000004 40391fa49a3195b9 3fa46115ea3ff0b4 40a9bb624fcc284b 40acd772b7da89f6 401bea51c29bd41c 400395cf49f23510 3ffd8c5c12dc8b81 40863611f7444207
+bits state_pairs::state_px f32 0	3dcccccd 43ba60c2 4016d748 3ed93c46 446ad8b4 44757425 40344388 7fc00000 7fc00000 7fc00000
+bits state_pairs::state_px f32 1	3f800000 43e28490 4123b3ef 3dc82ae4 44d10538 44dd3cd7 408b9317 7fc00000 7fc00000 7fc00000
+bits state_pairs::state_px f32 2	41200000 44120991 42900177 3c638be8 450d1302 4515c124 40a1a9e7 7fc00000 7fc00000 7fc00000
+bits state_pairs::state_px f64 0	3fb999999999999a 40774c183e1d2222 4002dae8fd8d2111 3fdb2788d201ddc2 408d5b167a468e02 408eae84a887a557 40068871015e9097 7ff8000000000000 7ff8000000000000 7ff8000000000000
+bits state_pairs::state_px f64 1	3ff0000000000000 407c5091f3454071 4024767dd8a6ad3b 3fb9055c8722c682 409a20a70c116edc 409ba79ad1d0ee3a 40117262d74e108e 7ff8000000000000 7ff8000000000000 7ff8000000000000
+bits state_pairs::state_px f64 2	4024000000000000 4082413226c38686 4052002eee05ef19 3f8c717cf4139f30 40a1a260392e7893 40a2b824816e0831 4014353ce2fa59cb 7ff8000000000000 7ff8000000000000 7ff8000000000000
+bits state_pairs::state_trho f32 0	3f800000 442f0000 40485c1b 3ea38bb9 453ba357 454f9a26 40f19af4 4008ba89 3fd271fc 44202541
+bits state_pairs::state_trho f32 1	411fff86 43960000 447a3cc1 3a82f29c 42df8269 42f37d7e 3ec7d8fd 4084ef0b 40832a7d 44bdddb9
+bits state_pairs::state_trho f32 2	41200000 44610000 41c8fd25 3d2308af 454ddb12 4566bb96 40df528e 401cae7a 3fec62e1 4431b090
+bits state_pairs::state_trho f64 0	3ff0000000000000 4085e00000000000 40090b8367b6b75d 3fd4717719fcdd42 40a7746aed46a548 40a9f344b732c34a 401e335e7f395f26 4001175123332bed 3ffa4e3f77faf864 408404a819336765
+bits state_pairs::state_trho f64 1	4024000000000000 4072c00000000000 408f47983f445afa 3f505e5372021332 405bf04cec2643d2 405e6fb187bbb4e0 3fd8fb1f7fd3cb3f 40109de1400006c3 4010654f90a6a0c7 4097bbb74a628cbc
+bits state_pairs::state_trho f64 2	4024000000000000 408c200000000000 40391fa49a3195bb 3fa46115ea3ff0b2 40a9bb624fcc284a 40acd772b7da89f5 401bea51c29bd419 400395cf49f2350c 3ffd8c5c12dc8b78 40863611f7444207
+bits state_pairs::state_ts f32 0	3f800000 442f0000 40485c1b 3ea38bb9 453ba357 454f9a26 40f19af4 4008ba89 3fd271fc 44202541
+bits state_pairs::state_ts f32 1	411fffff 43960000 447a3cc2 3a82f29c 42df8267 42f37d8c 3ec7d8fc 4084ef0a 40832a7d 44bdddba
+bits state_pairs::state_ts f32 2	41200001 44610000 41c8fd26 3d2308ae 454ddb12 4566bb96 40df528e 401cae7a 3fec62e1 4431b090
+bits state_pairs::state_ts f64 0	3ff0000000000000 4085e00000000000 40090b8367b6b75d 3fd4717719fcdd42 40a7746aed46a548 40a9f344b732c34a 401e335e7f395f26 4001175123332bed 3ffa4e3f77faf864 408404a819336765
+bits state_pairs::state_ts f64 1	4024000000000000 4072c00000000000 408f47983f445afa 3f505e5372021332 405bf04cec2643d2 405e6fb187bbb4e0 3fd8fb1f7fd3cb3f 40109de1400006c3 4010654f90a6a0c7 4097bbb74a628cbc
+bits state_pairs::state_ts f64 2	4024000000000000 408c200000000000 40391fa49a3195bb 3fa46115ea3ff0b2 40a9bb624fcc284a 40acd772b7da89f5 401bea51c29bd419 400395cf49f2350c 3ffd8c5c12dc8b78 40863611f7444207
+bits state_pairs::state_tv f32 0	3f800000 442f0000 40485c1b 3ea38bb9 453ba357 454f9a26 40f19af4 4008ba89 3fd271fc 44202541
+bits state_pairs::state_tv f32 1	411fff86 43960000 447a3cc1 3a82f29c 42df8269 42f37d7e 3ec7d8fd 4084ef0b 40832a7d 44bdddb9
+bits state_pairs::state_tv f32 2	41200000 44610000 41c8fd25 3d2308af 454ddb12 4566bb96 40df528e 401cae7a 3fec62e1 4431b090
+bits state_pairs::state_tv f64 0	3ff0000000000000 4085e00000000000 40090b8367b6b75d 3fd4717719fcdd42 40a7746aed46a548 40a9f344b732c34a 401e335e7f395f26 4001175123332bed 3ffa4e3f77faf864 408404a819336765
+bits state_pairs::state_tv f64 1	4024000000000000 4072c00000000000 408f47983f445afa 3f505e5372021332 405bf04cec2643d2 405e6fb187bbb4e0 3fd8fb1f7fd3cb3f 40109de1400006c3 4010654f90a6a0c7 4097bbb74a628cbc
+bits state_pairs::state_tv f64 2	4024000000000000 408c200000000000 40391fa49a3195bb 3fa46115ea3ff0b2 40a9bb624fcc284a 40acd772b7da89f5 401bea51c29bd419 400395cf49f2350c 3ffd8c5c12dc8b78 40863611f7444207
+bits state_pairs::state_tx f32 0	3b67c620 43960000 3dd19817 411c571c 442bd63e 443479e3 401b2688 7fc00000 7fc00000 7fc00000
+bits state_pairs::state_tx f32 1	3f6e9a3f 43e10000 41192406 3dd5f920 44d00f23 44dc3b42 408b7d9e 7fc00000 7fc00000 7fc00000
+bits state_pairs::state_tx f32 2	41458250 44160000 42bb2bf7 3c2f11b5 450cce51 45150cc6 409f82fa 7fc00000 7fc00000 7fc00000
+bits state_pairs::state_tx f64 0	3f6cf8c3fbc8dfb6 4072c00000000000 3fba3302e78a4bb5 40238ae388f6af7a 40857ac7c073622e 40868f3c67f8dec9 400364d10ef70f6d 7ff8000000000000 7ff8000000000000 7ff8000000000000
+bits state_pairs::state_tx f64 1	3fedd347d02d5b34 407c200000000000 40232480bed7df18 3fbabf23f859edbe 409a01e454016c00 409b876834eb3e72 40116fb3cc895f24 7ff8000000000000 7ff8000000000000 7ff8000000000000
+bits state_pairs::state_tx f64 2	4028b04a001b53ca 4082c00000000000 4057657ee866b2ec 3f85e236939d1b8f 40a199ca16459063 40a2a198bcc2730e 4013f05f393fb071 7ff8000000000000 7ff8000000000000 7ff8000000000000
 bits surface::surface_tension f32 0	3d92d017
 bits surface::surface_tension f32 1	3d2faeff
 bits surface::surface_tension f32 2	3c0939dc
@@ -209,6 +299,12 @@ bits viscosity::viscosity f32 2	38727125
 bits viscosity::viscosity f64 0	3ee3c6d6241234c2
 bits viscosity::viscosity f64 1	3eefc81a1b04a29d
 bits viscosity::viscosity f64 2	3f0e4e249e953dc2
+bits whole_task::steam_state f32 0	40400000 43960000 44797697 3a835aa1 42e0a64f 42e6a99d 3ec8dadd 40858951 4083e0e2 44bc77a8
+bits whole_task::steam_state f32 1	3dcccccd 43fa0000 3edec97b 40131509 4528ac50 4537095e 40fe3b4b 3ffd97b4 3fc10dc0 4409134f
+bits whole_task::steam_state f32 2	41200000 44610000 41c8fd25 3d2308af 454ddb12 4566bb96 40df528e 401cae7a 3fec62e1 4431b090
+bits whole_task::steam_state f64 0	4008000000000000 4072c00000000000 408f2ed2d242236c 3f506b542c2716d9 405c14c9d15cdded 405cd53393c24800 3fd91b5b9df0aa11 4010b12a1b2185ce 40107c1c45ee85f3 40978ef4f361257f
+bits whole_task::steam_state f64 1	3fb999999999999a 407f400000000000 3fdbd92f49107caa 400262a12f8c451d 40a51589f319c43c 40a6e12bb0be76fc 401fc76959b8bdb2 3fffb2f67c3376a2 3ff821b7f487ad41 40812269efa7b0f4
+bits whole_task::steam_state f64 2	4024000000000000 408c200000000000 40391fa49a3195bb 3fa46115ea3ff0b2 40a9bb624fcc284a 40acd772b7da89f5 401bea51c29bd419 400395cf49f2350c 3ffd8c5c12dc8b78 40863611f7444207
 c rm_steam_b23_pressure	int32_t rm_steam_b23_pressure(double t, double *out, rm_steam_error_detail *detail);
 c rm_steam_b23_pressure_f32	int32_t rm_steam_b23_pressure_f32(float t, float *out, rm_steam_error_detail *detail);
 c rm_steam_b23_temperature	int32_t rm_steam_b23_temperature(double p, double *out, rm_steam_error_detail *detail);
@@ -310,12 +406,19 @@ rust batch::batch_kernel	pub fn batch_kernel() -> &'static str
 rust batch::force_scalar_kernel	pub fn force_scalar_kernel(on: bool)
 rust batch::saturation_pressure_batch	pub fn saturation_pressure_batch<T: Float>( input: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
 rust batch::saturation_temperature_batch	pub fn saturation_temperature_batch<T: Float>( input: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+rust by_name::property	pub fn property<T: Float>( output: Property, input1: Property, value1: T, input2: Property, value2: T, ) -> Result<f64, Error>
+rust by_name::property_text	pub fn property_text<T: Float>( output: &str, input1: &str, value1: T, input2: &str, value2: T, ) -> Result<f64, Error>
+rust by_name::state_from	pub fn state_from<T: Float>( input1: Property, value1: T, input2: Property, value2: T, ) -> Result<State<T>, Error>
 rust conductivity::thermal_conductivity_background	pub fn thermal_conductivity_background<T: Float>(rho: T, t: T) -> Result<T, Error>
 rust conductivity_critical::thermal_conductivity	pub fn thermal_conductivity<T: Float>(p: T, t: T) -> Result<T, Error>
 rust conductivity_critical::thermal_conductivity_rho_t	pub fn thermal_conductivity_rho_t<T: Float>(rho: T, t: T) -> Result<T, Error>
 rust dielectric::dielectric_constant	pub fn dielectric_constant<T: Float>(t: T, rho: T) -> Result<T, Error>
 rust float::from_f64	fn from_f64(v: f64) -> Self
 rust float::to_f64	fn to_f64(self) -> f64
+rust ionization::ionization_pkw	pub fn ionization_pkw<T: Float>(t: T, rho: T) -> Result<T, Error>
+rust ionization::ionization_pkw_pt	pub fn ionization_pkw_pt<T: Float>(p: T, t: T) -> Result<T, Error>
+rust ionization::ionization_pkw_saturated_liquid	pub fn ionization_pkw_saturated_liquid<T: Float>(t: T) -> Result<T, Error>
+rust ionization::neutral_ph	pub fn neutral_ph<T: Float>(p: T, t: T) -> Result<T, Error>
 rust refractive::refractive_index	pub fn refractive_index<T: Float>(t: T, rho: T, wavelength: T) -> Result<T, Error>
 rust region1::region1	pub fn region1<T: Float>(p: T, t: T) -> Result<State<T>, Error>
 rust region2::region2	pub fn region2<T: Float>(p: T, t: T) -> Result<State<T>, Error>
@@ -343,5 +446,14 @@ rust select::state_ps	pub fn state_ps<T: Float>(p: T, s: T) -> Result<State<T>, 
 rust select::state_pt	pub fn state_pt<T: Float>(p: T, t: T) -> Result<State<T>, Error>
 rust select::thermal_coefficients_pt	pub fn thermal_coefficients_pt<T: Float>(p: T, t: T) -> Result<[T; 3], Error>
 rust select::wet_properties_px	pub fn wet_properties_px<T: Float>(p: T, x: T) -> Result<[T; 4], Error>
+rust state_pairs::pressures_ts	pub fn pressures_ts<T: Float>(t: T, s: T) -> Result<(T, Option<T>), Error>
+rust state_pairs::state_hs	pub fn state_hs<T: Float>(h: T, s: T) -> Result<State<T>, Error>
+rust state_pairs::state_pv	pub fn state_pv<T: Float>(p: T, v: T) -> Result<State<T>, Error>
+rust state_pairs::state_px	pub fn state_px<T: Float>(p: T, x: T) -> Result<State<T>, Error>
+rust state_pairs::state_trho	pub fn state_trho<T: Float>(t: T, rho: T) -> Result<State<T>, Error>
+rust state_pairs::state_ts	pub fn state_ts<T: Float>(t: T, s: T) -> Result<State<T>, Error>
+rust state_pairs::state_tv	pub fn state_tv<T: Float>(t: T, v: T) -> Result<State<T>, Error>
+rust state_pairs::state_tx	pub fn state_tx<T: Float>(t: T, x: T) -> Result<State<T>, Error>
 rust surface::surface_tension	pub fn surface_tension<T: Float>(t: T) -> Result<T, Error>
 rust viscosity::viscosity	pub fn viscosity<T: Float>(rho: T, t: T) -> Result<T, Error>
+rust whole_task::steam_state	pub fn steam_state<T: Float>(p: T, t: T) -> Result<SteamState<T>, Error>

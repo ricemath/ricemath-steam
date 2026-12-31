@@ -210,10 +210,156 @@ fn calls<T: Bits>(out: &mut Snapshot, typ: &str) {
     call!(select::wet_properties_px; (0.1,0.25),(1.0,0.5),(10.0,0.75));
 }
 
+/// Calls of the functions that the macro of `calls` cannot take: more than two arguments of other types, or a result of another form.
+fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) {
+    use ricemath_steam::{ionization, state_pairs};
+    let f = T::from_f64;
+    record_many(
+        out,
+        "ionization::ionization_pkw",
+        typ,
+        [(300.0, 1000.0), (500.0, 800.0), (600.0, 500.0)]
+            .map(|(t, rho)| ionization::ionization_pkw(f(t), f(rho))),
+    );
+    record_many(
+        out,
+        "ionization::ionization_pkw_pt",
+        typ,
+        [(25.0, 300.0), (25.0, 500.0), (30.0, 600.0)]
+            .map(|(p, t)| ionization::ionization_pkw_pt(f(p), f(t))),
+    );
+    record_many(
+        out,
+        "ionization::ionization_pkw_saturated_liquid",
+        typ,
+        [300.0, 450.0, 600.0].map(|t| ionization::ionization_pkw_saturated_liquid(f(t))),
+    );
+    record_many(
+        out,
+        "ionization::neutral_ph",
+        typ,
+        [(25.0, 300.0), (25.0, 500.0), (30.0, 600.0)]
+            .map(|(p, t)| ionization::neutral_ph(f(p), f(t))),
+    );
+    record_many(
+        out,
+        "state_pairs::state_px",
+        typ,
+        [(0.1, 0.25), (1.0, 0.5), (10.0, 0.75)].map(|(p, x)| state_pairs::state_px(f(p), f(x))),
+    );
+    record_many(
+        out,
+        "state_pairs::state_tx",
+        typ,
+        [(300.0, 0.25), (450.0, 0.5), (600.0, 0.75)]
+            .map(|(t, x)| state_pairs::state_tx(f(t), f(x))),
+    );
+}
+
+/// Calls of the inverse functions: their inputs come from forward states, so that each one has a solution.
+fn inverse_calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
+    use ricemath_steam::{state_pairs, whole_task};
+    let f = T::from_f64;
+    // Inputs of the inverse functions come from forward states of the library, so that each one has a solution.
+    let forward: [State<f64>; 3] = [
+        ricemath_steam::region2(1.0, 700.0)?,
+        ricemath_steam::region1(10.0, 300.0)?,
+        ricemath_steam::region2(10.0, 900.0)?,
+    ];
+    let g = |x: f64| f(x);
+    record_many(
+        out,
+        "state_pairs::state_ts",
+        typ,
+        forward.map(|s| state_pairs::state_ts(g(s.t), g(s.s))),
+    );
+    record_many(
+        out,
+        "state_pairs::state_tv",
+        typ,
+        forward.map(|s| state_pairs::state_tv(g(s.t), g(s.v))),
+    );
+    record_many(
+        out,
+        "state_pairs::state_trho",
+        typ,
+        forward.map(|s| state_pairs::state_trho(g(s.t), g(s.rho))),
+    );
+    record_many(
+        out,
+        "state_pairs::state_pv",
+        typ,
+        forward.map(|s| state_pairs::state_pv(g(s.p), g(s.v))),
+    );
+    record_many(
+        out,
+        "state_pairs::state_hs",
+        typ,
+        forward.map(|s| state_pairs::state_hs(g(s.h), g(s.s))),
+    );
+    record_many(
+        out,
+        "state_pairs::pressures_ts",
+        typ,
+        forward.map(|s| {
+            state_pairs::pressures_ts(g(s.t), g(s.s))
+                .map(|(first, second)| [first, second.unwrap_or_else(|| f(0.0))])
+        }),
+    );
+    record_many(
+        out,
+        "whole_task::steam_state",
+        typ,
+        [(3.0, 300.0), (0.1, 500.0), (10.0, 900.0)]
+            .map(|(p, t)| whole_task::steam_state(f(p), f(t)).map(|s| s.state)),
+    );
+    Ok(())
+}
+
+/// Calls of the functions that select by property name.
+fn by_name_calls<T: Bits>(out: &mut Snapshot, typ: &str) {
+    use ricemath_steam::by_name::{Property, property, property_text, state_from};
+    let f = T::from_f64;
+    record_many(
+        out,
+        "by_name::state_from",
+        typ,
+        [(10.0, 700.0), (3.0, 300.0), (0.1, 500.0)]
+            .map(|(p, t)| state_from(Property::Pressure, f(p), Property::Temperature, f(t))),
+    );
+    record_many(
+        out,
+        "by_name::property",
+        typ,
+        [(10.0, 700.0), (3.0, 300.0), (0.1, 500.0)].map(|(p, t)| {
+            property(
+                Property::Density,
+                Property::Pressure,
+                f(p),
+                Property::Temperature,
+                f(t),
+            )
+        }),
+    );
+    record_many(
+        out,
+        "by_name::property_text",
+        typ,
+        [(10.0, 700.0), (3.0, 300.0), (0.1, 500.0)]
+            .map(|(p, t)| property_text("D", "P", f(p), "T", f(t))),
+    );
+}
+
 pub(crate) fn snapshot() -> Result<Snapshot, Box<dyn core::error::Error>> {
     let mut out = signatures()?;
     calls::<f64>(&mut out, "f64");
     calls::<f32>(&mut out, "f32");
+    more_calls::<f64>(&mut out, "f64");
+    more_calls::<f32>(&mut out, "f32");
+    inverse_calls::<f64>(&mut out, "f64")?;
+    inverse_calls::<f32>(&mut out, "f32")?;
+    by_name_calls::<f64>(&mut out, "f64");
+    by_name_calls::<f32>(&mut out, "f32");
     Ok(out)
 }
 
