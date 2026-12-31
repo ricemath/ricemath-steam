@@ -1,7 +1,6 @@
 with Ricemath_Steam.Generic_Region3;
 with Ricemath_Steam.Generic_Region4;
 with Ricemath_Steam.Generic_Viscosity;
-with Ricemath_Steam.Generic_Conductivity;
 with Ricemath_Steam.Generic_Conductivity_Critical;
 with Ricemath_Steam.Core_Texts;
 package body Ricemath_Steam.Generic_Whole is
@@ -9,7 +8,6 @@ package body Ricemath_Steam.Generic_Whole is
    package R3 is new Generic_Region3 (Real);
    package R4 is new Generic_Region4 (Real);
    package V is new Generic_Viscosity (Real);
-   package K is new Generic_Conductivity (Real);
    package KC is new Generic_Conductivity_Critical (Real);
    Reason : aliased constant String :=
      "region3 below 647.096 K needs the density, use region3";
@@ -84,25 +82,13 @@ package body Ricemath_Steam.Generic_Whole is
          end if;
          Answer.Viscosity := Mu.Value;
       end;
-      if Reg.Value = Sel.Three then
-         declare
-            R : constant KC.Core.Values.Real_Result :=
-              KC.Thermal_Conductivity_Rho_T (St.Value.Rho, St.Value.T);
-         begin
-            if R.Ok then
-               Answer.Thermal_Conductivity := (True, R.Value);
-            end if;
-         end;
-      else
-         declare
-            R : constant K.Core.Values.Real_Result :=
-              K.Thermal_Conductivity_Background (St.Value.Rho, St.Value.T);
-         begin
-            if R.Ok then
-               Answer.Thermal_Conductivity := (True, R.Value);
-            end if;
-         end;
-      end if;
+      declare
+         R : constant KC.Core.Values.Real_Result := KC.At_Pt (P, T);
+      begin
+         if R.Ok then
+            Answer.Thermal_Conductivity := (True, R.Value);
+         end if;
+      end;
       return (True, Answer);
    end Steam_State;
 end Ricemath_Steam.Generic_Whole;

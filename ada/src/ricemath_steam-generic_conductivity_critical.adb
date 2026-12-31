@@ -3,6 +3,7 @@ with Ricemath_Steam.Fluid_Texts;
 with Ricemath_Steam.Generic_Conductivity;
 with Ricemath_Steam.Generic_Float;
 with Ricemath_Steam.Generic_Region3;
+with Ricemath_Steam.Generic_Select;
 with Ricemath_Steam.Generic_Viscosity;
 
 package body Ricemath_Steam.Generic_Conductivity_Critical is
@@ -106,6 +107,56 @@ package body Ricemath_Steam.Generic_Conductivity_Critical is
          return (Ok => True, Value => Bg.Value + Lam2);
       end;
    end Total;
+
+   function At_Pt (P, T : Real) return Values.Real_Result is
+      package Sel is new Generic_Select (Long_Float);
+      use type Sel.Region;
+      Reg : constant Sel.Region_Result :=
+        Sel.Region_Of (Long_Float (P), Long_Float (T));
+      St : Wide_R3.Core.Values.State_Result;
+   begin
+      if not Reg.Ok then
+         return (False, Reg.Failure);
+      end if;
+      if Reg.Value = Sel.Three then
+         St := Wide_R3.Region3_Pt (Long_Float (P), Long_Float (T));
+      else
+         declare
+            R : constant Sel.Core.Values.State_Result :=
+              Sel.State_Pt (Long_Float (P), Long_Float (T));
+         begin
+            if not R.Ok then
+               return (False, R.Failure);
+            end if;
+            St := (True, (R.Value.P, R.Value.T, R.Value.Rho, R.Value.V,
+                          R.Value.U, R.Value.H, R.Value.S, R.Value.Cp,
+                          R.Value.Cv, R.Value.W));
+         end;
+      end if;
+      if not St.Ok then
+         return (False, St.Failure);
+      end if;
+      if Reg.Value = Sel.Five then
+         declare
+            R : constant Wide_Bg.Core.Values.Real_Result :=
+              Wide_Bg.Thermal_Conductivity_Background
+                (St.Value.Rho, St.Value.T);
+         begin
+            if not R.Ok then
+               return (False, R.Failure);
+            end if;
+            return Value (R.Value);
+         end;
+      end if;
+      declare
+         R : constant Wide_Mu.Core.Values.Real_Result := Total (St.Value);
+      begin
+         if not R.Ok then
+            return (False, R.Failure);
+         end if;
+         return Value (R.Value);
+      end;
+   end At_Pt;
 
    function Thermal_Conductivity_Rho_T (Rho, T : Real)
      return Values.Real_Result

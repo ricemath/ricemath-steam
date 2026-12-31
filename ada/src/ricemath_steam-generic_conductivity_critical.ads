@@ -7,6 +7,10 @@ package Ricemath_Steam.Generic_Conductivity_Critical
 is
    package Core is new Ricemath_Steam.Generic_Core (Real);
 
+   function At_Pt (P, T : Real) return Core.Values.Real_Result;
+   --  Pressure/temperature composition for bulk and whole-state calls.
+   --  Uses the selected IF97 state with the same enhancement as Rho_T;
+   --  region five uses only the background. Inputs are MPa and K.
    function Thermal_Conductivity_Rho_T (Rho, T : Real)
      return Core.Values.Real_Result;
    --  Thermal conductivity of water in W/(m K) with the critical

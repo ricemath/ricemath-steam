@@ -225,17 +225,7 @@ package body Ricemath_Steam.Generic_Bulk is
          when 17 => return FR_I (I.Neutral_Ph (A (1), A (2)));
          when 20 => return FR_S (S.Quality_Ph (A (1), A (2)));
          when 21 => return FR_S (S.Quality_Ps (A (1), A (2)));
-         when others =>
-            declare
-               St : constant S.Core.Values.State_Result :=
-                 S.State_Pt (A (1), A (2));
-            begin
-               if not St.Ok then
-                  return ([others => Nan], Error_Status (St.Failure));
-               end if;
-               return FR_K (K.Thermal_Conductivity_Background
-                 (St.Value.Rho, St.Value.T));
-            end;
+         when others => return FR_KC (KC.At_Pt (A (1), A (2)));
       end case;
    end Scalar_Row;
    function State_Row (Id : Integer; A : Vector) return Flat;
