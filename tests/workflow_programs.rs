@@ -125,11 +125,15 @@ fn job_problems(job: &str) -> Vec<String> {
             problems.push("pytest is not installed".to_string());
         }
     }
-    let java = ["javac", "java", "mvn"]
-        .iter()
-        .any(|p| lines.iter().any(|l| runs_program(l, p)));
-    if java && !job.contains("actions/setup-java@") {
-        problems.push("java is used with no setup-java step".to_string());
+    let java = lines.iter().position(|line| {
+        ["javac", "java", "mvn"]
+            .iter()
+            .any(|program| runs_program(line, program))
+    });
+    if let Some(i) = java {
+        if !lines[..i].iter().any(|l| l.contains("actions/setup-java@")) {
+            problems.push("java is used with no earlier setup-java step".to_string());
+        }
     }
     problems
 }
@@ -164,6 +168,14 @@ fn every_job_installs_the_programs_it_calls() {
 fn a_job_without_its_install_step_is_found() {
     let bad = "    steps:\n      - run: cpanm --notest X\n      - run: python -m pytest\n      - run: javac A.java\n";
     assert_eq!(job_problems(bad).len(), 4);
+}
+
+#[test]
+fn installation_after_use_is_rejected() {
+    let bad = "    steps:\n      - run: cpanm --notest X\n      - run: sudo apt-get install -y cpanminus\n      - run: echo PERL5LIB=x >> $GITHUB_ENV\n      - run: python -m pytest\n      - run: python -m pip install pytest\n      - run: javac A.java\n      - uses: actions/setup-java@pin\n";
+    let problems = job_problems(bad);
+    assert_eq!(problems.len(), 4, "{problems:?}");
+    assert!(problems.iter().any(|p| p.contains("earlier setup-java")));
 }
 
 /// The `run:` text of the step `name` in the workflow text.
