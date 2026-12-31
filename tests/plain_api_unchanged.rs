@@ -147,3 +147,13 @@ fn libm_version_is_exact() {
         .expect("libm dependency line");
     assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
 }
+
+// Functions of the C interface only; their results are whole numbers or texts, compared in the tests named here.
+// not here: error_kind: whole-number code; exact in tests/bulk.rs
+// not here: error_kind_name: gives a text; exact in tests/bulk.rs
+// not here: function_count: whole number; exact in tests/bulk.rs
+// not here: function_id: whole number; exact in tests/bulk.rs
+// not here: function_shape: whole numbers; exact in tests/bulk.rs
+// not here: note_text: gives a text; checked in tests/uncertain.rs
+// not here: stats_merge: counts and sums of a bulk run; checked in tests/bulk_statistics.rs
+// not here: summary_merge: counts and sums of a bulk run; checked in tests/bulk_statistics.rs
