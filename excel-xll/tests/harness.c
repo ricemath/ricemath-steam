@@ -15,6 +15,9 @@
 static const struct { const char *symbol, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
 #include "udf_u_list.h"
+#define MISC(name, type, help) {"xll_" #name, "STEAM." #name, type, help},
+#include "misc_list.h"
+#undef MISC
 };
 #undef UDF
 #undef UDFU

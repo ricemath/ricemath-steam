@@ -96,6 +96,9 @@ ARRAY_HELPER(4)
 static const struct { const char *symbol, *type, *name, *help; } rows[] = {
 #include "udf_list.h"
 #include "udf_u_list.h"
+#define MISC(name, type, help) {"xll_" #name, type, "STEAM." #name, help},
+#include "misc_list.h"
+#undef MISC
 };
 #undef UDF
 #undef UDFU
@@ -107,6 +110,7 @@ static int text(XLOPER12 *value, XCHAR buffer[256], const char *source) {
     for (uint64_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)source[i]; }
     value->xltype = xltypeStr; value->val.str = buffer; return 1;
 }
+#include "misc.h"
 /* The uncertain form: one row for each output (value, std_dev, note). The note cell is empty or has
  * the text of the note. An unavailable output has #N/A in the first two cells and the reason text. */
 typedef int32_t (*propagate_fn)(const double *, const double *, const double *, double *, double *,
