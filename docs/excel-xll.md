@@ -62,8 +62,20 @@ All inputs and results are double precision. The table lists arguments in call o
 
 The direct region functions do not check phase boundaries: region 1 does not check the saturation side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary. `STATE_PT` excludes region 3; use `REGION3` with density or `REGION3_PT` in its supercritical range. `STATE_PH`, `STATE_PS` and `THERMAL_COEFFICIENTS_PT` cover regions 1 and 2 only; the region 5 inverse functions have separate names. Quality and wet properties use saturation through 623.15 K. `VISCOSITY` uses the industrial form, with no critical enhancement. The background conductivity also omits critical enhancement; the caller must choose a physically valid density and temperature.
 
-The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) and the bulk statistics functions (`call_batch_stats`, `merge_statistics`) are missing in the Excel XLL; they can come later.
-Not in this language: call_batch, call_batch_f32, call_batch_stats, merge_statistics
+The C bulk calls and merge operations are excluded from the worksheet API. `call_batch` requires caller-owned pointer arrays and mutable result and status buffers. `call_batch_stats` and `stats_merge` require statistics records with pointer-backed histogram and group buffers. `summary_merge` requires a summary record with private integer state. Worksheet cells cannot pass these C records or writable buffers. Use the scalar UDFs for each row. The technical reasons are registered in [language coverage](language-coverage.md).
+
+### Property lookup and catalogue
+
+| Excel name | Arguments and result | C function |
+| --- | --- | --- |
+| `STEAM.PROPERTY` | `output`, `input1`, `value1`, `input2`, `value2`: property codes and values in IF97 units; returns one number. | `rm_steam_property` |
+| `STEAM.PROPERTY_TEXT` | Same order as `PROPERTY`, with text property names instead of codes. For example `=STEAM.PROPERTY_TEXT("rho","p",3,"t",300)`. | `rm_steam_property_text` |
+| `STEAM.FUNCTION_COUNT` | No arguments; returns the number of functions in the bulk catalogue. | `rm_steam_function_count` |
+| `STEAM.FUNCTION_ID` | A function name such as `"region1"`; returns its bulk catalogue id. Unknown names give `#VALUE!`. | `rm_steam_function_id` |
+| `STEAM.FUNCTION_SHAPE` | A catalogue id; returns a two-cell row: number of inputs, number of outputs. Invalid ids give `#VALUE!`. | `rm_steam_function_shape` |
+| `STEAM.VERSION` | No arguments; returns the version text of the native library. | `rm_steam_version` |
+
+Property codes are 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 specific volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension and 14 Prandtl number. Codes must be nonnegative integers; invalid names, codes or argument types give `#VALUE!`. Text names are ASCII, at most 255 characters. Numerical property errors use the mapping below. Catalogue ids describe C bulk functions; they are separate from property codes.
 
 ## Errors
 

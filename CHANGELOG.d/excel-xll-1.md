@@ -1,0 +1,1 @@
+- Add XLL property lookup, bulk catalogue metadata and version worksheet functions with compatibility replay; document technical exclusions for C bulk buffers and merge records.
