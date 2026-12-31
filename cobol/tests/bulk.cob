@@ -10,6 +10,8 @@
        01 CMD PIC X(100).
        01 ST PIC X(40).
        01 SE PIC X(40).
+       01 SV PIC X(40).
+       01 VERSION-LEN USAGE BINARY-LONG.
        01 TI USAGE BINARY-DOUBLE UNSIGNED.
        01 T REDEFINES TI USAGE COMP-2.
        01 EI USAGE BINARY-DOUBLE UNSIGNED.
@@ -38,13 +40,19 @@
            05 ROW-CODE USAGE BINARY-LONG OCCURS 3.
        PROCEDURE DIVISION.
            ACCEPT CMD FROM COMMAND-LINE
-           UNSTRING CMD DELIMITED BY ALL SPACE INTO ST SE
+           UNSTRING CMD DELIMITED BY ALL SPACE INTO ST SE SV
            COMPUTE TI = FUNCTION NUMVAL(ST)
            COMPUTE EI = FUNCTION NUMVAL(SE)
            CALL STATIC "rm_steam_version" RETURNING PTR
            IF PTR = NULL PERFORM FAIL END-IF
            SET ADDRESS OF VERSION-TEXT TO PTR
-           IF VERSION-TEXT (1:1) < "0" OR > "9"
+           COMPUTE VERSION-LEN = FUNCTION LENGTH(FUNCTION TRIM(SV))
+           IF VERSION-LEN = 0 PERFORM FAIL END-IF
+           IF VERSION-TEXT (1:VERSION-LEN) NOT = SV (1:VERSION-LEN)
+               PERFORM FAIL
+           END-IF
+           ADD 1 TO VERSION-LEN
+           IF VERSION-TEXT (VERSION-LEN:1) NOT = X"00"
                PERFORM FAIL
            END-IF
            CALL STATIC "rm_steam_function_count" RETURNING CNT
@@ -111,6 +119,38 @@
            CALL STATIC "rm_steam_function_id"
                USING BY REFERENCE Z"unknown" RETURNING RC
            IF RC NOT = -4 PERFORM FAIL END-IF
+           MOVE LENGTH OF OTHER-BULK-STATS TO OTHER-BULK-SIZE
+           MOVE 1 TO OTHER-COLUMN
+           CALL STATIC "rm_steam_stats_merge"
+               USING BY REFERENCE RM-BULK-STATS OTHER-BULK-STATS
+               RETURNING RC
+           IF RC NOT = -5 OR RM-COUNT NOT = 4 PERFORM FAIL END-IF
+      * A null stats pointer preserves the ordinary batch values.
+           CALL STATIC "rm_steam_call_batch_stats"
+               USING BY VALUE FID NROWS BY REFERENCE INPUTS LENS
+               OUTPUTS CODES BY VALUE 0 RETURNING RC
+           PERFORM CHECK-ROWS
+      * Broadcast a single input to all rows.
+           MOVE 1 TO INPUT-LEN
+           CALL STATIC "rm_steam_call_batch"
+               USING BY VALUE FID NROWS BY REFERENCE INPUTS LENS
+               OUTPUTS CODES RETURNING RC
+           IF RC NOT = 0 OR ROW-CODE (3) NOT = 0
+               OR OUTPUT-I (3) NOT = EI PERFORM FAIL
+           END-IF
+      * Bad lengths and null input tables are call errors.
+           MOVE 2 TO INPUT-LEN
+           CALL STATIC "rm_steam_call_batch"
+               USING BY VALUE FID NROWS BY REFERENCE INPUTS LENS
+               OUTPUTS CODES RETURNING RC
+           IF RC NOT = -3 OR OUTPUT-I (3) NOT = EI
+               PERFORM FAIL
+           END-IF
+           MOVE 3 TO INPUT-LEN
+           CALL STATIC "rm_steam_call_batch"
+               USING BY VALUE FID NROWS BY VALUE 0 BY REFERENCE LENS
+               OUTPUTS CODES RETURNING RC
+           IF RC NOT = -2 PERFORM FAIL END-IF
            MOVE -1 TO FID
            CALL STATIC "rm_steam_function_shape"
                USING BY VALUE FID BY REFERENCE NIN NOUT RETURNING RC

@@ -12,6 +12,7 @@ python3 -I - <<'PY'
 import math
 import struct
 import subprocess
+import tomllib
 from pathlib import Path
 
 root = Path.cwd()
@@ -82,8 +83,9 @@ for name in ("state_px", "state_tx", "state_ts", "state_tv", "state_trho", "stat
              "state_hs", "pressures_ts", "ionization_pkw", "ionization_pkw_pt",
              "ionization_pkw_saturated_liquid", "neutral_ph", "property", "property_text"):
     run(name, -1, -1, 1, 0, error=True)
+version = tomllib.loads((root / "Cargo.toml").read_text())["package"]["version"]
 for i, t in enumerate((300, 450, 600)):
     raw = int(pins[f"bits region4::saturation_pressure f64 {i}"], 16)
-    subprocess.run([str(root / "target/cobol/bulk"), bits(t), str(raw)], check=True)
+    subprocess.run([str(root / "target/cobol/bulk"), bits(t), str(raw), version], check=True)
 print(f"COBOL added functions ok ({checks} scalar/state checks, 3 bulk cases)")
 PY

@@ -15,7 +15,7 @@ layer: each function is the C function of `capi/include/ricemath_steam.h`.
 | `rm_steam_dielectric_constant` | `BY VALUE T RHO`, `BY REFERENCE OUT` | K, kg/m3 | dimensionless `COMP-2` |
 | `rm_steam_refractive_index` | `BY VALUE T RHO WAVELENGTH`, `BY REFERENCE OUT` | K, kg/m3, um | dimensionless `COMP-2` |
 
-Every call returns a status in `RETURNING`; 0 is success. A bad input returns a non-zero status and fills
+Each property call returns a status in `RETURNING`; 0 is success. A bad input returns a non-zero status and fills
 `RM-STEAM-ERROR-DETAIL`. The `_f32` forms take `COMP-1` and `RM-STEAM-STATE-F32`.
 
 Example (from `tests/data/plain_api.txt`, T = 300 K, rho = 1000 kg/m3):
