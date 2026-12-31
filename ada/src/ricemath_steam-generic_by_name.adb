@@ -49,6 +49,9 @@ package body Ricemath_Steam.Generic_By_Name is
         (Input_Name'Access, Pair_Reason'Access));
    end State_From;
 
+   pragma Annotate (Gnatcheck, Exempt_On,
+     "Metrics_Cyclomatic_Complexity",
+     "Keep the existing dispatch order and accepted property aliases.");
    function Property_Of
      (Output : Property;
       Input1 : Property; Value1 : Real;
@@ -161,6 +164,9 @@ package body Ricemath_Steam.Generic_By_Name is
                     * Long_Float (Mu.Value) / Long_Float (Lam.Value));
       end case;
    end Property_Of;
+   pragma Annotate (Gnatcheck, Exempt_Off,
+     "Metrics_Cyclomatic_Complexity",
+     "Keep the existing dispatch order and accepted property aliases.");
 
    type Parsed (Ok : Boolean := False) is record
       case Ok is
@@ -170,6 +176,9 @@ package body Ricemath_Steam.Generic_By_Name is
    end record;
 
    function Parse (Name : String; Which : Errors.Text) return Parsed;
+   pragma Annotate (Gnatcheck, Exempt_On,
+     "Metrics_Cyclomatic_Complexity",
+     "Keep the existing dispatch order and accepted property aliases.");
    function Parse (Name : String; Which : Errors.Text) return Parsed is
       function Is_Name (S : String) return Boolean is
         (Ada.Strings.Equal_Case_Insensitive (Name, S));
@@ -216,6 +225,9 @@ package body Ricemath_Steam.Generic_By_Name is
       return (False, Errors.Invalid_Input_Error
         (Which, Names_Reason'Access));
    end Parse;
+   pragma Annotate (Gnatcheck, Exempt_Off,
+     "Metrics_Cyclomatic_Complexity",
+     "Keep the existing dispatch order and accepted property aliases.");
 
    function Property_Text
      (Output : String;
