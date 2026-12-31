@@ -13,7 +13,6 @@ package body Gaps_Tests is
    package Ion is new Ricemath_Steam.Generic_Ionization (Long_Float);
    package R4 is new Ricemath_Steam.Generic_Region4 (Long_Float);
    use type Whole.Phase;
-   use type Stats.Bulk.Output_Column;
    use type Stats.Bulk.Status_Vector;
    use type Stats.Bulk.Vector;
    function Near (A, B : Long_Float) return Boolean is

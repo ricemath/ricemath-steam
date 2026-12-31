@@ -202,8 +202,8 @@ package body Ricemath_Steam.Generic_Bulk is
    function FR_RF is new Flatten_Real (RF.Core.Values);
    function FR_S is new Flatten_Real (S.Core.Values);
    function FR_I is new Flatten_Real (I.Sel.Core.Values);
-   function Scalar_Row (Id : Integer; A : Vector) return Flat;
-   function Scalar_Row (Id : Integer; A : Vector) return Flat is
+   function Small_Row (Id : Integer; A : Vector) return Flat;
+   function Small_Row (Id : Integer; A : Vector) return Flat is
    begin
       case Id is
          when 0 => return FR_B (B.B23_Pressure (A (1)));
@@ -214,6 +214,14 @@ package body Ricemath_Steam.Generic_Bulk is
          when 5 => return FR_R4 (R4.Saturation_Temperature_Slope (A (1)));
          when 6 => return FR_R4 (R4.Vaporization_Enthalpy (A (1)));
          when 7 => return FR_SF (SF.Surface_Tension (A (1)));
+         when others => return ([others => Nan], 3);
+      end case;
+   end Small_Row;
+   function Scalar_Row (Id : Integer; A : Vector) return Flat;
+   function Scalar_Row (Id : Integer; A : Vector) return Flat is
+   begin
+      case Id is
+         when 0 .. 7 => return Small_Row (Id, A);
          when 8 => return FR_V (V.Viscosity (A (1), A (2)));
          when 9 => return FR_K (K.Thermal_Conductivity_Background (A (1), A (2)));
          when 11 => return FR_KC (KC.Thermal_Conductivity_Rho_T (A (1), A (2)));
@@ -228,8 +236,8 @@ package body Ricemath_Steam.Generic_Bulk is
          when others => return FR_KC (KC.At_Pt (A (1), A (2)));
       end case;
    end Scalar_Row;
-   function State_Row (Id : Integer; A : Vector) return Flat;
-   function State_Row (Id : Integer; A : Vector) return Flat is
+   function Region_Row (Id : Integer; A : Vector) return Flat;
+   function Region_Row (Id : Integer; A : Vector) return Flat is
    begin
       case Id is
          when 23 => return FS_R1 (R1.Region1 (A (1), A (2)));
@@ -242,6 +250,14 @@ package body Ricemath_Steam.Generic_Bulk is
          when 30 => return FS_R5 (R5.Region5_Ps (A (1), A (2)));
          when 31 => return FS_R3 (R3.Saturated_Liquid_Region3 (A (1)));
          when 32 => return FS_R3 (R3.Saturated_Vapor_Region3 (A (1)));
+         when others => return ([others => Nan], 3);
+      end case;
+   end Region_Row;
+   function State_Row (Id : Integer; A : Vector) return Flat;
+   function State_Row (Id : Integer; A : Vector) return Flat is
+   begin
+      case Id is
+         when 23 .. 32 => return Region_Row (Id, A);
          when 33 => return FS_S (S.State_Pt (A (1), A (2)));
          when 34 => return FS_S (S.Saturated_Liquid (A (1)));
          when 35 => return FS_S (S.Saturated_Vapor (A (1)));
