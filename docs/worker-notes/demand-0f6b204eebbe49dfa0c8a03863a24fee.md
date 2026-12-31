@@ -4,3 +4,4 @@ I will check the existing workflow implementation and run focused Rust and packa
 The full gate is reserved for the factory under the session instructions.
 Confirmed the archive includes workflow and Fortran tests but excludes their helper; restored the base manifest and moved the shared implementation to included test support.
 Package guard review: Fortran tests now skip only when the folder is absent, and fail for missing files within an existing folder; focused tests are running.
+Focused workflow tests (5) and Fortran tests (3) passed. mw-test cannot dispatch Rust tests here (--collect-only reaches cargo), so checks use direct cargo commands. Preparing the isolated archive check.
