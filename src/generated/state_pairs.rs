@@ -77,8 +77,8 @@ mod tests {
 
     #[test]
     fn state_px_forms() {
-        assert_eq!(state_px_ratio(1_i64, (1, 2)), super::super::state_px(1.0, 0.5));
-        let big = state_px_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(state_px_ratio(1_i64, 0_i64), super::super::state_px(1.0, 0.0));
+        let big = state_px_ratio(9_007_199_254_740_993_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 
@@ -87,5 +87,47 @@ mod tests {
         assert_eq!(state_tx_ratio((7_463, 20), 1_i64), super::super::state_tx(373.15, 1.0));
         let big = state_tx_ratio(9_007_199_254_740_993_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn pressures_ts_forms() {
+        assert_eq!(pressures_ts_ratio(700_i64, 7_i64), super::super::pressures_ts(700.0, 7.0));
+        let big = pressures_ts_ratio(9_007_199_254_740_993_i64, 7_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn state_ts_forms() {
+        assert_eq!(state_ts_ratio(700_i64, 7_i64), super::super::state_ts(700.0, 7.0));
+        let big = state_ts_ratio(9_007_199_254_740_993_i64, 7_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn state_tv_forms() {
+        assert_eq!(state_tv_ratio(700_i64, (3, 10)), super::super::state_tv(700.0, 0.3));
+        let big = state_tv_ratio(9_007_199_254_740_993_i64, (3, 10));
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn state_trho_forms() {
+        assert_eq!(state_trho_ratio(700_i64, 3_i64), super::super::state_trho(700.0, 3.0));
+        let big = state_trho_ratio(9_007_199_254_740_993_i64, 3_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn state_pv_forms() {
+        assert_eq!(state_pv_ratio(1_i64, (3, 10)), super::super::state_pv(1.0, 0.3));
+        let big = state_pv_ratio(9_007_199_254_740_993_i64, (3, 10));
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn state_hs_forms() {
+        assert_eq!(state_hs_ratio(3_000_i64, 7_i64), super::super::state_hs(3_000.0, 7.0));
+        let big = state_hs_ratio(9_007_199_254_740_993_i64, 7_i64);
+        assert_eq!(big.err(), Some(number::refused("h")));
     }
 }

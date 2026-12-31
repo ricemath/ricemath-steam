@@ -123,9 +123,37 @@ mod tests {
     }
 
     #[test]
+    fn state_ph_forms() {
+        assert_eq!(state_ph_ratio(3_i64, 100_i64), super::super::state_ph(3.0, 100.0));
+        let big = state_ph_ratio(9_007_199_254_740_993_i64, 100_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn state_ps_forms() {
+        assert_eq!(state_ps_ratio(3_i64, (1, 2)), super::super::state_ps(3.0, 0.5));
+        let big = state_ps_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
     fn thermal_coefficients_pt_forms() {
         assert_eq!(thermal_coefficients_pt_ratio((1, 10), 300_i64), super::super::thermal_coefficients_pt(0.1, 300.0));
         let big = thermal_coefficients_pt_ratio(9_007_199_254_740_993_i64, 300_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn quality_ph_forms() {
+        assert_eq!(quality_ph_ratio((1, 10), 1_500_i64), super::super::quality_ph(0.1, 1_500.0));
+        let big = quality_ph_ratio(9_007_199_254_740_993_i64, 1_500_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn quality_ps_forms() {
+        assert_eq!(quality_ps_ratio((1, 10), 4_i64), super::super::quality_ps(0.1, 4.0));
+        let big = quality_ps_ratio(9_007_199_254_740_993_i64, 4_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 

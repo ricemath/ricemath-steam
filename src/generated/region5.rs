@@ -56,4 +56,18 @@ mod tests {
         let big = region5_thermal_coefficients_ratio(9_007_199_254_740_993_i64, 1_500_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
+
+    #[test]
+    fn region5_ph_forms() {
+        assert_eq!(region5_ph_ratio((1, 2), 5_000_i64), super::super::region5_ph(0.5, 5_000.0));
+        let big = region5_ph_ratio(9_007_199_254_740_993_i64, 5_000_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn region5_ps_forms() {
+        assert_eq!(region5_ps_ratio((1, 2), 9_i64), super::super::region5_ps(0.5, 9.0));
+        let big = region5_ps_ratio(9_007_199_254_740_993_i64, 9_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
 }
