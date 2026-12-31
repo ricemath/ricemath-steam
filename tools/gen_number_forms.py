@@ -497,7 +497,7 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    # The `_ratio` result is `Result<_, Error>`: it equals the plain result only when that one already ends so.
+    # `_ratio` returns `Result<_, Error>`: it equals the plain result only when that already holds.
     same = checked and f.result.endswith(", Error>")
     lines = [f"        assert_eq!({call}, {plain if same else f'Ok({plain})'});"]
     big = call_args(f, args, "ratio", first)
@@ -522,7 +522,10 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
             names = f"(mut {p.name}_f64, mut {p.name}_f32)"
             lines += [f"        let {names} = ([0.0; {size}], [0.0; {size}]);"]
     # An output slice of results: one slot per input number, named as in the example.
-    width = max((len(items_of(a)) for p, a in zip(f.params, args) if p.kind == "list"), default=1)
+    width = max(
+        (len(items_of(a)) for p, a in zip(f.params, args, strict=True) if p.kind == "list"),
+        default=1,
+    )
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "other" and arg.startswith("&mut "):
             lines += [f"        let mut {arg[len('&mut ') :]} = [Ok(0.0); {width}];"]
