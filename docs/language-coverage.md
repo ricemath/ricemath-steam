@@ -8,6 +8,9 @@ cannot be in a language has a row in the table below with the reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | ionization_pkw | the name is Generic_Ionization.Pkw |
+| ada | ionization_pkw_pt | the name is Generic_Ionization.Pkw_Pt |
+| ada | ionization_pkw_saturated_liquid | the name is Generic_Ionization.Pkw_Saturated_Liquid |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in

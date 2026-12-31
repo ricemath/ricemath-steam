@@ -1,0 +1,1 @@
+- Ada: add bulk registry and calls, bulk statistics and merges, and whole-state results; document the existing ionization names and replay the new APIs.

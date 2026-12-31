@@ -132,8 +132,19 @@ D : constant Unc.Vector_Result :=
 
 Not in Ada: `thermal_conductivity` of the C library (p, t). Ada has no plain call of (p, t); it has the parts `Thermal_Conductivity_Background` and `Thermal_Conductivity_Rho_T`, and both have a `Measured` form. The correlation matrix of every Ada form is also not in Ada.
 
-The bulk functions (`call_batch`, `call_batch_f32`, one call for a whole column) and the bulk statistics functions (`call_batch_stats`, `merge_statistics`) are missing in Ada; they are not available in Ada yet.
-Not in this language: call_batch, call_batch_f32, call_batch_stats, merge_statistics
+## Bulk calls, statistics, and whole states
+
+`Generic_Bulk` now provides `Function_Count`, `Function_Id`,
+`Function_Shape`, and `Call_Batch`, with stable C registry ids, singleton
+broadcasts, per-row status, and NaN results on failed rows.
+`Generic_Bulk_Stats` provides `Call_Batch_Stats`, `Summary_Merge`, and
+`Stats_Merge`: summaries, limits, histogram bins, and grouped summaries.
+Call errors and incompatible merges are checked before writes.
+`Generic_Whole.Steam_State` returns the state, phase, region, viscosity,
+and optional saturation and conductivity values in one result record.
+See [the Ada API page](../ada/README.md) for record fields, units,
+limits, and return codes. `ada/tests/gaps_tests.adb` replays generated
+state-pair data and tests errors, broadcasting, and merge compatibility.
 
 ## Release notes
 
