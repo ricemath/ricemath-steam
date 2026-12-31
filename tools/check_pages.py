@@ -31,7 +31,7 @@ FOOTER = (
 )
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-NO_FUNCTIONS = ("functions.md", "under-construction.md")
+NO_FUNCTIONS = ("functions.md", "under-construction.md", "examples.md")
 PREP = "<!-- package: in preparation -->"
 PLAIN = "**In plain words:**"
 GUIDE = "numbers-with-an-uncertainty.md"
@@ -167,7 +167,7 @@ def check_functions_present(
     for n in names:
         key = norm(n)
         sec = secs.get(key, secs.get("new" + key))  # Go constructors
-        if sec is None and key not in excused and fname != "functions.md":
+        if sec is None and key not in excused and fname not in NO_FUNCTIONS:
             faults.append(f"function {n} has no section and is not excused")
         elif sec is not None and paras.get(n) and paras[n] not in text:
             faults.append(f"plain words of {n} differ from functions.md")

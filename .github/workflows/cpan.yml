@@ -17,10 +17,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-steam-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cpanminus
           cpanm --notest FFI::Platypus Test2::V0
       - name: Build the tarball
         working-directory: perl
@@ -61,23 +64,28 @@ jobs:
         run: |
           ver="${TAG#perl-}"
           ver="${ver#v}"
-          tarball="$(ls dist/Math-RiceMath-Steam-*.tar.gz)"
-          file_ver="$(basename "$tarball" .tar.gz)"
-          file_ver="${file_ver#Math-RiceMath-Steam-}"
+          tarball="$(basename "$(ls dist/Math-RiceMath-Steam-*.tar.gz)")"
+          tar_ver="${tarball%.tar.gz}"
+          tar_ver="${tar_ver#Math-RiceMath-Steam-}"
+          file_ver="${tar_ver#v}"
           if [ "$ver" != "$file_ver" ]; then
             echo "tag version $ver does not match tarball version $file_ver" >&2
             exit 1
           fi
-          code="$(curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Steam-$ver")"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Steam-$tar_ver")"
           if [ "$code" = "200" ]; then
-            echo "Math-RiceMath-Steam-$ver is already on CPAN. Nothing to upload."
+            echo "Math-RiceMath-Steam-$tar_ver is already on CPAN. Nothing to upload."
             echo "SKIP_UPLOAD=1" >> "$GITHUB_ENV"
           fi
+      - name: Install cpanm
+        if: env.SKIP_UPLOAD != '1'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN::Uploader
         if: env.SKIP_UPLOAD != '1'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cpanminus
           cpanm --notest CPAN::Uploader
       - name: Upload to CPAN
         if: env.SKIP_UPLOAD != '1'

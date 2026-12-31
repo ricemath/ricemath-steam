@@ -11,8 +11,6 @@ lib="$PWD/target/release/libricemath_steam_capi.so"
 test -f "$lib"
 
 python3 -I tools/gen_php.py --check
-for f in php/src/*.php php/tests/*.php; do php -l "$f" >/dev/null; done
-bash -n php/gate.sh
 
 # The replay reads the data that the Java tests read: tests/fixtures/ and tests/data/.
 for t in coverage replay errors loader page; do

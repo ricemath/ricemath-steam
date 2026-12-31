@@ -73,7 +73,8 @@ def functions() -> list[str]:
         ins, m = SPEC[n]
         args = ", ".join(ins)
         names = ", ".join(f'"{i}"' for i in ins)
-        call = f"propagate_n({k + 1}, {m}, [character(len=8) :: {names}], [{args}]"
+        width = max(8, *(len(name) for name in ins))
+        call = f"propagate_n({k + 1}, {m}, [character(len={width}) :: {names}], [{args}]"
         out += [
             "",
             f"  !> {n} with uncertain inputs (plain: rm_steam_{n}); out has {m} element(s).",
