@@ -136,3 +136,26 @@ fn seam_classifications_follow_the_stated_standard_deviation_rule() {
     }
     assert!(count >= 30, "missing seam slices");
 }
+
+#[test]
+fn libm_version_is_exact() {
+    // Given Cargo.toml, when read, then libm is pinned to the one version of all ricemath libraries.
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")).unwrap();
+    let line = text
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .expect("libm dependency line");
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+}
+
+// Functions of the C interface only; their results are whole numbers or texts, compared in the tests named here.
+// not here: error_kind: whole-number code; exact in tests/bulk.rs
+// not here: error_kind_name: gives a text; exact in tests/bulk.rs
+// not here: function_count: whole number; exact in tests/bulk.rs
+// not here: function_id: whole number; exact in tests/bulk.rs
+// not here: function_shape: whole numbers; exact in tests/bulk.rs
+// not here: note_text: gives a text; checked in tests/uncertain.rs
+// not here: stats_merge: counts and sums of a bulk run; checked in tests/bulk_statistics.rs
+// not here: summary_merge: counts and sums of a bulk run; checked in tests/bulk_statistics.rs
+// not here: call_batch: raw pointers in the C interface; results compared bit for bit with the plain calls in tests/bulk.rs
+// not here: call_batch_stats: raw pointers in the C interface; checked in tests/bulk_statistics.rs
