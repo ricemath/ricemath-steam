@@ -23,6 +23,7 @@ GOOD_PIN = "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
 USES = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)")
 HEX_LIKE = re.compile(r"^[0-9a-fA-F]{7,}$")
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
+SEMVER_ACTION = "obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d"
 
 
 def problems_in(name: str, text: str) -> list[str]:
@@ -45,6 +46,33 @@ def problems_in(name: str, text: str) -> list[str]:
                 "lowercase hex commit sha"
             )
     return found
+
+
+def release_semver_problem(text: str) -> str | None:
+    """Check the crate release job for a pinned compatibility check before publishing."""
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines) if line == "  publish-crate:"), None)
+    if start is None:
+        return None
+    end = next(
+        (i for i in range(start + 1, len(lines)) if re.match(r"^  [A-Za-z0-9_-]+:\s*$", lines[i])),
+        len(lines),
+    )
+    job = "\n".join(lines[start:end])
+    action = re.search(r"uses:\s*([^\s#]*cargo-semver-checks-action[^\s#]*)", job)
+    package = "package: ricemath-steam" in job
+    publish = job.find("cargo publish")
+    semver = job.find("cargo-semver-checks-action")
+    if (
+        action is None
+        or action.group(1) != SEMVER_ACTION
+        or not package
+        or semver < 0
+        or publish < 0
+        or semver > publish
+    ):
+        return "publish-crate: missing pinned cargo-semver-checks-action with package: ricemath-steam before cargo publish"
+    return None
 
 
 def workflow_files() -> list[pathlib.Path]:
@@ -72,6 +100,20 @@ def self_test() -> str | None:
         return "self-test: the short sha was not reported"
     if problems_in("good.yml", good):
         return "self-test: the correct file was reported"
+    release_good = (
+        "jobs:\n  publish-crate:\n    steps:\n"
+        f"      - uses: {SEMVER_ACTION} # v2.10\n"
+        "        with:\n          package: ricemath-steam\n"
+        "      - run: cargo publish --locked\n"
+    )
+    release_bad = release_good.replace(
+        f"      - uses: {SEMVER_ACTION} # v2.10\n        with:\n          package: ricemath-steam\n", ""
+    )
+    if release_semver_problem(release_good):
+        return "self-test: valid publish-crate semver step was rejected"
+    problem = release_semver_problem(release_bad)
+    if problem is None or "publish-crate" not in problem:
+        return "self-test: missing semver step did not name publish-crate"
     return None
 
 
@@ -89,6 +131,10 @@ def main(argv: list[str]) -> int:
     for path in files:
         text = path.read_text(encoding="utf-8")
         problems.extend(problems_in(str(path.relative_to(ROOT)), text))
+        if path.name == "release.yml":
+            problem = release_semver_problem(text)
+            if problem:
+                problems.append(f"{path.relative_to(ROOT)}: {problem}")
     for problem in problems:
         print(f"check_action_pins: {problem}", file=sys.stderr)
     if problems:
