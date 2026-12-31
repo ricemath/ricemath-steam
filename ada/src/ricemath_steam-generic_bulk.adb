@@ -192,7 +192,7 @@ package body Ricemath_Steam.Generic_Bulk is
    function FS_R5 is new Flatten_State (R5.Core.Values);
    function FS_S is new Flatten_State (S.Core.Values);
    function FS_P is new Flatten_State (P.Sel.Core.Values);
-   function FR_B is new Flatten_Real (B.Core.Values);
+   function FR_B is new Flatten_Real (B.Values);
    function FR_R4 is new Flatten_Real (R4.Core.Values);
    function FR_SF is new Flatten_Real (SF.Core.Values);
    function FR_V is new Flatten_Real (V.Core.Values);

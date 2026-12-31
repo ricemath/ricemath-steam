@@ -5,6 +5,7 @@ with Ricemath_Steam.Generic_Conductivity;
 with Ricemath_Steam.Generic_Conductivity_Critical;
 with Ricemath_Steam.Core_Texts;
 package body Ricemath_Steam.Generic_Whole is
+   use type Sel.Region;
    package R3 is new Generic_Region3 (Real);
    package R4 is new Generic_Region4 (Real);
    package V is new Generic_Viscosity (Real);
@@ -20,7 +21,7 @@ package body Ricemath_Steam.Generic_Whole is
       if not Reg.Ok then
          return (False, Reg.Failure);
       end if;
-      if Reg.Value = Three then
+      if Reg.Value = Sel.Three then
          if Long_Float (T) < 647.096 then
             return (False, Errors.Out_Of_Range_Error
               (Core_Texts.T_Name'Access, Reason'Access));
@@ -83,7 +84,7 @@ package body Ricemath_Steam.Generic_Whole is
          end if;
          Answer.Viscosity := Mu.Value;
       end;
-      if Reg.Value = Three then
+      if Reg.Value = Sel.Three then
          declare
             R : constant KC.Core.Values.Real_Result :=
               KC.Thermal_Conductivity_Rho_T (St.Value.Rho, St.Value.T);
