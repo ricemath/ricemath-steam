@@ -37,6 +37,8 @@ This page is for Rust. The other languages are in the Languages line at the top:
 - Perl: `cpanm Math::RiceMath::Steam` (CPAN). See [the Perl page](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) for the C library and the install steps.
 - C, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build them from a checkout.
 
+Worked examples from daily steam work are on [the examples page](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/examples.md).
+
 ## Quick start
 
 Put each program in a function that returns `Result<(), Error>`.
