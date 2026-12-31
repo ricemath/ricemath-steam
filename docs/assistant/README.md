@@ -12,8 +12,8 @@ quantity derived from other functions, or `definition` for a composed interface.
 Spreadsheet aliases name functions listed in `docs/excel.md`.
 
 Inputs use the units of the crate: MPa, K and kJ, with the specific units given
-in each entry. The unit `1` marks a dimensionless quantity or a nonphysical API
-argument such as a name, code or options object. Property selectors and bulk
+in each entry. The unit `1` marks a dimensionless number or integer code.
+Text names, options objects and a null return use `not applicable`. Property selectors and bulk
 calls have units that depend on the selected function or property, as stated
 in their entries. Their example uses saturation pressure or density.
 
