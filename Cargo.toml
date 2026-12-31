@@ -28,7 +28,7 @@ include = [
     "!/tests/mutants_results.rs", "!/tests/r_uncertain.rs", "!/tests/uncertain_docs.rs",
     "!/tests/uncertain_guide.rs", "!/tests/uncertain_matlab.rs", "!/tests/uncertain_perl.rs",
     "!/tests/validation_report_coverage.rs", "!/tests/x52_conductivity_critical_enhancement.rs",
-    "!/tests/xll_uncertain_coverage.rs",
+    "!/tests/xll_uncertain_coverage.rs", "!/tests/source_register.rs",
 ]
 
 [lib]
