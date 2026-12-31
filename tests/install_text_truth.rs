@@ -49,7 +49,9 @@ fn user_pages(root: &Path) -> Vec<PathBuf> {
                 if !skip {
                     stack.push(path);
                 }
-            } else if name.ends_with(".md")
+            } else if Path::new(&name)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("md"))
                 && !name.starts_with("CHANGELOG")
                 && name != "PLAN.md"
                 && name != "AGENTS.md"
@@ -83,7 +85,7 @@ fn a_page_saying_the_package_is_absent_fails_and_names_the_page() {
 fn an_install_command_with_a_build_fallback_is_not_flagged() {
     // Given the install text in the true form, when the check runs, then no line is flagged.
     let page = "dotnet add package RiceMath.Steam --version 0.1.2\n\nIf the registry does not have this version, build it from the source:\n";
-    assert!(absent_claims(page).is_empty());
+    assert_eq!(absent_claims(page), Vec::<&str>::new());
 }
 
 #[test]
