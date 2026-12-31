@@ -211,7 +211,7 @@ fn calls<T: Bits>(out: &mut Snapshot, typ: &str) {
 }
 
 /// Calls of the functions that the macro of `calls` cannot take: more than two arguments of other types, or a result of another form.
-fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) {
+fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) -> Result<(), Error> {
     use ricemath_steam::by_name::{Property, property, property_text, state_from};
     use ricemath_steam::{ionization, state_pairs, whole_task};
     let f = T::from_f64;
@@ -255,45 +255,49 @@ fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) {
         [(300.0, 0.25), (450.0, 0.5), (600.0, 0.75)]
             .map(|(t, x)| state_pairs::state_tx(f(t), f(x))),
     );
+    // Inputs of the inverse functions come from forward states of the library, so that each one has a solution.
+    let forward: [State<f64>; 3] = [
+        ricemath_steam::region2(1.0, 700.0)?,
+        ricemath_steam::region1(10.0, 300.0)?,
+        ricemath_steam::region2(10.0, 900.0)?,
+    ];
+    let g = |x: f64| f(x);
     record_many(
         out,
         "state_pairs::state_ts",
         typ,
-        [(300.0, 0.5), (450.0, 7.0), (600.0, 5.0)].map(|(t, s)| state_pairs::state_ts(f(t), f(s))),
+        forward.map(|s| state_pairs::state_ts(g(s.t), g(s.s))),
     );
     record_many(
         out,
         "state_pairs::state_tv",
         typ,
-        [(300.0, 0.001), (450.0, 0.5), (600.0, 0.05)]
-            .map(|(t, v)| state_pairs::state_tv(f(t), f(v))),
+        forward.map(|s| state_pairs::state_tv(g(s.t), g(s.v))),
     );
     record_many(
         out,
         "state_pairs::state_trho",
         typ,
-        [(300.0, 1000.0), (450.0, 1.0), (650.0, 400.0)]
-            .map(|(t, rho)| state_pairs::state_trho(f(t), f(rho))),
+        forward.map(|s| state_pairs::state_trho(g(s.t), g(s.rho))),
     );
     record_many(
         out,
         "state_pairs::state_pv",
         typ,
-        [(3.0, 0.001), (1.0, 0.5), (10.0, 0.05)].map(|(p, v)| state_pairs::state_pv(f(p), f(v))),
+        forward.map(|s| state_pairs::state_pv(g(s.p), g(s.v))),
     );
     record_many(
         out,
         "state_pairs::state_hs",
         typ,
-        [(100.0, 0.5), (3000.0, 7.0), (3500.0, 7.0)]
-            .map(|(h, s)| state_pairs::state_hs(f(h), f(s))),
+        forward.map(|s| state_pairs::state_hs(g(s.h), g(s.s))),
     );
     record_many(
         out,
         "state_pairs::pressures_ts",
         typ,
-        [(300.0, 0.5), (450.0, 7.0), (600.0, 5.0)].map(|(t, s)| {
-            state_pairs::pressures_ts(f(t), f(s))
+        forward.map(|s| {
+            state_pairs::pressures_ts(g(s.t), g(s.s))
                 .map(|(first, second)| [first, second.unwrap_or_else(|| f(0.0))])
         }),
     );
@@ -301,7 +305,7 @@ fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) {
         out,
         "whole_task::steam_state",
         typ,
-        [(3.0, 300.0), (0.1, 500.0), (0.5, 1500.0)]
+        [(3.0, 300.0), (0.1, 500.0), (10.0, 900.0)]
             .map(|(p, t)| whole_task::steam_state(f(p), f(t)).map(|s| s.state)),
     );
     record_many(
@@ -332,14 +336,15 @@ fn more_calls<T: Bits>(out: &mut Snapshot, typ: &str) {
         [(10.0, 700.0), (3.0, 300.0), (0.1, 500.0)]
             .map(|(p, t)| property_text("D", "P", f(p), "T", f(t))),
     );
+    Ok(())
 }
 
 pub(crate) fn snapshot() -> Result<Snapshot, Box<dyn core::error::Error>> {
     let mut out = signatures()?;
     calls::<f64>(&mut out, "f64");
     calls::<f32>(&mut out, "f32");
-    more_calls::<f64>(&mut out, "f64");
-    more_calls::<f32>(&mut out, "f32");
+    more_calls::<f64>(&mut out, "f64")?;
+    more_calls::<f32>(&mut out, "f32")?;
     Ok(out)
 }
 
