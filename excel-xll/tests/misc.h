@@ -44,6 +44,17 @@ static void misc_metadata(HMODULE module) {
         arg.val.num = bad[i];
         misc_error(misc_call(module, "xll_function_shape", &arg, 1), xlerrValue);
     }
+    arg.xltype = xltypeNum; arg.val.num = rm_steam_function_count();
+    misc_error(misc_call(module, "xll_function_shape", &arg, 1), xlerrValue);
+    (void)misc_text(&arg, buffer, "region1");
+    buffer[1] = 0;
+    misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
+    buffer[1] = 0x100;
+    misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
+    buffer[0] = 256;
+    misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
+    arg.val.str = NULL;
+    misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
     arg.xltype = xltypeNil;
     misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
 }
@@ -68,7 +79,7 @@ static void misc_properties(HMODULE module) {
         const char *symbol = "xll_property";
         if (strcmp(name, "property_text") == 0) {
             symbol = "xll_property_text";
-            (void)misc_text(args, strings[0], "rho"); (void)misc_text(args + 1, strings[1], "p");
+            (void)misc_text(args, strings[0], "density"); (void)misc_text(args + 1, strings[1], "p");
             (void)misc_text(args + 3, strings[2], "t");
         }
         check(same_result(misc_call(module, symbol, args, 5), &expected, 1, 0), "property replay result");

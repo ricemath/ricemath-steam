@@ -69,13 +69,13 @@ The C bulk calls and merge operations are excluded from the worksheet API. `call
 | Excel name | Arguments and result | C function |
 | --- | --- | --- |
 | `STEAM.PROPERTY` | `output`, `input1`, `value1`, `input2`, `value2`: property codes and values in IF97 units; returns one number. | `rm_steam_property` |
-| `STEAM.PROPERTY_TEXT` | Same order as `PROPERTY`, with text property names instead of codes. For example `=STEAM.PROPERTY_TEXT("rho","p",3,"t",300)`. | `rm_steam_property_text` |
+| `STEAM.PROPERTY_TEXT` | Same order as `PROPERTY`, with text property names instead of codes. For example `=STEAM.PROPERTY_TEXT("density","p",3,"t",300)`. | `rm_steam_property_text` |
 | `STEAM.FUNCTION_COUNT` | No arguments; returns the number of functions in the bulk catalogue. | `rm_steam_function_count` |
 | `STEAM.FUNCTION_ID` | A function name such as `"region1"`; returns its bulk catalogue id. Unknown names give `#VALUE!`. | `rm_steam_function_id` |
 | `STEAM.FUNCTION_SHAPE` | A catalogue id; returns a two-cell row: number of inputs, number of outputs. Invalid ids give `#VALUE!`. | `rm_steam_function_shape` |
 | `STEAM.VERSION` | No arguments; returns the version text of the native library. | `rm_steam_version` |
 
-Property codes are 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 specific volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension and 14 Prandtl number. Codes must be nonnegative integers; invalid names, codes or argument types give `#VALUE!`. Text names are ASCII, at most 255 characters. Numerical property errors use the mapping below. Catalogue ids describe C bulk functions; they are separate from property codes.
+Property codes are 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 specific volume, 5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity, 12 thermal conductivity, 13 surface tension and 14 Prandtl number. Codes must be nonnegative integers. Malformed worksheet arguments, fractional or negative codes give `#VALUE!`. Unknown property names and unsupported property codes give the C invalid-input result, `#NUM!`. Text names are ASCII, at most 255 characters. Numerical property errors use the mapping below. Catalogue ids describe C bulk functions; they are separate from property codes.
 
 ## Errors
 
