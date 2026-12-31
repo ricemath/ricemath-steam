@@ -24,13 +24,15 @@ function stubBody(tool, opts) {
   }
   if (tool === 'rustup') {
     if (opts.rustupFails) return 'exit 9\n';
+    if (opts.missingToolchain) return `if [[ "$1" == toolchain ]]; then exit 0; fi\nprintf '%s\\n' ${targets.join(' ')}\n`;
     const installed = targets.filter((name) => name !== opts.missingTarget);
     return `if [[ "$1" == toolchain ]]; then printf '%s\\n' 1.85.0-test stable-test; else printf '%s\\n' ${installed.join(' ')}; fi\n`;
   }
   if (tool === 'perl' && opts.missingModule) {
     return `if [[ "$1" == "-M${opts.missingModule}" ]]; then exit 1; fi\nexit 0\n`;
   }
-  if (tool === 'python3' && opts.missingPytest) return 'exit 1\n';
+  if (tool === 'python3' && opts.missingPythonModule) return `if [[ "$2" == "import ${opts.missingPythonModule}" ]]; then exit 1; fi\nexit 0\n`;
+  if (tool === 'Rscript' && opts.missingRPackage) return `if [[ "$2" == "library(${opts.missingRPackage})" ]]; then exit 1; fi\nexit 0\n`;
   return 'exit 0\n';
 }
 
@@ -42,17 +44,19 @@ function run(opts) {
     mkdirSync(bin);
     for (const tool of tools) {
       if (tool === opts.missingTool || opts.missingTools?.includes(tool)) continue;
-      const path = join(bin, tool);
+      const folder = tool === 'gnatcheck' && opts.gnatcheckInOwnFolder ? join(dir, '.local/opt/gnatcheck/gate-bin') : bin;
+      mkdirSync(folder, { recursive: true });
+      const path = join(folder, tool);
       writeFileSync(path, `#!/bin/bash\n${stubBody(tool, opts)}`);
       chmodSync(path, 0o755);
     }
-    for (const name of ['@types/node', 'typescript-eslint']) mkdirSync(join(dir, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
+    for (const name of ['@types/node', 'typescript-eslint'].filter((name) => name !== opts.missingNodeModule)) mkdirSync(join(dir, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
     mkdirSync(join(dir, 'gpr'));
     writeFileSync(join(dir, 'gpr/aunit.gpr'), '');
     let script = gatePath;
     if (opts.prefixOnly) {
       // The retired-runner step calls grep; PATH holds only the stubs, so link the real grep in.
-      const realGrep = (process.env.PATH ?? '').split(':').map((folder) => join(folder, 'grep')).find(existsSync);
+      const realGrep = '/usr/bin/grep';
       if (realGrep) { unlinkSync(join(bin, 'grep')); symlinkSync(realGrep, join(bin, 'grep')); }
       mkdirSync(join(dir, 'tools'));
       script = join(dir, 'tools/gate.sh');
@@ -96,6 +100,11 @@ test('all missing tools are reported together', () => {
   for (const name of ['npm', 'maturin', 'gnatcheck']) assertFailure(result, `MISSING TOOL: ${name}`);
 });
 
+test('gnatcheck is found in its tool folder before preflight', () => {
+  const result = run({ prefixOnly: true, gnatcheckInOwnFolder: true });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
 // Given the gate's cross builds, when Rust selects this checkout, then all targets are requested.
 test('toolchain declares every Rust target required by the gate', () => {
   const toolchain = readFileSync(new URL('../../rust-toolchain.toml', import.meta.url), 'utf8');
@@ -127,9 +136,26 @@ for (const moduleName of ['FFI::Platypus', 'Test2::V0']) {
   });
 }
 
-test('missing Python module pytest fails before cargo', () => {
-  assertFailure(run({ missingPytest: true }), 'MISSING TOOL: Python module pytest');
+for (const module of ['pytest', 'pip', 'venv']) {
+  test(`missing Python module ${module} fails before cargo`, () => {
+    assertFailure(run({ missingPythonModule: module }), `MISSING TOOL: Python module ${module}`);
+  });
+}
+for (const name of ['testthat', 'codetools']) {
+  test(`missing R package ${name} fails before cargo`, () => {
+    assertFailure(run({ missingRPackage: name }), `MISSING TOOL: R package ${name}`);
+  });
+}
+for (const name of ['@types/node', 'typescript-eslint']) {
+  test(`missing Node module ${name} fails before cargo`, () => {
+    assertFailure(run({ missingNodeModule: name }), `MISSING TOOL: Node module ${name}`);
+  });
+}
+test('missing Rust toolchains fail before cargo', () => {
+  const result = run({ missingToolchain: true });
+  for (const name of ['1.85', 'stable']) assertFailure(result, `MISSING TOOL: Rust toolchain ${name}`);
 });
+
 
 test('missing rustfmt fails before a build', () => {
   assertFailure(run({ component: 'fmt' }), 'MISSING TOOL: Rust component rustfmt');
