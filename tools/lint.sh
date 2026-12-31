@@ -32,6 +32,7 @@ require_tool() { command -v "$1" >/dev/null 2>&1 || { echo "lint: required tool 
 fail() { echo "lint: $*" >&2; exit 1; }
 
 lint_capi() {
+    for tool in gcc g++ clang-tidy cppcheck; do require_tool "$tool"; done
     C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(files capi "*.c")
     W="-Wall -Wextra -Wpedantic -Werror"
       for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
@@ -41,6 +42,7 @@ lint_capi() {
 }
 
 lint_wasm() {
+    for tool in node; do require_tool "$tool"; done
     JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
     if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
     for f in $JS_FILES; do node --check "$f"; done
@@ -48,6 +50,7 @@ lint_wasm() {
 }
 
 lint_go() {
+    for tool in gofmt go gofumpt goimports staticcheck golangci-lint; do require_tool "$tool"; done
     out=$(gofmt -l go)
     test -z "$out"
     (cd go && go vet ./...)
@@ -55,10 +58,12 @@ lint_go() {
       out=$("$tool" -l go)
       if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
     done
-    
+    (cd go && staticcheck -tags ricemath_capi ./...)
+    (cd go && golangci-lint run --build-tags ricemath_capi ./...)
 }
 
 lint_perl() {
+    for tool in podchecker perlcritic perltidy; do require_tool "$tool"; done
     for f in $(find perl -type f -name '*.pm' | sort); do
       rc=0
       out=$(podchecker -warnings -warnings "$f" 2>&1) || rc=$?
@@ -67,7 +72,7 @@ lint_perl() {
         exit 1
       fi
     done
-    
+
     perl_bad=$(grep -rnE '##[[:space:]]*no[[:space:]]+critic' perl | grep -vE '## no critic \([A-Za-z]+::[A-Za-z:]+\) -- ' || true)
     if [ -n "$perl_bad" ]; then
       printf '%s\n' "$perl_bad"
@@ -75,13 +80,14 @@ lint_perl() {
       exit 1
     fi
     find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort | xargs perlcritic --profile perl/.perlcriticrc
-    
+
     for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort); do
       perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
     done
 }
 
 lint_matlab() {
+    for tool in mh_style mh_lint mh_metric gcc clang-tidy cppcheck mkoctfile; do require_tool "$tool"; done
     BAD_STYLE=$(grep -rn 'mh:ignore_style' matlab --include='*.m' | grep -v -e 'mh:ignore_style -- [^ ]' || true)
     BAD_JUSTIFY=$(grep -rn 'pragma Justify' matlab --include='*.m' | grep -v -E 'Justify\([a-z_]+, *"[^"]*", *"[^"]+"\)' || true)
     if [ -n "$BAD_STYLE$BAD_JUSTIFY" ]; then echo "lint exception without a reason: $BAD_STYLE $BAD_JUSTIFY"; exit 1; fi
@@ -89,7 +95,7 @@ lint_matlab() {
       "$mh" matlab
     done
     mh_metric --ci matlab
-    
+
     MX_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
     gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MX_INC -c matlab/src/mex_core.c -o /dev/null
     clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MX_INC
@@ -97,10 +103,11 @@ lint_matlab() {
 }
 
 lint_excel() {
+    for tool in tsc eslint prettier; do require_tool "$tool"; done
     tsc -p excel/tsconfig.json --noEmit
     [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required Node module @types/node is missing"
     tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-    
+
     EXCEL_BAD=$(grep -rn 'eslint-disable' excel --include='*.ts' --include='*.js' --include='*.mjs' | grep -vE '// eslint-disable-next-line [@A-Za-z0-9_/-]+ -- [^[:space:]]' || true)
     if [ -n "$EXCEL_BAD" ]; then
       printf '%s\n' "$EXCEL_BAD"
@@ -115,6 +122,7 @@ lint_excel() {
 }
 
 lint_excel_xll() {
+    for tool in x86_64-w64-mingw32-gcc clang-tidy cppcheck; do require_tool "$tool"; done
     XLL_CC=x86_64-w64-mingw32-gcc
     XLL_SYSTEM=$("$XLL_CC" -print-sysroot)
     XLL_SYSTEM="${XLL_SYSTEM:-/usr}/$("$XLL_CC" -dumpmachine)/include"
@@ -123,16 +131,19 @@ lint_excel_xll() {
 }
 
 lint_java() {
+    for tool in javac javadoc; do require_tool "$tool"; done
     javac --release 22 -Xlint:all -Werror -d "$OUT/java/main" java/src/main/java/com/ricemath/steam/*.java
     javac --release 22 -Xlint:all -Werror -cp "$OUT/java/main" -d "$OUT/java/test" java/src/test/java/com/ricemath/steam/*.java
     javadoc -Xdoclint:all -Xwerror -quiet -d "$OUT/java/doc" java/src/main/java/com/ricemath/steam/*.java
 }
 
 lint_csharp() {
+    for tool in dotnet; do require_tool "$tool"; done
     DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace csharp --folder --verify-no-changes
 }
 
 lint_ada() {
+    for tool in gnatcheck; do require_tool "$tool"; done
     export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
     for p in $(files ada '*.gpr'); do
         gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules"
@@ -140,13 +151,15 @@ lint_ada() {
 }
 
 lint_r() {
+    for tool in Rscript; do require_tool "$tool"; done
     Rscript -e 'for (f in list.files("r", "[.]R$", recursive = TRUE, full.names = TRUE)) parse(f)' >/dev/null
     Rscript -e 'e <- new.env(); for (f in list.files("r/R", full.names = TRUE)) sys.source(f, e)
         x <- character(); codetools::checkUsageEnv(e, report = function(m) x <<- c(x, m), suppressLocalUnused = FALSE)
-        x <- grep("no visible|C_", x, value = TRUE, invert = TRUE); cat(x, sep = ""); quit(status = length(x) > 0)' 
+        x <- grep("no visible|C_", x, value = TRUE, invert = TRUE); cat(x, sep = ""); quit(status = length(x) > 0)'
 }
 
 lint_fortran() {
+    for tool in gfortran; do require_tool "$tool"; done
     todo=$(files fortran 'src/*.f90')
     while [ -n "$todo" ]; do
         waiting=
@@ -161,6 +174,7 @@ lint_fortran() {
 }
 
 lint_cobol() {
+    for tool in cobc; do require_tool "$tool"; done
     books=$(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u)
     for f in $(files cobol '*.cbl' '*.cob'); do
         cobc -fsyntax-only -Wall $COBOL_FORM $books "$f"
@@ -168,21 +182,25 @@ lint_cobol() {
 }
 
 lint_kotlin() {
+    for tool in javac kotlinc; do require_tool "$tool"; done
     javac --release 22 -d "$OUT/kotlin/java" java/src/main/java/com/ricemath/steam/*.java
     kotlinc -Werror -jvm-target 22 -cp "$OUT/kotlin/java" -d "$OUT/kotlin/main" kotlin/src/main/kotlin/com/ricemath/steam/kotlin/*.kt
     kotlinc -Werror -jvm-target 22 -cp "$OUT/kotlin/java:$OUT/kotlin/main" -d "$OUT/kotlin/test" kotlin/src/test/kotlin/*.kt
 }
 
 lint_php() {
+    for tool in php bash; do require_tool "$tool"; done
     for f in php/src/*.php php/tests/*.php; do php -l "$f" >/dev/null; done
     bash -n php/gate.sh
 }
 
 lint_swift() {
+    for tool in swiftc; do require_tool "$tool"; done
     for f in $(files swift '*.swift'); do swiftc -frontend -parse "$f"; done
 }
 
 lint_vb() {
+    for tool in dotnet; do require_tool "$tool"; done
     DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace vb --folder --verify-no-changes
 }
 

@@ -431,14 +431,12 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 # File guards that stay: no C files, no JavaScript files, excel/tools/addin.mjs, excel/manifest.xml.
-step "C lint v1"
-C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
+step "C: sanitizer checks against the built library"
+C_INC="-I capi/include"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
 else
-  W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-
 fi
 step "Python: package name prefix is pyrmath"
 a='py''rm'
@@ -699,10 +697,6 @@ for copy in go/testdata/fixtures/*; do
   name=${copy##*/}
   cmp -s "$copy" "tests/fixtures/$name" || fail "$copy differs from tests/fixtures/$name"
 done
-
-step "Go: staticcheck and golangci-lint against the built C library"
-(cd go && staticcheck -tags ricemath_capi ./...)
-(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
