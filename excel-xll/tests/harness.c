@@ -314,6 +314,7 @@ static void replay(HMODULE module, const char *filename) {
 }
 #include "docs.h"
 #include "uncertain.h"
+#include "misc.h"
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
@@ -334,6 +335,8 @@ int main(int argc, char **argv) {
     additions(module);
     addition_reference_rows(module, "tests/data/conductivity_critical.tsv", 0);
     addition_reference_rows(module, "tests/data/region2_metastable.tsv", 1);
+    misc_metadata(module);
+    misc_properties(module);
     coverage();
     uncertain_checks(module);
     replay(module, argc >= 3 ? argv[2] : NULL);
