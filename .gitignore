@@ -39,3 +39,6 @@ vb/**/obj/
 /docs/commit-msg-wasm-3-fix.txt
 /docs/commit-msg-wasm-3.txt
 /docs/scratch/octave-workspace
+
+# source PDFs: kept out of git; the register (PROVENANCE.d/_frame.md) holds citation, link and SHA-256
+/docs/sources/*.pdf
