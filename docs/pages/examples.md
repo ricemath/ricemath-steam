@@ -1,5 +1,7 @@
 # Worked examples
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-steam/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-steam/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-steam/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-steam/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-steam/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-steam/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-steam/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-steam/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-steam/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-steam/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-steam/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-steam/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-steam/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-steam/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-steam/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-steam/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-steam/blob/main/cobol/README.md)
+
 Each example shows one task from daily steam work, with its units, its code in Rust and Python, and its result.
 
 ## Find the boiling point of water at normal air pressure
@@ -26,7 +28,7 @@ print(f"t = {t:.3f} K")
 The printed result:
 
 ```text
-PENDING
+t = 373.124 K
 ```
 
 The result is the boiling temperature in kelvin. Subtract 273.15 to get degrees Celsius.
@@ -57,7 +59,8 @@ print(f"h = {steam.h:.3f} kJ/kg")
 The printed result:
 
 ```text
-PENDING
+rho = 4.5325 kg/m³
+h = 2891.277 kJ/kg
 ```
 
 The density shows the mass in one cubic metre. The enthalpy shows the energy in one kilogram.
@@ -86,7 +89,7 @@ print(f"mu = {mu:.7f} Pa s")
 The printed result:
 
 ```text
-PENDING
+mu = 0.0008531 Pa s
 ```
 
 The viscosity shows how strongly the water resists flow at this state.
@@ -115,7 +118,14 @@ print(f"sigma = {sigma:.6f} N/m")
 The printed result:
 
 ```text
-PENDING
+sigma = 0.071686 N/m
 ```
 
 The surface tension shows the pull on the surface of the water. Use it when the size of a drop or a film matters.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
