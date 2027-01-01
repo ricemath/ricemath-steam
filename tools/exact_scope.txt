@@ -1,0 +1,10 @@
+src/batch.rs
+src/bulk.rs
+src/by_name.rs
+src/dual.rs
+src/error.rs
+src/float.rs
+src/lib.rs
+src/number.rs
+src/series.rs
+src/simd/mod.rs
