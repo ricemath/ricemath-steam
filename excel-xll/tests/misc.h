@@ -47,9 +47,11 @@ static void misc_metadata(HMODULE module) {
     arg.xltype = xltypeNum; arg.val.num = rm_steam_function_count();
     misc_error(misc_call(module, "xll_function_shape", &arg, 1), xlerrValue);
     (void)misc_text(&arg, buffer, "region1");
-    buffer[1] = 0;
+    XCHAR embedded[2] = {1, 0};
+    arg.val.str = embedded;
     misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
-    buffer[1] = 0x100;
+    XCHAR non_ascii[2] = {1, 0x100};
+    arg.val.str = non_ascii;
     misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
     XCHAR oversized[1] = {256};
     arg.val.str = oversized;
