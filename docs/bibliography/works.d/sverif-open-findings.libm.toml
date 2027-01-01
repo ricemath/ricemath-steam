@@ -1,0 +1,5 @@
+[works.libm]
+title = "rust-lang/libm"
+version = "0.2.16"
+url = "https://github.com/rust-lang/libm"
+license = "MIT"
