@@ -1244,7 +1244,7 @@ C<stats_merge(target, other)> returns the target statistics record, updated in p
 
 =head2 ionization_pkw
 
-C<ionization_pkw(t, rho)> returns pKw. Temperature in K; density in kg/m³. Calls the C ionization equation. Invalid inputs throw.
+C<ionization_pkw(t, rho)> returns pKw. Temperature in K; density in kg/m^3. Calls the C ionization equation. Invalid inputs throw.
 
 =head2 ionization_pkw_pt
 
@@ -1272,7 +1272,7 @@ C<state_hs(h, s)> returns state hash reference. Enthalpy in kJ/kg and entropy in
 
 =head2 state_pv
 
-C<state_pv(p, v)> returns state hash reference. Pressure in MPa and specific volume in m³/kg. Uses the native inverse solver. Ambiguous or invalid inputs throw.
+C<state_pv(p, v)> returns state hash reference. Pressure in MPa and specific volume in m^3/kg. Uses the native inverse solver. Ambiguous or invalid inputs throw.
 
 =head2 state_px
 
@@ -1280,7 +1280,7 @@ C<state_px(p, x)> returns state hash reference. Pressure in MPa and vapor mass f
 
 =head2 state_trho
 
-C<state_trho(t, rho)> returns state hash reference. Temperature in K and density in kg/m³. Uses the native inverse solver. Ambiguous or invalid inputs throw.
+C<state_trho(t, rho)> returns state hash reference. Temperature in K and density in kg/m^3. Uses the native inverse solver. Ambiguous or invalid inputs throw.
 
 =head2 state_ts
 
@@ -1288,7 +1288,7 @@ C<state_ts(t, s)> returns state hash reference. Temperature in K and entropy in 
 
 =head2 state_tv
 
-C<state_tv(t, v)> returns state hash reference. Temperature in K and specific volume in m³/kg. Uses the native inverse solver. Ambiguous or invalid inputs throw.
+C<state_tv(t, v)> returns state hash reference. Temperature in K and specific volume in m^3/kg. Uses the native inverse solver. Ambiguous or invalid inputs throw.
 
 =head2 state_tx
 
