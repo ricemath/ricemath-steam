@@ -71,6 +71,7 @@ my %double_only = map { $_ => 1 } qw(thermal_conductivity ionization_pkw ionizat
     ionization_pkw_saturated_liquid neutral_ph state_hs state_pv state_px state_trho
     state_ts state_tv state_tx pressures_ts property_text steam_state);
 
+sub install_functions {
 for my $row (@functions) {
     my ( $base, @args ) = @{$row};
     for my $suffix ( $double_only{$base} ? (q{}) : ( q{}, '_f32' ) ) {
@@ -97,10 +98,7 @@ for my $row (@functions) {
             croak "$name expects (" . join( ', ', @args ) . ')' if @_ != @args;
             return Math::RiceMath::Steam::Uncertain::call( $name, $base, \@args,
                 $state ? 10 : $length, @_ )
-                if $base ne 'property_text'
-                && !$whole
-                && $base ne 'pressures_ts'
-                && $base !~ /\A(?:ionization_|neutral_ph|state_(?:hs|pv|px|trho|ts|tv|tx))/xms
+                if ( !$double_only{$base} || $base eq 'thermal_conductivity' )
                 && Math::RiceMath::Steam::Uncertain::wanted( $base, @_ );
             $function //= Math::RiceMath::Steam::FFI::load()->function(
                 "rm_steam_$name",
@@ -118,25 +116,29 @@ for my $row (@functions) {
             my $status
                 = $function->call( @_, $whole || $state || $length ? $result : \$result, $detail );
             Math::RiceMath::Steam::Error->from_detail($detail) if $status;
-            if ($whole) {
-                my %out = map { $_ => $result->$_ } qw(phase region);
-                $out{state} = { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS };
-                for my $field (
-                    qw(saturation_temperature saturation_pressure difference_to_saturation thermal_conductivity)
-                    )
-                {
-                    my $has = "has_$field";
-                    $out{$field} = $result->$has ? $result->$field : undef;
-                }
-                $out{viscosity} = $result->viscosity;
-                return \%out;
-            }
+            return whole_hash($result) if $whole;
             return $state
                 ? { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS }
                 : $result;
         };
         push @EXPORT_OK, $name;
     }
+}
+
+    return;
+}
+
+install_functions();
+
+sub whole_hash {
+    my ($result) = @_;
+    my %out = map { $_ => $result->$_ } qw(phase region viscosity);
+    $out{state} = { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS };
+    for my $field (qw(saturation_temperature saturation_pressure difference_to_saturation thermal_conductivity)) {
+        my $has = "has_$field";
+        $out{$field} = $result->$has ? $result->$field : undef;
+    }
+    return \%out;
 }
 
 1;

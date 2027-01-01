@@ -10,6 +10,7 @@ our @EXPORT_OK = qw(function_count function_id function_shape call_batch call_ba
     summary_merge stats_merge);
 my %calls;
 my $ready;
+my ($summary_size, $stats_size);
 my @summary
     = qw(size count failed mean variance std_dev has_min has_max min_row min max_row max state);
 my @values = qw(count failed mean variance std_dev has_min has_max min_row min max_row max);
@@ -32,13 +33,13 @@ sub _init {
         double       => 'max',
         'uint64[12]' => 'state'
     );
-    Math::RiceMath::Steam::FFI::_layout( 'Math::RiceMath::Steam::Bulk::Summary', @layout );
+    Math::RiceMath::Steam::FFI::layout( 'Math::RiceMath::Steam::Bulk::Summary', @layout );
     my @flat;
     while (@layout) {
         my ( $type, $name ) = splice @layout, 0, 2;
         push @flat, $type, "summary_$name";
     }
-    Math::RiceMath::Steam::FFI::_layout(
+    Math::RiceMath::Steam::FFI::layout(
         'Math::RiceMath::Steam::Bulk::Stats',
         size_t => 'size',
         size_t => 'column',
@@ -61,6 +62,8 @@ sub _init {
     );
     $ffi->type( 'record(Math::RiceMath::Steam::Bulk::Summary)*' => 'summary' );
     $ffi->type( 'record(Math::RiceMath::Steam::Bulk::Stats)*'   => 'stats' );
+    $summary_size = $ffi->sizeof('record(Math::RiceMath::Steam::Bulk::Summary)');
+    $stats_size = $ffi->sizeof('record(Math::RiceMath::Steam::Bulk::Stats)');
     require FFI::Platypus::Buffer;
     $ready = 1;
     return;
@@ -75,19 +78,22 @@ sub _call {
 }
 
 sub function_count {
-    croak 'function_count expects no arguments' if @_;
+    my (@args) = @_;
+    croak 'function_count expects no arguments' if @args;
     return _call( 'function_count', [] );
 }
 
 sub function_id {
-    croak 'function_id expects a name' if @_ != 1;
-    return _call( 'function_id', ['string'], @_ );
+    my (@args) = @_;
+    croak 'function_id expects a name' if @args != 1;
+    return _call( 'function_id', ['string'], @args );
 }
 
 sub function_shape {
-    croak 'function_shape expects an id' if @_ != 1;
+    my (@args) = @_;
+    croak 'function_shape expects an id' if @args != 1;
     my ( $n, $m ) = ( 0, 0 );
-    my $code = _call( 'function_shape', [ 'sint32', 'size_t*', 'size_t*' ], $_[0], \$n, \$m );
+    my $code = _call( 'function_shape', [ 'sint32', 'size_t*', 'size_t*' ], $args[0], \$n, \$m );
     croak "function_shape: code $code" if $code;
     return [ $n, $m ];
 }
@@ -101,14 +107,15 @@ sub _buffer {
 }
 
 sub _pointer {
-    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $_[0] );
+    my ($bytes) = @_;
+    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer(${$bytes});
     return $pointer;
 }
 
 sub _stats {
     my ( $options, $rows ) = @_;
     my $s = Math::RiceMath::Steam::Bulk::Stats->new;
-    $s->size( Math::RiceMath::Steam::Bulk::Stats->_ffi_record_size );
+    $s->size( $stats_size );
     $s->column( $options->{column}       // 0 );
     $s->first_row( $options->{first_row} // 0 );
     my $out    = { native => $s, buffers => {}, options => $options };
@@ -130,14 +137,14 @@ sub _stats {
     $s->n_groups($count);
     $s->n_group_ids( scalar @{$groups} );
     $s->group_ids( _buffer( $out, 'group_ids', 'L*', $groups ) );
-    my $size = Math::RiceMath::Steam::Bulk::Summary->_ffi_record_size;
+    my $size = $summary_size;
     $s->groups( _buffer( $out, 'groups', 'C*', [ (0) x ( $size * $count ) ] ) );
     return $out;
 }
 
 sub _summary_hash {
-    my ($record) = @_;
-    return { native => $record, map { $_ => $record->$_ } @values };
+    my ($native_summary) = @_;
+    return { native => $native_summary, map { $_ => $native_summary->$_ } @values };
 }
 
 sub _refresh {
@@ -153,12 +160,12 @@ sub _refresh {
         $out->{$key} = [ unpack 'Q*', $out->{buffers}{$key} ];
     }
     $out->{$_} = $s->$_ for qw(hist_below hist_above);
-    my $size = Math::RiceMath::Steam::Bulk::Summary->_ffi_record_size;
+    my $size = $summary_size;
     my @groups;
     for my $i ( 0 .. $s->n_groups - 1 ) {
         my $bytes  = substr $out->{buffers}{groups}, $i * $size, $size;
-        my $record = bless \$bytes, 'Math::RiceMath::Steam::Bulk::Summary';
-        push @groups, _summary_hash($record);
+        my $native_summary = bless \$bytes, 'Math::RiceMath::Steam::Bulk::Summary';
+        push @groups, _summary_hash($native_summary);
     }
     $out->{groups} = \@groups;
     return $out;
@@ -175,8 +182,8 @@ sub _batch {
         if grep { ref $_ ne 'ARRAY' || ( @{$_} != $rows && @{$_} != 1 ) } @{$inputs};
     my @in         = map { pack 'd*', @{$_} } @{$inputs};
     my @out        = map { pack 'd*', (0) x $rows } 1 .. $m;
-    my @ptr_in     = map { _pointer($_) } @in;
-    my @ptr_out    = map { _pointer($_) } @out;
+    my @ptr_in     = map { _pointer(\$_) } @in;
+    my @ptr_out    = map { _pointer(\$_) } @out;
     my @lens       = map { scalar @{$_} } @{$inputs};
     my $status_len = $rows || 1;
     my @status     = (0) x $status_len;
@@ -206,18 +213,20 @@ sub _batch {
 }
 
 sub call_batch {
-    croak 'call_batch expects (function, rows, inputs)' if @_ != 3;
-    return _batch(@_);
+    my (@args) = @_;
+    croak 'call_batch expects (function, rows, inputs)' if @args != 3;
+    return _batch(@args);
 }
 
 sub call_batch_stats {
-    croak 'call_batch_stats expects (function, rows, inputs, options)' if @_ != 4;
-    return _batch(@_);
+    my (@args) = @_;
+    croak 'call_batch_stats expects (function, rows, inputs, options)' if @args != 4;
+    return _batch(@args);
 }
 
 sub summary_merge {
-    croak 'summary_merge expects two summaries' if @_ != 2;
-    my ( $target, $other ) = @_;
+    my ( $target, $other, @extra ) = @_;
+    croak 'summary_merge expects two summaries' if !defined $other || @extra;
     my $code
         = _call( 'summary_merge', [ 'summary', 'summary' ], $target->{native}, $other->{native} );
     croak "summary_merge: code $code" if $code;
@@ -226,8 +235,8 @@ sub summary_merge {
 }
 
 sub stats_merge {
-    croak 'stats_merge expects two statistics records' if @_ != 2;
-    my ( $target, $other ) = @_;
+    my ( $target, $other, @extra ) = @_;
+    croak 'stats_merge expects two statistics records' if !defined $other || @extra;
     my $code = _call( 'stats_merge', [ 'stats', 'stats' ], $target->{native}, $other->{native} );
     croak "stats_merge: code $code" if $code;
     return _refresh($target);

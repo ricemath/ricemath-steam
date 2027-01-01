@@ -11,7 +11,7 @@ our @FIELDS = qw(p t rho v u h s cp cv w);
 my $loaded;
 
 # FFI::Platypus is loaded on the first call of load(), not at compile time.
-sub _layout {
+sub layout {
     my ( $class, @spec ) = @_;
     require FFI::Platypus::Record;
     ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Platypus declares a record layout in the calling package.
@@ -23,9 +23,9 @@ sub _layout {
 }
 
 sub _records {
-    _layout( 'Math::RiceMath::Steam::FFI::State',   map { ( double => $_ ) } @FIELDS );
-    _layout( 'Math::RiceMath::Steam::FFI::State32', map { ( float  => $_ ) } @FIELDS );
-    _layout(
+    layout( 'Math::RiceMath::Steam::FFI::State',   map { ( double => $_ ) } @FIELDS );
+    layout( 'Math::RiceMath::Steam::FFI::State32', map { ( float  => $_ ) } @FIELDS );
+    layout(
         'Math::RiceMath::Steam::FFI::Detail',
         sint32        => 'code',
         uint32        => 'set',
@@ -39,7 +39,7 @@ sub _records {
     );
     for my $suffix ( q{}, '32' ) {
         my $number = $suffix ? 'float' : 'double';
-        _layout(
+        layout(
             "Math::RiceMath::Steam::FFI::Whole$suffix",
             sint32 => 'phase',
             sint32 => 'region',
