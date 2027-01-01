@@ -278,7 +278,10 @@ def coefficient_rows(rng: Random) -> list[str]:
     tc = importlib.import_module("gen_thermal_coefficients")
     r5 = importlib.import_module("gen_region5_coefficients")
     rows: list[str] = []
-    kt, k5 = column_k("thermal_coefficients", (6, 9, 12)), column_k("region5_coefficients", (6, 9, 12))
+    kt, k5 = (
+        column_k("thermal_coefficients", (6, 9, 12)),
+        column_k("region5_coefficients", (6, 9, 12)),
+    )
     n = 0
     while n < EXTRA_WANT:
         if rng.random() < 0.5:
@@ -292,16 +295,30 @@ def coefficient_rows(rng: Random) -> list[str]:
             continue
         values = tc.coefficients(p, t, r, mirror=False)
         for i, (field, o) in enumerate(zip(("alpha", "kappa", "mu"), values, strict=True)):
-            rows.append(extra_row(f"thermal_coefficients_pt.{field}", [p, t], o, abs(float(o)),
-                                  (kt[""][i], kt["_f32"][i])))
+            rows.append(
+                extra_row(
+                    f"thermal_coefficients_pt.{field}",
+                    [p, t],
+                    o,
+                    abs(float(o)),
+                    (kt[""][i], kt["_f32"][i]),
+                )
+            )
         n += 1
     for _ in range(EXTRA_WANT):
         t = f32(rng.uniform(1100.0, 2250.0))
         p = f32(0.01 * 5000 ** rng.random())
         values = r5.coefficients(p, t, mirror=False)
         for i, (field, o) in enumerate(zip(("alpha", "kappa", "mu"), values, strict=True)):
-            rows.append(extra_row(f"region5_thermal_coefficients.{field}", [p, t], o, abs(float(o)),
-                                  (k5[""][i], k5["_f32"][i])))
+            rows.append(
+                extra_row(
+                    f"region5_thermal_coefficients.{field}",
+                    [p, t],
+                    o,
+                    abs(float(o)),
+                    (k5[""][i], k5["_f32"][i]),
+                )
+            )
     return rows
 
 

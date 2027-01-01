@@ -28,8 +28,8 @@ func transportPolynomial(x float64) float64 {
 // scaling as libm::exp. Floating-point exception flags are not part of the API.
 func transportExp(x float64) float64 {
 	const (
-		ln2hi = 6.93147180369123816490e-01
-		ln2lo = 1.90821492927058770002e-10
+		ln2hi  = 6.93147180369123816490e-01
+		ln2lo  = 1.90821492927058770002e-10
 		invln2 = 1.44269504088896338700e+00
 	)
 	hx := uint32(math.Float64bits(x)>>32) & 0x7fffffff
@@ -83,17 +83,17 @@ func transportHigh(x float64) float64 {
 // powers are normal, so general pow sign/overflow/subnormal branches are absent.
 func surfacePower(x float64) float64 {
 	const (
-		y = float64(1.256)
-		l1 = 5.99999999999994648725e-01
-		l2 = 4.28571428578550184252e-01
-		l3 = 3.33333329818377432918e-01
-		l4 = 2.72728123808534006489e-01
-		l5 = 2.30660745775561754067e-01
-		l6 = 2.06975017800338417784e-01
-		cp = 9.61796693925975554329e-01
-		cpH = 9.61796700954437255859e-01
-		cpL = -7.02846165095275826516e-09
-		lg2 = 6.93147180559945286227e-01
+		y    = float64(1.256)
+		l1   = 5.99999999999994648725e-01
+		l2   = 4.28571428578550184252e-01
+		l3   = 3.33333329818377432918e-01
+		l4   = 2.72728123808534006489e-01
+		l5   = 2.30660745775561754067e-01
+		l6   = 2.06975017800338417784e-01
+		cp   = 9.61796693925975554329e-01
+		cpH  = 9.61796700954437255859e-01
+		cpL  = -7.02846165095275826516e-09
+		lg2  = 6.93147180559945286227e-01
 		lg2H = 6.93147182464599609375e-01
 		lg2L = -1.90465429995776804525e-09
 	)
@@ -146,7 +146,7 @@ func surfacePower(x float64) float64 {
 	if i > 0x3fe00000 {
 		ni := j + (0x00100000 >> (k + 1))
 		k = int(((ni & 0x7fffffff) >> 20) - 0x3ff)
-		t := math.Float64frombits(uint64(uint32(ni & ^(0x000fffff >> k))) << 32)
+		t := math.Float64frombits(uint64(uint32(ni & ^(0x000fffff>>k))) << 32)
 		n = int(((ni & 0x000fffff) | 0x00100000) >> (20 - k))
 		if j < 0 {
 			n = -n
