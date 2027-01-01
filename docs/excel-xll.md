@@ -129,7 +129,7 @@ Run from the repository root with Rust, mingw-w64 (`x86_64-w64-mingw32-gcc`), th
 
 ## Install and unblock
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed and not published. The add-in is never code-signed. It is built and tested without Excel; you do the installation and the checks in the Excel host yourself.
+The XLL supports **64-bit Excel for Windows only**. The add-in is never code-signed. It is built and tested without Excel; you do the installation and the checks in the Excel host yourself.
 
 Do these steps by hand on Windows:
 

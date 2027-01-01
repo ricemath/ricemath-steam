@@ -1,6 +1,6 @@
 # Release 0.1 owner checklist
 
-Release 0.1.0 is prepared and not published. Only the owner performs the first publish.
+Release 0.1.0 is prepared. Only the owner performs publication.
 This preparation ran no publish command and made no tag.
 
 1. Review the open points below and decide whether to retain the fixtures and tools in the package.
