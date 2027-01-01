@@ -12,17 +12,17 @@ bulk	find	-	-	-	-	-			no real number
 bulk	call_batch	yes	-	-	-	-			f32: call_batch_f32 provides single precision; ratio and integer: batch records keep their declared float type; uncertain: to do
 bulk	call_batch_stats	yes	-	-	-	-			f32, ratio and integer: batch statistics and nested buffers keep f64; uncertain: to do
 bulk	merge_statistics	-	-	-	-	-			no real number
-by_name	state_from	yes	native	-	rounded	yes		Property::Pressure, 10.0_f64, Property::Temperature, 700.0	uncertain: to do
-by_name	property	yes	native	-	rounded	yes		Property::Density, Property::Pressure, 10.0_f64, Property::Temperature, 700.0	uncertain: to do
-by_name	property_text	yes	native	-	rounded	yes		"D", "P", 10.0_f64, "t", 700.0	uncertain: to do
+by_name	state_from	yes	native	yes	rounded	yes		Property::Pressure, 10.0_f64, Property::Temperature, 700.0	
+by_name	property	yes	native	yes	rounded	yes		Property::Density, Property::Pressure, 10.0_f64, Property::Temperature, 700.0	
+by_name	property_text	yes	native	yes	rounded	yes		"D", "P", 10.0_f64, "t", 700.0	
 conductivity	thermal_conductivity_background	yes	native	yes	rounded	yes		0.0_f64, 298.15	
 conductivity_critical	thermal_conductivity	yes	native	yes	rounded	yes		20.0_f64, 620.0	
 conductivity_critical	thermal_conductivity_rho_t	yes	native	yes	rounded	yes		222.0_f64, 647.35	
 dielectric	dielectric_constant	yes	native	yes	rounded	yes		300.0_f64, 55.317_35 * 18.015_268	
-ionization	ionization_pkw	yes	native	-	rounded	yes		300.0_f64, 1000.0	uncertain: to do
-ionization	ionization_pkw_pt	yes	native	-	rounded	yes		0.1_f64, 298.15	uncertain: to do
-ionization	ionization_pkw_saturated_liquid	yes	native	-	rounded	yes		298.15_f64	uncertain: to do
-ionization	neutral_ph	yes	native	-	rounded	yes		0.1_f64, 298.15	uncertain: to do
+ionization	ionization_pkw	yes	native	yes	rounded	yes		300.0_f64, 1000.0	
+ionization	ionization_pkw_pt	yes	native	yes	rounded	yes		0.1_f64, 298.15	
+ionization	ionization_pkw_saturated_liquid	yes	native	yes	rounded	yes		298.15_f64	
+ionization	neutral_ph	yes	native	yes	rounded	yes		0.1_f64, 298.15	
 refractive	refractive_index	yes	native	yes	rounded	yes		273.15_f64, 999.84, 0.589	
 region1	region1	yes	native	yes	rounded	yes		3.0_f64, 300.0	
 region2	region2	yes	native	yes	rounded	yes		0.1_f64, 500.0	
@@ -50,14 +50,14 @@ select	thermal_coefficients_pt	yes	native	yes	rounded	yes		0.1_f64, 300.0
 select	quality_ph	yes	native	yes	rounded	yes		0.1_f64, 1500.0	
 select	quality_ps	yes	native	yes	rounded	yes		0.1_f64, 4.0	
 select	wet_properties_px	yes	native	yes	rounded	yes		1.0_f64, 0.5	
-state_pairs	state_px	yes	native	-	rounded	yes		1.0_f64, 0.0	uncertain: to do
-state_pairs	state_tx	yes	native	-	rounded	yes		373.15_f64, 1.0	uncertain: to do
-state_pairs	pressures_ts	yes	native	-	rounded	yes		700.0_f64, 7.0	uncertain: to do
-state_pairs	state_ts	yes	native	-	rounded	yes		700.0_f64, 7.0	uncertain: to do
-state_pairs	state_tv	yes	native	-	rounded	yes		700.0_f64, 0.3	uncertain: to do
-state_pairs	state_trho	yes	native	-	rounded	yes		700.0_f64, 3.0	uncertain: to do
-state_pairs	state_pv	yes	native	-	rounded	yes		1.0_f64, 0.3	uncertain: to do
-state_pairs	state_hs	yes	native	-	rounded	yes		3000.0_f64, 7.0	uncertain: to do
+state_pairs	state_px	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+state_pairs	state_tx	yes	native	yes	rounded	yes		373.15_f64, 1.0	
+state_pairs	pressures_ts	yes	native	-	rounded	yes		700.0_f64, 7.0	uncertain: variable-length root list; use Monte Carlo of the caller to preserve root identity and correlations
+state_pairs	state_ts	yes	native	yes	rounded	yes		700.0_f64, 7.0	
+state_pairs	state_tv	yes	native	yes	rounded	yes		700.0_f64, 0.3	
+state_pairs	state_trho	yes	native	yes	rounded	yes		700.0_f64, 3.0	
+state_pairs	state_pv	yes	native	yes	rounded	yes		1.0_f64, 0.3	
+state_pairs	state_hs	yes	native	yes	rounded	yes		3000.0_f64, 7.0	
 surface	surface_tension	yes	native	yes	rounded	yes		373.15_f64	
 viscosity	viscosity	yes	native	yes	rounded	yes		998.0_f64, 298.15	
 whole_task	steam_state	yes	native	yes	rounded	yes		1.0_f64, 300.0	
