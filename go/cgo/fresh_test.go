@@ -60,32 +60,6 @@ func call(t *testing.T, f any, inputs []float64) (bits []uint64, text string) {
 	return bitsOf(t, out[0]), ""
 }
 
-// ulpBound lists the f64 functions whose Go pure and Rust results differ by at most two units in
-// the last place on fresh points (pow and exp of the two languages round differently). Every other
-// function and every f32 result must have equal bits. Recorded as finding F16 of docs/sverif/report.md.
-var ulpBound = map[string]bool{"surface_tension": true, "viscosity": true, "thermal_conductivity_background": true}
-
-// ulps returns the distance in units in the last place of two f64 bit patterns of the same sign.
-func ulps(a, b uint64) uint64 {
-	if a > b {
-		return a - b
-	}
-	return b - a
-}
-
-// sameBits reports whether two flattened results agree: equal bits, or within two ulp if bounded.
-func sameBits(want, got []uint64, bounded bool) bool {
-	if len(want) != len(got) {
-		return false
-	}
-	for i := range want {
-		if want[i] != got[i] && (!bounded || want[i]>>63 != got[i]>>63 || ulps(want[i], got[i]) > 2) {
-			return false
-		}
-	}
-	return true
-}
-
 // freshEntry holds the four backends of one function and its input ranges.
 type freshEntry struct {
 	functions [4]any
@@ -129,7 +103,7 @@ func TestFreshPointsBitEqual(t *testing.T) {
 					if we != ge {
 						t.Fatalf("%v: Go error %q, cgo error %q", inputs, we, ge)
 					}
-					if !sameBits(want, got, precision == 0 && ulpBound[name]) {
+					if !reflect.DeepEqual(want, got) {
 						t.Fatalf("%v: Go bits %x, cgo bits %x", inputs, want, got)
 					}
 					if we == "" {

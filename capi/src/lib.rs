@@ -511,6 +511,11 @@ mod tests {
     use core::ffi::CStr;
     use core::mem::{align_of, offset_of, size_of};
 
+    #[cfg(feature = "std")]
+    std::thread_local! {
+        static PANIC_NEXT_EXPORT: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+    }
+
     fn cs(p: *const c_char) -> &'static str {
         // SAFETY: every caller passes a pointer to a static C string.
         unsafe { CStr::from_ptr(p) }.to_str().unwrap()
@@ -760,6 +765,24 @@ mod tests {
                     assert_eq!(unsafe { finish(result, &raw mut d) }, 5);
                     detail_is(&d, 5, "", "the library had an internal error");
                     assert_eq!(o, marker());
+                }
+
+                // Given an injected panic, the exported C ABI preserves output and writes full detail.
+                #[cfg(feature = "std")]
+                #[test]
+                fn exported_state_panic_detail() {
+                    let mut out = marker();
+                    let mut d = dirty_detail();
+                    PANIC_NEXT_EXPORT.set(true);
+                    // SAFETY: output and detail are aligned, valid and disjoint.
+                    let status = unsafe { $r1(3.0, 300.0, &raw mut out, &raw mut d) };
+                    assert_eq!(status, RM_STEAM_PANIC);
+                    detail_is(&d, RM_STEAM_PANIC, "", "the library had an internal error");
+                    assert_eq!(cs(rm_steam_error_kind_name(status)), "panic");
+                    assert_eq!(out, marker());
+                    // SAFETY: output and detail are aligned, valid and disjoint.
+                    assert_eq!(unsafe { $r1(3.0, 300.0, &raw mut out, &raw mut d) }, 0);
+                    detail_is(&d, 0, "", "");
                 }
 
                 #[cfg(feature = "std")]
