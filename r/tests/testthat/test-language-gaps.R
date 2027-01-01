@@ -53,8 +53,8 @@ test_that("ionization and its convenience forms replay reference states", {
 
 test_that("state pairs and property calls replay single and wet states", {
   rows <- gap_rows("state_pairs.tsv")
-  singles <- Filter(function(f) f[1] == "single" && f[2] == "2" && as.numeric(f[4]) > 400, rows)
-  wet <- Filter(function(f) f[1] == "wet" && as.numeric(f[2]) == 0.5, rows)
+  singles <- Filter(function(f) f[1] == "single" && f[2] == "1" && as.numeric(f[4]) > 300 && as.numeric(f[4]) < 600 && as.numeric(f[3]) > 1, rows)
+  wet <- Filter(function(f) f[1] == "wet" && as.numeric(f[2]) == 0.5 && as.numeric(f[4]) > 300, rows)
   rows <- c(head(singles, 3), head(wet, 3))
   expect_length(rows, 6L)
   for (f in rows) {
@@ -70,8 +70,8 @@ test_that("state pairs and property calls replay single and wet states", {
     roots <- pressures_ts(t, s)
     expect_length(roots, 2L)
     expect_lte(min(abs(roots - p), na.rm = TRUE), 1e-8 * abs(p))
-    expect_equal(property(2L, 1L, p, 0L, t), h, tolerance = 1e-7)
-    expect_equal(property_text("H", "P", p, "T", t), h, tolerance = 1e-7)
+    expect_equal(property(0L, 1L, p, 2L, h), t, tolerance = 1e-7)
+    expect_equal(property_text("T", "P", p, "H", h), t, tolerance = 1e-7)
   }
 })
 
