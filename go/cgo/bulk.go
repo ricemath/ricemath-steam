@@ -31,6 +31,9 @@ import (
 // bulkCalls counts the calls into the C library made by Bulk.
 var bulkCalls atomic.Int64
 
+// FunctionCount returns the number of functions in the C bulk registry.
+func FunctionCount() int { return int(C.rm_steam_function_count()) }
+
 // BulkCalls returns the number of calls into the C library that Bulk has made.
 func BulkCalls() int64 { return bulkCalls.Load() }
 

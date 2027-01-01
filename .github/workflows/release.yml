@@ -66,6 +66,11 @@ jobs:
         id: auth
         if: steps.exists.outputs.found == 'false'
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: Compatible with the version on crates.io
+        if: steps.exists.outputs.found == 'false'
+        uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d # v2.10
+        with:
+          package: ricemath-steam
       - name: Parts list
         run: |
           cargo package --locked --no-verify

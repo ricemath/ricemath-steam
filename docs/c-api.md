@@ -2044,3 +2044,24 @@ int main(void) {
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Remaining Rust uncertainty forms
+
+These measured-input forms are Rust APIs. No C ABI is added by this row.
+
+| Rust function | C status |
+|---|---|
+| `property_u` | not exported, the C form comes with its own task |
+| `property_text_u` | not exported, the C form comes with its own task |
+| `ionization_pkw_u` | not exported, the C form comes with its own task |
+| `ionization_pkw_pt_u` | not exported, the C form comes with its own task |
+| `ionization_pkw_saturated_liquid_u` | not exported, the C form comes with its own task |
+| `neutral_ph_u` | not exported, the C form comes with its own task |
+| `state_from_u` | not exported, the C form comes with its own task |
+| `state_px_u` | not exported, the C form comes with its own task |
+| `state_tx_u` | not exported, the C form comes with its own task |
+| `state_ts_u` | not exported, the C form comes with its own task |
+| `state_tv_u` | not exported, the C form comes with its own task |
+| `state_trho_u` | not exported, the C form comes with its own task |
+| `state_pv_u` | not exported, the C form comes with its own task |
+| `state_hs_u` | not exported, the C form comes with its own task |

@@ -1,0 +1,2 @@
+- Add an exact-number gate check with Rust token scanning and in-memory regression cases; initially cover the 10 passing hand-written source files without changing existing library numbers.
+- Document exact arithmetic, citation and exception marks, and the 541 refused literals in 28 source files left outside the initial scope.

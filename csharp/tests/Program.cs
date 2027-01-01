@@ -40,6 +40,9 @@ string root = Root();
 // Coverage: each function of the header has a method, or a named reason in csharp/README.md.
 void Coverage()
 {
+    // Given the bulk registry, when counted through C, then every registered id is included.
+    int expectedCount = Regex.Matches(File.ReadAllText(Path.Combine(root, "src/bulk.rs")), @"^        id: ", RegexOptions.Multiline).Count;
+    Require(Steam.FunctionCount() == expectedCount, "bulk function count");
     string header = File.ReadAllText(Path.Combine(root, "capi/include/ricemath_steam.h"));
     string readme = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
     string[] excused = { "rm_steam_error_kind", "rm_steam_error_kind_name", "rm_steam_steam_state", "rm_steam_steam_state_f32" };
