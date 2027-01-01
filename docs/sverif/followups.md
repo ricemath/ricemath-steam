@@ -65,3 +65,8 @@ Rust replay uses the generated TSV, so a fresh clone needs neither the source PD
 nor Poppler to run the test. The original recalled fixtures remain unchanged.
 The formula is published in IAPWS R7-97(2012); source verification values are
 attributed to the International Association for the Properties of Water and Steam.
+
+The release-table generator checks that the decimal exponent is an integer
+before computing the half-digit bound. This repairs the retained Pyright
+operator error without a lint exception: `pyright tools/oracle/gen_release_tables.py`
+reports zero errors, and the extraction `--check` above still matches all 72 values.
