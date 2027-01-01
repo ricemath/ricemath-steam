@@ -89,9 +89,11 @@ def files(header: str) -> dict[Path, str]:
                     f'pub unsafe extern "C" fn rm_steam_{name}_{form}({", ".join(signature)}) '
                     f"-> i32 {{"
                 ),
-                f"    let call = |[{', '.join(f'v{i}' for i in range(len(real)))}]| {{",
+                f"    let call = |[{', '.join(f'v{i}' for i in range(len(real)))}]: "
+                f"[f64; {len(real)}]| {{",
                 "        // SAFETY: the caller guarantees valid output and detail pointers.",
-                f"        unsafe {{ crate::rm_steam_{name}({', '.join([*call, 'out', 'detail'])}) }}",
+                f"        unsafe {{ crate::rm_steam_{name}("
+                f"{', '.join([*call, 'out', 'detail'])}) }}",
                 "    };",
                 "    // SAFETY: the caller guarantees valid output and detail pointers.",
                 (

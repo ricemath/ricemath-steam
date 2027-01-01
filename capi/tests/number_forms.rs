@@ -1,41 +1,38 @@
 //! Number-form coverage and invalid exact inputs at the C boundary.
+use core::ptr;
 use ricemath_steam_capi::*;
-use std::ptr;
 
 #[test]
 fn rounded_forms_refuse_lossy_integers_and_zero_denominators() {
     let mut out = -1.0;
-    // SAFETY: each output is valid and detail is null.
-    unsafe {
-        assert_eq!(
-            rm_steam_saturation_pressure_i64(9_007_199_254_740_993, &mut out, ptr::null_mut()),
-            257
-        );
-        assert_eq!(
-            rm_steam_saturation_pressure_ratio(
-                RmRatio { num: 1, den: 0 },
-                &mut out,
-                ptr::null_mut()
-            ),
-            257
-        );
-        assert_eq!(
-            rm_steam_saturation_pressure_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                &mut out,
-                ptr::null_mut()
-            ),
-            257
-        );
-        assert_eq!(out, -1.0);
-        assert_eq!(
-            rm_steam_saturation_pressure_f32(f32::INFINITY, &mut 0.0, ptr::null_mut()),
-            257
-        );
-    }
+    // SAFETY: output is valid and detail is null.
+    let code = unsafe {
+        rm_steam_saturation_pressure_i64(9_007_199_254_740_993, &mut out, ptr::null_mut())
+    };
+    assert_eq!(code, 257);
+    // SAFETY: output is valid and detail is null.
+    let code = unsafe {
+        rm_steam_saturation_pressure_ratio(RmRatio { num: 1, den: 0 }, &mut out, ptr::null_mut())
+    };
+    assert_eq!(code, 257);
+    // SAFETY: output is valid and detail is null.
+    let code = unsafe {
+        rm_steam_saturation_pressure_ratio(
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+            &mut out,
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, -1.0);
+    let above = <f32 as ricemath_steam::Float>::from_f64(f64::MAX);
+    assert!(above.is_infinite());
+    // SAFETY: output is valid and detail is null.
+    let code = unsafe { rm_steam_saturation_pressure_f32(above, &mut 0.0, ptr::null_mut()) };
+    assert_eq!(code, 257);
 }
 
 #[test]
@@ -66,30 +63,33 @@ fn conversion_errors_write_complete_details_and_null_out_takes_priority() {
     let mut out = -1.0;
     let mut detail = core::mem::MaybeUninit::<RmSteamErrorDetail>::uninit();
     // SAFETY: output/detail pointers are aligned, valid, and disjoint.
-    unsafe {
-        let code = rm_steam_viscosity_ratio(
+    let code = unsafe {
+        rm_steam_viscosity_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 1, den: 0 },
             &mut out,
             detail.as_mut_ptr(),
-        );
-        assert_eq!(code, 513);
-        let detail = detail.assume_init();
-        assert_eq!(detail.code, code);
-        assert_eq!(detail.set, 0);
-        assert_eq!(detail.field[0], i8::try_from(b't').unwrap());
-        assert_eq!(out, -1.0);
-        assert_eq!(
-            rm_steam_viscosity_i64(9_007_199_254_740_993, 300, ptr::null_mut(), ptr::null_mut()),
-            772
-        );
-        assert_eq!(
-            rm_steam_saturation_pressure_ratio(
-                RmRatio { num: -600, den: -2 },
-                &mut out,
-                ptr::null_mut()
-            ),
-            0
-        );
-    }
+        )
+    };
+    assert_eq!(code, 513);
+    // SAFETY: the call wrote complete error details.
+    let detail = unsafe { detail.assume_init() };
+    assert_eq!(detail.code, code);
+    assert_eq!(detail.set, 0);
+    assert_eq!(u8::try_from(detail.field[0]).unwrap(), b't');
+    assert_eq!(out, -1.0);
+    // SAFETY: null pointers are allowed and produce the documented error.
+    let code = unsafe {
+        rm_steam_viscosity_i64(9_007_199_254_740_993, 300, ptr::null_mut(), ptr::null_mut())
+    };
+    assert_eq!(code, 772);
+    // SAFETY: output is valid and detail is null.
+    let code = unsafe {
+        rm_steam_saturation_pressure_ratio(
+            RmRatio { num: -600, den: -2 },
+            &mut out,
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
 }

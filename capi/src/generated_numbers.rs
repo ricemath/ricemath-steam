@@ -9,7 +9,7 @@ pub unsafe extern "C" fn rm_steam_b23_pressure_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_b23_pressure(v0, out, detail) }
     };
@@ -27,7 +27,7 @@ pub unsafe extern "C" fn rm_steam_b23_pressure_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_b23_pressure(v0, out, detail) }
     };
@@ -45,7 +45,7 @@ pub unsafe extern "C" fn rm_steam_b23_temperature_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_b23_temperature(v0, out, detail) }
     };
@@ -63,7 +63,7 @@ pub unsafe extern "C" fn rm_steam_b23_temperature_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_b23_temperature(v0, out, detail) }
     };
@@ -85,7 +85,7 @@ pub unsafe extern "C" fn rm_steam_property_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_property(output, input1, v0, input2, v1, out, detail) }
     };
@@ -115,7 +115,7 @@ pub unsafe extern "C" fn rm_steam_property_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_property(output, input1, v0, input2, v1, out, detail) }
     };
@@ -162,7 +162,7 @@ pub unsafe extern "C" fn rm_steam_property_text_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_property_text(output, input1, v0, input2, v1, out, detail) }
     };
@@ -192,7 +192,7 @@ pub unsafe extern "C" fn rm_steam_property_text_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_property_text(output, input1, v0, input2, v1, out, detail) }
     };
@@ -236,7 +236,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_background_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_thermal_conductivity_background(v0, v1, out, detail) }
     };
@@ -255,7 +255,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_background_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_thermal_conductivity_background(v0, v1, out, detail) }
     };
@@ -285,7 +285,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_thermal_conductivity(v0, v1, out, detail) }
     };
@@ -304,7 +304,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_thermal_conductivity(v0, v1, out, detail) }
     };
@@ -334,7 +334,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_rho_t_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_thermal_conductivity_rho_t(v0, v1, out, detail) }
     };
@@ -353,7 +353,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_rho_t_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_thermal_conductivity_rho_t(v0, v1, out, detail) }
     };
@@ -383,7 +383,7 @@ pub unsafe extern "C" fn rm_steam_dielectric_constant_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_dielectric_constant(v0, v1, out, detail) }
     };
@@ -402,7 +402,7 @@ pub unsafe extern "C" fn rm_steam_dielectric_constant_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_dielectric_constant(v0, v1, out, detail) }
     };
@@ -432,7 +432,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_ionization_pkw(v0, v1, out, detail) }
     };
@@ -451,7 +451,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_ionization_pkw(v0, v1, out, detail) }
     };
@@ -481,7 +481,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_pt_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_ionization_pkw_pt(v0, v1, out, detail) }
     };
@@ -500,7 +500,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_pt_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_ionization_pkw_pt(v0, v1, out, detail) }
     };
@@ -529,7 +529,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_saturated_liquid_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_ionization_pkw_saturated_liquid(v0, out, detail) }
     };
@@ -547,7 +547,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_saturated_liquid_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_ionization_pkw_saturated_liquid(v0, out, detail) }
     };
@@ -566,7 +566,7 @@ pub unsafe extern "C" fn rm_steam_neutral_ph_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_neutral_ph(v0, v1, out, detail) }
     };
@@ -585,7 +585,7 @@ pub unsafe extern "C" fn rm_steam_neutral_ph_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_neutral_ph(v0, v1, out, detail) }
     };
@@ -616,7 +616,7 @@ pub unsafe extern "C" fn rm_steam_refractive_index_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1, v2]| {
+    let call = |[v0, v1, v2]: [f64; 3]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_refractive_index(v0, v1, v2, out, detail) }
     };
@@ -644,7 +644,7 @@ pub unsafe extern "C" fn rm_steam_refractive_index_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1, v2]| {
+    let call = |[v0, v1, v2]: [f64; 3]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_refractive_index(v0, v1, v2, out, detail) }
     };
@@ -682,7 +682,7 @@ pub unsafe extern "C" fn rm_steam_region1_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region1(v0, v1, out, detail) }
     };
@@ -701,7 +701,7 @@ pub unsafe extern "C" fn rm_steam_region1_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region1(v0, v1, out, detail) }
     };
@@ -731,7 +731,7 @@ pub unsafe extern "C" fn rm_steam_region2_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region2(v0, v1, out, detail) }
     };
@@ -750,7 +750,7 @@ pub unsafe extern "C" fn rm_steam_region2_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region2(v0, v1, out, detail) }
     };
@@ -780,7 +780,7 @@ pub unsafe extern "C" fn rm_steam_region2_metastable_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region2_metastable(v0, v1, out, detail) }
     };
@@ -799,7 +799,7 @@ pub unsafe extern "C" fn rm_steam_region2_metastable_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region2_metastable(v0, v1, out, detail) }
     };
@@ -829,7 +829,7 @@ pub unsafe extern "C" fn rm_steam_region3_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region3(v0, v1, out, detail) }
     };
@@ -848,7 +848,7 @@ pub unsafe extern "C" fn rm_steam_region3_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region3(v0, v1, out, detail) }
     };
@@ -878,7 +878,7 @@ pub unsafe extern "C" fn rm_steam_region3_pt_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region3_pt(v0, v1, out, detail) }
     };
@@ -897,7 +897,7 @@ pub unsafe extern "C" fn rm_steam_region3_pt_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region3_pt(v0, v1, out, detail) }
     };
@@ -926,7 +926,7 @@ pub unsafe extern "C" fn rm_steam_saturated_liquid_region3_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturated_liquid_region3(v0, out, detail) }
     };
@@ -944,7 +944,7 @@ pub unsafe extern "C" fn rm_steam_saturated_liquid_region3_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturated_liquid_region3(v0, out, detail) }
     };
@@ -962,7 +962,7 @@ pub unsafe extern "C" fn rm_steam_saturated_vapor_region3_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturated_vapor_region3(v0, out, detail) }
     };
@@ -980,7 +980,7 @@ pub unsafe extern "C" fn rm_steam_saturated_vapor_region3_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturated_vapor_region3(v0, out, detail) }
     };
@@ -998,7 +998,7 @@ pub unsafe extern "C" fn rm_steam_saturation_pressure_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturation_pressure(v0, out, detail) }
     };
@@ -1016,7 +1016,7 @@ pub unsafe extern "C" fn rm_steam_saturation_pressure_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturation_pressure(v0, out, detail) }
     };
@@ -1034,7 +1034,7 @@ pub unsafe extern "C" fn rm_steam_saturation_pressure_slope_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturation_pressure_slope(v0, out, detail) }
     };
@@ -1052,7 +1052,7 @@ pub unsafe extern "C" fn rm_steam_saturation_pressure_slope_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturation_pressure_slope(v0, out, detail) }
     };
@@ -1070,7 +1070,7 @@ pub unsafe extern "C" fn rm_steam_saturation_temperature_slope_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturation_temperature_slope(v0, out, detail) }
     };
@@ -1088,7 +1088,7 @@ pub unsafe extern "C" fn rm_steam_saturation_temperature_slope_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturation_temperature_slope(v0, out, detail) }
     };
@@ -1106,7 +1106,7 @@ pub unsafe extern "C" fn rm_steam_vaporization_enthalpy_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_vaporization_enthalpy(v0, out, detail) }
     };
@@ -1124,7 +1124,7 @@ pub unsafe extern "C" fn rm_steam_vaporization_enthalpy_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_vaporization_enthalpy(v0, out, detail) }
     };
@@ -1142,7 +1142,7 @@ pub unsafe extern "C" fn rm_steam_saturation_temperature_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturation_temperature(v0, out, detail) }
     };
@@ -1160,7 +1160,7 @@ pub unsafe extern "C" fn rm_steam_saturation_temperature_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturation_temperature(v0, out, detail) }
     };
@@ -1179,7 +1179,7 @@ pub unsafe extern "C" fn rm_steam_region5_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region5(v0, v1, out, detail) }
     };
@@ -1198,7 +1198,7 @@ pub unsafe extern "C" fn rm_steam_region5_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region5(v0, v1, out, detail) }
     };
@@ -1228,7 +1228,7 @@ pub unsafe extern "C" fn rm_steam_region5_thermal_coefficients_ratio(
     out: *mut [f64; 3],
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region5_thermal_coefficients(v0, v1, out, detail) }
     };
@@ -1247,7 +1247,7 @@ pub unsafe extern "C" fn rm_steam_region5_thermal_coefficients_i64(
     out: *mut [f64; 3],
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region5_thermal_coefficients(v0, v1, out, detail) }
     };
@@ -1277,7 +1277,7 @@ pub unsafe extern "C" fn rm_steam_region5_ph_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region5_ph(v0, v1, out, detail) }
     };
@@ -1296,7 +1296,7 @@ pub unsafe extern "C" fn rm_steam_region5_ph_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region5_ph(v0, v1, out, detail) }
     };
@@ -1326,7 +1326,7 @@ pub unsafe extern "C" fn rm_steam_region5_ps_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region5_ps(v0, v1, out, detail) }
     };
@@ -1345,7 +1345,7 @@ pub unsafe extern "C" fn rm_steam_region5_ps_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region5_ps(v0, v1, out, detail) }
     };
@@ -1375,7 +1375,7 @@ pub unsafe extern "C" fn rm_steam_region_of_ratio(
     out: *mut i32,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region_of(v0, v1, out, detail) }
     };
@@ -1394,7 +1394,7 @@ pub unsafe extern "C" fn rm_steam_region_of_i64(
     out: *mut i32,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_region_of(v0, v1, out, detail) }
     };
@@ -1424,7 +1424,7 @@ pub unsafe extern "C" fn rm_steam_state_pt_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_pt(v0, v1, out, detail) }
     };
@@ -1443,7 +1443,7 @@ pub unsafe extern "C" fn rm_steam_state_pt_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_pt(v0, v1, out, detail) }
     };
@@ -1472,7 +1472,7 @@ pub unsafe extern "C" fn rm_steam_saturated_liquid_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturated_liquid(v0, out, detail) }
     };
@@ -1490,7 +1490,7 @@ pub unsafe extern "C" fn rm_steam_saturated_liquid_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturated_liquid(v0, out, detail) }
     };
@@ -1508,7 +1508,7 @@ pub unsafe extern "C" fn rm_steam_saturated_vapor_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturated_vapor(v0, out, detail) }
     };
@@ -1526,7 +1526,7 @@ pub unsafe extern "C" fn rm_steam_saturated_vapor_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_saturated_vapor(v0, out, detail) }
     };
@@ -1545,7 +1545,7 @@ pub unsafe extern "C" fn rm_steam_state_ph_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_ph(v0, v1, out, detail) }
     };
@@ -1564,7 +1564,7 @@ pub unsafe extern "C" fn rm_steam_state_ph_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_ph(v0, v1, out, detail) }
     };
@@ -1594,7 +1594,7 @@ pub unsafe extern "C" fn rm_steam_state_ps_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_ps(v0, v1, out, detail) }
     };
@@ -1613,7 +1613,7 @@ pub unsafe extern "C" fn rm_steam_state_ps_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_ps(v0, v1, out, detail) }
     };
@@ -1643,7 +1643,7 @@ pub unsafe extern "C" fn rm_steam_thermal_coefficients_pt_ratio(
     out: *mut [f64; 3],
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_thermal_coefficients_pt(v0, v1, out, detail) }
     };
@@ -1662,7 +1662,7 @@ pub unsafe extern "C" fn rm_steam_thermal_coefficients_pt_i64(
     out: *mut [f64; 3],
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_thermal_coefficients_pt(v0, v1, out, detail) }
     };
@@ -1692,7 +1692,7 @@ pub unsafe extern "C" fn rm_steam_quality_ph_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_quality_ph(v0, v1, out, detail) }
     };
@@ -1711,7 +1711,7 @@ pub unsafe extern "C" fn rm_steam_quality_ph_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_quality_ph(v0, v1, out, detail) }
     };
@@ -1741,7 +1741,7 @@ pub unsafe extern "C" fn rm_steam_quality_ps_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_quality_ps(v0, v1, out, detail) }
     };
@@ -1760,7 +1760,7 @@ pub unsafe extern "C" fn rm_steam_quality_ps_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_quality_ps(v0, v1, out, detail) }
     };
@@ -1790,7 +1790,7 @@ pub unsafe extern "C" fn rm_steam_wet_properties_px_ratio(
     out: *mut [f64; 4],
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_wet_properties_px(v0, v1, out, detail) }
     };
@@ -1809,7 +1809,7 @@ pub unsafe extern "C" fn rm_steam_wet_properties_px_i64(
     out: *mut [f64; 4],
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_wet_properties_px(v0, v1, out, detail) }
     };
@@ -1839,7 +1839,7 @@ pub unsafe extern "C" fn rm_steam_state_px_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_px(v0, v1, out, detail) }
     };
@@ -1858,7 +1858,7 @@ pub unsafe extern "C" fn rm_steam_state_px_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_px(v0, v1, out, detail) }
     };
@@ -1888,7 +1888,7 @@ pub unsafe extern "C" fn rm_steam_state_tx_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_tx(v0, v1, out, detail) }
     };
@@ -1907,7 +1907,7 @@ pub unsafe extern "C" fn rm_steam_state_tx_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_tx(v0, v1, out, detail) }
     };
@@ -1937,7 +1937,7 @@ pub unsafe extern "C" fn rm_steam_pressures_ts_ratio(
     out: *mut [f64; 2],
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_pressures_ts(v0, v1, out, detail) }
     };
@@ -1956,7 +1956,7 @@ pub unsafe extern "C" fn rm_steam_pressures_ts_i64(
     out: *mut [f64; 2],
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_pressures_ts(v0, v1, out, detail) }
     };
@@ -1986,7 +1986,7 @@ pub unsafe extern "C" fn rm_steam_state_ts_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_ts(v0, v1, out, detail) }
     };
@@ -2005,7 +2005,7 @@ pub unsafe extern "C" fn rm_steam_state_ts_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_ts(v0, v1, out, detail) }
     };
@@ -2035,7 +2035,7 @@ pub unsafe extern "C" fn rm_steam_state_tv_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_tv(v0, v1, out, detail) }
     };
@@ -2054,7 +2054,7 @@ pub unsafe extern "C" fn rm_steam_state_tv_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_tv(v0, v1, out, detail) }
     };
@@ -2084,7 +2084,7 @@ pub unsafe extern "C" fn rm_steam_state_trho_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_trho(v0, v1, out, detail) }
     };
@@ -2103,7 +2103,7 @@ pub unsafe extern "C" fn rm_steam_state_trho_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_trho(v0, v1, out, detail) }
     };
@@ -2133,7 +2133,7 @@ pub unsafe extern "C" fn rm_steam_state_pv_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_pv(v0, v1, out, detail) }
     };
@@ -2152,7 +2152,7 @@ pub unsafe extern "C" fn rm_steam_state_pv_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_pv(v0, v1, out, detail) }
     };
@@ -2182,7 +2182,7 @@ pub unsafe extern "C" fn rm_steam_state_hs_ratio(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_hs(v0, v1, out, detail) }
     };
@@ -2201,7 +2201,7 @@ pub unsafe extern "C" fn rm_steam_state_hs_i64(
     out: *mut crate::RmSteamState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_state_hs(v0, v1, out, detail) }
     };
@@ -2230,7 +2230,7 @@ pub unsafe extern "C" fn rm_steam_surface_tension_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_surface_tension(v0, out, detail) }
     };
@@ -2248,7 +2248,7 @@ pub unsafe extern "C" fn rm_steam_surface_tension_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0]| {
+    let call = |[v0]: [f64; 1]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_surface_tension(v0, out, detail) }
     };
@@ -2267,7 +2267,7 @@ pub unsafe extern "C" fn rm_steam_viscosity_ratio(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_viscosity(v0, v1, out, detail) }
     };
@@ -2286,7 +2286,7 @@ pub unsafe extern "C" fn rm_steam_viscosity_i64(
     out: *mut f64,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_viscosity(v0, v1, out, detail) }
     };
@@ -2316,7 +2316,7 @@ pub unsafe extern "C" fn rm_steam_steam_state_ratio(
     out: *mut crate::RmSteamWholeState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_steam_state(v0, v1, out, detail) }
     };
@@ -2335,7 +2335,7 @@ pub unsafe extern "C" fn rm_steam_steam_state_i64(
     out: *mut crate::RmSteamWholeState<f64>,
     detail: *mut RmSteamErrorDetail,
 ) -> i32 {
-    let call = |[v0, v1]| {
+    let call = |[v0, v1]: [f64; 2]| {
         // SAFETY: the caller guarantees valid output and detail pointers.
         unsafe { crate::rm_steam_steam_state(v0, v1, out, detail) }
     };
