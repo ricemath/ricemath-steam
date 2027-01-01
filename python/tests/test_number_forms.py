@@ -21,7 +21,7 @@ def test_integer_cannot_silently_round() -> None:
 def test_bool_is_not_a_real_argument() -> None:
     """Given bool, when passed as a real argument, then it is refused."""
     with pytest.raises(TypeError, match="bool"):
-        steam.region1(True, 300.0)
+        steam.region1(p=True, t=300.0)
 
 
 def test_fraction_dispatch_and_keywords() -> None:
