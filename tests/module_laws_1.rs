@@ -79,11 +79,15 @@ fn region1_energy_and_reciprocal_density_identities() {
         let s = region1(p, t).unwrap_or_else(|e| panic!("p={p}, t={t}: {e:?}"));
         identities(s);
     }
-    // Also exercise the inclusive temperature and pressure bounds, including the reference state.
-    for p in [0.000_611_657, 100.0] {
-        for t in [273.15, 623.15] {
-            identities(region1(p, t).unwrap_or_else(|e| panic!("p={p}, t={t}: {e:?}")));
-        }
+    // The region1 function doc requires p >= saturation_pressure(t) for liquid states.
+    // Exercise temperature endpoints and the pressure ceiling on that side of the line.
+    for (p, t) in [
+        (0.000_611_657, 273.15),
+        (20.0, 623.15),
+        (100.0, 273.15),
+        (100.0, 623.15),
+    ] {
+        identities(region1(p, t).unwrap_or_else(|e| panic!("p={p}, t={t}: {e:?}")));
     }
 }
 
