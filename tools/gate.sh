@@ -877,7 +877,7 @@ WHEEL_LICENSES
   (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH PYRMATHSTEAM_WHEEL=1 RICEMATH_STEAM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
   (cd target/wheel-run && env -u RICEMATH_STEAM_LIB -u PYTHONPATH ../wheel-venv/bin/python -c \
-    'import pathlib, pyrmathsteam, pyrmathsteam._native as n, pyrmathsteam._native_pyo3 as m; p = pathlib.Path(n.find()); assert p == n.wheel_path(), p; assert pyrmathsteam._BACKEND == "pyo3"; assert "site-packages" in pathlib.Path(m.__file__).parts; assert pyrmathsteam.region1.__wrapped__ is m.region1; assert pyrmathsteam.region1(3.0, 300.0) == m.region1(3.0, 300.0); print("loaded", m.__file__, p)')
+    'import dataclasses, pathlib, struct, pyrmathsteam, pyrmathsteam._native as n, pyrmathsteam._native_pyo3 as m; p = pathlib.Path(n.find()); assert p == n.wheel_path(), p; assert pyrmathsteam._BACKEND == "pyo3"; assert "site-packages" in pathlib.Path(m.__file__).parts; assert pyrmathsteam.region1.__wrapped__ is m.region1; assert struct.pack("10d", *dataclasses.astuple(pyrmathsteam.region1(3.0, 300.0))) == struct.pack("10d", *dataclasses.astuple(m.region1(3.0, 300.0))); print("loaded", m.__file__, p)')
 }
 
 step "Python: source package holds the Rust sources and no built library; keep.rs matches the headers"

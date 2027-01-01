@@ -9,8 +9,10 @@ import dataclasses
 import inspect
 import math
 import operator
+import os
 import re
 import subprocess
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -88,7 +90,7 @@ def _arguments(row: dict[str, str]) -> list[object]:
     return [value(n) for n in tree.elts] if isinstance(tree, ast.Tuple) else [value(tree)]
 
 
-def _flatten(value: object) -> tuple[object, ...]:
+def _flatten(value: object) -> object:
     if dataclasses.is_dataclass(value):
         return tuple(_flatten(v) for v in dataclasses.astuple(value))
     if isinstance(value, ctypes.Structure):
@@ -145,7 +147,7 @@ def _assert_c_ratio(
     elif not isinstance(baseline, tuple):
         out_type = ctypes.c_double
     else:
-        out_type = _native.OUTPUTS[cbase]
+        out_type = ctypes.c_double * len(baseline)
     kinds = [
         _Ratio if i in real else ctypes.c_char_p if isinstance(v, str) else ctypes.c_int32
         for i, v in enumerate(exact)
@@ -171,6 +173,14 @@ def _assert_c_ratio(
         assert baseline.phase == out.phase
         assert baseline.region == out.region
         assert baseline.viscosity == out.viscosity
+        for field in (
+            "saturation_pressure",
+            "saturation_temperature",
+            "difference_to_saturation",
+            "thermal_conductivity",
+        ):
+            expected = getattr(out, field) if getattr(out, "has_" + field) else None
+            assert getattr(baseline, field) == expected
 
 
 @pytest.mark.parametrize(
@@ -260,6 +270,7 @@ def test_plain_and_ratio_do_not_import_numpy() -> None:
                 "assert 'numpy' not in sys.modules"
             ),
         ],
+        env={**os.environ, "PATH": f"{Path(sys.executable).parent}:{os.environ['PATH']}"},
         check=False,
         capture_output=True,
         text=True,
