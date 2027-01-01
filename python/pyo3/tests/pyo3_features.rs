@@ -331,7 +331,10 @@ import sys
 sys.modules["pyrmathsteam._native_pyo3"] = None
 {STUBS}
 import pyrmathsteam._errors as c, pyrmathsteam._functions as f
-assert all(getattr(pyrmathsteam, k) is v for k, v in f.FUNCTIONS.items())
+assert pyrmathsteam._BACKEND == "ctypes"
+assert all(getattr(pyrmathsteam, k).__wrapped__ is v for k, v in f.FUNCTIONS.items())
+import dataclasses, struct
+assert struct.pack("10d", *dataclasses.astuple(pyrmathsteam.region1(3.0, 300.0))) == struct.pack("10d", *dataclasses.astuple(f.FUNCTIONS["region1"](3.0, 300.0)))
 assert pyrmathsteam.SteamError is c.SteamError and pyrmathsteam.region1(3.0, 300.0).p == 3.0
 assert sys.modules["pyrmathsteam._native_pyo3"] is None
 "#
@@ -346,7 +349,10 @@ fn pyo3_module_is_preferred() {
 import sys
 import pyrmathsteam._native_pyo3 as n
 from pyrmathsteam._types import NAMES
-assert all(getattr(pyrmathsteam, k) is getattr(n, k) for k in NAMES)
+assert pyrmathsteam._BACKEND == "pyo3"
+assert all(getattr(pyrmathsteam, k).__wrapped__ is getattr(n, k) for k in NAMES)
+import dataclasses, struct
+assert struct.pack("10d", *dataclasses.astuple(pyrmathsteam.region1(3.0, 300.0))) == struct.pack("10d", *dataclasses.astuple(n.region1(3.0, 300.0)))
 assert pyrmathsteam.SteamError is n.SteamError and pyrmathsteam.__version__ == n.__version__
 assert "pyrmathsteam._functions" not in sys.modules  # the pair functions use only the C library
 assert isinstance(pyrmathsteam.region1(3.0, 300.0), pyrmathsteam.State)
