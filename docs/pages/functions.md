@@ -49,6 +49,18 @@ let t = saturation_temperature(1.0_f64).unwrap(); // 1 MPa
 
 The library uses the standard equations of IAPWS. The main set is IF97.
 
+Each function `name` takes `f64`. The function `name_f32` takes `f32` and rounds the result one time. The function `name_u` takes measured numbers, each with its standard deviation. The function `name_ratio` takes integers and exact ratios, given as a pair such as `(3, 2)` for 1.5.
+
+The result of `name_ratio` is exact only when the list gives the function a formula. Otherwise it is rounded one time to `f64`. A 64-bit integer that `f64` cannot hold, such as `9_007_199_254_740_993`, is an error: its conversion to `f64` gives no value.
+
+Example of the `f64` form: `saturation_temperature(1.0_f64)` gives 453.03563239146666 K.
+
+Example of the `f32` form: `saturation_temperature(1.0_f32)` gives 453.03564 K. A function that is generic over the float type takes `f32` directly, so it has no separate `_f32` name.
+
+Example of the ratio form: `saturation_temperature_ratio((3, 2))` gives 471.4452428824144 K for 1.5 MPa.
+
+The file `docs/number-forms.tsv` has the list of the forms of each function.
+
 ## Words to know
 
 - **[Pressure](https://en.wikipedia.org/wiki/Pressure):** the force of the water on each unit of area. This library uses megapascals (MPa). One MPa is about ten times the air pressure around you.
@@ -561,6 +573,24 @@ Example (output of `cobol/tests/missing.cob` with T = 373.15 K; the result is kJ
 
 gives `2256.472874223131`. With p = 1 MPa and h = 1500 kJ/kg, `rm_steam_quality_ph` gives `0.3660165435324292`. With T = 700 K, `rm_steam_b23_pressure` gives `30.4771966184141` MPa. With p = 1 MPa and T = 300 K, `rm_steam_state_pt` gives `RM-STATE-V` = `0.001003048947481398` m3/kg.
 
+### COBOL: state pairs, ionization, property lookup and bulk calls
+
+The [COBOL page](../../cobol/README.md) gives complete `CALL STATIC` forms for
+`region1`, `region2`, `region5`, `saturation_pressure`, `saturation_temperature`,
+`thermal_conductivity`, `state_px`, `state_tx`, `state_ts`, `state_tv`, `state_trho`,
+`state_pv`, `state_hs`, `pressures_ts`, `ionization_pkw`, `ionization_pkw_pt`,
+`ionization_pkw_saturated_liquid`, `neutral_ph`, `property` and `property_text`.
+It also documents `version`, `function_count`, `function_id`, `function_shape`,
+`call_batch`, `call_batch_stats`, `summary_merge` and `stats_merge`.
+
+`RMBULK` and `RMSUM` describe the bulk records for the 64-bit `size_t` ABI.
+`sh cobol/tests/run_gaps.sh` replays the state-pair and ionization reference data,
+property compatibility pins, row errors and bulk statistics and merges. The existing
+uncertainty examples replay the region, saturation and conductivity plain and
+`_propagate` calls. For the six corresponding `_u` calls, GnuCOBOL cannot pass
+C measured structs by value; use the array-based `_propagate` interface instead.
+The technical reasons are recorded in `docs/language-coverage.md`.
+
 ### COBOL: uncertainty forms
 
 All 34 functions with an uncertainty form have a `-U` entry in COBOL: `b23_pressure`, `b23_temperature`, `dielectric_constant`, `quality_ph`, `quality_ps`, `refractive_index`, `region1`, `region2`, `region2_metastable`, `region3`, `region3_pt`, `region5`, `region5_ph`, `region5_ps`, `region5_thermal_coefficients`, `saturated_liquid`, `saturated_liquid_region3`, `saturated_vapor`, `saturated_vapor_region3`, `saturation_pressure`, `saturation_pressure_slope`, `saturation_temperature`, `saturation_temperature_slope`, `state_ph`, `state_ps`, `state_pt`, `surface_tension`, `thermal_coefficients_pt`, `thermal_conductivity`, `thermal_conductivity_background`, `thermal_conductivity_rho_t`, `vaporization_enthalpy`, `viscosity`, `wet_properties_px`. The `_f32` form is counted with its f64 form. The plain call does not change. The call with an uncertainty is the C function with the ending `_propagate`, with the items of copybook `RMUNCRT`. The value has the same bits as the plain result. The standard deviation uses the full gradient and the correlation matrix (`BY VALUE 0` is the identity). A note says `near_limit` or `unavailable`; the status stays 0. The test `tests/cobol_uncertainty_coverage.rs` runs in the gate and fails when a function has no `-U` entry.
@@ -755,7 +785,11 @@ bin edges. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-st
 The 45 functions of the bulk table are available as one call for a whole column in R (`steam_bulk`),
 MATLAB (`ricemath_steam_bulk`), Fortran (`steam_bulk`), Go (`steamcgo.Bulk`) JavaScript (`bulk` of
 the wasm module), Java (`Steam.bulk`) and C# (`Steam.Bulk`), as in Rust, C and Python. Each row uses the plain function of the same name, so the
+<<<<<<< HEAD
 sources below are the sources of the row. Ada, COBOL and Excel do not have the bulk call yet, and list `call_batch_stats` and `merge_statistics` as missing.
+=======
+sources below are the sources of the row. COBOL exposes the bulk call and merges directly with `CALL STATIC` (see above). Ada, Perl and Excel do not have the bulk call yet, and list `call_batch_stats` and `merge_statistics` as missing.
+>>>>>>> 1b9f5f2794414d771b0c33db9a03fde277e99d3a
 
 ## Sources of the other functions of the bulk table
 
