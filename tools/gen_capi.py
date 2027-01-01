@@ -2,6 +2,7 @@
 
 import pathlib
 import re
+import runpy
 import sys
 from typing import NoReturn
 
@@ -280,13 +281,18 @@ def main() -> int:
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
-    path = ROOT / HEADER
-    if sys.argv[1:]:
-        if not path.exists() or path.read_text(encoding="utf-8") != generated:
-            print(f"stale: {HEADER}")
-            return 1
-    else:
-        path.write_text(generated, encoding="utf-8")
+    outputs = runpy.run_path(str(ROOT / "tools/gen_capi_numbers.py"))["files"](generated)
+    for path, text in outputs.items():
+        if path.suffix == ".rs":
+            import subprocess
+
+            text = subprocess.run(["rustfmt", "--edition", "2024"], input=text, text=True, capture_output=True, check=True).stdout
+        if sys.argv[1:]:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                print(f"stale: {path.relative_to(ROOT)}")
+                return 1
+        else:
+            path.write_text(text, encoding="utf-8")
     return 0
 
 
