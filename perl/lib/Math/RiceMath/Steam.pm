@@ -92,17 +92,30 @@ for my $row (@functions) {
             : $length              ? "${number}[$length]"
             : $base eq 'region_of' ? 'sint32*'
             :                        "$number*";
-        my $function;
+        my %config = ( base => $base, args => \@args, name => $name, number => $number,
+            state => $state, length => $length, class => $class, whole => $whole,
+            whole_class => $whole_class, output => $output );
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table functions.
-        *{$name} = sub {
-            croak "$name expects (" . join( ', ', @args ) . ')' if @_ != @args;
-            return Math::RiceMath::Steam::Uncertain::call( $name, $base, \@args,
-                $state ? 10 : $length, @_ )
+        *{$name} = sub { return invoke_function(\%config, @_); };
+        push @EXPORT_OK, $name;
+    }
+}
+
+    return;
+}
+
+sub invoke_function {
+    my ($config, @inputs) = @_;
+    my ($base, $args, $name, $number, $state, $length, $class, $whole, $whole_class, $output)
+        = @{$config}{qw(base args name number state length class whole whole_class output)};
+            croak "$name expects (" . join( ', ', @{$args} ) . ')' if @inputs != @{$args};
+            return Math::RiceMath::Steam::Uncertain::call( $name, $base, $args,
+                $state ? 10 : $length, @inputs )
                 if ( !$double_only{$base} || $base eq 'thermal_conductivity' )
-                && Math::RiceMath::Steam::Uncertain::wanted( $base, @_ );
-            $function //= Math::RiceMath::Steam::FFI::load()->function(
+                && Math::RiceMath::Steam::Uncertain::wanted( $base, @inputs );
+            $config->{function} //= Math::RiceMath::Steam::FFI::load()->function(
                 "rm_steam_$name",
-                [   ( map { /value/xms || $base ne 'property_text' ? $number : 'string' } @args ),
+                [   ( map { /value/xms || $base ne 'property_text' ? $number : 'string' } @{$args} ),
                     $output, 'detail'
                 ],
                 'sint32'
@@ -114,18 +127,13 @@ for my $row (@functions) {
                 : $length ? [ (0) x $length ]
                 :           0;
             my $status
-                = $function->call( @_, $whole || $state || $length ? $result : \$result, $detail );
+                = $config->{function}->call( @inputs, $whole || $state || $length ? $result : \$result, $detail );
             Math::RiceMath::Steam::Error->from_detail($detail) if $status;
             return whole_hash($result) if $whole;
             return $state
                 ? { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS }
                 : $result;
-        };
-        push @EXPORT_OK, $name;
-    }
-}
 
-    return;
 }
 
 install_functions();
