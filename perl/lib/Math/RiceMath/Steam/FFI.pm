@@ -39,12 +39,18 @@ sub _records {
     );
     for my $suffix ( q{}, '32' ) {
         my $number = $suffix ? 'float' : 'double';
-        _layout( "Math::RiceMath::Steam::FFI::Whole$suffix",
-            sint32 => 'phase', sint32 => 'region',
-            ( map { ($number => $_) } @FIELDS ),
-            ( map { ($number => $_, sint32 => "has_$_") }
-                qw(saturation_temperature saturation_pressure difference_to_saturation) ),
-            $number => 'viscosity', $number => 'thermal_conductivity', sint32 => 'has_thermal_conductivity' );
+        _layout(
+            "Math::RiceMath::Steam::FFI::Whole$suffix",
+            sint32 => 'phase',
+            sint32 => 'region',
+            ( map { ( $number => $_ ) } @FIELDS ),
+            (   map { ( $number => $_, sint32 => "has_$_" ) }
+                    qw(saturation_temperature saturation_pressure difference_to_saturation)
+            ),
+            $number => 'viscosity',
+            $number => 'thermal_conductivity',
+            sint32  => 'has_thermal_conductivity'
+        );
     }
     return;
 }
@@ -137,7 +143,7 @@ sub load {
     $ffi->type( 'record(Math::RiceMath::Steam::FFI::Detail)*'  => 'detail' );
     $ffi->type( 'record(Math::RiceMath::Steam::FFI::State)*'   => 'state' );
     $ffi->type( 'record(Math::RiceMath::Steam::FFI::State32)*' => 'state32' );
-    $ffi->type( 'record(Math::RiceMath::Steam::FFI::Whole)*' => 'whole' );
+    $ffi->type( 'record(Math::RiceMath::Steam::FFI::Whole)*'   => 'whole' );
     $ffi->type( 'record(Math::RiceMath::Steam::FFI::Whole32)*' => 'whole32' );
     $loaded = $ffi;
     return $ffi;

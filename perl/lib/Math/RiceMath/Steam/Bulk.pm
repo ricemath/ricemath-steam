@@ -10,30 +10,57 @@ our @EXPORT_OK = qw(function_count function_id function_shape call_batch call_ba
     summary_merge stats_merge);
 my %calls;
 my $ready;
-my @summary = qw(size count failed mean variance std_dev has_min has_max min_row min max_row max state);
+my @summary
+    = qw(size count failed mean variance std_dev has_min has_max min_row min max_row max state);
 my @values = qw(count failed mean variance std_dev has_min has_max min_row min max_row max);
 
 sub _init {
     return if $ready;
-    my $ffi = Math::RiceMath::Steam::FFI::load();
-    my @layout = ( size_t => 'size', uint64 => 'count', uint64 => 'failed',
-        double => 'mean', double => 'variance', double => 'std_dev',
-        sint32 => 'has_min', sint32 => 'has_max', uint64 => 'min_row', double => 'min',
-        uint64 => 'max_row', double => 'max', 'uint64[12]' => 'state' );
+    my $ffi    = Math::RiceMath::Steam::FFI::load();
+    my @layout = (
+        size_t       => 'size',
+        uint64       => 'count',
+        uint64       => 'failed',
+        double       => 'mean',
+        double       => 'variance',
+        double       => 'std_dev',
+        sint32       => 'has_min',
+        sint32       => 'has_max',
+        uint64       => 'min_row',
+        double       => 'min',
+        uint64       => 'max_row',
+        double       => 'max',
+        'uint64[12]' => 'state'
+    );
     Math::RiceMath::Steam::FFI::_layout( 'Math::RiceMath::Steam::Bulk::Summary', @layout );
     my @flat;
     while (@layout) {
-        my ($type, $name) = splice @layout, 0, 2;
+        my ( $type, $name ) = splice @layout, 0, 2;
         push @flat, $type, "summary_$name";
     }
-    Math::RiceMath::Steam::FFI::_layout( 'Math::RiceMath::Steam::Bulk::Stats',
-        size_t => 'size', size_t => 'column', uint64 => 'first_row', @flat,
-        size_t => 'n_limits', opaque => 'limits', opaque => 'below', opaque => 'at_or_above',
-        size_t => 'bins', double => 'low', double => 'high', opaque => 'bin_counts',
-        uint64 => 'hist_below', uint64 => 'hist_above', size_t => 'n_groups',
-        opaque => 'group_ids', size_t => 'n_group_ids', opaque => 'groups' );
+    Math::RiceMath::Steam::FFI::_layout(
+        'Math::RiceMath::Steam::Bulk::Stats',
+        size_t => 'size',
+        size_t => 'column',
+        uint64 => 'first_row',
+        @flat,
+        size_t => 'n_limits',
+        opaque => 'limits',
+        opaque => 'below',
+        opaque => 'at_or_above',
+        size_t => 'bins',
+        double => 'low',
+        double => 'high',
+        opaque => 'bin_counts',
+        uint64 => 'hist_below',
+        uint64 => 'hist_above',
+        size_t => 'n_groups',
+        opaque => 'group_ids',
+        size_t => 'n_group_ids',
+        opaque => 'groups'
+    );
     $ffi->type( 'record(Math::RiceMath::Steam::Bulk::Summary)*' => 'summary' );
-    $ffi->type( 'record(Math::RiceMath::Steam::Bulk::Stats)*' => 'stats' );
+    $ffi->type( 'record(Math::RiceMath::Steam::Bulk::Stats)*'   => 'stats' );
     require FFI::Platypus::Buffer;
     $ready = 1;
     return;
@@ -42,8 +69,8 @@ sub _init {
 sub _call {
     my ( $name, $types, @args ) = @_;
     _init();
-    my $call = $calls{$name} //= Math::RiceMath::Steam::FFI::load()
-        ->function( "rm_steam_$name", $types, 'sint32' );
+    my $call = $calls{$name}
+        //= Math::RiceMath::Steam::FFI::load()->function( "rm_steam_$name", $types, 'sint32' );
     return $call->call(@args);
 }
 
@@ -82,9 +109,9 @@ sub _stats {
     my ( $options, $rows ) = @_;
     my $s = Math::RiceMath::Steam::Bulk::Stats->new;
     $s->size( Math::RiceMath::Steam::Bulk::Stats->_ffi_record_size );
-    $s->column( $options->{column} // 0 );
+    $s->column( $options->{column}       // 0 );
     $s->first_row( $options->{first_row} // 0 );
-    my $out = { native => $s, buffers => {}, options => $options };
+    my $out    = { native => $s, buffers => {}, options => $options };
     my $limits = $options->{limits} // [];
     croak 'at most 16 limits' if @{$limits} > 16;
     $s->n_limits( scalar @{$limits} );
@@ -97,8 +124,8 @@ sub _stats {
     $s->low($low);
     $s->high($high);
     $s->bin_counts( _buffer( $out, 'bin_counts', 'Q*', [ (0) x $bins ] ) );
-    my $groups = $options->{groups} // [];
-    my $count = $options->{n_groups} // 0;
+    my $groups = $options->{groups}   // [];
+    my $count  = $options->{n_groups} // 0;
     croak 'at most 64 groups' if $count < 0 || $count > 64 || $count != int $count;
     $s->n_groups($count);
     $s->n_group_ids( scalar @{$groups} );
@@ -114,8 +141,8 @@ sub _summary_hash {
 }
 
 sub _refresh {
-    my ($out) = @_;
-    my $s = $out->{native};
+    my ($out)   = @_;
+    my $s       = $out->{native};
     my $summary = Math::RiceMath::Steam::Bulk::Summary->new;
     for my $name (@summary) {
         my $field = "summary_$name";
@@ -129,7 +156,7 @@ sub _refresh {
     my $size = Math::RiceMath::Steam::Bulk::Summary->_ffi_record_size;
     my @groups;
     for my $i ( 0 .. $s->n_groups - 1 ) {
-        my $bytes = substr $out->{buffers}{groups}, $i * $size, $size;
+        my $bytes  = substr $out->{buffers}{groups}, $i * $size, $size;
         my $record = bless \$bytes, 'Math::RiceMath::Steam::Bulk::Summary';
         push @groups, _summary_hash($record);
     }
@@ -146,25 +173,33 @@ sub _batch {
     croak "expected $n input columns" if @{$inputs} != $n;
     croak 'each input length must be rows or 1'
         if grep { ref $_ ne 'ARRAY' || ( @{$_} != $rows && @{$_} != 1 ) } @{$inputs};
-    my @in = map { pack 'd*', @{$_} } @{$inputs};
-    my @out = map { pack 'd*', (0) x $rows } 1 .. $m;
-    my @ptr_in = map { _pointer($_) } @in;
-    my @ptr_out = map { _pointer($_) } @out;
-    my @lens = map { scalar @{$_} } @{$inputs};
-    my @status = (0) x $rows;
-    my @types = ( 'sint32', 'size_t', "opaque[$n]", "size_t[$n]", "opaque[$m]", "sint32[$rows]" );
+    my @in         = map { pack 'd*', @{$_} } @{$inputs};
+    my @out        = map { pack 'd*', (0) x $rows } 1 .. $m;
+    my @ptr_in     = map { _pointer($_) } @in;
+    my @ptr_out    = map { _pointer($_) } @out;
+    my @lens       = map { scalar @{$_} } @{$inputs};
+    my $status_len = $rows || 1;
+    my @status     = (0) x $status_len;
+    my @types
+        = ( 'sint32', 'size_t', "opaque[$n]", "size_t[$n]", "opaque[$m]", "sint32[$status_len]" );
     my @args = ( $id, $rows, \@ptr_in, \@lens, \@ptr_out, \@status );
     my $stats;
     my $name = 'call_batch';
-    if (defined $options) {
+
+    if ( defined $options ) {
         $stats = _stats( $options, $rows );
         push @types, 'stats';
-        push @args, $stats->{native};
+        push @args,  $stats->{native};
         $name = 'call_batch_stats';
     }
+
     # Array types depend on the row count; do not cache a function by name alone.
-    my $code = Math::RiceMath::Steam::FFI::load()->function( "rm_steam_$name", \@types, 'sint32' )->call(@args);
+    my $code
+        = Math::RiceMath::Steam::FFI::load()
+        ->function( "rm_steam_$name", \@types, 'sint32' )
+        ->call(@args);
     croak "$name: code $code" if $code;
+    @status = () if !$rows;
     my $result = { outputs => [ map { [ unpack 'd*', $_ ] } @out ], row_status => \@status };
     $result->{stats} = _refresh($stats) if $stats;
     return $result;
@@ -183,7 +218,8 @@ sub call_batch_stats {
 sub summary_merge {
     croak 'summary_merge expects two summaries' if @_ != 2;
     my ( $target, $other ) = @_;
-    my $code = _call( 'summary_merge', [ 'summary', 'summary' ], $target->{native}, $other->{native} );
+    my $code
+        = _call( 'summary_merge', [ 'summary', 'summary' ], $target->{native}, $other->{native} );
     croak "summary_merge: code $code" if $code;
     %{$target} = %{ _summary_hash( $target->{native} ) };
     return $target;

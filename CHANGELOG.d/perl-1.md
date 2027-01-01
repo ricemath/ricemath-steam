@@ -1,0 +1,1 @@
+- Complete the 24 requested Perl C API gaps with state-pair, ionization, whole-state, text-property and conductivity calls, native bulk statistics and merge functions; document the existing measured-record conductivity name.
