@@ -65,9 +65,13 @@ my @functions = (
     [ refractive_index                => 't',   'rho', 'wavelength' ],
 );
 
+my %double_only = map { $_ => 1 } qw(thermal_conductivity ionization_pkw ionization_pkw_pt
+    ionization_pkw_saturated_liquid neutral_ph state_hs state_pv state_px state_trho
+    state_ts state_tv state_tx pressures_ts property_text steam_state);
+
 for my $row (@functions) {
     my ( $base, @args ) = @{$row};
-    for my $suffix ( q{}, '_f32' ) {
+    for my $suffix ( $double_only{$base} ? (q{}) : ( q{}, '_f32' ) ) {
         my $name   = $base . $suffix;
         my $number = $suffix ? 'float' : 'double';
         my $state  = $base =~ /\A(?:region[1235](?!_thermal)|state_|saturated_)/xms;
