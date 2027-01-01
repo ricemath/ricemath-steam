@@ -148,6 +148,7 @@ function build(out) {
   );
   const files = [
     "wasm/js/steam.js",
+    "wasm/js/forms.js",
     "excel/src/functions.html",
     "excel/generated/functions.json",
     "excel/manifest.xml",

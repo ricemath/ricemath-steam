@@ -1,3 +1,5 @@
+import type {FormFunctions} from './forms.d.ts';
+export type {Exact, FormFunctions} from './forms.d.ts';
 export const STATUS: Readonly<{
   OK: 0; INVALID_INPUT: 1; OUT_OF_RANGE: 2; NO_VALUE: 3;
   NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; INVALID_STD_DEV: 7; BAD_CALL: 100;
@@ -67,7 +69,7 @@ export type UncertainState = { readonly [K in keyof State]: UncertainOutput | nu
 export type UncertainTuple = readonly (UncertainOutput | null)[] & UncertainNotes;
 export type Input = number | Measured;
 export type Result = number | State | ThermalCoefficients | WetProperties;
-export interface Functions {
+export interface Functions extends FormFunctions {
   call(name: string, args: readonly number[]): Result;
   b23Pressure(t: number): number;
   b23Pressure(t: Input): UncertainValue;
