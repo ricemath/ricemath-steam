@@ -1,0 +1,1 @@
+- Expose the C bulk function count in C#, Go cgo, Java and MATLAB; document summary merge names and combined-record exclusions in language coverage.

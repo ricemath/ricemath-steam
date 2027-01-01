@@ -4,8 +4,8 @@ package steamcgo
 
 import (
 	"math"
- "os"
- "strings"
+	"os"
+	"strings"
 	"testing"
 )
 
@@ -107,8 +107,12 @@ func TestBulkEdgeLengths(t *testing.T) {
 
 // Given the registry, when counted through C, then every registered id is included.
 func TestFunctionCount(t *testing.T) {
- registry, err := os.ReadFile("../../src/bulk.rs")
- if err != nil { t.Fatal(err) }
- want := strings.Count(string(registry), "        id: ")
- if got := FunctionCount(); got != want { t.Fatalf("count %d, want %d", got, want) }
+	registry, err := os.ReadFile("../../src/bulk.rs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Count(string(registry), "        id: ")
+	if got := FunctionCount(); got != want {
+		t.Fatalf("count %d, want %d", got, want)
+	}
 }

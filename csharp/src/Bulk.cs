@@ -10,6 +10,11 @@ public sealed record BulkResult(double[][] Outputs, int[] Status, Statistics? St
 
 public static unsafe partial class Steam
 {
+    /// <summary>Returns the number of functions in the C bulk registry.</summary>
+    /// <returns>The number of valid bulk function ids.</returns>
+    [LibraryImport(Lib, EntryPoint = "rm_steam_function_count")]
+    public static partial int FunctionCount();
+
     private static long bulkCalls;
 
     /// <summary>Gets the number of calls into the C library that <see cref="Bulk(string, double[][])"/> has made.</summary>

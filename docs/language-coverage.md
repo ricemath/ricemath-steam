@@ -8,6 +8,13 @@ cannot be in a language has a row in the table below with the reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| csharp | steam_state | The combined record is excluded by the binding's coverage contract; its individual property functions are available (csharp/README.md). |
+| csharp | summary_merge | the name is Statistics.Merge; merge statistics requested with only summary enabled. |
+| go | summary_merge | the name is steamcgo.StatsMerge; merge statistics requested with only Summary enabled. |
+| java | steam_state | The combined record is excluded by the binding's coverage contract; its individual property functions are available (java/README.md). |
+| java | summary_merge | the name is BulkStatistics.merge; merge statistics requested with only summary enabled. |
+| matlab | steam_state | The MEX generator excludes the combined record because its result has a different layout from the supported State struct; call the individual property functions. |
+| matlab | summary_merge | the name is ricemath_steam_stats_merge; merge statistics requested with only Summary enabled. |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in

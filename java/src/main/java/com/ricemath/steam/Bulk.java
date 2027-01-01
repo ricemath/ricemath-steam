@@ -14,6 +14,10 @@ final class Bulk {
     private Bulk() {
     }
 
+    static int functionCount() {
+        return call("rm_steam_function_count");
+    }
+
     static long calls() {
         return CALLS.get();
     }

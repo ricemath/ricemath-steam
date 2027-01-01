@@ -79,7 +79,7 @@ public final class BulkTest {
     }
 
     /** Runs the checks. */
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         // Given the registry, when counted through C, then all registered ids are included.
         long expectedCount = Check.text("src/bulk.rs").lines().filter(line -> line.startsWith("        id: ")).count();
         Check.require(Steam.functionCount() == expectedCount, "bulk function count");

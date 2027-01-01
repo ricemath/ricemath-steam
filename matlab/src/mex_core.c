@@ -730,6 +730,14 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         run_stats_merge(nrhs, plhs, prhs);
         return;
     }
+    if (strcmp(name, "function_count") == 0) {
+        if (nrhs != 1 || nlhs > 1) {
+            fail(RMX_ID, "function_count takes no inputs and returns one result");
+            return;
+        }
+        plhs[0] = mxCreateDoubleScalar((double)rm_steam_function_count());
+        return;
+    }
     if (strcmp(name, "bulk_calls") == 0) {
         plhs[0] = mxCreateDoubleScalar((double)bulk_calls);
         return;

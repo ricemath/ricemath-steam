@@ -1377,3 +1377,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+
+`steamcgo.FunctionCount()` returns the number of functions in the C bulk registry. `steamcgo.StatsMerge` merges summaries when both requests enable only `Summary` (the `ricemath_capi` build tag is required).
