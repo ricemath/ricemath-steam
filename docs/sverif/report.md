@@ -25,6 +25,7 @@ Builds used `nice -n 10` and two build jobs; Go used `GOMAXPROCS=2`,
 | G: strict Go comparison | `go test -p 2 -tags ricemath_capi -race -count=1 -run '^(TestFreshPointsBitEqual\|TestTransportBitsAtEdges)$' ./cgo` | exit 0, `ok ricemath.com/steam/cgo 1.095s` |
 | Fixture integrity | `python3 -I tools/check_fixtures.py` | `check_fixtures: 5 files match tests/fixtures/MANIFEST` |
 | Function documentation | `python3 -I tools/lint/check_fn_docs.py` | `function docs: ok, 132 public functions` |
+| Doc examples | `cargo test --offline --locked -j 2 --doc` | 138 passed, 0 failed, 0 ignored |
 | mpmath availability | `python3 -I -c 'import mpmath; print(mpmath.__version__)'` | 1.3.0; fallback interpreter unnecessary |
 
 The report-consistency test was changed first and failed against the previous
@@ -197,7 +198,7 @@ all bindings. The only pending required execution is the factory gate (D7.12).
 | D5.19 | yes | C 30 pairs (D5.1), wasm 31 function names with 30 members (D5.6), Go `TestEveryRustFunctionHasAGoFunction`, Python `test_every_function_covered`, cgo 15 pairs (D5.12); no other difference found |
 | D5.20 | yes | C: new `version_is_the_crate_version` (rm_steam_version = `VERSION` = Cargo.toml); Go `TestVersion`; Python `test_version_is_cargo_version`; wasm replay.mjs `m.version` equals Cargo.toml; all pass |
 | D6.1 | yes | Recheck 4: `python3 -I tools/lint/check_fn_docs.py` reports `function docs: ok, 132 public functions`. This count includes later additions beyond the 30 functions in this checklist. |
-| D6.2 | yes | Recheck 4: focused `cargo test --offline --locked -j 2 --doc` run; result recorded in the command evidence below. |
+| D6.2 | yes | Recheck 4: `cargo test --offline --locked -j 2 --doc`: 138 passed, 0 failed, 0 ignored. |
 | D6.3 | yes | Recheck 3: F11 closed by fix R3-3; `grep -c "rounds once" src/*.rs` gives 2, 1, 1, 1, 4, 5, 4, 10, 1, 1 for the 10 files with public functions. Before: FIX-R2-6: `grep -c "rounds once\|caller's number type" src/*.rs` gives 0 in each module; some docs say "compute in `f64`" (src/region3.rs line 233), but no function doc states which of the two f32 rules applies (F11) |
 | D6.4 | yes | FIX-R2-6: `grep -n 'lower end\|lower density endpoint' src/*.rs`: region3_pt (src/region3.rs lines 225-227, bisected in `f64`, lower density endpoint), saturated_liquid_region3 and saturated_vapor_region3 (lines 311, 358), region5_ph and region5_ps (src/region5.rs lines 204, 234), state_ph (src/select.rs line 280); state_ps (line 309) says "same range and method as [`state_ph`]" |
 | D6.5 | yes | Recheck 3: F11 closed by fix R3-3; the module docs of region1, region3, region4 and conductivity have the signature lines of the spec, the extra functions included. Before: FIX-R2-6: `grep -c '^//!.*fn [a-z0-9_]*<' src/*.rs` gives 0 for src/region1.rs, src/region4.rs and src/conductivity.rs, while each spec has a `signatures` key; src/region3.rs has 1 line (region3) but not region3_pt or the saturated_*_region3 functions; src/region4.rs does not list the slope functions or vaporization_enthalpy (F11) |

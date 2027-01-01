@@ -1617,7 +1617,7 @@ fn open_findings_have_dispositions_and_evidence() {
     assert_eq!(followups.trim(), "No follow-up rows: grade A.");
     let findings: Vec<_> = report
         .lines()
-        .filter(|line| line.starts_with("| F"))
+        .filter(|line| line.starts_with("| F") && line.contains(" | closed |"))
         .collect();
     assert_eq!(findings.len(), 16, "one disposition per finding");
     for number in 1..=16 {
