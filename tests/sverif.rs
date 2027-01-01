@@ -1615,23 +1615,41 @@ fn open_findings_have_dispositions_and_evidence() {
     let report = fs::read_to_string(format!("{root}/docs/sverif/report.md")).unwrap();
     let followups = fs::read_to_string(format!("{root}/docs/sverif/followups.md")).unwrap();
     assert_eq!(followups.trim(), "No follow-up rows: grade A.");
-    let findings: Vec<_> = report.lines().filter(|line| line.starts_with("| F")).collect();
+    let findings: Vec<_> = report
+        .lines()
+        .filter(|line| line.starts_with("| F"))
+        .collect();
     assert_eq!(findings.len(), 16, "one disposition per finding");
     for number in 1..=16 {
         let prefix = format!("| F{number} | closed |");
-        assert_eq!(findings.iter().filter(|line| line.starts_with(&prefix)).count(), 1);
+        assert_eq!(
+            findings
+                .iter()
+                .filter(|line| line.starts_with(&prefix))
+                .count(),
+            1
+        );
     }
     for evidence in [
-        "release_verification_tables", "D2.2", "D2.4", "D2.6", "D2.8",
-        "exported_state_panic_detail", "exported_scalar_panic_detail",
-        "TestFreshPointsBitEqual", "TestTransportBitsAtEdges",
+        "release_verification_tables",
+        "D2.2",
+        "D2.4",
+        "D2.6",
+        "D2.8",
+        "exported_state_panic_detail",
+        "exported_scalar_panic_detail",
+        "TestFreshPointsBitEqual",
+        "TestTransportBitsAtEdges",
         "d2_base_functions_have_twenty_fresh_points",
         "d2_19_fresh_points_cover_every_coefficient",
     ] {
         assert!(report.contains(evidence), "missing evidence: {evidence}");
     }
     let grade = report.lines().last().unwrap();
-    assert_eq!(grade, "SVERIF: A 2027-01-01 450dec530db8cb799701aaf2e08d4340173610dd");
+    assert_eq!(
+        grade,
+        "SVERIF: A 2027-01-01 450dec530db8cb799701aaf2e08d4340173610dd"
+    );
 }
 
 // Given the release tables, when all twelve states are evaluated, then every property
