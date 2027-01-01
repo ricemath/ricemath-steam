@@ -16,7 +16,7 @@ TOKEN = re.compile(
     r"|(?P<number>0[xob][0-9a-fA-F_]+(?:[iu](?:8|16|32|64|128|size))?"
     r"|[0-9][0-9_]*(?:\.(?![.\w])|\.[0-9][0-9_]*)?"
     r"(?:[eE][+-]?[0-9][0-9_]*)?(?:_?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size)))?)"
-    r"|(?P<other>\S)",
+    r"|(?P<other>\.\.=|\.\.|\S)",
 )
 
 
@@ -96,11 +96,11 @@ def check_text(text: str, path: str) -> list[str]:
         elif directive.endswith("-end"):
             active.discard(directive.removesuffix("-end"))
         allowed = bool(active) or (directive in {"cited", "exact-ok"} and bool(reason))
-        for literal in numbers.get(line, []):
-            if is_inexact(literal) and not allowed:
-                errors.append(
-                    f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
-                )
+        errors.extend(
+            f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
+            for literal in numbers.get(line, [])
+            if is_inexact(literal) and not allowed
+        )
     return errors
 
 
@@ -115,15 +115,24 @@ def self_test() -> None:
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7 + 0xFF + 0b1 + 0o7 + 1_000",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
-        '\"0.1\"; // 0.1\n/* 0.1 /* 0.2 */ 0.3 */ r#"0.3"#',
+        '"0.1"; // 0.1\n/* 0.1 /* 0.2 */ 0.3 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
     )
     failures = (
-        "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
-        "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:", "0.1; // exact-ok:",
-        "// cited-begin:", "// cited-begin: x\n0.2\n// cited-end\n0.1",
+        "0.3333333333333333",
+        "0.1_f64",
+        "0.1f32",
+        "1e-7",
+        "2.5e-3",
+        "3.1_41",
+        "1_000.1",
+        "1.1e0",
+        "0.1; // cited:",
+        "0.1; // exact-ok:",
+        "// cited-begin:",
+        "// cited-begin: x\n0.2\n// cited-end\n0.1",
         "0.1; // note: cited: x",
     )
     for text in passes:
