@@ -52,7 +52,7 @@ def parse(text: str) -> tuple[list[Func], list[str]]:
     found: list[Func] = []
     for line in text.splitlines():
         m = re.match(PATTERN, line)
-        if not m or m.group(1).endswith("_f32") or m.group(1) in SKIP:
+        if not m or m.group(1).endswith(("_f32", "_ratio", "_i64")) or m.group(1) in SKIP:
             continue
         args = [a.strip() for a in m.group(2).split(",")]
         inputs = [

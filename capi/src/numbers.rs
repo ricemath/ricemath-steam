@@ -19,7 +19,7 @@ impl RmRatio {
         if den == 0 {
             None
         } else if num % den == 0 {
-            (num / den).to_f64()
+            i64::try_from(num / den).ok().and_then(ExactNumber::to_f64)
         } else {
             (self.num, self.den).to_f64()
         }

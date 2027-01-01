@@ -53,7 +53,8 @@ def files(header: str) -> dict[Path, str]:
         parsed = [re.fullmatch(r"(.+?)(\w+)$", p).groups() for p in params]
         real = [i for i, (typ, _) in enumerate(parsed) if typ.strip() == "double"]
         if not real:
-            raise ValueError(f"no scalar real input: {name}")
+            message = f"no scalar real input: {name}"
+            raise ValueError(message)
         for form, ctype in (("ratio", "rm_ratio"), ("i64", "int64_t")):
             if row["ratio" if form == "ratio" else "integer"] == "-":
                 continue
@@ -80,54 +81,18 @@ def files(header: str) -> dict[Path, str]:
                 "/// # Safety",
                 "/// Pointers follow the main C header's contract.",
                 "#[unsafe(no_mangle)]",
-                f'pub unsafe extern "C" fn rm_steam_{name}_{form}({", ".join(signature)}) -> i32 {{',
+                (
+                    f'pub unsafe extern "C" fn rm_steam_{name}_{form}({", ".join(signature)}) '
+                    f"-> i32 {{"
+                ),
                 "    // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.",
-                f"    unsafe {{ converted([{', '.join(values)}], out, detail, {len(params)}, |v| crate::rm_steam_{name}({', '.join([*call, 'out', 'detail'])})) }}",
+                (
+                    f"    unsafe {{ converted([{', '.join(values)}], out, detail, {len(params)}, |v| crate::rm_steam_{name}({', '.join([*call, 'out', 'detail'])})) }}"
+                ),
                 "}",
                 "",
             ]
-        # Examples use the index's literal inputs, translated only for C property codes.
-        example = row["example"].split(", ")
-        codes = {"Property::Pressure": "1", "Property::Temperature": "0", "Property::Density": "5"}
-        if len(example) != len(params):
-            raise ValueError(f"example does not fit {name}")
-        ratios, integers, plain, integer_plain = [], [], [], []
-        for i, expr in enumerate(example):
-            if i in real:
-                expr = expr.replace("_f64", "").replace("_", "")
-                parts = expr.split(" * ")
-                value = Fraction(1)
-                for part in parts:
-                    value *= Fraction(part)
-                ratios.append(f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}")
-                integers.append(str(int(value)))
-                plain.append(f"{float(value)!r}")
-                integer_plain.append(f"{int(value)}.0")
-            else:
-                value = codes.get(expr, expr)
-                if value.startswith('"'):
-                    value = "c" + value + ".as_ptr()"
-                ratios.append(value)
-                integers.append(value)
-                plain.append(value)
-                integer_plain.append(value)
-        tests += [
-            "#[test]",
-            f"fn {name}_examples() {{",
-            f"    let mut a = core::mem::MaybeUninit::<{out_type.replace('crate::', '')}>::uninit();",
-            "    let mut b = core::mem::MaybeUninit::uninit();",
-            "    // SAFETY: outputs are aligned and valid; strings are static C strings.",
-            "    unsafe {",
-            f"        let status = rm_steam_{name}({', '.join([*plain, 'a.as_mut_ptr()', 'core::ptr::null_mut()'])});",
-            f"        assert_eq!(rm_steam_{name}_ratio({', '.join([*ratios, 'b.as_mut_ptr()', 'core::ptr::null_mut()'])}), status);",
-            '        if status == 0 { assert_eq!(format!("{:?}", a.assume_init()), format!("{:?}", b.assume_init())); }',
-            f"        let status = rm_steam_{name}({', '.join([*integer_plain, 'a.as_mut_ptr()', 'core::ptr::null_mut()'])});",
-            f"        assert_eq!(rm_steam_{name}_i64({', '.join([*integers, 'b.as_mut_ptr()', 'core::ptr::null_mut()'])}), status);",
-            '        if status == 0 { assert_eq!(format!("{:?}", a.assume_init()), format!("{:?}", b.assume_init())); }',
-            "    }",
-            "}",
-            "",
-        ]
+        tests += example_tests(row, parsed, real, out_type)
     ending = "#ifdef __cplusplus\n}\n#endif\n#endif\n"
     header = header.removesuffix(ending) + "\n".join(extra) + "\n" + ending
     return {
@@ -137,3 +102,69 @@ def files(header: str) -> dict[Path, str]:
         + "\n".join(tests),
         ROOT / "capi/include/ricemath_steam.h": header.replace("/* Generated", "/* @generated", 1),
     }
+
+
+def example_tests(
+    row: dict[str, str], parsed: list[tuple[str, str]], real: list[int], out_type: str
+) -> list[str]:
+    """Exercise each supported C form with the example from the index."""
+    name = row["function"]
+    # Examples use the index's literal inputs, translated only for C property codes.
+    tests = []
+    example = row["example"].split(", ")
+    codes = {"Property::Pressure": "1", "Property::Temperature": "0", "Property::Density": "5"}
+    if len(example) != len(parsed):
+        message = f"example does not fit {name}"
+        raise ValueError(message)
+    ratios, integers, plain, integer_plain = [], [], [], []
+    for i, expr in enumerate(example):
+        if i in real:
+            literal = expr.replace("_f64", "").replace("_", "")
+            parts = literal.split(" * ")
+            value = Fraction(1)
+            for part in parts:
+                value *= Fraction(part)
+            ratios.append(f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}")
+            integers.append(str(int(value)))
+            plain.append(f"{float(value)!r}")
+            integer_plain.append(f"{int(value)}.0")
+        else:
+            value = codes.get(expr, expr)
+            if value.startswith('"'):
+                value = "c" + value + ".as_ptr()"
+            ratios.append(value)
+            integers.append(value)
+            plain.append(value)
+            integer_plain.append(value)
+    tests += [
+        "#[test]",
+        f"fn {name}_examples() {{",
+        f"    let mut a = core::mem::MaybeUninit::<{out_type.replace('crate::', '')}>::uninit();",
+        "    let mut b = core::mem::MaybeUninit::uninit();",
+        "    // SAFETY: outputs are aligned and valid; strings are static C strings.",
+        "    unsafe {",
+        (
+            f"        let status = rm_steam_{name}({', '.join([*plain, 'a.as_mut_ptr()', 'core::ptr::null_mut()'])});"
+        ),
+        (
+            f"        assert_eq!(rm_steam_{name}_ratio({', '.join([*ratios, 'b.as_mut_ptr()', 'core::ptr::null_mut()'])}), "
+            f"status);"
+        ),
+        (
+            '        if status == 0 { assert_eq!(format!("{:?}", a.assume_init()), format!("{:?}", b.assume_init())); }'
+        ),
+        (
+            f"        let status = rm_steam_{name}({', '.join([*integer_plain, 'a.as_mut_ptr()', 'core::ptr::null_mut()'])});"
+        ),
+        (
+            f"        assert_eq!(rm_steam_{name}_i64({', '.join([*integers, 'b.as_mut_ptr()', 'core::ptr::null_mut()'])}), "
+            f"status);"
+        ),
+        (
+            '        if status == 0 { assert_eq!(format!("{:?}", a.assume_init()), format!("{:?}", b.assume_init())); }'
+        ),
+        "    }",
+        "}",
+        "",
+    ]
+    return tests

@@ -3,6 +3,7 @@
 import pathlib
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 from typing import NoReturn
@@ -283,10 +284,11 @@ def main() -> int:
         print(error, file=sys.stderr)
         return 2
     outputs = runpy.run_path(str(ROOT / "tools/gen_capi_numbers.py"))["files"](generated)
-    for path, text in outputs.items():
+    for path, raw_text in outputs.items():
+        text = raw_text
         if path.suffix == ".rs":
             text = subprocess.run(
-                ["rustfmt", "--edition", "2024"],
+                [str(shutil.which("rustfmt")), "--edition", "2024"],
                 input=text,
                 text=True,
                 capture_output=True,

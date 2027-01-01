@@ -175,6 +175,8 @@ def camel(name: str) -> str:
 
 def category(func: Func) -> str:
     """Return plain, measured, propagate, hand or none for a function."""
+    if func.name.endswith(("_ratio", "_i64")):
+        return "none"
     if func.name in HAND_WRAPPED:
         return "hand"
     if func.name.endswith(("_propagate", "_propagate_f32")):
