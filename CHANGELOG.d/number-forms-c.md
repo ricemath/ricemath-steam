@@ -1,0 +1,1 @@
+- Generate C ratio and signed integer forms from the number-form index, reject lossy integral inputs, and retain the existing floating results.

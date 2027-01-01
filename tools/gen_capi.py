@@ -1,7 +1,10 @@
 """Generate the C99 interface from the supported Rust export forms (standard library only)."""
 
+import asyncio
 import pathlib
 import re
+import runpy
+import shutil
 import sys
 from typing import NoReturn
 
@@ -270,6 +273,26 @@ def generate(source: str) -> str:
     return "\n".join([PREAMBLE, *lines, *PAIRS, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
+async def formatted(text: str) -> str:
+    """Format generated Rust using the installed formatter without a shell."""
+    executable = shutil.which("rustfmt")
+    if executable is None:
+        message = "MISSING TOOL: rustfmt"
+        raise ValueError(message)
+    process = await asyncio.create_subprocess_exec(
+        executable,
+        "--edition",
+        "2024",
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    output, error = await process.communicate(text.encode())
+    if process.returncode:
+        raise ValueError(error.decode())
+    return output.decode()
+
+
 def main() -> int:
     """Write the header, or check it without changing any file."""
     if sys.argv[1:] not in ([], ["--check"]):
@@ -280,13 +303,17 @@ def main() -> int:
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
-    path = ROOT / HEADER
-    if sys.argv[1:]:
-        if not path.exists() or path.read_text(encoding="utf-8") != generated:
-            print(f"stale: {HEADER}")
-            return 1
-    else:
-        path.write_text(generated, encoding="utf-8")
+    outputs = runpy.run_path(str(ROOT / "tools/gen_capi_numbers.py"))["files"](generated)
+    for path, raw_text in outputs.items():
+        text = raw_text
+        if path.suffix == ".rs":
+            text = asyncio.run(formatted(text))
+        if sys.argv[1:]:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                print(f"stale: {path.relative_to(ROOT)}")
+                return 1
+        else:
+            path.write_text(text, encoding="utf-8")
     return 0
 
 

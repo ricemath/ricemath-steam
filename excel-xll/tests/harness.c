@@ -158,6 +158,12 @@ static const char *const functions[] = {
     "state_ph", "state_ps", "thermal_coefficients_pt", "quality_ph", "quality_ps",
     "wet_properties_px", "surface_tension", "viscosity"
 };
+/* The ratio and i64 forms come with the own task of this language. */
+static int ends_with(const char *text, const char *end) {
+    const size_t n = strlen(text);
+    const size_t m = strlen(end);
+    return n >= m && strcmp(text + n - m, end) == 0;
+}
 static void coverage(void) {
     FILE *header = fopen("capi/include/ricemath_steam.h", "r");
     check(header != NULL, "C export header required");
@@ -166,7 +172,7 @@ static void coverage(void) {
     char name[128];
     while (fgets(line, sizeof line, header) != NULL) {
         if (sscanf(line, "int32_t rm_steam_%127[^ (]", name) != 1 ||
-            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0 ||
+            strstr(name, "_f32") != NULL || ends_with(name, "_ratio") || ends_with(name, "_i64") || strcmp(name, "error_kind") == 0 ||
             strcmp(name, "steam_state") == 0) { continue; }
         /* steam_state gives a record of several results; the single functions it joins are UDFs. */
         int found = 0;

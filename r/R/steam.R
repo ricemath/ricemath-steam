@@ -249,3 +249,78 @@ steam_stats_merge <- function(a, b) {
 
 # Number of calls of the bulk entry of the C library since the package was loaded.
 steam_bulk_calls <- function() .Call(rm_bulk_calls)
+
+ionization_pkw <- function(t, rho) call_steam("ionization_pkw", t, rho)
+
+ionization_pkw_pt <- function(p, t) call_steam("ionization_pkw_pt", p, t)
+
+ionization_pkw_saturated_liquid <- function(t) call_steam("ionization_pkw_saturated_liquid", t)
+
+neutral_ph <- function(p, t) call_steam("neutral_ph", p, t)
+
+pressures_ts <- function(t, s) call_steam("pressures_ts", t, s)
+
+state_hs <- function(h, s) with_state_names(call_steam("state_hs", h, s))
+
+state_pv <- function(p, v) with_state_names(call_steam("state_pv", p, v))
+
+state_px <- function(p, x) with_state_names(call_steam("state_px", p, x))
+
+state_trho <- function(t, rho) with_state_names(call_steam("state_trho", t, rho))
+
+state_ts <- function(t, s) with_state_names(call_steam("state_ts", t, s))
+
+state_tv <- function(t, v) with_state_names(call_steam("state_tv", t, v))
+
+state_tx <- function(t, x) with_state_names(call_steam("state_tx", t, x))
+
+thermal_conductivity <- function(p, t) call_steam("thermal_conductivity", p, t)
+
+# Number of functions available to steam_bulk (ids run from zero to count - 1).
+function_count <- function() .Call(rm_function_count)
+
+property_call <- function(output, input1, value1, input2, value2, text) {
+  labels <- list(output, input1, input2)
+  for (label in labels) {
+    if (text) {
+      if (!is.character(label) || length(label) != 1L || is.na(label)) {
+        stop("property names must be one non-missing string", call. = FALSE)
+      }
+    } else if (!is.numeric(label) || length(label) != 1L || !is.finite(label) ||
+               label != trunc(label) || label < 0 || label > 14) {
+      stop("property codes must be integers from 0 to 14", call. = FALSE)
+    }
+  }
+  for (value in list(value1, value2)) {
+    if (!is.numeric(value) || length(value) != 1L) {
+      stop("property values must be one number", call. = FALSE)
+    }
+  }
+  res <- .Call(rm_property, labels, as.numeric(c(value1, value2)), text)
+  name <- if (text) "property_text" else "property"
+  if (res$status != 0L) stop(steam_error(res, name))
+  res$values
+}
+
+property <- function(output, input1, value1, input2, value2) {
+  property_call(output, input1, value1, input2, value2, FALSE)
+}
+
+property_text <- function(output, input1, value1, input2, value2) {
+  property_call(output, input1, value1, input2, value2, TRUE)
+}
+
+# Merge the summaries of two steam_bulk results without requiring equal statistics shapes.
+# The private accumulator is kept as an attribute on the returned summary.
+summary_merge <- function(a, b) {
+  raw_summary <- function(x) {
+    stopifnot(inherits(x, "ricemathsteam_statistics") || !is.null(attr(x, "state")))
+    if (inherits(x, "ricemathsteam_statistics")) return(attr(x, "raw")$summary)
+    x$state <- attr(x, "state")
+    x
+  }
+  raw <- .Call(rm_summary_merge, raw_summary(a), raw_summary(b))
+  out <- raw[names(raw) != "state"]
+  attr(out, "state") <- raw$state
+  out
+}

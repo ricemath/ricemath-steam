@@ -278,8 +278,7 @@ A function that gives a state returns a named numeric vector with the names `p`,
 **Method:** Evaluates the IAPWS surface tension equation.
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity
-Not in this language yet: `thermal_conductivity`.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel
 
 
 ## Bulk call for a column
@@ -385,6 +384,65 @@ Gives the state of metastable steam (steam that is cooler than its saturation te
 **Errors:** an R error of class `ricemathsteam_error` that names the argument.
 
 **Example:** `refractive_index(293.15, 998.0, 0.589)` gives `1.333290917` (the field `rho` for a state).
+
+## Additional scalar calls
+
+These calls use double precision. State results have the ten names listed above; rejected
+inputs raise `ricemathsteam_error`.
+
+| Function | Inputs and result |
+| --- | --- |
+| `ionization_pkw(t, rho)` | Temperature (K) and density (kg/m³); returns pKw. |
+| `ionization_pkw_pt(p, t)` | Pressure (MPa) and temperature (K); returns pKw. |
+| `ionization_pkw_saturated_liquid(t)` | Saturation temperature (K); returns liquid pKw. |
+| `neutral_ph(p, t)` | Pressure (MPa) and temperature (K); returns half of pKw. |
+| `state_hs(h, s)` | Enthalpy (kJ/kg) and entropy (kJ/(kg K)); returns a state. |
+| `state_pv(p, v)` | Pressure (MPa) and specific volume (m³/kg); returns a state. |
+| `state_px(p, x)` | Pressure (MPa) and quality (0 to 1); returns a wet state. |
+| `state_trho(t, rho)` | Temperature (K) and density (kg/m³); returns a state. |
+| `state_ts(t, s)` | Temperature (K) and entropy (kJ/(kg K)); returns an unambiguous state. |
+| `state_tv(t, v)` | Temperature (K) and specific volume (m³/kg); returns a state. |
+| `state_tx(t, x)` | Temperature (K) and quality (0 to 1); returns a wet state. |
+| `pressures_ts(t, s)` | Temperature (K) and entropy (kJ/(kg K)); returns two pressures (MPa), with `NaN` in the second slot for one root. |
+| `property(output, input1, value1, input2, value2)` | Selects a scalar property using integer codes below. |
+| `property_text(output, input1, value1, input2, value2)` | Selects a scalar property using text names, for example `property_text("H", "P", 3, "T", 300)`. |
+| `thermal_conductivity(p, t)` | Pressure (MPa) and temperature (K); returns conductivity (W/(m K)), including the critical enhancement. |
+| `function_count()` | Number of functions in the C bulk registry; ids start at zero. |
+| `summary_merge(a, b)` | Merges summaries from two `ricemathsteam_statistics` objects or earlier `summary_merge` results; returns a summary list. Retains its private accumulator as an attribute. |
+
+Property codes are: 0 temperature, 1 pressure, 2 enthalpy, 3 entropy, 4 specific volume,
+5 density, 6 internal energy, 7 cp, 8 cv, 9 speed of sound, 10 quality, 11 viscosity,
+12 thermal conductivity, 13 surface tension and 14 Prandtl number. Text names accept the
+full names and letters `T`, `P`, `H`, `S`, `D`, `U`, `C`, `O`, `A`, `Q`, `V`, `L`, `I`.
+Units follow the scalar functions above. An ambiguous `state_ts` raises an error; use
+`pressures_ts` to obtain both roots.
+
+For conductivity with uncertainty (`thermal_conductivity_u` and
+`thermal_conductivity_propagate` in C), call `thermal_conductivity(p, t)` with measured scalar
+inputs, as for the existing R functions. It preserves shared sources and correlations.
+`summary_merge` accepts different limit or histogram requests because it merges only the
+summaries. Keep the returned attribute when merging again; for row indices across chunks,
+set `first_row` on each `steam_bulk` call.
+
+### thermal_conductivity
+
+**In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
+
+**Call:** `thermal_conductivity(p, t)`.
+
+**Inputs:** Pressure `p` in MPa and temperature `t` in K. Pressure must be more than
+0 and at most 100 through 1073.15 K, or at most 50 above that temperature.
+Temperature must be from 273.15 to 1173.15 K.
+
+**Result:** Thermal conductivity in W/(m K), including the extra effect near the
+critical point. Measured scalar inputs give a measured result and preserve shared
+sources and correlations.
+
+**It fails when:** an input is NaN, infinite or outside its range, or the result is
+not finite. The error has class `ricemathsteam_error`.
+
+**Method:** Calls the C library for the IAPWS conductivity equation with the
+critical enhancement and the IF97 state.
 
 ## Technical notes
 
