@@ -93,19 +93,6 @@ h = 115.331 kJ/kg
 
 ## Functions
 
-The remaining measured-input forms are in `uncertain_rest`. Their units and ranges
-are those of the corresponding plain functions; state results give marginal standard
-deviations, with unavailable fields for undefined wet properties.
-
-| Forms | Result |
-|---|---|
-| `property_u`, `property_text_u` | Selected property and its standard deviation (selected units) |
-| `ionization_pkw_u`, `ionization_pkw_pt_u`, `ionization_pkw_saturated_liquid_u`, `neutral_ph_u` | Dimensionless value and standard deviation |
-| `state_from_u`, `state_px_u`, `state_tx_u`, `state_ts_u`, `state_tv_u`, `state_trho_u`, `state_pv_u`, `state_hs_u` | `select::UncertainState`, in the plain state's units |
-
-Precision: first-order independent-input propagation with checked f64 numerical slopes;
-the nominal values retain the plain result bits. See [the method](https://github.com/ricemath/ricemath-steam/blob/main/docs/methods/uncertain_rest.md).
-
 Each function at the crate root returns `Result<…, Error>`.
 Each function accepts `f32` and `f64` through the trait `Float`.
 The units follow IF97: MPa and kJ, not Pa and J.
@@ -970,6 +957,21 @@ The authors wrote the Rust code new from these equations. They did not copy code
 Nobody read the release documents while writing the crate. The authors recalled the coefficients and checked them against each other and against the printed verification values.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-steam/blob/main/PROVENANCE.md) has the details and the table of citations.
 The [NOTICE](https://github.com/ricemath/ricemath-steam/blob/main/NOTICE) also records mpmath and numpy (BSD-3-Clause), which the test generator uses, and `libm` (MIT OR Apache-2.0), the Rust dependency.
+
+## More forms with a standard deviation
+
+The remaining measured-input forms are in `uncertain_rest`. Their units and ranges
+are those of the corresponding plain functions; state results give marginal standard
+deviations, with unavailable fields for undefined wet properties.
+
+| Forms | Result |
+|---|---|
+| `property_u`, `property_text_u` | Selected property and its standard deviation (selected units) |
+| `ionization_pkw_u`, `ionization_pkw_pt_u`, `ionization_pkw_saturated_liquid_u`, `neutral_ph_u` | Dimensionless value and standard deviation |
+| `state_from_u`, `state_px_u`, `state_tx_u`, `state_ts_u`, `state_tv_u`, `state_trho_u`, `state_pv_u`, `state_hs_u` | `select::UncertainState`, in the plain state's units |
+
+Precision: first-order independent-input propagation with checked f64 numerical slopes;
+the nominal values retain the plain result bits. See [the method](https://github.com/ricemath/ricemath-steam/blob/main/docs/methods/uncertain_rest.md).
 
 ## Bulk call for a whole column
 
