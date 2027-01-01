@@ -122,13 +122,13 @@ Replay cases added where a statement had none: capi/tests/replay.rs `version_is_
 | D1.13 | yes | Recheck 3: F10 closed by fix R3-2; `f10_plan_has_no_stale_later_line_and_a_row_for_the_extra_functions` passes. Before: FIX-R2-6: PLAN.md lines 51-52 (cut 5) and 169-170 still say the saturated states above 623.15 K are later and not in 0.1, but saturated_liquid_region3 and saturated_vapor_region3 exist (src/region3.rs lines 338, 385); the rows list (lines 146-161) has no row for any D1.2 function (F10) |
 | D1.14 | yes | directories capi, wasm, go, go/cgo, python/ricemath_steam exist on the base |
 | D2.1 | yes | 20 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`, `d2_base_functions_have_twenty_fresh_points`) |
-| D2.2 | SKIPPED | FIX-R2-6, route T: no release document is on the machine. `grep -n 'read:' spec/region1.yaml` gives `read: none`; the source line says "as recalled by the seed author ... release not read". The t column of tests/fixtures/values.tsv is the seed recall, not a release read, so it cannot prove the statement. Recheck 3: still SKIPPED; no release document is in the repository (mpmath and tools/oracle/ are route O) |
+| D2.2 | yes | Current repair: `tests/sverif.rs::release_verification_tables` checks three states and six properties from the directly read IF97 release; see the repair section and followups.md. The source-extracted route T rows use half the last printed digit alone. |
 | D2.3 | yes | 20 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`, `d2_base_functions_have_twenty_fresh_points`) |
-| D2.4 | SKIPPED | FIX-R2-6, route T: no release on the machine; `grep -n 'read:' spec/region2.yaml` gives `read: none` (as D2.2). Recheck 3: still SKIPPED (as D2.2) |
+| D2.4 | yes | Current repair: `tests/sverif.rs::release_verification_tables` checks three states and six properties from the directly read IF97 release; see the repair section and followups.md. The source-extracted route T rows use half the last printed digit alone. |
 | D2.5 | yes | 20 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`, `d2_base_functions_have_twenty_fresh_points`) |
-| D2.6 | SKIPPED | FIX-R2-6, route T: no release on the machine; `grep -n 'read:' spec/region3.yaml` gives `read: none` (as D2.2). Recheck 3: still SKIPPED (as D2.2) |
+| D2.6 | yes | Current repair: `tests/sverif.rs::release_verification_tables` checks three states and six properties from the directly read IF97 release; see the repair section and followups.md. The source-extracted route T rows use half the last printed digit alone. |
 | D2.7 | yes | 20 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`, `d2_base_functions_have_twenty_fresh_points`) |
-| D2.8 | SKIPPED | FIX-R2-6, route T: no release on the machine; `grep -n 'read:' spec/region5.yaml` gives `read: none` (as D2.2). Recheck 3: still SKIPPED (as D2.2) |
+| D2.8 | yes | Current repair: `tests/sverif.rs::release_verification_tables` checks three states and six properties from the directly read IF97 release; see the repair section and followups.md. The source-extracted route T rows use half the last printed digit alone. |
 | D2.9 | yes | 20 fresh points each for saturation_pressure and saturation_temperature pass |
 | D2.10 | yes | 20 fresh points (`fresh_points_f64/f32`, `d2_base_functions_have_twenty_fresh_points`) |
 | D2.11 | yes | 20 fresh points (`fresh_points_f64/f32`, `d2_base_functions_have_twenty_fresh_points`) |
@@ -139,7 +139,7 @@ Replay cases added where a statement had none: capi/tests/replay.rs `version_is_
 | D2.16 | yes | F2 closed: `f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound` passes without `#[ignore]` (recheck 1) |
 | D2.17 | yes | FIX-R2-3: tools/sverif/fresh_points.py checks each implicit pressure slope against `mpmath.diff` of the saturation pressure (relative 1e-40, generator stops otherwise) and 10 fresh points each pass in f32 and f64 (`fresh_points_f64`, `fresh_points_f32`); saturation_pressure_slope in f64 above 595 K is inside the k of its data file since fix R2-1 (F6 closed, `f6_pressure_slope_near_the_critical_point_meets_the_data_bound` passes without `#[ignore]`) |
 | D2.18 | yes | FIX-R2-3: 10 fresh vaporization_enthalpy points up to 623.1 K pass in f64 and f32 (`fresh_points_f64`, `fresh_points_f32`) |
-| D2.19 | yes | FIX-R2-3: 10 fresh points each for thermal_coefficients_pt (regions 1 and 2) and region5_thermal_coefficients, alpha (the first output) from the 60-digit Gibbs formulas of tools/oracle/gen_thermal_coefficients.py and gen_region5_coefficients.py, within the k of the data file in f64 and f32: `fresh_points_f64`, `fresh_points_f32`. Current repair also replays kappa and mu against their own per-output bounds (`d2_19_fresh_points_cover_every_coefficient`) |
+| D2.19 | yes | FIX-R2-3: 10 fresh points each for thermal_coefficients_pt (regions 1 and 2) and region5_thermal_coefficients, alpha, kappa and mu from the 60-digit Gibbs formulas of tools/oracle/gen_thermal_coefficients.py and gen_region5_coefficients.py, within the k of the data file in f64 and f32: `fresh_points_f64`, `fresh_points_f32`. Current repair also replays kappa and mu against their own per-output bounds (`d2_19_fresh_points_cover_every_coefficient`) |
 | D2.20 | yes | FIX-R2-3: 10 new targets each for region5_ph, region5_ps, state_ph, state_ps (h or s from a fresh forward state, rounded to f32); the result t is within the k of tests/data/state_ph*.tsv or region5_inverse*.tsv of the 60-digit root (`fresh_points_f64`, `fresh_points_f32`) and the forward value at t meets the target within one t step plus the forward rounding (`d2_20_inverse_forward_value_meets_the_target_within_one_step_f64`, `_f32`) |
 | D2.21 | yes | F6 closed by fix R2-1: all fresh points of saturation_pressure_slope pass in f64, including 603 K and 622 K. FIX-R2-3: 10 fresh points each for quality_ph, quality_ps and v of wet_properties_px pass in f64 and f32 (`fresh_points_f64`, `fresh_points_f32`) |
 | D2.22 | yes | `f32_result_is_the_f64_result_rounded_once_bit_for_bit` passes for all functions, vaporization_enthalpy included (F5 closed by fix R2-1) |
@@ -256,8 +256,11 @@ the test hook was connected inside the export closures. F16 is repaired by
 matching the libm exponential and surface power evaluation in Go, removing
 `ulpBound`, and asserting exact equality in `TestFreshPointsBitEqual` and
 `TestTransportBitsAtEdges`. The strict fresh test failed for all three transport
-functions before repair. F3's missing release source still blocks D2.2, D2.4,
-D2.6 and D2.8; recalled numbers are not promoted to directly read numbers.
+functions before repair. F3 is repaired by direct reading of the supplied IF97 release, Tables 5, 15,
+33 and 42. `release_verification_tables` replays all 72 printed values with only
+half the last printed digit as the bound. The rows are extracted by
+`tools/oracle/gen_release_tables.py` from the registered PDF; the recalled
+fixture column is unchanged.
 
 The generator now writes 1552 rows, including 20 inputs per base function and
 10 inputs for each output of both thermal coefficient functions. The corresponding

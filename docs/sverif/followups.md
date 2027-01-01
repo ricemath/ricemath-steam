@@ -8,7 +8,7 @@ were F3, F15 and F16. Commands below run from the repository root unless stated.
 |---|---|---|
 | F1 | repaired | `tests/sverif.rs::f1_round_trip_at_the_lower_end_of_the_saturation_line` |
 | F2 | repaired | `tests/sverif.rs::f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound` |
-| F3 | blocked | D2.2, D2.4, D2.6 and D2.8 require verification values read from the IF97 release. The registered `docs/sources/iapws-if97-rev.pdf` is absent in this checkout. The recalled route T column and mpmath route O do not replace that source. Supply the registered release, then read its region verification tables, record honest locators, and generate the comparison data. |
+| F3 | repaired | D2.2, D2.4, D2.6 and D2.8: `tests/sverif.rs::release_verification_tables` checks all 72 printed values (three states, six properties, four regions) from directly read IF97 Tables 5, 15, 33 and 42. `tools/oracle/gen_release_tables.py` extracts the registered PDF without using the core or oracle and derives each bound from half the last printed digit, with no extra oracle allowance. |
 | F4 | repaired | `dod.md` D6.11 describes its prohibited-path pattern without a machine path. |
 | F5 | repaired | `tests/sverif.rs::f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once` |
 | F6 | repaired | `tests/sverif.rs::f6_pressure_slope_near_the_critical_point_meets_the_data_bound` |
@@ -36,7 +36,7 @@ were F3, F15 and F16. Commands below run from the repository root unless stated.
   both fresh-point replay tests check every output.
 - Upstream route X stays unavailable: the prohibited steam packages are neither
   read nor run. This is an optional cross-library route, not an independent
-  replacement for the missing release tables.
+  replacement for the directly read release tables.
 - The missing `cargo public-api` tool does not prevent the existing Rust tests
   from compiling the public calls. This task makes no public-API snapshot claim.
 - Coverage and the full gate remain factory checks, as required by this task's
@@ -50,5 +50,7 @@ Before repair, all four new C-export panic tests returned status 0 instead of 5;
 strict Go comparison failed for each of the three transport functions; the
 sample-count and coefficient-coverage tests failed against the previous generated
 data. `open_findings_have_dispositions_and_evidence` failed against the old
-follow-up proposals. The focused commands above and
+follow-up proposals. The release replay also failed before extraction because the source-derived rows
+were absent; its one-percent perturbation check rejects an incorrect result for
+every printed value. The focused commands above and
 `cargo test --offline --locked -j 2 --test sverif` exercise the repairs.
