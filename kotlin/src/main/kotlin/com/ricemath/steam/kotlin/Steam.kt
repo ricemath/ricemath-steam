@@ -48,6 +48,14 @@ fun bulkStats(name: String, options: BulkStatistics.Options, vararg columns: Dou
     JavaSteam.bulkStats(name, options, *columns)
 
 /**
+ * Returns the number of functions in the C bulk registry.
+ *
+ * @return the number of valid bulk function ids
+ */
+fun functionCount(): Int =
+    JavaSteam.functionCount()
+
+/**
  * Returns the number of calls into the C library that `bulk` has made.
  *
  * @return the count

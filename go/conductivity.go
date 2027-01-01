@@ -43,5 +43,5 @@ func ThermalConductivityBackground[T Float](rho, t T) (T, error) {
 	for i := len(conductivityL1) - 1; i >= 0; i-- {
 		s = float64(s*dt) + horner(conductivityL1[i][:], dm)
 	}
-	return value[T](float64(1e-3*zero) * math.Exp(d*s))
+	return value[T](float64(1e-3*zero) * transportExp(d*s))
 }
