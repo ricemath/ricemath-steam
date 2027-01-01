@@ -1,0 +1,40 @@
+# Remaining measured-input forms.
+name: uncertain_rest
+module: uncertain_rest
+status: implemented
+row: STEAM-UNCERTAIN-REST-1
+functions: [state_px_u, state_tx_u, state_ts_u, state_tv_u, state_trho_u, state_pv_u, state_hs_u, state_from_u, property_u, property_text_u, ionization_pkw_u, ionization_pkw_pt_u, ionization_pkw_saturated_liquid_u, neutral_ph_u]
+signatures: |
+  pub fn state_px_u<T: Float>( p: Measured<T>, x: Measured<T>, ) -> Result<UncertainState<T>, UncertainError>
+  pub fn state_tx_u<T: Float>( t: Measured<T>, x: Measured<T>, ) -> Result<UncertainState<T>, UncertainError>
+  pub fn state_ts_u<T: Float>( t: Measured<T>, s: Measured<T>, ) -> Result<UncertainState<T>, UncertainError>
+  pub fn state_tv_u<T: Float>( t: Measured<T>, v: Measured<T>, ) -> Result<UncertainState<T>, UncertainError>
+  pub fn state_trho_u<T: Float>( t: Measured<T>, rho: Measured<T>, ) -> Result<UncertainState<T>, UncertainError>
+  pub fn state_pv_u<T: Float>( p: Measured<T>, v: Measured<T>, ) -> Result<UncertainState<T>, UncertainError>
+  pub fn state_hs_u<T: Float>( h: Measured<T>, s: Measured<T>, ) -> Result<UncertainState<T>, UncertainError>
+  pub fn state_from_u<T: Float>( input1: Property, value1: Measured<T>, input2: Property, value2: Measured<T>, ) -> Result<UncertainState<T>, UncertainError>
+  pub fn property_u<T: Float>( output: Property, input1: Property, value1: Measured<T>, input2: Property, value2: Measured<T>, ) -> Result<Uncertain<f64>, UncertainError>
+  pub fn property_text_u<T: Float>( output: &str, input1: &str, value1: Measured<T>, input2: &str, value2: Measured<T>, ) -> Result<Uncertain<f64>, UncertainError>
+  pub fn ionization_pkw_u<T: Float>( t: Measured<T>, rho: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn ionization_pkw_pt_u<T: Float>( p: Measured<T>, t: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn ionization_pkw_saturated_liquid_u<T: Float>( t: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn neutral_ph_u<T: Float>( p: Measured<T>, t: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+summary: "First-order independent-input standard deviations with checked finite differences and unchanged nominal result bits."
+fixture: none (tests compare with Monte Carlo or existing analytic forward derivatives)
+formula: "s_f^2 = sum_i (df/dx_i s_i)^2; checked central differences with one-sided domain-edge fallback"
+range_note: "Each plain function's range; nonfinite or inconsistent slopes are unavailable; undefined wet fields are unavailable."
+citations:
+  - source: "Task STEAM-UNCERTAIN-REST-1 and the derivation in docs/methods/uncertain_rest.md"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Inverse state deviations agree with the analytic forward Jacobian to 1e-6 relative."
+    test: tests/uncertain_rest_states.rs
+  - route: T
+    what: "Nominal values equal the plain call bit for bit, including exact f32 inputs."
+    test: tests/uncertain_rest_states.rs
+  - route: P
+    what: "Fixed-seed 4000-sample Monte Carlo agrees to 5 percent, without enlarging the bound."
+    test: tests/uncertain_rest.rs
+types: [f32, f64]

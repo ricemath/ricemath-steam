@@ -1608,19 +1608,30 @@ fn d2_19_fresh_points_cover_every_coefficient() {
     }
 }
 
-// Given the open findings, the follow-up register records proof or an explicit source blocker.
+// Given the rechecked findings, when the report is read, its grade matches the open rows.
 #[test]
 fn open_findings_have_dispositions_and_evidence() {
-    let text = fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/docs/sverif/followups.md"
-    ))
-    .unwrap();
+    let root = env!("CARGO_MANIFEST_DIR");
+    let report = fs::read_to_string(format!("{root}/docs/sverif/report.md")).unwrap();
+    let followups = fs::read_to_string(format!("{root}/docs/sverif/followups.md")).unwrap();
+    assert_eq!(followups.trim(), "No follow-up rows: grade A.");
+    let findings: Vec<_> = report
+        .lines()
+        .filter(|line| line.starts_with("| F") && line.contains(" | closed |"))
+        .collect();
+    assert_eq!(findings.len(), 16, "one disposition per finding");
+    for number in 1..=16 {
+        let prefix = format!("| F{number} | closed |");
+        assert_eq!(
+            findings
+                .iter()
+                .filter(|line| line.starts_with(&prefix))
+                .count(),
+            1
+        );
+    }
     for evidence in [
-        "F3 | repaired",
         "release_verification_tables",
-        "F15 | repaired",
-        "F16 | repaired",
         "D2.2",
         "D2.4",
         "D2.6",
@@ -1632,11 +1643,13 @@ fn open_findings_have_dispositions_and_evidence() {
         "d2_base_functions_have_twenty_fresh_points",
         "d2_19_fresh_points_cover_every_coefficient",
     ] {
-        assert!(
-            text.contains(evidence),
-            "missing disposition or evidence: {evidence}"
-        );
+        assert!(report.contains(evidence), "missing evidence: {evidence}");
     }
+    let grade = report.lines().last().unwrap();
+    assert_eq!(
+        grade,
+        "SVERIF: A 2027-01-01 450dec530db8cb799701aaf2e08d4340173610dd"
+    );
 }
 
 // Given the release tables, when all twelve states are evaluated, then every property

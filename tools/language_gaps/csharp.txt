@@ -8,7 +8,6 @@ b23_temperature_u
 dielectric_constant_f32_u
 dielectric_constant_propagate_f32
 dielectric_constant_u
-function_count
 quality_ph_f32_u
 quality_ph_propagate_f32
 quality_ph_u
@@ -78,9 +77,7 @@ state_ps_u
 state_pt_f32_u
 state_pt_propagate_f32
 state_pt_u
-steam_state
 steam_state_f32
-summary_merge
 surface_tension_f32_u
 surface_tension_propagate_f32
 surface_tension_u

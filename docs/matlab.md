@@ -1829,3 +1829,5 @@ region1(-1, 300): status 257 kind invalid_input field p
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+`ricemath_steam_function_count()` returns the number of functions in the C bulk registry. `ricemath_steam_stats_merge` merges summaries when both requests enable only `Summary`. The MEX generator excludes `rm_steam_steam_state`: its combined record has a different layout from the supported State struct; call the individual property functions.

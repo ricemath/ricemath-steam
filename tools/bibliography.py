@@ -69,6 +69,7 @@ def source_text(root: pathlib.Path) -> str:
         p.read_text(encoding="utf-8")
         for p in sorted((root / "src").rglob("*.rs"))
         if "generated" not in p.relative_to(root / "src").parts
+        or p.relative_to(root / "src").as_posix() == "generated/uncertain_rest.rs"
     )
 
 

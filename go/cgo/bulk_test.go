@@ -4,6 +4,8 @@ package steamcgo
 
 import (
 	"math"
+	"os"
+	"strings"
 	"testing"
 )
 
@@ -100,5 +102,17 @@ func TestBulkEdgeLengths(t *testing.T) {
 	}
 	if _, err := Bulk("viscosity", []float64{1}); err == nil {
 		t.Fatal("a wrong number of columns must be refused")
+	}
+}
+
+// Given the registry, when counted through C, then every registered id is included.
+func TestFunctionCount(t *testing.T) {
+	registry, err := os.ReadFile("../../src/bulk.rs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Count(string(registry), "        id: ")
+	if got := FunctionCount(); got != want {
+		t.Fatalf("count %d, want %d", got, want)
 	}
 }

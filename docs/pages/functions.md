@@ -822,3 +822,8 @@ function of the same name.
 - `state_trho`: **Sources:** none is listed yet. The source is not yet read.
 - `state_pv`: **Sources:** none is listed yet. The source is not yet read.
 - `state_hs`: **Sources:** none is listed yet. The source is not yet read.
+
+The Excel XLL also exposes `STEAM.PROPERTY` (integer property codes),
+`STEAM.PROPERTY_TEXT` (text names), `STEAM.FUNCTION_COUNT`, `STEAM.FUNCTION_ID`,
+`STEAM.FUNCTION_SHAPE` (a two-cell row of input and output counts), and `STEAM.VERSION`.
+See the [XLL guide](../excel-xll.md) for argument order, units and C bulk API exclusions.

@@ -1,0 +1,1 @@
+- Crate release workflow: `publish-crate` checks API compatibility against the last crates.io version with a commit-pinned `cargo-semver-checks-action` before packaging and publishing. `tools/check_action_pins.py` checks workflow pins, and `tests/release_semver_step.rs` covers the release step and its missing-step failure.

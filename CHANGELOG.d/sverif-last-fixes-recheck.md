@@ -1,0 +1,1 @@
+- Independently recheck SVERIF findings F1–F16, close the remaining findings with passing Rust/C/Go evidence, and assign grade A for the original checklist; record the PDF extraction limit and the pending factory gate.
