@@ -19,7 +19,12 @@ impl RmRatio {
         if den == 0 {
             None
         } else if num % den == 0 {
-            i64::try_from(num / den).ok().and_then(ExactNumber::to_f64)
+            let integer = num / den;
+            if let Ok(signed) = i64::try_from(integer) {
+                signed.to_f64()
+            } else {
+                u64::try_from(integer).ok().and_then(ExactNumber::to_f64)
+            }
         } else {
             (self.num, self.den).to_f64()
         }

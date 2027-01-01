@@ -97,3 +97,30 @@ fn conversion_errors_write_complete_details_and_null_out_takes_priority() {
     };
     assert_eq!(code, 0);
 }
+
+#[test]
+fn ratio_abi_and_signed_extremes_are_well_defined() {
+    assert_eq!(
+        core::mem::size_of::<RmRatio>(),
+        2 * core::mem::size_of::<i64>()
+    );
+    assert_eq!(
+        core::mem::align_of::<RmRatio>(),
+        core::mem::align_of::<i64>()
+    );
+    let mut out = -1.0;
+    // SAFETY: output is valid and detail is null.
+    let code = unsafe {
+        rm_steam_saturation_pressure_ratio(
+            RmRatio {
+                num: i64::MIN,
+                den: -1,
+            },
+            &raw mut out,
+            ptr::null_mut(),
+        )
+    };
+    // 2^63 is representable by f64; this is a temperature-range error, not a conversion error.
+    assert_eq!(code, 258);
+    assert_eq!(out, -1.0);
+}
