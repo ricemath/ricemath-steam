@@ -1,0 +1,43 @@
+# Excel Office.js functions
+
+The add-in registers custom functions in the `STEAM` namespace over the wasm
+wrapper. Functions take worksheet values and return numbers or rectangular
+numeric spill arrays. `_U` functions return rows of value, standard deviation
+and note. See [the Excel guide](../docs/excel.md) for installation, units,
+ranges, errors and the complete worksheet function list.
+
+## C header coverage
+
+`STEAM.THERMAL_CONDUCTIVITY(p, t)` returns conductivity in W/(m K), including
+the critical enhancement. It calls the native bulk dispatcher with one row.
+`STEAM.PROPERTY` uses a density form with a narrower temperature range, so it
+is not an equivalent name. `tests/coverage.test.ts` replays the pressure and
+density conductivity fixtures, including errors.
+
+`STEAM.FUNCTION_COUNT()` returns the size of the native bulk catalog.
+`STEAM.FUNCTION_ID(name)` returns a zero-based id, or -4 for an unknown name.
+`STEAM.FUNCTION_SHAPE(id)` spills the input and output counts in one row; an
+invalid id gives `#VALUE!`. Names are case-sensitive. Catalog ids describe the
+native bulk functions, not the worksheet registration order.
+
+The C bulk calls and statistics merge functions use native
+buffers, handles or mutable records that the worksheet interface does not expose.
+The whole-state `steam_state` result is a nested record, while this interface
+returns scalar numbers or rectangular numeric spills. Use the individual state
+and property functions instead. Pressure/temperature conductivity uncertainty
+and covariance propagation are absent from the wasm uncertainty dispatcher;
+using density uncertainty instead would lose input correlations.
+
+[Language coverage](../docs/language-coverage.md) records a separate technical
+reason for each of these C functions. The coverage
+tests check all seven entries, conductivity and all three catalog helpers; the standard language checker verifies that the
+Excel gap list contains no resolved entry. Other number forms remain in that list.
+
+## Tests
+
+From the repository root, with the wasm module and native replay results built:
+
+```sh
+RICEMATH_STEAM_WASM="$PWD/target/wasm/steam.wasm" RICEMATH_STEAM_RESULTS="$PWD/target/wasm/fixture_results_new.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+python3 -I tools/check_language_functions.py
+```
