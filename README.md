@@ -104,7 +104,7 @@ deviations, with unavailable fields for undefined wet properties.
 | `state_from_u`, `state_px_u`, `state_tx_u`, `state_ts_u`, `state_tv_u`, `state_trho_u`, `state_pv_u`, `state_hs_u` | `select::UncertainState`, in the plain state's units |
 
 Precision: first-order independent-input propagation with checked f64 numerical slopes;
-the nominal values retain the plain result bits. See [the method](docs/methods/uncertain_rest.md).
+the nominal values retain the plain result bits. See [the method](https://github.com/ricemath/ricemath-steam/blob/main/docs/methods/uncertain_rest.md).
 
 Each function at the crate root returns `Result<…, Error>`.
 Each function accepts `f32` and `f64` through the trait `Float`.
