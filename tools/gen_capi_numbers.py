@@ -104,6 +104,7 @@ def files(header: str) -> dict[Path, str]:
     return {
         ROOT / "capi/src/generated_numbers.rs": BANNER + "\n".join(code),
         ROOT / "capi/tests/generated_numbers.rs": BANNER
+        + "//! Examples of every generated exact-input form.\n"
         + "use ricemath_steam_capi::*;\n"
         + "\n".join(tests),
         ROOT / "capi/include/ricemath_steam.h": header.replace("/* Generated", "/* @generated", 1),

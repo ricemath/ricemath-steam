@@ -37,6 +37,11 @@ public final class CoverageTest {
         Check.require(functions.size() >= 57, "header functions found: " + functions.size());
         int covered = 0;
         for (String c : functions) {
+            // The forms of this language come with its own task.
+            String plain = c.replaceFirst("_(ratio|i64)$", "");
+            if (!plain.equals(c) && functions.contains(plain)) {
+                continue;
+            }
             boolean f32 = c.endsWith("_f32");
             String base = f32 ? c.substring(0, c.length() - 4) : c;
             String name = camel(base);

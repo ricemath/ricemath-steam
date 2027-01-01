@@ -37,3 +37,59 @@ fn rounded_forms_refuse_lossy_integers_and_zero_denominators() {
         );
     }
 }
+
+#[test]
+fn every_index_form_is_exported_or_explained_on_the_page() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let Ok(index) = std::fs::read_to_string(root.join("docs/number-forms.tsv")) else {
+        return; // The standalone C package does not include the repository's index.
+    };
+    let header = std::fs::read_to_string(root.join("capi/include/ricemath_steam.h")).unwrap();
+    let page = std::fs::read_to_string(root.join("docs/c-api.md")).unwrap();
+    for row in index.lines().skip(1) {
+        let cells: Vec<_> = row.split('\t').collect();
+        for (column, suffix) in [(3, "f32"), (5, "ratio"), (6, "i64")] {
+            if cells[column] == "-" {
+                continue;
+            }
+            let name = format!("rm_steam_{}_{suffix}(", cells[1]);
+            assert!(
+                header.contains(&name) || page.contains(&format!("`{}`: ", cells[1])),
+                "missing form {name}"
+            );
+        }
+    }
+}
+
+#[test]
+fn conversion_errors_write_complete_details_and_null_out_takes_priority() {
+    let mut out = -1.0;
+    let mut detail = core::mem::MaybeUninit::<RmSteamErrorDetail>::uninit();
+    // SAFETY: output/detail pointers are aligned, valid, and disjoint.
+    unsafe {
+        let code = rm_steam_viscosity_ratio(
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            &mut out,
+            detail.as_mut_ptr(),
+        );
+        assert_eq!(code, 513);
+        let detail = detail.assume_init();
+        assert_eq!(detail.code, code);
+        assert_eq!(detail.set, 0);
+        assert_eq!(detail.field[0], i8::try_from(b't').unwrap());
+        assert_eq!(out, -1.0);
+        assert_eq!(
+            rm_steam_viscosity_i64(9_007_199_254_740_993, 300, ptr::null_mut(), ptr::null_mut()),
+            772
+        );
+        assert_eq!(
+            rm_steam_saturation_pressure_ratio(
+                RmRatio { num: -600, den: -2 },
+                &mut out,
+                ptr::null_mut()
+            ),
+            0
+        );
+    }
+}
