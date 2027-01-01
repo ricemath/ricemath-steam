@@ -31,13 +31,20 @@ function exampleArgs(name, example) {
   return example.split(',').map((x) => x.trim()).map((x) => {
     if (x.startsWith('"')) return x.slice(1, -1);
     if (x.startsWith('Property::')) return propertyCode[x.slice(10)];
-    return x.replace('_f64', '').replaceAll('_', '');
+    // A product in the example is taken as the number that it gives (its shortest text).
+    return String(x.replace('_f64', '').replaceAll('_', '').split('*').reduce((a, y) => a * Number(y), 1));
   });
 }
 /** A decimal text as an exact fraction. */
 function exact(text) {
   const [whole, frac = ''] = text.split('.');
-  return {num: BigInt(whole + frac), den: 10n ** BigInt(frac.length)};
+  const num = BigInt(whole + frac);
+  if (num < 2n ** 53n && num > -(2n ** 53n)) return {num, den: 10n ** BigInt(frac.length)};
+  // Too many digits for a number: use the whole number over a power of 2 that gives the same number.
+  let shift = 0;
+  let value = Number(text);
+  while (!Number.isInteger(value)) { value *= 2; shift++; }
+  return {num: BigInt(value), den: 2n ** BigInt(shift)};
 }
 const isReal = (mask, i) => mask[i] === '1';
 
@@ -74,8 +81,9 @@ for (const [member, name, count, mask, kinds] of forms) {
       same(`${member}Ratio`, () => m.f64[`${member}Ratio`](...args.map((a, i) => (isReal(mask, i) ? exact(a) : a))),
         () => m.f64[member](...plain));
       same(`${member}Ratio mixed`, () => m.f64[`${member}Ratio`](...args.map((a, i) => {
+        if (!isReal(mask, i)) return a;
         const e = exact(a);
-        return isReal(mask, i) ? (e.den === 1n ? e.num : e) : a;
+        return e.den === 1n ? e.num : e;
       })), () => m.f64[member](...plain));
     } else {
       const whole = args.map((a, i) => (isReal(mask, i) ? BigInt(Math.trunc(Number(a))) : a));
@@ -103,7 +111,7 @@ const big = 2n ** 53n + 1n;
 assert.throws(() => m.f64.b23PressureRatio(big), {code: 'invalid_input'});
 assert.throws(() => m.f64.b23PressureRatio({num: big, den: 1n}), {code: 'invalid_input'});
 assert.throws(() => m.f64.b23PressureI64(big), {code: 'invalid_input'});
-assert.equal(m.f64.b23PressureRatio(2n ** 53n), m.f64.b23Pressure(2 ** 53));
+assert.deepEqual(outcome(() => m.f64.b23PressureRatio(2n ** 53n)), outcome(() => m.f64.b23Pressure(2 ** 53)));
 // A bigint outside the 64-bit range is an error.
 assert.throws(() => m.f64.b23PressureRatio(2n ** 63n), {code: 'invalid_input'});
 assert.throws(() => m.f64.b23PressureRatio(-(2n ** 63n) - 1n), {code: 'invalid_input'});
