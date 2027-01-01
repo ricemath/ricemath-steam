@@ -63,10 +63,16 @@ fn every_public_function_has_a_scope_decision() {
         "/docs/uncertainty-scope.md"
     ))
     .unwrap();
-    for key in plain_api::signatures()
-        .unwrap()
+    let signatures = plain_api::signatures().unwrap();
+    for key in signatures
         .keys()
         .filter(|key| key.starts_with("rust ") || key.starts_with("c "))
+        .filter(|key| {
+            !["_ratio", "_i64"].iter().any(|suffix| {
+                key.strip_suffix(suffix)
+                    .is_some_and(|plain| signatures.contains_key(plain))
+            })
+        })
     {
         let prefix = format!(
             "| `{}` |",

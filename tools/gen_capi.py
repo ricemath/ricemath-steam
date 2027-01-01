@@ -1,10 +1,10 @@
 """Generate the C99 interface from the supported Rust export forms (standard library only)."""
 
+import asyncio
 import pathlib
 import re
 import runpy
 import shutil
-import subprocess
 import sys
 from typing import NoReturn
 
@@ -273,6 +273,26 @@ def generate(source: str) -> str:
     return "\n".join([PREAMBLE, *lines, *PAIRS, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
+async def formatted(text: str) -> str:
+    """Format generated Rust using the installed formatter without a shell."""
+    executable = shutil.which("rustfmt")
+    if executable is None:
+        message = "MISSING TOOL: rustfmt"
+        raise ValueError(message)
+    process = await asyncio.create_subprocess_exec(
+        executable,
+        "--edition",
+        "2024",
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    output, error = await process.communicate(text.encode())
+    if process.returncode:
+        raise ValueError(error.decode())
+    return output.decode()
+
+
 def main() -> int:
     """Write the header, or check it without changing any file."""
     if sys.argv[1:] not in ([], ["--check"]):
@@ -287,13 +307,7 @@ def main() -> int:
     for path, raw_text in outputs.items():
         text = raw_text
         if path.suffix == ".rs":
-            text = subprocess.run(
-                [str(shutil.which("rustfmt")), "--edition", "2024"],
-                input=text,
-                text=True,
-                capture_output=True,
-                check=True,
-            ).stdout
+            text = asyncio.run(formatted(text))
         if sys.argv[1:]:
             if not path.exists() or path.read_text(encoding="utf-8") != text:
                 print(f"stale: {path.relative_to(ROOT)}")
