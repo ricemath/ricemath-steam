@@ -29,6 +29,11 @@ fn call<T: Float>(name: &str, field: &str, a: &[T]) -> Result<f64, Error> {
     let a1 = a.get(1).copied().unwrap_or(a0);
     let st = |r: Result<State<T>, Error>| r.map(|s| s.field(field));
     let sc = |r: Result<T, Error>| r.map(Float::to_f64);
+    let coefficient = match field {
+        "kappa" => 1,
+        "mu" => 2,
+        _ => 0,
+    };
     match name {
         "region1" => st(region1(a0, a1)),
         "region2" => st(region2(a0, a1)),
@@ -57,9 +62,11 @@ fn call<T: Float>(name: &str, field: &str, a: &[T]) -> Result<f64, Error> {
         "quality_ph" => sc(quality_ph(a0, a1)),
         "quality_ps" => sc(quality_ps(a0, a1)),
         "region_of" => region_of(a0, a1).map(|r| f64::from(r as u8)),
-        "thermal_coefficients_pt" => thermal_coefficients_pt(a0, a1).map(|v| v[0].to_f64()),
+        "thermal_coefficients_pt" => {
+            thermal_coefficients_pt(a0, a1).map(|v| v[coefficient].to_f64())
+        }
         "region5_thermal_coefficients" => {
-            region5_thermal_coefficients(a0, a1).map(|v| v[0].to_f64())
+            region5_thermal_coefficients(a0, a1).map(|v| v[coefficient].to_f64())
         }
         "wet_properties_px" => wet_properties_px(a0, a1).map(|v| v[0].to_f64()),
         _ => panic!("unknown function {name}"),
@@ -166,7 +173,7 @@ fn fresh_of(key: &str) -> Vec<(Vec<f64>, f64, f64, f64, f64)> {
 fn d2_14_to_d2_21_each_extra_function_has_10_fresh_points() {
     let keys = "region3_pt.rho saturated_liquid_region3.rho saturated_vapor_region3.rho \
         saturation_pressure_slope saturation_temperature_slope vaporization_enthalpy \
-        region5_thermal_coefficients thermal_coefficients_pt region5_ph.t region5_ps.t \
+        region5_thermal_coefficients.alpha thermal_coefficients_pt.alpha region5_ph.t region5_ps.t \
         state_ph.t state_ps.t quality_ph quality_ps wet_properties_px";
     for key in keys.split_whitespace() {
         assert!(
@@ -1565,12 +1572,25 @@ fn f12_validation_report_names_the_extra_functions_as_not_measured() {
 #[test]
 fn d2_base_functions_have_twenty_fresh_points() {
     for key in [
-        "region1.v", "region2.v", "region3.p", "region5.v", "state_pt.v",
-        "saturated_liquid.v", "saturated_vapor.v", "saturation_pressure",
-        "saturation_temperature", "b23_pressure", "b23_temperature",
-        "surface_tension", "viscosity", "thermal_conductivity_background",
+        "region1.v",
+        "region2.v",
+        "region3.p",
+        "region5.v",
+        "state_pt.v",
+        "saturated_liquid.v",
+        "saturated_vapor.v",
+        "saturation_pressure",
+        "saturation_temperature",
+        "b23_pressure",
+        "b23_temperature",
+        "surface_tension",
+        "viscosity",
+        "thermal_conductivity_background",
     ] {
-        assert!(fresh_of(key).len() >= 20, "{key}: fewer than 20 fresh points");
+        assert!(
+            fresh_of(key).len() >= 20,
+            "{key}: fewer than 20 fresh points"
+        );
     }
 }
 
@@ -1580,7 +1600,10 @@ fn d2_19_fresh_points_cover_every_coefficient() {
     for name in ["thermal_coefficients_pt", "region5_thermal_coefficients"] {
         for field in ["alpha", "kappa", "mu"] {
             let key = format!("{name}.{field}");
-            assert!(fresh_of(&key).len() >= 10, "{key}: fewer than 10 fresh points");
+            assert!(
+                fresh_of(&key).len() >= 10,
+                "{key}: fewer than 10 fresh points"
+            );
         }
     }
 }

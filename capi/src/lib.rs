@@ -345,6 +345,8 @@ macro_rules! export_value {
             let inputs = &[$(stringify!($a)),+];
             // SAFETY: the caller upholds the contract of `out`.
             let result = unsafe { run_value(inputs, out, || {
+                #[cfg(all(test, feature = "std"))]
+                crate::tests::panic_next_export();
                 $core($($a),+).map_err(|e| fault_of(&e, inputs)).and_then($convert)
             }) };
             // SAFETY: the caller upholds the contract of `detail`.
@@ -386,7 +388,11 @@ macro_rules! export {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $n($($a: $T,)+ out: *mut RmSteamState<$T>, detail: *mut RmSteamErrorDetail) -> i32 {
             // SAFETY: the caller upholds the contract of `out`.
-            let result = unsafe { run(&[$(stringify!($a)),+], out, || $core($($a),+)) };
+            let result = unsafe { run(&[$(stringify!($a)),+], out, || {
+                #[cfg(all(test, feature = "std"))]
+                crate::tests::panic_next_export();
+                $core($($a),+)
+            }) };
             // SAFETY: the caller upholds the contract of `detail`.
             unsafe { finish(result, detail) }
         }
@@ -514,6 +520,11 @@ mod tests {
     #[cfg(feature = "std")]
     std::thread_local! {
         static PANIC_NEXT_EXPORT: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+    }
+
+    #[cfg(feature = "std")]
+    pub(super) fn panic_next_export() {
+        assert!(!PANIC_NEXT_EXPORT.replace(false), "injected C export panic");
     }
 
     fn cs(p: *const c_char) -> &'static str {
