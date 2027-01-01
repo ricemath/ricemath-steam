@@ -162,7 +162,8 @@ func surfaceExp2(pH, pL float64) float64 {
 		ni := j + (0x00100000 >> (k + 1))
 		k = int((ni&0x7fffffff)>>20) - 0x3ff
 		t := math.Float64frombits((ni & ^(0x000fffff >> k)) << 32)
-		n = int(((ni & 0x000fffff) | 0x00100000) >> (20 - k))
+		mantissa := int(ni&0x000fffff) | 0x00100000
+		n = mantissa >> (20 - k)
 		if j&0x80000000 != 0 {
 			n = -n
 		}
