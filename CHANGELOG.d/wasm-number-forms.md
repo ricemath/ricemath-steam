@@ -1,0 +1,1 @@
+- Add the forms `F32`, `Ratio` and `I64` of each function to the JavaScript package, written by tools/gen_wasm_forms.py from docs/number-forms.tsv, with a test of each form and the edge cases.

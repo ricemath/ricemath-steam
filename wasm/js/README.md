@@ -1334,6 +1334,24 @@ Invalid module bytes make `load` reject with the native WebAssembly error.
 - `steam.f32` rounds each argument and each result to f32. The module calculates in f64.
 - A module instance has one call buffer. Use one instance for each thread or caller.
 
+Each function that takes real numbers has three more forms. The name of the function gets an ending:
+
+- `F32`: each argument is rounded to single precision (`Math.fround`), and the result is single precision. A value above the range of `f32` is an error.
+- `Ratio`: each real argument is a `bigint` or `{ num, den }` with `bigint` parts, also mixed. The library rounds the result to a number. No function here gives an exact result, so each result is the same as the plain result.
+- `I64`: each real argument is a `bigint`.
+
+A `bigint` outside the range of a 64-bit integer is an error. So is a `bigint` that a number cannot hold exactly (2^53 + 1 is one), and a denominator of 0. Only the real arguments change: the codes of `property` and `propertyText` stay as they are.
+
+```js
+const steam = await load();
+steam.f64.saturationPressureF32(300);                     // 0.0035365894436836243
+steam.f64.saturationPressureRatio({num: 600n, den: 2n});  // 0.003536589413013015
+steam.f64.saturationPressureI64(300n);                    // 0.003536589413013015
+steam.f64.saturationPressureI64(2n ** 53n + 1n);          // throws invalid_input
+```
+
+Functions with no such forms: the bulk functions (`bulk`, `statsMerge`) that take columns, and `thermalConductivity` of pressure and temperature, which the module has no plain function for (`thermalConductivityRhoT` has the forms). `steamState` has the forms with plain numbers only. The list is `docs/number-forms.tsv`.
+
 ## Accuracy
 
 The module is the same code as the Rust crate and the C library. A test replays every row of the validation set (f64 and f32) through the module and compares the bits of each result with the native build. The largest difference is zero: the bits are equal.
