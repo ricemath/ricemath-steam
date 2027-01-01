@@ -35,7 +35,7 @@ This page is for Rust. The other languages are in the Languages line at the top:
 - JavaScript and TypeScript: `npm install @ricemath/steam` (npm, Node 22 or later).
 - Go: `go get ricemath.com/steam@v0.1.2` (proxy.golang.org). To build it from a checkout instead, see [the Go page](https://github.com/ricemath/ricemath-steam/blob/main/docs/go.md).
 - Perl: `cpanm Math::RiceMath::Steam` (CPAN). See [the Perl page](https://github.com/ricemath/ricemath-steam/blob/main/docs/perl.md) for the C library and the install steps.
-- C, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build them from a checkout.
+- C, MATLAB and Octave, and Excel: build them from a checkout using the install steps on their pages.
 
 Worked examples from daily steam work are on [the examples page](https://github.com/ricemath/ricemath-steam/blob/main/docs/pages/examples.md).
 

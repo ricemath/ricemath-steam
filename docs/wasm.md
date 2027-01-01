@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The workspace member `wasm/` (crate `ricemath-steam-wasm`, not published) builds a WebAssembly
+The workspace member `wasm/` (crate `ricemath-steam-wasm`) builds a WebAssembly
 module with a plain C ABI: no wasm-bindgen and no import. It uses the code and the detail struct
 of the C library `capi/`. The host writes an argument list of f64 into the module memory, calls
 one numbered export, and reads a result list of f64. The f32 form rounds each argument to f32.

@@ -28,10 +28,10 @@ mp, mpf = mpmath.mp, mpmath.mpf
 # The inputs only need a repeatable stream, not secrecy.
 Rng = importlib.import_module("random").Random
 
-DATE = "2026-12-06"
+DATE = "2026-12-31"
 NAMES = [*G.REGIONS, *(n for n in G.SCALARS if n != "region_of")]
 SEED = 20261206
-WANT = 5
+WANT = 20
 TRIES = 400
 EXTRA_WANT = 10
 R = 0.461526
@@ -274,11 +274,14 @@ def column_k(stem: str, cols: tuple[int, ...]) -> dict[str, list[float]]:
 
 
 def coefficient_rows(rng: Random) -> list[str]:
-    """D2.19: alpha (first output) of the two coefficient functions at 10 new points."""
+    """D2.19: all three outputs of both coefficient functions at 10 new points."""
     tc = importlib.import_module("gen_thermal_coefficients")
     r5 = importlib.import_module("gen_region5_coefficients")
     rows: list[str] = []
-    kt, k5 = column_k("thermal_coefficients", (6,)), column_k("region5_coefficients", (6,))
+    kt, k5 = (
+        column_k("thermal_coefficients", (6, 9, 12)),
+        column_k("region5_coefficients", (6, 9, 12)),
+    )
     n = 0
     while n < EXTRA_WANT:
         if rng.random() < 0.5:
@@ -290,16 +293,32 @@ def coefficient_rows(rng: Random) -> list[str]:
         r = tc.region(p, t)
         if r not in {1, 2} or p > 100.0:
             continue
-        o = tc.coefficients(p, t, r, mirror=False)[0]
-        rows.append(extra_row("thermal_coefficients_pt", [p, t], o, abs(float(o)),
-                              (kt[""][0], kt["_f32"][0])))
+        values = tc.coefficients(p, t, r, mirror=False)
+        for i, (field, o) in enumerate(zip(("alpha", "kappa", "mu"), values, strict=True)):
+            rows.append(
+                extra_row(
+                    f"thermal_coefficients_pt.{field}",
+                    [p, t],
+                    o,
+                    abs(float(o)),
+                    (kt[""][i], kt["_f32"][i]),
+                )
+            )
         n += 1
     for _ in range(EXTRA_WANT):
         t = f32(rng.uniform(1100.0, 2250.0))
         p = f32(0.01 * 5000 ** rng.random())
-        o = r5.coefficients(p, t, mirror=False)[0]
-        rows.append(extra_row("region5_thermal_coefficients", [p, t], o, abs(float(o)),
-                              (k5[""][0], k5["_f32"][0])))
+        values = r5.coefficients(p, t, mirror=False)
+        for i, (field, o) in enumerate(zip(("alpha", "kappa", "mu"), values, strict=True)):
+            rows.append(
+                extra_row(
+                    f"region5_thermal_coefficients.{field}",
+                    [p, t],
+                    o,
+                    abs(float(o)),
+                    (k5[""][i], k5["_f32"][i]),
+                )
+            )
     return rows
 
 

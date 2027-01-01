@@ -1,0 +1,1 @@
+- Fortran: add the 16 missing C functions (pair states, pressures_ts, ionization, neutral pH, property, property_text, function_count, summary_merge), with a replay test fortran/test/pairs.f90 in tools/fortran_check.sh.

@@ -1704,8 +1704,8 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (CPython 3.11 and later) | wheels (`cp311-abi3`) | on PyPI |
-| Other platforms with Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python (3.14t) | wheels without abi3 | built by the workflow, not on PyPI yet |
+| Other platforms with Rust (for example FreeBSD, riscv64, ppc64le) | source package | build from the source |
+| Free-threaded Python (3.14t) | wheels without abi3 | built by the workflow |
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
