@@ -1,0 +1,1 @@
+- Python scalar names now select single precision for NumPy float32 inputs and accept fractions and checked integers without silent integer rounding; generated coverage follows the number-form list.

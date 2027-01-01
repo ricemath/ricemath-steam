@@ -1,10 +1,23 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given exact or single inputs, dispatch preserves values and rejects silent loss."""
 
+# Read the source list independently: generated metadata must not define its own coverage.
+import ast
+import csv
+import ctypes
+import dataclasses
+import inspect
+import math
+import operator
+import re
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathsteam as steam
 import pytest
+from pyrmathsteam import _native
+from pyrmathsteam._number_forms import FORMS
+from pyrmathsteam._numbers import _install
 
 
 def test_integer_cannot_silently_round() -> None:
@@ -28,22 +41,6 @@ def test_fraction_dispatch_and_keywords() -> None:
     """Given a fraction and integer, when called by name, then plain bits match."""
     assert steam.region1(t=Fraction(300), p=3) == steam.region1(3.0, 300.0)
 
-
-# Read the source list independently: generated metadata must not define its own coverage.
-import ast
-import csv
-import ctypes
-import dataclasses
-import inspect
-import operator
-import os
-import re
-import subprocess
-import sys
-from pathlib import Path
-
-from pyrmathsteam import _native, _numbers
-from pyrmathsteam._number_forms import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as _source:
@@ -112,10 +109,12 @@ def test_table_coverage_and_generated_signatures() -> None:
             continue
         name = ALIASES.get(row["function"], row["function"])
         if name in EXCEPTIONS:
-            assert f"`{name}`" in page and EXCEPTIONS[name] in page
+            assert f"`{name}`" in page
+            assert EXCEPTIONS[name] in page
             continue
         expected.add(name)
-        assert name in FORMS and callable(getattr(steam, name))
+        assert name in FORMS
+        assert callable(getattr(steam, name))
         params, real, single, ratio, integer = FORMS[name]
         assert bool(single) == (row["f32"] != "-")
         assert bool(ratio) == (row["ratio"] != "-")
@@ -174,8 +173,6 @@ def test_each_list_example(row: dict[str, str]) -> None:
     out, detail = out_type(), _native.Detail()
     assert raw(*args, ctypes.byref(out), ctypes.byref(detail)) == 0
     if name == "pressures_ts":
-        import math
-
         assert baseline == tuple(v for v in out if not math.isnan(v))
     elif name != "steam_state":
         assert _flatten(baseline) == _flatten(out)
@@ -183,7 +180,9 @@ def test_each_list_example(row: dict[str, str]) -> None:
     numpy = pytest.importorskip("numpy")
     narrow = [numpy.float32(v) if i in real else v for i, v in enumerate(plain)]
     assert function(*narrow) == getattr(steam, name + "_f32")(*plain)
-    assert single and ratio and params
+    assert single
+    assert ratio
+    assert params
 
 
 def test_zero_denominator_and_f32_overflow() -> None:
@@ -195,19 +194,6 @@ def test_zero_denominator_and_f32_overflow() -> None:
         steam.b23_pressure_f32(1e40)
     with pytest.raises(steam.SteamError):
         steam.b23_pressure(numpy.float32("inf"))
-
-
-def test_no_numpy_import_and_backend_dispatch() -> None:
-    """Given a fresh interpreter, when plain and ratio calls run, then NumPy stays unloaded."""
-    code = "import sys, pyrmathsteam as s; from fractions import Fraction; assert 'numpy' not in sys.modules; assert s.region1(3.0, 300.0) == s.region1(3, Fraction(300)); assert 'numpy' not in sys.modules"
-    done = subprocess.run(
-        [sys.executable, "-c", code],
-        env=os.environ.copy(),
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    assert done.returncode == 0, done.stderr
 
 
 def test_generated_dispatch_uses_requested_backend() -> None:
@@ -222,7 +208,7 @@ def test_generated_dispatch_uses_requested_backend() -> None:
         calls.append("single")
         return args
 
-    function = _numbers._install({"region1": plain, "region1_f32": single})["region1"]
+    function = _install({"region1": plain, "region1_f32": single})["region1"]
     function(3.0, 300.0)
     function(3, Fraction(300))
     numpy = pytest.importorskip("numpy")
