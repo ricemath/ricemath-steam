@@ -8,8 +8,17 @@ cannot be in a language has a row in the table below with the reason.
 
 | language | function | reason |
 | --- | --- | --- |
+<<<<<<< HEAD
 | r | thermal_conductivity_propagate | the name is thermal_conductivity with measured scalar inputs (C propagation preserves gradients and correlations) |
 | r | thermal_conductivity_u | the name is thermal_conductivity with measured scalar inputs |
+=======
+| cobol | region1_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the region1_propagate array ABI. |
+| cobol | region2_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the region2_propagate array ABI. |
+| cobol | region5_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the region5_propagate array ABI. |
+| cobol | saturation_pressure_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the saturation_pressure_propagate array ABI. |
+| cobol | saturation_temperature_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the saturation_temperature_propagate array ABI. |
+| cobol | thermal_conductivity_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the thermal_conductivity_propagate array ABI. |
+>>>>>>> 1b9f5f2794414d771b0c33db9a03fde277e99d3a
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
