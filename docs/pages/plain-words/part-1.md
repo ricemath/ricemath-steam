@@ -101,7 +101,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### rm_steam_stats_merge
 
-**In plain words:** Combines matching collections of statistics in a C program, including summaries, limits, bins and groups. Use it when separate pieces of a measurement table need one combined statistical report.
+**In plain words:** Combines matching collections of statistics in a C program, including averages and counts within value ranges or groups. Use it when separate pieces of a measurement table need one combined report.
 
 ### Statistics.merge
 
