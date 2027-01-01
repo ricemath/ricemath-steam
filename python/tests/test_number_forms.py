@@ -127,31 +127,11 @@ def test_table_coverage_and_generated_signatures() -> None:
     assert set(FORMS) == expected
 
 
-@pytest.mark.parametrize(
-    "row",
-    [r for r in ROWS if ALIASES.get(r["function"], r["function"]) in FORMS],
-    ids=lambda r: r["function"],
-)
-def test_each_list_example(row: dict[str, str]) -> None:
-    """Given each example, when its forms run, then plain and C-ratio bits agree."""
+def _assert_c_ratio(
+    row: dict[str, str], exact: list[object], real: tuple[int, ...], baseline: object
+) -> None:
+    """Compare a rounded ratio call with the corresponding C form."""
     name = ALIASES.get(row["function"], row["function"])
-    params, real, single, ratio, _integer = FORMS[name]
-    exact = _arguments(row)
-    exact = [
-        int(v) if i not in real and isinstance(v, Fraction) else v for i, v in enumerate(exact)
-    ]
-    plain = [
-        float(v) if i in real else int(v) if isinstance(v, Fraction) else v
-        for i, v in enumerate(exact)
-    ]
-    function = getattr(steam, name)
-    baseline = function(*plain)
-    assert function(*exact) == baseline
-    # Integer values from the same example are exact; retain fractions for decimal inputs.
-    integers = [int(v) if i in real and v.denominator == 1 else v for i, v in enumerate(exact)]
-    assert function(*integers) == baseline
-    native = function.__wrapped__
-    assert baseline == native(*plain)
     cbase = "rm_steam_" + row["function"]
     raw = getattr(_native.LIB, cbase + "_ratio")
     if name == "steam_state":
@@ -189,6 +169,34 @@ def test_each_list_example(row: dict[str, str]) -> None:
         assert baseline.phase == out.phase
         assert baseline.region == out.region
         assert baseline.viscosity == out.viscosity
+
+
+@pytest.mark.parametrize(
+    "row",
+    [r for r in ROWS if ALIASES.get(r["function"], r["function"]) in FORMS],
+    ids=lambda r: r["function"],
+)
+def test_each_list_example(row: dict[str, str]) -> None:
+    """Given each example, when its forms run, then plain and C-ratio bits agree."""
+    name = ALIASES.get(row["function"], row["function"])
+    params, real, single, ratio, _integer = FORMS[name]
+    exact = _arguments(row)
+    exact = [
+        int(v) if i not in real and isinstance(v, Fraction) else v for i, v in enumerate(exact)
+    ]
+    plain = [
+        float(v) if i in real else int(v) if isinstance(v, Fraction) else v
+        for i, v in enumerate(exact)
+    ]
+    function = getattr(steam, name)
+    baseline = function(*plain)
+    assert function(*exact) == baseline
+    # Integer values from the same example are exact; retain fractions for decimal inputs.
+    integers = [int(v) if i in real and v.denominator == 1 else v for i, v in enumerate(exact)]
+    assert function(*integers) == baseline
+    native = function.__wrapped__
+    assert baseline == native(*plain)
+    _assert_c_ratio(row, exact, real, baseline)
     # Exercise both single dispatch and the retained explicit spelling.
     numpy = pytest.importorskip("numpy")
     narrow = [numpy.float32(v) if i in real else v for i, v in enumerate(plain)]
@@ -238,14 +246,16 @@ def test_generated_dispatch_uses_requested_backend() -> None:
 
 def test_plain_and_ratio_do_not_import_numpy() -> None:
     """Given a clean interpreter, when scalar forms run, then NumPy stays unloaded."""
-    code = (
-        "import sys, pyrmathsteam as s; from fractions import Fraction; "
-        "assert 'numpy' not in sys.modules; "
-        "assert s.region1(3.0, 300.0) == s.region1(3, Fraction(300)); "
-        "assert 'numpy' not in sys.modules"
-    )
     done = subprocess.run(
-        ["/usr/bin/env", "python3", "-c", code],
+        [
+            "/usr/bin/env",
+            "python3",
+            "-c",
+            "import sys, pyrmathsteam as s; from fractions import Fraction; "
+            "assert 'numpy' not in sys.modules; "
+            "assert s.region1(3.0, 300.0) == s.region1(3, Fraction(300)); "
+            "assert 'numpy' not in sys.modules",
+        ],
         check=False,
         capture_output=True,
         text=True,
