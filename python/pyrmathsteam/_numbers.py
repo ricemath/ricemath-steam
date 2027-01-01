@@ -90,7 +90,7 @@ def _make(
         # Retain pyo3 when installed, and retain measured-number propagation in ctypes.
         return plain(*values)
 
-    call.__signature__ = signature  # type: ignore[attr-defined]
+    setattr(call, "__signature__", signature)
     return call
 
 

@@ -63,26 +63,30 @@ class _Ratio(ctypes.Structure):
     _fields_ = (("num", ctypes.c_int64), ("den", ctypes.c_int64))
 
 
-def _arguments(row: dict[str, str]) -> list[object]:
+def _arguments(row: dict[str, str]) -> list[str | int | Fraction]:
     """Translate the table's Rust examples with exact decimal inputs and no eval."""
     text = re.sub(r"_(?:f64|f32)\b|_", "", row["example"])
     text = text.replace("Property::Density", "5").replace("Property::Pressure", "1")
     text = text.replace("Property::Temperature", "0")
 
-    def value(node: ast.expr) -> object:
+    def value(node: ast.expr) -> str | Fraction:
         if isinstance(node, ast.Name) and node.id == "D":
             return "D"
         if isinstance(node, ast.Constant):
             return (
                 node.value
                 if isinstance(node.value, str)
-                else Fraction(ast.get_source_segment(text, node))
+                else Fraction(ast.get_source_segment(text, node) or "")
             )
         if isinstance(node, ast.BinOp):
             operation = {ast.Mult: operator.mul, ast.Add: operator.add, ast.Div: operator.truediv}
-            return operation[type(node.op)](value(node.left), value(node.right))
+            left, right = value(node.left), value(node.right)
+            assert isinstance(left, Fraction) and isinstance(right, Fraction)
+            return operation[type(node.op)](left, right)
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
-            return -value(node.operand)
+            operand = value(node.operand)
+            assert isinstance(operand, Fraction)
+            return -operand
         msg = f"unsupported example: {text}"
         raise ValueError(msg)
 
@@ -91,13 +95,13 @@ def _arguments(row: dict[str, str]) -> list[object]:
 
 
 def _flatten(value: object) -> object:
-    if dataclasses.is_dataclass(value):
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return tuple(_flatten(v) for v in dataclasses.astuple(value))
     if isinstance(value, ctypes.Structure):
-        return tuple(_flatten(getattr(value, name)) for name, _ in value._fields_)
+        return tuple(_flatten(getattr(value, name)) for field in value._fields_ for name in (field[0],))
     if isinstance(value, (tuple, ctypes.Array)):
         return tuple(_flatten(v) for v in value)
-    return value.value if hasattr(value, "value") else value
+    return getattr(value, "value", value)
 
 
 def test_table_coverage_and_generated_signatures() -> None:
@@ -130,7 +134,7 @@ def test_table_coverage_and_generated_signatures() -> None:
 
 
 def _assert_c_ratio(
-    row: dict[str, str], exact: list[object], real: tuple[int, ...], baseline: object
+    row: dict[str, str], exact: list[str | int | Fraction], real: tuple[int, ...], baseline: object
 ) -> None:
     """Compare a rounded ratio call with the corresponding C form."""
     name = ALIASES.get(row["function"], row["function"])
@@ -154,21 +158,23 @@ def _assert_c_ratio(
     ]
     raw.argtypes = [*kinds, ctypes.POINTER(out_type), ctypes.POINTER(_native.Detail)]
     raw.restype = ctypes.c_int32
-    args = [
-        _Ratio(v.numerator, v.denominator)
-        if i in real
-        else v.encode()
-        if isinstance(v, str)
-        else int(v)
-        for i, v in enumerate(exact)
-    ]
+    args = []
+    for i, v in enumerate(exact):
+        if i in real:
+            assert isinstance(v, Fraction)
+            args.append(_Ratio(v.numerator, v.denominator))
+        else:
+            args.append(v.encode() if isinstance(v, str) else int(v))
     out, detail = out_type(), _native.Detail()
     assert raw(*args, ctypes.byref(out), ctypes.byref(detail)) == 0
     if name == "pressures_ts":
+        assert isinstance(out, ctypes.Array)
         assert baseline == tuple(v for v in out if not math.isnan(v))
     elif name != "steam_state":
         assert _flatten(baseline) == _flatten(out)
     else:
+        assert isinstance(baseline, steam.SteamState)
+        assert isinstance(out, _native.WholeStateF64)
         assert _flatten(baseline.state) == _flatten(out.state)
         assert baseline.phase == out.phase
         assert baseline.region == out.region
@@ -204,7 +210,7 @@ def test_each_list_example(row: dict[str, str]) -> None:
     baseline = function(*plain)
     assert function(*exact) == baseline
     # Integer values from the same example are exact; retain fractions for decimal inputs.
-    integers = [int(v) if i in real and v.denominator == 1 else v for i, v in enumerate(exact)]
+    integers = [int(v) if i in real and isinstance(v, Fraction) and v.denominator == 1 else v for i, v in enumerate(exact)]
     assert function(*integers) == baseline
     native = function.__wrapped__
     assert baseline == native(*plain)

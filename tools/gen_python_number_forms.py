@@ -28,7 +28,7 @@ def render() -> str:
             continue
         if any(not re.fullmatch(r"(?:double|int32_t|const char \*)\s*\w+", p) for p in inputs):
             continue
-        params = tuple(re.search(r"(\w+)$", p)[1] for p in inputs)
+        params = tuple(re.findall(r"(\w+)$", p)[0] for p in inputs)
         real = tuple(i for i, p in enumerate(inputs) if p.startswith("double "))
         single = name + "_f32" if row["f32"] != "-" else ""
         ratio = name + "_ratio" if row["ratio"] != "-" else ""
