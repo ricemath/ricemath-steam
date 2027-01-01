@@ -1,38 +1,54 @@
-KEY_TAIL: SVERIF-FIX-R4-1-CAPI-PANIC-TEST-HOOK
-TITLE: Steam SVERIF fix R4-1: a test makes an exported C function panic and get RM_STEAM_PANIC
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F15 of docs/sverif/report.md (statement D5.5). The catch_unwind wrappers `run` and `run_value` of capi/src/lib.rs have unit tests, and python/tests/test_panic.py maps status 5 to PanicError, but no test makes an exported `rm_steam_*` function panic. Add a test-only hook (for example behind `cfg(test)` or a test feature that is off in release builds) that makes the core call of an exported function panic, and a test that calls the exported function through the C signature and checks status RM_STEAM_PANIC, the kept output and the detail. The release library must not contain the hook. No test of tests/sverif.rs is ignored for this finding.
-Files it may change: capi/src/lib.rs, capi/Cargo.toml (a feature only, no new dependency), capi/tests/*.rs, capi/tests/smoke.c, docs/sverif/report.md.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given the test hook set for a struct call and for a scalar call, when the exported C function runs, then it returns RM_STEAM_PANIC and the process does not abort.
-2. Given a caught panic, when the detail is read, then it has kind 5 and name `panic`, and the output memory is unchanged.
-3. Given a release build of the C library, when its symbols are listed, then the test hook is not in it.
-4. Given the head, when `tools/gate.sh` runs, then its last line is GATE GREEN.
+# Verification finding dispositions
 
-KEY_TAIL: SVERIF-FIX-R4-2-GO-PURE-EQUAL-BITS
-TITLE: Steam SVERIF fix R4-2: Go pure gives the bits of the core for the three transport functions
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F16 of docs/sverif/report.md (statement D5.14). On fresh points, Go pure and the Rust core (through cgo) differ by 1 or 2 ulp in f64 for surface_tension, viscosity and thermal_conductivity_background (example: surface_tension at t = 533.7639736533727 gives bits 3f981c01849afdd3 in Go and 3f981c01849afdd4 in cgo). Change the Go pure evaluation order or the power and exponential calls so that the bits are equal, then remove the three names from `ulpBound` of go/cgo/fresh_test.go. If equal bits need a change of the core, stop and ask the owner. No test of tests/sverif.rs is ignored for this finding.
-Files it may change: go/*.go, go/*_test.go, go/cgo/fresh_test.go, docs/sverif/report.md.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given 20 fresh points per function and precision, when Go pure and Go cgo run them, then `TestFreshPointsBitEqual` asserts equal bits for all 15 functions with no ulp bound.
-2. Given go/cgo/fresh_test.go, when it is read, then `ulpBound` is gone or empty.
-3. Given `(cd go && CGO_ENABLED=1 go test -race -count=1 ./...)`, when it runs, then it passes.
-4. Given the head, when `tools/gate.sh` runs, then its last line is GATE GREEN.
+This register records repairs and evidence, without assigning a verification grade.
+The historical observations remain in `report.md`. The latest open findings there
+were F3, F15 and F16. Commands below run from the repository root unless stated.
 
-KEY_TAIL: SVERIF-FIX-R4-3-ROUTE-T-RELEASE-VALUES
-TITLE: Steam SVERIF fix R4-3: check regions 1, 2, 3 and 5 against values read from the release
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F3 of docs/sverif/report.md (statements D2.2, D2.4, D2.6 and D2.8, SKIPPED). Route T needs the verification values read from the IAPWS-IF97 release; no release document is in the repository and every spec has `read: none`, so mpmath and tools/oracle/ (route O) cannot close the finding. The owner supplies the release text first; then read the verification tables of regions 1, 2, 3 and 5, write the read values with their locators in the specs through the oracle generators (no hand-typed fixture value), and add a test that checks the crate against them to the printed half digit. Without the release text this row stays open; do not use a recalled value.
-Files it may change: spec/region1.yaml, spec/region2.yaml, spec/region3.yaml, spec/region5.yaml, tools/oracle/*.py, tests/fixtures/*, tests/sverif.rs, PROVENANCE.md, docs/sverif/report.md.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given each of spec/region1.yaml, region2.yaml, region3.yaml and region5.yaml, when it is read, then `read:` names the release and a locator that was read.
-2. Given the release verification states, when the crate runs them in f64, then each value agrees to half a unit of the printed last digit.
-3. Given docs/sverif/report.md, when it is read, then D2.2, D2.4, D2.6 and D2.8 are yes with the test name.
-4. Given the head, when `tools/gate.sh` runs, then its last line is GATE GREEN.
+| Finding | Disposition | Proof or reason |
+|---|---|---|
+| F1 | repaired | `tests/sverif.rs::f1_round_trip_at_the_lower_end_of_the_saturation_line` |
+| F2 | repaired | `tests/sverif.rs::f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound` |
+| F3 | blocked | D2.2, D2.4, D2.6 and D2.8 require verification values read from the IF97 release. The registered `docs/sources/iapws-if97-rev.pdf` is absent in this checkout. The recalled route T column and mpmath route O do not replace that source. Supply the registered release, then read its region verification tables, record honest locators, and generate the comparison data. |
+| F4 | repaired | `dod.md` D6.11 describes its prohibited-path pattern without a machine path. |
+| F5 | repaired | `tests/sverif.rs::f5_vaporization_enthalpy_f32_is_the_f64_result_rounded_once` |
+| F6 | repaired | `tests/sverif.rs::f6_pressure_slope_near_the_critical_point_meets_the_data_bound` |
+| F7 | repaired | `python3 -I tools/check_fixtures.py`; provenance distinguishes fixture and later data generation versions. |
+| F8 | repaired | `tests/sverif.rs::f8_quality_is_1_at_saturated_vapor_of_the_saturation_temperature` |
+| F9 | repaired | `tests/sverif.rs::f9_plan_puts_melting_sublimation_and_gibbs_helpers_out_of_scope` |
+| F10 | repaired | `tests/sverif.rs::f10_plan_has_no_stale_later_line_and_a_row_for_the_extra_functions` |
+| F11 | repaired | `python3 -I tools/lint/check_fn_docs.py`; public function documentation gives the f32 rule. |
+| F12 | repaired | The three `tests/sverif.rs::f12_` tests check binding units and extra function coverage. |
+| F13 | repaired | `python3 -I tools/check_fixtures.py`; the fixture header explicitly marks recalled verification values. |
+| F14 | repaired | `docs/mutants/summary.md` records each module result and the detection bar; this task makes no new mutation-score claim. |
+| F15 | repaired | `cargo test --offline --locked -j 2 -p ricemath-steam-capi --lib`: `exported_state_panic_detail` and `exported_scalar_panic_detail`, each in f64 and f32, inject a panic inside the actual exported C function and check status 5, kind name `panic`, complete detail, unchanged output, and a successful next call. The thread-local hook and its calls use `cfg(test)` plus `std`; release builds have no hook. |
+| F16 | repaired | `(cd go && go test -p 2 -tags ricemath_capi -race -count=1 ./...)`: `TestFreshPointsBitEqual` asserts equal bits for every result field at 20 fresh points per function and precision; no `ulpBound` remains. `TestTransportBitsAtEdges` adds zero density, range ends, the critical neighbor, and nonfinite-result errors. Go's transport exponential and surface power now follow the locally cached MIT-licensed Rust libm evaluation. |
+
+## Other incomplete checks recorded in the report
+
+- The short sample counts of D2.1, D2.3, D2.5, D2.7 and D2.9 through
+  D2.13 are repaired. `tools/sverif/fresh_points.py` now generates at least
+  20 distinct inputs for each base function; existing fixture tolerances remain.
+  `d2_base_functions_have_twenty_fresh_points`, `fresh_points_f64`,
+  `fresh_points_f32` and `fresh_points_are_new` check counts, accuracy and novelty.
+- D2.19's first-output-only replay is repaired. The generator writes separate
+  alpha, kappa and mu rows using each output's existing data-file bound;
+  `d2_19_fresh_points_cover_every_coefficient` checks ten rows per output and
+  both fresh-point replay tests check every output.
+- Upstream route X stays unavailable: the prohibited steam packages are neither
+  read nor run. This is an optional cross-library route, not an independent
+  replacement for the missing release tables.
+- The missing `cargo public-api` tool does not prevent the existing Rust tests
+  from compiling the public calls. This task makes no public-API snapshot claim.
+- Coverage and the full gate remain factory checks, as required by this task's
+  execution budget. No coverage result or new gate result is claimed here.
+- `tests/sverif.rs` has no ignored test; the prior F1, F2, F5, F6 and F8
+  regressions all run normally.
+
+## Regression evidence
+
+Before repair, all four new C-export panic tests returned status 0 instead of 5;
+strict Go comparison failed for each of the three transport functions; the
+sample-count and coefficient-coverage tests failed against the previous generated
+data. `open_findings_have_dispositions_and_evidence` failed against the old
+follow-up proposals. The focused commands above and
+`cargo test --offline --locked -j 2 --test sverif` exercise the repairs.
