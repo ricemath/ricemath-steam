@@ -8,6 +8,10 @@ cannot be in a language has a row in the table below with the reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel-xll | call_batch | The C API requires caller-owned pointer arrays, output buffers and a mutable row-status buffer; worksheet arguments and return values do not expose writable C buffers. Use the scalar UDF on each worksheet row. |
+| excel-xll | call_batch_stats | The C API takes a caller-owned statistics structure containing pointers to limits, histogram counts and groups, plus writable output buffers; this structure is not a worksheet value. |
+| excel-xll | stats_merge | The C API mutates a statistics structure containing pointer-backed histogram and group buffers; worksheet cells cannot own or pass that C structure. |
+| excel-xll | summary_merge | The C API mutates a summary record with private uint64 state needed for exact merging; worksheet cells cannot represent this opaque C record. |
 | ada | ionization_pkw | the name is Generic_Ionization.Pkw |
 | ada | ionization_pkw_pt | the name is Generic_Ionization.Pkw_Pt |
 | ada | ionization_pkw_saturated_liquid | the name is Generic_Ionization.Pkw_Saturated_Liquid |
