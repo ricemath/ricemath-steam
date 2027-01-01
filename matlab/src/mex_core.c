@@ -706,6 +706,24 @@ static void run_bulk(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[],
     bulk_publish(nlhs, plhs, outs, status, with_stats != 0 ? &room.st : NULL);
 }
 
+/* Scalar counts use the C bulk registry or the gateway's call counter. */
+static int run_count_command(const char *name, int nlhs, mxArray *plhs[], int nrhs)
+{
+    if (strcmp(name, "function_count") == 0) {
+        if (nrhs != 1 || nlhs > 1) {
+            fail(RMX_ID, "function_count takes no inputs and returns one result");
+            return 1;
+        }
+        plhs[0] = mxCreateDoubleScalar((double)rm_steam_function_count());
+        return 1;
+    }
+    if (strcmp(name, "bulk_calls") == 0) {
+        plhs[0] = mxCreateDoubleScalar((double)bulk_calls);
+        return 1;
+    }
+    return 0;
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
@@ -730,16 +748,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         run_stats_merge(nrhs, plhs, prhs);
         return;
     }
-    if (strcmp(name, "function_count") == 0) {
-        if (nrhs != 1 || nlhs > 1) {
-            fail(RMX_ID, "function_count takes no inputs and returns one result");
-            return;
-        }
-        plhs[0] = mxCreateDoubleScalar((double)rm_steam_function_count());
-        return;
-    }
-    if (strcmp(name, "bulk_calls") == 0) {
-        plhs[0] = mxCreateDoubleScalar((double)bulk_calls);
+    if (run_count_command(name, nlhs, plhs, nrhs) != 0) {
         return;
     }
     if (strcmp(name, "functions") == 0) {
