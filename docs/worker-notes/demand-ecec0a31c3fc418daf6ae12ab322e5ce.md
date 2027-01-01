@@ -4,3 +4,4 @@ Regenerate only the Ada gap list and run the relevant checks; the full gate is r
 Found existing native ionization names and tests; steam_state is a distinct whole-state C record, so it needs a binding.
 Add an optional C ABI package for bulk/registry/whole-state calls, keeping native generic packages independent.
 The new C API test failed as expected before its package existed. Added exact C record layouts and imports, with pointer lifetime and size contracts.
+- 2027-01-01T01:06:24Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: ada/src/ricemath_steam-c_api.ads, ada/tests/c_api_replay.adb, ada/tests/c_api_tests.gpr, docs/language-coverage.md, docs/worker-notes/demand-ecec0a31c3fc418daf6ae12ab322e5ce.md.
