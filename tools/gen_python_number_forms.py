@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "python/pyrmathsteam/_number_forms.py"
 ALIASES = {"property": "property_code"}
+# The package exposes this property through property_code, not a standalone binding.
+INDIRECT = {"thermal_conductivity"}
 
 
 def render() -> str:
@@ -19,7 +21,7 @@ def render() -> str:
     signatures = dict(re.findall(r"int32_t rm_steam_(\w+)\(([^;]+)\);", header))
     forms = {}
     for name, row in rows.items():
-        if name not in signatures or row["f64"] == "-":
+        if name not in signatures or name in INDIRECT or row["f64"] == "-":
             continue
         inputs = signatures[name].split(", ")[:-2]
         if not inputs or not any(p.startswith("double ") for p in inputs):

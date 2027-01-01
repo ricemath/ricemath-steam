@@ -310,13 +310,6 @@ FORMS = {
         "thermal_coefficients_pt_ratio",
         "thermal_coefficients_pt_i64",
     ),
-    "thermal_conductivity": (
-        ("p", "t"),
-        (0, 1),
-        "thermal_conductivity_f32",
-        "thermal_conductivity_ratio",
-        "thermal_conductivity_i64",
-    ),
     "thermal_conductivity_background": (
         ("rho", "t"),
         (0, 1),

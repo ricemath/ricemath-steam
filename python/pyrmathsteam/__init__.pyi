@@ -3,11 +3,11 @@ import enum
 from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import Any, TypeAlias, TypedDict, Unpack
 
 from ._numbers import _Float32
 
-_Number = float | int | Fraction | _Float32
-from typing import Any, TypedDict, Unpack
+_Number: TypeAlias = float | int | Fraction | _Float32
 
 __all__ = [
     "InvalidInputError",
@@ -331,8 +331,8 @@ def property_text(
     output: str, input1: str, value1: _Number, input2: str, value2: _Number
 ) -> float: ...
 def property_code_f32(
-    output: int, input1: int, value1: float, input2: int, value2: float
+    output: int, input1: int, value1: _Number, input2: int, value2: _Number
 ) -> float: ...
 def property_text_f32(
-    output: str, input1: str, value1: float, input2: str, value2: float
+    output: str, input1: str, value1: _Number, input2: str, value2: _Number
 ) -> float: ...

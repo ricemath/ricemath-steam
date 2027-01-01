@@ -27,6 +27,8 @@ try:
 except ImportError:
     _impl = None
 
+_BACKEND = "pyo3" if _impl is not None else "ctypes"
+
 if _impl is not None:
     __version__ = _impl.__version__
     FUNCTIONS = {name: getattr(_impl, name) for name in NAMES}
