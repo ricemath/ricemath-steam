@@ -10,6 +10,11 @@ module ricemath_steam
   private
   public :: rm_steam_error_detail, rm_steam_state, rm_steam_state_f32
   public :: steam_bulk, steam_bulk_calls, steam_summary, steam_statistics, steam_stats_merge
+  public :: rm_steam_state_px, rm_steam_state_tx, rm_steam_state_tv, rm_steam_state_trho, &
+       rm_steam_state_pv, rm_steam_state_hs, rm_steam_state_ts, rm_steam_pressures_ts, &
+       rm_steam_ionization_pkw, rm_steam_ionization_pkw_pt, rm_steam_ionization_pkw_saturated_liquid, &
+       rm_steam_neutral_ph, rm_steam_property, rm_steam_property_text, rm_steam_function_count, &
+       rm_steam_summary_merge
   public :: steam_kind, steam_kind_name, steam_version, steam_field_name, steam_reason
   public :: RM_STEAM_OK, RM_STEAM_INVALID_INPUT, RM_STEAM_OUT_OF_RANGE, RM_STEAM_NO_VALUE
   public :: measured, measured_out, steam_note_text, RM_STEAM_INVALID_STD_DEV
@@ -1329,6 +1334,146 @@ module ricemath_steam
     integer(c_int64_t) :: first_row = 0
   end type steam_statistics
 
+  !> The pair states, the ionization constant, the neutral pH, the property by code or by name,
+  !> the two pressures at (t, s), the function count and the summary merge of the C library.
+  interface
+    function rm_steam_state_px(p, x, out, detail) &
+         bind(c, name="rm_steam_state_px") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: x
+      type(rm_steam_state), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_state_px
+    function rm_steam_state_tx(t, x, out, detail) &
+         bind(c, name="rm_steam_state_tx") result(status)
+      import
+      real(c_double), value :: t
+      real(c_double), value :: x
+      type(rm_steam_state), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_state_tx
+    function rm_steam_state_tv(t, v, out, detail) &
+         bind(c, name="rm_steam_state_tv") result(status)
+      import
+      real(c_double), value :: t
+      real(c_double), value :: v
+      type(rm_steam_state), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_state_tv
+    function rm_steam_state_trho(t, rho, out, detail) &
+         bind(c, name="rm_steam_state_trho") result(status)
+      import
+      real(c_double), value :: t
+      real(c_double), value :: rho
+      type(rm_steam_state), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_state_trho
+    function rm_steam_state_pv(p, v, out, detail) &
+         bind(c, name="rm_steam_state_pv") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: v
+      type(rm_steam_state), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_state_pv
+    function rm_steam_state_hs(h, s, out, detail) &
+         bind(c, name="rm_steam_state_hs") result(status)
+      import
+      real(c_double), value :: h
+      real(c_double), value :: s
+      type(rm_steam_state), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_state_hs
+    function rm_steam_state_ts(t, s, out, detail) &
+         bind(c, name="rm_steam_state_ts") result(status)
+      import
+      real(c_double), value :: t
+      real(c_double), value :: s
+      type(rm_steam_state), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_state_ts
+    function rm_steam_ionization_pkw(t, rho, out, detail) &
+         bind(c, name="rm_steam_ionization_pkw") result(status)
+      import
+      real(c_double), value :: t
+      real(c_double), value :: rho
+      real(c_double), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_ionization_pkw
+    function rm_steam_ionization_pkw_pt(p, t, out, detail) &
+         bind(c, name="rm_steam_ionization_pkw_pt") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: t
+      real(c_double), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_ionization_pkw_pt
+    function rm_steam_ionization_pkw_saturated_liquid(t, out, detail) &
+         bind(c, name="rm_steam_ionization_pkw_saturated_liquid") result(status)
+      import
+      real(c_double), value :: t
+      real(c_double), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_ionization_pkw_saturated_liquid
+    function rm_steam_neutral_ph(p, t, out, detail) &
+         bind(c, name="rm_steam_neutral_ph") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: t
+      real(c_double), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_neutral_ph
+    function rm_steam_pressures_ts(t, s, out, detail) &
+         bind(c, name="rm_steam_pressures_ts") result(status)
+      import
+      real(c_double), value :: t
+      real(c_double), value :: s
+      real(c_double), intent(out) :: out(2)
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_pressures_ts
+    function rm_steam_property(output, input1, value1, input2, value2, out, detail) &
+         bind(c, name="rm_steam_property") result(status)
+      import
+      integer(c_int32_t), value :: output, input1, input2
+      real(c_double), value :: value1, value2
+      real(c_double), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_steam_property
+    function c_property_text(output, input1, value1, input2, value2, out, detail) &
+         bind(c, name="rm_steam_property_text") result(status)
+      import
+      character(kind=c_char), dimension(*), intent(in) :: output, input1, input2
+      real(c_double), value :: value1, value2
+      real(c_double), intent(out) :: out
+      type(rm_steam_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_property_text
+    function rm_steam_function_count() bind(c, name="rm_steam_function_count") result(n)
+      import :: c_int32_t
+      integer(c_int32_t) :: n
+    end function rm_steam_function_count
+    function rm_steam_summary_merge(target, other) bind(c, name="rm_steam_summary_merge") result(code)
+      import :: c_int32_t, steam_summary
+      type(steam_summary), intent(inout) :: target
+      type(steam_summary), intent(in) :: other
+      integer(c_int32_t) :: code
+    end function rm_steam_summary_merge
+  end interface
+
   type, bind(c) :: c_stats
     integer(c_size_t) :: size, column
     integer(c_int64_t) :: first_row
@@ -2201,6 +2346,18 @@ contains
     stats%column = int(cs%column) + 1
     stats%first_row = cs%first_row
   end function stats_call
+
+  !> Property by text name (for example "density", "pressure", "temperature"): the library
+  !> reads the names; the three names are Fortran strings without the end mark.
+  function rm_steam_property_text(output, input1, value1, input2, value2, out, detail) result(status)
+    character(len=*), intent(in) :: output, input1, input2
+    real(c_double), intent(in) :: value1, value2
+    real(c_double), intent(out) :: out
+    type(rm_steam_error_detail), intent(inout) :: detail
+    integer(c_int32_t) :: status
+    status = c_property_text(trim(output)//c_null_char, trim(input1)//c_null_char, value1, &
+         trim(input2)//c_null_char, value2, out, detail)
+  end function rm_steam_property_text
 
   !> Joins `other` into `a`: the library adds the counts, the sums and the extremes. The shapes
   !> (limits, histogram edges and bins, groups) must be equal. The result is 0, or -5 for a

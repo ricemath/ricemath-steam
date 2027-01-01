@@ -1,0 +1,8 @@
+[iapws_r7_97]
+kind = "report"
+authors = ["IAPWS"]
+title = "Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam"
+year = 2012
+publisher = "IAPWS"
+url = "https://iapws.org/documents/release/IF97-Rev.download"
+checked = "Direct read of cover and verification tables 5, 15, 33 and 42; docs/sources/iapws-if97-rev.pdf; 2026-12-31"

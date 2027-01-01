@@ -8,6 +8,15 @@ cannot be in a language has a row in the table below with the reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | ionization_pkw | the name is Generic_Ionization.Pkw |
+| ada | ionization_pkw_pt | the name is Generic_Ionization.Pkw_Pt |
+| ada | ionization_pkw_saturated_liquid | the name is Generic_Ionization.Pkw_Saturated_Liquid |
+| cobol | region1_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the region1_propagate array ABI. |
+| cobol | region2_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the region2_propagate array ABI. |
+| cobol | region5_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the region5_propagate array ABI. |
+| cobol | saturation_pressure_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the saturation_pressure_propagate array ABI. |
+| cobol | saturation_temperature_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the saturation_temperature_propagate array ABI. |
+| cobol | thermal_conductivity_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the thermal_conductivity_propagate array ABI. |
 | excel | call_batch | The C interface takes arrays of pointers, caller-owned output buffers and per-row status buffers; Office.js cells accept values or rectangular spill arrays, not native buffer addresses. Use the named STEAM worksheet functions for individual inputs. |
 | excel | call_batch_stats | The C interface combines pointer-based batch buffers with a mutable statistics record containing histogram and group buffers; the worksheet interface has no native buffer or statistics-record cell type. |
 | excel | stats_merge | This mutates a C statistics record with pointers to limit, histogram and group buffers; Office.js worksheet arguments cannot carry that native record or its buffer ownership. |

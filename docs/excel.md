@@ -1797,7 +1797,7 @@ These electrical and optical functions are available through the Rust API. This 
 ## Release notes
 
 - **Unreleased:** plain-language pages for every function; the state pairs, the ionization constant and `STEAM.PROPERTY`.
-- **0.1.1 (2026-12-13):** the Excel add-in and XLL is in this repository. It is not in a package registry. Build it from a checkout.
+- **0.1.1 (2026-12-13):** build the Excel add-in and XLL from this repository.
 - **0.1.0 (2026-12-08):** first release of the core. The functions of this page are the functions of the core: states of regions 1, 2, 3 and 5, saturation, the B23 boundary, region selection, viscosity, thermal conductivity and surface tension.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
@@ -1810,8 +1810,7 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 ### Status
 
-The private `excel/` Office.js add-in is not published. Nothing has been uploaded to AppSource
-or npm. The XLL chain follows this Office.js chain; there is no XLL in this add-in.
+The `excel/` Office.js add-in is built from this repository. Its distribution uses the Office add-in sideloading workflow described above. The XLL chain follows this Office.js chain; there is no XLL in this add-in.
 The checks here run under Node without Excel. Sideloading and the Excel host remain owner checks.
 
 ### How it works
