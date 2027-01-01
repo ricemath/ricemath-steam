@@ -116,15 +116,14 @@ fn present_functions_keep_their_signature() {
 }
 
 #[test]
-fn missing_lists_name_the_statistics_functions() {
+fn language_pages_record_statistics_availability() {
     if !in_repository() {
         return;
     }
-    // Given the lists of missing functions of Ada, Perl, COBOL and Excel, when read, then each
-    // names the statistics functions.
+    // Given the language pages, when read, then unavailable statistics are listed as missing
+    // and Perl documents its native statistics and merge calls.
     for page in [
         "docs/ada.md",
-        "docs/perl.md",
         "docs/cobol.md",
         "docs/excel.md",
         "docs/excel-xll.md",
@@ -137,6 +136,16 @@ fn missing_lists_name_the_statistics_functions() {
         assert!(
             line.contains("call_batch_stats") && line.contains("merge_statistics"),
             "{page}"
+        );
+    }
+
+    let perl = read("docs/perl.md");
+    for name in ["call_batch_stats", "stats_merge", "summary_merge"] {
+        assert!(perl.contains(&format!("### `{name}`")), "Perl section: {name}");
+        assert!(
+            !perl.lines().any(|line| line.starts_with("Not in this language:")
+                && line.split(": ").nth(1).unwrap().split(", ").any(|item| item == name)),
+            "Perl lists implemented {name} as missing"
         );
     }
 }
