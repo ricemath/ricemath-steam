@@ -10,3 +10,4 @@ Focused compilation passes; replay reached an expected-status mismatch for the o
 Language parity check and self-test pass; the Ada gap list loses exactly the eleven assigned names. Batch replay and statistics checks pass; constraining whole-state replay to its documented temperature range.
 The replay now passes in 5 ms. Added optional API documentation and its own gate part; next run native tests, Ada lint and repository parity tests.
 Full Ada lint and focused Rust parity/uncertainty coverage checks are running. The optional C binding leaves the native build project unchanged.
+Focused Rust tests passed (6 language-parity and 3 Ada uncertainty coverage); bulk-document checks pass. Extending replay checks for null statistics and whole-state fields while the native suite finishes compiling.

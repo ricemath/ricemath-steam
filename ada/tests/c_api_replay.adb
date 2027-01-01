@@ -23,6 +23,7 @@ procedure C_API_Replay is
       N, M : aliased C.Count := 999;
    begin
       --  Given every registry id, when shaped, then it is callable.
+      pragma Assert (C.Code'Size = 32 and then C.Real'Size = 64);
       pragma Assert (C.Function_Count > 0);
       for I in 0 .. C.Function_Count - 1 loop
          pragma Assert (C.Function_Shape (I, N'Access, M'Access) = 0);
@@ -166,6 +167,18 @@ procedure C_API_Replay is
       pragma Assert (Status (0) = 0 and then Status (1) = 0);
       pragma Assert (Status (2) = 2);
       pragma Assert (Stats.Total.Count = 2 and then Stats.Total.Failed = 1);
+      --  Given null statistics, when called, then ordinary outputs agree.
+      declare
+         First : constant C.Real := Output (0);
+      begin
+         pragma Assert (C.Call_Batch_Stats
+           (Id ("ionization_pkw"), 3, Inputs'Address, Lens'Address,
+            Outputs'Address, Status'Address, null) = 0);
+         pragma Assert (Output (0) = First);
+      end;
+      pragma Assert (C.Call_Batch
+        (Id ("ionization_pkw"), 3, System.Null_Address, Lens'Address,
+         Outputs'Address, Status'Address) = -2);
       --  Given bad setup, when called, then output is untouched.
       Output := [others => -99.0];
       Lens (0) := 2;
@@ -219,6 +232,15 @@ procedure C_API_Replay is
                            <= 1.0E-7 * abs Num (Row.Fields (5)));
             pragma Assert (abs (Output.Properties.H - Num (Row.Fields (7)))
                            <= 1.0E-7 * abs Num (Row.Fields (7)));
+            pragma Assert (abs (Output.Properties.U - Num (Row.Fields (6)))
+                           <= 1.0E-7 * abs Num (Row.Fields (6)));
+            pragma Assert (abs (Output.Properties.S - Num (Row.Fields (8)))
+                           <= 1.0E-7 * abs Num (Row.Fields (8)));
+            pragma Assert (abs (Output.Properties.Rho
+                           * Output.Properties.V - 1.0) <= 1.0E-12);
+            pragma Assert (Output.Properties.Cp > Output.Properties.Cv);
+            pragma Assert (Output.Properties.Cv > 0.0);
+            pragma Assert (Output.Properties.W > 0.0);
             pragma Assert (Output.Viscosity > 0.0);
             Rows := Rows + 1;
          end if;
