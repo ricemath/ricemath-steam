@@ -12,3 +12,5 @@ The replay now passes in 5 ms. Added optional API documentation and its own gate
 Full Ada lint and focused Rust parity/uncertainty coverage checks are running. The optional C binding leaves the native build project unchanged.
 Focused Rust tests passed (6 language-parity and 3 Ada uncertainty coverage); bulk-document checks pass. Extending replay checks for null statistics and whole-state fields while the native suite finishes compiling.
 The native Ada test build completed. Running its AUnit suite and the new gate part; final checks will confirm only assigned gaps changed and no whitespace issues remain.
+All 32 native AUnit tests passed in 6.8 seconds. The optional API gate step passed, exports match, and the base comparison confirms exactly eleven removals with no new gap.
+Complete: eight optional C bindings and three existing Ada name mappings, documentation, generated gap update, and focused gate part are written. Full Ada lint passed; 32 native tests, nine Rust tests and the new replay pass. Whole gate is reserved for the factory as instructed.
