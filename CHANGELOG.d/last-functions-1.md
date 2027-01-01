@@ -1,1 +1,2 @@
 - Expose the C bulk function count in C#, Go cgo, Java and MATLAB; document summary merge names and combined-record exclusions in language coverage.
+- Regenerate the Kotlin wrapper and function table after adding Java functionCount; remove its obsolete Kotlin coverage exclusion.
