@@ -7,7 +7,7 @@
 pub unsafe extern "C" fn rm_steam_b23_pressure_ratio(
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -25,7 +25,7 @@ pub unsafe extern "C" fn rm_steam_b23_pressure_ratio(
 pub unsafe extern "C" fn rm_steam_b23_pressure_i64(
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -47,7 +47,7 @@ pub unsafe extern "C" fn rm_steam_b23_pressure_i64(
 pub unsafe extern "C" fn rm_steam_b23_temperature_ratio(
     p: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -65,7 +65,7 @@ pub unsafe extern "C" fn rm_steam_b23_temperature_ratio(
 pub unsafe extern "C" fn rm_steam_b23_temperature_i64(
     p: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -91,7 +91,7 @@ pub unsafe extern "C" fn rm_steam_property_ratio(
     input2: i32,
     value2: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -117,7 +117,7 @@ pub unsafe extern "C" fn rm_steam_property_i64(
     input2: i32,
     value2: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -160,7 +160,7 @@ pub unsafe extern "C" fn rm_steam_property_text_ratio(
     input2: *const core::ffi::c_char,
     value2: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -186,7 +186,7 @@ pub unsafe extern "C" fn rm_steam_property_text_i64(
     input2: *const core::ffi::c_char,
     value2: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -226,7 +226,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_background_ratio(
     rho: RmRatio,
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -245,7 +245,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_background_i64(
     rho: i64,
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -271,7 +271,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -290,7 +290,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_i64(
     p: i64,
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -316,7 +316,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_rho_t_ratio(
     rho: RmRatio,
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -335,7 +335,7 @@ pub unsafe extern "C" fn rm_steam_thermal_conductivity_rho_t_i64(
     rho: i64,
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -361,7 +361,7 @@ pub unsafe extern "C" fn rm_steam_dielectric_constant_ratio(
     t: RmRatio,
     rho: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -380,7 +380,7 @@ pub unsafe extern "C" fn rm_steam_dielectric_constant_i64(
     t: i64,
     rho: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -406,7 +406,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_ratio(
     t: RmRatio,
     rho: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -425,7 +425,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_i64(
     t: i64,
     rho: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -451,7 +451,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_pt_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -470,7 +470,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_pt_i64(
     p: i64,
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -495,7 +495,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_pt_i64(
 pub unsafe extern "C" fn rm_steam_ionization_pkw_saturated_liquid_ratio(
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -513,7 +513,7 @@ pub unsafe extern "C" fn rm_steam_ionization_pkw_saturated_liquid_ratio(
 pub unsafe extern "C" fn rm_steam_ionization_pkw_saturated_liquid_i64(
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -536,7 +536,7 @@ pub unsafe extern "C" fn rm_steam_neutral_ph_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -555,7 +555,7 @@ pub unsafe extern "C" fn rm_steam_neutral_ph_i64(
     p: i64,
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -582,7 +582,7 @@ pub unsafe extern "C" fn rm_steam_refractive_index_ratio(
     rho: RmRatio,
     wavelength: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -606,7 +606,7 @@ pub unsafe extern "C" fn rm_steam_refractive_index_i64(
     rho: i64,
     wavelength: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -640,7 +640,7 @@ pub unsafe extern "C" fn rm_steam_region1_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -659,7 +659,7 @@ pub unsafe extern "C" fn rm_steam_region1_i64(
     p: i64,
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -685,7 +685,7 @@ pub unsafe extern "C" fn rm_steam_region2_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -704,7 +704,7 @@ pub unsafe extern "C" fn rm_steam_region2_i64(
     p: i64,
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -730,7 +730,7 @@ pub unsafe extern "C" fn rm_steam_region2_metastable_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -749,7 +749,7 @@ pub unsafe extern "C" fn rm_steam_region2_metastable_i64(
     p: i64,
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -775,7 +775,7 @@ pub unsafe extern "C" fn rm_steam_region3_ratio(
     rho: RmRatio,
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -794,7 +794,7 @@ pub unsafe extern "C" fn rm_steam_region3_i64(
     rho: i64,
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -820,7 +820,7 @@ pub unsafe extern "C" fn rm_steam_region3_pt_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -839,7 +839,7 @@ pub unsafe extern "C" fn rm_steam_region3_pt_i64(
     p: i64,
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -864,7 +864,7 @@ pub unsafe extern "C" fn rm_steam_region3_pt_i64(
 pub unsafe extern "C" fn rm_steam_saturated_liquid_region3_ratio(
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -882,7 +882,7 @@ pub unsafe extern "C" fn rm_steam_saturated_liquid_region3_ratio(
 pub unsafe extern "C" fn rm_steam_saturated_liquid_region3_i64(
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -904,7 +904,7 @@ pub unsafe extern "C" fn rm_steam_saturated_liquid_region3_i64(
 pub unsafe extern "C" fn rm_steam_saturated_vapor_region3_ratio(
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -922,7 +922,7 @@ pub unsafe extern "C" fn rm_steam_saturated_vapor_region3_ratio(
 pub unsafe extern "C" fn rm_steam_saturated_vapor_region3_i64(
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -944,7 +944,7 @@ pub unsafe extern "C" fn rm_steam_saturated_vapor_region3_i64(
 pub unsafe extern "C" fn rm_steam_saturation_pressure_ratio(
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -962,7 +962,7 @@ pub unsafe extern "C" fn rm_steam_saturation_pressure_ratio(
 pub unsafe extern "C" fn rm_steam_saturation_pressure_i64(
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -984,7 +984,7 @@ pub unsafe extern "C" fn rm_steam_saturation_pressure_i64(
 pub unsafe extern "C" fn rm_steam_saturation_pressure_slope_ratio(
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1002,7 +1002,7 @@ pub unsafe extern "C" fn rm_steam_saturation_pressure_slope_ratio(
 pub unsafe extern "C" fn rm_steam_saturation_pressure_slope_i64(
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1024,7 +1024,7 @@ pub unsafe extern "C" fn rm_steam_saturation_pressure_slope_i64(
 pub unsafe extern "C" fn rm_steam_saturation_temperature_slope_ratio(
     p: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1042,7 +1042,7 @@ pub unsafe extern "C" fn rm_steam_saturation_temperature_slope_ratio(
 pub unsafe extern "C" fn rm_steam_saturation_temperature_slope_i64(
     p: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1064,7 +1064,7 @@ pub unsafe extern "C" fn rm_steam_saturation_temperature_slope_i64(
 pub unsafe extern "C" fn rm_steam_vaporization_enthalpy_ratio(
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1082,7 +1082,7 @@ pub unsafe extern "C" fn rm_steam_vaporization_enthalpy_ratio(
 pub unsafe extern "C" fn rm_steam_vaporization_enthalpy_i64(
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1104,7 +1104,7 @@ pub unsafe extern "C" fn rm_steam_vaporization_enthalpy_i64(
 pub unsafe extern "C" fn rm_steam_saturation_temperature_ratio(
     p: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1122,7 +1122,7 @@ pub unsafe extern "C" fn rm_steam_saturation_temperature_ratio(
 pub unsafe extern "C" fn rm_steam_saturation_temperature_i64(
     p: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1145,7 +1145,7 @@ pub unsafe extern "C" fn rm_steam_region5_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1164,7 +1164,7 @@ pub unsafe extern "C" fn rm_steam_region5_i64(
     p: i64,
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1190,7 +1190,7 @@ pub unsafe extern "C" fn rm_steam_region5_thermal_coefficients_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut [f64; 3],
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1209,7 +1209,7 @@ pub unsafe extern "C" fn rm_steam_region5_thermal_coefficients_i64(
     p: i64,
     t: i64,
     out: *mut [f64; 3],
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1235,7 +1235,7 @@ pub unsafe extern "C" fn rm_steam_region5_ph_ratio(
     p: RmRatio,
     h: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1254,7 +1254,7 @@ pub unsafe extern "C" fn rm_steam_region5_ph_i64(
     p: i64,
     h: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1280,7 +1280,7 @@ pub unsafe extern "C" fn rm_steam_region5_ps_ratio(
     p: RmRatio,
     s: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1299,7 +1299,7 @@ pub unsafe extern "C" fn rm_steam_region5_ps_i64(
     p: i64,
     s: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1325,7 +1325,7 @@ pub unsafe extern "C" fn rm_steam_region_of_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut i32,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1344,7 +1344,7 @@ pub unsafe extern "C" fn rm_steam_region_of_i64(
     p: i64,
     t: i64,
     out: *mut i32,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1370,7 +1370,7 @@ pub unsafe extern "C" fn rm_steam_state_pt_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1389,7 +1389,7 @@ pub unsafe extern "C" fn rm_steam_state_pt_i64(
     p: i64,
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1414,7 +1414,7 @@ pub unsafe extern "C" fn rm_steam_state_pt_i64(
 pub unsafe extern "C" fn rm_steam_saturated_liquid_ratio(
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1432,7 +1432,7 @@ pub unsafe extern "C" fn rm_steam_saturated_liquid_ratio(
 pub unsafe extern "C" fn rm_steam_saturated_liquid_i64(
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1454,7 +1454,7 @@ pub unsafe extern "C" fn rm_steam_saturated_liquid_i64(
 pub unsafe extern "C" fn rm_steam_saturated_vapor_ratio(
     t: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1472,7 +1472,7 @@ pub unsafe extern "C" fn rm_steam_saturated_vapor_ratio(
 pub unsafe extern "C" fn rm_steam_saturated_vapor_i64(
     t: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1495,7 +1495,7 @@ pub unsafe extern "C" fn rm_steam_state_ph_ratio(
     p: RmRatio,
     h: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1514,7 +1514,7 @@ pub unsafe extern "C" fn rm_steam_state_ph_i64(
     p: i64,
     h: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1540,7 +1540,7 @@ pub unsafe extern "C" fn rm_steam_state_ps_ratio(
     p: RmRatio,
     s: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1559,7 +1559,7 @@ pub unsafe extern "C" fn rm_steam_state_ps_i64(
     p: i64,
     s: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1585,7 +1585,7 @@ pub unsafe extern "C" fn rm_steam_thermal_coefficients_pt_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut [f64; 3],
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1604,7 +1604,7 @@ pub unsafe extern "C" fn rm_steam_thermal_coefficients_pt_i64(
     p: i64,
     t: i64,
     out: *mut [f64; 3],
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1630,7 +1630,7 @@ pub unsafe extern "C" fn rm_steam_quality_ph_ratio(
     p: RmRatio,
     h: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1649,7 +1649,7 @@ pub unsafe extern "C" fn rm_steam_quality_ph_i64(
     p: i64,
     h: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1675,7 +1675,7 @@ pub unsafe extern "C" fn rm_steam_quality_ps_ratio(
     p: RmRatio,
     s: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1694,7 +1694,7 @@ pub unsafe extern "C" fn rm_steam_quality_ps_i64(
     p: i64,
     s: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1720,7 +1720,7 @@ pub unsafe extern "C" fn rm_steam_wet_properties_px_ratio(
     p: RmRatio,
     x: RmRatio,
     out: *mut [f64; 4],
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1739,7 +1739,7 @@ pub unsafe extern "C" fn rm_steam_wet_properties_px_i64(
     p: i64,
     x: i64,
     out: *mut [f64; 4],
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1765,7 +1765,7 @@ pub unsafe extern "C" fn rm_steam_state_px_ratio(
     p: RmRatio,
     x: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1784,7 +1784,7 @@ pub unsafe extern "C" fn rm_steam_state_px_i64(
     p: i64,
     x: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1810,7 +1810,7 @@ pub unsafe extern "C" fn rm_steam_state_tx_ratio(
     t: RmRatio,
     x: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1829,7 +1829,7 @@ pub unsafe extern "C" fn rm_steam_state_tx_i64(
     t: i64,
     x: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1855,7 +1855,7 @@ pub unsafe extern "C" fn rm_steam_pressures_ts_ratio(
     t: RmRatio,
     s: RmRatio,
     out: *mut [f64; 2],
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1874,7 +1874,7 @@ pub unsafe extern "C" fn rm_steam_pressures_ts_i64(
     t: i64,
     s: i64,
     out: *mut [f64; 2],
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1900,7 +1900,7 @@ pub unsafe extern "C" fn rm_steam_state_ts_ratio(
     t: RmRatio,
     s: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1919,7 +1919,7 @@ pub unsafe extern "C" fn rm_steam_state_ts_i64(
     t: i64,
     s: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1945,7 +1945,7 @@ pub unsafe extern "C" fn rm_steam_state_tv_ratio(
     t: RmRatio,
     v: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1964,7 +1964,7 @@ pub unsafe extern "C" fn rm_steam_state_tv_i64(
     t: i64,
     v: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -1990,7 +1990,7 @@ pub unsafe extern "C" fn rm_steam_state_trho_ratio(
     t: RmRatio,
     rho: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2009,7 +2009,7 @@ pub unsafe extern "C" fn rm_steam_state_trho_i64(
     t: i64,
     rho: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2035,7 +2035,7 @@ pub unsafe extern "C" fn rm_steam_state_pv_ratio(
     p: RmRatio,
     v: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2054,7 +2054,7 @@ pub unsafe extern "C" fn rm_steam_state_pv_i64(
     p: i64,
     v: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2080,7 +2080,7 @@ pub unsafe extern "C" fn rm_steam_state_hs_ratio(
     h: RmRatio,
     s: RmRatio,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2099,7 +2099,7 @@ pub unsafe extern "C" fn rm_steam_state_hs_i64(
     h: i64,
     s: i64,
     out: *mut crate::RmSteamState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2124,7 +2124,7 @@ pub unsafe extern "C" fn rm_steam_state_hs_i64(
 pub unsafe extern "C" fn rm_steam_surface_tension_ratio(
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2142,7 +2142,7 @@ pub unsafe extern "C" fn rm_steam_surface_tension_ratio(
 pub unsafe extern "C" fn rm_steam_surface_tension_i64(
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2165,7 +2165,7 @@ pub unsafe extern "C" fn rm_steam_viscosity_ratio(
     rho: RmRatio,
     t: RmRatio,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2184,7 +2184,7 @@ pub unsafe extern "C" fn rm_steam_viscosity_i64(
     rho: i64,
     t: i64,
     out: *mut f64,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2210,7 +2210,7 @@ pub unsafe extern "C" fn rm_steam_steam_state_ratio(
     p: RmRatio,
     t: RmRatio,
     out: *mut crate::RmSteamWholeState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
@@ -2229,7 +2229,7 @@ pub unsafe extern "C" fn rm_steam_steam_state_i64(
     p: i64,
     t: i64,
     out: *mut crate::RmSteamWholeState<f64>,
-    detail: *mut crate::RmSteamErrorDetail,
+    detail: *mut RmSteamErrorDetail,
 ) -> i32 {
     // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.
     unsafe {
