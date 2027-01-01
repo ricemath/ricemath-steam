@@ -51,6 +51,7 @@ await test("Given wrapper members, when bindings are checked, then each member h
     // that Excel binds, so the check below still covers its plain function.
     const form = /^(\w+?)(F32|Ratio|I64)$/.exec(member);
     if (form) {
+      assert.ok(form[1], `${member} has no base function name`);
       assert.ok(Object.hasOwn(steam.f64, form[1]), `${member} is a form of a function that is not there`);
       continue;
     }
