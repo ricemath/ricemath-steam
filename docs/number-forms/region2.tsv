@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+region2	yes	native	yes	rounded	yes		0.1_f64, 500.0	

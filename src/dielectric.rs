@@ -142,3 +142,8 @@ fn pow_d<const K: usize>(x: Dual<K>, e: f64) -> Dual<K> {
 }
 
 pub use crate::region_u::{dielectric_constant_propagate, dielectric_constant_u};
+
+#[rustfmt::skip]
+#[path = "generated/dielectric.rs"]
+mod forms;
+pub use forms::*;

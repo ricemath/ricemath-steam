@@ -166,3 +166,8 @@ fn background(rho: f64, t: f64) -> f64 {
 pub use crate::conductivity_u::{
     thermal_conductivity_background_propagate, thermal_conductivity_background_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/conductivity.rs"]
+mod forms;
+pub use forms::*;

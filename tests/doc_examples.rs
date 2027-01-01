@@ -200,6 +200,12 @@ fn readme_sections_and_root_function_sections() {
         rest = tail;
     }
     let root = include_str!("../src/lib.rs");
+    // Generated forms share the section of their plain function.
+    let generated: String =
+        std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src/generated"))
+            .unwrap()
+            .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
+            .collect();
     for export in root.split("pub use ").skip(1) {
         let (export, _) = export.split_once(';').unwrap();
         let names = export.split_once("::{").map_or_else(
@@ -207,7 +213,9 @@ fn readme_sections_and_root_function_sections() {
             |(_, names)| names.trim_end_matches('}'),
         );
         for name in names.split(',').map(str::trim) {
-            if name.starts_with(char::is_lowercase) {
+            if name.starts_with(char::is_lowercase)
+                && !generated.contains(&format!("pub fn {name}("))
+            {
                 let head = format!("\n### `{name}`\n");
                 let section = readme.split_once(&head).unwrap().1;
                 let section = section.split_once("\n### ").unwrap().0;

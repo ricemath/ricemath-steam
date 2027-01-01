@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+region3	yes	native	yes	rounded	yes		500.0_f64, 650.0	
+region3_pt	yes	native	yes	rounded	yes		25.0_f64, 650.0	
+saturated_liquid_region3	yes	native	yes	rounded	yes		640.0_f64	
+saturated_vapor_region3	yes	native	yes	rounded	yes		640.0_f64	

@@ -1,0 +1,1 @@
+- Split the language gap register into one file per language; preserve all existing gaps, update only changed lists, and test strict validation and independent merges.

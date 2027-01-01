@@ -264,3 +264,8 @@ pub fn viscosity_propagate<T: Float>(
     let g_t = 1e-4 * ex * (dzero + zero * d * slope_t * (-tc / (t * t)));
     Ok(finish(v, [g_rho, g_t], &u, corr, warning))
 }
+
+#[rustfmt::skip]
+#[path = "generated/viscosity.rs"]
+mod forms;
+pub use forms::*;

@@ -413,6 +413,11 @@ pub use crate::region_u::{
     saturation_temperature_u, vaporization_enthalpy_propagate, vaporization_enthalpy_u,
 };
 
+#[rustfmt::skip]
+#[path = "generated/region4.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{DD_SLOPE_ABOVE, Dd, pressure_slope, saturation_pressure_slope};

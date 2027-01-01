@@ -102,24 +102,33 @@ pub use number::{ExactNumber, Fraction};
 pub use state::State;
 
 // Root-level re-exports of the public property and selection API.
-pub use b23::{b23_pressure, b23_temperature};
+pub use b23::{b23_pressure, b23_pressure_ratio, b23_temperature, b23_temperature_ratio};
 pub use batch::{
     BatchError, b23_pressure_batch, b23_temperature_batch, batch_kernel, saturation_pressure_batch,
     saturation_temperature_batch,
 };
-pub use conductivity::thermal_conductivity_background;
-pub use conductivity_critical::{thermal_conductivity, thermal_conductivity_rho_t};
-pub use dielectric::dielectric_constant;
-pub use refractive::refractive_index;
-pub use region1::region1;
-pub use region2::region2;
-pub use region2_metastable::region2_metastable;
-pub use region3::region3;
-pub use region4::{saturation_pressure, saturation_temperature};
-pub use region5::region5;
-pub use select::{Region, region_of, saturated_liquid, saturated_vapor, state_pt};
-pub use surface::surface_tension;
-pub use viscosity::viscosity;
+pub use conductivity::{thermal_conductivity_background, thermal_conductivity_background_ratio};
+pub use conductivity_critical::{
+    thermal_conductivity, thermal_conductivity_ratio, thermal_conductivity_rho_t,
+    thermal_conductivity_rho_t_ratio,
+};
+pub use dielectric::{dielectric_constant, dielectric_constant_ratio};
+pub use refractive::{refractive_index, refractive_index_ratio};
+pub use region1::{region1, region1_ratio};
+pub use region2::{region2, region2_ratio};
+pub use region2_metastable::{region2_metastable, region2_metastable_ratio};
+pub use region3::{region3, region3_ratio};
+pub use region4::{
+    saturation_pressure, saturation_pressure_ratio, saturation_temperature,
+    saturation_temperature_ratio,
+};
+pub use region5::{region5, region5_ratio};
+pub use select::{
+    Region, region_of, region_of_ratio, saturated_liquid, saturated_liquid_ratio, saturated_vapor,
+    saturated_vapor_ratio, state_pt, state_pt_ratio,
+};
+pub use surface::{surface_tension, surface_tension_ratio};
+pub use viscosity::{viscosity, viscosity_ratio};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

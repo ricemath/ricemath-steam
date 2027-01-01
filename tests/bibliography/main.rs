@@ -14,7 +14,17 @@ fn tool() -> PathBuf {
 }
 
 fn available() -> bool {
-    Command::new("python3").arg("--version").output().is_ok()
+    let tools = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools");
+    if !tools.is_dir() {
+        println!("bibliography integration tests skipped: tools/ is absent");
+        return false;
+    }
+    // The folder is here, so the script must be too: a missing file is a failure, not a skip.
+    assert!(
+        tool().is_file(),
+        "tools/ is present but tools/bibliography.py is missing"
+    );
+    true
 }
 
 fn put(root: &Path, rel: &str, text: &str) {
