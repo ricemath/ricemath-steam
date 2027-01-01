@@ -7,11 +7,28 @@ use Exporter 'import';
 use Carp qw(croak);
 use Math::RiceMath::Steam::FFI;
 use Math::RiceMath::Steam::Uncertain;
+use Math::RiceMath::Steam::Bulk qw(call_batch call_batch_stats function_count function_id function_shape stats_merge summary_merge);
 
 our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = ();
+our @EXPORT_OK = qw(call_batch call_batch_stats function_count function_id function_shape stats_merge summary_merge);
 
 my @functions = (
+    [ thermal_conductivity => 'p', 't' ],
+    [ ionization_pkw => 't', 'rho' ],
+    [ ionization_pkw_pt => 'p', 't' ],
+    [ ionization_pkw_saturated_liquid => 't' ],
+    [ neutral_ph => 'p', 't' ],
+    [ state_hs => 'h', 's' ],
+    [ state_pv => 'p', 'v' ],
+    [ state_px => 'p', 'x' ],
+    [ state_trho => 't', 'rho' ],
+    [ state_ts => 't', 's' ],
+    [ state_tv => 't', 'v' ],
+    [ state_tx => 't', 'x' ],
+    [ pressures_ts => 't', 's' ],
+    [ property_text => 'output', 'input1', 'value1', 'input2', 'value2' ],
+    [ steam_state => 'p', 't' ],
+
     [ b23_pressure                    => 't' ],
     [ b23_temperature                 => 'p' ],
     [ thermal_conductivity_background => 'rho', 't' ],
@@ -58,9 +75,13 @@ for my $row (@functions) {
             = $base =~ /thermal_coefficients/xms ? 3
             : $base eq 'wet_properties_px'       ? 4
             :                                      0;
+        my $whole = $base eq 'steam_state';
         my $class = 'Math::RiceMath::Steam::FFI::State' . ( $suffix ? '32' : q{} );
+        my $whole_class = 'Math::RiceMath::Steam::FFI::Whole' . ( $suffix ? '32' : q{} );
+        $length = 2 if $base eq 'pressures_ts';
         my $output
-            = $state               ? ( $suffix ? 'state32' : 'state' )
+            = $whole ? ( $suffix ? 'whole32' : 'whole' )
+            : $state               ? ( $suffix ? 'state32' : 'state' )
             : $length              ? "${number}[$length]"
             : $base eq 'region_of' ? 'sint32*'
             :                        "$number*";
@@ -70,15 +91,26 @@ for my $row (@functions) {
             croak "$name expects (" . join( ', ', @args ) . ')' if @_ != @args;
             return Math::RiceMath::Steam::Uncertain::call( $name, $base, \@args,
                 $state ? 10 : $length, @_ )
-                if Math::RiceMath::Steam::Uncertain::wanted( $base, @_ );
+                if $base ne 'property_text' && !$whole && $base ne 'pressures_ts'
+                && $base !~ /\A(?:ionization_|neutral_ph|state_(?:hs|pv|px|trho|ts|tv|tx))/xms
+                && Math::RiceMath::Steam::Uncertain::wanted( $base, @_ );
             $function
                 //= Math::RiceMath::Steam::FFI::load()
                 ->function( "rm_steam_$name",
-                [ ( ($number) x @args ), $output, 'detail' ], 'sint32' );
+                [ ( map { /value/xms || $base ne 'property_text' ? $number : 'string' } @args ), $output, 'detail' ], 'sint32' );
             my $detail = Math::RiceMath::Steam::FFI::Detail->new;
-            my $result = $state ? $class->new : $length ? [ (0) x $length ] : 0;
-            my $status = $function->call( @_, $state || $length ? $result : \$result, $detail );
+            my $result = $whole ? $whole_class->new : $state ? $class->new : $length ? [ (0) x $length ] : 0;
+            my $status = $function->call( @_, $whole || $state || $length ? $result : \$result, $detail );
             Math::RiceMath::Steam::Error->from_detail($detail) if $status;
+            if ($whole) {
+                my %out = map { $_ => $result->$_ } qw(phase region);
+                $out{state} = { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS };
+                for my $field (qw(saturation_temperature saturation_pressure difference_to_saturation quality viscosity thermal_conductivity prandtl)) {
+                    my $has = "has_$field";
+                    $out{$field} = $result->$has ? $result->$field : undef;
+                }
+                return \%out;
+            }
             return $state
                 ? { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS }
                 : $result;
