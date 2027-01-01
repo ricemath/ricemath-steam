@@ -105,7 +105,9 @@ def main() -> int:
         elif line.strip() and not line.startswith("#"):
             name, values, sds = line.replace("{crate}", conf["crate"]).split("\t")
             parts = [[p.strip() for p in part.split(";")] for part in (values, sds)]
-            a, b = form(*name.rsplit("::", 1), *parts)
+            module, function = name.rsplit("::", 1)
+            values, sds = parts
+            a, b = form(module, function, values, sds)
             src.append(a)
             tests.append(b)
     uses = "".join(f"use {p};\n" for p in conf.get("use", "").split())
