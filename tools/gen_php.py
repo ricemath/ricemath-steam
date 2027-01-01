@@ -239,7 +239,7 @@ def generic_funcs(funcs: list[Func]) -> list[Func]:
     """Return the functions with the pattern (inputs, out, detail)."""
     return [
         f for f in funcs
-        if f.name not in HAND and not f.stem.endswith("_propagate")
+        if f.name not in HAND and not f.stem.endswith(("_ratio", "_i64", "_propagate"))
         and not f.stem.endswith("_propagate_f32")
         and len(f.params) >= 2 and [p.name for p in f.params[-2:]] == ["out", "detail"]
     ]

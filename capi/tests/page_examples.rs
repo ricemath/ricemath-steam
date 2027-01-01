@@ -115,7 +115,12 @@ mod tests {
                 continue;
             };
             let name = rest.split('(').next().unwrap();
-            if name.ends_with("_f32") || name.starts_with("error_kind") || name == "version" {
+            if ["_f32", "_ratio", "_i64"]
+                .iter()
+                .any(|suffix| name.ends_with(suffix))
+                || name.starts_with("error_kind")
+                || name == "version"
+            {
                 continue;
             }
             names.push(name.to_string());

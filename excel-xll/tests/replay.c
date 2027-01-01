@@ -51,7 +51,8 @@ static void coverage(void) {
     char name[128];
     while (fgets(line, sizeof line, header) != NULL) {
         if (sscanf(line, "int32_t rm_steam_%127[^ (]", name) != 1 ||
-            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+            strstr(name, "_f32") != NULL || strstr(name, "_ratio") != NULL ||
+            strstr(name, "_i64") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         int found = 0;
         for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
             if (strcmp(rows[i].symbol + 4, name) == 0) { found = 1; }

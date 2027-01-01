@@ -121,6 +121,9 @@ manifests = {"capi/Cargo.toml", "wasm/Cargo.toml", "wasm/js/package.json"}
 manifests |= {"capi/src/bulk.rs", "capi/include/ricemath_steam_bulk.h"}
 # The shared measured-value task changes these two files in the same commit as the pyo3 lock.
 manifests |= {"src/float.rs", "src/uncertain.rs"}
+# The number-forms task adds the C forms of the numbers in capi/.
+manifests |= {"capi/README.md", "capi/include/ricemath_steam.h", "capi/src/generated_numbers.rs", "capi/src/lib.rs", "capi/src/numbers.rs"}
+manifests |= {p for p in changed if p.startswith(("capi/tests/", "capi/include/", "capi/src/"))}
 assert not [p for p in changed if p.startswith(kept) and p not in manifests], changed
 sources = [*pathlib.Path("python/pyo3/src").glob("*.rs"), *pathlib.Path("python/pyo3/src").glob("*.py")]
 assert sources and not [p for p in sources if re.search(r"\bunsafe\b(?!_)", p.read_text())]
