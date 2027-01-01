@@ -69,7 +69,13 @@ sub function_shape {
 sub _buffer {
     my ( $owner, $key, $format, $values ) = @_;
     $owner->{buffers}{$key} = pack $format, @{$values};
-    return FFI::Platypus::Buffer::scalar_to_buffer( $owner->{buffers}{$key} );
+    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $owner->{buffers}{$key} );
+    return $pointer;
+}
+
+sub _pointer {
+    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $_[0] );
+    return $pointer;
 }
 
 sub _stats {
@@ -142,8 +148,8 @@ sub _batch {
         if grep { ref $_ ne 'ARRAY' || ( @{$_} != $rows && @{$_} != 1 ) } @{$inputs};
     my @in = map { pack 'd*', @{$_} } @{$inputs};
     my @out = map { pack 'd*', (0) x $rows } 1 .. $m;
-    my @ptr_in = map { scalar FFI::Platypus::Buffer::scalar_to_buffer($_) } @in;
-    my @ptr_out = map { scalar FFI::Platypus::Buffer::scalar_to_buffer($_) } @out;
+    my @ptr_in = map { _pointer($_) } @in;
+    my @ptr_out = map { _pointer($_) } @out;
     my @lens = map { scalar @{$_} } @{$inputs};
     my @status = (0) x $rows;
     my @types = ( 'sint32', 'size_t', "opaque[$n]", "size_t[$n]", "opaque[$m]", "sint32[$rows]" );
