@@ -110,6 +110,7 @@ def files(header: str) -> dict[Path, str]:
         ROOT / "capi/src/generated_numbers.rs": BANNER + "\n".join(code),
         ROOT / "capi/tests/generated_numbers.rs": BANNER
         + "//! Examples of every generated exact-input form.\n"
+        + "mod number_support;\nuse number_support::Values;\n"
         + "use ricemath_steam_capi::*;\n"
         + "\n".join(tests),
         ROOT / "capi/include/ricemath_steam.h": header.replace("/* Generated", "/* @generated", 1),
@@ -136,9 +137,9 @@ def example_tests(
             value = Fraction(1)
             for part in parts:
                 value *= Fraction(part)
-            ratios.append(f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}")
+            ratios.append(f"RmRatio {{ num: {value.numerator:_}, den: {value.denominator:_} }}")
             integers.append(str(int(value)))
-            plain.append(f"{float(value)!r}")
+            plain.append(rust_float(float(value)))
             integer_plain.append(f"{int(value)}.0")
         else:
             value = codes.get(expr, expr)
@@ -151,6 +152,12 @@ def example_tests(
     tests += ["#[test]", f"fn {name}_examples() {{"]
     for form, inputs, base in (("ratio", ratios, plain), ("i64", integers, integer_plain)):
         tests += comparison(name, form, inputs, base, out_type)
+    single = [
+        f"<f32 as ricemath_steam::Float>::from_f64({x})" if i in real else x
+        for i, x in enumerate(plain)
+    ]
+    double = [f"f64::from({x})" if i in real else x for i, x in enumerate(single)]
+    tests += comparison(name, "f32", single, double, out_type)
     return [*tests, "}", ""]
 
 
@@ -161,9 +168,10 @@ def comparison(
     typ = out_type.replace("crate::", "")
     args = ", ".join([*base, "a.as_mut_ptr()", "core::ptr::null_mut()"])
     form_args = ", ".join([*inputs, "b.as_mut_ptr()", "core::ptr::null_mut()"])
+    result_type = typ.replace("f64", "f32") if form == "f32" else typ
     return [
         f"    let mut a = core::mem::MaybeUninit::<{typ}>::uninit();",
-        "    let mut b = core::mem::MaybeUninit::uninit();",
+        f"    let mut b = core::mem::MaybeUninit::<{result_type}>::uninit();",
         "    // SAFETY: outputs are valid and strings have static storage.",
         f"    let status = unsafe {{ rm_steam_{name}({args}) }};",
         "    // SAFETY: outputs are valid and strings have static storage.",
@@ -174,6 +182,16 @@ def comparison(
         "        let a = unsafe { a.assume_init() };",
         "        // SAFETY: the successful call initialized the output.",
         "        let b = unsafe { b.assume_init() };",
-        '        assert_eq!(format!("{a:?}"), format!("{b:?}"));',
+        (
+            "        assert_eq!(a.bits(), b.bits());"
+            if form == "f32"
+            else '        assert_eq!(format!("{a:?}"), format!("{b:?}"));'
+        ),
         "    }",
     ]
+
+
+def rust_float(value: float) -> str:
+    """Add separators to long fractional literals without changing their value."""
+    whole, dot, decimal = repr(value).partition(".")
+    return whole + dot + "_".join(decimal[i : i + 3] for i in range(0, len(decimal), 3))

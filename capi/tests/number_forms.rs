@@ -7,12 +7,16 @@ fn rounded_forms_refuse_lossy_integers_and_zero_denominators() {
     let mut out = -1.0;
     // SAFETY: output is valid and detail is null.
     let code = unsafe {
-        rm_steam_saturation_pressure_i64(9_007_199_254_740_993, &mut out, ptr::null_mut())
+        rm_steam_saturation_pressure_i64(9_007_199_254_740_993, &raw mut out, ptr::null_mut())
     };
     assert_eq!(code, 257);
     // SAFETY: output is valid and detail is null.
     let code = unsafe {
-        rm_steam_saturation_pressure_ratio(RmRatio { num: 1, den: 0 }, &mut out, ptr::null_mut())
+        rm_steam_saturation_pressure_ratio(
+            RmRatio { num: 1, den: 0 },
+            &raw mut out,
+            ptr::null_mut(),
+        )
     };
     assert_eq!(code, 257);
     // SAFETY: output is valid and detail is null.
@@ -22,7 +26,7 @@ fn rounded_forms_refuse_lossy_integers_and_zero_denominators() {
                 num: 9_007_199_254_740_993,
                 den: 1,
             },
-            &mut out,
+            &raw mut out,
             ptr::null_mut(),
         )
     };
@@ -67,7 +71,7 @@ fn conversion_errors_write_complete_details_and_null_out_takes_priority() {
         rm_steam_viscosity_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 1, den: 0 },
-            &mut out,
+            &raw mut out,
             detail.as_mut_ptr(),
         )
     };
@@ -87,7 +91,7 @@ fn conversion_errors_write_complete_details_and_null_out_takes_priority() {
     let code = unsafe {
         rm_steam_saturation_pressure_ratio(
             RmRatio { num: -600, den: -2 },
-            &mut out,
+            &raw mut out,
             ptr::null_mut(),
         )
     };

@@ -48,6 +48,12 @@ void Coverage()
     foreach (Match m in found)
     {
         string name = m.Groups[1].Value;
+        // The forms of this language come with its own task.
+        string plain = Regex.Replace(name, "_(ratio|i64)$", "");
+        if (plain != name && header.Contains(plain + "(", StringComparison.Ordinal))
+        {
+            continue;
+        }
         bool f32 = name.EndsWith("_f32", StringComparison.Ordinal);
         string baseName = (f32 ? name[..^4] : name)["rm_steam_".Length..];
         if (excused.Contains(name))
