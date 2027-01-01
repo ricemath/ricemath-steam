@@ -13,6 +13,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 (tests/data), 2.3.5 (tests/fixtures) | BSD-3-Clause | documentation | the float mirror of the methods in the generator (tolerance factors) |
 | iapws (Python) | any | GPL-3 | no | not read, not run, not installed |
 | CoolProp, seuif97, if97, pyXSteam | any | various | no | not read, not run, not installed |
+| IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 | 2012 revision; supplied PDF SHA-256 c92f887e989cbf074af1fa982083dc54195d57691eab4fbc950ef6098d4cf1f4 | Cover permits publication in whole or part with attribution to IAPWS | yes | Direct read of cover and verification tables 5, 15, 33 and 42; independent route T for regions 1, 2, 3 and 5; numerical rows extracted by tools/oracle/gen_release_tables.py, not recalled and not calculated by the core or oracle |
 | rust-lang/libm | 0.2.16, locally cached dependency | MIT (LICENSE.txt checked) | yes | exp and pow evaluation for Go transport bit agreement with the Rust dependency; no thermodynamic code |
 
 Earlier values: tests/data/*.tsv were made with mpmath 1.4.1 and numpy 2.5.5 (Python 3.14.4) in the oracle environment of

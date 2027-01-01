@@ -50,7 +50,18 @@ Before repair, all four new C-export panic tests returned status 0 instead of 5;
 strict Go comparison failed for each of the three transport functions; the
 sample-count and coefficient-coverage tests failed against the previous generated
 data. `open_findings_have_dispositions_and_evidence` failed against the old
-follow-up proposals. The release replay also failed before extraction because the source-derived rows
-were absent; its one-percent perturbation check rejects an incorrect result for
+follow-up proposals. The release replay also failed before extraction because
+the source-derived rows were absent; its one-percent perturbation check rejects an incorrect result for
 every printed value. The focused commands above and
 `cargo test --offline --locked -j 2 --test sverif` exercise the repairs.
+
+## Release-table reproduction
+
+`pdftotext` (Poppler) is needed only to regenerate or check the source extraction:
+`python3 -I tools/oracle/gen_release_tables.py docs/sources/iapws-if97-rev.pdf --check`.
+The generator checks the registered PDF hash, reads all three input states and
+six properties per table, and preserves the precision of each printed decimal.
+Rust replay uses the generated TSV, so a fresh clone needs neither the source PDF
+nor Poppler to run the test. The original recalled fixtures remain unchanged.
+The formula is published in IAPWS R7-97(2012); source verification values are
+attributed to the International Association for the Properties of Water and Steam.

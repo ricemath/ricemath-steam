@@ -1665,5 +1665,8 @@ fn release_verification_tables() {
         assert!((actual * 1.01 - printed).abs() > half_digit, "{line}");
         counts[index] += 1;
     }
-    assert_eq!(counts, [18; 4], "three states with six properties per region");
+    assert_eq!(
+        counts, [18; 4],
+        "three states with six properties per region"
+    );
 }
