@@ -1560,3 +1560,27 @@ fn f12_validation_report_names_the_extra_functions_as_not_measured() {
     }
     assert!(report.contains("\"not_measured_reason\": \""));
 }
+
+// Given the promised sample counts, every base function must have at least 20 fresh inputs.
+#[test]
+fn d2_base_functions_have_twenty_fresh_points() {
+    for key in [
+        "region1.v", "region2.v", "region3.p", "region5.v", "state_pt.v",
+        "saturated_liquid.v", "saturated_vapor.v", "saturation_pressure",
+        "saturation_temperature", "b23_pressure", "b23_temperature",
+        "surface_tension", "viscosity", "thermal_conductivity_background",
+    ] {
+        assert!(fresh_of(key).len() >= 20, "{key}: fewer than 20 fresh points");
+    }
+}
+
+// Given coefficient rows, each of the three outputs needs its own independent oracle.
+#[test]
+fn d2_19_fresh_points_cover_every_coefficient() {
+    for name in ["thermal_coefficients_pt", "region5_thermal_coefficients"] {
+        for field in ["alpha", "kappa", "mu"] {
+            let key = format!("{name}.{field}");
+            assert!(fresh_of(&key).len() >= 10, "{key}: fewer than 10 fresh points");
+        }
+    }
+}

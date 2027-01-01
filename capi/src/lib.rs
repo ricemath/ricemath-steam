@@ -894,6 +894,24 @@ mod tests {
                 type CoreTwo = fn(T, T) -> Result<T, Error>;
                 type Two = unsafe extern "C" fn(T, T, *mut T, *mut RmSteamErrorDetail) -> i32;
 
+                // Given an injected panic, the scalar C export preserves output and writes full detail.
+                #[cfg(feature = "std")]
+                #[test]
+                fn exported_scalar_panic_detail() {
+                    let mut out: T = -7.0;
+                    let mut d = dirty_detail();
+                    PANIC_NEXT_EXPORT.set(true);
+                    // SAFETY: output and detail are aligned, valid and disjoint.
+                    let status = unsafe { $sp(300.0, &raw mut out, &raw mut d) };
+                    assert_eq!(status, RM_STEAM_PANIC);
+                    detail_is(&d, RM_STEAM_PANIC, "", "the library had an internal error");
+                    assert_eq!(cs(rm_steam_error_kind_name(status)), "panic");
+                    assert_eq!(out, -7.0);
+                    // SAFETY: output and detail are aligned, valid and disjoint.
+                    assert_eq!(unsafe { $sp(300.0, &raw mut out, &raw mut d) }, 0);
+                    detail_is(&d, 0, "", "");
+                }
+
                 // Given valid inputs, when scalar exports run, then their bits match the core.
                 #[test]
                 fn values() {
