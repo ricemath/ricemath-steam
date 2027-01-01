@@ -1,3 +1,5 @@
+import {forms} from './forms.js';
+
 /** Status kinds; argument positions are encoded in the full C status. */
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, OUT_OF_RANGE: 2, NO_VALUE: 3,
@@ -119,6 +121,68 @@ function measuredOf(arg, input) {
     }
   }
   throw new SteamError(STATUS.BAD_CALL, 'bad_call', input, 'expected a number or { value, stdDev }');
+}
+
+const INT64_LOW = -(2n ** 63n);
+const INT64_HIGH = 2n ** 63n - 1n;
+
+/**
+ * One exact input as a number. A whole number or a fraction with whole parts; a zero denominator,
+ * a part outside the 64-bit range and a part that a number cannot hold exactly are errors.
+ * @param {unknown} value @param {string} input
+ */
+function exactReal(value, input) {
+  const refuse = (/** @type {string} */ reason) => new SteamError(STATUS.INVALID_INPUT, 'invalid_input', input, reason);
+  /** @param {unknown} part */
+  const whole = (part) => {
+    if (typeof part !== 'bigint') throw new SteamError(STATUS.BAD_CALL, 'bad_call', input, 'expected a bigint or { num, den } with bigint parts');
+    if (part < INT64_LOW || part > INT64_HIGH) throw refuse('an integer outside the range of a 64-bit integer');
+    const real = Number(part);
+    if (BigInt(real) !== part) throw refuse('an integer that a number cannot hold exactly');
+    return real;
+  };
+  if (typeof value === 'bigint') return whole(value);
+  if (value !== null && typeof value === 'object' && 'num' in value && 'den' in value) {
+    const num = whole(value.num);
+    const den = whole(value.den);
+    if (den === 0) throw refuse('zero denominator');
+    return num / den;
+  }
+  throw new SteamError(STATUS.BAD_CALL, 'bad_call', input, 'expected a bigint or { num, den } with bigint parts');
+}
+
+/**
+ * Add the forms of the generated table (forms.js) to one function object: `nameF32` rounds each
+ * real input to single precision and calls the single precision function, `nameRatio` takes exact
+ * numbers, `nameI64` takes bigint values. No result is exact, so each result is the plain result.
+ * @param {Record<string, (...a: any[]) => any>} target
+ * @param {Record<string, (...a: any[]) => any>} narrow @param {Record<string, (...a: any[]) => any>} wide
+ */
+function defineForms(target, narrow, wide) {
+  for (const [member, , count, real, kinds] of forms) {
+    const names = members.find((m) => m[0] === member)?.[2] ?? ['output', 'input1', 'value1', 'input2', 'value2'];
+    /** @param {(x: unknown, input: string) => number} convert @param {Record<string, (...a: any[]) => any>} base */
+    const form = (convert, base) => (/** @type {unknown[]} */ ...args) => {
+      if (args.length !== count) {
+        throw new SteamError(STATUS.BAD_CALL, 'bad_call', '', `expected arguments: ${names.join(', ')}`);
+      }
+      return base[member](...args.map((x, i) => (real[i] === '1' ? convert(x, names[i]) : x)));
+    };
+    const all = kinds.split(',');
+    if (all.includes('f32')) {
+      Object.defineProperty(target, `${member}F32`, {enumerable: true, value: form((x, input) => {
+        if (typeof x !== 'number') throw new SteamError(STATUS.BAD_CALL, 'bad_call', input, 'expected a number');
+        return Math.fround(x);
+      }, narrow)});
+    }
+    if (all.includes('ratio')) Object.defineProperty(target, `${member}Ratio`, {enumerable: true, value: form(exactReal, wide)});
+    if (all.includes('integer')) {
+      Object.defineProperty(target, `${member}I64`, {enumerable: true, value: form((x, input) => {
+        if (typeof x !== 'bigint') throw new SteamError(STATUS.BAD_CALL, 'bad_call', input, 'expected a bigint');
+        return exactReal(x, input);
+      }, wide)});
+    }
+  }
 }
 
 /** File name of the module that the npm package holds next to this file. */
@@ -315,7 +379,7 @@ export async function load(source) {
       /** @param {string} output @param {string} input1 @param {number} value1 @param {string} input2 @param {number} value2 */
       value: (output, input1, value1, input2, value2) => call('property',
         [propertyCode(output, 'output'), propertyCode(input1, 'input1'), value1, propertyCode(input2, 'input2'), value2])});
-    return /** @type {import('./steam.d.ts').Functions} */ (Object.freeze(functions));
+    return /** @type {import('./steam.d.ts').Functions} */ (functions);
   };
   const bulkNames = Object.freeze(Array.from({length: e.rm_steam_wasm_bulk_count()},
     (_, i) => text(e.rm_steam_wasm_bulk_name(i))));
@@ -453,6 +517,12 @@ export async function load(source) {
   /** Joins two statistics results (the merge function); see `Statistics.merge`. */
   /** @param {any} a @param {any} b */
   const statsMerge = (a, b) => mergeStatistics(a, b);
+  const narrowFunctions = precision(true);
+  const wideFunctions = precision(false);
+  for (const target of [wideFunctions, narrowFunctions]) {
+    defineForms(/** @type {any} */ (target), /** @type {any} */ (narrowFunctions), /** @type {any} */ (wideFunctions));
+    Object.freeze(target);
+  }
   return Object.freeze({version, exports: e, functionNames, bulkNames, bulk, statsMerge,
-    f64: precision(false), f32: precision(true)});
+    f64: wideFunctions, f32: narrowFunctions});
 }
