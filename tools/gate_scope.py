@@ -55,22 +55,38 @@ CORE = re.compile(
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages that no language step reads; the checks that read them stay in the shorter gate.
+PAGES = ("AGENTS.md", "README.md")
+PARTS = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
+RUST = "@rust"
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
-def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+def owner(name: str) -> set[str] | None:
+    """Return the languages of a changed file, an empty set for a neutral file, None if unknown.
+
+    The name RUST in the set means the Rust steps: a change in tests/ runs them.
+    """
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
-            return lang
+            return {lang}
         for stem in stems:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
-                return lang
+                return {lang}
+    if name.startswith(PARTS):
+        # A part of the gate, a gap list or a lint file counts for the languages in its name.
+        words = set(re.split(r"[^a-z0-9]+", name.removeprefix("tools/").lower()))
+        found = {lang for lang, (_, _, stems) in LANGUAGES.items() if words & set(stems)}
+        return found or None
+    if name.startswith(NEUTRAL) or name in PAGES or (
+        name.startswith("docs/") and name.endswith(".md")
+    ):
+        return set()
+    if name.startswith("tests/"):
+        return {RUST}
     return None
 
 
@@ -79,7 +95,9 @@ def kept(changed: list[str]) -> set[str] | None:
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
-    langs = {str(x) for x in owners if x}
+    langs: set[str] = set()
+    for found in owners:
+        langs |= found or set()
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
@@ -160,7 +178,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and RUST not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -211,9 +233,26 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["php/a.php"], {"php"}),
+            (["excel/a.bas"], {"excel", "wasm"}),
+            (["tests/a.rs"], {RUST}),
+            (["tests/a.rs", "php/a.php"], {RUST, "php"}),
+            (["src/a.rs", "perl/a.pm"], None),
+            (["capi/a.rs", "tests/a.rs"], None),
+            (["tools/gate.d/31-cobol-gaps.sh"], {"cobol"}),
+            (["tools/language_gaps/ada.txt"], {"ada"}),
+            (["tools/language_gaps/excel-xll.txt"], {"excel", "wasm", "xll"}),
+            (["tools/lint/check_php.py"], {"php"}),
+            (["tools/gate.d/12-number-forms.sh", "php/a.php"], None),
+            (["tools/lint/ruff.toml", "php/a.php"], None),
+            (["AGENTS.md", "php/a.php"], {"php"}),
+            (["README.md", "docs/a/b.md", "php/a.php"], {"php"}),
+            (["docs/a.json", "php/a.php"], None),
+            (["unknown.txt", "php/a.php"], None),
         )
         if kept(files) != want
     ]
+    errors += rust_errors(text)
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
@@ -224,6 +263,19 @@ def self_test() -> int:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
+
+
+def rust_errors(text: str) -> list[str]:
+    """Check that a tests/ change keeps the Rust steps and leaves out every language step."""
+    short, left_out = shorten(text, {RUST})
+    errors = [f"{t}: a language step stays" for t, _ in sections(short) if language(t)]
+    if not left_out:
+        errors.append("tests/: no step is left out")
+    if any(CORE.match(title) for title in left_out):
+        errors.append("tests/: a Rust step is left out")
+    if not any(CORE.match(title) for title, _ in sections(text)):
+        errors.append("the gate has no Rust step")
+    return errors
 
 
 def main() -> int:
