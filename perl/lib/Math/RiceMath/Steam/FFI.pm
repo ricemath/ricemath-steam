@@ -43,7 +43,8 @@ sub _records {
             sint32 => 'phase', sint32 => 'region',
             ( map { ($number => $_) } @FIELDS ),
             ( map { ($number => $_, sint32 => "has_$_") }
-                qw(saturation_temperature saturation_pressure difference_to_saturation quality viscosity thermal_conductivity prandtl) ) );
+                qw(saturation_temperature saturation_pressure difference_to_saturation) ),
+            $number => 'viscosity', $number => 'thermal_conductivity', sint32 => 'has_thermal_conductivity' );
     }
     return;
 }

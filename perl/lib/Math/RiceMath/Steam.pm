@@ -105,10 +105,11 @@ for my $row (@functions) {
             if ($whole) {
                 my %out = map { $_ => $result->$_ } qw(phase region);
                 $out{state} = { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS };
-                for my $field (qw(saturation_temperature saturation_pressure difference_to_saturation quality viscosity thermal_conductivity prandtl)) {
+                for my $field (qw(saturation_temperature saturation_pressure difference_to_saturation thermal_conductivity)) {
                     my $has = "has_$field";
                     $out{$field} = $result->$has ? $result->$field : undef;
                 }
+                $out{viscosity} = $result->viscosity;
                 return \%out;
             }
             return $state

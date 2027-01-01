@@ -8,6 +8,8 @@ cannot be in a language has a row in the table below with the reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| perl | thermal_conductivity_propagate | the name is thermal_conductivity({value, std_dev}, {value, std_dev}); independent inputs return value, std_dev and gradient |
+| perl | thermal_conductivity_u | the name is thermal_conductivity({value, std_dev}, {value, std_dev}) |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
