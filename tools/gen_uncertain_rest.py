@@ -103,8 +103,8 @@ def main() -> int:
             _, key, value = line.split(None, 2)
             conf[key] = value
         elif line.strip() and not line.startswith("#"):
-            name, values, sds = line.replace("{crate}", conf["crate"]).split("\t")
-            parts = [[p.strip() for p in part.split(";")] for part in (values, sds)]
+            name, raw_values, raw_sds = line.replace("{crate}", conf["crate"]).split("\t")
+            parts = [[p.strip() for p in part.split(";")] for part in (raw_values, raw_sds)]
             module, function = name.rsplit("::", 1)
             values, sds = parts
             a, b = form(module, function, values, sds)
