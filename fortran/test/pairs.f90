@@ -126,7 +126,7 @@ contains
     type(rm_steam_state) :: st
     type(rm_steam_error_detail) :: detail
     type(steam_summary) :: a, b
-    real(c_double) :: out
+    real(c_double) :: out, ph
     integer(c_int32_t) :: status
     status = rm_steam_state_pt(3.0_c_double, 300.0_c_double, st, detail)
     call expect(status == 0, "state_pt for the property call")
@@ -138,8 +138,10 @@ contains
     call expect(status == 0 .and. out > 10.0_c_double .and. out < 30.0_c_double, "ionization_pkw_pt")
     status = rm_steam_ionization_pkw_saturated_liquid(500.0_c_double, out, detail)
     call expect(status == 0 .and. out > 10.0_c_double .and. out < 30.0_c_double, "ionization_pkw_saturated_liquid")
-    status = rm_steam_neutral_ph(0.1_c_double, 400.0_c_double, out, detail)
-    call expect(status == 0 .and. out > 3.0_c_double .and. out < 10.0_c_double, "neutral_ph")
+    status = rm_steam_ionization_pkw_pt(10.0_c_double, 400.0_c_double, out, detail)
+    call expect(status == 0, "ionization_pkw_pt at 400 K")
+    status = rm_steam_neutral_ph(10.0_c_double, 400.0_c_double, ph, detail)
+    call expect(status == 0 .and. near(ph, out / 2.0_c_double, 1.0e-12_c_double), "neutral_ph is half of pKw")
     call expect(rm_steam_function_count() > 30, "function_count")
     a%size = int(storage_size(a) / 8, kind(a%size))
     b = a
