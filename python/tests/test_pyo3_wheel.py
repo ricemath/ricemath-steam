@@ -56,8 +56,10 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     assert native_file.resolve().parent == package
     assert native_file.suffix in {".so", ".pyd"}, native_file
     assert vars(steam)["_impl"] is native
+    assert vars(steam)["_BACKEND"] == "pyo3"
+    assert "site-packages" in native_file.parts
     for name in steam.NAMES:
-        assert getattr(steam, name) is getattr(native, name), name
+        assert getattr(steam, name).__wrapped__ is getattr(native, name), name
     assert steam.__version__ == native.__version__
 
 
@@ -71,7 +73,7 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
     assert len(rows) == end
     assert {row.precision for row in rows} == {"f64", "f32"}
     for name, (function, _) in replay.FUNCTIONS.items():
-        assert function is getattr(native, name), name
+        assert function.__wrapped__ is getattr(native, name), name
     differences = [d for row in rows if (d := replay.compare_call(row)) is not None]
     assert not differences, "\n".join(differences[:10])
 

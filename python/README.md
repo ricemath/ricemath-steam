@@ -1662,10 +1662,51 @@ It also has `expected`, `found`, `index`, `expected_value` and `found_value`. Th
 
 ## Number types
 
-- You can pass a `float` or an `int`. The package converts each argument with `float()`.
-- The functions without a suffix use double precision (64 bit).
-- The `_f32` functions use single precision (32 bit) for inputs and results.
-- Each number result is a Python `float`.
+Use the same name for each kind of scalar input. With all Python `float` inputs, the
+function uses double precision and keeps the same results as before. With `int` or
+`fractions.Fraction` inputs it uses the ratio form: a nonintegral ratio is rounded once
+before calculation. An integral value must fit in a double exactly; `2**53 + 1` raises
+`ValueError`. Beside a `float`, exact inputs are converted with the same integer check.
+`bool` is refused with `TypeError`. `Fraction(1, 0)` raises `ZeroDivisionError` before a call.
+
+If all real inputs are `numpy.float32`, the function uses single precision. NumPy is
+optional: the package does not import it until a caller asks for an array operation.
+Mixed single and double inputs use double precision. The existing `_f32` names still
+work. Inputs beyond the finite single range raise an error in those calls.
+
+```python
+from fractions import Fraction
+import pyrmathsteam as steam
+
+print(f"float: {steam.b23_pressure(700.0):.6f}")
+print(f"integer: {steam.b23_pressure(700):.6f}")
+print(f"ratio: {steam.b23_pressure(Fraction(1400, 2)):.6f}")
+print(f"single: {steam.b23_pressure_f32(700.0):.6f}")
+```
+
+```text
+float: 30.477197
+integer: 30.477197
+ratio: 30.477197
+single: 30.477196
+```
+
+With NumPy installed, `steam.b23_pressure(numpy.float32(700))` gives
+`30.477195739746094`, the same result as the single call above.
+The current scalar equations all give rounded results as Python `float` values,
+`State` or `SteamState` records, tuples, or a `Region` classification. None has an exact
+result form; an exact result, when provided by an equation, would be a `Fraction`.
+
+The input buffers of `call_batch` and `call_array` keep their declared float precision;
+they do not carry ratio objects. Statistics and nested buffers keep their existing form.
+The following Rust entry points have no separate Python scalar forms:
+
+- `b23_pressure_batch`, `b23_temperature_batch`, `saturation_pressure_batch` and
+  `saturation_temperature_batch`: batch input buffers use the existing bulk calls.
+- `state_from`: no standalone state selector; use `property_code` or `property_text`
+  for named input pairs. Their real values accept all the scalar forms above.
+- `thermal_conductivity`: no standalone pressure/temperature binding; use
+  `property_code(12, 1, p, 0, t)`, which accepts the scalar forms above.
 
 How the package finds and calls its library is in the [Python document](https://github.com/ricemath/ricemath-steam/blob/main/docs/python.md).
 
