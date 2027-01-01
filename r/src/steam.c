@@ -9,7 +9,7 @@
 #include "ricemath_steam_uncertain.h"
 #include "ricemath_steam_bulk.h"
 
-enum kind { S1, S2, D1, D2, D3, I2, A3, A4 };
+enum kind { S1, S2, D1, D2, D3, I2, A2, A3, A4 };
 
 typedef void (*generic_fn)(void);
 
@@ -25,6 +25,20 @@ typedef struct entry {
 #define BOTH(n, k) F64(n, k), F32(n, k)
 
 static const entry TABLE[] = {
+    F64(ionization_pkw, D2),
+    F64(ionization_pkw_pt, D2),
+    F64(ionization_pkw_saturated_liquid, D1),
+    F64(neutral_ph, D2),
+    F64(pressures_ts, A2),
+    F64(state_hs, S2),
+    F64(state_pv, S2),
+    F64(state_px, S2),
+    F64(state_trho, S2),
+    F64(state_ts, S2),
+    F64(state_tv, S2),
+    F64(state_tx, S2),
+    F64(thermal_conductivity, D2),
+
     BOTH(region1, S2),
     BOTH(region2, S2),
     BOTH(region3, S2),
@@ -120,6 +134,9 @@ static int run(const entry *e, const double *x, out *o, rm_steam_error_detail *d
     *code = single ? ((int32_t(*)(float, float, int32_t *, rm_steam_error_detail *))e->fn)(f0, f1, &o->i, det)
                    : ((int32_t(*)(double, double, int32_t *, rm_steam_error_detail *))e->fn)(x[0], x[1], &o->i, det);
     return 1;
+  case A2:
+    *code = ((int32_t(*)(double, double, double(*)[2], rm_steam_error_detail *))e->fn)(x[0], x[1], (double(*)[2])o->a, det);
+    return 2;
   case A3:
     *code = single ? ((int32_t(*)(float, float, float(*)[3], rm_steam_error_detail *))e->fn)(f0, f1, (float(*)[3])o->af, det)
                    : ((int32_t(*)(double, double, double(*)[3], rm_steam_error_detail *))e->fn)(x[0], x[1], (double(*)[3])o->a, det);
@@ -215,6 +232,7 @@ static const prop_entry PROPS[] = {
     PROP(surface_tension, 1, 1),
     PROP(viscosity, 2, 1),
     PROP(thermal_conductivity_background, 2, 1),
+    PROP(thermal_conductivity, 2, 1),
     PROP(saturation_pressure_slope, 1, 1),
     PROP(saturation_temperature_slope, 1, 1),
     PROP(vaporization_enthalpy, 1, 1),
@@ -617,7 +635,69 @@ SEXP rm_bulk(SEXP name, SEXP inputs, SEXP opts) {
 
 SEXP rm_version(void) { return Rf_mkString(rm_steam_version()); }
 
+SEXP rm_function_count(void) { return Rf_ScalarInteger(rm_steam_function_count()); }
+
+SEXP rm_summary_merge(SEXP a, SEXP b) {
+  rm_steam_summary ta, tb;
+  int32_t code;
+  summary_from_r(a, &ta);
+  summary_from_r(b, &tb);
+  code = rm_steam_summary_merge(&ta, &tb);
+  if (code != 0) {
+    Rf_error("summaries cannot be merged (code %d)", (int)code);
+  }
+  return summary_to_r(&ta);
+}
+
+/* R validates names/codes and scalar inputs before this registered entry. */
+SEXP rm_property(SEXP labels, SEXP values, SEXP text) {
+  static const char *const names[] = {"status", "field", "kind", "values"};
+  rm_steam_error_detail det;
+  double result = 0.0;
+  int32_t code;
+  SEXP res;
+  if (TYPEOF(labels) != VECSXP || XLENGTH(labels) != 3 ||
+      TYPEOF(values) != REALSXP || XLENGTH(values) != 2) {
+    Rf_error("property needs three identifiers and two values");
+  }
+  memset(&det, 0, sizeof det);
+  if (Rf_asLogical(text) == 1) {
+    int i;
+    for (i = 0; i < 3; i++) {
+      SEXP label = VECTOR_ELT(labels, i);
+      if (TYPEOF(label) != STRSXP || XLENGTH(label) != 1 || STRING_ELT(label, 0) == NA_STRING) {
+        Rf_error("property names must be one non-missing string");
+      }
+    }
+    code = rm_steam_property_text(CHAR(STRING_ELT(VECTOR_ELT(labels, 0), 0)),
+                                 CHAR(STRING_ELT(VECTOR_ELT(labels, 1), 0)), REAL(values)[0],
+                                 CHAR(STRING_ELT(VECTOR_ELT(labels, 2), 0)), REAL(values)[1], &result, &det);
+  } else {
+    int32_t ids[3];
+    int i;
+    for (i = 0; i < 3; i++) {
+      double id = Rf_asReal(VECTOR_ELT(labels, i));
+      if (!R_FINITE(id) || id < 0 || id > 14 || id != (double)(int32_t)id) {
+        Rf_error("property codes must be integers from 0 to 14");
+      }
+      ids[i] = (int32_t)id;
+    }
+    code = rm_steam_property(ids[0], ids[1], REAL(values)[0], ids[2], REAL(values)[1], &result, &det);
+  }
+  det.field[sizeof det.field - 1] = '\0';
+  res = PROTECT(named_list(names, 4));
+  SET_VECTOR_ELT(res, 0, Rf_ScalarInteger(code));
+  SET_VECTOR_ELT(res, 1, Rf_mkString(code == 0 ? "" : det.field));
+  SET_VECTOR_ELT(res, 2, Rf_mkString(rm_steam_error_kind_name(code)));
+  SET_VECTOR_ELT(res, 3, real_vector(&result, code == 0 ? 1 : 0));
+  UNPROTECT(1);
+  return res;
+}
+
 static const R_CallMethodDef CALLS[] = {
+    {"rm_function_count", (DL_FUNC)&rm_function_count, 0},
+    {"rm_summary_merge", (DL_FUNC)&rm_summary_merge, 2},
+    {"rm_property", (DL_FUNC)&rm_property, 3},
     {"rm_call", (DL_FUNC)&rm_call, 2},
     {"rm_propagate", (DL_FUNC)&rm_propagate, 4},
     {"rm_version", (DL_FUNC)&rm_version, 0},
