@@ -117,17 +117,17 @@ SKIP: {
         $expected_mean += $reference[$i][4] / @reference;
     }
     close_to( $replay->{stats}{summary}{mean}, $expected_mean, 1e-7, 'statistics oracle replay' );
-    my $half    = int( @reference / 2 );
-    my $chunk_a = call_batch_stats( 'thermal_conductivity', $half,
+    my $half     = int( @reference / 2 );
+    my $replay_a = call_batch_stats( 'thermal_conductivity', $half,
         [ [ @p[ 0 .. $half - 1 ] ], [ @t[ 0 .. $half - 1 ] ] ], {} )->{stats};
-    my $chunk_b = call_batch_stats(
+    my $replay_b = call_batch_stats(
         'thermal_conductivity', @p - $half,
         [ [ @p[ $half .. $#p ] ], [ @t[ $half .. $#t ] ] ],
         { first_row => $half }
     )->{stats};
-    close_to( summary_merge( $chunk_a->{summary}, $chunk_b->{summary} )->{mean},
+    close_to( summary_merge( $replay_a->{summary}, $replay_b->{summary} )->{mean},
         $expected_mean, 1e-7, 'summary merge oracle replay' );
-    close_to( stats_merge( $chunk_a, $chunk_b )->{summary}{mean},
+    close_to( stats_merge( $replay_a, $replay_b )->{summary}{mean},
         $expected_mean, 1e-7, 'stats merge oracle replay' );
     my $measured
         = thermal_conductivity( { value => 3, std_dev => 0.01 }, { value => 400, std_dev => 0.1 } );
