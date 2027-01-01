@@ -1547,7 +1547,8 @@ These functions expose the requested C entry points in f64. Existing f32 calls a
 
 ### `thermal_conductivity`
 
-- **In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.- **Call:** `thermal_conductivity(p, t)`.
+- **In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
+- **Call:** `thermal_conductivity(p, t)`.
 - **Inputs:** `p, t`.
 - **Result:** conductivity in W/(m K), or an uncertain record.
 - **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
