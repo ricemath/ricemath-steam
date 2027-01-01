@@ -141,10 +141,15 @@ fn language_pages_record_statistics_availability() {
 
     let perl = read("docs/perl.md");
     for name in ["call_batch_stats", "stats_merge", "summary_merge"] {
-        assert!(perl.contains(&format!("### `{name}`")), "Perl section: {name}");
         assert!(
-            !perl.lines().any(|line| line.starts_with("Not in this language:")
-                && line.split(": ").nth(1).unwrap().split(", ").any(|item| item == name)),
+            perl.contains(&format!("### `{name}`")),
+            "Perl section: {name}"
+        );
+        assert!(
+            !perl.lines().any(|line| {
+                line.strip_prefix("Not in this language: ")
+                    .is_some_and(|names| names.split(", ").any(|item| item == name))
+            }),
             "Perl lists implemented {name} as missing"
         );
     }
