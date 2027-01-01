@@ -140,6 +140,8 @@ def _assert_c_ratio(
         out_type = ctypes.c_double * 2
     elif isinstance(baseline, steam.State):
         out_type = _native.StateF64
+    elif isinstance(baseline, steam.Region):
+        out_type = ctypes.c_int32
     elif not isinstance(baseline, tuple):
         out_type = ctypes.c_double
     else:
@@ -251,10 +253,12 @@ def test_plain_and_ratio_do_not_import_numpy() -> None:
             "/usr/bin/env",
             "python3",
             "-c",
-            "import sys, pyrmathsteam as s; from fractions import Fraction; "
-            "assert 'numpy' not in sys.modules; "
-            "assert s.region1(3.0, 300.0) == s.region1(3, Fraction(300)); "
-            "assert 'numpy' not in sys.modules",
+            (
+                "import sys, pyrmathsteam as s; from fractions import Fraction; "
+                "assert 'numpy' not in sys.modules; "
+                "assert s.region1(3.0, 300.0) == s.region1(3, Fraction(300)); "
+                "assert 'numpy' not in sys.modules"
+            ),
         ],
         check=False,
         capture_output=True,
