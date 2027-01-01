@@ -256,8 +256,8 @@ the test hook was connected inside the export closures. F16 is repaired by
 matching the libm exponential and surface power evaluation in Go, removing
 `ulpBound`, and asserting exact equality in `TestFreshPointsBitEqual` and
 `TestTransportBitsAtEdges`. The strict fresh test failed for all three transport
-functions before repair. F3 is repaired by direct reading of the supplied IF97 release, Tables 5, 15,
-33 and 42. `release_verification_tables` replays all 72 printed values with only
+functions before repair. F3 is repaired by direct reading of the supplied IF97
+release, Tables 5, 15, 33 and 42. `release_verification_tables` replays all 72 printed values with only
 half the last printed digit as the bound. The rows are extracted by
 `tools/oracle/gen_release_tables.py` from the registered PDF; the recalled
 fixture column is unchanged.

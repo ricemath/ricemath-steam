@@ -51,8 +51,8 @@ strict Go comparison failed for each of the three transport functions; the
 sample-count and coefficient-coverage tests failed against the previous generated
 data. `open_findings_have_dispositions_and_evidence` failed against the old
 follow-up proposals. The release replay also failed before extraction because
-the source-derived rows were absent; its one-percent perturbation check rejects an incorrect result for
-every printed value. The focused commands above and
+the source-derived rows were absent; its one-percent perturbation check rejects
+an incorrect result for every printed value. The focused commands above and
 `cargo test --offline --locked -j 2 --test sverif` exercise the repairs.
 
 ## Release-table reproduction
