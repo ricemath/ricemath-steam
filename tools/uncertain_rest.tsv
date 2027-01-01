@@ -1,0 +1,8 @@
+#set crate ricemath_steam
+#set use crate::by_name::Property
+by_name::property	{crate}::by_name::Property::Density; {crate}::by_name::Property::Pressure; 10.0; {crate}::by_name::Property::Temperature; 700.0	-; -; 0.01; -; 0.7
+by_name::property_text	"D"; "P"; 10.0; "T"; 700.0	-; -; 0.01; -; 0.7
+ionization::ionization_pkw	300.0; 1000.0	0.3; 1.0
+ionization::ionization_pkw_pt	1.0; 300.0	0.001; 0.3
+ionization::ionization_pkw_saturated_liquid	300.0	0.3
+ionization::neutral_ph	1.0; 300.0	0.001; 0.3

@@ -512,6 +512,17 @@ function releaseProblems(release) {
   if (tokenLines.length !== 1 || !tokenLines[0].includes('steps.auth.outputs.token')) problems.push('CARGO_REGISTRY_TOKEN must come only from steps.auth.outputs.token');
   const step = publish.match(/ {6}- run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/);
   if (!step) problems.push('the token is not only in the env of the cargo publish step');
+  const semverIndex = publish.indexOf('obi1kenobi/cargo-semver-checks-action@');
+  const semverStepStart = publish.lastIndexOf('      - ', semverIndex);
+  const nextStep = publish.indexOf('\n      - ', semverIndex);
+  const semverStep = publish.slice(semverStepStart, nextStep < 0 ? undefined : nextStep);
+  const publishIndex = publish.indexOf('cargo publish');
+  if (semverIndex < 0
+      || !/uses: obi1kenobi\/cargo-semver-checks-action@[0-9a-f]{40} # \S+/.test(semverStep)
+      || !semverStep.includes('package: ricemath-steam')
+      || semverIndex > publishIndex) {
+    problems.push('publish-crate must check cargo semver compatibility before publishing');
+  }
   if (check.includes('tools/gate.sh')) problems.push('check job runs tools/gate.sh');
   for (const line of release.split('\n').filter((text) => text.includes('uses:'))) {
     if (!/^ +(- )?uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/.test(line)) problems.push('action is not pinned: ' + line);
@@ -531,11 +542,13 @@ test('release workflow publishes on a version tag through trusted publishing', (
   assert.ok(publish.includes("    if: startsWith(github.ref, 'refs/tags/v')\n"));
   assert.ok(publish.includes('id: exists'));
   assert.ok(publish.includes('curl -sf "https://index.crates.io/${LIB_CRATE_INDEX_PATH}"'));
-  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 2);
+  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 3);
+  const semverCheck = publish.indexOf('obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d');
+  assert.ok(semverCheck >= 0 && semverCheck < publish.indexOf('cargo publish'));
   assert.ok(publish.includes('rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9'));
   assert.ok(check.includes('cargo test --workspace --locked --release'));
   assert.ok(check.includes('cargo package --locked'));
-  assert.equal(release.split('\n').filter((line) => line.includes('uses:')).length, 7);
+  assert.equal(release.split('\n').filter((line) => line.includes('uses:')).length, 8);
 });
 
 test('a release workflow with a stored token, a token in check, id-token in check, no environment or the gate fails the check', () => {
@@ -550,4 +563,6 @@ test('a release workflow with a stored token, a token in check, id-token in chec
   assert.notEqual(releaseProblems(noEnvironment).length, 0);
   const gateInCheck = release.replace('      - run: cargo package --locked\n', '      - run: cargo package --locked\n      - run: tools/gate.sh\n');
   assert.notEqual(releaseProblems(gateInCheck).length, 0);
+  const noSemverCheck = release.replace(/      - name: Compatible with the version on crates\.io\n        if: steps\.exists\.outputs\.found == 'false'\n        uses: obi1kenobi\/cargo-semver-checks-action@[^\n]+\n        with:\n          package: ricemath-steam\n/, '');
+  assert.ok(releaseProblems(noSemverCheck).some((problem) => problem.includes('publish-crate')));
 });

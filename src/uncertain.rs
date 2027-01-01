@@ -3,7 +3,8 @@
 //! The plain functions do not use this module. A `_u` function takes one [`Measured`] number
 //! for each real input, in the order of the plain function, and returns an [`Uncertain`] result.
 //! The value has the same bits as the plain result. The standard deviation is
-//! `sqrt(sum g[i] g[j] u[i] u[j] r[i][j])` with the exact partial derivatives `g`.
+//! `sqrt(sum g[i] g[j] u[i] u[j] r[i][j])` with the partial derivatives `g`. The original forms use analytic derivatives;
+//! [`crate::uncertain_rest`] uses checked numerical slopes.
 //!
 //! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are shared
 //! by the ricemath libraries: they are the types of `ricemath_core::measured`, re-exported here.

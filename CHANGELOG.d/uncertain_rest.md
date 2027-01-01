@@ -1,0 +1,1 @@
+- Add 14 measured-input forms for property lookup, ionization and state pairs, with checked numerical slopes and per-field unavailable state results. Record the classification and variable-root-list exclusions.

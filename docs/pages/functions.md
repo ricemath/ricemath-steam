@@ -823,6 +823,7 @@ function of the same name.
 - `state_pv`: **Sources:** none is listed yet. The source is not yet read.
 - `state_hs`: **Sources:** none is listed yet. The source is not yet read.
 
+<<<<<<< HEAD
 ## Additional Perl C API functions
 
 Perl (`Math::RiceMath::Steam`) exposes the double precision functions
@@ -832,3 +833,9 @@ The measured and independent propagated conductivity forms use
 See [the Perl guide](../perl.md) for signatures, result fields, statistics options
 and runnable examples. State pairs use the C solvers; batch and statistics calls
 use the native table and merge routines.
+=======
+The Excel XLL also exposes `STEAM.PROPERTY` (integer property codes),
+`STEAM.PROPERTY_TEXT` (text names), `STEAM.FUNCTION_COUNT`, `STEAM.FUNCTION_ID`,
+`STEAM.FUNCTION_SHAPE` (a two-cell row of input and output counts), and `STEAM.VERSION`.
+See the [XLL guide](../excel-xll.md) for argument order, units and C bulk API exclusions.
+>>>>>>> 9ed003b9a7df54f07c21189b52c7b2c42845f6f0
