@@ -1,0 +1,1 @@
+- Add COBOL CALL forms and replay coverage for state pairs, ionization, property lookup, bulk statistics, registry and version; document six measured-struct ABI limitations and existing propagation alternatives.

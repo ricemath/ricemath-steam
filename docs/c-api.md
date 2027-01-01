@@ -6,7 +6,7 @@ This library tells you the properties of water and steam. A property is a measur
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout:
+The C library source is in this repository. Build it from a checkout:
 
 ```sh
 cargo build --release -p ricemath-steam-capi
@@ -1844,7 +1844,7 @@ These electrical and optical functions are available through the Rust API. This 
 
 ## Release notes
 
-- **0.1.1 (2026-12-13):** the C library is in this repository. It is not in a package registry. Build it from a checkout, as the Install section shows.
+- **0.1.1 (2026-12-13):** build the C library from a checkout, as the Install section shows.
 
 The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
 

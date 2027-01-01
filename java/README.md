@@ -8,7 +8,23 @@ This package is the Java version, in the package `com.ricemath.steam`. It uses t
 
 ## Install
 
-You need Java 22 or later. The package is not on Maven Central yet. Until then, build it from the source. You need the Rust tools.
+You need Java 22 or later. Install the package with Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-steam</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or with Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-steam:0.1.2'
+```
+
+If the registry does not have this version, build it from the source. You need the Rust tools.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-steam.git
@@ -28,24 +44,6 @@ java --enable-native-access=ALL-UNNAMED \
 ```
 
 The system property `ricemath.steam.lib` names the C library.
-
-When the package is on Maven Central, this command installs it:
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-steam</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-steam:0.1.2'
-```
 
 The jar will hold the C library for each platform, so you install no C library. Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.steam.lib`.
 
@@ -839,7 +837,7 @@ Plain calls do not change. A method with several outputs gives an `UncertainStat
 
 Newest first. The Java package uses the version of the Rust crate. Version 0 makes no stability promise.
 
-- **Unreleased:** The Java package is in this repository. It is not in a package registry. Build it from a checkout.
+- **Unreleased:** Install with the Maven or Gradle command in the Install section. If the registry does not have this version, build it from a checkout.
 
 The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
 
