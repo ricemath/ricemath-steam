@@ -79,7 +79,7 @@ func transportHigh(x float64) float64 {
 	return math.Float64frombits(math.Float64bits(x) & 0xffffffff00000000)
 }
 
-// surfacePower computes x^1.256 for the positive tau values reachable from the
+// surfaceLog computes split log2(x) for the positive tau values reachable from the
 // checked surface-tension temperatures. These are normal, below one, and their
 // powers are normal, so general pow sign/overflow/subnormal branches are absent.
 func surfaceLog(x float64) (float64, float64) {
