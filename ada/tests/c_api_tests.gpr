@@ -1,0 +1,20 @@
+with "../ricemath_steam.gpr";
+project C_API_Tests is
+   Obj := external ("RICEMATH_ADA_OBJ", "obj");
+   for Source_Dirs use (".");
+   for Object_Dir use Obj & "/c-api";
+   for Exec_Dir use Obj & "/c-api";
+   for Main use ("c_api_replay.adb");
+   for Create_Missing_Dirs use "True";
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa",
+         "-gnatVF", "-gnaty", "-ffp-contract=off", "-O1");
+   end Compiler;
+   package Linker is
+      for Default_Switches ("Ada") use
+        (C_API_Tests'Project_Dir &
+         "../../target/release/libricemath_steam_capi.a",
+         "-ldl", "-lpthread", "-lm");
+   end Linker;
+end C_API_Tests;
