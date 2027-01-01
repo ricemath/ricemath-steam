@@ -63,6 +63,7 @@ All inputs and results are double precision. The table lists arguments in call o
 The direct region functions do not check phase boundaries: region 1 does not check the saturation side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary. `STATE_PT` excludes region 3; use `REGION3` with density or `REGION3_PT` in its supercritical range. `STATE_PH`, `STATE_PS` and `THERMAL_COEFFICIENTS_PT` cover regions 1 and 2 only; the region 5 inverse functions have separate names. Quality and wet properties use saturation through 623.15 K. `VISCOSITY` uses the industrial form, with no critical enhancement. The background conductivity also omits critical enhancement; the caller must choose a physically valid density and temperature.
 
 The C bulk calls and merge operations are excluded from the worksheet API. `call_batch` requires caller-owned pointer arrays and mutable result and status buffers. `call_batch_stats` and `stats_merge` require statistics records with pointer-backed histogram and group buffers. `summary_merge` requires a summary record with private integer state. Worksheet cells cannot pass these C records or writable buffers. Use the scalar UDFs for each row. The technical reasons are registered in [language coverage](language-coverage.md).
+Not in this language: call_batch, call_batch_f32, call_batch_stats, merge_statistics
 
 ### Property lookup and catalogue
 
