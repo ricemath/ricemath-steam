@@ -1547,8 +1547,7 @@ These functions expose the requested C entry points in f64. Existing f32 calls a
 
 ### `thermal_conductivity`
 
-- **In plain words:** Includes the native critical enhancement. A number mixed with a {value, std_dev} record uses independent-input propagation and returns value, std_dev and gradient; all-exact records have zero standard deviation. Invalid inputs throw.
-- **Call:** `thermal_conductivity(p, t)`.
+- **In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.- **Call:** `thermal_conductivity(p, t)`.
 - **Inputs:** `p, t`.
 - **Result:** conductivity in W/(m K), or an uncertain record.
 - **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
@@ -1563,4 +1562,4 @@ These functions expose the requested C entry points in f64. Existing f32 calls a
   0.684559683
   ```
 
-- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units. Includes the native critical enhancement. A number mixed with a {value, std_dev} record uses independent-input propagation and returns value, std_dev and gradient; all-exact records have zero standard deviation. Invalid inputs throw.

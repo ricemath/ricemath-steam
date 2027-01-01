@@ -785,11 +785,7 @@ bin edges. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-st
 The 45 functions of the bulk table are available as one call for a whole column in R (`steam_bulk`),
 MATLAB (`ricemath_steam_bulk`), Fortran (`steam_bulk`), Go (`steamcgo.Bulk`) JavaScript (`bulk` of
 the wasm module), Java (`Steam.bulk`) and C# (`Steam.Bulk`), as in Rust, C and Python. Each row uses the plain function of the same name, so the
-<<<<<<< HEAD
-sources below are the sources of the row. Ada, COBOL and Excel do not have the bulk call yet, and list `call_batch_stats` and `merge_statistics` as missing.
-=======
-sources below are the sources of the row. COBOL exposes the bulk call and merges directly with `CALL STATIC` (see above). Ada, Perl and Excel do not have the bulk call yet, and list `call_batch_stats` and `merge_statistics` as missing.
->>>>>>> 1b9f5f2794414d771b0c33db9a03fde277e99d3a
+sources below are the sources of the row. COBOL exposes the bulk call and merges directly with `CALL STATIC` (see above). Perl exposes `call_batch`, `call_batch_stats`, `summary_merge` and `stats_merge`. Ada and Excel do not have the bulk call yet, and list `call_batch_stats` and `merge_statistics` as missing.
 
 ## Sources of the other functions of the bulk table
 
