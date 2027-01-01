@@ -10,6 +10,7 @@ import inspect
 import math
 import operator
 import re
+import subprocess
 from fractions import Fraction
 from pathlib import Path
 
@@ -67,6 +68,8 @@ def _arguments(row: dict[str, str]) -> list[object]:
     text = text.replace("Property::Temperature", "0")
 
     def value(node: ast.expr) -> object:
+        if isinstance(node, ast.Name) and node.id == "D":
+            return "D"
         if isinstance(node, ast.Constant):
             return (
                 node.value
@@ -134,6 +137,9 @@ def test_each_list_example(row: dict[str, str]) -> None:
     name = ALIASES.get(row["function"], row["function"])
     params, real, single, ratio, _integer = FORMS[name]
     exact = _arguments(row)
+    exact = [
+        int(v) if i not in real and isinstance(v, Fraction) else v for i, v in enumerate(exact)
+    ]
     plain = [
         float(v) if i in real else int(v) if isinstance(v, Fraction) else v
         for i, v in enumerate(exact)
@@ -152,7 +158,9 @@ def test_each_list_example(row: dict[str, str]) -> None:
         out_type = _native.WholeStateF64
     elif name == "pressures_ts":
         out_type = ctypes.c_double * 2
-    elif name in ("property_code", "property_text"):
+    elif isinstance(baseline, steam.State):
+        out_type = _native.StateF64
+    elif not isinstance(baseline, tuple):
         out_type = ctypes.c_double
     else:
         out_type = _native.OUTPUTS[cbase]
@@ -176,10 +184,22 @@ def test_each_list_example(row: dict[str, str]) -> None:
         assert baseline == tuple(v for v in out if not math.isnan(v))
     elif name != "steam_state":
         assert _flatten(baseline) == _flatten(out)
+    else:
+        assert _flatten(baseline.state) == _flatten(out.state)
+        assert baseline.phase == out.phase
+        assert baseline.region == out.region
+        assert baseline.viscosity == out.viscosity
     # Exercise both single dispatch and the retained explicit spelling.
     numpy = pytest.importorskip("numpy")
     narrow = [numpy.float32(v) if i in real else v for i, v in enumerate(plain)]
     assert function(*narrow) == getattr(steam, name + "_f32")(*plain)
+    bad = list(plain)
+    bad[real[0]] = 2**53 + 1
+    with pytest.raises(ValueError, match="exact"):
+        function(*bad)
+    bad[real[0]] = True
+    with pytest.raises(TypeError, match="bool"):
+        function(*bad)
     assert single
     assert ratio
     assert params
@@ -214,3 +234,20 @@ def test_generated_dispatch_uses_requested_backend() -> None:
     numpy = pytest.importorskip("numpy")
     function(numpy.float32(3), numpy.float32(300))
     assert calls == ["plain", "plain", "single"]
+
+
+def test_plain_and_ratio_do_not_import_numpy() -> None:
+    """Given a clean interpreter, when scalar forms run, then NumPy stays unloaded."""
+    code = (
+        "import sys, pyrmathsteam as s; from fractions import Fraction; "
+        "assert 'numpy' not in sys.modules; "
+        "assert s.region1(3.0, 300.0) == s.region1(3, Fraction(300)); "
+        "assert 'numpy' not in sys.modules"
+    )
+    done = subprocess.run(
+        ["/usr/bin/env", "python3", "-c", code],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr
