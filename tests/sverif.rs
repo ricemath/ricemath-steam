@@ -1,8 +1,8 @@
 //! SVERIF-2: fresh oracle points and the edge, property and error checks of docs/sverif/dod.md.
 //!
 //! The rows of `tests/sverif/generated/fresh_points.tsv` come from `tools/sverif/fresh_points.py`
-//! (mpmath, route O). Tests marked `#[ignore = "SVERIF F<n>: ..."]` name a finding of
-//! `docs/sverif/report.md` and fail on purpose with the code of the base.
+//! (mpmath, route O). Release verification rows are extracted independently from the
+//! registered IF97 release by `tools/oracle/gen_release_tables.py` (route T).
 
 mod common;
 
@@ -1617,7 +1617,8 @@ fn open_findings_have_dispositions_and_evidence() {
     ))
     .unwrap();
     for evidence in [
-        "F3 | blocked",
+        "F3 | repaired",
+        "release_verification_tables",
         "F15 | repaired",
         "F16 | repaired",
         "D2.2",
@@ -1636,4 +1637,33 @@ fn open_findings_have_dispositions_and_evidence() {
             "missing disposition or evidence: {evidence}"
         );
     }
+}
+
+// Given the release tables, when all twelve states are evaluated, then every property
+// agrees within half of its last printed digit, without an oracle-error allowance.
+#[test]
+fn release_verification_tables() {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/release_tables.tsv"
+    ))
+    .expect("generate release tables from the registered IF97 PDF");
+    let mut counts = [0; 4];
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        let f: Vec<_> = line.split('\t').collect();
+        assert_eq!(f.len(), 6, "{line}");
+        let index = ["region1", "region2", "region3", "region5"]
+            .iter()
+            .position(|&name| name == f[0])
+            .expect("a release region");
+        let number = |i: usize| f[i].parse::<f64>().expect("release number");
+        let actual = call(f[0], f[3], &[number(1), number(2)]).expect("release state");
+        let (printed, half_digit) = (number(4), number(5));
+        assert!(half_digit > 0.0 && half_digit.is_finite(), "{line}");
+        assert!((actual - printed).abs() <= half_digit, "{line}: {actual}");
+        // A one percent error must be detected by this printed-digit bound.
+        assert!((actual * 1.01 - printed).abs() > half_digit, "{line}");
+        counts[index] += 1;
+    }
+    assert_eq!(counts, [18; 4], "three states with six properties per region");
 }
