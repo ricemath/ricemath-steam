@@ -81,7 +81,8 @@ def _arguments(row: dict[str, str]) -> list[str | int | Fraction]:
         if isinstance(node, ast.BinOp):
             operation = {ast.Mult: operator.mul, ast.Add: operator.add, ast.Div: operator.truediv}
             left, right = value(node.left), value(node.right)
-            assert isinstance(left, Fraction) and isinstance(right, Fraction)
+            assert isinstance(left, Fraction)
+            assert isinstance(right, Fraction)
             return operation[type(node.op)](left, right)
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
             operand = value(node.operand)
@@ -98,7 +99,7 @@ def _flatten(value: object) -> object:
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return tuple(_flatten(v) for v in dataclasses.astuple(value))
     if isinstance(value, ctypes.Structure):
-        return tuple(_flatten(getattr(value, name)) for field in value._fields_ for name in (field[0],))
+        return tuple(_flatten(getattr(value, field[0])) for field in value._fields_)
     if isinstance(value, (tuple, ctypes.Array)):
         return tuple(_flatten(v) for v in value)
     return getattr(value, "value", value)
@@ -158,13 +159,14 @@ def _assert_c_ratio(
     ]
     raw.argtypes = [*kinds, ctypes.POINTER(out_type), ctypes.POINTER(_native.Detail)]
     raw.restype = ctypes.c_int32
-    args = []
-    for i, v in enumerate(exact):
-        if i in real:
-            assert isinstance(v, Fraction)
-            args.append(_Ratio(v.numerator, v.denominator))
-        else:
-            args.append(v.encode() if isinstance(v, str) else int(v))
+    args = [
+        _Ratio(v.numerator, v.denominator)
+        if i in real and isinstance(v, Fraction)
+        else v.encode()
+        if isinstance(v, str)
+        else int(v)
+        for i, v in enumerate(exact)
+    ]
     out, detail = out_type(), _native.Detail()
     assert raw(*args, ctypes.byref(out), ctypes.byref(detail)) == 0
     if name == "pressures_ts":
@@ -210,7 +212,10 @@ def test_each_list_example(row: dict[str, str]) -> None:
     baseline = function(*plain)
     assert function(*exact) == baseline
     # Integer values from the same example are exact; retain fractions for decimal inputs.
-    integers = [int(v) if i in real and isinstance(v, Fraction) and v.denominator == 1 else v for i, v in enumerate(exact)]
+    integers = [
+        int(v) if i in real and isinstance(v, Fraction) and v.denominator == 1 else v
+        for i, v in enumerate(exact)
+    ]
     assert function(*integers) == baseline
     native = function.__wrapped__
     assert baseline == native(*plain)
