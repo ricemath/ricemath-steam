@@ -85,10 +85,32 @@ Caught invalid_input on p
 
 ## Functions
 
-Each function has a single precision twin with the suffix `_f32` (see [Number types](#number-types)). Units for all functions: `p` pressure in MPa, `t` temperature in K, `rho` density in kg/m³, `h` enthalpy in kJ/kg, `s` entropy in kJ/(kg K), `x` vapor mass fraction with no unit.
+The original functions have a single precision twin with the suffix `_f32`; the additional C API functions below use double precision (see [Number types](#number-types)). Units for all functions: `p` pressure in MPa, `t` temperature in K, `rho` density in kg/m³, `h` enthalpy in kJ/kg, `s` entropy in kJ/(kg K), `x` vapor mass fraction with no unit.
 
 | Functions | Arguments | Result |
 |---|---|---|
+| `function_count` | `no arguments` | number of native batch functions |
+| `function_id` | `name` | integer id; -4 for an unknown name |
+| `function_shape` | `id` | array reference [input count, output count] |
+| `call_batch` | `function, rows, input columns` | hash reference with outputs and row_status |
+| `call_batch_stats` | `function, rows, input columns, options` | batch hash with an additional stats record |
+| `summary_merge` | `target, other` | the target summary, updated in place |
+| `stats_merge` | `target, other` | the target statistics record, updated in place |
+| `ionization_pkw` | `t, rho` | pKw |
+| `ionization_pkw_pt` | `p, t` | pKw |
+| `ionization_pkw_saturated_liquid` | `t` | pKw |
+| `neutral_ph` | `p, t` | neutral pH |
+| `pressures_ts` | `t, s` | array reference of two pressures in MPa |
+| `property_text` | `output, input1, value1, input2, value2` | the selected numeric property |
+| `state_hs` | `h, s` | state hash reference |
+| `state_pv` | `p, v` | state hash reference |
+| `state_px` | `p, x` | state hash reference |
+| `state_trho` | `t, rho` | state hash reference |
+| `state_ts` | `t, s` | state hash reference |
+| `state_tv` | `t, v` | state hash reference |
+| `state_tx` | `t, x` | state hash reference |
+| `steam_state` | `p, t` | whole-state hash reference |
+| `thermal_conductivity` | `p, t` | conductivity in W/(m K), or an uncertain record |
 | [`b23_pressure`](#b23_pressure), `b23_pressure_f32` | `t` | B23 boundary pressure (MPa) |
 | [`b23_temperature`](#b23_temperature), `b23_temperature_f32` | `p` | B23 boundary temperature (K) |
 | [`thermal_conductivity_background`](#thermal_conductivity_background), `thermal_conductivity_background_f32` | `rho, t` | Background conductivity (W/(m K)); no critical enhancement |
@@ -1066,8 +1088,7 @@ A failed call throws an object. It is derived from `Math::RiceMath::Steam::Error
 The Perl result is the result of the C library, which is the result of the Rust code. The `_f32` functions keep the rounding of the C library. The tests compare the Perl results, bit for bit, with the Rust results for many test points, and they compare the error details too. The test points do not cover every possible input. The measured error of each function is in the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, call_batch, call_batch_f32, call_batch_stats, merge_statistics
-Not in this language yet: `thermal_conductivity`.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, call_batch_f32, merge_statistics
 
 ## Release notes
 
@@ -1098,3 +1119,447 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Additional double precision functions
+
+These functions expose the requested C entry points in f64. Existing f32 calls are unchanged.
+
+### `function_count`
+
+- **In plain words:** The C function table determines the count.
+- **Call:** `function_count(no arguments)`.
+- **Inputs:** `no arguments`.
+- **Result:** number of native batch functions.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(function_count);
+  printf "%.9g\n", function_count();
+  ```
+
+  ```text
+  45
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `function_id`
+
+- **In plain words:** Looks up the native function table.
+- **Call:** `function_id(name)`.
+- **Inputs:** `name`.
+- **Result:** integer id; -4 for an unknown name.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(function_id);
+  printf "%.9g\n", function_id("saturation_pressure");
+  ```
+
+  ```text
+  2
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `function_shape`
+
+- **In plain words:** Reads the native table; an unknown id throws.
+- **Call:** `function_shape(id)`.
+- **Inputs:** `id`.
+- **Result:** array reference [input count, output count].
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(function_shape);
+  printf "%.9g\n", function_shape(0)->[0];
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `call_batch`
+
+- **In plain words:** Each input column has rows values or one broadcast value. Outputs are columns in C order. Bad rows have NaN outputs and a nonzero status. Invalid shape throws.
+- **Call:** `call_batch(function, rows, input columns)`.
+- **Inputs:** `function, rows, input columns`.
+- **Result:** hash reference with outputs and row_status.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(call_batch);
+  printf "%.9g\n", call_batch("saturation_pressure", 2, [[300,400]])->{row_status}[0];
+  ```
+
+  ```text
+  0
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `call_batch_stats`
+
+- **In plain words:** Options: column (default 0), first_row (default 0), limits (up to 16), histogram [bins, low, high], groups (ids indexed by absolute row), n_groups (up to 64). The stats record has summary, below, at_or_above, bin_counts, hist_below, hist_above and groups. Summary has count, failed, mean, variance, std_dev, min, max, has_min, has_max, min_row and max_row. Keep native and buffers private for merging.
+- **Call:** `call_batch_stats(function, rows, input columns, options)`.
+- **Inputs:** `function, rows, input columns, options`.
+- **Result:** batch hash with an additional stats record.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(call_batch_stats);
+  printf "%.9g\n", call_batch_stats("saturation_pressure", 2, [[300,400]], {})->{stats}{summary}{count};
+  ```
+
+  ```text
+  2
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `summary_merge`
+
+- **In plain words:** Accepts summary records returned by call_batch_stats; combines the native running state. Invalid records throw.
+- **Call:** `summary_merge(target, other)`.
+- **Inputs:** `target, other`.
+- **Result:** the target summary, updated in place.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(call_batch_stats summary_merge);
+  printf "%.9g\n", summary_merge(call_batch_stats("saturation_pressure",1,[[300]],{})->{stats}{summary},call_batch_stats("saturation_pressure",1,[[400]],{first_row=>1})->{stats}{summary})->{count};
+  ```
+
+  ```text
+  2
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `stats_merge`
+
+- **In plain words:** Accepts records returned by call_batch_stats with equal limits, histogram and group shapes. Shape mismatch throws. Use first_row to preserve absolute row numbers for chunks.
+- **Call:** `stats_merge(target, other)`.
+- **Inputs:** `target, other`.
+- **Result:** the target statistics record, updated in place.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(call_batch_stats stats_merge);
+  printf "%.9g\n", stats_merge(call_batch_stats("saturation_pressure",1,[[300]],{})->{stats},call_batch_stats("saturation_pressure",1,[[400]],{first_row=>1})->{stats})->{summary}{count};
+  ```
+
+  ```text
+  2
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `ionization_pkw`
+
+- **In plain words:** Temperature in K; density in kg/m³. Calls the C ionization equation. Invalid inputs throw.
+- **Call:** `ionization_pkw(t, rho)`.
+- **Inputs:** `t, rho`.
+- **Result:** pKw.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(ionization_pkw);
+  printf "%.9g\n", ionization_pkw(300,1000);
+  ```
+
+  ```text
+  13.9066723
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `ionization_pkw_pt`
+
+- **In plain words:** Pressure in MPa and temperature in K. Density comes from the native state solver. Invalid inputs throw.
+- **Call:** `ionization_pkw_pt(p, t)`.
+- **Inputs:** `p, t`.
+- **Result:** pKw.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(ionization_pkw_pt);
+  printf "%.9g\n", ionization_pkw_pt(0.1,300);
+  ```
+
+  ```text
+  13.9336545
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `ionization_pkw_saturated_liquid`
+
+- **In plain words:** Temperature in K; evaluates the native saturated-liquid density. Invalid inputs throw.
+- **Call:** `ionization_pkw_saturated_liquid(t)`.
+- **Inputs:** `t`.
+- **Result:** pKw.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(ionization_pkw_saturated_liquid);
+  printf "%.9g\n", ionization_pkw_saturated_liquid(300);
+  ```
+
+  ```text
+  13.9339928
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `neutral_ph`
+
+- **In plain words:** Pressure in MPa and temperature in K. Returns half the native pKw. Invalid inputs throw.
+- **Call:** `neutral_ph(p, t)`.
+- **Inputs:** `p, t`.
+- **Result:** neutral pH.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(neutral_ph);
+  printf "%.9g\n", neutral_ph(0.1,300);
+  ```
+
+  ```text
+  6.96682725
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `pressures_ts`
+
+- **In plain words:** Temperature in K, entropy in kJ/(kg K). The second value is NaN when there is one root. Invalid inputs throw.
+- **Call:** `pressures_ts(t, s)`.
+- **Inputs:** `t, s`.
+- **Result:** array reference of two pressures in MPa.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(pressures_ts state_pt);
+  printf "%.9g\n", pressures_ts(400,state_pt(3,400)->{s})->[0];
+  ```
+
+  ```text
+  3
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `property_text`
+
+- **In plain words:** Uses native textual property names, such as H, P and T, and the usual IF97 units. Invalid names or values throw.
+- **Call:** `property_text(output, input1, value1, input2, value2)`.
+- **Inputs:** `output, input1, value1, input2, value2`.
+- **Result:** the selected numeric property.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(property_text);
+  printf "%.9g\n", property_text("H","P",3,"T",400);
+  ```
+
+  ```text
+  534.835436
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `state_hs`
+
+- **In plain words:** Enthalpy in kJ/kg and entropy in kJ/(kg K). Uses the native inverse solver. Ambiguous or invalid inputs throw.
+- **Call:** `state_hs(h, s)`.
+- **Inputs:** `h, s`.
+- **Result:** state hash reference.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(state_hs state_pt);
+  printf "%.9g\n", state_hs(state_pt(3,400)->{h},state_pt(3,400)->{s})->{t};
+  ```
+
+  ```text
+  400
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `state_pv`
+
+- **In plain words:** Pressure in MPa and specific volume in m³/kg. Uses the native inverse solver. Ambiguous or invalid inputs throw.
+- **Call:** `state_pv(p, v)`.
+- **Inputs:** `p, v`.
+- **Result:** state hash reference.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(state_pt state_pv);
+  printf "%.9g\n", state_pv(3,state_pt(3,400)->{v})->{t};
+  ```
+
+  ```text
+  400
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `state_px`
+
+- **In plain words:** Pressure in MPa and vapor mass fraction from 0 to 1. Uses the native saturation mixture. Invalid inputs throw.
+- **Call:** `state_px(p, x)`.
+- **Inputs:** `p, x`.
+- **Result:** state hash reference.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(state_px);
+  printf "%.9g\n", state_px(1,0.5)->{t};
+  ```
+
+  ```text
+  453.035632
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `state_trho`
+
+- **In plain words:** Temperature in K and density in kg/m³. Uses the native inverse solver. Ambiguous or invalid inputs throw.
+- **Call:** `state_trho(t, rho)`.
+- **Inputs:** `t, rho`.
+- **Result:** state hash reference.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(state_pt state_trho);
+  printf "%.9g\n", state_trho(400,state_pt(3,400)->{rho})->{p};
+  ```
+
+  ```text
+  3
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `state_ts`
+
+- **In plain words:** Temperature in K and entropy in kJ/(kg K). Ambiguity throws with both pressure roots in the error detail.
+- **Call:** `state_ts(t, s)`.
+- **Inputs:** `t, s`.
+- **Result:** state hash reference.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(state_pt state_ts);
+  printf "%.9g\n", state_ts(400,state_pt(3,400)->{s})->{p};
+  ```
+
+  ```text
+  3
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `state_tv`
+
+- **In plain words:** Temperature in K and specific volume in m³/kg. Uses the native inverse solver. Ambiguous or invalid inputs throw.
+- **Call:** `state_tv(t, v)`.
+- **Inputs:** `t, v`.
+- **Result:** state hash reference.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(state_pt state_tv);
+  printf "%.9g\n", state_tv(400,state_pt(3,400)->{v})->{p};
+  ```
+
+  ```text
+  3
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `state_tx`
+
+- **In plain words:** Temperature in K and vapor mass fraction from 0 to 1. Uses the native saturation mixture. Invalid inputs throw.
+- **Call:** `state_tx(t, x)`.
+- **Inputs:** `t, x`.
+- **Result:** state hash reference.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(state_tx);
+  printf "%.9g\n", state_tx(400,0.5)->{p};
+  ```
+
+  ```text
+  0.245753186
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `steam_state`
+
+- **In plain words:** Pressure in MPa and temperature in K. Includes phase, region, state, viscosity, thermal_conductivity, saturation_temperature, saturation_pressure and difference_to_saturation. Absent optional fields are undef. The nested state has p, t, rho, v, u, h, s, cp, cv and w. Invalid inputs throw.
+- **Call:** `steam_state(p, t)`.
+- **Inputs:** `p, t`.
+- **Result:** whole-state hash reference.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(steam_state);
+  printf "%.9g\n", steam_state(3,400)->{region};
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units.
+
+### `thermal_conductivity`
+
+- **In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
+- **Call:** `thermal_conductivity(p, t)`.
+- **Inputs:** `p, t`.
+- **Result:** conductivity in W/(m K), or an uncertain record.
+- **Errors:** Native input and range errors use the existing Perl exceptions; bulk shape errors throw a message with the native code.
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::Steam qw(thermal_conductivity);
+  printf "%.9g\n", thermal_conductivity(3,400);
+  ```
+
+  ```text
+  0.684559683
+  ```
+
+- **Method:** Calls the corresponding C entry point and keeps its numerical method and units. Includes the native critical enhancement. A number mixed with a {value, std_dev} record uses independent-input propagation and returns value, std_dev and gradient; all-exact records have zero standard deviation. Invalid inputs throw.
