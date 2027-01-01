@@ -119,3 +119,28 @@ test_that("R test duration: the uncertain call is fast", {
 })
 
 withr_cleanup()
+
+# Given generated conductivity references and measured inputs, when R dispatches the call,
+# then the nominal result agrees and shared uncertainty cancels in a repeated call.
+test_that("conductivity uses the measured scalar propagation path", {
+  root <- normalizePath(file.path(testthat::test_path(), "..", "..", ".."), mustWork = FALSE)
+  path <- file.path(root, "tests", "data", "conductivity_critical.tsv")
+  skip_if_not(file.exists(path), "reference data not in this tree")
+  rows <- readLines(path)
+  rows <- strsplit(rows[startsWith(rows, "thermal_conductivity\t")], "\t", fixed = TRUE)
+  n <- 0L
+  for (f in rows) {
+    if (f[4] != "-") next
+    p <- as.numeric(f[2]); t <- as.numeric(f[3]); want <- as.numeric(f[5])
+    x <- make_u(p, c(pressure = 0.000001))
+    y <- make_u(t, c(temperature = 0.000001))
+    got <- suppressWarnings(thermal_conductivity(x, y))
+    expect_s3_class(got, "measured")
+    expect_lte(abs(nominal_value(got) - want), as.numeric(f[6]) * abs(want))
+    expect_gt(std_dev(got), 0)
+    expect_equal(std_dev(got - suppressWarnings(thermal_conductivity(x, y))), 0)
+    expect_equal(nominal_value(suppressWarnings(thermal_conductivity(x, t))), thermal_conductivity(p, t))
+    n <- n + 1L
+  }
+  expect_gt(n, 0L)
+})
