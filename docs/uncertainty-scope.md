@@ -401,3 +401,19 @@ both have a `Measured` form. `state_ph`, `state_ps` and `thermal_coefficients_pt
 by the implicit function rule on the forward state. The test `tests/ada_uncertain_coverage.rs` (in the gate)
 reads the header and fails when a function has no Ada overload and no reason. The Ada forms take no correlation
 matrix.
+
+## Remaining measured-input state forms
+
+This handwritten addendum records the later `uncertain_rest` APIs.
+Their marginal deviations do not encode output correlations.
+
+| Function | Decision | Range | Seam handling |
+|---|---|---|---|
+| `uncertain_rest::state_from_u` | in scope | Same as `state_from` | Checked slopes; undefined or inconsistent fields unavailable |
+| `uncertain_rest::state_px_u` | in scope | Same as `state_px` | Checked slopes; undefined or inconsistent fields unavailable |
+| `uncertain_rest::state_tx_u` | in scope | Same as `state_tx` | Checked slopes; undefined or inconsistent fields unavailable |
+| `uncertain_rest::state_ts_u` | in scope | Same as `state_ts` | Checked slopes; undefined or inconsistent fields unavailable |
+| `uncertain_rest::state_tv_u` | in scope | Same as `state_tv` | Checked slopes; undefined or inconsistent fields unavailable |
+| `uncertain_rest::state_trho_u` | in scope | Same as `state_trho` | Checked slopes; undefined or inconsistent fields unavailable |
+| `uncertain_rest::state_pv_u` | in scope | Same as `state_pv` | Checked slopes; undefined or inconsistent fields unavailable |
+| `uncertain_rest::state_hs_u` | in scope | Same as `state_hs` | Checked slopes; undefined or inconsistent fields unavailable |

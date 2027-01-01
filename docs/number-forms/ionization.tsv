@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-ionization_pkw	yes	native	-	rounded	yes		300.0_f64, 1000.0	uncertain: to do
-ionization_pkw_pt	yes	native	-	rounded	yes		0.1_f64, 298.15	uncertain: to do
-ionization_pkw_saturated_liquid	yes	native	-	rounded	yes		298.15_f64	uncertain: to do
-neutral_ph	yes	native	-	rounded	yes		0.1_f64, 298.15	uncertain: to do
+ionization_pkw	yes	native	yes	rounded	yes		300.0_f64, 1000.0	
+ionization_pkw_pt	yes	native	yes	rounded	yes		0.1_f64, 298.15	
+ionization_pkw_saturated_liquid	yes	native	yes	rounded	yes		298.15_f64	
+neutral_ph	yes	native	yes	rounded	yes		0.1_f64, 298.15	
