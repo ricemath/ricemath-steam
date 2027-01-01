@@ -1,0 +1,1 @@
+- Add fixed-seed ordering and thermodynamic identity laws for background conductivity, region 1 and metastable region 2, and record the existing region 3 round-trip law.
