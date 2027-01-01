@@ -1,12 +1,107 @@
 # Exact numbers: integer ratios, one rounding; cited marks measurements, exact-ok marks limits.
 """Check Rust decimal tokens without rounding their decimal values to binary floats."""
 
-import sys
+import argparse
+import re
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TOKEN = re.compile(
+    r'(?P<raw>(?:br|cr|r)(?P<hash>\#*)"[\s\S]*?"(?P=hash))'
+    r'|(?P<string>(?:b|c)?"(?:\\[\s\S]|[^"\\])*")'
+    r"|(?P<char>b?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|.)|[^'\\\n])')"
+    r"|(?P<block>/\*)|(?P<comment>//[^\n]*)"
+    r"|(?P<ident>[^\W\d]\w*)"
+    r"|(?P<number>0[xob][0-9a-fA-F_]+(?:[iu](?:8|16|32|64|128|size))?"
+    r"|[0-9][0-9_]*(?:\.(?![.\w])|\.[0-9][0-9_]*)?"
+    r"(?:[eE][+-]?[0-9][0-9_]*)?(?:_?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size)))?)"
+    r"|(?P<other>\S)",
+)
+
+
+def block_end(text: str, start: int) -> int:
+    """Find the end of a possibly nested block comment."""
+    depth = 1
+    cursor = start + 2
+    while depth and cursor < len(text):
+        pair = text[cursor : cursor + 2]
+        if pair in {"/*", "*/"}:
+            depth += 1 if pair == "/*" else -1
+            cursor += 2
+        else:
+            cursor += 1
+    return cursor
+
+
+def lex(text: str) -> tuple[str, dict[int, str], dict[int, list[str]]]:
+    """Mask comments and quoted tokens, preserving line positions and number tokens."""
+    code = list(text)
+    comments: dict[int, str] = {}
+    numbers: dict[int, list[str]] = {}
+    cursor, line = 0, 1
+    previous = ""
+    while match := TOKEN.search(text, cursor):
+        line += text[cursor : match.start()].count("\n")
+        kind = match.lastgroup
+        end = block_end(text, match.start()) if kind == "block" else match.end()
+        value = text[match.start() : end]
+        if kind in {"raw", "string", "char", "block", "comment"}:
+            if kind == "comment":
+                comments[line] = value[2:].strip()
+            code[match.start() : end] = ["\n" if c == "\n" else " " for c in value]
+        else:
+            if kind == "number" and previous != ".":
+                numbers.setdefault(line, []).append(value)
+            previous = value
+        line += value.count("\n")
+        cursor = end
+    return "".join(code), comments, numbers
+
+
+def is_inexact(literal: str) -> bool:
+    """Test the exact decimal rational's denominator without binary rounding."""
+    if literal.startswith(("0x", "0o", "0b")):
+        return False
+    value = re.sub(r"_?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size))$", "", literal)
+    if not any(c in value for c in ".eE") and not re.search(r"f(?:32|64)$", literal):
+        return False
+    denominator = Fraction(value.replace("_", "")).denominator
+    return bool(denominator & (denominator - 1))
+
+
+def mark(comment: str) -> tuple[str, str]:
+    """Recognize only a directive at the start of a real line comment."""
+    directive, separator, reason = comment.partition(":")
+    if separator and directive in {"cited", "exact-ok", "cited-begin", "exact-ok-begin"}:
+        return directive, reason.strip()
+    if comment in {"cited-end", "exact-ok-end"}:
+        return comment, "end"
+    return "", ""
 
 
 def check_text(text: str, path: str) -> list[str]:
     """Return exact-number diagnostics for Rust source text."""
-    return []
+    code, comments, numbers = lex(text)
+    errors: list[str] = []
+    active: set[str] = set()
+    for line, content in enumerate(code.splitlines(), 1):
+        if content.strip() == "#[cfg(test)]":
+            break
+        directive, reason = mark(comments.get(line, ""))
+        if directive and not reason:
+            errors.append(f"{path}:{line}: empty {directive} mark")
+        elif directive.endswith("-begin"):
+            active.add(directive.removesuffix("-begin"))
+        elif directive.endswith("-end"):
+            active.discard(directive.removesuffix("-end"))
+        allowed = bool(active) or (directive in {"cited", "exact-ok"} and bool(reason))
+        for literal in numbers.get(line, []):
+            if is_inexact(literal) and not allowed:
+                errors.append(
+                    f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
+                )
+    return errors
 
 
 def self_test() -> None:
@@ -41,5 +136,39 @@ def self_test() -> None:
     print("check_exact_numbers self-test: ok")
 
 
+def check_scope(root: Path) -> list[str]:
+    """Check each scope path, reporting absent files as errors."""
+    errors: list[str] = []
+    for name in (root / "tools/exact_scope.txt").read_text(encoding="utf-8").splitlines():
+        if not name:
+            continue
+        path = root / name
+        if not path.is_file():
+            errors.append(f"{name}: not a file")
+        else:
+            errors.extend(check_text(path.read_text(encoding="utf-8"), name))
+    return errors
+
+
+def main() -> int:
+    """Run the memory suite or the repository scope check."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        self_test()
+        return 0
+    try:
+        errors = check_scope(ROOT)
+    except OSError as error:
+        print(f"check_exact_numbers: {error}")
+        return 1
+    if errors:
+        print("\n".join(errors))
+        return 1
+    print("check_exact_numbers: ok")
+    return 0
+
+
 if __name__ == "__main__":
-    self_test()
+    raise SystemExit(main())
