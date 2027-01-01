@@ -54,7 +54,13 @@ def files(header: str) -> dict[Path, str]:
         out_type = f"[f64; {array[1]}]" if array else rust_type(output.removesuffix("out").strip())
         if not array:
             out_type = out_type.removeprefix("*mut ")
-        parsed = [re.fullmatch(r"(.+?)(\w+)$", p).groups() for p in params]
+        parsed: list[tuple[str, str]] = []
+        for param in params:
+            match = re.fullmatch(r"(.+?)(\w+)$", param)
+            if match is None:
+                message = f"unsupported C parameter for {name}: {param}"
+                raise ValueError(message)
+            parsed.append((match[1], match[2]))
         real = [i for i, (typ, _) in enumerate(parsed) if typ.strip() == "double"]
         if not real:
             message = f"no scalar real input: {name}"
