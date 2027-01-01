@@ -8,6 +8,9 @@ cannot be in a language has a row in the table below with the reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | ionization_pkw | the name is Generic_Ionization.Pkw |
+| ada | ionization_pkw_pt | the name is Generic_Ionization.Pkw_Pt |
+| ada | ionization_pkw_saturated_liquid | the name is Generic_Ionization.Pkw_Saturated_Liquid |
 | cobol | region1_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the region1_propagate array ABI. |
 | cobol | region2_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the region2_propagate array ABI. |
 | cobol | region5_u | GnuCOBOL CALL cannot pass the C rm_measured struct by value; use the region5_propagate array ABI. |
