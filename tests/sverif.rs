@@ -1607,3 +1607,33 @@ fn d2_19_fresh_points_cover_every_coefficient() {
         }
     }
 }
+
+// Given the open findings, the follow-up register records proof or an explicit source blocker.
+#[test]
+fn open_findings_have_dispositions_and_evidence() {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/sverif/followups.md"
+    ))
+    .unwrap();
+    for evidence in [
+        "F3 | blocked",
+        "F15 | repaired",
+        "F16 | repaired",
+        "D2.2",
+        "D2.4",
+        "D2.6",
+        "D2.8",
+        "exported_state_panic_detail",
+        "exported_scalar_panic_detail",
+        "TestFreshPointsBitEqual",
+        "TestTransportBitsAtEdges",
+        "d2_base_functions_have_twenty_fresh_points",
+        "d2_19_fresh_points_cover_every_coefficient",
+    ] {
+        assert!(
+            text.contains(evidence),
+            "missing disposition or evidence: {evidence}"
+        );
+    }
+}

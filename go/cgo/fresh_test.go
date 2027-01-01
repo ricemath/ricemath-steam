@@ -117,3 +117,34 @@ func TestFreshPointsBitEqual(t *testing.T) {
 		}
 	}
 }
+
+// Given transport edge inputs, each precision must agree with the Rust core,
+// including zero density, the critical neighbor and nonfinite-result errors.
+func TestTransportBitsAtEdges(t *testing.T) {
+	for _, name := range []string{"surface_tension", "viscosity", "thermal_conductivity_background"} {
+		e := freshTable()[name]
+		for precision, label := range []string{"f64", "f32"} {
+			t.Run(name+"/"+label, func(t *testing.T) {
+				inputs := [][]float64{}
+				if name == "surface_tension" {
+					for _, temp := range []float64{273.15, 300, 647, math.Nextafter(647.096, 0), 647.096} {
+						inputs = append(inputs, []float64{temp})
+					}
+				} else {
+					for _, density := range []float64{0, 1e-300, 1, 322, 1000, 10000, math.MaxFloat64} {
+						for _, temp := range []float64{273.15, 300, 647.096, 1173.15} {
+							inputs = append(inputs, []float64{density, temp})
+						}
+					}
+				}
+				for _, args := range inputs {
+					want, we := call(t, e.functions[2*precision], args)
+					got, ge := call(t, e.functions[2*precision+1], args)
+					if we != ge || !reflect.DeepEqual(want, got) {
+						t.Fatalf("%v: Go %x %q, cgo %x %q", args, want, we, got, ge)
+					}
+				}
+			})
+		}
+	}
+}
