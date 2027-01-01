@@ -17,8 +17,11 @@ impl Random {
 }
 
 pub fn check<const N: usize, const M: usize>(
-    name: &str, x: [f64; N], u: [f64; N],
-    f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M],
+    name: &str,
+    x: [f64; N],
+    u: [f64; N],
+    f: impl Fn(&[f64; N]) -> [f64; M],
+    got: [(f64, f64); M],
 ) {
     let mut random = Random(20_261_226);
     let centre = f(&x);
@@ -26,7 +29,9 @@ pub fn check<const N: usize, const M: usize>(
     let n = 4000.0;
     for _ in 0..4000 {
         let mut y = x;
-        for (a, s) in y.iter_mut().zip(&u) { *a += s * random.normal(); }
+        for (a, s) in y.iter_mut().zip(&u) {
+            *a += s * random.normal();
+        }
         for (j, v) in f(&y).iter().enumerate() {
             let d = v - centre[j];
             sum[j] += d;
@@ -36,9 +41,14 @@ pub fn check<const N: usize, const M: usize>(
     for j in 0..M {
         let spread = libm::sqrt((square[j] - sum[j] * sum[j] / n) / (n - 1.0));
         assert_eq!(got[j].0.to_bits(), centre[j].to_bits(), "{name}: value {j}");
-        assert!((got[j].1 - spread).abs() <= 0.05 * spread + 1e-300,
-            "{name}: result {j}: {} and {spread}", got[j].1);
+        assert!(
+            (got[j].1 - spread).abs() <= 0.05 * spread + 1e-300,
+            "{name}: result {j}: {} and {spread}",
+            got[j].1
+        );
     }
 }
 
-pub fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
+pub fn m(v: f64, s: f64) -> Measured<f64> {
+    Measured::new(v, s).unwrap()
+}
