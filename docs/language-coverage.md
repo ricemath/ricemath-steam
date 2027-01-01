@@ -8,6 +8,8 @@ cannot be in a language has a row in the table below with the reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| wasm | thermal_conductivity_ratio | The wasm module has no plain function for conductivity from pressure and temperature (only thermalConductivityRhoT), so this language has no such form of it. |
+| wasm | thermal_conductivity_i64 | The wasm module has no plain function for conductivity from pressure and temperature (only thermalConductivityRhoT), so this language has no such form of it. |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |
