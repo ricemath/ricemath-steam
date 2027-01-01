@@ -101,6 +101,32 @@ SKIP: {
         is( scalar @{ $u->{gradient} }, 2,                              'propagation gradient' );
         $checked++;
     }
+    # Given conductivity oracle columns, when batched and merged, then the oracle mean is retained.
+    my @reference = grep { $_->[0] eq 'thermal_conductivity' && $_->[3] eq '-' }
+        rows('conductivity_critical.tsv');
+    my @p = map { $_->[1] } @reference;
+    my @t = map { $_->[2] } @reference;
+    my $replay = call_batch_stats('thermal_conductivity', scalar @p, [\@p, \@t], {});
+    my $expected_mean = 0;
+    for my $i (0 .. $#reference) {
+        close_to($replay->{outputs}[0][$i], $reference[$i][4], $reference[$i][5], 'bulk oracle replay');
+        $expected_mean += $reference[$i][4] / @reference;
+    }
+    close_to($replay->{stats}{summary}{mean}, $expected_mean, 1e-7, 'statistics oracle replay');
+    my $half = int(@reference / 2);
+    my $chunk_a = call_batch_stats('thermal_conductivity', $half,
+        [[@p[0 .. $half-1]], [@t[0 .. $half-1]]], {})->{stats};
+    my $chunk_b = call_batch_stats('thermal_conductivity', @p-$half,
+        [[@p[$half .. $#p]], [@t[$half .. $#t]]], {first_row=>$half})->{stats};
+    close_to(summary_merge($chunk_a->{summary}, $chunk_b->{summary})->{mean},
+        $expected_mean, 1e-7, 'summary merge oracle replay');
+    close_to(stats_merge($chunk_a,$chunk_b)->{summary}{mean},
+        $expected_mean, 1e-7, 'stats merge oracle replay');
+    my $measured = thermal_conductivity({value=>3,std_dev=>0.01},{value=>400,std_dev=>0.1});
+    my $gradient = $measured->{gradient};
+    close_to($measured->{std_dev}**2,($gradient->[0]*0.01)**2+($gradient->[1]*0.1)**2,
+        1e-12,'nonzero independent propagation');
+    ok($measured->{std_dev} > 0,'nonzero measured uncertainty');
     for my $row ( rows('ionization_reference.tsv') ) {
         my ( $kind, $t, $rho, $want ) = @{$row};
         close_to(

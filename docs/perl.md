@@ -85,7 +85,7 @@ Caught invalid_input on p
 
 ## Functions
 
-Each function has a single precision twin with the suffix `_f32` (see [Number types](#number-types)). Units for all functions: `p` pressure in MPa, `t` temperature in K, `rho` density in kg/m³, `h` enthalpy in kJ/kg, `s` entropy in kJ/(kg K), `x` vapor mass fraction with no unit.
+The original functions have a single precision twin with the suffix `_f32`; the additional C API functions below use double precision (see [Number types](#number-types)). Units for all functions: `p` pressure in MPa, `t` temperature in K, `rho` density in kg/m³, `h` enthalpy in kJ/kg, `s` entropy in kJ/(kg K), `x` vapor mass fraction with no unit.
 
 | Functions | Arguments | Result |
 |---|---|---|

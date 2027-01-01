@@ -199,8 +199,8 @@ loader cannot find it.
 
 Units for all functions: C<p> is pressure in MPa, C<t> is temperature in K,
 C<rho> is density in kg/m^3, C<h> is enthalpy in kJ/kg, C<s> is entropy in
-kJ/(kg K) and C<x> is vapor mass fraction. Each function has a single precision
-twin with the suffix C<_f32>.
+kJ/(kg K) and C<x> is vapor mass fraction. The original functions have a single precision
+twin with the suffix C<_f32>. The additional C API functions documented below use double precision.
 
 =head1 INSTALLATION
 
