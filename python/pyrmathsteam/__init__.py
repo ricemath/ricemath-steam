@@ -9,6 +9,7 @@ import importlib
 
 from ._bulk import call_array, call_batch
 from ._bulk_stats import Statistics, Summary
+from ._numbers import _install
 from ._types import NAMES, LibraryNotFoundError, Phase, Region, State, SteamState
 
 _ERRORS = (
@@ -43,7 +44,8 @@ try:  # these functions need the C library, also when the pyo3 module is present
     PAIR_FUNCTIONS = importlib.import_module("._pairs", __name__).PAIR_FUNCTIONS
 except (ImportError, OSError):
     PAIR_FUNCTIONS = {}
-globals().update(PAIR_FUNCTIONS)
+FUNCTIONS = _install({**FUNCTIONS, **PAIR_FUNCTIONS})
+globals().update(FUNCTIONS)
 
 __all__ = [
     "InvalidInputError",
