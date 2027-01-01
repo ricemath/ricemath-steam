@@ -30,7 +30,11 @@ def rust_type(text: str) -> str:
 def files(header: str) -> dict[Path, str]:
     """Return generated exports, example tests, and the extended main header."""
     rows = list(
-        csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
+        csv.DictReader(
+            (ROOT / "docs/number-forms.tsv").read_text().splitlines(),
+            delimiter="\t",
+            quoting=csv.QUOTE_NONE,
+        )
     )
     decls = dict(re.findall(r"^int32_t rm_steam_(\w+)\((.*)\);$", header, re.MULTILINE))
     code, tests, extra = [], [], ["typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;"]
@@ -87,7 +91,9 @@ def files(header: str) -> dict[Path, str]:
                 ),
                 "    // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.",
                 (
-                    f"    unsafe {{ converted([{', '.join(values)}], out, detail, {len(params)}, |v| crate::rm_steam_{name}({', '.join([*call, 'out', 'detail'])})) }}"
+                    f"    unsafe {{ converted([{', '.join(values)}], out, detail, {len(params)}, "
+                    f"|v| crate::rm_steam_{name}("
+                    f"{', '.join([*call, 'out', 'detail'])})) }}"
                 ),
                 "}",
                 "",
@@ -144,24 +150,30 @@ def example_tests(
         "    // SAFETY: outputs are aligned and valid; strings are static C strings.",
         "    unsafe {",
         (
-            f"        let status = rm_steam_{name}({', '.join([*plain, 'a.as_mut_ptr()', 'core::ptr::null_mut()'])});"
+            f"        let status = rm_steam_{name}("
+            f"{', '.join([*plain, 'a.as_mut_ptr()', 'core::ptr::null_mut()'])});"
         ),
         (
-            f"        assert_eq!(rm_steam_{name}_ratio({', '.join([*ratios, 'b.as_mut_ptr()', 'core::ptr::null_mut()'])}), "
+            f"        assert_eq!(rm_steam_{name}_ratio("
+            f"{', '.join([*ratios, 'b.as_mut_ptr()', 'core::ptr::null_mut()'])}), "
             f"status);"
         ),
         (
-            '        if status == 0 { assert_eq!(format!("{:?}", a.assume_init()), format!("{:?}", b.assume_init())); }'
+            '        if status == 0 { assert_eq!(format!("{:?}", a.assume_init()), '
+            'format!("{:?}", b.assume_init())); }'
         ),
         (
-            f"        let status = rm_steam_{name}({', '.join([*integer_plain, 'a.as_mut_ptr()', 'core::ptr::null_mut()'])});"
+            f"        let status = rm_steam_{name}("
+            f"{', '.join([*integer_plain, 'a.as_mut_ptr()', 'core::ptr::null_mut()'])});"
         ),
         (
-            f"        assert_eq!(rm_steam_{name}_i64({', '.join([*integers, 'b.as_mut_ptr()', 'core::ptr::null_mut()'])}), "
+            f"        assert_eq!(rm_steam_{name}_i64("
+            f"{', '.join([*integers, 'b.as_mut_ptr()', 'core::ptr::null_mut()'])}), "
             f"status);"
         ),
         (
-            '        if status == 0 { assert_eq!(format!("{:?}", a.assume_init()), format!("{:?}", b.assume_init())); }'
+            '        if status == 0 { assert_eq!(format!("{:?}", a.assume_init()), '
+            'format!("{:?}", b.assume_init())); }'
         ),
         "    }",
         "}",

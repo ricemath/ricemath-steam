@@ -116,7 +116,7 @@ fn property_text_examples() {
     // SAFETY: outputs are aligned and valid; strings are static C strings.
     unsafe {
         let status = rm_steam_property_text(
-            D,
+            c"D".as_ptr(),
             c"P".as_ptr(),
             10.0,
             c"t".as_ptr(),
@@ -126,7 +126,7 @@ fn property_text_examples() {
         );
         assert_eq!(
             rm_steam_property_text_ratio(
-                D,
+                c"D".as_ptr(),
                 c"P".as_ptr(),
                 RmRatio { num: 10, den: 1 },
                 c"t".as_ptr(),
@@ -143,7 +143,7 @@ fn property_text_examples() {
             );
         }
         let status = rm_steam_property_text(
-            D,
+            c"D".as_ptr(),
             c"P".as_ptr(),
             10.0,
             c"t".as_ptr(),
@@ -153,7 +153,7 @@ fn property_text_examples() {
         );
         assert_eq!(
             rm_steam_property_text_i64(
-                D,
+                c"D".as_ptr(),
                 c"P".as_ptr(),
                 10,
                 c"t".as_ptr(),

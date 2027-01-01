@@ -1,3 +1,4 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+"tools/gen_capi.py" = ["S603"]
