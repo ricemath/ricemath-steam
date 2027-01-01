@@ -8,7 +8,7 @@ This package is the Kotlin version, in the package `com.ricemath.steam.kotlin`. 
 
 ## Install
 
-The package is for the desktop and server JVM, with Java 22 or later. It does not run on Android. The package is not in a package registry. Build it from the source folder with `javac` and `kotlinc`. You need the Rust tools, a JDK 22 or later and `kotlinc`.
+The package is for the desktop and server JVM, with Java 22 or later. It does not run on Android. Install it with Maven or Gradle using the coordinates in `kotlin/pom.xml`. If the registry does not have this version, build it from the source folder with `javac` and `kotlinc`. You need the Rust tools, a JDK 22 or later and `kotlinc`.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-steam.git
@@ -491,7 +491,7 @@ In the example above, the last line shows the value, the standard deviation and 
 
 Newest first. The Kotlin package uses the version of the Rust crate. Version 0 makes no stability promise.
 
-- **Unreleased:** The Kotlin package is in this repository. It is not in a package registry. Build it from a checkout.
+- **Unreleased:** Install with the Maven or Gradle coordinates in the Install section. If the registry does not have this version, build it from a checkout.
 
 The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
 

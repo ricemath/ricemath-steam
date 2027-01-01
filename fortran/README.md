@@ -473,6 +473,16 @@ The page lists each function of the library that this binding has, in the order 
 
 Not in this language: `b23_pressure_batch`, `b23_temperature_batch`, `saturation_pressure_batch`, `saturation_temperature_batch`, `batch_kernel`.
 
+### State pairs, ionization, property calls and merge
+
+Each function returns a status like the functions above (0 is success) and is replayed by `fortran/test/pairs.f90` from `tests/data/state_pairs.tsv` and `tests/data/ionization_reference.tsv`.
+
+- `rm_steam_state_px(p, x, out, detail)`, `rm_steam_state_tx(t, x, out, detail)`, `rm_steam_state_tv(t, v, out, detail)`, `rm_steam_state_trho(t, rho, out, detail)`, `rm_steam_state_pv(p, v, out, detail)`, `rm_steam_state_hs(h, s, out, detail)`, `rm_steam_state_ts(t, s, out, detail)`: the whole state (`rm_steam_state`) from the pair.
+- `rm_steam_pressures_ts(t, s, out, detail)`: `out(2)` holds the pressures at (t, s); `out(2)` is NaN when there is one root.
+- `rm_steam_ionization_pkw(t, rho, out, detail)`, `rm_steam_ionization_pkw_pt(p, t, out, detail)`, `rm_steam_ionization_pkw_saturated_liquid(t, out, detail)`, `rm_steam_neutral_ph(p, t, out, detail)`: pKw and the neutral pH, a `real(c_double)`.
+- `rm_steam_property(output, input1, value1, input2, value2, out, detail)` takes the property codes of the C header; `rm_steam_property_text` takes the names as Fortran strings.
+- `rm_steam_function_count()` gives the number of bulk functions; `rm_steam_summary_merge(target, other)` adds the second `steam_summary` to the first (0, or -5 for different shapes).
+
 ## Examples
 
 The examples use `use, intrinsic :: iso_c_binding, only: c_double, c_int32_t` and `use ricemath_steam`.

@@ -1,4 +1,5 @@
 import { call, engine } from "./engine.ts";
+import { STATUS, SteamError } from "../../wasm/js/steam.js";
 import type { State } from "../../wasm/js/steam.js";
 
 /**
@@ -455,4 +456,57 @@ export function region2_metastable(p: number, t: number): number[][] {
  * @returns Thermal conductivity in W/(m K). */
 export function thermal_conductivity_rho_t(rho: number, t: number): number {
   return call(() => engine().f64.thermalConductivityRhoT(rho, t));
+}
+
+/** Number of functions in the native bulk catalog.
+ * @customfunction FUNCTION_COUNT
+ * @returns Number of catalog entries; ids run from zero to count minus one. */
+export function function_count(): number {
+  return call(() => engine().bulkNames.length);
+}
+
+/** Find the native bulk function id for a case-sensitive name.
+ * @customfunction FUNCTION_ID
+ * @param name Native function name, for example region1.
+ * @returns Zero-based catalog id, or -4 for an unknown name. */
+export function function_id(name: string): number {
+  return call(() => {
+    const id = engine().bulkNames.indexOf(name);
+    return id < 0 ? -4 : id;
+  });
+}
+
+/** Input and output counts of a native bulk function.
+ * @customfunction FUNCTION_SHAPE
+ * @param id Integer catalog id, zero through FUNCTION_COUNT() minus one.
+ * @returns One row: input count, output count. */
+export function function_shape(id: number): number[][] {
+  return call(() => {
+    if (!Number.isInteger(id) || id < 0 || id >= engine().bulkNames.length) {
+      throw new SteamError(STATUS.BAD_CALL, "bad_call", "id", "unknown bulk function id");
+    }
+    const shape = engine().exports.rm_steam_wasm_bulk_shape(id);
+    return [[shape >> 8, shape & 255]];
+  });
+}
+
+/** Thermal conductivity with critical enhancement from pressure and temperature.
+ * @customfunction THERMAL_CONDUCTIVITY
+ * @param p Pressure in MPa, 0 < p <= 100; p <= 50 above 1073.15 K.
+ * @param t Temperature in K, 273.15 <= t <= 1173.15.
+ * @returns Thermal conductivity in W/(m K). */
+export function thermal_conductivity(p: number, t: number): number {
+  return call(() => {
+    engine().f64.regionOf(p, t);
+    const result = engine().bulk("thermal_conductivity", [p], [t]);
+    const status = result.status[0] ?? STATUS.NO_VALUE;
+    if (status !== STATUS.OK) {
+      throw new SteamError(status, "thermal_conductivity", "", "conductivity calculation failed");
+    }
+    const value = result.outputs[0]?.[0];
+    if (value === undefined) {
+      throw new SteamError(STATUS.NO_VALUE, "no_value", "", "conductivity result unavailable");
+    }
+    return value;
+  });
 }

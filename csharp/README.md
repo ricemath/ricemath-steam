@@ -10,7 +10,11 @@ This package is the C# version, in the assembly `RiceMath.Steam` (namespace `Ric
 
 You need .NET 10 or later.
 
-The package is not on NuGet yet. Until then, build it from the source. You need the Rust tools and the .NET SDK.
+```sh
+dotnet add package RiceMath.Steam --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. You need the Rust tools and the .NET SDK.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-steam.git
@@ -21,12 +25,6 @@ dotnet add YourProject.csproj reference csharp/src/RiceMath.Steam.csproj
 ```
 
 Set the environment variable `RICEMATH_STEAM_LIB` to the C library that the first build step writes, for example `target/release/libricemath_steam_capi.so` on Linux.
-
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.Steam
-```
 
 The package will have the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built (the release workflows build no Windows Arm library), so the package has no library for it. On win-arm64, set `RICEMATH_STEAM_LIB` to a library that you built.
 

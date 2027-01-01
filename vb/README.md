@@ -8,7 +8,11 @@ This page is for Visual Basic (VB.NET) on .NET 10 or newer. There is no second p
 
 ## Install
 
-The package is not on NuGet. Build it from the source. You need the Rust tools and the .NET SDK.
+```sh
+dotnet add package RiceMath.Steam --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. You need the Rust tools and the .NET SDK.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-steam.git

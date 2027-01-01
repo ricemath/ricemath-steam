@@ -1,0 +1,1 @@
+- Ada: add optional C API bindings for the function registry, bulk calls, statistics merges and whole-state records, with oracle replay and edge tests; register the existing ionization function names in language coverage.

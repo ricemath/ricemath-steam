@@ -147,6 +147,10 @@ Quality is dimensionless; region numbers are 1, 2, 3 or 5.
 | `STEAM.REFRACTIVE_INDEX` | `t`: Temperature in K; `rho`: Density in kg/m^3; `wavelength`: Wavelength in micrometres, 0.2 <= wavelength <= 1.1. | `refractive_index` |
 | `STEAM.REGION2_METASTABLE` | `p`: Pressure in MPa, 0.000611657 <= p <= 10; `t`: Temperature in K. | `region2_metastable` |
 | `STEAM.THERMAL_CONDUCTIVITY_RHO_T` | `rho`: Density in kg/m^3; `t`: Temperature in K, 623.15 <= t <= 863.15. | `thermal_conductivity_rho_t` |
+| `STEAM.FUNCTION_COUNT` | No arguments. | `function_count` |
+| `STEAM.FUNCTION_ID` | `name`: Native function name, for example region1. | `function_id` |
+| `STEAM.FUNCTION_SHAPE` | `id`: Integer catalog id, zero through FUNCTION_COUNT() minus one. | `function_shape` |
+| `STEAM.THERMAL_CONDUCTIVITY` | `p`: Pressure in MPa, 0 < p <= 100; p <= 50 above 1073.15 K; `t`: Temperature in K, 273.15 <= t <= 1173.15. | `thermal_conductivity` |
 
 The direct region functions do not check phase boundaries: region 1 does not check the saturation
 side, region 2 checks neither saturation nor B23, and region 3 from density checks no phase boundary.
@@ -1748,7 +1752,7 @@ The first formula gives the pressure. The second formula spills one row: the sam
 
 The functions with `_U` are: `STEAM.B23_PRESSURE_U`, `STEAM.B23_TEMPERATURE_U`, `STEAM.THERMAL_CONDUCTIVITY_BACKGROUND_U`, `STEAM.REGION1_U`, `STEAM.REGION2_U`, `STEAM.SATURATION_PRESSURE_U`, `STEAM.SATURATION_PRESSURE_SLOPE_U`, `STEAM.SATURATION_TEMPERATURE_SLOPE_U`, `STEAM.VAPORIZATION_ENTHALPY_U`, `STEAM.SATURATION_TEMPERATURE_U`, `STEAM.REGION3_U`, `STEAM.REGION3_PT_U`, `STEAM.SATURATED_LIQUID_REGION3_U`, `STEAM.SATURATED_VAPOR_REGION3_U`, `STEAM.REGION5_U`, `STEAM.REGION5_THERMAL_COEFFICIENTS_U`, `STEAM.REGION5_PH_U`, `STEAM.REGION5_PS_U`, `STEAM.STATE_PT_U`, `STEAM.SATURATED_LIQUID_U`, `STEAM.SATURATED_VAPOR_U`, `STEAM.STATE_PH_U`, `STEAM.STATE_PS_U`, `STEAM.THERMAL_COEFFICIENTS_PT_U`, `STEAM.QUALITY_PH_U`, `STEAM.QUALITY_PS_U`, `STEAM.WET_PROPERTIES_PX_U`, `STEAM.SURFACE_TENSION_U`, `STEAM.VISCOSITY_U`, `STEAM.DIELECTRIC_CONSTANT_U`, `STEAM.REFRACTIVE_INDEX_U`, `STEAM.REGION2_METASTABLE_U`, `STEAM.THERMAL_CONDUCTIVITY_RHO_T_U`.
 
-`STEAM.REGION_OF` has no uncertain form: it returns a region code, and a code has no standard deviation. The functions that this add-in does not have today (`thermal_conductivity` with pressure and temperature) are in the [XLL](excel-xll.md) only and have no `_U` function here.
+`STEAM.REGION_OF` has no uncertain form: it returns a region code, and a code has no standard deviation. `STEAM.THERMAL_CONDUCTIVITY` accepts pressure and temperature; its uncertainty forms are described in [language coverage](language-coverage.md).
 
 ## Errors
 
@@ -1783,8 +1787,7 @@ The Node example shows the cell code followed by its hover message on the same l
 The library compares its results with an independent calculation at 60 digits. It also checks the printed IAPWS verification values. The Rust core does all the work. The Excel layer only passes numbers and gives the same bits as the core. The largest compared error is 2.22e+6 for double numbers. These numbers count units of the rounding step of the number type. They are not a relative error. The comparison does not cover 15 functions. Other tests of the core check them. Region 3 near the critical point is hard to calculate. See the [validation report](https://github.com/ricemath/ricemath-steam/blob/main/docs/validation-report.json).
 
 The batch functions and `batch_kernel` are in the Rust library only.
-Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity, thermal_conductivity_rho_t, call_batch, call_batch_f32, call_batch_stats, merge_statistics
-Not in this language yet: `thermal_conductivity`.
+Not in this language: b23_pressure_batch, b23_temperature_batch, saturation_pressure_batch, saturation_temperature_batch, batch_kernel, thermal_conductivity_rho_t, call_batch, call_batch_f32, call_batch_stats, merge_statistics
 Not in this language yet: `thermal_conductivity_rho_t`.
 
 Not in this language: dielectric_constant, refractive_index
@@ -1794,7 +1797,7 @@ These electrical and optical functions are available through the Rust API. This 
 ## Release notes
 
 - **Unreleased:** plain-language pages for every function; the state pairs, the ionization constant and `STEAM.PROPERTY`.
-- **0.1.1 (2026-12-13):** the Excel add-in and XLL is in this repository. It is not in a package registry. Build it from a checkout.
+- **0.1.1 (2026-12-13):** build the Excel add-in and XLL from this repository.
 - **0.1.0 (2026-12-08):** first release of the core. The functions of this page are the functions of the core: states of regions 1, 2, 3 and 5, saturation, the B23 boundary, region selection, viscosity, thermal conductivity and surface tension.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).
@@ -1807,8 +1810,7 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 ### Status
 
-The private `excel/` Office.js add-in is not published. Nothing has been uploaded to AppSource
-or npm. The XLL chain follows this Office.js chain; there is no XLL in this add-in.
+The `excel/` Office.js add-in is built from this repository. Its distribution uses the Office add-in sideloading workflow described above. The XLL chain follows this Office.js chain; there is no XLL in this add-in.
 The checks here run under Node without Excel. Sideloading and the Excel host remain owner checks.
 
 ### How it works
@@ -1938,3 +1940,78 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+
+## Native bulk catalog
+
+### FUNCTION_COUNT
+
+`STEAM.FUNCTION_COUNT()` returns the number of native bulk functions. Catalog ids
+run from zero through this count minus one; they are not worksheet registration ids.
+The count comes from the loaded wasm module.
+
+```excel
+=STEAM.FUNCTION_ID("unknown function")
+```
+
+Cell values:
+
+```text
+-4
+```
+
+### FUNCTION_ID
+
+`STEAM.FUNCTION_ID(name)` resolves a case-sensitive native function name to its
+zero-based bulk catalog id. An unknown name returns -4, as in the C interface.
+
+```excel
+=STEAM.FUNCTION_COUNT()
+```
+
+Cell values:
+
+```text
+45
+```
+
+### FUNCTION_SHAPE
+
+`STEAM.FUNCTION_SHAPE(id)` spills one row containing the input count and output
+count of a bulk function. A negative, fractional, non-finite or out-of-range id
+returns `#VALUE!` with the input name `id`.
+
+```excel
+=STEAM.FUNCTION_SHAPE(0)
+```
+
+Cell values:
+
+```text
+1, 1
+```
+
+`STEAM.THERMAL_CONDUCTIVITY(p, t)` calls the native bulk dispatcher with one row.
+`STEAM.PROPERTY` uses density/temperature conductivity with a narrower temperature
+range, so it is not an equivalent name.
+See [the Office.js README](../excel/README.md) and
+[language coverage](language-coverage.md) for the C record and uncertainty
+interfaces that worksheet cells cannot represent through this wasm wrapper.
+
+### THERMAL_CONDUCTIVITY
+
+**In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
+
+Returns thermal conductivity in W/(m K), including the critical enhancement,
+from pressure in MPa and temperature in K. Inputs must be finite and positive;
+pressure is at most 100 MPa (50 MPa above 1073.15 K), and temperature is
+273.15 through 1173.15 K. Invalid inputs give `#NUM!`; range errors give `#VALUE!`.
+
+```excel
+=STEAM.THERMAL_CONDUCTIVITY(0.1,300)
+```
+
+Cell values:
+
+```text
+0.609500542331
+```

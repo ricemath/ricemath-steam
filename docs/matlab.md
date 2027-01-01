@@ -8,7 +8,7 @@ This page is for the MATLAB and Octave package `ricemath.steam`. It lists every 
 
 ## Install
 
-The package is in this repository. It is not in a package registry, and it has no File Exchange upload. You build it from a checkout of the repository.
+Build the package from a checkout of this repository.
 
 - **Supported:** Octave 8 or later on Linux (the checks run there), or MATLAB on Linux with a C compiler. Other systems need their own compiler options.
 - **Needed:** Cargo (the Rust tool), a C compiler, Python 3 and, for Octave, `mkoctfile`.
@@ -1576,7 +1576,7 @@ Conductivity with the critical enhancement, metastable vapor, dielectric constan
 ## Release notes
 
 - **Unreleased:** plain-language pages for every function.
-- **0.1.1 (2026-12-13):** the MATLAB and Octave package is in this repository. It is not in a package registry. Build it from a checkout.
+- **0.1.1 (2026-12-13):** build the MATLAB and Octave package from a checkout.
 - **0.1.0 (2026-12-08):** first release of the core. The functions of this page are the functions of the core: states of regions 1, 2, 3 and 5, saturation, the B23 boundary, region selection, viscosity, thermal conductivity and surface tension.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-steam/blob/main/CHANGELOG.md).

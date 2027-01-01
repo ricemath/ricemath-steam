@@ -1,0 +1,7 @@
+[libm]
+kind = "software"
+authors = ["The Rust Project Developers"]
+title = "rust-lang/libm 0.2.16"
+year = 2026
+url = "https://github.com/rust-lang/libm"
+checked = "0.2.16 src/math/exp.rs, src/math/pow.rs and LICENSE.txt; direct read"
