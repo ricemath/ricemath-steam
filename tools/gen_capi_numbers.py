@@ -153,7 +153,6 @@ def example_tests(
             integers.append(value)
             plain.append(value)
             integer_plain.append(value)
-    tests += []
     for form, inputs, base in (("ratio", ratios, plain), ("i64", integers, integer_plain)):
         tests += ["#[test]", f"fn {name}_{form}_example() {{"]
         tests += comparison(name, form, inputs, base, out_type)
@@ -187,6 +186,11 @@ def comparison(
         "    if status == 0 {",
         "        // SAFETY: the successful call initialized the output.",
         "        let a = unsafe { a.assume_init() };",
+        (
+            "        let a = number_support::rounded_whole(a);"
+            if form == "f32" and name == "steam_state"
+            else ""
+        ),
         "        // SAFETY: the successful call initialized the output.",
         "        let b = unsafe { b.assume_init() };",
         (

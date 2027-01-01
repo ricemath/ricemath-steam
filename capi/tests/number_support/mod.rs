@@ -61,3 +61,11 @@ impl<T: Values> Values for RmSteamWholeState<T> {
         bits
     }
 }
+
+pub(crate) fn rounded_whole(mut value: RmSteamWholeState<f64>) -> RmSteamWholeState<f64> {
+    // The existing whole-state API subtracts after rounding the saturation temperature to T.
+    let temperature = <f32 as Float>::from_f64(value.state.t);
+    let saturation = <f32 as Float>::from_f64(value.saturation_temperature);
+    value.difference_to_saturation = f64::from(temperature - saturation);
+    value
+}

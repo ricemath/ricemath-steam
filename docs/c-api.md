@@ -1792,6 +1792,22 @@ and `rm_steam_region_of_i64(3, 300, &region, NULL)` each return status 0 and
 write the region code `1`. The `_f32` region result is an integer classification;
 functions with real results write `float` or a record of `float` fields.
 
+```c
+int32_t region = 0;
+rm_steam_region_of(3.0, 300.0, &region, NULL);
+printf("%d ", region);
+rm_steam_region_of_f32(3.0f, 300.0f, &region, NULL);
+printf("%d ", region);
+rm_steam_region_of_ratio((rm_ratio){3, 1}, (rm_ratio){300, 1}, &region, NULL);
+printf("%d ", region);
+rm_steam_region_of_i64(3, 300, &region, NULL);
+printf("%d\n", region);
+```
+
+```text
+1 1 1 1
+```
+
 The following index entries have no C scalar forms:
 
 - `batch_kernel`: selects the Rust kernel and has no real input.

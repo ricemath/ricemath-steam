@@ -21,6 +21,7 @@ fn b23_pressure_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -39,6 +40,7 @@ fn b23_pressure_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -69,6 +71,7 @@ fn b23_pressure_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -93,6 +96,7 @@ fn b23_temperature_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -111,6 +115,7 @@ fn b23_temperature_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -141,6 +146,7 @@ fn b23_temperature_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -170,6 +176,7 @@ fn property_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -190,6 +197,7 @@ fn property_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -228,6 +236,7 @@ fn property_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -266,6 +275,7 @@ fn property_text_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -304,6 +314,7 @@ fn property_text_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -342,6 +353,7 @@ fn property_text_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -372,6 +384,7 @@ fn thermal_conductivity_background_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -394,6 +407,7 @@ fn thermal_conductivity_background_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -426,6 +440,7 @@ fn thermal_conductivity_background_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -453,6 +468,7 @@ fn thermal_conductivity_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -475,6 +491,7 @@ fn thermal_conductivity_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -507,6 +524,7 @@ fn thermal_conductivity_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -537,6 +555,7 @@ fn thermal_conductivity_rho_t_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -559,6 +578,7 @@ fn thermal_conductivity_rho_t_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -591,6 +611,7 @@ fn thermal_conductivity_rho_t_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -626,6 +647,7 @@ fn dielectric_constant_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -648,6 +670,7 @@ fn dielectric_constant_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -680,6 +703,7 @@ fn dielectric_constant_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -706,6 +730,7 @@ fn ionization_pkw_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -726,6 +751,7 @@ fn ionization_pkw_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -758,6 +784,7 @@ fn ionization_pkw_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -787,6 +814,7 @@ fn ionization_pkw_pt_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -807,6 +835,7 @@ fn ionization_pkw_pt_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -839,6 +868,7 @@ fn ionization_pkw_pt_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -868,6 +898,7 @@ fn ionization_pkw_saturated_liquid_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -890,6 +921,7 @@ fn ionization_pkw_saturated_liquid_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -920,6 +952,7 @@ fn ionization_pkw_saturated_liquid_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -948,6 +981,7 @@ fn neutral_ph_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -966,6 +1000,7 @@ fn neutral_ph_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -998,6 +1033,7 @@ fn neutral_ph_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1035,6 +1071,7 @@ fn refractive_index_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1057,6 +1094,7 @@ fn refractive_index_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1091,6 +1129,7 @@ fn refractive_index_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1116,6 +1155,7 @@ fn region1_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1134,6 +1174,7 @@ fn region1_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1166,6 +1207,7 @@ fn region1_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1191,6 +1233,7 @@ fn region2_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1209,6 +1252,7 @@ fn region2_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1241,6 +1285,7 @@ fn region2_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1267,6 +1312,7 @@ fn region2_metastable_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1287,6 +1333,7 @@ fn region2_metastable_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1319,6 +1366,7 @@ fn region2_metastable_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1344,6 +1392,7 @@ fn region3_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1362,6 +1411,7 @@ fn region3_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1394,6 +1444,7 @@ fn region3_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1419,6 +1470,7 @@ fn region3_pt_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1437,6 +1489,7 @@ fn region3_pt_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1469,6 +1522,7 @@ fn region3_pt_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1494,6 +1548,7 @@ fn saturated_liquid_region3_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1515,6 +1570,7 @@ fn saturated_liquid_region3_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1545,6 +1601,7 @@ fn saturated_liquid_region3_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1570,6 +1627,7 @@ fn saturated_vapor_region3_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1590,6 +1648,7 @@ fn saturated_vapor_region3_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1620,6 +1679,7 @@ fn saturated_vapor_region3_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1648,6 +1708,7 @@ fn saturation_pressure_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1668,6 +1729,7 @@ fn saturation_pressure_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1698,6 +1760,7 @@ fn saturation_pressure_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1727,6 +1790,7 @@ fn saturation_pressure_slope_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1748,6 +1812,7 @@ fn saturation_pressure_slope_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1778,6 +1843,7 @@ fn saturation_pressure_slope_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1804,6 +1870,7 @@ fn saturation_temperature_slope_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1826,6 +1893,7 @@ fn saturation_temperature_slope_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1856,6 +1924,7 @@ fn saturation_temperature_slope_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1884,6 +1953,7 @@ fn vaporization_enthalpy_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1904,6 +1974,7 @@ fn vaporization_enthalpy_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1934,6 +2005,7 @@ fn vaporization_enthalpy_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -1959,6 +2031,7 @@ fn saturation_temperature_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -1979,6 +2052,7 @@ fn saturation_temperature_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2009,6 +2083,7 @@ fn saturation_temperature_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2034,6 +2109,7 @@ fn region5_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2052,6 +2128,7 @@ fn region5_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2084,6 +2161,7 @@ fn region5_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2111,6 +2189,7 @@ fn region5_thermal_coefficients_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2133,6 +2212,7 @@ fn region5_thermal_coefficients_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2165,6 +2245,7 @@ fn region5_thermal_coefficients_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2190,6 +2271,7 @@ fn region5_ph_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2208,6 +2290,7 @@ fn region5_ph_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2240,6 +2323,7 @@ fn region5_ph_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2265,6 +2349,7 @@ fn region5_ps_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2283,6 +2368,7 @@ fn region5_ps_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2315,6 +2401,7 @@ fn region5_ps_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2340,6 +2427,7 @@ fn region_of_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2358,6 +2446,7 @@ fn region_of_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2390,6 +2479,7 @@ fn region_of_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2415,6 +2505,7 @@ fn state_pt_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2433,6 +2524,7 @@ fn state_pt_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2465,6 +2557,7 @@ fn state_pt_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2489,6 +2582,7 @@ fn saturated_liquid_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2508,6 +2602,7 @@ fn saturated_liquid_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2538,6 +2633,7 @@ fn saturated_liquid_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2562,6 +2658,7 @@ fn saturated_vapor_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2580,6 +2677,7 @@ fn saturated_vapor_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2610,6 +2708,7 @@ fn saturated_vapor_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2635,6 +2734,7 @@ fn state_ph_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2653,6 +2753,7 @@ fn state_ph_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2685,6 +2786,7 @@ fn state_ph_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2710,6 +2812,7 @@ fn state_ps_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2728,6 +2831,7 @@ fn state_ps_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2760,6 +2864,7 @@ fn state_ps_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2787,6 +2892,7 @@ fn thermal_coefficients_pt_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2809,6 +2915,7 @@ fn thermal_coefficients_pt_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2841,6 +2948,7 @@ fn thermal_coefficients_pt_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2866,6 +2974,7 @@ fn quality_ph_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2884,6 +2993,7 @@ fn quality_ph_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2916,6 +3026,7 @@ fn quality_ph_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -2941,6 +3052,7 @@ fn quality_ps_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2959,6 +3071,7 @@ fn quality_ps_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -2991,6 +3104,7 @@ fn quality_ps_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3017,6 +3131,7 @@ fn wet_properties_px_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3037,6 +3152,7 @@ fn wet_properties_px_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3069,6 +3185,7 @@ fn wet_properties_px_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3094,6 +3211,7 @@ fn state_px_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3112,6 +3230,7 @@ fn state_px_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3144,6 +3263,7 @@ fn state_px_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3172,6 +3292,7 @@ fn state_tx_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3190,6 +3311,7 @@ fn state_tx_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3222,6 +3344,7 @@ fn state_tx_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3248,6 +3371,7 @@ fn pressures_ts_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3267,6 +3391,7 @@ fn pressures_ts_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3299,6 +3424,7 @@ fn pressures_ts_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3324,6 +3450,7 @@ fn state_ts_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3342,6 +3469,7 @@ fn state_ts_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3374,6 +3502,7 @@ fn state_ts_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3399,6 +3528,7 @@ fn state_tv_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3417,6 +3547,7 @@ fn state_tv_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3449,6 +3580,7 @@ fn state_tv_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3474,6 +3606,7 @@ fn state_trho_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3492,6 +3625,7 @@ fn state_trho_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3524,6 +3658,7 @@ fn state_trho_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3549,6 +3684,7 @@ fn state_pv_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3567,6 +3703,7 @@ fn state_pv_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3599,6 +3736,7 @@ fn state_pv_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3624,6 +3762,7 @@ fn state_hs_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3642,6 +3781,7 @@ fn state_hs_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3674,6 +3814,7 @@ fn state_hs_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3701,6 +3842,7 @@ fn surface_tension_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3719,6 +3861,7 @@ fn surface_tension_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3749,6 +3892,7 @@ fn surface_tension_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3778,6 +3922,7 @@ fn viscosity_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3796,6 +3941,7 @@ fn viscosity_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3828,6 +3974,7 @@ fn viscosity_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
@@ -3853,6 +4000,7 @@ fn steam_state_ratio_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3871,6 +4019,7 @@ fn steam_state_i64_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
@@ -3903,6 +4052,7 @@ fn steam_state_f32_example() {
     if status == 0 {
         // SAFETY: the successful call initialized the output.
         let a = unsafe { a.assume_init() };
+        let a = number_support::rounded_whole(a);
         // SAFETY: the successful call initialized the output.
         let b = unsafe { b.assume_init() };
         assert_eq!(a.bits(), b.bits());
