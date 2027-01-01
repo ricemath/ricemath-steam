@@ -2,8 +2,8 @@
 import type {State, SteamState, ThermalCoefficients, WetProperties} from './steam.d.ts';
 /** An exact number: a whole number, or a fraction with whole parts. */
 export type Exact = bigint | {readonly num: bigint; readonly den: bigint};
-/** The forms of the functions: `F32` rounds the inputs to single precision, `Ratio` takes exact
- * numbers, `I64` takes whole numbers. */
+/** The forms of the functions: `F32` rounds the inputs to single precision,
+ * `Ratio` takes exact numbers, `I64` takes whole numbers. */
 export interface FormFunctions {
   b23PressureF32(t: number): number;
   b23PressureRatio(t: Exact): number;

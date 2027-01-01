@@ -63,7 +63,7 @@ def render() -> tuple[str, str]:
         if not kinds:
             continue
         real = [
-            a not in CODES and member not in TEXT or a in {"value1", "value2"}
+            (a not in CODES and member not in TEXT) or a in {"value1", "value2"}
             for a in args
         ]
         table.append(
@@ -97,8 +97,8 @@ def render() -> tuple[str, str]:
         "import type {State, SteamState, ThermalCoefficients, WetProperties} from './steam.d.ts';\n"
         "/** An exact number: a whole number, or a fraction with whole parts. */\n"
         "export type Exact = bigint | {readonly num: bigint; readonly den: bigint};\n"
-        "/** The forms of the functions: `F32` rounds the inputs to single precision, `Ratio` takes exact\n"
-        " * numbers, `I64` takes whole numbers. */\n"
+        "/** The forms of the functions: `F32` rounds the inputs to single precision,\n"
+        " * `Ratio` takes exact numbers, `I64` takes whole numbers. */\n"
         "export interface FormFunctions {\n" + "\n".join(decl) + "\n}\n"
     )
     return js, dts
