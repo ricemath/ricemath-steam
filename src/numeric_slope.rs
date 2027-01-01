@@ -154,4 +154,25 @@ mod tests {
             None
         );
     }
+    #[test]
+    fn independent_variances_and_domain_warning() {
+        // Given two independent linear inputs, when propagated, then variances add and exact inputs are not varied.
+        let (out, warning) = super::std_devs(
+            |[a, b]| Some([2.0 * a + 3.0 * b, a - b]),
+            &["a", "b"],
+            &[1.0, 2.0],
+            &[0.1, 0.2],
+        )
+        .unwrap();
+        assert!((out[0] - libm::hypot(0.2, 0.6)).abs() < 1e-10);
+        assert!((out[1] - libm::hypot(0.1, 0.2)).abs() < 1e-10);
+        assert!(warning.is_none());
+        let (out, warning) =
+            super::std_devs(|[a]| (*a >= 0.0).then_some([*a]), &["a"], &[0.0], &[0.1]).unwrap();
+        assert!((out[0] - 0.1).abs() < 1e-10);
+        assert_eq!(warning.unwrap().kind, super::WarningKind::NearLimit);
+        let (out, _) =
+            super::std_devs(|[a]| (*a == 0.0).then_some([5.0]), &["a"], &[0.0], &[0.0]).unwrap();
+        assert_eq!(out, [0.0]);
+    }
 }

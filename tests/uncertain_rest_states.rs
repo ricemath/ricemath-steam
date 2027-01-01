@@ -172,3 +172,66 @@ fn invalid_inputs_preserve_plain_errors() {
         Err(ricemath_steam::uncertain::UncertainError::Plain(_))
     ));
 }
+
+#[test]
+fn scalar_f32_results_keep_the_plain_bits() {
+    // Given exact measured f32 inputs, when evaluated, then each scalar form keeps its plain return type and bits.
+    use ricemath_steam::{
+        by_name::{self, Property},
+        ionization, uncertain_rest,
+    };
+    let m = |v| ricemath_steam::uncertain::Measured::new(v, 0.0_f32).unwrap();
+    let a = uncertain_rest::ionization_pkw_u(m(300.0), m(1000.0)).unwrap();
+    assert_eq!(
+        a.value.to_bits(),
+        ionization::ionization_pkw(300.0_f32, 1000.0)
+            .unwrap()
+            .to_bits()
+    );
+    let a = uncertain_rest::ionization_pkw_pt_u(m(1.0), m(300.0)).unwrap();
+    assert_eq!(
+        a.value.to_bits(),
+        ionization::ionization_pkw_pt(1.0_f32, 300.0)
+            .unwrap()
+            .to_bits()
+    );
+    let a = uncertain_rest::ionization_pkw_saturated_liquid_u(m(300.0)).unwrap();
+    assert_eq!(
+        a.value.to_bits(),
+        ionization::ionization_pkw_saturated_liquid(300.0_f32)
+            .unwrap()
+            .to_bits()
+    );
+    let a = uncertain_rest::neutral_ph_u(m(1.0), m(300.0)).unwrap();
+    assert_eq!(
+        a.value.to_bits(),
+        ionization::neutral_ph(1.0_f32, 300.0).unwrap().to_bits()
+    );
+    let a = uncertain_rest::property_u(
+        Property::Density,
+        Property::Pressure,
+        m(10.0),
+        Property::Temperature,
+        m(700.0),
+    )
+    .unwrap();
+    assert_eq!(
+        a.value.to_bits(),
+        by_name::property(
+            Property::Density,
+            Property::Pressure,
+            10.0_f32,
+            Property::Temperature,
+            700.0
+        )
+        .unwrap()
+        .to_bits()
+    );
+    let a = uncertain_rest::property_text_u("D", "P", m(10.0), "T", m(700.0)).unwrap();
+    assert_eq!(
+        a.value.to_bits(),
+        by_name::property_text("D", "P", 10.0_f32, "T", 700.0)
+            .unwrap()
+            .to_bits()
+    );
+}
