@@ -65,8 +65,8 @@ my @temperatures = ( 300, 400, 500, 0 );
 my @group_ids    = ( 0,   1,   0,   1 );
 my %options = ( limits => [1], histogram => [ 4, 0, 5 ], groups => \@group_ids, n_groups => 2 );
 my $all     = call_batch_stats( $id, 4, [ \@temperatures ], \%options );
-my $chunk_a    = call_batch_stats( $id, 2, [ [ 300, 400 ] ], \%options )->{stats};
-my $chunk_b   = call_batch_stats( $id, 2, [ [ 500, 0 ] ],   { %options, first_row => 2 } )->{stats};
+my $chunk_a = call_batch_stats( $id, 2, [ [ 300, 400 ] ], \%options )->{stats};
+my $chunk_b = call_batch_stats( $id, 2, [ [ 500, 0 ] ],   { %options, first_row => 2 } )->{stats};
 my $summary = summary_merge( $chunk_a->{summary}, $chunk_b->{summary} );
 my $merged  = stats_merge( $chunk_a, $chunk_b );
 
@@ -160,7 +160,7 @@ like( dies { ionization_pkw( 0, 1000 ) },                qr/t/xms,      'ionizat
 like( dies { property_text( 'bad', 'P', 3, 'T', 300 ) }, qr/output/xms, 'selector error' );
 like( dies { steam_state( 0, 300 ) },                    qr/p/xms,      'whole-state error' );
 my $whole = steam_state( 3, 300 );
-is( $whole->{phase},                               1,     'liquid phase' );
+is( $whole->{phase},                              1,     'liquid phase' );
 is( steam_state( 1, 700 )->{saturation_pressure}, undef, 'absent optional field' );
 
 done_testing;

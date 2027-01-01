@@ -10,7 +10,7 @@ our @EXPORT_OK = qw(function_count function_id function_shape call_batch call_ba
     summary_merge stats_merge);
 my %calls;
 my $ready;
-my ($summary_size, $stats_size);
+my ( $summary_size, $stats_size );
 my @summary
     = qw(size count failed mean variance std_dev has_min has_max min_row min max_row max state);
 my @values = qw(count failed mean variance std_dev has_min has_max min_row min max_row max);
@@ -63,7 +63,7 @@ sub _init {
     $ffi->type( 'record(Math::RiceMath::Steam::Bulk::Summary)*' => 'summary' );
     $ffi->type( 'record(Math::RiceMath::Steam::Bulk::Stats)*'   => 'stats' );
     $summary_size = $ffi->sizeof('record(Math::RiceMath::Steam::Bulk::Summary)');
-    $stats_size = $ffi->sizeof('record(Math::RiceMath::Steam::Bulk::Stats)');
+    $stats_size   = $ffi->sizeof('record(Math::RiceMath::Steam::Bulk::Stats)');
     require FFI::Platypus::Buffer;
     $ready = 1;
     return;
@@ -107,15 +107,15 @@ sub _buffer {
 }
 
 sub _pointer {
-    my ($bytes) = @_;
-    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer(${$bytes});
+    my ($bytes)   = @_;
+    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( ${$bytes} );
     return $pointer;
 }
 
 sub _stats {
     my ( $options, $rows ) = @_;
     my $s = Math::RiceMath::Steam::Bulk::Stats->new;
-    $s->size( $stats_size );
+    $s->size($stats_size);
     $s->column( $options->{column}       // 0 );
     $s->first_row( $options->{first_row} // 0 );
     my $out    = { native => $s, buffers => {}, options => $options };
@@ -163,7 +163,7 @@ sub _refresh {
     my $size = $summary_size;
     my @groups;
     for my $i ( 0 .. $s->n_groups - 1 ) {
-        my $bytes  = substr $out->{buffers}{groups}, $i * $size, $size;
+        my $bytes          = substr $out->{buffers}{groups}, $i * $size, $size;
         my $native_summary = bless \$bytes, 'Math::RiceMath::Steam::Bulk::Summary';
         push @groups, _summary_hash($native_summary);
     }
@@ -182,8 +182,8 @@ sub _batch {
         if grep { ref $_ ne 'ARRAY' || ( @{$_} != $rows && @{$_} != 1 ) } @{$inputs};
     my @in         = map { pack 'd*', @{$_} } @{$inputs};
     my @out        = map { pack 'd*', (0) x $rows } 1 .. $m;
-    my @ptr_in     = map { _pointer(\$_) } @in;
-    my @ptr_out    = map { _pointer(\$_) } @out;
+    my @ptr_in     = map { _pointer( \$_ ) } @in;
+    my @ptr_out    = map { _pointer( \$_ ) } @out;
     my @lens       = map { scalar @{$_} } @{$inputs};
     my $status_len = $rows || 1;
     my @status     = (0) x $status_len;

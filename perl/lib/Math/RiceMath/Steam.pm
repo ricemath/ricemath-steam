@@ -72,67 +72,77 @@ my %double_only = map { $_ => 1 } qw(thermal_conductivity ionization_pkw ionizat
     state_ts state_tv state_tx pressures_ts property_text steam_state);
 
 sub install_functions {
-for my $row (@functions) {
-    my ( $base, @args ) = @{$row};
-    for my $suffix ( $double_only{$base} ? (q{}) : ( q{}, '_f32' ) ) {
-        my $name   = $base . $suffix;
-        my $number = $suffix ? 'float' : 'double';
-        my $state  = $base =~ /\A(?:region[1235](?!_thermal)|state_|saturated_)/xms;
-        my $length
-            = $base =~ /thermal_coefficients/xms ? 3
-            : $base eq 'wet_properties_px'       ? 4
-            :                                      0;
-        my $whole       = $base eq 'steam_state';
-        my $class       = 'Math::RiceMath::Steam::FFI::State' . ( $suffix ? '32' : q{} );
-        my $whole_class = 'Math::RiceMath::Steam::FFI::Whole' . ( $suffix ? '32' : q{} );
-        $length = 2 if $base eq 'pressures_ts';
-        my $output
-            = $whole               ? ( $suffix ? 'whole32' : 'whole' )
-            : $state               ? ( $suffix ? 'state32' : 'state' )
-            : $length              ? "${number}[$length]"
-            : $base eq 'region_of' ? 'sint32*'
-            :                        "$number*";
-        my %config = ( base => $base, args => \@args, name => $name, number => $number,
-            state => $state, length => $length, class => $class, whole => $whole,
-            whole_class => $whole_class, output => $output );
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table functions.
-        *{$name} = sub { return invoke_function(\%config, @_); };
-        push @EXPORT_OK, $name;
+    for my $row (@functions) {
+        my ( $base, @args ) = @{$row};
+        for my $suffix ( $double_only{$base} ? (q{}) : ( q{}, '_f32' ) ) {
+            my $name   = $base . $suffix;
+            my $number = $suffix ? 'float' : 'double';
+            my $state  = $base =~ /\A(?:region[1235](?!_thermal)|state_|saturated_)/xms;
+            my $length
+                = $base =~ /thermal_coefficients/xms ? 3
+                : $base eq 'wet_properties_px'       ? 4
+                :                                      0;
+            my $whole       = $base eq 'steam_state';
+            my $class       = 'Math::RiceMath::Steam::FFI::State' . ( $suffix ? '32' : q{} );
+            my $whole_class = 'Math::RiceMath::Steam::FFI::Whole' . ( $suffix ? '32' : q{} );
+            $length = 2 if $base eq 'pressures_ts';
+            my $output
+                = $whole               ? ( $suffix ? 'whole32' : 'whole' )
+                : $state               ? ( $suffix ? 'state32' : 'state' )
+                : $length              ? "${number}[$length]"
+                : $base eq 'region_of' ? 'sint32*'
+                :                        "$number*";
+            my %config = (
+                base        => $base,
+                args        => \@args,
+                name        => $name,
+                number      => $number,
+                state       => $state,
+                length      => $length,
+                class       => $class,
+                whole       => $whole,
+                whole_class => $whole_class,
+                output      => $output
+            );
+            no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table functions.
+            *{$name} = sub { return invoke_function( \%config, @_ ); };
+            push @EXPORT_OK, $name;
+        }
     }
-}
 
     return;
 }
 
 sub invoke_function {
-    my ($config, @inputs) = @_;
-    my ($base, $args, $name, $number, $state, $length, $class, $whole, $whole_class, $output)
+    my ( $config, @inputs ) = @_;
+    my ( $base, $args, $name, $number, $state, $length, $class, $whole, $whole_class, $output )
         = @{$config}{qw(base args name number state length class whole whole_class output)};
-            croak "$name expects (" . join( ', ', @{$args} ) . ')' if @inputs != @{$args};
-            return Math::RiceMath::Steam::Uncertain::call( $name, $base, $args,
-                $state ? 10 : $length, @inputs )
-                if ( !$double_only{$base} || $base eq 'thermal_conductivity' )
-                && Math::RiceMath::Steam::Uncertain::wanted( $base, @inputs );
-            $config->{function} //= Math::RiceMath::Steam::FFI::load()->function(
-                "rm_steam_$name",
-                [   ( map { /value/xms || $base ne 'property_text' ? $number : 'string' } @{$args} ),
-                    $output, 'detail'
-                ],
-                'sint32'
-            );
-            my $detail = Math::RiceMath::Steam::FFI::Detail->new;
-            my $result
-                = $whole  ? $whole_class->new
-                : $state  ? $class->new
-                : $length ? [ (0) x $length ]
-                :           0;
-            my $status
-                = $config->{function}->call( @inputs, $whole || $state || $length ? $result : \$result, $detail );
-            Math::RiceMath::Steam::Error->from_detail($detail) if $status;
-            return whole_hash($result) if $whole;
-            return $state
-                ? { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS }
-                : $result;
+    croak "$name expects (" . join( ', ', @{$args} ) . ')' if @inputs != @{$args};
+    return Math::RiceMath::Steam::Uncertain::call( $name, $base, $args,
+        $state ? 10 : $length, @inputs )
+        if ( !$double_only{$base} || $base eq 'thermal_conductivity' )
+        && Math::RiceMath::Steam::Uncertain::wanted( $base, @inputs );
+    $config->{function} //= Math::RiceMath::Steam::FFI::load()->function(
+        "rm_steam_$name",
+        [   ( map { /value/xms || $base ne 'property_text' ? $number : 'string' } @{$args} ),
+            $output, 'detail'
+        ],
+        'sint32'
+    );
+    my $detail = Math::RiceMath::Steam::FFI::Detail->new;
+    my $result
+        = $whole  ? $whole_class->new
+        : $state  ? $class->new
+        : $length ? [ (0) x $length ]
+        :           0;
+    my $status
+        = $config->{function}
+        ->call( @inputs, $whole || $state || $length ? $result : \$result, $detail );
+    Math::RiceMath::Steam::Error->from_detail($detail) if $status;
+    return whole_hash($result)                         if $whole;
+    return $state
+        ? { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS }
+        : $result;
 
 }
 
@@ -142,7 +152,10 @@ sub whole_hash {
     my ($result) = @_;
     my %out = map { $_ => $result->$_ } qw(phase region viscosity);
     $out{state} = { map { $_ => $result->$_ } @Math::RiceMath::Steam::FFI::FIELDS };
-    for my $field (qw(saturation_temperature saturation_pressure difference_to_saturation thermal_conductivity)) {
+    for my $field (
+        qw(saturation_temperature saturation_pressure difference_to_saturation thermal_conductivity)
+        )
+    {
         my $has = "has_$field";
         $out{$field} = $result->$has ? $result->$field : undef;
     }
@@ -1200,6 +1213,94 @@ Method: Evaluates the IAPWS conductivity equation without the critical enhanceme
 =head2 thermal_conductivity_background_f32
 
 Single precision twin of L</thermal_conductivity_background>. It takes the same inputs, gives the same kind of result and throws the same errors. The inputs and the results are rounded to single precision.
+
+=head2 function_count
+
+C<function_count(no arguments)> returns number of native batch functions. The C function table determines the count.
+
+=head2 function_id
+
+C<function_id(name)> returns integer id; -4 for an unknown name. Looks up the native function table.
+
+=head2 function_shape
+
+C<function_shape(id)> returns array reference [input count, output count]. Reads the native table; an unknown id throws.
+
+=head2 call_batch
+
+C<call_batch(function, rows, input columns)> returns hash reference with outputs and row_status. Each input column has rows values or one broadcast value. Outputs are columns in C order. Bad rows have NaN outputs and a nonzero status. Invalid shape throws.
+
+=head2 call_batch_stats
+
+C<call_batch_stats(function, rows, input columns, options)> returns batch hash with an additional stats record. Options: column (default 0), first_row (default 0), limits (up to 16), histogram [bins, low, high], groups (ids indexed by absolute row), n_groups (up to 64). The stats record has summary, below, at_or_above, bin_counts, hist_below, hist_above and groups. Summary has count, failed, mean, variance, std_dev, min, max, has_min, has_max, min_row and max_row. Keep native and buffers private for merging.
+
+=head2 summary_merge
+
+C<summary_merge(target, other)> returns the target summary, updated in place. Accepts summary records returned by call_batch_stats; combines the native running state. Invalid records throw.
+
+=head2 stats_merge
+
+C<stats_merge(target, other)> returns the target statistics record, updated in place. Accepts records returned by call_batch_stats with equal limits, histogram and group shapes. Shape mismatch throws. Use first_row to preserve absolute row numbers for chunks.
+
+=head2 ionization_pkw
+
+C<ionization_pkw(t, rho)> returns pKw. Temperature in K; density in kg/m³. Calls the C ionization equation. Invalid inputs throw.
+
+=head2 ionization_pkw_pt
+
+C<ionization_pkw_pt(p, t)> returns pKw. Pressure in MPa and temperature in K. Density comes from the native state solver. Invalid inputs throw.
+
+=head2 ionization_pkw_saturated_liquid
+
+C<ionization_pkw_saturated_liquid(t)> returns pKw. Temperature in K; evaluates the native saturated-liquid density. Invalid inputs throw.
+
+=head2 neutral_ph
+
+C<neutral_ph(p, t)> returns neutral pH. Pressure in MPa and temperature in K. Returns half the native pKw. Invalid inputs throw.
+
+=head2 pressures_ts
+
+C<pressures_ts(t, s)> returns array reference of two pressures in MPa. Temperature in K, entropy in kJ/(kg K). The second value is NaN when there is one root. Invalid inputs throw.
+
+=head2 property_text
+
+C<property_text(output, input1, value1, input2, value2)> returns the selected numeric property. Uses native textual property names, such as H, P and T, and the usual IF97 units. Invalid names or values throw.
+
+=head2 state_hs
+
+C<state_hs(h, s)> returns state hash reference. Enthalpy in kJ/kg and entropy in kJ/(kg K). Uses the native inverse solver. Ambiguous or invalid inputs throw.
+
+=head2 state_pv
+
+C<state_pv(p, v)> returns state hash reference. Pressure in MPa and specific volume in m³/kg. Uses the native inverse solver. Ambiguous or invalid inputs throw.
+
+=head2 state_px
+
+C<state_px(p, x)> returns state hash reference. Pressure in MPa and vapor mass fraction from 0 to 1. Uses the native saturation mixture. Invalid inputs throw.
+
+=head2 state_trho
+
+C<state_trho(t, rho)> returns state hash reference. Temperature in K and density in kg/m³. Uses the native inverse solver. Ambiguous or invalid inputs throw.
+
+=head2 state_ts
+
+C<state_ts(t, s)> returns state hash reference. Temperature in K and entropy in kJ/(kg K). Ambiguity throws with both pressure roots in the error detail.
+
+=head2 state_tv
+
+C<state_tv(t, v)> returns state hash reference. Temperature in K and specific volume in m³/kg. Uses the native inverse solver. Ambiguous or invalid inputs throw.
+
+=head2 state_tx
+
+C<state_tx(t, x)> returns state hash reference. Temperature in K and vapor mass fraction from 0 to 1. Uses the native saturation mixture. Invalid inputs throw.
+
+=head2 steam_state
+
+C<steam_state(p, t)> returns whole-state hash reference. Pressure in MPa and temperature in K. Includes phase, region, state, viscosity, thermal_conductivity, saturation_temperature, saturation_pressure and difference_to_saturation. Absent optional fields are undef. The nested state has p, t, rho, v, u, h, s, cp, cv and w. Invalid inputs throw.
+
+=head2 thermal_conductivity
+
+C<thermal_conductivity(p, t)> returns conductivity in W/(m K), or an uncertain record. Includes the native critical enhancement. A number mixed with a {value, std_dev} record uses independent-input propagation and returns value, std_dev and gradient; all-exact records have zero standard deviation. Invalid inputs throw.
 
 =head1 ERRORS
 

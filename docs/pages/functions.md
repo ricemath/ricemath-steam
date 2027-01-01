@@ -728,7 +728,7 @@ When `state_ts` finds two pressures for one entropy, it returns the error `ambig
 
 Python (ctypes layer, same names, with `_f32` twins) has all of them: `steam.state_px(1.0, 0.5)`, `steam.ionization_pkw_pt(0.1, 298.15)`, `steam.property_text("D", "P", 10.0, "T", 700.0)`. The Python page has the examples whose output the tests check. The pyo3 module does not have them: when the pyo3 module is used, these functions need the C library as well.
 
-Not yet available in C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: the bindings were not written in this change. The C functions exist, so those languages can call them.
+Not yet available in C#, Java, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: the bindings were not written in this change. The C functions exist, so those languages can call them.
 
 JavaScript and TypeScript (WebAssembly): all functions of this section, as `statePx`, `stateTx`, `stateTs`, `stateTv`, `stateTrho`, `statePv`, `stateHs`, `pressuresTs`, `ionizationPkw`, `ionizationPkwPt`, `ionizationPkwSaturatedLiquid`, `neutralPh`, `property` (integer codes 0 to 14) and `propertyText` (names as text). Example: `steam.f64.propertyText("D", "P", 10, "T", 700)` gives 35.3507 kg/m3. The test `wasm/tests/pairs.mjs` checks them against the reference files. The page `wasm/js/README.md` has the details.
 
@@ -755,7 +755,7 @@ bin edges. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-st
 The 45 functions of the bulk table are available as one call for a whole column in R (`steam_bulk`),
 MATLAB (`ricemath_steam_bulk`), Fortran (`steam_bulk`), Go (`steamcgo.Bulk`) JavaScript (`bulk` of
 the wasm module), Java (`Steam.bulk`) and C# (`Steam.Bulk`), as in Rust, C and Python. Each row uses the plain function of the same name, so the
-sources below are the sources of the row. Ada, Perl, COBOL and Excel do not have the bulk call yet, and list `call_batch_stats` and `merge_statistics` as missing.
+sources below are the sources of the row. Ada, COBOL and Excel do not have the bulk call yet, and list `call_batch_stats` and `merge_statistics` as missing.
 
 ## Sources of the other functions of the bulk table
 
@@ -788,3 +788,13 @@ function of the same name.
 - `state_trho`: **Sources:** none is listed yet. The source is not yet read.
 - `state_pv`: **Sources:** none is listed yet. The source is not yet read.
 - `state_hs`: **Sources:** none is listed yet. The source is not yet read.
+
+## Additional Perl C API functions
+
+Perl (`Math::RiceMath::Steam`) exposes the double precision functions
+`function_count`, `function_id`, `function_shape`, `call_batch`, `call_batch_stats`, `summary_merge`, `stats_merge`, `ionization_pkw`, `ionization_pkw_pt`, `ionization_pkw_saturated_liquid`, `neutral_ph`, `pressures_ts`, `property_text`, `state_hs`, `state_pv`, `state_px`, `state_trho`, `state_ts`, `state_tv`, `state_tx`, `steam_state`, `thermal_conductivity`.
+The measured and independent propagated conductivity forms use
+`thermal_conductivity({value, std_dev}, {value, std_dev})`.
+See [the Perl guide](../perl.md) for signatures, result fields, statistics options
+and runnable examples. State pairs use the C solvers; batch and statistics calls
+use the native table and merge routines.
