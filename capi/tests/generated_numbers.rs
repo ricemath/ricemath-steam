@@ -4,7 +4,7 @@ mod number_support;
 use number_support::Values;
 use ricemath_steam_capi::*;
 #[test]
-fn b23_pressure_examples() {
+fn b23_pressure_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -25,6 +25,10 @@ fn b23_pressure_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn b23_pressure_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -39,6 +43,10 @@ fn b23_pressure_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn b23_pressure_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -68,7 +76,7 @@ fn b23_pressure_examples() {
 }
 
 #[test]
-fn b23_temperature_examples() {
+fn b23_temperature_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -89,6 +97,10 @@ fn b23_temperature_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn b23_temperature_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -103,6 +115,10 @@ fn b23_temperature_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn b23_temperature_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -132,7 +148,7 @@ fn b23_temperature_examples() {
 }
 
 #[test]
-fn property_examples() {
+fn property_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -158,6 +174,10 @@ fn property_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn property_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -174,6 +194,10 @@ fn property_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn property_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -211,7 +235,7 @@ fn property_examples() {
 }
 
 #[test]
-fn property_text_examples() {
+fn property_text_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -246,6 +270,10 @@ fn property_text_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn property_text_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -280,6 +308,10 @@ fn property_text_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn property_text_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -317,7 +349,7 @@ fn property_text_examples() {
 }
 
 #[test]
-fn thermal_conductivity_background_examples() {
+fn thermal_conductivity_background_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -344,6 +376,10 @@ fn thermal_conductivity_background_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn thermal_conductivity_background_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -362,6 +398,10 @@ fn thermal_conductivity_background_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn thermal_conductivity_background_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -393,7 +433,7 @@ fn thermal_conductivity_background_examples() {
 }
 
 #[test]
-fn thermal_conductivity_examples() {
+fn thermal_conductivity_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -417,6 +457,10 @@ fn thermal_conductivity_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn thermal_conductivity_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -435,6 +479,10 @@ fn thermal_conductivity_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn thermal_conductivity_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -466,7 +514,7 @@ fn thermal_conductivity_examples() {
 }
 
 #[test]
-fn thermal_conductivity_rho_t_examples() {
+fn thermal_conductivity_rho_t_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -493,6 +541,10 @@ fn thermal_conductivity_rho_t_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn thermal_conductivity_rho_t_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -511,6 +563,10 @@ fn thermal_conductivity_rho_t_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn thermal_conductivity_rho_t_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -542,7 +598,7 @@ fn thermal_conductivity_rho_t_examples() {
 }
 
 #[test]
-fn dielectric_constant_examples() {
+fn dielectric_constant_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -574,6 +630,10 @@ fn dielectric_constant_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn dielectric_constant_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -592,6 +652,10 @@ fn dielectric_constant_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn dielectric_constant_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -623,7 +687,7 @@ fn dielectric_constant_examples() {
 }
 
 #[test]
-fn ionization_pkw_examples() {
+fn ionization_pkw_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -646,6 +710,10 @@ fn ionization_pkw_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn ionization_pkw_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -662,6 +730,10 @@ fn ionization_pkw_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn ionization_pkw_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -693,7 +765,7 @@ fn ionization_pkw_examples() {
 }
 
 #[test]
-fn ionization_pkw_pt_examples() {
+fn ionization_pkw_pt_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -719,6 +791,10 @@ fn ionization_pkw_pt_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn ionization_pkw_pt_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -735,6 +811,10 @@ fn ionization_pkw_pt_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn ionization_pkw_pt_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -766,7 +846,7 @@ fn ionization_pkw_pt_examples() {
 }
 
 #[test]
-fn ionization_pkw_saturated_liquid_examples() {
+fn ionization_pkw_saturated_liquid_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -792,6 +872,10 @@ fn ionization_pkw_saturated_liquid_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn ionization_pkw_saturated_liquid_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -810,6 +894,10 @@ fn ionization_pkw_saturated_liquid_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn ionization_pkw_saturated_liquid_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -839,7 +927,7 @@ fn ionization_pkw_saturated_liquid_examples() {
 }
 
 #[test]
-fn neutral_ph_examples() {
+fn neutral_ph_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -864,6 +952,10 @@ fn neutral_ph_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn neutral_ph_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -878,6 +970,10 @@ fn neutral_ph_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn neutral_ph_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -909,7 +1005,7 @@ fn neutral_ph_examples() {
 }
 
 #[test]
-fn refractive_index_examples() {
+fn refractive_index_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -943,6 +1039,10 @@ fn refractive_index_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn refractive_index_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -961,6 +1061,10 @@ fn refractive_index_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn refractive_index_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -994,7 +1098,7 @@ fn refractive_index_examples() {
 }
 
 #[test]
-fn region1_examples() {
+fn region1_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1016,6 +1120,10 @@ fn region1_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region1_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1030,6 +1138,10 @@ fn region1_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region1_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1061,7 +1173,7 @@ fn region1_examples() {
 }
 
 #[test]
-fn region2_examples() {
+fn region2_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1083,6 +1195,10 @@ fn region2_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region2_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1097,6 +1213,10 @@ fn region2_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region2_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1128,7 +1248,7 @@ fn region2_examples() {
 }
 
 #[test]
-fn region2_metastable_examples() {
+fn region2_metastable_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1151,6 +1271,10 @@ fn region2_metastable_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region2_metastable_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1167,6 +1291,10 @@ fn region2_metastable_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region2_metastable_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1198,7 +1326,7 @@ fn region2_metastable_examples() {
 }
 
 #[test]
-fn region3_examples() {
+fn region3_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1220,6 +1348,10 @@ fn region3_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region3_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1234,6 +1366,10 @@ fn region3_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region3_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1265,7 +1401,7 @@ fn region3_examples() {
 }
 
 #[test]
-fn region3_pt_examples() {
+fn region3_pt_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1287,6 +1423,10 @@ fn region3_pt_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region3_pt_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1301,6 +1441,10 @@ fn region3_pt_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region3_pt_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1332,7 +1476,7 @@ fn region3_pt_examples() {
 }
 
 #[test]
-fn saturated_liquid_region3_examples() {
+fn saturated_liquid_region3_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1354,6 +1498,10 @@ fn saturated_liquid_region3_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturated_liquid_region3_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1371,6 +1519,10 @@ fn saturated_liquid_region3_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturated_liquid_region3_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1400,7 +1552,7 @@ fn saturated_liquid_region3_examples() {
 }
 
 #[test]
-fn saturated_vapor_region3_examples() {
+fn saturated_vapor_region3_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1422,6 +1574,10 @@ fn saturated_vapor_region3_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturated_vapor_region3_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1438,6 +1594,10 @@ fn saturated_vapor_region3_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturated_vapor_region3_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1467,7 +1627,7 @@ fn saturated_vapor_region3_examples() {
 }
 
 #[test]
-fn saturation_pressure_examples() {
+fn saturation_pressure_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1492,6 +1652,10 @@ fn saturation_pressure_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturation_pressure_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1508,6 +1672,10 @@ fn saturation_pressure_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturation_pressure_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1537,7 +1705,7 @@ fn saturation_pressure_examples() {
 }
 
 #[test]
-fn saturation_pressure_slope_examples() {
+fn saturation_pressure_slope_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1563,6 +1731,10 @@ fn saturation_pressure_slope_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturation_pressure_slope_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1580,6 +1752,10 @@ fn saturation_pressure_slope_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturation_pressure_slope_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1609,7 +1785,7 @@ fn saturation_pressure_slope_examples() {
 }
 
 #[test]
-fn saturation_temperature_slope_examples() {
+fn saturation_temperature_slope_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1632,6 +1808,10 @@ fn saturation_temperature_slope_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturation_temperature_slope_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1650,6 +1830,10 @@ fn saturation_temperature_slope_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturation_temperature_slope_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1679,7 +1863,7 @@ fn saturation_temperature_slope_examples() {
 }
 
 #[test]
-fn vaporization_enthalpy_examples() {
+fn vaporization_enthalpy_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1704,6 +1888,10 @@ fn vaporization_enthalpy_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn vaporization_enthalpy_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1720,6 +1908,10 @@ fn vaporization_enthalpy_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn vaporization_enthalpy_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1749,7 +1941,7 @@ fn vaporization_enthalpy_examples() {
 }
 
 #[test]
-fn saturation_temperature_examples() {
+fn saturation_temperature_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1771,6 +1963,10 @@ fn saturation_temperature_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturation_temperature_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1787,6 +1983,10 @@ fn saturation_temperature_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturation_temperature_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1816,7 +2016,7 @@ fn saturation_temperature_examples() {
 }
 
 #[test]
-fn region5_examples() {
+fn region5_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1838,6 +2038,10 @@ fn region5_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region5_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1852,6 +2056,10 @@ fn region5_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region5_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1883,7 +2091,7 @@ fn region5_examples() {
 }
 
 #[test]
-fn region5_thermal_coefficients_examples() {
+fn region5_thermal_coefficients_ratio_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1907,6 +2115,10 @@ fn region5_thermal_coefficients_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region5_thermal_coefficients_i64_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1925,6 +2137,10 @@ fn region5_thermal_coefficients_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region5_thermal_coefficients_f32_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f32; 3]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1956,7 +2172,7 @@ fn region5_thermal_coefficients_examples() {
 }
 
 #[test]
-fn region5_ph_examples() {
+fn region5_ph_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1978,6 +2194,10 @@ fn region5_ph_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region5_ph_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -1992,6 +2212,10 @@ fn region5_ph_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region5_ph_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2023,7 +2247,7 @@ fn region5_ph_examples() {
 }
 
 #[test]
-fn region5_ps_examples() {
+fn region5_ps_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2045,6 +2269,10 @@ fn region5_ps_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region5_ps_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2059,6 +2287,10 @@ fn region5_ps_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region5_ps_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2090,7 +2322,7 @@ fn region5_ps_examples() {
 }
 
 #[test]
-fn region_of_examples() {
+fn region_of_ratio_example() {
     let mut a = core::mem::MaybeUninit::<i32>::uninit();
     let mut b = core::mem::MaybeUninit::<i32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2112,6 +2344,10 @@ fn region_of_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region_of_i64_example() {
     let mut a = core::mem::MaybeUninit::<i32>::uninit();
     let mut b = core::mem::MaybeUninit::<i32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2126,6 +2362,10 @@ fn region_of_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn region_of_f32_example() {
     let mut a = core::mem::MaybeUninit::<i32>::uninit();
     let mut b = core::mem::MaybeUninit::<i32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2157,7 +2397,7 @@ fn region_of_examples() {
 }
 
 #[test]
-fn state_pt_examples() {
+fn state_pt_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2179,6 +2419,10 @@ fn state_pt_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_pt_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2193,6 +2437,10 @@ fn state_pt_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_pt_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2224,7 +2472,7 @@ fn state_pt_examples() {
 }
 
 #[test]
-fn saturated_liquid_examples() {
+fn saturated_liquid_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2245,6 +2493,10 @@ fn saturated_liquid_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturated_liquid_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2260,6 +2512,10 @@ fn saturated_liquid_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturated_liquid_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2289,7 +2545,7 @@ fn saturated_liquid_examples() {
 }
 
 #[test]
-fn saturated_vapor_examples() {
+fn saturated_vapor_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2310,6 +2566,10 @@ fn saturated_vapor_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturated_vapor_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2324,6 +2584,10 @@ fn saturated_vapor_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn saturated_vapor_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2353,7 +2617,7 @@ fn saturated_vapor_examples() {
 }
 
 #[test]
-fn state_ph_examples() {
+fn state_ph_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2375,6 +2639,10 @@ fn state_ph_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_ph_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2389,6 +2657,10 @@ fn state_ph_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_ph_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2420,7 +2692,7 @@ fn state_ph_examples() {
 }
 
 #[test]
-fn state_ps_examples() {
+fn state_ps_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2442,6 +2714,10 @@ fn state_ps_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_ps_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2456,6 +2732,10 @@ fn state_ps_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_ps_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2487,7 +2767,7 @@ fn state_ps_examples() {
 }
 
 #[test]
-fn thermal_coefficients_pt_examples() {
+fn thermal_coefficients_pt_ratio_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2511,6 +2791,10 @@ fn thermal_coefficients_pt_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn thermal_coefficients_pt_i64_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2529,6 +2813,10 @@ fn thermal_coefficients_pt_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn thermal_coefficients_pt_f32_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f32; 3]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2560,7 +2848,7 @@ fn thermal_coefficients_pt_examples() {
 }
 
 #[test]
-fn quality_ph_examples() {
+fn quality_ph_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2582,6 +2870,10 @@ fn quality_ph_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn quality_ph_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2596,6 +2888,10 @@ fn quality_ph_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn quality_ph_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2627,7 +2923,7 @@ fn quality_ph_examples() {
 }
 
 #[test]
-fn quality_ps_examples() {
+fn quality_ps_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2649,6 +2945,10 @@ fn quality_ps_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn quality_ps_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2663,6 +2963,10 @@ fn quality_ps_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn quality_ps_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2694,7 +2998,7 @@ fn quality_ps_examples() {
 }
 
 #[test]
-fn wet_properties_px_examples() {
+fn wet_properties_px_ratio_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 4]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f64; 4]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2717,6 +3021,10 @@ fn wet_properties_px_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn wet_properties_px_i64_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 4]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f64; 4]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2733,6 +3041,10 @@ fn wet_properties_px_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn wet_properties_px_f32_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 4]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f32; 4]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2764,7 +3076,7 @@ fn wet_properties_px_examples() {
 }
 
 #[test]
-fn state_px_examples() {
+fn state_px_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2786,6 +3098,10 @@ fn state_px_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_px_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2800,6 +3116,10 @@ fn state_px_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_px_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2831,7 +3151,7 @@ fn state_px_examples() {
 }
 
 #[test]
-fn state_tx_examples() {
+fn state_tx_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2856,6 +3176,10 @@ fn state_tx_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_tx_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2870,6 +3194,10 @@ fn state_tx_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_tx_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2901,7 +3229,7 @@ fn state_tx_examples() {
 }
 
 #[test]
-fn pressures_ts_examples() {
+fn pressures_ts_ratio_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 2]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f64; 2]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2924,6 +3252,10 @@ fn pressures_ts_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn pressures_ts_i64_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 2]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f64; 2]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2939,6 +3271,10 @@ fn pressures_ts_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn pressures_ts_f32_example() {
     let mut a = core::mem::MaybeUninit::<[f64; 2]>::uninit();
     let mut b = core::mem::MaybeUninit::<[f32; 2]>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2970,7 +3306,7 @@ fn pressures_ts_examples() {
 }
 
 #[test]
-fn state_ts_examples() {
+fn state_ts_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -2992,6 +3328,10 @@ fn state_ts_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_ts_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3006,6 +3346,10 @@ fn state_ts_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_ts_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3037,7 +3381,7 @@ fn state_ts_examples() {
 }
 
 #[test]
-fn state_tv_examples() {
+fn state_tv_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3059,6 +3403,10 @@ fn state_tv_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_tv_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3073,6 +3421,10 @@ fn state_tv_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_tv_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3104,7 +3456,7 @@ fn state_tv_examples() {
 }
 
 #[test]
-fn state_trho_examples() {
+fn state_trho_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3126,6 +3478,10 @@ fn state_trho_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_trho_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3140,6 +3496,10 @@ fn state_trho_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_trho_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3171,7 +3531,7 @@ fn state_trho_examples() {
 }
 
 #[test]
-fn state_pv_examples() {
+fn state_pv_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3193,6 +3553,10 @@ fn state_pv_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_pv_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3207,6 +3571,10 @@ fn state_pv_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_pv_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3238,7 +3606,7 @@ fn state_pv_examples() {
 }
 
 #[test]
-fn state_hs_examples() {
+fn state_hs_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3260,6 +3628,10 @@ fn state_hs_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_hs_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3274,6 +3646,10 @@ fn state_hs_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn state_hs_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3305,7 +3681,7 @@ fn state_hs_examples() {
 }
 
 #[test]
-fn surface_tension_examples() {
+fn surface_tension_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3329,6 +3705,10 @@ fn surface_tension_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn surface_tension_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3343,6 +3723,10 @@ fn surface_tension_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn surface_tension_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3372,7 +3756,7 @@ fn surface_tension_examples() {
 }
 
 #[test]
-fn viscosity_examples() {
+fn viscosity_ratio_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3398,6 +3782,10 @@ fn viscosity_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn viscosity_i64_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3412,6 +3800,10 @@ fn viscosity_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn viscosity_f32_example() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3443,7 +3835,7 @@ fn viscosity_examples() {
 }
 
 #[test]
-fn steam_state_examples() {
+fn steam_state_ratio_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamWholeState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamWholeState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3465,6 +3857,10 @@ fn steam_state_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn steam_state_i64_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamWholeState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamWholeState<f64>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.
@@ -3479,6 +3875,10 @@ fn steam_state_examples() {
         let b = unsafe { b.assume_init() };
         assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
+}
+
+#[test]
+fn steam_state_f32_example() {
     let mut a = core::mem::MaybeUninit::<RmSteamWholeState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::<RmSteamWholeState<f32>>::uninit();
     // SAFETY: outputs are valid and strings have static storage.

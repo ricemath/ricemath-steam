@@ -89,11 +89,15 @@ def files(header: str) -> dict[Path, str]:
                     f'pub unsafe extern "C" fn rm_steam_{name}_{form}({", ".join(signature)}) '
                     f"-> i32 {{"
                 ),
-                f"    let call = |[{', '.join(f'v{i}' for i in range(len(real)))}]: "
-                f"[f64; {len(real)}]| {{",
+                (
+                    f"    let call = |[{', '.join(f'v{i}' for i in range(len(real)))}]: "
+                    f"[f64; {len(real)}]| {{"
+                ),
                 "        // SAFETY: the caller guarantees valid output and detail pointers.",
-                f"        unsafe {{ crate::rm_steam_{name}("
-                f"{', '.join([*call, 'out', 'detail'])}) }}",
+                (
+                    f"        unsafe {{ crate::rm_steam_{name}("
+                    f"{', '.join([*call, 'out', 'detail'])}) }}"
+                ),
                 "    };",
                 "    // SAFETY: the caller guarantees valid output and detail pointers.",
                 (
@@ -149,14 +153,17 @@ def example_tests(
             integers.append(value)
             plain.append(value)
             integer_plain.append(value)
-    tests += ["#[test]", f"fn {name}_examples() {{"]
+    tests += []
     for form, inputs, base in (("ratio", ratios, plain), ("i64", integers, integer_plain)):
+        tests += ["#[test]", f"fn {name}_{form}_example() {{"]
         tests += comparison(name, form, inputs, base, out_type)
+        tests += ["}", ""]
     single = [
         f"<f32 as ricemath_steam::Float>::from_f64({x})" if i in real else x
         for i, x in enumerate(plain)
     ]
     double = [f"f64::from({x})" if i in real else x for i, x in enumerate(single)]
+    tests += ["#[test]", f"fn {name}_f32_example() {{"]
     tests += comparison(name, "f32", single, double, out_type)
     return [*tests, "}", ""]
 

@@ -2,7 +2,7 @@
 use ricemath_steam::Float;
 use ricemath_steam_capi::{RmSteamState, RmSteamWholeState};
 
-pub trait Values {
+pub(crate) trait Values {
     fn bits(&self) -> Vec<u32>;
 }
 impl Values for f64 {
