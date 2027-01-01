@@ -21,3 +21,5 @@ t/20-docs.t
 t/21-dist.t
 t/22-pod.t
 t/lib/Replay.pm
+lib/Math/RiceMath/Steam/Bulk.pm
+t/06-language-gaps.t

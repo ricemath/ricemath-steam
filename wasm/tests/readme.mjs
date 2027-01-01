@@ -77,6 +77,7 @@ test('each example prints the text block after it', () => {
   const tmp = mkdtempSync(path.join(tmpdir(), 'ricemath-steam-readme-'));
   try {
     copyFileSync(path.join(jsDir, 'steam.js'), path.join(tmp, 'steam.js'));
+    copyFileSync(path.join(jsDir, 'forms.js'), path.join(tmp, 'forms.js'));
     copyFileSync(wasm, path.join(tmp, 'steam.wasm'));
     const prelude = 'import {load, SteamError} from \'./steam.js\';\nconst steam = await load();\nvoid SteamError;\n';
     all.forEach(({code, expected}, i) => {
@@ -91,7 +92,7 @@ test('each example prints the text block after it', () => {
 });
 
 test('each function of the declarations has its own section', () => {
-  const declared = [...readFileSync(path.join(jsDir, 'steam.d.ts'), 'utf8').match(/export interface Functions \{([^}]+)\}/)[1]
+  const declared = [...readFileSync(path.join(jsDir, 'steam.d.ts'), 'utf8').match(/export interface Functions(?: extends \w+)? \{([^}]+)\}/)[1]
     .matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]).filter((n, i, a) => n !== 'call' && a.indexOf(n) === i);
   const headers = new Set([...text.matchAll(/^### `(\w+)`$/gm)].map((m) => m[1]));
   assert.deepEqual([...headers].sort(), declared.sort());

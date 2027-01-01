@@ -9,7 +9,7 @@
   "main": "./steam.js",
   "types": "./steam.d.ts",
   "exports": {".": {"types": "./steam.d.ts", "import": "./steam.js"}},
-  "files": ["steam.js", "steam.d.ts", "steam.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "files": ["steam.js", "steam.d.ts", "forms.js", "forms.d.ts", "steam.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": {"access": "public"},
   "repository": {"type": "git", "url": "git+https://github.com/ricemath/ricemath-steam.git", "directory": "wasm/js"},
   "engines": {"node": ">=22"},

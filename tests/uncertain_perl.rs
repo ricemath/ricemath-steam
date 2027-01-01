@@ -32,7 +32,7 @@ fn joined(name: &str) -> String {
 fn plain_path_comes_first_and_the_record_path_only_for_references() {
     // Given the Perl function table, when a call has no reference argument, then the plain FFI call runs unchanged.
     let hook = line_of(STEAM, "Uncertain::wanted");
-    let plain = line_of(STEAM, "->function( \"rm_steam_$name\"");
+    let plain = line_of(STEAM, "\"rm_steam_$name\"");
     assert!(hook < plain);
     assert!(UNCERTAIN.contains("grep {ref} @args"));
     assert!(UNCERTAIN.contains("region_of"));

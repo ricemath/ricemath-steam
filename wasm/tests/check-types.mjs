@@ -29,9 +29,12 @@ same('value exports of steam.js and the import', jsValues, Object.keys(steam));
 const declared = readFileSync(path.join(dir, 'steam.d.ts'), 'utf8');
 same('value exports of steam.js and steam.d.ts', jsValues, names(declared, 'const|function|class'));
 
-const block = declared.match(/^export interface Functions \{\n([\s\S]*?)^\}/m);
-const declaredMembers = block ? [...block[1].matchAll(/^ {2}(\w+)\(/gm)].map((x) => x[1]) : [];
-if (declaredMembers.length === 0) problems.push('no interface Functions in steam.d.ts');
+const block = declared.match(/^export interface Functions(?: extends FormFunctions)? \{\n([\s\S]*?)^\}/m);
+const formBlock = readFileSync(path.join(dir, 'forms.d.ts'), 'utf8').match(/^export interface FormFunctions \{\n([\s\S]*?)^\}/m);
+const declaredMembers = [...(block ? block[1] : '').matchAll(/^ {2}(\w+)\(/gm)].map((x) => x[1]);
+if (!formBlock) problems.push('no interface FormFunctions in forms.d.ts');
+declaredMembers.push(...[...(formBlock ? formBlock[1] : '').matchAll(/^ {2}(\w+)\(/gm)].map((x) => x[1]));
+if (!block) problems.push('no interface Functions in steam.d.ts');
 const m = await steam.load(readFileSync(wasmPath));
 same('Functions in steam.d.ts and f64 of the module', declaredMembers, Object.keys(m.f64));
 same('f64 and f32 of the module', Object.keys(m.f64), Object.keys(m.f32));

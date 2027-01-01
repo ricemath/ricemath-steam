@@ -8,8 +8,8 @@ cannot be in a language has a row in the table below with the reason.
 
 | language | function | reason |
 | --- | --- | --- |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
+| wasm | thermal_conductivity_ratio | The wasm module has no plain function for conductivity from pressure and temperature (only thermalConductivityRhoT), so this language has no such form of it. |
+| wasm | thermal_conductivity_i64 | The wasm module has no plain function for conductivity from pressure and temperature (only thermalConductivityRhoT), so this language has no such form of it. |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |
@@ -54,11 +54,17 @@ cannot be in a language has a row in the table below with the reason.
 | excel | summary_merge | This mutates a C summary record containing counts, moments and row indexes. The worksheet interface has no summary-record argument or mutable native-record cell type. |
 | excel | thermal_conductivity_propagate | The wasm uncertainty dispatcher does not expose pressure/temperature conductivity or a covariance input. STEAM.PROPERTY returns a plain scalar; applying density uncertainty would lose pressure/temperature correlations. |
 | excel | thermal_conductivity_u | The wasm uncertainty dispatcher does not expose pressure/temperature conductivity. STEAM.PROPERTY accepts plain numeric inputs only; THERMAL_CONDUCTIVITY_RHO_T_U takes density uncertainty and cannot preserve pressure/temperature correlations. |
+| excel-xll | call_batch | The C API requires caller-owned pointer arrays, output buffers and a mutable row-status buffer; worksheet arguments and return values do not expose writable C buffers. Use the scalar UDF on each worksheet row. |
+| excel-xll | call_batch_stats | The C API takes a caller-owned statistics structure containing pointers to limits, histogram counts and groups, plus writable output buffers; this structure is not a worksheet value. |
+| excel-xll | stats_merge | The C API mutates a statistics structure containing pointer-backed histogram and group buffers; worksheet cells cannot own or pass that C structure. |
+| excel-xll | summary_merge | The C API mutates a summary record with private uint64 state needed for exact merging; worksheet cells cannot represent this opaque C record. |
 | go | summary_merge | the name is steamcgo.StatsMerge; merge statistics requested with only Summary enabled. |
 | java | steam_state | The combined record is excluded by the binding's coverage contract; its individual property functions are available (java/README.md). |
 | java | summary_merge | the name is BulkStatistics.merge; merge statistics requested with only summary enabled. |
 | matlab | steam_state | The MEX generator excludes the combined record because its result has a different layout from the supported State struct; call the individual property functions. |
 | matlab | summary_merge | the name is ricemath_steam_stats_merge; merge statistics requested with only Summary enabled. |
+| perl | thermal_conductivity_propagate | the name is thermal_conductivity({value, std_dev}, {value, std_dev}); independent inputs return value, std_dev and gradient |
+| perl | thermal_conductivity_u | the name is thermal_conductivity({value, std_dev}, {value, std_dev}) |
 | r | thermal_conductivity_propagate | the name is thermal_conductivity with measured scalar inputs (C propagation preserves gradients and correlations) |
 | r | thermal_conductivity_u | the name is thermal_conductivity with measured scalar inputs |
 

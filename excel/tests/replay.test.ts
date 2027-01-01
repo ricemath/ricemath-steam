@@ -46,6 +46,18 @@ await test("Given wrapper members, when bindings are checked, then each member h
     if (member === "propertyText") continue;
     // steamState gives a record of several results; the single functions that it joins are in Excel.
     if (member === "steamState") continue;
+    // The number forms (F32, Ratio, I64) of a member take single precision, exact or whole numbers;
+    // a cell holds a double, so Excel has the plain function only. The form must belong to a member
+    // that Excel binds, so the check below still covers its plain function.
+    const form = /^(\w+?)(F32|Ratio|I64)$/.exec(member);
+    if (form) {
+      assert.ok(form[1], `${member} has no base function name`);
+      assert.ok(
+        Object.hasOwn(steam.f64, form[1]),
+        `${member} is a form of a function that is not there`,
+      );
+      continue;
+    }
     const name = snake(member);
     assert.equal(typeof bound[name], "function", `missing custom function for ${member}`);
     assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length, 2, member);
