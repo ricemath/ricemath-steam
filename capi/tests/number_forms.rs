@@ -100,14 +100,8 @@ fn conversion_errors_write_complete_details_and_null_out_takes_priority() {
 
 #[test]
 fn ratio_abi_and_signed_extremes_are_well_defined() {
-    assert_eq!(
-        size_of::<RmRatio>(),
-        2 * size_of::<i64>()
-    );
-    assert_eq!(
-        align_of::<RmRatio>(),
-        align_of::<i64>()
-    );
+    assert_eq!(size_of::<RmRatio>(), 2 * size_of::<i64>());
+    assert_eq!(align_of::<RmRatio>(), align_of::<i64>());
     let mut out = -1.0;
     // SAFETY: output is valid and detail is null.
     let code = unsafe {
