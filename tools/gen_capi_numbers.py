@@ -27,6 +27,15 @@ def rust_type(text: str) -> str:
     return CTYPES[text]
 
 
+def parse_parameter(param: str, name: str) -> tuple[str, str]:
+    """Parse one C parameter, rejecting unsupported declaration syntax."""
+    match = re.fullmatch(r"(.+?)(\w+)$", param)
+    if match is None:
+        message = f"unsupported C parameter for {name}: {param}"
+        raise ValueError(message)
+    return match[1], match[2]
+
+
 def files(header: str) -> dict[Path, str]:
     """Return generated exports, example tests, and the extended main header."""
     rows = list(
@@ -54,13 +63,7 @@ def files(header: str) -> dict[Path, str]:
         out_type = f"[f64; {array[1]}]" if array else rust_type(output.removesuffix("out").strip())
         if not array:
             out_type = out_type.removeprefix("*mut ")
-        parsed: list[tuple[str, str]] = []
-        for param in params:
-            match = re.fullmatch(r"(.+?)(\w+)$", param)
-            if match is None:
-                message = f"unsupported C parameter for {name}: {param}"
-                raise ValueError(message)
-            parsed.append((match[1], match[2]))
+        parsed = [parse_parameter(param, name) for param in params]
         real = [i for i, (typ, _) in enumerate(parsed) if typ.strip() == "double"]
         if not real:
             message = f"no scalar real input: {name}"
