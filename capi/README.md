@@ -56,4 +56,3 @@ The following index entries have no C scalar forms:
 - `status_code`: an integer status helper with no real input.
 - `find`: a Rust lookup helper with no real input.
 - `merge_statistics`: merges statistics records and has no scalar real input.
-
