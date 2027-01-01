@@ -1,4 +1,5 @@
 # Exact numbers: integer ratios, one rounding; cited marks measurements, exact-ok marks limits.
+# Use cited[-begin/-end] for sources; exact-ok[-begin/-end] for limits or constant tables.
 """Check Rust decimal tokens without rounding their decimal values to binary floats."""
 
 import argparse
@@ -119,6 +120,14 @@ def self_test() -> None:
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "'x'; '\\n'; '\\u{0030}'; b'0'; 0.125_f64; 0.5f32",
+        'r###"0.1 /* // cited: */"###; br#"0.2"#; b"0.3"; c"0.4"',
+        '"escaped \\" 0.1"; /* outer\n/* inner */ 0.2 */ 0.5',
+        "// #[cfg(test)]\n0.125",
+        "// cited-begin: x\n0.1\n// cited-end\n0.125",
+        "// exact-ok-begin: table formula\n0.1\n// exact-ok-end\n0.125",
+        "// cited-begin: x\n// exact-ok-begin: table formula\n// cited-end\n0.1",
+        "1..2.0; 1..=2.0; 0.5..1.0; pair.0..1.0",
     )
     failures = (
         "0.3333333333333333",
@@ -134,6 +143,17 @@ def self_test() -> None:
         "// cited-begin:",
         "// cited-begin: x\n0.2\n// cited-end\n0.1",
         "0.1; // note: cited: x",
+        "// exact-ok-begin:",
+        "// exact-ok-begin: table formula\n0.1\n// exact-ok-end\n0.2",
+        "1..0.1",
+        "1..=0.1",
+        "0.5..0.1",
+        "pair.0..0.1",
+        '"// cited: x"; 0.1',
+        'r#"#[cfg(test)]"#;\n0.1',
+        "/* #[cfg(test)] */\n0.1",
+        "'x'; 0.1",
+        "/* outer\n/* inner */ // cited: x */ 0.1",
     )
     for text in passes:
         assert not check_text(text, "case.rs"), text
