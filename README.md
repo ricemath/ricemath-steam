@@ -877,6 +877,18 @@ Both types calculate in `f64` and round the results at the end.
 Range bounds round to the input type.
 Thus the crate accepts an `f32` that equals the `f32` form of a bound.
 
+Each function `name` takes `f64`. The function `name_f32` takes `f32` and rounds the result one time. The function `name_u` takes measured numbers, each with its standard deviation. The function `name_ratio` takes integers and exact ratios, given as a pair such as `(3, 2)` for 1.5.
+
+The result of `name_ratio` is exact only when the list gives the function a formula. Otherwise it is rounded one time to `f64`. A 64-bit integer that `f64` cannot hold, such as `9_007_199_254_740_993`, is an error: its conversion to `f64` gives no value.
+
+Example of the `f64` form: `saturation_temperature(1.0_f64)` gives 453.03563239146666 K.
+
+Example of the `f32` form: `saturation_temperature(1.0_f32)` gives 453.03564 K. A function that is generic over the float type takes `f32` directly, so it has no separate `_f32` name.
+
+Example of the ratio form: `saturation_temperature_ratio((3, 2))` gives 471.4452428824144 K for 1.5 MPa.
+
+The file `docs/number-forms.tsv` has the list of the forms of each function.
+
 ## Numbers with an uncertainty
 
 You can skip this section. The plain calls above do not change. If an input is a measured number with a standard deviation, call the `_u` form of the same function. Give each input as one `Measured`, in the order of the plain call.
