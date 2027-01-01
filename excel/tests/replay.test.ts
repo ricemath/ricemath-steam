@@ -52,7 +52,10 @@ await test("Given wrapper members, when bindings are checked, then each member h
     const form = /^(\w+?)(F32|Ratio|I64)$/.exec(member);
     if (form) {
       assert.ok(form[1], `${member} has no base function name`);
-      assert.ok(Object.hasOwn(steam.f64, form[1]), `${member} is a form of a function that is not there`);
+      assert.ok(
+        Object.hasOwn(steam.f64, form[1]),
+        `${member} is a form of a function that is not there`,
+      );
       continue;
     }
     const name = snake(member);
