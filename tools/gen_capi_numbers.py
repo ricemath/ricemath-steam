@@ -78,7 +78,7 @@ def files(header: str) -> dict[Path, str]:
                 n = parsed[i][1]
                 value = n if form == "ratio" else f"RmRatio {{ num: {n}, den: 1 }}"
                 values.append(f'({value}, "{n}", {i})')
-            call = [f"v[{real.index(i)}]" if i in real else n for i, (_, n) in enumerate(parsed)]
+            call = [f"v{real.index(i)}" if i in real else n for i, (_, n) in enumerate(parsed)]
             code += [
                 "/// Exact inputs; the rounded result keeps the plain function's type.",
                 "///",
@@ -89,11 +89,14 @@ def files(header: str) -> dict[Path, str]:
                     f'pub unsafe extern "C" fn rm_steam_{name}_{form}({", ".join(signature)}) '
                     f"-> i32 {{"
                 ),
-                "    // SAFETY: the caller guarantees valid, aligned, non-overlapping pointers.",
+                f"    let call = |[{', '.join(f'v{i}' for i in range(len(real)))}]| {{",
+                "        // SAFETY: the caller guarantees valid output and detail pointers.",
+                f"        unsafe {{ crate::rm_steam_{name}({', '.join([*call, 'out', 'detail'])}) }}",
+                "    };",
+                "    // SAFETY: the caller guarantees valid output and detail pointers.",
                 (
-                    f"    unsafe {{ converted([{', '.join(values)}], out, detail, {len(params)}, "
-                    f"|v| crate::rm_steam_{name}("
-                    f"{', '.join([*call, 'out', 'detail'])})) }}"
+                    f"    unsafe {{ converted([{', '.join(values)}], out, detail, "
+                    f"{len(params)}, call) }}"
                 ),
                 "}",
                 "",
@@ -143,41 +146,32 @@ def example_tests(
             integers.append(value)
             plain.append(value)
             integer_plain.append(value)
-    tests += [
-        "#[test]",
-        f"fn {name}_examples() {{",
-        f"    let mut a = core::mem::MaybeUninit::<{out_type.replace('crate::', '')}>::uninit();",
+    tests += ["#[test]", f"fn {name}_examples() {{"]
+    for form, inputs, base in (("ratio", ratios, plain), ("i64", integers, integer_plain)):
+        tests += comparison(name, form, inputs, base, out_type)
+    return [*tests, "}", ""]
+
+
+def comparison(
+    name: str, form: str, inputs: list[str], base: list[str], out_type: str
+) -> list[str]:
+    """Compare a generated form with the unchanged plain C function."""
+    typ = out_type.replace("crate::", "")
+    args = ", ".join([*base, "a.as_mut_ptr()", "core::ptr::null_mut()"])
+    form_args = ", ".join([*inputs, "b.as_mut_ptr()", "core::ptr::null_mut()"])
+    return [
+        f"    let mut a = core::mem::MaybeUninit::<{typ}>::uninit();",
         "    let mut b = core::mem::MaybeUninit::uninit();",
-        "    // SAFETY: outputs are aligned and valid; strings are static C strings.",
-        "    unsafe {",
-        (
-            f"        let status = rm_steam_{name}("
-            f"{', '.join([*plain, 'a.as_mut_ptr()', 'core::ptr::null_mut()'])});"
-        ),
-        (
-            f"        assert_eq!(rm_steam_{name}_ratio("
-            f"{', '.join([*ratios, 'b.as_mut_ptr()', 'core::ptr::null_mut()'])}), "
-            f"status);"
-        ),
-        (
-            '        if status == 0 { assert_eq!(format!("{:?}", a.assume_init()), '
-            'format!("{:?}", b.assume_init())); }'
-        ),
-        (
-            f"        let status = rm_steam_{name}("
-            f"{', '.join([*integer_plain, 'a.as_mut_ptr()', 'core::ptr::null_mut()'])});"
-        ),
-        (
-            f"        assert_eq!(rm_steam_{name}_i64("
-            f"{', '.join([*integers, 'b.as_mut_ptr()', 'core::ptr::null_mut()'])}), "
-            f"status);"
-        ),
-        (
-            '        if status == 0 { assert_eq!(format!("{:?}", a.assume_init()), '
-            'format!("{:?}", b.assume_init())); }'
-        ),
+        "    // SAFETY: outputs are valid and strings have static storage.",
+        f"    let status = unsafe {{ rm_steam_{name}({args}) }};",
+        "    // SAFETY: outputs are valid and strings have static storage.",
+        f"    let other = unsafe {{ rm_steam_{name}_{form}({form_args}) }};",
+        "    assert_eq!(other, status);",
+        "    if status == 0 {",
+        "        // SAFETY: the successful call initialized the output.",
+        "        let a = unsafe { a.assume_init() };",
+        "        // SAFETY: the successful call initialized the output.",
+        "        let b = unsafe { b.assume_init() };",
+        '        assert_eq!(format!("{a:?}"), format!("{b:?}"));',
         "    }",
-        "}",
-        "",
     ]
-    return tests

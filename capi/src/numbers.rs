@@ -48,7 +48,7 @@ unsafe fn converted<V, const N: usize>(
         return unsafe { finish(Err(error), detail) };
     }
     let mut reals = [0.0; N];
-    for (index, (value, field, position)) in values.into_iter().enumerate() {
+    for (slot, (value, field, position)) in reals.iter_mut().zip(values) {
         let Some(real) = value.real() else {
             let error = Fault {
                 code: RM_STEAM_INVALID_INPUT + 256 * (position + 1),
@@ -58,7 +58,7 @@ unsafe fn converted<V, const N: usize>(
             // SAFETY: detail follows the exported caller's contract.
             return unsafe { finish(Err(error), detail) };
         };
-        reals[index] = real;
+        *slot = real;
     }
     call(reals)
 }

@@ -5,34 +5,37 @@ use ricemath_steam_capi::*;
 fn b23_pressure_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_b23_pressure(700.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_b23_pressure_ratio(
-                RmRatio { num: 700, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_b23_pressure(700.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_b23_pressure_i64(700, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_b23_pressure(700.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_b23_pressure_ratio(
+            RmRatio { num: 700, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_b23_pressure(700.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_b23_pressure_i64(700, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -40,34 +43,37 @@ fn b23_pressure_examples() {
 fn b23_temperature_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_b23_temperature(30.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_b23_temperature_ratio(
-                RmRatio { num: 30, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_b23_temperature(30.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_b23_temperature_i64(30, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_b23_temperature(30.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_b23_temperature_ratio(
+            RmRatio { num: 30, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_b23_temperature(30.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_b23_temperature_i64(30, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -75,38 +81,44 @@ fn b23_temperature_examples() {
 fn property_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_property(5, 1, 10.0, 0, 700.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_property_ratio(
-                5,
-                1,
-                RmRatio { num: 10, den: 1 },
-                0,
-                RmRatio { num: 700, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_property(5, 1, 10.0, 0, 700.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_property_i64(5, 1, 10, 0, 700, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_property(5, 1, 10.0, 0, 700.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_property_ratio(
+            5,
+            1,
+            RmRatio { num: 10, den: 1 },
+            0,
+            RmRatio { num: 700, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_property(5, 1, 10.0, 0, 700.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other =
+        unsafe { rm_steam_property_i64(5, 1, 10, 0, 700, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -114,9 +126,9 @@ fn property_examples() {
 fn property_text_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_property_text(
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_property_text(
             c"D".as_ptr(),
             c"P".as_ptr(),
             10.0,
@@ -124,26 +136,33 @@ fn property_text_examples() {
             700.0,
             a.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_steam_property_text_ratio(
-                c"D".as_ptr(),
-                c"P".as_ptr(),
-                RmRatio { num: 10, den: 1 },
-                c"t".as_ptr(),
-                RmRatio { num: 700, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_property_text(
+        )
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_property_text_ratio(
+            c"D".as_ptr(),
+            c"P".as_ptr(),
+            RmRatio { num: 10, den: 1 },
+            c"t".as_ptr(),
+            RmRatio { num: 700, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_property_text(
             c"D".as_ptr(),
             c"P".as_ptr(),
             10.0,
@@ -151,25 +170,27 @@ fn property_text_examples() {
             700.0,
             a.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_steam_property_text_i64(
-                c"D".as_ptr(),
-                c"P".as_ptr(),
-                10,
-                c"t".as_ptr(),
-                700,
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+        )
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_property_text_i64(
+            c"D".as_ptr(),
+            c"P".as_ptr(),
+            10,
+            c"t".as_ptr(),
+            700,
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -177,50 +198,44 @@ fn property_text_examples() {
 fn thermal_conductivity_background_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_thermal_conductivity_background(
-            0.0,
-            298.15,
-            a.as_mut_ptr(),
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_thermal_conductivity_background(0.0, 298.15, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_thermal_conductivity_background_ratio(
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 5963, den: 20 },
+            b.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_steam_thermal_conductivity_background_ratio(
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 5963, den: 20 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_thermal_conductivity_background(
-            0.0,
-            298.0,
-            a.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_steam_thermal_conductivity_background_i64(
-                0,
-                298,
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_thermal_conductivity_background(0.0, 298.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_thermal_conductivity_background_i64(0, 298, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -228,37 +243,44 @@ fn thermal_conductivity_background_examples() {
 fn thermal_conductivity_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status =
-            rm_steam_thermal_conductivity(20.0, 620.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_thermal_conductivity_ratio(
-                RmRatio { num: 20, den: 1 },
-                RmRatio { num: 620, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status =
-            rm_steam_thermal_conductivity(20.0, 620.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_thermal_conductivity_i64(20, 620, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_thermal_conductivity(20.0, 620.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_thermal_conductivity_ratio(
+            RmRatio { num: 20, den: 1 },
+            RmRatio { num: 620, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_thermal_conductivity(20.0, 620.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_thermal_conductivity_i64(20, 620, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -266,53 +288,47 @@ fn thermal_conductivity_examples() {
 fn thermal_conductivity_rho_t_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_thermal_conductivity_rho_t(
-            222.0,
-            647.35,
-            a.as_mut_ptr(),
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_thermal_conductivity_rho_t(222.0, 647.35, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_thermal_conductivity_rho_t_ratio(
+            RmRatio { num: 222, den: 1 },
+            RmRatio {
+                num: 12947,
+                den: 20,
+            },
+            b.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_steam_thermal_conductivity_rho_t_ratio(
-                RmRatio { num: 222, den: 1 },
-                RmRatio {
-                    num: 12947,
-                    den: 20
-                },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_thermal_conductivity_rho_t(
-            222.0,
-            647.0,
-            a.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_steam_thermal_conductivity_rho_t_i64(
-                222,
-                647,
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_thermal_conductivity_rho_t(222.0, 647.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_thermal_conductivity_rho_t_i64(222, 647, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -320,44 +336,47 @@ fn thermal_conductivity_rho_t_examples() {
 fn dielectric_constant_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_dielectric_constant(
-            300.0,
-            996.5568852998,
-            a.as_mut_ptr(),
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_dielectric_constant(300.0, 996.5568852998, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_dielectric_constant_ratio(
+            RmRatio { num: 300, den: 1 },
+            RmRatio {
+                num: 4982784426499,
+                den: 5000000000,
+            },
+            b.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_steam_dielectric_constant_ratio(
-                RmRatio { num: 300, den: 1 },
-                RmRatio {
-                    num: 4982784426499,
-                    den: 5000000000
-                },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status =
-            rm_steam_dielectric_constant(300.0, 996.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_dielectric_constant_i64(300, 996, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_dielectric_constant(300.0, 996.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_dielectric_constant_i64(300, 996, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -365,35 +384,41 @@ fn dielectric_constant_examples() {
 fn ionization_pkw_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_ionization_pkw(300.0, 1000.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_ionization_pkw_ratio(
-                RmRatio { num: 300, den: 1 },
-                RmRatio { num: 1000, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_ionization_pkw(300.0, 1000.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_ionization_pkw_i64(300, 1000, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_ionization_pkw(300.0, 1000.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_ionization_pkw_ratio(
+            RmRatio { num: 300, den: 1 },
+            RmRatio { num: 1000, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_ionization_pkw(300.0, 1000.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other =
+        unsafe { rm_steam_ionization_pkw_i64(300, 1000, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -401,35 +426,41 @@ fn ionization_pkw_examples() {
 fn ionization_pkw_pt_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_ionization_pkw_pt(0.1, 298.15, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_ionization_pkw_pt_ratio(
-                RmRatio { num: 1, den: 10 },
-                RmRatio { num: 5963, den: 20 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_ionization_pkw_pt(0.0, 298.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_ionization_pkw_pt_i64(0, 298, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_ionization_pkw_pt(0.1, 298.15, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_ionization_pkw_pt_ratio(
+            RmRatio { num: 1, den: 10 },
+            RmRatio { num: 5963, den: 20 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_ionization_pkw_pt(0.0, 298.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other =
+        unsafe { rm_steam_ionization_pkw_pt_i64(0, 298, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -437,40 +468,43 @@ fn ionization_pkw_pt_examples() {
 fn ionization_pkw_saturated_liquid_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status =
-            rm_steam_ionization_pkw_saturated_liquid(298.15, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_ionization_pkw_saturated_liquid_ratio(
-                RmRatio { num: 5963, den: 20 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status =
-            rm_steam_ionization_pkw_saturated_liquid(298.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_ionization_pkw_saturated_liquid_i64(
-                298,
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_ionization_pkw_saturated_liquid(298.15, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_ionization_pkw_saturated_liquid_ratio(
+            RmRatio { num: 5963, den: 20 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_ionization_pkw_saturated_liquid(298.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_ionization_pkw_saturated_liquid_i64(298, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -478,35 +512,38 @@ fn ionization_pkw_saturated_liquid_examples() {
 fn neutral_ph_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_neutral_ph(0.1, 298.15, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_neutral_ph_ratio(
-                RmRatio { num: 1, den: 10 },
-                RmRatio { num: 5963, den: 20 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_neutral_ph(0.0, 298.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_neutral_ph_i64(0, 298, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_neutral_ph(0.1, 298.15, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_neutral_ph_ratio(
+            RmRatio { num: 1, den: 10 },
+            RmRatio { num: 5963, den: 20 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_neutral_ph(0.0, 298.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_neutral_ph_i64(0, 298, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -514,44 +551,51 @@ fn neutral_ph_examples() {
 fn refractive_index_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status =
-            rm_steam_refractive_index(273.15, 999.84, 0.589, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_refractive_index_ratio(
-                RmRatio { num: 5463, den: 20 },
-                RmRatio {
-                    num: 24996,
-                    den: 25
-                },
-                RmRatio {
-                    num: 589,
-                    den: 1000
-                },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status =
-            rm_steam_refractive_index(273.0, 999.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_refractive_index_i64(273, 999, 0, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_refractive_index(273.15, 999.84, 0.589, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_refractive_index_ratio(
+            RmRatio { num: 5463, den: 20 },
+            RmRatio {
+                num: 24996,
+                den: 25,
+            },
+            RmRatio {
+                num: 589,
+                den: 1000,
+            },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_refractive_index(273.0, 999.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_refractive_index_i64(273, 999, 0, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -559,35 +603,38 @@ fn refractive_index_examples() {
 fn region1_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_region1(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region1_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 300, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_region1(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region1_i64(3, 300, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region1(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region1_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 300, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region1(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_region1_i64(3, 300, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -595,35 +642,38 @@ fn region1_examples() {
 fn region2_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_region2(0.1, 500.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region2_ratio(
-                RmRatio { num: 1, den: 10 },
-                RmRatio { num: 500, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_region2(0.0, 500.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region2_i64(0, 500, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region2(0.1, 500.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region2_ratio(
+            RmRatio { num: 1, den: 10 },
+            RmRatio { num: 500, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region2(0.0, 500.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_region2_i64(0, 500, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -631,35 +681,41 @@ fn region2_examples() {
 fn region2_metastable_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_region2_metastable(1.0, 450.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region2_metastable_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 450, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_region2_metastable(1.0, 450.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region2_metastable_i64(1, 450, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_region2_metastable(1.0, 450.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region2_metastable_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 450, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_region2_metastable(1.0, 450.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other =
+        unsafe { rm_steam_region2_metastable_i64(1, 450, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -667,35 +723,38 @@ fn region2_metastable_examples() {
 fn region3_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_region3(500.0, 650.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region3_ratio(
-                RmRatio { num: 500, den: 1 },
-                RmRatio { num: 650, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_region3(500.0, 650.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region3_i64(500, 650, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region3(500.0, 650.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region3_ratio(
+            RmRatio { num: 500, den: 1 },
+            RmRatio { num: 650, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region3(500.0, 650.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_region3_i64(500, 650, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -703,35 +762,38 @@ fn region3_examples() {
 fn region3_pt_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_region3_pt(25.0, 650.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region3_pt_ratio(
-                RmRatio { num: 25, den: 1 },
-                RmRatio { num: 650, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_region3_pt(25.0, 650.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region3_pt_i64(25, 650, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region3_pt(25.0, 650.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region3_pt_ratio(
+            RmRatio { num: 25, den: 1 },
+            RmRatio { num: 650, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region3_pt(25.0, 650.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_region3_pt_i64(25, 650, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -739,36 +801,41 @@ fn region3_pt_examples() {
 fn saturated_liquid_region3_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status =
-            rm_steam_saturated_liquid_region3(640.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturated_liquid_region3_ratio(
-                RmRatio { num: 640, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status =
-            rm_steam_saturated_liquid_region3(640.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturated_liquid_region3_i64(640, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_saturated_liquid_region3(640.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturated_liquid_region3_ratio(
+            RmRatio { num: 640, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_saturated_liquid_region3(640.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturated_liquid_region3_i64(640, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -776,34 +843,40 @@ fn saturated_liquid_region3_examples() {
 fn saturated_vapor_region3_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_saturated_vapor_region3(640.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturated_vapor_region3_ratio(
-                RmRatio { num: 640, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_saturated_vapor_region3(640.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturated_vapor_region3_i64(640, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_saturated_vapor_region3(640.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturated_vapor_region3_ratio(
+            RmRatio { num: 640, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_saturated_vapor_region3(640.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other =
+        unsafe { rm_steam_saturated_vapor_region3_i64(640, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -811,34 +884,40 @@ fn saturated_vapor_region3_examples() {
 fn saturation_pressure_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_saturation_pressure(373.15, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturation_pressure_ratio(
-                RmRatio { num: 7463, den: 20 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_saturation_pressure(373.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturation_pressure_i64(373, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_saturation_pressure(373.15, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturation_pressure_ratio(
+            RmRatio { num: 7463, den: 20 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_saturation_pressure(373.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other =
+        unsafe { rm_steam_saturation_pressure_i64(373, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -846,36 +925,42 @@ fn saturation_pressure_examples() {
 fn saturation_pressure_slope_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status =
-            rm_steam_saturation_pressure_slope(373.15, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturation_pressure_slope_ratio(
-                RmRatio { num: 7463, den: 20 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status =
-            rm_steam_saturation_pressure_slope(373.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturation_pressure_slope_i64(373, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_saturation_pressure_slope(373.15, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturation_pressure_slope_ratio(
+            RmRatio { num: 7463, den: 20 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_saturation_pressure_slope(373.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturation_pressure_slope_i64(373, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -883,36 +968,43 @@ fn saturation_pressure_slope_examples() {
 fn saturation_temperature_slope_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status =
-            rm_steam_saturation_temperature_slope(0.1, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturation_temperature_slope_ratio(
-                RmRatio { num: 1, den: 10 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status =
-            rm_steam_saturation_temperature_slope(0.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturation_temperature_slope_i64(0, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_saturation_temperature_slope(0.1, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturation_temperature_slope_ratio(
+            RmRatio { num: 1, den: 10 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_saturation_temperature_slope(0.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturation_temperature_slope_i64(0, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -920,34 +1012,40 @@ fn saturation_temperature_slope_examples() {
 fn vaporization_enthalpy_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_vaporization_enthalpy(373.15, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_vaporization_enthalpy_ratio(
-                RmRatio { num: 7463, den: 20 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_vaporization_enthalpy(373.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_vaporization_enthalpy_i64(373, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_vaporization_enthalpy(373.15, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_vaporization_enthalpy_ratio(
+            RmRatio { num: 7463, den: 20 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_vaporization_enthalpy(373.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other =
+        unsafe { rm_steam_vaporization_enthalpy_i64(373, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -955,34 +1053,40 @@ fn vaporization_enthalpy_examples() {
 fn saturation_temperature_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_saturation_temperature(0.1, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturation_temperature_ratio(
-                RmRatio { num: 1, den: 10 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_saturation_temperature(0.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturation_temperature_i64(0, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_saturation_temperature(0.1, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturation_temperature_ratio(
+            RmRatio { num: 1, den: 10 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_saturation_temperature(0.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other =
+        unsafe { rm_steam_saturation_temperature_i64(0, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -990,35 +1094,38 @@ fn saturation_temperature_examples() {
 fn region5_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_region5(0.5, 1500.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region5_ratio(
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 1500, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_region5(0.0, 1500.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region5_i64(0, 1500, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region5(0.5, 1500.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region5_ratio(
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 1500, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region5(0.0, 1500.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_region5_i64(0, 1500, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1026,50 +1133,44 @@ fn region5_examples() {
 fn region5_thermal_coefficients_examples() {
     let mut a = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_region5_thermal_coefficients(
-            0.001,
-            1500.0,
-            a.as_mut_ptr(),
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_region5_thermal_coefficients(0.001, 1500.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region5_thermal_coefficients_ratio(
+            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1500, den: 1 },
+            b.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_steam_region5_thermal_coefficients_ratio(
-                RmRatio { num: 1, den: 1000 },
-                RmRatio { num: 1500, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_region5_thermal_coefficients(
-            0.0,
-            1500.0,
-            a.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_steam_region5_thermal_coefficients_i64(
-                0,
-                1500,
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<[f64; 3]>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_region5_thermal_coefficients(0.0, 1500.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region5_thermal_coefficients_i64(0, 1500, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1077,35 +1178,38 @@ fn region5_thermal_coefficients_examples() {
 fn region5_ph_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_region5_ph(0.5, 5000.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region5_ph_ratio(
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 5000, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_region5_ph(0.0, 5000.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region5_ph_i64(0, 5000, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region5_ph(0.5, 5000.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region5_ph_ratio(
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 5000, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region5_ph(0.0, 5000.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_region5_ph_i64(0, 5000, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1113,35 +1217,38 @@ fn region5_ph_examples() {
 fn region5_ps_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_region5_ps(0.5, 9.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region5_ps_ratio(
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 9, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_region5_ps(0.0, 9.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region5_ps_i64(0, 9, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region5_ps(0.5, 9.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region5_ps_ratio(
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 9, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region5_ps(0.0, 9.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_region5_ps_i64(0, 9, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1149,35 +1256,38 @@ fn region5_ps_examples() {
 fn region_of_examples() {
     let mut a = core::mem::MaybeUninit::<i32>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_region_of(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region_of_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 300, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_region_of(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_region_of_i64(3, 300, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region_of(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_region_of_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 300, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<i32>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_region_of(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_region_of_i64(3, 300, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1185,35 +1295,38 @@ fn region_of_examples() {
 fn state_pt_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_state_pt(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_pt_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 300, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_state_pt(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_pt_i64(3, 300, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_pt(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_state_pt_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 300, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_pt(3.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_state_pt_i64(3, 300, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1221,34 +1334,38 @@ fn state_pt_examples() {
 fn saturated_liquid_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_saturated_liquid(300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturated_liquid_ratio(
-                RmRatio { num: 300, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_saturated_liquid(300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturated_liquid_i64(300, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_saturated_liquid(300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturated_liquid_ratio(
+            RmRatio { num: 300, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_saturated_liquid(300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other =
+        unsafe { rm_steam_saturated_liquid_i64(300, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1256,34 +1373,37 @@ fn saturated_liquid_examples() {
 fn saturated_vapor_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_saturated_vapor(300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturated_vapor_ratio(
-                RmRatio { num: 300, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_saturated_vapor(300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_saturated_vapor_i64(300, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_saturated_vapor(300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_saturated_vapor_ratio(
+            RmRatio { num: 300, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_saturated_vapor(300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_saturated_vapor_i64(300, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1291,35 +1411,38 @@ fn saturated_vapor_examples() {
 fn state_ph_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_state_ph(3.0, 100.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_ph_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 100, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_state_ph(3.0, 100.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_ph_i64(3, 100, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_ph(3.0, 100.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_state_ph_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_ph(3.0, 100.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_state_ph_i64(3, 100, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1327,35 +1450,38 @@ fn state_ph_examples() {
 fn state_ps_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_state_ps(3.0, 0.5, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_ps_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_state_ps(3.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_ps_i64(3, 0, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_ps(3.0, 0.5, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_state_ps_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_ps(3.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_state_ps_i64(3, 0, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1363,37 +1489,44 @@ fn state_ps_examples() {
 fn thermal_coefficients_pt_examples() {
     let mut a = core::mem::MaybeUninit::<[f64; 3]>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status =
-            rm_steam_thermal_coefficients_pt(0.1, 300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_thermal_coefficients_pt_ratio(
-                RmRatio { num: 1, den: 10 },
-                RmRatio { num: 300, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status =
-            rm_steam_thermal_coefficients_pt(0.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_thermal_coefficients_pt_i64(0, 300, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_thermal_coefficients_pt(0.1, 300.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_thermal_coefficients_pt_ratio(
+            RmRatio { num: 1, den: 10 },
+            RmRatio { num: 300, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<[f64; 3]>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe {
+        rm_steam_thermal_coefficients_pt(0.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_thermal_coefficients_pt_i64(0, 300, b.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1401,35 +1534,38 @@ fn thermal_coefficients_pt_examples() {
 fn quality_ph_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_quality_ph(0.1, 1500.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_quality_ph_ratio(
-                RmRatio { num: 1, den: 10 },
-                RmRatio { num: 1500, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_quality_ph(0.0, 1500.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_quality_ph_i64(0, 1500, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_quality_ph(0.1, 1500.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_quality_ph_ratio(
+            RmRatio { num: 1, den: 10 },
+            RmRatio { num: 1500, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_quality_ph(0.0, 1500.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_quality_ph_i64(0, 1500, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1437,35 +1573,38 @@ fn quality_ph_examples() {
 fn quality_ps_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_quality_ps(0.1, 4.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_quality_ps_ratio(
-                RmRatio { num: 1, den: 10 },
-                RmRatio { num: 4, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_quality_ps(0.0, 4.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_quality_ps_i64(0, 4, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_quality_ps(0.1, 4.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_quality_ps_ratio(
+            RmRatio { num: 1, den: 10 },
+            RmRatio { num: 4, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_quality_ps(0.0, 4.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_quality_ps_i64(0, 4, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1473,35 +1612,41 @@ fn quality_ps_examples() {
 fn wet_properties_px_examples() {
     let mut a = core::mem::MaybeUninit::<[f64; 4]>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_wet_properties_px(1.0, 0.5, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_wet_properties_px_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_wet_properties_px(1.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_wet_properties_px_i64(1, 0, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_wet_properties_px(1.0, 0.5, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_wet_properties_px_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<[f64; 4]>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_wet_properties_px(1.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other =
+        unsafe { rm_steam_wet_properties_px_i64(1, 0, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1509,35 +1654,38 @@ fn wet_properties_px_examples() {
 fn state_px_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_state_px(1.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_px_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_state_px(1.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_px_i64(1, 0, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_px(1.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_state_px_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_px(1.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_state_px_i64(1, 0, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1545,35 +1693,38 @@ fn state_px_examples() {
 fn state_tx_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_state_tx(373.15, 1.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_tx_ratio(
-                RmRatio { num: 7463, den: 20 },
-                RmRatio { num: 1, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_state_tx(373.0, 1.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_tx_i64(373, 1, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_tx(373.15, 1.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_state_tx_ratio(
+            RmRatio { num: 7463, den: 20 },
+            RmRatio { num: 1, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_tx(373.0, 1.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_state_tx_i64(373, 1, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1581,35 +1732,40 @@ fn state_tx_examples() {
 fn pressures_ts_examples() {
     let mut a = core::mem::MaybeUninit::<[f64; 2]>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_pressures_ts(700.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_pressures_ts_ratio(
-                RmRatio { num: 700, den: 1 },
-                RmRatio { num: 7, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_pressures_ts(700.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_pressures_ts_i64(700, 7, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_pressures_ts(700.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_pressures_ts_ratio(
+            RmRatio { num: 700, den: 1 },
+            RmRatio { num: 7, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<[f64; 2]>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_pressures_ts(700.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_pressures_ts_i64(700, 7, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1617,35 +1773,38 @@ fn pressures_ts_examples() {
 fn state_ts_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_state_ts(700.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_ts_ratio(
-                RmRatio { num: 700, den: 1 },
-                RmRatio { num: 7, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_state_ts(700.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_ts_i64(700, 7, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_ts(700.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_state_ts_ratio(
+            RmRatio { num: 700, den: 1 },
+            RmRatio { num: 7, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_ts(700.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_state_ts_i64(700, 7, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1653,35 +1812,38 @@ fn state_ts_examples() {
 fn state_tv_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_state_tv(700.0, 0.3, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_tv_ratio(
-                RmRatio { num: 700, den: 1 },
-                RmRatio { num: 3, den: 10 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_state_tv(700.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_tv_i64(700, 0, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_tv(700.0, 0.3, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_state_tv_ratio(
+            RmRatio { num: 700, den: 1 },
+            RmRatio { num: 3, den: 10 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_tv(700.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_state_tv_i64(700, 0, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1689,35 +1851,38 @@ fn state_tv_examples() {
 fn state_trho_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_state_trho(700.0, 3.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_trho_ratio(
-                RmRatio { num: 700, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_state_trho(700.0, 3.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_trho_i64(700, 3, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_trho(700.0, 3.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_state_trho_ratio(
+            RmRatio { num: 700, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_trho(700.0, 3.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_state_trho_i64(700, 3, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1725,35 +1890,38 @@ fn state_trho_examples() {
 fn state_pv_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_state_pv(1.0, 0.3, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_pv_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 3, den: 10 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_state_pv(1.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_pv_i64(1, 0, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_pv(1.0, 0.3, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_state_pv_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 3, den: 10 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_pv(1.0, 0.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_state_pv_i64(1, 0, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1761,35 +1929,38 @@ fn state_pv_examples() {
 fn state_hs_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_state_hs(3000.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_hs_ratio(
-                RmRatio { num: 3000, den: 1 },
-                RmRatio { num: 7, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_state_hs(3000.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_state_hs_i64(3000, 7, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_hs(3000.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_state_hs_ratio(
+            RmRatio { num: 3000, den: 1 },
+            RmRatio { num: 7, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_state_hs(3000.0, 7.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_state_hs_i64(3000, 7, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1797,34 +1968,37 @@ fn state_hs_examples() {
 fn surface_tension_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_surface_tension(373.15, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_surface_tension_ratio(
-                RmRatio { num: 7463, den: 20 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_surface_tension(373.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_surface_tension_i64(373, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_surface_tension(373.15, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_surface_tension_ratio(
+            RmRatio { num: 7463, den: 20 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_surface_tension(373.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_surface_tension_i64(373, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1832,35 +2006,39 @@ fn surface_tension_examples() {
 fn viscosity_examples() {
     let mut a = core::mem::MaybeUninit::<f64>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_viscosity(998.0, 298.15, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_viscosity_ratio(
-                RmRatio { num: 998, den: 1 },
-                RmRatio { num: 5963, den: 20 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_viscosity(998.0, 298.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_viscosity_i64(998, 298, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status =
+        unsafe { rm_steam_viscosity(998.0, 298.15, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_viscosity_ratio(
+            RmRatio { num: 998, den: 1 },
+            RmRatio { num: 5963, den: 20 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<f64>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_viscosity(998.0, 298.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_viscosity_i64(998, 298, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
 
@@ -1868,34 +2046,37 @@ fn viscosity_examples() {
 fn steam_state_examples() {
     let mut a = core::mem::MaybeUninit::<RmSteamWholeState<f64>>::uninit();
     let mut b = core::mem::MaybeUninit::uninit();
-    // SAFETY: outputs are aligned and valid; strings are static C strings.
-    unsafe {
-        let status = rm_steam_steam_state(1.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_steam_state_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 300, den: 1 },
-                b.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
-        let status = rm_steam_steam_state(1.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(
-            rm_steam_steam_state_i64(1, 300, b.as_mut_ptr(), core::ptr::null_mut()),
-            status
-        );
-        if status == 0 {
-            assert_eq!(
-                format!("{:?}", a.assume_init()),
-                format!("{:?}", b.assume_init())
-            );
-        }
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_steam_state(1.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe {
+        rm_steam_steam_state_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 300, den: 1 },
+            b.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    }
+    let mut a = core::mem::MaybeUninit::<RmSteamWholeState<f64>>::uninit();
+    let mut b = core::mem::MaybeUninit::uninit();
+    // SAFETY: outputs are valid and strings have static storage.
+    let status = unsafe { rm_steam_steam_state(1.0, 300.0, a.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: outputs are valid and strings have static storage.
+    let other = unsafe { rm_steam_steam_state_i64(1, 300, b.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(other, status);
+    if status == 0 {
+        // SAFETY: the successful call initialized the output.
+        let a = unsafe { a.assume_init() };
+        // SAFETY: the successful call initialized the output.
+        let b = unsafe { b.assume_init() };
+        assert_eq!(format!("{a:?}"), format!("{b:?}"));
     }
 }
