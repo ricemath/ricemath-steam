@@ -46,7 +46,8 @@ func transportExp(x float64) float64 {
 	}
 	var hi, lo float64
 	k := 0
-	if hx > 0x3fd62e42 {
+	switch {
+	case hx > 0x3fd62e42:
 		sign := 0
 		if math.Signbit(x) {
 			sign = 1
@@ -63,9 +64,9 @@ func transportExp(x float64) float64 {
 		hi = x - float64(float64(k)*ln2hi)
 		lo = float64(k) * ln2lo
 		x = hi - lo
-	} else if hx > 0x3e300000 {
+	case hx > 0x3e300000:
 		hi = x
-	} else {
+	default:
 		return 1 + x
 	}
 	xx := x * x
@@ -81,24 +82,21 @@ func transportHigh(x float64) float64 {
 // surfacePower computes x^1.256 for the positive tau values reachable from the
 // checked surface-tension temperatures. These are normal, below one, and their
 // powers are normal, so general pow sign/overflow/subnormal branches are absent.
-func surfacePower(x float64) float64 {
+func surfaceLog(x float64) (float64, float64) {
 	const (
-		y    = float64(1.256)
-		l1   = 5.99999999999994648725e-01
-		l2   = 4.28571428578550184252e-01
-		l3   = 3.33333329818377432918e-01
-		l4   = 2.72728123808534006489e-01
-		l5   = 2.30660745775561754067e-01
-		l6   = 2.06975017800338417784e-01
-		cp   = 9.61796693925975554329e-01
-		cpH  = 9.61796700954437255859e-01
-		cpL  = -7.02846165095275826516e-09
-		lg2  = 6.93147180559945286227e-01
-		lg2H = 6.93147182464599609375e-01
-		lg2L = -1.90465429995776804525e-09
+		y   = float64(1.256)
+		l1  = 5.99999999999994648725e-01
+		l2  = 4.28571428578550184252e-01
+		l3  = 3.33333329818377432918e-01
+		l4  = 2.72728123808534006489e-01
+		l5  = 2.30660745775561754067e-01
+		l6  = 2.06975017800338417784e-01
+		cp  = 9.61796693925975554329e-01
+		cpH = 9.61796700954437255859e-01
+		cpL = -7.02846165095275826516e-09
 	)
-	ix := int32(math.Float64bits(x) >> 32)
-	n := int((ix >> 20) - 0x3ff)
+	ix := math.Float64bits(x) >> 32
+	n := int(ix>>20) - 0x3ff
 	j := ix & 0x000fffff
 	ix = j | 0x3ff00000
 	k := 0
@@ -110,7 +108,7 @@ func surfacePower(x float64) float64 {
 			ix -= 0x00100000
 		}
 	}
-	ax := math.Float64frombits(uint64(uint32(ix))<<32 | math.Float64bits(x)&0xffffffff)
+	ax := math.Float64frombits(ix<<32 | math.Float64bits(x)&0xffffffff)
 	bp := [2]float64{1, 1.5}
 	dpH := [2]float64{0, 5.84962487220764160156e-01}
 	dpL := [2]float64{0, 1.35003920212974897128e-08}
@@ -118,7 +116,7 @@ func surfacePower(x float64) float64 {
 	v := 1 / (ax + bp[k])
 	ss := u * v
 	sH := transportHigh(ss)
-	tH := math.Float64frombits(uint64(((uint32(ix)>>1)|0x20000000)+0x00080000+(uint32(k)<<18)) << 32)
+	tH := math.Float64frombits((((ix >> 1) | 0x20000000) + 0x00080000 + (uint64(k) << 18)) << 32)
 	tL := ax - (tH - bp[k])
 	sL := v * ((u - float64(sH*tH)) - float64(sH*tL))
 	s2 := ss * ss
@@ -135,32 +133,49 @@ func surfacePower(x float64) float64 {
 	zL := float64(cpL*pH) + float64(pL*cp) + dpL[k]
 	t1 := transportHigh(((zH + zL) + dpH[k]) + float64(n))
 	t2 := zL - (((t1 - float64(n)) - dpH[k]) - zH)
+	return t1, t2
+}
+
+// surfacePower multiplies the split log by the fixed surface-tension exponent.
+func surfacePower(x float64) float64 {
+	const y = float64(1.256)
+	t1, t2 := surfaceLog(x)
 	y1 := transportHigh(y)
-	pL = float64((y-y1)*t1) + float64(y*t2)
-	pH = y1 * t1
+	pL := float64((y-y1)*t1) + float64(y*t2)
+	pH := y1 * t1
+	return surfaceExp2(pH, pL)
+}
+
+// surfaceExp2 reconstructs the normal power result from its split binary log.
+func surfaceExp2(pH, pL float64) float64 {
+	const (
+		lg2  = 6.93147180559945286227e-01
+		lg2H = 6.93147182464599609375e-01
+		lg2L = -1.90465429995776804525e-09
+	)
 	z := pL + pH
-	j = int32(math.Float64bits(z) >> 32)
+	j := math.Float64bits(z) >> 32
 	i := j & 0x7fffffff
-	k = int((i >> 20) - 0x3ff)
-	n = 0
+	k := int(i>>20) - 0x3ff
+	n := 0
 	if i > 0x3fe00000 {
 		ni := j + (0x00100000 >> (k + 1))
-		k = int(((ni & 0x7fffffff) >> 20) - 0x3ff)
-		t := math.Float64frombits(uint64(uint32(ni & ^(0x000fffff>>k))) << 32)
+		k = int((ni&0x7fffffff)>>20) - 0x3ff
+		t := math.Float64frombits((ni & ^(0x000fffff >> k)) << 32)
 		n = int(((ni & 0x000fffff) | 0x00100000) >> (20 - k))
-		if j < 0 {
+		if j&0x80000000 != 0 {
 			n = -n
 		}
 		pH -= t
 	}
 	t := transportHigh(pL + pH)
-	u = t * lg2H
-	v = float64((pL-(t-pH))*lg2) + float64(t*lg2L)
+	u := t * lg2H
+	v := float64((pL-(t-pH))*lg2) + float64(t*lg2L)
 	z = u + v
 	w := v - (z - u)
 	t = z * z
-	t1 = z - float64(t*transportPolynomial(t))
-	r = float64(z*t1)/(t1-2) - (w + float64(z*w))
+	t1 := z - float64(t*transportPolynomial(t))
+	r := float64(z*t1)/(t1-2) - (w + float64(z*w))
 	z = 1 - (r - z)
 	return math.Ldexp(z, n)
 }
