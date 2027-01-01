@@ -51,7 +51,8 @@ static void misc_metadata(HMODULE module) {
     misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
     buffer[1] = 0x100;
     misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
-    buffer[0] = 256;
+    XCHAR oversized[1] = {256};
+    arg.val.str = oversized;
     misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
     arg.val.str = NULL;
     misc_error(misc_call(module, "xll_function_id", &arg, 1), xlerrValue);
