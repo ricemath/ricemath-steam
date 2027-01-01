@@ -1,0 +1,2 @@
+- Add Excel Office.js pressure/temperature conductivity and bulk catalog count, name lookup and shape functions with replay coverage. Document seven native record or uncertainty dispatcher boundaries.
+- Match the Excel pressure/temperature conductivity description to the shared plain-language reference and remove its stale unavailable-function entries.

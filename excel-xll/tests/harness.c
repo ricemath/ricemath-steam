@@ -15,6 +15,9 @@
 static const struct { const char *symbol, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
 #include "udf_u_list.h"
+#define MISC(name, id, type, help) {"xll_" #name, "STEAM." #id, type, help},
+#include "misc_list.h"
+#undef MISC
 };
 #undef UDF
 #undef UDFU
@@ -155,6 +158,11 @@ static const char *const functions[] = {
     "state_ph", "state_ps", "thermal_coefficients_pt", "quality_ph", "quality_ps",
     "wet_properties_px", "surface_tension", "viscosity"
 };
+/* The ratio and i64 forms come with the own task of this language. */
+static int ends_with(const char *text, const char *end) {
+    size_t n = strlen(text), m = strlen(end);
+    return n >= m && strcmp(text + n - m, end) == 0;
+}
 static void coverage(void) {
     FILE *header = fopen("capi/include/ricemath_steam.h", "r");
     check(header != NULL, "C export header required");
@@ -163,8 +171,7 @@ static void coverage(void) {
     char name[128];
     while (fgets(line, sizeof line, header) != NULL) {
         if (sscanf(line, "int32_t rm_steam_%127[^ (]", name) != 1 ||
-            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0 ||
-            strcmp(name, "property") == 0 || strcmp(name, "property_text") == 0 ||
+            strstr(name, "_f32") != NULL || ends_with(name, "_ratio") || ends_with(name, "_i64") || strcmp(name, "error_kind") == 0 ||
             strcmp(name, "steam_state") == 0) { continue; }
         /* steam_state gives a record of several results; the single functions it joins are UDFs. */
         int found = 0;
@@ -314,6 +321,7 @@ static void replay(HMODULE module, const char *filename) {
 }
 #include "docs.h"
 #include "uncertain.h"
+#include "misc.h"
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path required");
     if (argc < 2) { return 1; }
@@ -334,6 +342,8 @@ int main(int argc, char **argv) {
     additions(module);
     addition_reference_rows(module, "tests/data/conductivity_critical.tsv", 0);
     addition_reference_rows(module, "tests/data/region2_metastable.tsv", 1);
+    misc_metadata(module);
+    misc_properties(module);
     coverage();
     uncertain_checks(module);
     replay(module, argc >= 3 ? argv[2] : NULL);

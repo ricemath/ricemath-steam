@@ -1028,6 +1028,73 @@
       }
     },
     {
+      "id": "FUNCTION_COUNT",
+      "name": "FUNCTION_COUNT",
+      "description": "Number of functions in the native bulk catalog.",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FUNCTION_ID",
+      "name": "FUNCTION_ID",
+      "description": "Find the native bulk function id for a case-sensitive name.",
+      "parameters": [
+        {
+          "name": "name",
+          "description": "Native function name, for example region1.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FUNCTION_SHAPE",
+      "name": "FUNCTION_SHAPE",
+      "description": "Input and output counts of a native bulk function.",
+      "parameters": [
+        {
+          "name": "id",
+          "description": "Integer catalog id, zero through FUNCTION_COUNT() minus one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THERMAL_CONDUCTIVITY",
+      "name": "THERMAL_CONDUCTIVITY",
+      "description": "Thermal conductivity with critical enhancement from pressure and temperature.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure in MPa, 0 < p <= 100; p <= 50 above 1073.15 K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, 273.15 <= t <= 1173.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "B23_PRESSURE_U",
       "name": "B23_PRESSURE_U",
       "description": "An empty cell is exact: a standard deviation that is not a number counts as 0. */ function sd(x: number | null | undefined): number { return typeof x === \"number\" ? x : 0; } /** One row for each output: value, std_dev, note. An unavailable output has #N/A and its reason. */ function rows( names: readonly string[], outputs: readonly Out[], notes: UncertainNotes, ): number[][] { const cells: unknown[][] = names.map((name, k): unknown[] => { const o = outputs[k]; if (!o) { const reason = notes.unavailable[name] ?? \"unavailable\"; return [unavailable(reason), unavailable(reason), reason]; } const note = notes.warnings .filter((w): boolean => w.outputs.includes(name)) .map((w): string => `near_limit: ${w.input} is within 2 standard deviations of its limit`) .join(\"; \"); return [o.value, o.stdDev, note]; }); return cells as number[][]; } /** Uncertain form of B23_PRESSURE: Pressure on the boundary between regions 2 and 3. One row for each output: value, std_dev, note.",

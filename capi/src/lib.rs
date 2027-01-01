@@ -347,6 +347,8 @@ macro_rules! export_value {
             let inputs = &[$(stringify!($a)),+];
             // SAFETY: the caller upholds the contract of `out`.
             let result = unsafe { run_value(inputs, out, || {
+                #[cfg(all(test, feature = "std"))]
+                crate::tests::panic_next_export();
                 $core($($a),+).map_err(|e| fault_of(&e, inputs)).and_then($convert)
             }) };
             // SAFETY: the caller upholds the contract of `detail`.
@@ -388,7 +390,11 @@ macro_rules! export {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $n($($a: $T,)+ out: *mut RmSteamState<$T>, detail: *mut RmSteamErrorDetail) -> i32 {
             // SAFETY: the caller upholds the contract of `out`.
-            let result = unsafe { run(&[$(stringify!($a)),+], out, || $core($($a),+)) };
+            let result = unsafe { run(&[$(stringify!($a)),+], out, || {
+                #[cfg(all(test, feature = "std"))]
+                crate::tests::panic_next_export();
+                $core($($a),+)
+            }) };
             // SAFETY: the caller upholds the contract of `detail`.
             unsafe { finish(result, detail) }
         }
@@ -512,6 +518,16 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
     use core::mem::{align_of, offset_of, size_of};
+
+    #[cfg(feature = "std")]
+    std::thread_local! {
+        static PANIC_NEXT_EXPORT: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+    }
+
+    #[cfg(feature = "std")]
+    pub(super) fn panic_next_export() {
+        assert!(!PANIC_NEXT_EXPORT.replace(false), "injected C export panic");
+    }
 
     fn cs(p: *const c_char) -> &'static str {
         // SAFETY: every caller passes a pointer to a static C string.
@@ -764,6 +780,24 @@ mod tests {
                     assert_eq!(o, marker());
                 }
 
+                // Given an injected panic, the exported C ABI preserves output and writes full detail.
+                #[cfg(feature = "std")]
+                #[test]
+                fn exported_state_panic_detail() {
+                    let mut out = marker();
+                    let mut d = dirty_detail();
+                    PANIC_NEXT_EXPORT.set(true);
+                    // SAFETY: output and detail are aligned, valid and disjoint.
+                    let status = unsafe { $r1(3.0, 300.0, &raw mut out, &raw mut d) };
+                    assert_eq!(status, RM_STEAM_PANIC);
+                    detail_is(&d, RM_STEAM_PANIC, "", "the library had an internal error");
+                    assert_eq!(cs(rm_steam_error_kind_name(status)), "panic");
+                    assert_eq!(out, marker());
+                    // SAFETY: output and detail are aligned, valid and disjoint.
+                    assert_eq!(unsafe { $r1(3.0, 300.0, &raw mut out, &raw mut d) }, 0);
+                    detail_is(&d, 0, "", "");
+                }
+
                 #[cfg(feature = "std")]
                 #[test]
                 fn independent_threads() {
@@ -872,6 +906,24 @@ mod tests {
                 type CoreOne = fn(T) -> Result<T, Error>;
                 type CoreTwo = fn(T, T) -> Result<T, Error>;
                 type Two = unsafe extern "C" fn(T, T, *mut T, *mut RmSteamErrorDetail) -> i32;
+
+                // Given an injected panic, the scalar C export preserves output and writes full detail.
+                #[cfg(feature = "std")]
+                #[test]
+                fn exported_scalar_panic_detail() {
+                    let mut out: T = -7.0;
+                    let mut d = dirty_detail();
+                    PANIC_NEXT_EXPORT.set(true);
+                    // SAFETY: output and detail are aligned, valid and disjoint.
+                    let status = unsafe { $sp(300.0, &raw mut out, &raw mut d) };
+                    assert_eq!(status, RM_STEAM_PANIC);
+                    detail_is(&d, RM_STEAM_PANIC, "", "the library had an internal error");
+                    assert_eq!(cs(rm_steam_error_kind_name(status)), "panic");
+                    assert_eq!(out, -7.0);
+                    // SAFETY: output and detail are aligned, valid and disjoint.
+                    assert_eq!(unsafe { $sp(300.0, &raw mut out, &raw mut d) }, 0);
+                    detail_is(&d, 0, "", "");
+                }
 
                 // Given valid inputs, when scalar exports run, then their bits match the core.
                 #[test]

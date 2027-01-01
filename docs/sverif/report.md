@@ -121,25 +121,25 @@ Replay cases added where a statement had none: capi/tests/replay.rs `version_is_
 | D1.12 | yes | Recheck 3: F9 closed by fix R3-2; PLAN.md lines 53-57 put the melting and sublimation pressures and the Gibbs-derivative helper functions out of scope, and `f9_plan_puts_melting_sublimation_and_gibbs_helpers_out_of_scope` passes. Before: FIX-R2-6: `grep -c 'melting\|sublimation\|compressib\|isobaric cubic\|relative pressure coeff' PLAN.md` gives 0: PLAN.md names neither the melting and sublimation pressures nor the separate Gibbs-derivative helper functions (F9) |
 | D1.13 | yes | Recheck 3: F10 closed by fix R3-2; `f10_plan_has_no_stale_later_line_and_a_row_for_the_extra_functions` passes. Before: FIX-R2-6: PLAN.md lines 51-52 (cut 5) and 169-170 still say the saturated states above 623.15 K are later and not in 0.1, but saturated_liquid_region3 and saturated_vapor_region3 exist (src/region3.rs lines 338, 385); the rows list (lines 146-161) has no row for any D1.2 function (F10) |
 | D1.14 | yes | directories capi, wasm, go, go/cgo, python/ricemath_steam exist on the base |
-| D2.1 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
-| D2.2 | SKIPPED | FIX-R2-6, route T: no release document is on the machine. `grep -n 'read:' spec/region1.yaml` gives `read: none`; the source line says "as recalled by the seed author ... release not read". The t column of tests/fixtures/values.tsv is the seed recall, not a release read, so it cannot prove the statement. Recheck 3: still SKIPPED; no release document is in the repository (mpmath and tools/oracle/ are route O) |
-| D2.3 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
-| D2.4 | SKIPPED | FIX-R2-6, route T: no release on the machine; `grep -n 'read:' spec/region2.yaml` gives `read: none` (as D2.2). Recheck 3: still SKIPPED (as D2.2) |
-| D2.5 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
-| D2.6 | SKIPPED | FIX-R2-6, route T: no release on the machine; `grep -n 'read:' spec/region3.yaml` gives `read: none` (as D2.2). Recheck 3: still SKIPPED (as D2.2) |
-| D2.7 | yes | 5 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`); the row asks for 20 (count lower than the statement) |
-| D2.8 | SKIPPED | FIX-R2-6, route T: no release on the machine; `grep -n 'read:' spec/region5.yaml` gives `read: none` (as D2.2). Recheck 3: still SKIPPED (as D2.2) |
-| D2.9 | yes | 5 fresh points for saturation_pressure and saturation_temperature pass |
-| D2.10 | yes | 5 fresh points (`fresh_points_f64/f32`); the statement asks 10 to 20 |
-| D2.11 | yes | 5 fresh points (`fresh_points_f64/f32`); the statement asks 10 to 20 |
-| D2.12 | yes | 5 fresh points (`fresh_points_f64/f32`); the statement asks 10 to 20 |
-| D2.13 | yes | 5 fresh points (`fresh_points_f64/f32`); the statement asks 10 to 20 |
+| D2.1 | yes | 20 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`, `d2_base_functions_have_twenty_fresh_points`) |
+| D2.2 | yes | Current repair: `tests/sverif.rs::release_verification_tables` checks three states and six properties from the directly read IF97 release; see the repair section and followups.md. The source-extracted route T rows use half the last printed digit alone. |
+| D2.3 | yes | 20 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`, `d2_base_functions_have_twenty_fresh_points`) |
+| D2.4 | yes | Current repair: `tests/sverif.rs::release_verification_tables` checks three states and six properties from the directly read IF97 release; see the repair section and followups.md. The source-extracted route T rows use half the last printed digit alone. |
+| D2.5 | yes | 20 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`, `d2_base_functions_have_twenty_fresh_points`) |
+| D2.6 | yes | Current repair: `tests/sverif.rs::release_verification_tables` checks three states and six properties from the directly read IF97 release; see the repair section and followups.md. The source-extracted route T rows use half the last printed digit alone. |
+| D2.7 | yes | 20 fresh points per function, f64 and f32 (`fresh_points_f64`, `fresh_points_f32`, `d2_base_functions_have_twenty_fresh_points`) |
+| D2.8 | yes | Current repair: `tests/sverif.rs::release_verification_tables` checks three states and six properties from the directly read IF97 release; see the repair section and followups.md. The source-extracted route T rows use half the last printed digit alone. |
+| D2.9 | yes | 20 fresh points each for saturation_pressure and saturation_temperature pass |
+| D2.10 | yes | 20 fresh points (`fresh_points_f64/f32`, `d2_base_functions_have_twenty_fresh_points`) |
+| D2.11 | yes | 20 fresh points (`fresh_points_f64/f32`, `d2_base_functions_have_twenty_fresh_points`) |
+| D2.12 | yes | 20 fresh points (`fresh_points_f64/f32`, `d2_base_functions_have_twenty_fresh_points`) |
+| D2.13 | yes | 20 fresh points (`fresh_points_f64/f32`, `d2_base_functions_have_twenty_fresh_points`) |
 | D2.14 | yes | FIX-R2-3: 10 fresh region3_pt points (route O, 60-digit root), f64 and f32 within the k of tests/data/region3_pt*.tsv: `fresh_points_f64`, `fresh_points_f32`, count in `d2_14_to_d2_21_each_extra_function_has_10_fresh_points` |
 | D2.15 | yes | FIX-R2-3: 10 fresh t each for saturated_liquid_region3 and saturated_vapor_region3 in 623.5 to 646.9 K: `fresh_points_f64`, `fresh_points_f32`, `d2_14_to_d2_21_each_extra_function_has_10_fresh_points` |
 | D2.16 | yes | F2 closed: `f2_saturated_liquid_near_the_upper_end_meets_the_fixture_bound` passes without `#[ignore]` (recheck 1) |
 | D2.17 | yes | FIX-R2-3: tools/sverif/fresh_points.py checks each implicit pressure slope against `mpmath.diff` of the saturation pressure (relative 1e-40, generator stops otherwise) and 10 fresh points each pass in f32 and f64 (`fresh_points_f64`, `fresh_points_f32`); saturation_pressure_slope in f64 above 595 K is inside the k of its data file since fix R2-1 (F6 closed, `f6_pressure_slope_near_the_critical_point_meets_the_data_bound` passes without `#[ignore]`) |
 | D2.18 | yes | FIX-R2-3: 10 fresh vaporization_enthalpy points up to 623.1 K pass in f64 and f32 (`fresh_points_f64`, `fresh_points_f32`) |
-| D2.19 | yes | FIX-R2-3: 10 fresh points each for thermal_coefficients_pt (regions 1 and 2) and region5_thermal_coefficients, alpha (the first output) from the 60-digit Gibbs formulas of tools/oracle/gen_thermal_coefficients.py and gen_region5_coefficients.py, within the k of the data file in f64 and f32: `fresh_points_f64`, `fresh_points_f32`. kappa and mu are not replayed (the test driver reads the first output only) |
+| D2.19 | yes | FIX-R2-3: 10 fresh points each for thermal_coefficients_pt (regions 1 and 2) and region5_thermal_coefficients, alpha, kappa and mu from the 60-digit Gibbs formulas of tools/oracle/gen_thermal_coefficients.py and gen_region5_coefficients.py, within the k of the data file in f64 and f32: `fresh_points_f64`, `fresh_points_f32`. Current repair also replays kappa and mu against their own per-output bounds (`d2_19_fresh_points_cover_every_coefficient`) |
 | D2.20 | yes | FIX-R2-3: 10 new targets each for region5_ph, region5_ps, state_ph, state_ps (h or s from a fresh forward state, rounded to f32); the result t is within the k of tests/data/state_ph*.tsv or region5_inverse*.tsv of the 60-digit root (`fresh_points_f64`, `fresh_points_f32`) and the forward value at t meets the target within one t step plus the forward rounding (`d2_20_inverse_forward_value_meets_the_target_within_one_step_f64`, `_f32`) |
 | D2.21 | yes | F6 closed by fix R2-1: all fresh points of saturation_pressure_slope pass in f64, including 603 K and 622 K. FIX-R2-3: 10 fresh points each for quality_ph, quality_ps and v of wet_properties_px pass in f64 and f32 (`fresh_points_f64`, `fresh_points_f32`) |
 | D2.22 | yes | `f32_result_is_the_f64_result_rounded_once_bit_for_bit` passes for all functions, vaporization_enthalpy included (F5 closed by fix R2-1) |
@@ -192,7 +192,7 @@ Replay cases added where a statement had none: capi/tests/replay.rs `version_is_
 | D5.2 | yes | capi/tests/replay.rs `input_checks_f64`/`_f32`: 136 cases each of NaN, inf, -1, 0 and out-of-range values; code = kind + 256 × position, detail equal to the core detail; NULL detail tested in `compare`; smoke.c checks `rm_steam_error_kind`/`_name` for codes 0 to 6, 257, 258 and 99 (`394 checks`) and a NULL out (772, field `out`) |
 | D5.3 | yes | replay of `region_of` compares the C code with `c::region_code` of the Rust `Region` for 5960 rows per precision; header has the 4 region constants |
 | D5.4 | yes | `replay_f64`/`replay_f32`: C results equal the Rust core bit for bit (`to_bits`) for all 5960 rows of values.tsv and values_f32.tsv, 15 functions (ok). The inputs are the fixture inputs, not 20 separately generated fresh points |
-| D5.5 | no | NULL out gives NULL_POINTER (smoke.c 772; python `test_null_out_pointer_maps_to_null_pointer_error`). The panic path (RM_STEAM_PANIC) has no test: no input makes the core panic, and a test hook is outside the scope of this row (tests only). Fix R3-6: `python/tests/test_panic.py` proves status 5 raises PanicError; the C-side catch_unwind still has only the lib.rs unit test `value_panic_detail` (F15 open part). Recheck 3: still no (F15 open); both catch_unwind wrappers have unit tests in capi/src/lib.rs (`panic_detail`, `value_panic_detail`), but no test makes an exported C function panic |
+| D5.5 | yes | Current repair: four exported panic tests in capi/src/lib.rs; see the repair section and followups.md. Historical evidence: NULL out gives NULL_POINTER (smoke.c 772; python `test_null_out_pointer_maps_to_null_pointer_error`). The panic path (RM_STEAM_PANIC) has no test: no input makes the core panic, and a test hook is outside the scope of this row (tests only). Fix R3-6: `python/tests/test_panic.py` proves status 5 raises PanicError; the C-side catch_unwind still has only the lib.rs unit test `value_panic_detail` (F15 open part). Recheck 3: still no (F15 open); both catch_unwind wrappers have unit tests in capi/src/lib.rs (`panic_detail`, `value_panic_detail`), but no test makes an exported C function panic |
 | D5.6 | yes | wasm/tests/replay.mjs replays all 31 `functionNames` (`types check: ... 31 functions`) and the bad-call block: an unknown name to `call` and a wrong argument count to `region1`, `surfaceTension` give SteamError status BAD_CALL (100) (`wasm replay: 14673 fixture rows with equal bits`, exit 0) |
 | D5.7 | yes | wasm/tests/replay.mjs: SteamError `status`, `code` and `input` per fixture row equal the native status and field; new error block: region1(-1, 300) 257 `invalid_input` p, region1(3, NaN) 513 t, region1(3, 700) 514 `out_of_range` t, surfaceTension(700) 258; status names 1 to 6 equal the C kind names `invalid_input` ... `unknown_error` |
 | D5.8 | yes | `node wasm/tests/replay.mjs`: 14673 rows (f64 and f32) with bits equal to the native build. wasm has an f32 side (`m.f32`, `rm_steam_wasm_call_f32`), so the statement text "no f32 twin" is out of date |
@@ -201,7 +201,7 @@ Replay cases added where a statement had none: capi/tests/replay.rs `version_is_
 | D5.11 | yes | go replay tests (`TestReplayF64/F32`, `TestRegion3Replay`, `TestSaturationReplay`, `TestRegion5Replay`, `TestSurfaceTensionReplayF64/F32`, `TestViscosityReplayF64/F32`, ...) pass under `go test -race` |
 | D5.12 | yes | go/cgo/steamcgo.go has 30 `^func [A-Z]` (15 names and their F32 twins), all 15 used in `TestAgreement`. The absence of the other 15 was not compared with open rows (no board read in this row) |
 | D5.13 | yes | go/cgo `TestConcurrentCalls`: `statusError` codes 0, 257, 513, 258, 3, 4, 5, 6, 7 give InvalidInput:rho/t, OutOfRange:rho, NoValue, null_pointer, panic, unknown_error, unknown with the reason; `TestAgreement` asserts the same error kind, name and message as Go pure on every fixture error row (`ok .../go/cgo 1.530s`) |
-| D5.14 | no | `TestAgreement` asserts Go and cgo within the oracle bound and `abs(a-b) <= 2*bound`; it counts equal bits (`t.Logf`) but does not assert them, and it uses the fixture rows, not 20 fresh points. Bit equality of Go pure with cgo is not proven. Fix R3-6: `TestFreshPointsBitEqual` asserts equal bits on 20 fresh points per function and precision, except 3 f64 functions bounded at 2 ulp (F16). Recheck 3: still no (F16 open); the 2 ulp bound of `ulpBound` in go/cgo/fresh_test.go stays for surface_tension, viscosity and thermal_conductivity_background |
+| D5.14 | yes | Current repair: strict TestFreshPointsBitEqual and TestTransportBitsAtEdges; see the repair section and followups.md. Historical evidence: `TestAgreement` asserts Go and cgo within the oracle bound and `abs(a-b) <= 2*bound`; it counts equal bits (`t.Logf`) but does not assert them, and it uses the fixture rows, not 20 fresh points. Bit equality of Go pure with cgo is not proven. Fix R3-6: `TestFreshPointsBitEqual` asserts equal bits on 20 fresh points per function and precision, except 3 f64 functions bounded at 2 ulp (F16). Recheck 3: still no (F16 open); the 2 ulp bound of `ulpBound` in go/cgo/fresh_test.go stays for surface_tension, viscosity and thermal_conductivity_background |
 | D5.15 | yes | python/tests/test_replay.py `test_every_function_covered` (each name and `_f32`), test_part2.py `test_region_and_array_types` (Region, tuples) pass (`160 passed`) |
 | D5.16 | yes | test_part1.py `test_error_classes`, test_part2.py `test_error_details` (InvalidInputError, OutOfRangeError as ValueError, status, name, position, reason equal to the C detail) and new `test_other_status_codes_map_to_their_class` (3 NoValueError as ArithmeticError, 4 NullPointerError, 5 PanicError, 6 and 7 UnknownError) pass |
 | D5.17 | yes | test_part1.py `test_stub_matches_signatures` passes |
@@ -245,3 +245,25 @@ Gate (recheck 3): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`
 Recheck 3, second run (base d2a4907; `git diff --stat fc954d2 d2a4907` changes only docs/sverif/report.md and docs/sverif/followups.md, so no code changed since the first run). `cargo test --offline --test sverif` gives `test result: ok. 60 passed; 0 failed; 0 ignored`. F15: no test of capi/ makes an exported `rm_steam_*` function panic (only the unit tests `panic_detail` and `value_panic_detail` of the wrappers). F16: `ulpBound` of go/cgo/fresh_test.go (line 66) still names surface_tension, viscosity and thermal_conductivity_background. F3: `grep -n 'read:' spec/region1.yaml spec/region2.yaml spec/region3.yaml spec/region5.yaml` gives `read: none` four times; `python3 -I -c 'import mpmath'` gives 1.3.0 (route O only). F3, F15 and F16 stay open, grade B; docs/sverif/followups.md keeps rows SVERIF-FIX-R4-1 to R4-3.
 
 SVERIF: B 2026-12-07 d2a4907
+
+
+## Repairs after the historical rechecks
+
+The current dispositions and commands are in `followups.md`; no new grade is
+assigned here. F15 is repaired by the four `exported_state_panic_detail` and
+`exported_scalar_panic_detail` C unit tests, which failed with status 0 before
+the test hook was connected inside the export closures. F16 is repaired by
+matching the libm exponential and surface power evaluation in Go, removing
+`ulpBound`, and asserting exact equality in `TestFreshPointsBitEqual` and
+`TestTransportBitsAtEdges`. The strict fresh test failed for all three transport
+functions before repair. F3 is repaired by direct reading of the supplied IF97
+release, Tables 5, 15, 33 and 42. `release_verification_tables` replays all 72 printed values with only
+half the last printed digit as the bound. The rows are extracted by
+`tools/oracle/gen_release_tables.py` from the registered PDF; the recalled
+fixture column is unchanged.
+
+The generator now writes 1552 rows, including 20 inputs per base function and
+10 inputs for each output of both thermal coefficient functions. The corresponding
+count tests failed on the previous data. `fresh_points_f64` and `fresh_points_f32`
+retain the existing per-output bounds and now replay alpha, kappa and mu.
+The full gate is reserved for the factory; these repairs do not claim a new gate run.
