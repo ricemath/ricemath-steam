@@ -1,0 +1,1 @@
+- Number forms: one list of the forms of each public function in `docs/number-forms.tsv`, checked by the gate with `--check --complete`; `tests/number_forms.rs` covers the exact integer limit and the `_f32` and `_ratio` writer.
