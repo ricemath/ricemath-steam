@@ -194,7 +194,7 @@ def _assert_c_ratio(
 @pytest.mark.parametrize(
     "row",
     [r for r in ROWS if ALIASES.get(r["function"], r["function"]) in FORMS],
-    ids=lambda r: r["function"],
+    ids=operator.itemgetter("function"),
 )
 def test_each_list_example(row: dict[str, str]) -> None:
     """Given each example, when its forms run, then plain and C-ratio bits agree."""
@@ -224,7 +224,7 @@ def test_each_list_example(row: dict[str, str]) -> None:
     numpy = pytest.importorskip("numpy")
     narrow = [numpy.float32(v) if i in real else v for i, v in enumerate(plain)]
     assert function(*narrow) == getattr(steam, name + "_f32")(*plain)
-    bad = list(plain)
+    bad = plain.copy()
     bad[real[0]] = 2**53 + 1
     with pytest.raises(ValueError, match="exact"):
         function(*bad)
@@ -281,7 +281,7 @@ def test_plain_and_ratio_do_not_import_numpy() -> None:
                 "assert 'numpy' not in sys.modules"
             ),
         ],
-        env={**os.environ, "PATH": f"{Path(sys.executable).parent}:{os.environ['PATH']}"},
+        env=os.environ | {"PATH": f"{Path(sys.executable).parent}:{os.environ['PATH']}"},
         check=False,
         capture_output=True,
         text=True,

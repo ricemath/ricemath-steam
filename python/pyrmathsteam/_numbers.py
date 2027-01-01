@@ -96,7 +96,7 @@ def _make(
 
 def _install(functions: dict[str, Callable[..., object]]) -> dict[str, Callable[..., object]]:
     """Wrap only existing scalar names; explicit single precision names remain available."""
-    result = dict(functions)
+    result = functions.copy()
     for name in FORMS:
         if name in functions:
             result[name] = _make(name, functions)
