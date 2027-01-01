@@ -233,6 +233,15 @@ public final class Steam {
     }
 
     /**
+     * Returns the number of functions in the C bulk registry.
+     *
+     * @return the number of valid bulk function ids
+     */
+    public static int functionCount() {
+        return Bulk.functionCount();
+    }
+
+    /**
      * Returns the number of calls into the C library that {@link #bulk} has made.
      *
      * @return the count

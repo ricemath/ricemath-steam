@@ -29,3 +29,9 @@
 %! assert(numel(outs{1}) == 1);
 % Given input columns of different lengths, then the call fails and writes nothing.
 %!error <input lengths> ricemath_steam_bulk('viscosity', [900; 950; 1000], [400; 500]);
+
+% Given the bulk registry, when counted through C, then all registered ids are included.
+%!test
+%! ids = regexp(fileread('src/bulk.rs'), '^        id: ', 'match', 'lineanchors');
+%! assert(ricemath_steam_function_count(), numel(ids));
+%!error id=ricemath:steam:invalid_input ricemath_steam_mex('function_count', 1)
