@@ -40,9 +40,19 @@ test_that("NaN raises an invalid_input error that names the argument", {
 test_that("every function fails with an error, not a crash, on bad input", {
   for (name in getNamespaceExports("ricemathsteam")) {
     if (name %in% c("steam_version", "steam_bulk", "steam_bulk_calls", "steam_stats_merge")) next
+    if (name == "function_count") {
+      expect_type(function_count(), "integer")
+      expect_gt(function_count(), 0L)
+      next
+    }
     fun <- get(name, envir = asNamespace("ricemathsteam"))
     n <- length(formals(fun))
-    expect_error(do.call(fun, as.list(rep(NaN, n))), class = "ricemathsteam_error")
+    if (name %in% c("property", "property_text", "summary_merge")) {
+      # Selectors and summaries validate identifiers/objects before the thermodynamic call.
+      expect_error(do.call(fun, as.list(rep(NaN, n))))
+    } else {
+      expect_error(do.call(fun, as.list(rep(NaN, n))), class = "ricemathsteam_error")
+    }
   }
 })
 

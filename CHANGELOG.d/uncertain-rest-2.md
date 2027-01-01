@@ -1,0 +1,1 @@
+- Explain uncertainty handling for `bulk::call_batch` and `bulk::call_batch_stats`: callers use Monte Carlo for their list inputs.

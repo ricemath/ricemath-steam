@@ -61,12 +61,46 @@
 \alias{quality_ps_f32}
 \alias{wet_properties_px}
 \alias{wet_properties_px_f32}
+\alias{function_count}
+\alias{ionization_pkw}
+\alias{ionization_pkw_pt}
+\alias{ionization_pkw_saturated_liquid}
+\alias{neutral_ph}
+\alias{pressures_ts}
+\alias{property}
+\alias{property_text}
+\alias{state_hs}
+\alias{state_pv}
+\alias{state_px}
+\alias{state_trho}
+\alias{state_ts}
+\alias{state_tv}
+\alias{state_tx}
+\alias{summary_merge}
+\alias{thermal_conductivity}
 \title{Properties of water and steam}
 \description{Calls the ricemath-steam C library: IAPWS-IF97 states, the saturation line, the
 region boundary, viscosity, thermal conductivity and surface tension. Pressure is in MPa,
 temperature in K, density in kg/m^3. A function with the suffix \code{_f32} rounds each
 result once to single precision.}
 \usage{
+function_count()
+ionization_pkw(t, rho)
+ionization_pkw_pt(p, t)
+ionization_pkw_saturated_liquid(t)
+neutral_ph(p, t)
+pressures_ts(t, s)
+property(output, input1, value1, input2, value2)
+property_text(output, input1, value1, input2, value2)
+state_hs(h, s)
+state_pv(p, v)
+state_px(p, x)
+state_trho(t, rho)
+state_ts(t, s)
+state_tv(t, v)
+state_tx(t, x)
+summary_merge(a, b)
+thermal_conductivity(p, t)
 steam_version()
 region1(p, t)
 region1_f32(p, t)
@@ -135,6 +169,10 @@ wet_properties_px_f32(p, x)
 \item{rho}{density in kg/m^3}
 \item{h}{specific enthalpy in kJ/kg}
 \item{s}{specific entropy in kJ/(kg K)}
+\item{v}{specific volume in m^3/kg}
+\item{output, input1, input2}{property codes (0 to 14) or text names; see the package README}
+\item{value1, value2}{values of the selected input properties}
+\item{a, b}{bulk statistics objects or earlier summary merge results}
 \item{x}{steam quality, from 0 to 1}
 }
 \value{A number, or a named numeric vector for a state (p, t, rho, v, u, h, s, cp, cv, w), or a

@@ -9,8 +9,8 @@ batch	saturation_pressure_batch	yes	native	-	rounded	yes		&[300.0], &mut out	no 
 batch	saturation_temperature_batch	yes	native	-	rounded	yes		&[1.0], &mut out	no uncertain form: a list of scalar calls
 bulk	status_code	-	-	-	-	-			no real number
 bulk	find	-	-	-	-	-			no real number
-bulk	call_batch	yes	-	-	-	-			f32: call_batch_f32 provides single precision; ratio and integer: batch records keep their declared float type; uncertain: to do
-bulk	call_batch_stats	yes	-	-	-	-			f32, ratio and integer: batch statistics and nested buffers keep f64; uncertain: to do
+bulk	call_batch	yes	-	-	-	-			f32: call_batch_f32 provides single precision; ratio and integer: batch records keep their declared float type; uncertain: list input, use Monte Carlo of the caller
+bulk	call_batch_stats	yes	-	-	-	-			f32, ratio and integer: batch statistics and nested buffers keep f64; uncertain: list input, use Monte Carlo of the caller
 bulk	merge_statistics	-	-	-	-	-			no real number
 by_name	state_from	yes	native	yes	rounded	yes		Property::Pressure, 10.0_f64, Property::Temperature, 700.0	
 by_name	property	yes	native	yes	rounded	yes		Property::Density, Property::Pressure, 10.0_f64, Property::Temperature, 700.0	
