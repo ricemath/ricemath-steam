@@ -2,3 +2,4 @@
 - Make Go surface tension, viscosity and background conductivity agree bit for bit with the Rust core at fresh points by matching libm power and exponential evaluation; remove the two-ulp exemption and add transport edge comparisons. Go f64 results formerly differed by one or two ulp; the Rust results are unchanged.
 - Expand independent verification to twenty fresh inputs per base function and all three thermal coefficient outputs with the existing bounds; record finding dispositions and regression evidence.
 - Close F3 with directly read IF97 verification Tables 5, 15, 33 and 42: extract 72 printed values from the registered PDF and replay each against half its last printed digit, without an oracle-error allowance. Link the four region specs and finding dispositions to the new regression test.
+- Narrow the release-table decimal exponent to an integer before computing its half-digit bound; reject nonfinite exponents and preserve all 72 generated verification values.

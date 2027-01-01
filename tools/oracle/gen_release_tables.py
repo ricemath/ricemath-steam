@@ -56,7 +56,11 @@ def table_rows(text: str, table: int, name: str) -> list[str]:
         for arg, temperature, printed in zip(inputs, temperatures, values, strict=True):
             literal = re.sub(r"\s+", "", printed).replace("\u00d710", "E").replace("\u2013", "-")
             value = Decimal(literal)
-            half_digit = Decimal(5).scaleb(value.as_tuple().exponent - 1)
+            exponent = value.as_tuple().exponent
+            if not isinstance(exponent, int):
+                msg = f"Table {table}, {field}: expected a finite printed value"
+                raise SystemExit(msg)
+            half_digit = Decimal(5).scaleb(exponent - 1)
             rows.append("\t".join([name, arg, temperature, field, str(value), str(half_digit)]))
     if len(rows) != 18:
         msg = f"Table {table}: expected six properties for each state"
