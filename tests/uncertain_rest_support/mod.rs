@@ -16,7 +16,7 @@ impl Random {
     }
 }
 
-pub fn check<const N: usize, const M: usize>(
+pub(crate) fn check<const N: usize, const M: usize>(
     name: &str,
     x: [f64; N],
     u: [f64; N],
@@ -49,6 +49,6 @@ pub fn check<const N: usize, const M: usize>(
     }
 }
 
-pub fn m(v: f64, s: f64) -> Measured<f64> {
+pub(crate) fn m(v: f64, s: f64) -> Measured<f64> {
     Measured::new(v, s).unwrap()
 }
