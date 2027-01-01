@@ -3,3 +3,4 @@ I will add only missing forms, tests, and documentation required by the work pac
 I will run focused Rust and generator checks; the factory owns the full gate run.
 Inspection found six missing scalar forms and eight state forms; started with a failing API test and added the specified slope method. State results will reuse UncertainState so undefined wet fields remain unavailable.
 The initial test failed because uncertain_rest did not exist. Added six generated scalar forms and eight state wrappers with per-field unavailable results; focused compilation and slope tests are running.
+Corrected the state test import to select::UncertainState and the support helpers' visibility. Six scalar and eight state Monte Carlo tests are now running; checking generated indexes and documentation next.

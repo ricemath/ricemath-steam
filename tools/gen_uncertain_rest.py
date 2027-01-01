@@ -6,6 +6,7 @@ The signature parser also handles generic inputs whose result is always f64.
 
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
@@ -21,7 +22,8 @@ def signature(module: str, name: str) -> tuple[list[tuple[str, str]], str]:
         text,
     )
     if not match:
-        raise SystemExit(f"{module}::{name}: unsupported scalar signature")
+        msg = f"{module}::{name}: unsupported scalar signature"
+        raise SystemExit(msg)
     params = [tuple(p.strip().split(":", 1)) for p in match[1].split(",") if p.strip()]
     return [(p.strip(), t.strip()) for p, t in params], match[2]
 
@@ -30,7 +32,8 @@ def form(module: str, name: str, values: list[str], sds: list[str]) -> tuple[str
     """Render a wrapper and its Monte Carlo test for one scalar function."""
     params, result = signature(module, name)
     if not len(params) == len(values) == len(sds):
-        raise SystemExit(f"{name}: argument counts differ")
+        msg = f"{name}: argument counts differ"
+        raise SystemExit(msg)
     real = [p for p, t in params if t == "T"]
     args = ", ".join(f"{p}: Measured<T>" if t == "T" else f"{p}: {t}" for p, t in params)
     plain = ", ".join(f"{p}.value()" if t == "T" else p for p, t in params)
@@ -39,11 +42,9 @@ def form(module: str, name: str, values: list[str], sds: list[str]) -> tuple[str
     nominal = ", ".join(f"{p}.value().to_f64()" for p in real)
     spreads = ", ".join(f"{p}.std_dev().to_f64()" for p in real)
     back = "T::from_f64(d)" if result == "T" else "d"
-    example = ", ".join(
-        f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=True)
-    )
+    example = ", ".join(f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=True))
     path = f"crate::{module}::{name}"
-    src = f'''
+    src = f"""
 /// [`{name}`]({path}) for independent measured inputs.
 ///
 /// Central differences check both sides and two widths. The nominal result keeps the plain bits.
@@ -74,23 +75,22 @@ pub fn {name}_u<T: Float>({args}) -> Result<Uncertain<{result}>, UncertainError>
     let [d] = spread;
     Ok(Uncertain {{ value: plain_result, std_dev: {back}, warning }})
 }}
-'''
+"""
     real_indices = [i for i, (_, t) in enumerate(params) if t == "T"]
-    call_args = ", ".join(
-        f"*a{i}" if i in real_indices else v for i, v in enumerate(values)
-    )
+    call_args = ", ".join(f"*a{i}" if i in real_indices else v for i, v in enumerate(values))
     pattern = ", ".join(f"a{i}" for i in real_indices)
     x = ", ".join(values[i] for i in real_indices)
     u = ", ".join(sds[i] for i in real_indices)
-    test = f'''
+    test = f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
     // Given independent inputs, when propagated, then bits and sampled spread agree.
     let r = ricemath_steam::uncertain_rest::{name}_u({example}).unwrap();
-    let f = |[{pattern}]: &[f64; {len(real)}]| [ricemath_steam::{module}::{name}({call_args}).unwrap()];
+    let f = |[{pattern}]: &[f64; {len(real)}]|
+        [ricemath_steam::{module}::{name}({call_args}).unwrap()];
     check("{name}", [{x}], [{u}], f, [(r.value, r.std_dev)]);
 }}
-'''
+"""
     return src, test
 
 
@@ -113,16 +113,28 @@ def main() -> int:
         "src/generated/uncertain_rest.rs": HEAD
         + "//! Scalar uncertainty forms generated from plain signatures.\n"
         + "use crate::Float;\nuse crate::numeric_slope::std_devs;\n"
-        + "use crate::uncertain::{Measured, Uncertain, UncertainError};\n" + uses + "".join(src),
+        + "use crate::uncertain::{Measured, Uncertain, UncertainError};\n"
+        + uses
+        + "".join(src),
         "tests/uncertain_rest.rs": HEAD
-        + '//! Fixed-seed Monte Carlo comparisons.\nmod uncertain_rest_support;\n'
-        + "use uncertain_rest_support::{check, m};\n" + "".join(tests),
+        + "//! Fixed-seed Monte Carlo comparisons.\nmod uncertain_rest_support;\n"
+        + "use uncertain_rest_support::{check, m};\n"
+        + "".join(tests),
     }
     stale = []
     for name, body in outputs.items():
         final = subprocess.run(
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
-            input=body, capture_output=True, text=True, check=True,
+            [
+                shutil.which("rustfmt") or "/usr/bin/rustfmt",
+                "--edition",
+                "2024",
+                "--emit",
+                "stdout",
+            ],
+            input=body,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
         path = ROOT / name
         if path.exists() and path.read_text() == final:
@@ -131,8 +143,10 @@ def main() -> int:
         if "--check" not in sys.argv:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(final)
-    print(f"{len(src)} forms; {', '.join(stale) or 'no file'}"
-          + (" stale" if "--check" in sys.argv else " written"))
+    print(
+        f"{len(src)} forms; {', '.join(stale) or 'no file'}"
+        + (" stale" if "--check" in sys.argv else " written")
+    )
     return int(bool(stale) and "--check" in sys.argv)
 
 

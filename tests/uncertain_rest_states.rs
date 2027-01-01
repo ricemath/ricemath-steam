@@ -1,6 +1,6 @@
 //! State uncertainty regression tests.
 mod uncertain_rest_support;
-use ricemath_steam::{State, UncertainState};
+use ricemath_steam::{State, select::UncertainState};
 use uncertain_rest_support::{check, m};
 fn values(s: State<f64>) -> [f64; 10] {
     [s.p, s.t, s.rho, s.v, s.u, s.h, s.s, s.cp, s.cv, s.w]
