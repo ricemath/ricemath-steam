@@ -531,11 +531,15 @@ test('release workflow publishes on a version tag through trusted publishing', (
   assert.ok(publish.includes("    if: startsWith(github.ref, 'refs/tags/v')\n"));
   assert.ok(publish.includes('id: exists'));
   assert.ok(publish.includes('curl -sf "https://index.crates.io/${LIB_CRATE_INDEX_PATH}"'));
-  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 2);
+  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 3);
+  const semver = publish.indexOf('uses: obi1kenobi/cargo-semver-checks-action@');
+  const parts = publish.indexOf('- name: Parts list');
+  assert.ok(semver >= 0 && semver < parts, 'publish-crate must check semver before the parts list');
+  assert.match(publish.slice(semver, parts), /uses: obi1kenobi\/cargo-semver-checks-action@[0-9a-f]{40} # v2\.10\n        with:\n          package: ricemath-steam/);
   assert.ok(publish.includes('rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9'));
   assert.ok(check.includes('cargo test --workspace --locked --release'));
   assert.ok(check.includes('cargo package --locked'));
-  assert.equal(release.split('\n').filter((line) => line.includes('uses:')).length, 7);
+  assert.equal(release.split('\n').filter((line) => line.includes('uses:')).length, 8);
 });
 
 test('a release workflow with a stored token, a token in check, id-token in check, no environment or the gate fails the check', () => {
