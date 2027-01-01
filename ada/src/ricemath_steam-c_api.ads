@@ -46,7 +46,7 @@ is
       Size : Count := 0;
       Column : Count := 0;
       First_Row : U64 := 0;
-      Total : Summary;
+      Total : aliased Summary;
       N_Limits : Count := 0;
       Limits, Below, At_Or_Above : System.Address := System.Null_Address;
       Bins : Count := 0;
@@ -79,8 +79,10 @@ is
       Flags : U32 := 0;
       Expected, Found, Index : U64 := 0;
       Expected_Value, Found_Value : Real := 0.0;
-      Field : Interfaces.C.char_array (0 .. 31) := [others => Interfaces.C.nul];
-      Reason : Interfaces.C.char_array (0 .. 127) := [others => Interfaces.C.nul];
+      Field : Interfaces.C.char_array (0 .. 31)
+        := [others => Interfaces.C.nul];
+      Reason : Interfaces.C.char_array (0 .. 127)
+        := [others => Interfaces.C.nul];
    end record with Convention => C;
 
    function Function_Count return Code
