@@ -4,3 +4,4 @@ I will run focused language, replay, and documentation checks; the factory owns 
 Reproduced the page-check failure, preserved the COBOL and R coverage rows, and added the required R conductivity section before the page footer.
 The page checker and language checker now pass. The first mw-test invocation added an unsupported cargo option; rerunning with --full limits it to the named Rust test without Python selection. Building the C library for the R replay tests.
 The six language-parity Rust tests, R lint, C-header comparisons, and exact 19-name gap reduction all pass. The C library built successfully; installing R and preparing the native replay results next.
+R installation succeeded. All 361 language-gap expectations and the README examples pass; the full R native replay is still running. The page checker and C-export language checker pass again after regenerating joined documentation.
