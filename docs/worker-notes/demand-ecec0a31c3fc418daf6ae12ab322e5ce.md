@@ -6,3 +6,4 @@ Add an optional C ABI package for bulk/registry/whole-state calls, keeping nativ
 The new C API test failed as expected before its package existed. Added exact C record layouts and imports, with pointer lifetime and size contracts.
 - 2027-01-01T01:06:24Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: ada/src/ricemath_steam-c_api.ads, ada/tests/c_api_replay.adb, ada/tests/c_api_tests.gpr, docs/language-coverage.md, docs/worker-notes/demand-ecec0a31c3fc418daf6ae12ab322e5ce.md.
 Added oracle-grid batch replay, chunk summary/statistics merges, distributions, broadcast/setup failure cases and whole-state replay. Fixing strict Ada compilation before running them.
+Focused compilation passes; replay reached an expected-status mismatch for the out-of-range temperature. mw-test does not support Ada files here, so use the Ada build and runner directly.

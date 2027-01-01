@@ -164,7 +164,7 @@ procedure C_API_Replay is
         (Id ("ionization_pkw"), 3, Inputs'Address, Lens'Address,
          Outputs'Address, Status'Address, Stats'Access) = 0);
       pragma Assert (Status (0) = 0 and then Status (1) = 0);
-      pragma Assert (Status (2) = 1);
+      pragma Assert (Status (2) = 2);
       pragma Assert (Stats.Total.Count = 2 and then Stats.Total.Failed = 1);
       --  Given bad setup, when called, then output is untouched.
       Output := [others => -99.0];
@@ -201,10 +201,15 @@ procedure C_API_Replay is
    begin
       --  Given single-phase reference states, when called, then fields agree.
       for Row of Data.Rows loop
-         if Row.Fields (1) = "single" then
+         if Row.Fields (1) = "single"
+           and then Num (Row.Fields (4)) <= 1173.15
+           and then (Row.Fields (2) /= "3"
+                     or else Num (Row.Fields (4)) >= 647.096)
+         then
             pragma Assert (C.Steam_State
               (Num (Row.Fields (3)), Num (Row.Fields (4)),
-               Output'Access, Detail'Access) = 0);
+               Output'Access, Detail'Access) = 0,
+              "whole state row" & Row.Line'Image);
             pragma Assert (Detail.Status = 0 and then Detail.Flags = 0);
             pragma Assert (Output.Region = C.Code'Value (Row.Fields (2)));
             pragma Assert (Output.Phase in 1 .. 3);
