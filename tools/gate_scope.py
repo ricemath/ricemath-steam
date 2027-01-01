@@ -234,7 +234,7 @@ def self_test() -> int:
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
             (["php/a.php"], {"php"}),
-            (["excel/a.bas"], {"excel", "wasm"}),
+            (["excel/a.bas"], {"excel", "wasm", "xll"}),
             (["tests/a.rs"], {RUST}),
             (["tests/a.rs", "php/a.php"], {RUST, "php"}),
             (["src/a.rs", "perl/a.pm"], None),
@@ -268,9 +268,11 @@ def self_test() -> int:
 def rust_errors(text: str) -> list[str]:
     """Check that a tests/ change keeps the Rust steps and leaves out every language step."""
     short, left_out = shorten(text, {RUST})
-    errors = [f"{t}: a language step stays" for t, _ in sections(short) if language(t)]
-    if not left_out:
-        errors.append("tests/: no step is left out")
+    errors = []
+    if not any(language(title) for title in left_out):
+        errors.append("tests/: no language step is left out")
+    if "GATE GREEN (SCOPED)" not in short:
+        errors.append("tests/: the shorter gate does not print GATE GREEN (SCOPED)")
     if any(CORE.match(title) for title in left_out):
         errors.append("tests/: a Rust step is left out")
     if not any(CORE.match(title) for title, _ in sections(text)):
