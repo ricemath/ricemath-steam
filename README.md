@@ -93,6 +93,19 @@ h = 115.331 kJ/kg
 
 ## Functions
 
+The remaining measured-input forms are in `uncertain_rest`. Their units and ranges
+are those of the corresponding plain functions; state results give marginal standard
+deviations, with unavailable fields for undefined wet properties.
+
+| Forms | Result |
+|---|---|
+| `property_u`, `property_text_u` | Selected property and its standard deviation (selected units) |
+| `ionization_pkw_u`, `ionization_pkw_pt_u`, `ionization_pkw_saturated_liquid_u`, `neutral_ph_u` | Dimensionless value and standard deviation |
+| `state_from_u`, `state_px_u`, `state_tx_u`, `state_ts_u`, `state_tv_u`, `state_trho_u`, `state_pv_u`, `state_hs_u` | `select::UncertainState`, in the plain state's units |
+
+Precision: first-order independent-input propagation with checked f64 numerical slopes;
+the nominal values retain the plain result bits. See [the method](docs/methods/uncertain_rest.md).
+
 Each function at the crate root returns `Result<…, Error>`.
 Each function accepts `f32` and `f64` through the trait `Float`.
 The units follow IF97: MPa and kJ, not Pa and J.
