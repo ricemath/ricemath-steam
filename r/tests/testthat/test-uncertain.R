@@ -118,7 +118,7 @@ test_that("R test duration: the uncertain call is fast", {
   expect_lt(elapsed, 10)
 })
 
-withr_cleanup()
+
 
 # Given generated conductivity references and measured inputs, when R dispatches the call,
 # then the nominal result agrees and shared uncertainty cancels in a repeated call.
@@ -144,3 +144,5 @@ test_that("conductivity uses the measured scalar propagation path", {
   }
   expect_gt(n, 0L)
 })
+
+withr_cleanup()

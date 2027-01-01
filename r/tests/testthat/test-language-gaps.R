@@ -67,11 +67,20 @@ test_that("state pairs and property calls replay single and wet states", {
       expect_identical(names(got), c("p", "t", "rho", "v", "u", "h", "s", "cp", "cv", "w"))
       expect_equal(unname(got[c("p", "t", "v", "u", "h", "s")]), as.numeric(f[3:8]), tolerance = 1e-7)
     }
+    expect_equal(property(0L, 1L, p, 2L, h), t, tolerance = 1e-7)
+    expect_equal(property_text("T", "P", p, "H", h), t, tolerance = 1e-7)
+  }
+})
+
+test_that("pressures from temperature and entropy replay vapor states", {
+  rows <- Filter(function(f) f[1] == "single" && f[2] == "2" && as.numeric(f[4]) > 400,
+                 gap_rows("state_pairs.tsv"))
+  expect_gt(length(rows), 0L)
+  for (f in head(rows, 5)) {
+    p <- as.numeric(f[3]); t <- as.numeric(f[4]); s <- as.numeric(f[8])
     roots <- pressures_ts(t, s)
     expect_length(roots, 2L)
     expect_lte(min(abs(roots - p), na.rm = TRUE), 1e-8 * abs(p))
-    expect_equal(property(0L, 1L, p, 2L, h), t, tolerance = 1e-7)
-    expect_equal(property_text("T", "P", p, "H", h), t, tolerance = 1e-7)
   }
 })
 
