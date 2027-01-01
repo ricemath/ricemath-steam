@@ -41,34 +41,52 @@ function exact(text) {
 }
 const isReal = (mask, i) => mask[i] === '1';
 
+/** The result of a call, or its error code. */
+function outcome(call) {
+  try {
+    return {value: call()};
+  } catch (error) {
+    return {code: error.code, input: error.input};
+  }
+}
+
 let checked = 0;
+let good = 0;
 for (const [member, name, count, mask, kinds] of forms) {
   const row = rows.get(name);
   const args = exampleArgs(name, row.example);
   assert.equal(args.length, count, `${name}: the example has ${args.length} arguments`);
   const plain = args.map((a, i) => (isReal(mask, i) ? Number(a) : a));
+  // The example of the Rust function can have another argument order or a value that the
+  // function refuses: then the form must give the same error as the plain function.
+  const same = (label, form, plainCall) => {
+    const got = outcome(form);
+    assert.deepEqual(got, outcome(plainCall), label);
+    if ('value' in got) good++;
+  };
   for (const kind of kinds.split(',')) {
     if (kind === 'f32') {
-      const got = m.f64[`${member}F32`](...plain);
-      const want = m.f32[member](...plain.map((a, i) => (isReal(mask, i) ? Math.fround(a) : a)));
-      assert.deepEqual(got, want, `${member}F32`);
-      if (typeof got === 'number') assert.equal(Math.fround(got), got, `${member}F32 is single precision`);
+      const narrowed = plain.map((a, i) => (isReal(mask, i) ? Math.fround(a) : a));
+      same(`${member}F32`, () => m.f64[`${member}F32`](...plain), () => m.f32[member](...narrowed));
+      const got = outcome(() => m.f64[`${member}F32`](...plain));
+      if (typeof got.value === 'number') assert.equal(Math.fround(got.value), got.value, `${member}F32 is single precision`);
     } else if (kind === 'ratio') {
-      const got = m.f64[`${member}Ratio`](...args.map((a, i) => (isReal(mask, i) ? exact(a) : a)));
-      assert.deepEqual(got, m.f64[member](...plain), `${member}Ratio`);
-      const mixed = m.f64[`${member}Ratio`](...args.map((a, i) => {
+      same(`${member}Ratio`, () => m.f64[`${member}Ratio`](...args.map((a, i) => (isReal(mask, i) ? exact(a) : a))),
+        () => m.f64[member](...plain));
+      same(`${member}Ratio mixed`, () => m.f64[`${member}Ratio`](...args.map((a, i) => {
         const e = exact(a);
         return isReal(mask, i) ? (e.den === 1n ? e.num : e) : a;
-      }));
-      assert.deepEqual(mixed, got, `${member}Ratio mixed`);
+      })), () => m.f64[member](...plain));
     } else {
       const whole = args.map((a, i) => (isReal(mask, i) ? BigInt(Math.trunc(Number(a))) : a));
-      const got = m.f64[`${member}I64`](...whole);
-      assert.deepEqual(got, m.f64[member](...whole.map((a, i) => (isReal(mask, i) ? Number(a) : a))), `${member}I64`);
+      same(`${member}I64`, () => m.f64[`${member}I64`](...whole),
+        () => m.f64[member](...whole.map((a, i) => (isReal(mask, i) ? Number(a) : a))));
     }
     checked++;
   }
 }
+
+assert.ok(good >= checked, `only ${good} of ${checked} form calls gave a value`);
 
 // The coverage: each form of the list is there, and no other form is.
 for (const [name, row] of rows) {
