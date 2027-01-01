@@ -1752,7 +1752,7 @@ The first formula gives the pressure. The second formula spills one row: the sam
 
 The functions with `_U` are: `STEAM.B23_PRESSURE_U`, `STEAM.B23_TEMPERATURE_U`, `STEAM.THERMAL_CONDUCTIVITY_BACKGROUND_U`, `STEAM.REGION1_U`, `STEAM.REGION2_U`, `STEAM.SATURATION_PRESSURE_U`, `STEAM.SATURATION_PRESSURE_SLOPE_U`, `STEAM.SATURATION_TEMPERATURE_SLOPE_U`, `STEAM.VAPORIZATION_ENTHALPY_U`, `STEAM.SATURATION_TEMPERATURE_U`, `STEAM.REGION3_U`, `STEAM.REGION3_PT_U`, `STEAM.SATURATED_LIQUID_REGION3_U`, `STEAM.SATURATED_VAPOR_REGION3_U`, `STEAM.REGION5_U`, `STEAM.REGION5_THERMAL_COEFFICIENTS_U`, `STEAM.REGION5_PH_U`, `STEAM.REGION5_PS_U`, `STEAM.STATE_PT_U`, `STEAM.SATURATED_LIQUID_U`, `STEAM.SATURATED_VAPOR_U`, `STEAM.STATE_PH_U`, `STEAM.STATE_PS_U`, `STEAM.THERMAL_COEFFICIENTS_PT_U`, `STEAM.QUALITY_PH_U`, `STEAM.QUALITY_PS_U`, `STEAM.WET_PROPERTIES_PX_U`, `STEAM.SURFACE_TENSION_U`, `STEAM.VISCOSITY_U`, `STEAM.DIELECTRIC_CONSTANT_U`, `STEAM.REFRACTIVE_INDEX_U`, `STEAM.REGION2_METASTABLE_U`, `STEAM.THERMAL_CONDUCTIVITY_RHO_T_U`.
 
-`STEAM.REGION_OF` has no uncertain form: it returns a region code, and a code has no standard deviation. The functions that this add-in does not have today (`thermal_conductivity` with pressure and temperature) are in the [XLL](excel-xll.md) only and have no `_U` function here.
+`STEAM.REGION_OF` has no uncertain form: it returns a region code, and a code has no standard deviation. `STEAM.THERMAL_CONDUCTIVITY` accepts pressure and temperature; its uncertainty forms are described in [language coverage](language-coverage.md).
 
 ## Errors
 
