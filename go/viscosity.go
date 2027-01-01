@@ -40,5 +40,5 @@ func Viscosity[T Float](rho, t T) (T, error) {
 	for i := len(viscosityH1) - 1; i >= 0; i-- {
 		s = float64(s*dt) + horner(viscosityH1[i][:], dm)
 	}
-	return value[T](float64(1e-4*zero) * math.Exp(d*s))
+	return value[T](float64(1e-4*zero) * transportExp(d*s))
 }

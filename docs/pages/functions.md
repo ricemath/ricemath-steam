@@ -785,7 +785,11 @@ bin edges. See [docs/guide/bulk-data.md](https://github.com/ricemath/ricemath-st
 The 45 functions of the bulk table are available as one call for a whole column in R (`steam_bulk`),
 MATLAB (`ricemath_steam_bulk`), Fortran (`steam_bulk`), Go (`steamcgo.Bulk`) JavaScript (`bulk` of
 the wasm module), Java (`Steam.bulk`) and C# (`Steam.Bulk`), as in Rust, C and Python. Each row uses the plain function of the same name, so the
-sources below are the sources of the row. COBOL exposes the bulk call and merges directly with `CALL STATIC` (see above). Ada, Perl and Excel do not have the bulk call yet, and list `call_batch_stats` and `merge_statistics` as missing.
+sources below are the sources of the row. Ada has the optional `Ricemath_Steam.C_API` bindings `Function_Count`, `Function_Id`,
+`Function_Shape`, `Call_Batch`, `Call_Batch_Stats`, `Summary_Merge` and `Stats_Merge`.
+The same package provides `Steam_State` with phase, region and transport properties;
+see [the Ada README](../../ada/README.md) for linking and replay instructions.
+Perl and Excel do not have the bulk call yet, and list `call_batch_stats` and `merge_statistics` as missing. COBOL exposes the bulk call and merges directly with `CALL STATIC` (see above).
 
 ## Sources of the other functions of the bulk table
 
@@ -818,3 +822,8 @@ function of the same name.
 - `state_trho`: **Sources:** none is listed yet. The source is not yet read.
 - `state_pv`: **Sources:** none is listed yet. The source is not yet read.
 - `state_hs`: **Sources:** none is listed yet. The source is not yet read.
+
+The Excel XLL also exposes `STEAM.PROPERTY` (integer property codes),
+`STEAM.PROPERTY_TEXT` (text names), `STEAM.FUNCTION_COUNT`, `STEAM.FUNCTION_ID`,
+`STEAM.FUNCTION_SHAPE` (a two-cell row of input and output counts), and `STEAM.VERSION`.
+See the [XLL guide](../excel-xll.md) for argument order, units and C bulk API exclusions.

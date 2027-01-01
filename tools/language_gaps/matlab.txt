@@ -14,7 +14,6 @@ dielectric_constant_f32_u
 dielectric_constant_propagate
 dielectric_constant_propagate_f32
 dielectric_constant_u
-function_count
 ionization_pkw_f32
 ionization_pkw_pt_f32
 ionization_pkw_saturated_liquid_f32
@@ -145,9 +144,7 @@ state_trho_f32
 state_ts_f32
 state_tv_f32
 state_tx_f32
-steam_state
 steam_state_f32
-summary_merge
 surface_tension_f32
 surface_tension_f32_u
 surface_tension_propagate

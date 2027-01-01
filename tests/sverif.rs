@@ -1,8 +1,8 @@
 //! SVERIF-2: fresh oracle points and the edge, property and error checks of docs/sverif/dod.md.
 //!
 //! The rows of `tests/sverif/generated/fresh_points.tsv` come from `tools/sverif/fresh_points.py`
-//! (mpmath, route O). Tests marked `#[ignore = "SVERIF F<n>: ..."]` name a finding of
-//! `docs/sverif/report.md` and fail on purpose with the code of the base.
+//! (mpmath, route O). Release verification rows are extracted independently from the
+//! registered IF97 release by `tools/oracle/gen_release_tables.py` (route T).
 
 mod common;
 
@@ -29,6 +29,11 @@ fn call<T: Float>(name: &str, field: &str, a: &[T]) -> Result<f64, Error> {
     let a1 = a.get(1).copied().unwrap_or(a0);
     let st = |r: Result<State<T>, Error>| r.map(|s| s.field(field));
     let sc = |r: Result<T, Error>| r.map(Float::to_f64);
+    let coefficient = match field {
+        "kappa" => 1,
+        "mu" => 2,
+        _ => 0,
+    };
     match name {
         "region1" => st(region1(a0, a1)),
         "region2" => st(region2(a0, a1)),
@@ -57,9 +62,11 @@ fn call<T: Float>(name: &str, field: &str, a: &[T]) -> Result<f64, Error> {
         "quality_ph" => sc(quality_ph(a0, a1)),
         "quality_ps" => sc(quality_ps(a0, a1)),
         "region_of" => region_of(a0, a1).map(|r| f64::from(r as u8)),
-        "thermal_coefficients_pt" => thermal_coefficients_pt(a0, a1).map(|v| v[0].to_f64()),
+        "thermal_coefficients_pt" => {
+            thermal_coefficients_pt(a0, a1).map(|v| v[coefficient].to_f64())
+        }
         "region5_thermal_coefficients" => {
-            region5_thermal_coefficients(a0, a1).map(|v| v[0].to_f64())
+            region5_thermal_coefficients(a0, a1).map(|v| v[coefficient].to_f64())
         }
         "wet_properties_px" => wet_properties_px(a0, a1).map(|v| v[0].to_f64()),
         _ => panic!("unknown function {name}"),
@@ -166,7 +173,7 @@ fn fresh_of(key: &str) -> Vec<(Vec<f64>, f64, f64, f64, f64)> {
 fn d2_14_to_d2_21_each_extra_function_has_10_fresh_points() {
     let keys = "region3_pt.rho saturated_liquid_region3.rho saturated_vapor_region3.rho \
         saturation_pressure_slope saturation_temperature_slope vaporization_enthalpy \
-        region5_thermal_coefficients thermal_coefficients_pt region5_ph.t region5_ps.t \
+        region5_thermal_coefficients.alpha thermal_coefficients_pt.alpha region5_ph.t region5_ps.t \
         state_ph.t state_ps.t quality_ph quality_ps wet_properties_px";
     for key in keys.split_whitespace() {
         assert!(
@@ -1559,4 +1566,107 @@ fn f12_validation_report_names_the_extra_functions_as_not_measured() {
         );
     }
     assert!(report.contains("\"not_measured_reason\": \""));
+}
+
+// Given the promised sample counts, every base function must have at least 20 fresh inputs.
+#[test]
+fn d2_base_functions_have_twenty_fresh_points() {
+    for key in [
+        "region1.v",
+        "region2.v",
+        "region3.p",
+        "region5.v",
+        "state_pt.v",
+        "saturated_liquid.v",
+        "saturated_vapor.v",
+        "saturation_pressure",
+        "saturation_temperature",
+        "b23_pressure",
+        "b23_temperature",
+        "surface_tension",
+        "viscosity",
+        "thermal_conductivity_background",
+    ] {
+        assert!(
+            fresh_of(key).len() >= 20,
+            "{key}: fewer than 20 fresh points"
+        );
+    }
+}
+
+// Given coefficient rows, each of the three outputs needs its own independent oracle.
+#[test]
+fn d2_19_fresh_points_cover_every_coefficient() {
+    for name in ["thermal_coefficients_pt", "region5_thermal_coefficients"] {
+        for field in ["alpha", "kappa", "mu"] {
+            let key = format!("{name}.{field}");
+            assert!(
+                fresh_of(&key).len() >= 10,
+                "{key}: fewer than 10 fresh points"
+            );
+        }
+    }
+}
+
+// Given the open findings, the follow-up register records proof or an explicit source blocker.
+#[test]
+fn open_findings_have_dispositions_and_evidence() {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/sverif/followups.md"
+    ))
+    .unwrap();
+    for evidence in [
+        "F3 | repaired",
+        "release_verification_tables",
+        "F15 | repaired",
+        "F16 | repaired",
+        "D2.2",
+        "D2.4",
+        "D2.6",
+        "D2.8",
+        "exported_state_panic_detail",
+        "exported_scalar_panic_detail",
+        "TestFreshPointsBitEqual",
+        "TestTransportBitsAtEdges",
+        "d2_base_functions_have_twenty_fresh_points",
+        "d2_19_fresh_points_cover_every_coefficient",
+    ] {
+        assert!(
+            text.contains(evidence),
+            "missing disposition or evidence: {evidence}"
+        );
+    }
+}
+
+// Given the release tables, when all twelve states are evaluated, then every property
+// agrees within half of its last printed digit, without an oracle-error allowance.
+#[test]
+fn release_verification_tables() {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/release_tables.tsv"
+    ))
+    .expect("generate release tables from the registered IF97 PDF");
+    let mut counts = [0; 4];
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        let f: Vec<_> = line.split('\t').collect();
+        assert_eq!(f.len(), 6, "{line}");
+        let index = ["region1", "region2", "region3", "region5"]
+            .iter()
+            .position(|&name| name == f[0])
+            .expect("a release region");
+        let number = |i: usize| f[i].parse::<f64>().expect("release number");
+        let actual = call(f[0], f[3], &[number(1), number(2)]).expect("release state");
+        let (printed, half_digit) = (number(4), number(5));
+        assert!(half_digit > 0.0 && half_digit.is_finite(), "{line}");
+        assert!((actual - printed).abs() <= half_digit, "{line}: {actual}");
+        // A one percent error must be detected by this printed-digit bound.
+        assert!((actual * 1.01 - printed).abs() > half_digit, "{line}");
+        counts[index] += 1;
+    }
+    assert_eq!(
+        counts, [18; 4],
+        "three states with six properties per region"
+    );
 }
