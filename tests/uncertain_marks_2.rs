@@ -7,7 +7,11 @@ const FUNCTIONS: &[(&str, &str)] = &[("bulk", "call_batch"), ("bulk", "call_batc
 
 fn check_mark(text: &str, module: &str, name: &str) {
     let mut lines = text.lines();
-    let header: Vec<_> = lines.next().expect("number-form header").split('\t').collect();
+    let header: Vec<_> = lines
+        .next()
+        .expect("number-form header")
+        .split('\t')
+        .collect();
     let reason_column = header
         .iter()
         .position(|column| *column == "reason")
