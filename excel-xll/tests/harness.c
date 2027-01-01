@@ -160,7 +160,8 @@ static const char *const functions[] = {
 };
 /* The ratio and i64 forms come with the own task of this language. */
 static int ends_with(const char *text, const char *end) {
-    size_t n = strlen(text), m = strlen(end);
+    const size_t n = strlen(text);
+    const size_t m = strlen(end);
     return n >= m && strcmp(text + n - m, end) == 0;
 }
 static void coverage(void) {
