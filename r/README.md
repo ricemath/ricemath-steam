@@ -385,17 +385,6 @@ Gives the state of metastable steam (steam that is cooler than its saturation te
 
 **Example:** `refractive_index(293.15, 998.0, 0.589)` gives `1.333290917` (the field `rho` for a state).
 
-## Technical notes
-
-The source of the functions above is in the Source section.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Additional scalar calls
 
 These calls use double precision. State results have the ten names listed above; rejected
@@ -434,3 +423,34 @@ inputs, as for the existing R functions. It preserves shared sources and correla
 `summary_merge` accepts different limit or histogram requests because it merges only the
 summaries. Keep the returned attribute when merging again; for row indices across chunks,
 set `first_row` on each `steam_bulk` call.
+
+### thermal_conductivity
+
+**In plain words:** Tells you how well water or steam carries heat, when you know its pressure and temperature. It includes the extra effect near the critical point, so use it instead of `thermal_conductivity_background` when the state can be near 647 K and 22 MPa.
+
+**Call:** `thermal_conductivity(p, t)`.
+
+**Inputs:** Pressure `p` in MPa and temperature `t` in K. Pressure must be more than
+0 and at most 100 through 1073.15 K, or at most 50 above that temperature.
+Temperature must be from 273.15 to 1173.15 K.
+
+**Result:** Thermal conductivity in W/(m K), including the extra effect near the
+critical point. Measured scalar inputs give a measured result and preserve shared
+sources and correlations.
+
+**It fails when:** an input is NaN, infinite or outside its range, or the result is
+not finite. The error has class `ricemathsteam_error`.
+
+**Method:** Calls the C library for the IAPWS conductivity equation with the
+critical enhancement and the IF97 state.
+
+## Technical notes
+
+The source of the functions above is in the Source section.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-steam/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
