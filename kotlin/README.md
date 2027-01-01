@@ -76,6 +76,7 @@ The `Double` form, the `Float` form and the `Measured` form of a function share 
 | `libraryFileName` | none | `String`, the file name of the C library, no unit |
 | `bulk` | `name`, `columns` (units of the function) | `BulkResult`, units of the function |
 | `bulkStats` | `name`, `options`, `columns` (units of the function) | `BulkStatsResult`, units of the function |
+| `functionCount` | none | `Int`, see the section |
 | `bulkCalls` | none | `Long`, a count with no unit |
 | `version` | none | `String`, the version text, no unit |
 | `region1` | `p` MPa, `t` K and `Measured` form | `State` or `StateF32` or `UncertainState`, fields with the units listed above the table |
